@@ -268,7 +268,7 @@ export function dfcIconOf(card: Pick<CardPreviewData, "frameStyle">): DfcIconFam
 }
 
 /** The family a SAVE reads for a transform card: its stored key where the
- *  save takes it (lib/cards/dfc.ts isDfcIconFamily — no spark until walker
+ *  save takes it (lib/cards/dfc.ts isDfcIconFamily — the spark since walker
  *  faces are savable, TODO 5.13d), else `arrows`: what the creator derives
  *  the back's body and the save's payload from, as the server's gate does
  *  (dfcFamilyOf). */
@@ -358,8 +358,9 @@ export function backPreviewData(card: CardPreviewData): CardPreviewData | null {
     ...content,
     frameStyle: { ...withoutListStamp(card.frameStyle ?? {}), template: body.template },
     colorIdentity: body.colorIdentity ?? card.colorIdentity ?? [],
-    // Structured rows on a back wait for the walker bodies (5.13); the
-    // card's watermark and collector line print on both faces (D8, D18).
+    // A back has no structured rows: a walker back's rows are its rules
+    // text (owner Q4, TODO 5.13d); the card's watermark and collector line
+    // print on both faces (D8, D18).
     faceContent: null,
     dfc: dfcBlock(card, "back", frontFacts(card)),
   };

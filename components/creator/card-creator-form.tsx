@@ -164,6 +164,7 @@ import {
   BackFaceRulesField,
   BackFaceStatsFields,
   BackFaceTypeSection,
+  backIsWalkerOnBody,
 } from "@/components/creator/panels/back-face-panels";
 import { BattleBackSection, DfcIconFamilySection, SagaFacesSection, TokenFacesSection } from "@/components/creator/panels/dfc-setup-sections";
 import { isTokenPairBack, isTokenPairFront } from "@/lib/cards/token-faces";
@@ -302,6 +303,8 @@ import {
   importedCardTypeForKind,
   isSeedableLandIdentity,
   kindFromCard,
+  rowsKindFromCard,
+  rowsKindOf,
   shouldClearBasicSeedForTitle,
   toBasicLandIdentity,
   toNonbasicLandIdentity,
@@ -353,6 +356,7 @@ import {
   DEFAULT_DFC_ICON,
   IXALAN_LAND_BACK_BODY,
   colorlessFaceAllowed,
+  dfcBackTypeRefusal,
   dfcIconFamilyForBackBody,
   dfcLookOf,
   isBattleFront,
@@ -361,6 +365,7 @@ import {
   templateHasBackFace,
   templateTakesBackBody,
   withTransformBackShape,
+  wornDfcFamily,
   type DfcIconFamily,
 } from "@/lib/cards/dfc";
 import { savedDfcIconOf } from "@/lib/cards/faces";
@@ -1462,6 +1467,11 @@ export function CardCreatorForm({
     const types = layoutKindTypeChoices(kind);
     return types ? { kindLabel: KIND_DEFS[kind].label, types } : null;
   }, [kind]);
+  // The kind whose structured rows the FRONT edits (TODO 5.13d): a
+  // double-faced card whose front face is a planeswalker edits its loyalty
+  // rows as the Planeswalker kind does (rowsKindOf — the face type, never
+  // the kind alone).
+  const rowsKind = rowsKindOf(kind, watched.card_type);
   // A double-faced card (TODO 5.2): its layout, the family it wears
   // (frame_style.dfcIcon, else `arrows`) and the BACK body the back's type
   // and that family derive — never form state, derived here for the live
@@ -1481,7 +1491,17 @@ export function CardCreatorForm({
     () => ((card?.back_face as { color_identity?: ColorIdentity[] | null } | null | undefined)?.color_identity ?? null),
     [card],
   );
-  const storedDfcFamily = card ? savedDfcIconOf({ frameStyle: (card.frame_style as FrameStyle | null) ?? undefined }) : null;
+  // (The family the stored card's back body is derived from — the WORN one,
+  // wornDfcFamily, as the derivations below are handed: a stored spark over
+  // a back that can't wear it reads as the default, as the server's gate
+  // reads it, so an edit keeps a stored saga / parchment back.)
+  const storedDfcFamily = card
+    ? wornDfcFamily(
+        savedDfcIconOf({ frameStyle: (card.frame_style as FrameStyle | null) ?? undefined }),
+        (card.back_face as { card_type?: string | null } | null | undefined)?.card_type ?? null,
+        (card.frame_style as FrameStyle | null)?.template ?? null,
+      )
+    : null;
   /** Whether a battle on this form edits its back as a face of its own. */
   const battleBackOffered = battleOfferNote === null;
   const battleCard = isBattleFront(watched.frame_style?.template);
@@ -1504,7 +1524,27 @@ export function CardCreatorForm({
         // transform front: dfcLayoutForCard.)
         dfcLayoutForCard(kind, watched.frame_style?.template)
     : null;
-  const dfcFamily: DfcIconFamily = savedDfcIconOf({ frameStyle: watched.frame_style });
+  const savedDfcFamily: DfcIconFamily = savedDfcIconOf({ frameStyle: watched.frame_style });
+  // The spark is a walker back's alone (owner Q3) and never on the land
+  // front (TODO 5.13d). Where the card holds it anyway — a stored row a
+  // direct API write gave a creature back (#895's R1) — the BACK's body is
+  // derived from the default family, as the server's gate reads it
+  // (wornDfcFamily: the preview draws the back the bake draws, the payload
+  // names the body the save keeps). A NEW card or a REMIX (a create on the
+  // server, where no pin holds) whose spark stops fitting — its back leaves
+  // the planeswalker, its front becomes a land, a stored row remixed — goes
+  // back to the arrows as the spark's chip leaves the row; an EDIT keeps the
+  // stored key (its types are locked, and the gate's pin keeps it).
+  const dfcFamily: DfcIconFamily = battleCard
+    ? savedDfcFamily
+    : wornDfcFamily(savedDfcFamily, watched.back_face.card_type, watched.frame_style?.template);
+  const sparkUnfit = mode !== "edit" && !battleCard && dfcLayout === "transform" && dfcFamily !== savedDfcFamily;
+  // (On a REMIX the reset is the form's own, never the maker's change: it
+  // is not dirtied, so "change something" still asks for one — and the
+  // arrows ride in the payload once they do.)
+  useEffect(() => {
+    if (sparkUnfit) setValue("frame_style.dfcIcon", DEFAULT_DFC_ICON, { shouldDirty: mode !== "remix" });
+  }, [sparkUnfit, mode, setValue]);
   const dfcBackBody = dfcLayout
     ? battleCard
       ? battleBackBodyFor({
@@ -1533,6 +1573,10 @@ export function CardCreatorForm({
           storedFamily: storedDfcFamily,
         })
     : null;
+  // A planeswalker back on a walker body (TODO 5.13d): its rows editor reads
+  // that body's profile; null for every other back.
+  const backWalkerRows: FrameTemplate | null =
+    dfcBackBody && backIsWalkerOnBody(watched.back_face.card_type, dfcBackBody) ? dfcBackBody : null;
   // A new compass-family card's LAND back follows its own "Add …" sentences
   // onto the Ixalan parchment land back where that is published in the
   // colour (TODO 5.8; colourless — the plain land back — elsewhere): until
@@ -3211,7 +3255,7 @@ export function CardCreatorForm({
     if (resolution.status === "unavailable") {
       // The type still changes, so the rows fold first: a row-built walker
       // turned into an unpublished battle used to save with empty rules.
-      carryStructuredRows(prevKind, kindFromCard(patch.card_type, prevTemplate));
+      carryStructuredRows(rowsKindOf(prevKind, prevCardType), rowsKindFromCard(patch.card_type, prevTemplate));
       setValue("card_type", patch.card_type, { shouldDirty: true });
       if (patch.has_back_face) {
         setValue("has_back_face", true, { shouldDirty: true });
@@ -3263,8 +3307,10 @@ export function CardCreatorForm({
       subtypes_text: getValues("subtypes_text") ?? "",
     };
     // Rows fold into rules_text on the way out and seed from it on the way
-    // in — before anything else touches the text.
-    carryStructuredRows(prevKind, nextKind);
+    // in — before anything else touches the text. (By the rows each side
+    // edits — a double-faced card's walker front its loyalty rows, TODO
+    // 5.13d.)
+    carryStructuredRows(rowsKindOf(prevKind, prevCardType), rowsKindOf(nextKind, patch.card_type));
     // Leaving a frame with an intrinsic second face (Adventure/split/flip)
     // or a double-faced front body (TODO 5.2): that face was forced on for
     // the frame, so drop it with the frame — otherwise an invisible,
@@ -3598,9 +3644,27 @@ export function CardCreatorForm({
       return;
     }
     setFrameSubstitution(null);
+    // The front's rows follow its face type (TODO 5.13d): a planeswalker
+    // front edits loyalty rows — seeded from its rules text — and a front
+    // leaving it folds them back into the text.
+    carryStructuredRows(rowsKindOf(kind, getValues("card_type")), rowsKindOf(kind, next));
     setValue("card_type", next, { shouldDirty: true });
     setValue("frame_style.template", resolution.template, { shouldDirty: true });
     clearErrors("frame_style");
+    // A planeswalker front turns into a planeswalker (TODO 5.13d — every
+    // walker-front double-faced card printed): its back is typed so, its
+    // power / toughness emptied as the back's type row does.
+    const backType = getValues("back_face.card_type");
+    if (dfcBackTypeRefusal(resolution.template, backType) === "walker-front") {
+      setValue("back_face.card_type", "planeswalker", { shouldDirty: true });
+      if (getValues("back_face.power")) setValue("back_face.power", "", { shouldDirty: true });
+      if (getValues("back_face.toughness")) setValue("back_face.toughness", "", { shouldDirty: true });
+      // (A transform LAND back was colourless — its body's one key: the
+      // walker back follows the front again.)
+      if (dfcLayout === "transform" && backType === "land") setValue("back_face.color_identity", [], { shouldDirty: true });
+      clearErrors("back_face");
+      toast.info("A planeswalker front turns into a planeswalker — the back face is a planeswalker too.");
+    }
     if (resolution.status === "colour-switched") {
       setValue("color_identity", [colorIdentityForKey(resolution.colorKey)], { shouldDirty: true });
       toast.info(
@@ -4013,7 +4077,7 @@ export function CardCreatorForm({
     // The AI writes rules_text — mirror it into the row editors when the
     // card is a walker/saga so the Text step reflects the patch.
     if (patch.rules_text !== undefined && !(ideaOffClassFrame && isRevise)) {
-      const patchedKind = kindFromCard(
+      const patchedKind = rowsKindFromCard(
         getValues("card_type"),
         getValues("frame_style.template"),
       );
@@ -4411,8 +4475,11 @@ export function CardCreatorForm({
     // The imported rules text drives the row editors for walkers/sagas —
     // seed them AFTER the field patches so the rows reflect the import,
     // not whatever text was there before.
-    if (importedKind === "planeswalker" || importedKind === "saga") {
-      seedStructuredRows(importedKind, patch.rules_text);
+    // (A double-faced card's walker front by its rows too — TODO 5.13d; the
+    // import brings no walker face until 5.13e.)
+    const importedRowsKind = importedKind ? rowsKindOf(importedKind, getValues("card_type")) : null;
+    if (importedRowsKind === "planeswalker" || importedRowsKind === "saga") {
+      seedStructuredRows(importedRowsKind, patch.rules_text);
     }
 
     // The printing's collector fields (TODO 4.9a; owner 2026-09-29: imports
@@ -4670,9 +4737,10 @@ export function CardCreatorForm({
     const str = (v: string) => (v.trim() ? v.trim() : undefined);
     const kindNow = kindFromCard(values.card_type, values.frame_style?.template);
     // Walkers/sagas keep their text in rows; pin the serialized form so the
-    // designer reads the same thing the card prints.
+    // designer reads the same thing the card prints. (A double-faced card's
+    // walker front too — TODO 5.13d, rowsKindOf.)
     let rulesNow = values.rules_text;
-    if (kindNow === "planeswalker") {
+    if (rowsKindOf(kindNow, values.card_type) === "planeswalker") {
       const rows = values.loyalty_abilities
         .map((r) => ({ cost: r.cost.trim() || null, text: r.text.trim() }))
         .filter((r) => r.text);
@@ -4971,7 +5039,7 @@ export function CardCreatorForm({
         : stationPtChoiceAfterFill(getValues("rules_text"), getValues("station_pt_tier"), filledRules);
       setValue("rules_text", filledRules, { shouldDirty: true });
       setValue("station_pt_tier", ptTier, { shouldDirty: true });
-      const k = kindFromCard(getValues("card_type"), getValues("frame_style.template"));
+      const k = rowsKindFromCard(getValues("card_type"), getValues("frame_style.template"));
       if (k === "planeswalker" || k === "saga") seedStructuredRows(k, filledRules);
     }
     if (fill.flavor_text !== undefined) {
@@ -5478,7 +5546,9 @@ export function CardCreatorForm({
             backType: values.back_face.card_type,
             backSubtypes: values.back_face.subtypes_text,
             backSupertype: values.back_face.supertype,
-            family: savedDfcIconOf({ frameStyle: values.frame_style }),
+            // (A family the faces can't wear — a stored spark over another
+            // back — derives the default's body, as the gate reads it.)
+            family: wornDfcFamily(savedDfcIconOf({ frameStyle: values.frame_style }), values.back_face.card_type, submitTemplate),
             look: dfcLookOf(submitTemplate),
             backColorIdentity: values.back_face.color_identity,
             frontColorIdentity: values.color_identity,
@@ -5599,7 +5669,7 @@ export function CardCreatorForm({
       rulesText: rulesTextOut,
       faceContent: faceContentPayload,
       keepsStored: keepsStoredFaceContent,
-    } = submittedRulesOf(submitKind, values, submittedRulesOptionsFor(values));
+    } = submittedRulesOf(rowsKindOf(submitKind, values.card_type), values, submittedRulesOptionsFor(values));
 
     // Design watermark: the form's flat shape → the discriminated union
     // (null = none / clear).
@@ -6107,8 +6177,8 @@ export function CardCreatorForm({
   // text the renderer parses, as the bake of the saved row does — the rows
   // alone drew the card without that chapter.
   const liveRules =
-    kind === "planeswalker" || kind === "saga"
-      ? submittedRulesOf(kind, watched, {
+    rowsKind === "planeswalker" || kind === "saga"
+      ? submittedRulesOf(rowsKind, watched, {
           opened: isEdit ? openedForFrame(defaults, card, watched.frame_style?.template) : null,
           storedFaceContent: isEdit ? (card?.face_content ?? null) : null,
           // (The saga creature's box, TODO 4.5d — as the save writes it.)
@@ -6141,7 +6211,7 @@ export function CardCreatorForm({
   // (The rows by value — the live rows are a new object every render, and
   // a long walker's layout takes a few ms: the editor memoises on the key.)
   const walkerRowsKey =
-    kind === "planeswalker" ? JSON.stringify(resolveLoyaltyRows(liveFaceContent, liveRules?.rulesText ?? "")) : "";
+    rowsKind === "planeswalker" ? JSON.stringify(resolveLoyaltyRows(liveFaceContent, liveRules?.rulesText ?? "")) : "";
 
   // An EDIT's frame follows its text through the SERVER's function (owner
   // decision 2026-11-22, lib/creator/edit-frame-follow.ts): the token's box
@@ -6739,7 +6809,7 @@ export function CardCreatorForm({
                       }
                     : dfcLayout && editFace === "back"
                     ? {
-                        type: <BackFaceTypeSection layout={dfcLayout} backBody={dfcBackBody} />,
+                        type: <BackFaceTypeSection layout={dfcLayout} backBody={dfcBackBody} verifiedFrameKeys={verifiedFrameSet} />,
                         color: (
                           <BackFaceColorSection
                             backBody={dfcBackBody}
@@ -6776,6 +6846,10 @@ export function CardCreatorForm({
                   <DfcIconFamilySection
                     family={watched.frame_style?.dfcIcon ?? null}
                     look={dfcLookOf(watched.frame_style?.template)}
+                    // The spark over a walker back only, never on the land
+                    // front (owner Q3, TODO 5.13d).
+                    backFaceType={watched.back_face.card_type}
+                    frontTemplate={watched.frame_style?.template}
                     onChange={(next) => setValue("frame_style.dfcIcon", next, { shouldDirty: true })}
                     testId="dfc-icon-family-revise"
                   />
@@ -6962,11 +7036,23 @@ export function CardCreatorForm({
                     layout={dfcLayout ?? "token"}
                     backRulesTextRef={backRulesTextRef}
                     onInsertSymbol={(token) => insertSymbol(backRulesTextRef, token)}
+                    // A planeswalker back on its walker body (TODO 5.13d):
+                    // ability rows — a view of its rules text (owner Q4).
+                    walker={
+                      backWalkerRows
+                        ? {
+                            profile: resolveFrameProfile(backWalkerRows, profileOverrides),
+                            openedRulesText: isRevise ? (defaults.back_face?.rules_text ?? null) : null,
+                          }
+                        : null
+                    }
                   />
                 </FaceScope>
                 <RulesAlignChoice />
                 <FaceScope label={faceWords?.second ?? null}>
-                  <BackFaceFlavorField />
+                  {/* (A walker's rows replace its box: no flavour, as the
+                      front walker's editor — unless the back holds one.) */}
+                  {!backWalkerRows || watched.back_face.flavor_text ? <BackFaceFlavorField /> : null}
                   <BackFaceStatsFields backBody={dfcBackBody ?? tokenBackBody} />
                 </FaceScope>
               </>

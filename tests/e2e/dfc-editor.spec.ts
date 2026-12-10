@@ -125,6 +125,60 @@ test.describe("double-faced editor", () => {
     });
   });
 
+  test("walker faces (TODO 5.13d): a Planeswalker front over a planeswalker back — rows on both faces — saves through the admin preview and the card page flips", async ({ page }) => {
+    // The walker bodies are not ticked in the seed (production's ticks):
+    // the admin's frame preview lights them, as an admin checks them before
+    // a tick. Nothing here writes frame_reviews.
+    await signIn(page);
+    await page.goto("/create?previewFrames=m15dfcfront,m15dfcback,m15pwdfcfront,m15pwdfcback&kind=transform");
+    await expect(page.getByTestId("frame-preview-banner")).toBeVisible();
+    await page.locator("summary").filter({ hasText: /^card type/i }).first().click();
+    await page.getByRole("radiogroup", { name: "Card type" }).getByRole("radio", { name: /^Transform/ }).click();
+    // The Front face row offers the Planeswalker: the walker front, and the
+    // back turns into a planeswalker with it.
+    await page.getByTestId("dfc-front-type").locator("summary").click();
+    await page.getByRole("radiogroup", { name: "Front face type" }).getByRole("radio", { name: /^Planeswalker/ }).click();
+    await expect(page.getByTestId("dfc-front-type")).toContainText(/Planeswalker/);
+
+    const title = `Walked Walker ${Date.now()}`;
+    const rail = page.getByRole("navigation", { name: /card editor steps/i });
+    await rail.getByRole("button", { name: /^identity$/i }).click();
+    await page.locator('input[placeholder="Emberbound Wyrm"]').fill(title);
+    // The front's Text step: its ability rows and its loyalty.
+    await rail.getByRole("button", { name: /^text/i }).click();
+    await page.getByRole("button", { name: /Add ability/ }).first().click();
+    await page.locator('[data-field="loyalty_abilities.0.text"]').fill("Draw a card.");
+    await page.locator('input[name="loyalty"]').fill("3");
+    // The back's: its own loyalty and rows (a view of its rules text).
+    const backTab = page.getByRole("tab", { name: /^Back face/ });
+    await backTab.click();
+    await expect(page.getByTestId("back-walker-rows")).toBeVisible();
+    await page.locator('input[name="back_face.loyalty"]').fill("4");
+    await page.getByRole("button", { name: /Add ability/ }).first().click();
+    await page.locator('[data-field="back_walker_row_0_text"]').fill("Create a 2/2 Wolf.");
+    await rail.getByRole("button", { name: /^identity$/i }).click();
+    await page.getByLabel(/^Back face — Title/).fill(`${title} (back)`);
+
+    // A preview saves like a draft (no art needed).
+    const saveButton = page.getByRole("button", { name: /^save$/i });
+    await expect(saveButton).toBeEnabled();
+    await saveButton.dispatchEvent("click");
+    await page.waitForURL(/\/card\/.+\/edit\?.*previewFrames=/);
+    // The edit opens both faces' rows as saved.
+    await rail.getByRole("button", { name: /^text/i }).click();
+    await expect(page.locator('[data-field="loyalty_abilities.0.text"]')).toHaveText("Draw a card.");
+    await backTab.click();
+    await expect(page.locator('[data-field="back_walker_row_0_text"]')).toHaveText("Create a 2/2 Wolf.");
+
+    await page.getByRole("link", { name: /view public page/i }).click();
+    await page.waitForURL(/\/card\/[^/]+\/[^/]+$/);
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible({ timeout: 20_000 });
+    const flip = page.getByRole("button", { name: /flip to back face/i });
+    await expect(flip).toBeVisible({ timeout: 20_000 });
+    await flip.click();
+    await expect(page.getByRole("button", { name: /flip to front face/i })).toBeVisible();
+  });
+
   test("the hint and the kind chips are dark without a verified transform combo", async ({ page }) => {
     test.skip(!hasLocalStack, "Needs the local Supabase stack (.env.e2e) to set the verified frames.");
     await withFramesUnverified(DOUBLE_FACED_BODIES, async () => {

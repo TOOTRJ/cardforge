@@ -44,10 +44,12 @@ import {
   cardTitleSchema,
   loyaltyCostSchema,
 } from "@/lib/validation/card";
-import { dfcFrontBodyFor, dfcLayoutForCard, kindFromCard } from "@/lib/creator/card-kinds";
+import { dfcFrontBodyFor, dfcLayoutForCard, kindFromCard, rowsKindFromCard } from "@/lib/creator/card-kinds";
 import {
   colorlessFaceAllowed,
   colorlessFaceFits,
+  dfcBackTypeRefusal,
+  dfcBodyOf,
   dfcFaceKindOf,
   dfcFaceTypeOffered,
   dfcLookOf,
@@ -58,7 +60,7 @@ import {
 } from "@/lib/cards/dfc";
 import { creatorBackBodyFor } from "@/lib/creator/saga-back";
 import { SAGA_TWO_FACES_COLOURLESS } from "@/lib/creator/saga-faces";
-import { dfcFamilyOf, dfcFrontColorError, dfcFrontTypeError, DFC_BACK_TYPE_REFUSED, DFC_COLORLESS_NEEDS_ARTIFACT, DFC_SEE_THROUGH_UNVERIFIED } from "@/lib/cards/dfc-gate";
+import { dfcBackTypeRefusalMessage, dfcFamilyOf, dfcFrontColorError, dfcFrontTypeError, DFC_BACK_TYPE_REFUSED, DFC_COLORLESS_NEEDS_ARTIFACT, DFC_COLORLESS_WALKER, DFC_SEE_THROUGH_UNVERIFIED } from "@/lib/cards/dfc-gate";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import {
   missingSecondFaceName,
@@ -347,12 +349,11 @@ export function cardFormSchemaFor(
       // transform front: dfcLayoutForCard.)
       const dfcLayout = dfcLayoutForCard(dfcKind, values.frame_style?.template);
       const dfcLook = dfcLookOf(values.frame_style?.template);
-      // A NEW battle's back typed Planeswalker (a split's right half carried
-      // onto the Battle kind): the creator offers no walker face until the
-      // walker face's editor (TODO 5.13d, dfcFaceTypeOffered — the bodies
-      // exist since 5.13b), so it is refused here in its old words. Never on
-      // an edit or a remix: a battle that holds such a back as a legacy back
-      // keeps it there, as the gate does.
+      // A NEW battle's back typed Planeswalker where the creator offers no
+      // walker face (dfcFaceTypeOffered — offered since the walker faces'
+      // editor, TODO 5.13d, so this never fires today) is refused in its old
+      // words. Never on an edit or a remix: a battle that holds such a back
+      // as a legacy back keeps it there, as the gate does.
       if (
         backBody.mode === "create" &&
         isBattleFront(values.frame_style?.template) &&
@@ -363,10 +364,14 @@ export function cardFormSchemaFor(
       }
       if (dfcLayout && (isSagaFront(values.frame_style?.template) || dfcFrontBodyFor(dfcKind, values.card_type, dfcLook))) {
         // (The server gate's type rule — a face type with a back body for
-        // the layout — as the CREATOR offers it: no planeswalker until the
-        // walker face's editor, TODO 5.13d; dfcFaceTypeOffered.)
+        // the layout — as the CREATOR offers it: dfcFaceTypeOffered.)
+        const backRefusal = dfcBackTypeRefusal(values.frame_style?.template, back.card_type);
         if (!isDfcFaceType(back.card_type) || !dfcFaceTypeOffered(dfcLayout, "back", back.card_type)) {
           ctx.addIssue({ code: "custom", path: ["back_face", "card_type"], message: DFC_BACK_TYPE_REFUSED });
+        } else if (backRefusal) {
+          // The combos print never made (TODO 5.13d): a walker front's back
+          // is a walker, the saga front's never one — the server gate's rule.
+          ctx.addIssue({ code: "custom", path: ["back_face", "card_type"], message: dfcBackTypeRefusalMessage(backRefusal) });
         } else {
           // The body the save stores — the server gate's answer
           // (backBodyFor: a Saga back on `sagadfcback` where it is verified,
@@ -400,10 +405,13 @@ export function cardFormSchemaFor(
               ctx.addIssue({ code: "custom", path: ["back_face", "color_identity"], message: SAGA_TWO_FACES_COLOURLESS });
             } else {
               // (The see-through `c` of the modal back, TODO 5.11a, not
-              // ticked yet: the face's words are fine, the frame isn't.)
-              const message = colorlessFaceFits(body, { cardType: back.card_type, supertype: back.supertype })
-                ? DFC_SEE_THROUGH_UNVERIFIED
-                : DFC_COLORLESS_NEEDS_ARTIFACT;
+              // ticked yet: the face's words are fine, the frame isn't. A
+              // walker back is never colourless — TODO 5.13b.)
+              const message = dfcBodyOf(body)?.walker
+                ? DFC_COLORLESS_WALKER
+                : colorlessFaceFits(body, { cardType: back.card_type, supertype: back.supertype })
+                  ? DFC_SEE_THROUGH_UNVERIFIED
+                  : DFC_COLORLESS_NEEDS_ARTIFACT;
               ctx.addIssue({ code: "custom", path: ["back_face", "color_identity"], message });
             }
           }
@@ -415,7 +423,9 @@ export function cardFormSchemaFor(
     // Mirrors runSubmit's kind routing exactly: planeswalkers/sagas submit
     // their (filtered) structured rows and a serialized rules_text — the raw
     // textarea only ships when no rows survive, so it's only validated then.
-    const submitKind = kindFromCard(
+    // (A double-faced card's walker FRONT submits its rows as a walker does
+    // — TODO 5.13d, rowsKindFromCard.)
+    const submitKind = rowsKindFromCard(
       values.card_type,
       values.frame_style?.template,
     );

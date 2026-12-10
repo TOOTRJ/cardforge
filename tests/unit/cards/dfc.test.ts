@@ -35,15 +35,15 @@ import { SAVED_DFC_ICON_FAMILY_VALUES, WALKER_FACES_SAVABLE } from "@/lib/cards/
 // ---------------------------------------------------------------------------
 
 describe("the vocabulary", () => {
-  it("six families a face draws, five a save reads, arrows the default (owner decision Q5); the spark (TODO 5.13a) draws since its walker back exists (5.13b) and saves once walker faces do (5.13d)", () => {
+  it("six families a face draws and a save reads, arrows the default (owner decision Q5); the spark (TODO 5.13a) draws since its walker back exists (5.13b) and saves since walker faces do (5.13d)", () => {
     expect([...DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan", "spark"]);
     expect([...SAVABLE_DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan", "spark"]);
-    expect([...SAVED_DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan"]);
-    expect(WALKER_FACES_SAVABLE).toBe(false);
+    expect([...SAVED_DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan", "spark"]);
+    expect(WALKER_FACES_SAVABLE).toBe(true);
     expect(DEFAULT_DFC_ICON).toBe("arrows");
     for (const family of SAVABLE_DFC_ICON_FAMILY_VALUES) expect(isDrawnDfcIconFamily(family), family).toBe(true);
     for (const family of SAVED_DFC_ICON_FAMILY_VALUES) expect(isDfcIconFamily(family), family).toBe(true);
-    expect(isDfcIconFamily("spark")).toBe(false);
+    expect(isDfcIconFamily("spark")).toBe(true);
     for (const bad of ["Spark", "Arrows", "", null, undefined, 1, true, {}, ["arrows"]]) {
       expect(isDfcIconFamily(bad), String(bad)).toBe(false);
       expect(isDrawnDfcIconFamily(bad), String(bad)).toBe(false);

@@ -6,8 +6,9 @@ import { describe, expect, it, vi } from "vitest";
 //   • `m15pw` declared as a transform walker FRONT body and
 //     `m15borderlesspw` as a transform walker BACK body (the body tables'
 //     walker rows are 5.13b's REAL bodies, which no stand-in replaces);
-//   • walker faces savable (WALKER_FACES_SAVABLE, TODO 5.13d — off in the
-//     real module until then), so the spark is a family the save reads.
+//   • walker faces savable (WALKER_FACES_SAVABLE — on in the real module
+//     since TODO 5.13d; mocked on here all the same), so the spark is a
+//     family the save reads.
 // The real-profile half is dfc-walker-plumbing.test.ts.
 // ---------------------------------------------------------------------------
 

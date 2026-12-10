@@ -201,7 +201,10 @@ describe("createCardAction on a transform front", () => {
 
   it.each([
     ["no back face", { back_face: null }, "back_face.frame_style", DFC_NEEDS_BACK_FACE],
-    ["a walker back", { back_face: { ...BACK, card_type: "planeswalker" } }, "back_face.card_type", DFC_BACK_TYPE_REFUSED],
+    // (A walker back saves on its walker body since TODO 5.13d — never on
+    // the spell ▼ back named for it.)
+    ["a walker back naming the spell back", { back_face: { ...BACK, card_type: "planeswalker", frame_style: { template: "m15dfcback" } } }, "back_face.frame_style", DFC_BACK_BODY_MISMATCH],
+    ["a battle back", { back_face: { ...BACK, card_type: "battle" } }, "back_face.card_type", DFC_BACK_TYPE_REFUSED],
     ["a crafted other body", { back_face: { ...BACK, frame_style: { template: "m15dfcbackleft" } } }, "back_face.frame_style", DFC_BACK_BODY_MISMATCH],
     ["a colourless Eldrazi back", { back_face: { ...BACK, color_identity: ["colorless"] } }, "back_face.color_identity", DFC_COLORLESS_NEEDS_ARTIFACT],
   ])("refuses %s and writes nothing", async (_label, over, field, message) => {

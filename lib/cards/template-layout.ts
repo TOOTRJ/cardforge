@@ -770,9 +770,8 @@ export type DfcProfile = {
    *  face on a walker body (the gate refuses both, lib/cards/dfc-gate.ts).
    *  The transform walker bodies are 5.13b's (m15pwdfcfront and the three
    *  backs, in lib/cards/dfc.ts's body tables); the modal ones 5.13c's
-   *  (m15pwmdfcfront / m15pwmdfcback) declare it with no row of those
-   *  tables until the editor's walker faces (5.13d), so a planeswalker face
-   *  of a modal card still has no body. */
+   *  (m15pwmdfcfront / m15pwmdfcback), in those tables since the editor's
+   *  walker faces (5.13d). */
   walker?: true;
 };
 
@@ -10799,10 +10798,9 @@ const M15MDFCLANDBACK: FrameProfile = {
 //     modal back prints one), the shield and rows the front's.
 // No crown (a walker prints none), no pairs (4.6's walker pairs, then
 // 5.13g), no holofoil stamp (m15pw's notch would paint over the strip's
-// chevron; no modal body has one yet). Declared bodies (`dfc.walker`) with
-// no row in lib/cards/dfc.ts's tables yet: the editor's walker faces (5.13d)
-// bring the rows, so nothing is offered before them. Additions: no stored
-// card sits on them, no bump.
+// chevron; no modal body has one yet). Declared bodies (`dfc.walker`); their
+// rows in lib/cards/dfc.ts's tables came with the editor's walker faces
+// (5.13d). Additions: no stored card sits on them, no bump.
 // ---------------------------------------------------------------------------
 
 /** Where the modal walker bodies' ability rows END, %H (owner Q6): the

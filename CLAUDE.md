@@ -324,22 +324,30 @@ Rules and gotchas:
   `DFC_FACE_TYPES` holds the planeswalker; what a gate admits is
   `dfcFaceTypeSavable` — a body (`dfcFaceTypeHasBody`, any look or family)
   AND, for a walker face, `WALKER_FACES_SAVABLE` (`lib/cards/walker-faces.ts`:
-  OFF until the walker editor, 5.13d, turns it on with the creator's
+  ON since the walker editor, 5.13d, with the creator's
   `WALKER_FACES_IN_CREATOR` — never one without the other: a walker face the
   server took that the creator can't open is un-editable). The TRANSFORM
-  walker bodies exist and DRAW since 5.13b (`m15pwdfcfront`; the backs by family,
+  walker bodies are 5.13b's (`m15pwdfcfront`; the backs by family,
   owner Q2: `m15pwdfcbackspark` the spark's LIGHT bars, `m15pwdfcbackleft`
   the other left families' dark bars, `m15pwdfcback` the ▼; PipGlyph's own
   masters, `scripts/build-dfc-walker-frames.mjs`, w u b r g m only — a
   walker face is never colourless, `DFC_COLORLESS_WALKER`), the modal ones
-  are 5.13c's (`m15pwmdfcfront` / `m15pwmdfcback`: DECLARED on their
-  profiles but in no row of `bodyFor`'s tables until 5.13d, so they offer
-  nothing and dress no saved face — `mdfc-walker-not-offered.test.ts`):
-  until the flag, every walker face is refused as a TYPE in
-  the old words on every save path (`dfc-walker-closed.test.ts`; the open
-  admissions, flag mocked on, `dfc-walker-open.test.ts`) —
-  and what a CHIP offers is `dfcFaceTypeOffered`: no planeswalker chip on
-  either face until its editor (`WALKER_FACES_IN_CREATOR`, 5.13d). A walker
+  5.13c's (`m15pwmdfcfront` / `m15pwmdfcback`, `bodyFor`'s `modal/*/walker`
+  rows since 5.13d — offered by the editor alone, `mdfc-walker-not-offered
+  .test.ts`); a chip offers `dfcFaceTypeOffered`. 5.13d (`docs/FRAMES.md`
+  "The walker faces' editor"): the combos print never made are refused
+  first by ONE rule (`dfcBackTypeRefusal` / `dfcFamilyFitsFront`, gate +
+  form + chips: a walker front's back is a walker, the saga front's never
+  one, no spark on the land front); a walker FRONT body is its double-faced
+  kind's (`TEMPLATE_KIND`) but no layout template of it (no tile, default,
+  AI frame or import landing); the front's rows are keyed by the FACE TYPE
+  (`rowsKindOf` / `rowsKindFromCard`: `panelConfigFor`, `submittedRulesOf`,
+  the form schema, hydration, the scan — never `kind === "planeswalker"`
+  alone); a walker BACK's rows are a VIEW of `back_face.rules_text` (owner
+  Q4, `lib/creator/back-walker-rows.ts`: nothing written on open, a changed
+  row rewrites its line alone), with its Loyalty field; a remix of a
+  walker-faced DFC keeps its front alone (owner Q10, `ownCardRemixFrame`);
+  the crafted saves are `dfc-walker-open.test.ts`. A walker
   body dresses a planeswalker face only (`dfcFrontTypeError`,
   `resolveDfcBackFace`); a BATTLE's planeswalker back that names no body is
   refused (never a new legacy back) but where the battle already holds one
@@ -352,11 +360,12 @@ Rules and gotchas:
   in `bodyFor`, the gate refuses it over another back
   (`DFC_SPARK_NEEDS_WALKER_BACK`), the creator's icon row offers it only with
   a planeswalker back, the save takes only `SAVED_DFC_ICON_FAMILY_VALUES`
-  (`lib/cards/walker-faces.ts`: the five until the flag) and the AI jobs
+  (`lib/cards/walker-faces.ts`: the six since the flag) and the AI jobs
   never (`DFC_NON_WALKER_ICON_FAMILIES`); every SAVE-side reader of the key
   goes through `isDfcIconFamily` (that list: the gate's `dfcFamilyOf`, the
-  anatomy normalizer, the creator's `savedDfcIconOf`), so a stored "spark"
-  (a direct write) edits and remixes as `arrows`; what a face DRAWS reads
+  anatomy normalizer, the creator's `savedDfcIconOf`) — a stored "spark"
+  over another back (a direct write) that an edit leaves alone reads as
+  `arrows` at the gate, never a new refusal; what a face DRAWS reads
   `isDrawnDfcIconFamily` (`SAVABLE_DFC_ICON_FAMILY_VALUES`, every family a
   back body exists for — a test holds it to `bodyFor`; `faces.ts
   dfcIconOf`): that row draws the spark. Its glyphs draw RE-CUT onto print (owner Q7): the

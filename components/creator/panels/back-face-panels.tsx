@@ -53,8 +53,13 @@ import { statVisibility } from "@/lib/creator/steps";
 import { PtNotDrawnNote, usePtNotDrawnNoteId } from "@/components/creator/pt-not-drawn-note";
 import { SECOND_FACE_NAME_HINT } from "@/lib/cards/second-face-name";
 import type { ArtWindow } from "@/lib/cards/art-positioner-window";
-import { DFC_FACE_TYPES, dfcFaceTypeOffered, dfcLookOf, type DfcLayout } from "@/lib/cards/dfc";
-import { dfcColorlessRefusal } from "@/lib/cards/dfc-gate";
+import { DFC_FACE_TYPES, bodyFor, dfcBackTypeRefusal, dfcBodyOf, dfcFaceTypeOffered, dfcLookOf, type DfcLayout } from "@/lib/cards/dfc";
+import { dfcBackTypeRefusalMessage, dfcColorlessRefusal, dfcFamilyOf } from "@/lib/cards/dfc-gate";
+import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
+import { BackWalkerRowsEditor } from "@/components/creator/panels/back-walker-rows-editor";
+// (…and on a borderless card: no borderless walker face yet, owner Q9.)
+import { BORDERLESS_NO_WALKER_FACE } from "@/components/creator/panels/dfc-setup-sections";
+import type { FrameProfile } from "@/lib/cards/template-layout";
 import {
   EMPTY_BACK_FACE,
   type BackFaceFormValues,
@@ -73,9 +78,9 @@ export const TRANSFORM_BACK_NO_COST_NOTE =
   "A transform card's back face has no mana cost — the card is cast as its front.";
 
 /** The back face types the creator offers on either layout
- *  (dfcFaceTypeOffered: a back body exists — and the planeswalker only once
- *  its editor does, TODO 5.13d) — the chips' and the locked rows' words; a
- *  back typed otherwise reads "Creature", as before. */
+ *  (dfcFaceTypeOffered: a back body exists — the planeswalker since its
+ *  editor, TODO 5.13d) — the chips' and the locked rows' words; a back typed
+ *  otherwise reads "Creature", as before. */
 const BACK_TYPE_OPTIONS: ChipOption<CardType>[] = CARD_TYPE_OPTIONS.filter(
   (option) =>
     (DFC_FACE_TYPES as readonly string[]).includes(option.value) &&
@@ -128,27 +133,54 @@ export function BackFaceFrameError() {
 // "Front face" row and the card's Color section are.
 // ---------------------------------------------------------------------------
 
-/** The back's TYPE: the body follows it (a land back wears the land back). */
-export function BackFaceTypeSection({ layout, backBody }: { layout: DfcLayout; backBody: FrameTemplate | null }) {
-  const { control, setValue, clearErrors } = useFormContext<FormValues>();
+/** Why the Planeswalker back chip is off where no walker back body is
+ *  published in any colour (TODO 5.13d: nothing is offered before the
+ *  owner's ticks). */
+export const BACK_WALKER_AWAITING = "Frames awaiting verification";
+
+/** The back's TYPE: the body follows it (a land back wears the land back,
+ *  a planeswalker back the walker back — TODO 5.13d). */
+export function BackFaceTypeSection({
+  layout,
+  backBody,
+  verifiedFrameKeys = null,
+}: {
+  layout: DfcLayout;
+  backBody: FrameTemplate | null;
+  /** The pickable combos: the Planeswalker chip is off until a walker back
+   *  body is published in some colour (null: not judged). */
+  verifiedFrameKeys?: ReadonlySet<string> | null;
+}) {
+  const { control, setValue, getValues, clearErrors } = useFormContext<FormValues>();
   const backType = useWatch({ control, name: "back_face.card_type" });
-  const frontTemplate = useWatch({ control, name: "frame_style.template" });
+  const [frontTemplate, dfcIcon] = useWatch({ control, name: ["frame_style.template", "frame_style.dfcIcon"] });
   const typeLabel = BACK_TYPE_OPTIONS.find((option) => option.value === backType)?.label ?? "Creature";
-  // A face type with no back body for the layout on any look — or the
-  // planeswalker, whose bodies exist (5.13b) but whose editor waits (TODO
-  // 5.13d, WALKER_FACES_IN_CREATOR) — isn't a chip at all —
-  // not even while the back holds it (a split's right half carried onto
-  // the kind): no chip is picked then, as before.
+  // A face type with no back body for the layout on any look isn't a chip
+  // at all — not even while the back holds it (a split's right half carried
+  // onto the kind): no chip is picked then, as before.
   const typeOptions = BACK_TYPE_OPTIONS.filter((option) => dfcFaceTypeOffered(layout, "back", option.value));
-  // A borderless card (TODO 5.7) has no borderless land back yet.
-  const borderless = dfcLookOf(frontTemplate) === "borderless";
-  const options = borderless
-    ? typeOptions.map((option) =>
-        option.value === "land" && backType !== "land"
-          ? { ...option, disabled: true, description: "The borderless frame has no land face yet" }
-          : option,
-      )
-    : typeOptions;
+  // A borderless card (TODO 5.7) has no borderless land back yet — nor a
+  // borderless walker face (owner Q9: later).
+  const look = dfcLookOf(frontTemplate);
+  const borderless = look === "borderless";
+  // The walker back body the card's family derives (a modal back has
+  // none): off until it is published in some colour.
+  const walkerBody = bodyFor(layout, "back", "planeswalker", dfcFamilyOf(dfcIcon), look);
+  const walkerAwaiting =
+    verifiedFrameKeys !== null &&
+    walkerBody !== null &&
+    !["w", "u", "b", "r", "g", "c", "m"].some((key) => isFrameComboAvailable(walkerBody, key, verifiedFrameKeys));
+  const options = typeOptions.map((option) => {
+    if (option.value === backType) return option;
+    // The combos print never made (TODO 5.13d): a walker front's back is a
+    // walker; the double-faced saga front's never one.
+    const refusal = dfcBackTypeRefusal(frontTemplate, option.value);
+    if (refusal) return { ...option, disabled: true, description: dfcBackTypeRefusalMessage(refusal) };
+    if (borderless && option.value === "land") return { ...option, disabled: true, description: "The borderless frame has no land face yet" };
+    if (option.value === "planeswalker" && borderless) return { ...option, disabled: true, description: BORDERLESS_NO_WALKER_FACE };
+    if (option.value === "planeswalker" && walkerAwaiting) return { ...option, disabled: true, description: BACK_WALKER_AWAITING };
+    return option;
+  });
   return (
     <SetupSection title="Back face" value={typeLabel} testId="dfc-back-type">
       <Controller
@@ -176,6 +208,15 @@ export function BackFaceTypeSection({ layout, backBody }: { layout: DfcLayout; b
               } else if (layout === "transform" && next !== "land" && field.value === "land") {
                 setValue("back_face.color_identity", [], { shouldDirty: true });
               }
+              // A planeswalker prints a loyalty and no power / toughness
+              // (TODO 5.13d): the stats it no longer shows are emptied,
+              // as the front's are at its save.
+              if (next === "planeswalker" && field.value !== "planeswalker") {
+                if (getValues("back_face.power")) setValue("back_face.power", "", { shouldDirty: true });
+                if (getValues("back_face.toughness")) setValue("back_face.toughness", "", { shouldDirty: true });
+              } else if (next !== "planeswalker" && field.value === "planeswalker" && getValues("back_face.loyalty")) {
+                setValue("back_face.loyalty", "", { shouldDirty: true });
+              }
               field.onChange(next);
             }}
             options={options}
@@ -183,7 +224,7 @@ export function BackFaceTypeSection({ layout, backBody }: { layout: DfcLayout; b
         )}
       />
       <p className="text-[11px] leading-4 text-subtle">
-        The back&apos;s type. A land back wears the land frame.
+        The back&apos;s type. A land back wears the land frame, a planeswalker the planeswalker frame.
         {backBody ? ` Frame: ${FRAME_TEMPLATE_LABELS[backBody]}.` : ""}
       </p>
     </SetupSection>
@@ -467,11 +508,46 @@ export function BackFaceRulesField({
   layout,
   backRulesTextRef,
   onInsertSymbol,
+  walker = null,
 }: {
   layout: BackLayout;
   /** Hoisted register("back_face.rules_text") — merged with the caret ref. */
   backRulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
   /** Caret-preserving symbol insertion into back_face.rules_text. */
+  onInsertSymbol: (token: string) => void;
+  /** A PLANESWALKER back on a walker body (TODO 5.13d): its rows editor —
+   *  a view of this same text (owner Q4) — with the body's profile (the
+   *  crowding note) and the text the card opened with (typography). */
+  walker?: {
+    profile: Pick<FrameProfile, "rules" | "loyalty" | "loyaltyRows" | "symbolStyle"> | null;
+    openedRulesText: string | null;
+  } | null;
+}) {
+  if (walker) {
+    return (
+      <BackWalkerRowsEditor
+        profile={walker.profile}
+        openedRulesText={walker.openedRulesText}
+        backRulesTextRef={backRulesTextRef}
+      />
+    );
+  }
+  return <BackFaceRulesText layout={layout} backRulesTextRef={backRulesTextRef} onInsertSymbol={onInsertSymbol} />;
+}
+
+/** Whether a back face DRAWS loyalty rows: a planeswalker on a walker body
+ *  (TODO 5.13d). */
+export function backIsWalkerOnBody(backType: string | null | undefined, backBody: FrameTemplate | null | undefined): boolean {
+  return backType === "planeswalker" && Boolean(backBody && dfcBodyOf(backBody)?.walker);
+}
+
+function BackFaceRulesText({
+  layout,
+  backRulesTextRef,
+  onInsertSymbol,
+}: {
+  layout: BackLayout;
+  backRulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
   onInsertSymbol: (token: string) => void;
 }) {
   const {
@@ -543,6 +619,21 @@ export function BackFaceStatsFields({ backBody }: { backBody: FrameTemplate | nu
   const statVis = statVisibility(backType, parseSubtypes(backSubtypes ?? ""), backSupertype);
   // The "this frame draws no power / toughness" note describes both inputs.
   const ptNoteId = usePtNotDrawnNoteId({ face: "second", backBody });
+  // A planeswalker back's starting loyalty (TODO 5.13d), on its body's
+  // shield — the front's Loyalty field's twin.
+  if (statVis.loyalty) {
+    return (
+      <FieldGroup label="Loyalty" helper="The back face's starting loyalty, printed in its shield." error={errors.back_face?.loyalty?.message}>
+        <input
+          {...register("back_face.loyalty")}
+          placeholder="4"
+          inputMode="numeric"
+          className={inputClass(Boolean(errors.back_face?.loyalty))}
+          autoComplete="off"
+        />
+      </FieldGroup>
+    );
+  }
   if (!statVis.pt) return null;
   return (
     <div className="grid gap-4 sm:grid-cols-2">

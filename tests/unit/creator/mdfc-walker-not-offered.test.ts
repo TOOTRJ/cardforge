@@ -22,17 +22,15 @@ import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import { allFixturePrintings } from "../scryfall/fixture-printings";
 
 // ---------------------------------------------------------------------------
-// TODO 5.13c: the modal walker bodies are DECLARED and drawn, and offered by
-// NOTHING until the editor's walker faces (5.13d) add their rows to the body
-// tables — ticked or not. The frame-picker recording
-// (frame-picker-groups.test.ts) leaves every new template out of its
-// comparison, so this file asks each offer path directly, with EVERY combo
-// verified (the bodies' own included): the kinds' galleries and skins, the
-// save's double-faced gate, the double-faced front and back bodies, the random and
-// requested frames of the AI card job, the AI dialog's frames, every
-// fixture printing's import (match, chooser, landing) and remix, and the
-// remix of an own card. When 5.13d offers them, this file is where it says
-// so.
+// TODO 5.13c: the modal walker bodies are DECLARED and drawn. Since the
+// editor's walker faces (5.13d) they are offered by the EDITOR alone — the
+// body tables' `modal/*/walker` rows: a modal card's planeswalker face, its
+// Front face row and its back's type, through the save's gate — and by
+// nothing else, ticked or not: no kind's gallery or skin (they are no
+// layout templates), no AI frame (owner Q10), no import or chooser (5.13e),
+// no remix. The frame-picker recording (frame-picker-groups.test.ts) leaves
+// every new template out of its comparison, so this file asks each offer
+// path directly, with EVERY combo verified (the bodies' own included).
 // ---------------------------------------------------------------------------
 
 const WALKERS: readonly FrameTemplate[] = ["m15pwmdfcfront", "m15pwmdfcback"];
@@ -41,29 +39,37 @@ const names = (value: unknown) => /m15pwmdfc(front|back)/.test(JSON.stringify(va
 const DFC_LOOK_VALUES: readonly DfcLook[] = ["bordered", "borderless"];
 const IDENTITIES: ColorIdentity[][] = [[], ["white"], ["blue"], ["black"], ["red"], ["green"], ["white", "blue"], ["black", "red", "green"]];
 
-describe("the modal walker bodies are offered by nothing before 5.13d", () => {
+describe("the modal walker bodies are offered by the editor's walker faces alone (5.13d)", () => {
   it("are real templates (the guard below is not vacuous)", () => {
     for (const t of WALKERS) expect(FRAME_TEMPLATE_VALUES).toContain(t);
     expect(names({ template: "m15pwmdfcfront" })).toBe(true);
   });
 
-  it("no kind's gallery, skin or gate takes them; no body table names them", () => {
+  it("no kind's gallery, skin or gate takes them; the body tables name them for a modal card's planeswalker face alone", () => {
     for (const kind of CARD_KIND_VALUES) {
       expect(names(framesForKind(kind, EVERY)), kind).toBe(false);
       for (const base of FRAME_TEMPLATE_VALUES) expect(skinVariantsFor(kind, base).filter((t) => WALKERS.includes(t)), `${kind}/${base}`).toEqual([]);
       for (const t of WALKERS) expect(templateSupportsKind(t, kind), `${t}/${kind}`).toBe(false);
       for (const type of [...CARD_TYPE_VALUES, null] as (CardType | null)[])
-        for (const look of DFC_LOOK_VALUES) expect(WALKERS, `${kind}/${type}/${look}`).not.toContain(dfcFrontBodyFor(kind, type, look));
+        for (const look of DFC_LOOK_VALUES) {
+          // (The Front face row's Planeswalker chip on a bordered modal card.)
+          if (kind === "mdfc" && type === "planeswalker" && look === "bordered") expect(dfcFrontBodyFor(kind, type, look)).toBe("m15pwmdfcfront");
+          else expect(WALKERS, `${kind}/${type}/${look}`).not.toContain(dfcFrontBodyFor(kind, type, look));
+        }
     }
     for (const layout of ["transform", "modal"] as const)
       for (const role of ["front", "back"] as const)
         for (const type of [...CARD_TYPE_VALUES, null])
           for (const family of DFC_ICON_FAMILY_VALUES)
-            for (const look of DFC_LOOK_VALUES) expect(WALKERS, `${layout}/${role}/${type}/${family}/${look}`).not.toContain(bodyFor(layout, role, type, family, look));
-    // The save's double-faced gate refuses every card type on the walker
-    // FRONT (no face type has the body until 5.13d's rows) — a planeswalker
-    // included, though the kind gate alone would let one through.
-    for (const type of [...CARD_TYPE_VALUES, null]) expect(dfcFrontTypeError("m15pwmdfcfront", type), String(type)).not.toBeNull();
+            for (const look of DFC_LOOK_VALUES) {
+              const body = bodyFor(layout, role, type, family, look);
+              const editor = layout === "modal" && type === "planeswalker" && look === "bordered";
+              if (editor) expect(body, `${role}/${family}`).toBe(role === "front" ? "m15pwmdfcfront" : "m15pwmdfcback");
+              else expect(WALKERS, `${layout}/${role}/${type}/${family}/${look}`).not.toContain(body);
+            }
+    // The save's double-faced gate takes a planeswalker on the walker FRONT
+    // and nothing else.
+    for (const type of [...CARD_TYPE_VALUES, null]) expect(dfcFrontTypeError("m15pwmdfcfront", type) === null, String(type)).toBe(type === "planeswalker");
     expect(frameKindGateError("m15pwmdfcfront", { cardType: "planeswalker", supertype: "Legendary", subtypes: ["Rowan"], title: "Rowan", rulesText: "+1: A." })).toBeNull();
   });
 

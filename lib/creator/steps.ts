@@ -18,6 +18,7 @@ import { getFrameProfile } from "@/lib/cards/template-layout";
 import {
   KIND_DEFS,
   dfcLayoutForKind,
+  rowsKindOf,
   templatePaintsSecondFace,
   type CardKind,
 } from "@/lib/creator/card-kinds";
@@ -300,10 +301,13 @@ export type KindPanelConfig = {
 
 export function panelConfigFor(ctx: StepContext): KindPanelConfig {
   const kind = ctx.kind;
+  // (A double-faced card whose FRONT face is a planeswalker edits its rows
+  // as the Planeswalker kind does — TODO 5.13d, rowsKindOf: keyed by the
+  // face type, never the kind alone.)
   const textVariant =
     kind === "saga" || kind === "adventure" || kind === "flip"
       ? kind
-      : kind === "planeswalker"
+      : rowsKindOf(kind, ctx.cardType) === "planeswalker"
         ? ("loyalty" as const)
         : kind === "split" || kind === "aftermath" || kind === "room"
           ? ("split" as const)

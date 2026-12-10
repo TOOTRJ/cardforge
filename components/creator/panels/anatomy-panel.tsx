@@ -44,7 +44,7 @@
 // owner of a stored multicolour card switches the frame on (owner decision
 // 2026-09-29: never derived at render, never a silent re-colour).
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useFormContext, useWatch, type UseFormReturn } from "react-hook-form";
 import { ChipGroup, type ChipOption } from "@/components/ui/chip-group";
 import { cn } from "@/lib/utils";
@@ -53,14 +53,14 @@ import {
   frameBorderColorsOf,
   frameStyleWithPick,
   pairColorIdentity,
-  offersTwoColor,
   twoColorDressOf,
   twoColorFromCost,
   twoColorPairOf,
+  twoColorSwitchFaces,
   type FrameAnatomyKey,
   type TwoColorPair,
 } from "@/lib/cards/anatomy";
-import { useLegendaryVariation } from "@/components/creator/panels/legendary-variation";
+import { DerivedBackBodyContext, useLegendaryVariation } from "@/components/creator/panels/legendary-variation";
 import { drawsPartColor, partColorFromCost, samePartColor } from "@/lib/cards/part-color";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
@@ -390,6 +390,15 @@ export function SecondPartColorRow({
 export const HYBRID_FALLBACK_NOTE =
   "This frame has no hybrid version yet, so an all-hybrid cost gets its split two-colour frame.";
 
+/** Under the two-colour switch of a double-faced card whose BACK alone is
+ *  two colours (TODO 5.13d): the one switch dresses that face. */
+export const TWO_COLOR_BACK_ONLY_NOTE =
+  "Only the back face is two colours: this switch draws its two-colour frame (the front stays as it is).";
+
+/** The two notes' ids — the switch's description names them. */
+const TWO_COLOR_HYBRID_NOTE_ID = "anatomy-twoColor-hybrid-note";
+const TWO_COLOR_BACK_NOTE_ID = "anatomy-twoColor-back-note";
+
 const PAIR_COLORS = ["white", "blue", "black", "red", "green"] as const;
 type PairColor = (typeof PAIR_COLORS)[number];
 
@@ -510,6 +519,7 @@ export function SwitchRow({
   help,
   onToggle,
   children,
+  describedBy = [],
 }: {
   anatomy: SwitchKey;
   on: boolean;
@@ -518,6 +528,9 @@ export function SwitchRow({
   help?: string;
   onToggle: (next: boolean) => void;
   children?: React.ReactNode;
+  /** The ids of the notes under the switch (in `children`) that describe
+   *  it too — after the help, in the order they are drawn. */
+  describedBy?: readonly string[];
 }) {
   const copy = help ? { ...ANATOMY_COPY[anatomy], help } : ANATOMY_COPY[anatomy];
   const helpId = `anatomy-${anatomy}-help`;
@@ -540,7 +553,7 @@ export function SwitchRow({
           role="switch"
           aria-checked={on}
           aria-label={copy.label}
-          aria-describedby={helpId}
+          aria-describedby={[helpId, ...describedBy].join(" ")}
           onClick={() => onToggle(!on)}
           className={cn(
             "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -662,7 +675,7 @@ export function AnatomyPanel({
   pairRow?: boolean;
 }) {
   const { control, setValue, getValues, formState, clearErrors } = useFormContext<FormValues>();
-  const [template, crown, twoColor, cardType, cost, colorIdentity, border, partColor, backCost, backColors] = useWatch({
+  const [template, crown, twoColor, cardType, cost, colorIdentity, border, partColor, backCost, backColors, backType] = useWatch({
     control,
     name: [
       "frame_style.template",
@@ -675,8 +688,12 @@ export function AnatomyPanel({
       "frame_style.partColor",
       "back_face.cost",
       "back_face.color_identity",
+      "back_face.card_type",
     ],
   });
+  // The body the form derives for a double-faced card's back (the live
+  // preview's and the save's) — undefined outside the form, null with none.
+  const derivedBackBody = useContext(DerivedBackBodyContext);
   const anatomy = frameAnatomyOf(template);
   const colors = (colorIdentity ?? []) as ColorIdentity[];
   const pair = twoColorPairOf(colors);
@@ -699,7 +716,18 @@ export function AnatomyPanel({
   // the cost contradicts — and never a LAND on a nonland frame (a two-colour
   // land stored with no template draws on m15, whose gold-split isn't a
   // land's; owner round 17: hidden, with its hint).
-  const showTwoColor = which.includes("twoColor") && offersTwoColor(colors, cost, { template, cardType });
+  // …and a double-faced card's BACK (TODO 5.13d, #905's check): the ONE
+  // switch dresses both faces, so it shows where EITHER would draw a pair —
+  // a mono front over a two-colour back (MH3 #237's shape) included, which
+  // a new card starts on (NEW_CARD_ANATOMY) and must be able to turn off.
+  const ownBackColors = (backColors ?? []) as ColorIdentity[];
+  const twoColorFaces = twoColorSwitchFaces(
+    { template, cardType, colors, cost },
+    derivedBackBody
+      ? { template: derivedBackBody, cardType: backType, colors: ownBackColors.length > 0 ? ownBackColors : colors, cost: backCost }
+      : null,
+  );
+  const showTwoColor = which.includes("twoColor") && (twoColorFaces.front || twoColorFaces.back);
   // The border (TODO 4.30, 4.69): wherever the frame draws a coloured one,
   // whatever the card's type or colours.
   const borderColors = frameBorderColorsOf(template);
@@ -749,22 +777,34 @@ export function AnatomyPanel({
             anatomy="twoColor"
             on={twoColor === true}
             hint={hintFor("twoColor", twoColor === true)}
+            // (The notes under it are part of its description — a screen
+            // reader hears which face it dresses, and the hybrid fallback.)
+            describedBy={[
+              ...(hybridFallback && twoColorFaces.front ? [TWO_COLOR_HYBRID_NOTE_ID] : []),
+              ...(twoColorFaces.back && !twoColorFaces.front ? [TWO_COLOR_BACK_NOTE_ID] : []),
+            ]}
             onToggle={(next) => {
               setSwitch("twoColor", next);
               // Switching it on pre-fills a missing pair from the cost for
-              // the owner to confirm below (never at render).
-              if (next && !pair) {
+              // the owner to confirm below (never at render) — the front's,
+              // where the front is what it dresses.
+              if (next && !pair && twoColorFaces.front) {
                 const fromCost = twoColorFromCost(cost);
                 if (fromCost) setPair(fromCost);
               }
             }}
           >
-            {hybridFallback ? (
-              <p className="text-xs leading-5 text-muted" data-testid="anatomy-note-twoColor">
+            {hybridFallback && twoColorFaces.front ? (
+              <p id={TWO_COLOR_HYBRID_NOTE_ID} className="text-xs leading-5 text-muted" data-testid="anatomy-note-twoColor">
                 {HYBRID_FALLBACK_NOTE}
               </p>
             ) : null}
-            {pairRow && twoColor === true && pairEditable ? (
+            {twoColorFaces.back && !twoColorFaces.front ? (
+              <p id={TWO_COLOR_BACK_NOTE_ID} className="text-xs leading-5 text-muted" data-testid="anatomy-note-twoColor-back">
+                {TWO_COLOR_BACK_ONLY_NOTE}
+              </p>
+            ) : null}
+            {pairRow && twoColor === true && pairEditable && twoColorFaces.front ? (
               <TwoColorPairRow
                 pair={pair}
                 onChange={(next) => {

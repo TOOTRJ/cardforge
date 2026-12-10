@@ -26,7 +26,7 @@ import { isFuseFrame, withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import { fuseBarText } from "@/lib/cards/fuse";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { extendedArtDressFor, kindFromCard, templatePaintsSecondFace, typeWordFrameFor } from "@/lib/creator/card-kinds";
-import { IXALAN_LAND_BACK_BODY, bodyFor, dfcBodyOf, dfcLookOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
+import { IXALAN_LAND_BACK_BODY, bodyFor, dfcBodyOf, dfcFaceKindOf, dfcLookOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
 import {
   FRAME_TEMPLATE_VALUES,
   PREMIUM_FRAME_TEMPLATES,
@@ -515,6 +515,11 @@ function keptOwnFrame(
     // (A battle whose back can't follow it is the one-faced battle.)
     const oneFaced = isBattleFront(template) ? { frame_template: template } : {};
     if (options.singleFace || !back) return oneFaced;
+    // A card with a PLANESWALKER face — its front or its back — remixes its
+    // front alone, as before the walker faces (owner Q10, TODO 5.13d: the
+    // AI designs no walker face; its own follow-up teaches it): the default
+    // landing, one face, one credit — a battle's front on its own frame.
+    if (dfcFaceKindOf(source.card_type) === "walker" || dfcFaceKindOf(back.card_type) === "walker") return oneFaced;
     if (
       dfcFrontColorError(
         template,

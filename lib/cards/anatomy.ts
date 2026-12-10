@@ -274,9 +274,8 @@ export function isRulesAlign(value: unknown): value is RulesAlign {
 }
 
 /** lib/cards/dfc.ts isDfcIconFamily (this module sits below it): a family
- *  the save takes (lib/cards/walker-faces.ts SAVED_DFC_ICON_FAMILY_VALUES) —
- *  a stored "spark" reads as none until walker faces are savable (TODO
- *  5.13d), as it did before 5.13a. */
+ *  the save takes (lib/cards/walker-faces.ts SAVED_DFC_ICON_FAMILY_VALUES —
+ *  the spark since walker faces are savable, TODO 5.13d). */
 function isDfcIconFamily(value: unknown): value is DfcIconFamily {
   return typeof value === "string" && (SAVED_DFC_ICON_FAMILY_VALUES as readonly string[]).includes(value);
 }
@@ -680,6 +679,39 @@ export function offersTwoColor(
   const identity = colors ?? [];
   if (!identity.includes("multicolor") || identity.some((color) => WORD_LETTER[color] !== undefined)) return false;
   return twoColorFromCost(cost) !== null || colouredPips(cost).length === 0;
+}
+
+/** One face as the two-colour switch reads it: its frame, type, the colour
+ *  it wears and its cost. */
+export type TwoColorFace = {
+  template: FrameTemplate | string | null | undefined;
+  cardType: string | null | undefined;
+  colors: readonly ColorIdentity[] | null | undefined;
+  cost: string | null | undefined;
+};
+
+/**
+ * Which faces of a card the ONE two-colour switch (`frame_style.twoColor`)
+ * dresses (TODO 5.13d, #905's check): the front where offersTwoColor reads
+ * its own colours on its own frame; a double-faced card's BACK where it
+ * would DRAW a pair — the colour it wears is a pair (it has no row of its
+ * own to name one: its colour chips do) on the BODY the form derives for it
+ * — and only while the front's frame keeps the switch at the save
+ * (normalizeAnatomy keeps `twoColor` by the FRONT template's pairs). So a
+ * mono creature front over a two-colour back — MH3 #237's shape, KHM #114
+ * — offers the switch that turns the back's pair off, which a new card
+ * starts on (NEW_CARD_ANATOMY).
+ */
+export function twoColorSwitchFaces(front: TwoColorFace, back: TwoColorFace | null): { front: boolean; back: boolean } {
+  return {
+    front: offersTwoColor(front.colors, front.cost, front),
+    back:
+      back !== null &&
+      Boolean(back.template) &&
+      twoColorFitsTemplate(front.template, front.cardType) &&
+      twoColorFitsTemplate(back.template, back.cardType) &&
+      twoColorPairOf(back.colors) !== null,
+  };
 }
 
 /**

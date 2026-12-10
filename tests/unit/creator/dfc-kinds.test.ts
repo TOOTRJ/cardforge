@@ -21,7 +21,7 @@ import { panelConfigFor } from "@/lib/creator/steps";
 import { frameAnatomyPatchFor } from "@/lib/creator/revise";
 import { cardFormSchema } from "@/lib/creator/form-schema";
 import { EMPTY_BACK_FACE, EMPTY_WATERMARK, type FormValues } from "@/lib/creator/form-types";
-import { DFC_BACK_TYPE_REFUSED, DFC_COLORLESS_NEEDS_ARTIFACT } from "@/lib/cards/dfc-gate";
+import { DFC_BACK_TYPE_REFUSED, DFC_COLORLESS_NEEDS_ARTIFACT, DFC_COLORLESS_WALKER, DFC_WALKER_FRONT_NEEDS_WALKER_BACK } from "@/lib/cards/dfc-gate";
 import type { Card } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -183,9 +183,15 @@ describe("the form schema's back-face rules on a transform card", () => {
   const issueAt = (v: FormValues, path: string) =>
     cardFormSchema.safeParse(v).error?.issues.find((i) => i.path.join(".") === path)?.message ?? null;
 
-  it("accepts the shape the panel produces; refuses a walker back and a colourless non-artifact back; an artifact back may be colourless", () => {
+  it("accepts the shape the panel produces; refuses a battle back and a colourless non-artifact back; an artifact back may be colourless; a walker back is a face since TODO 5.13d — never colourless, and the only back of a walker front", () => {
     expect(cardFormSchema.safeParse(values()).success).toBe(true);
-    expect(issueAt(values({ back_face: { ...values().back_face, card_type: "planeswalker" } }), "back_face.card_type")).toBe(DFC_BACK_TYPE_REFUSED);
+    expect(issueAt(values({ back_face: { ...values().back_face, card_type: "battle" } }), "back_face.card_type")).toBe(DFC_BACK_TYPE_REFUSED);
+    expect(issueAt(values({ back_face: { ...values().back_face, card_type: "planeswalker" } }), "back_face.card_type")).toBeNull();
+    expect(issueAt(values({ back_face: { ...values().back_face, card_type: "planeswalker", color_identity: ["colorless"] } }), "back_face.color_identity")).toBe(DFC_COLORLESS_WALKER);
+    // A walker front's back is a walker (never printed otherwise).
+    const walkerFront = { card_type: "planeswalker" as const, frame_style: { finish: "regular" as const, template: "m15pwdfcfront" as const } };
+    expect(issueAt(values(walkerFront), "back_face.card_type")).toBe(DFC_WALKER_FRONT_NEEDS_WALKER_BACK);
+    expect(issueAt(values({ ...walkerFront, back_face: { ...values().back_face, card_type: "planeswalker" } }), "back_face.card_type")).toBeNull();
     expect(issueAt(values({ back_face: { ...values().back_face, color_identity: ["colorless"] } }), "back_face.color_identity")).toBe(DFC_COLORLESS_NEEDS_ARTIFACT);
     // The front's colour when the back names none: a colourless front.
     expect(issueAt(values({ color_identity: ["colorless"] }), "back_face.color_identity")).toBe(DFC_COLORLESS_NEEDS_ARTIFACT);

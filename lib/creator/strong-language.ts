@@ -12,7 +12,7 @@ import {
   languageForcesPrivateByVisibility,
   type ProfanityField,
 } from "@/lib/moderation/profanity";
-import { kindFromCard } from "@/lib/creator/card-kinds";
+import { rowsKindFromCard } from "@/lib/creator/card-kinds";
 import type { FormValues } from "@/lib/creator/form-types";
 import { submittedRulesOf, type SubmittedRulesOptions } from "@/lib/creator/structured-rules";
 import type { Card, Visibility } from "@/types/card";
@@ -43,7 +43,9 @@ export type CreatorLanguageContext = {
  *  kind switch), so a word taken out of a row stayed in it, and the saga
  *  creature's box was read nowhere. */
 function scanOf(values: FormValues, context: CreatorLanguageContext) {
-  const rules = submittedRulesOf(kindFromCard(values.card_type, values.frame_style?.template), values, context.rules ?? {});
+  // (A double-faced card's walker FRONT saves its rows as a walker does —
+  // TODO 5.13d, rowsKindFromCard.)
+  const rules = submittedRulesOf(rowsKindFromCard(values.card_type, values.frame_style?.template), values, context.rules ?? {});
   return {
     title: values.title,
     nickname: values.nickname,

@@ -332,6 +332,7 @@ export function CardSetupPanel({
   // keeps its own.
   const providedSeeds = useProvidedBorrowedWordSeeds();
   const watchedTemplate = useWatch({ control, name: "frame_style.template" });
+  const backFaceType = useWatch({ control, name: "back_face.card_type" });
   const ownSeeds = useBorrowedWordSeedsOwner(
     { getValues, setValue },
     { kind, template: watchedTemplate, enabled: providedSeeds === null },
@@ -432,6 +433,10 @@ export function CardSetupPanel({
             <DfcIconFamilySection
               family={dfcIcon}
               look={dfcLookOf(watchedTemplate)}
+              // The spark is a walker back's alone (owner Q3), never on the
+              // land front (TODO 5.13d).
+              backFaceType={backFaceType}
+              frontTemplate={watchedTemplate}
               onChange={(next) => {
                 clearErrors("frame_style");
                 setValue("frame_style.dfcIcon", next, { shouldDirty: true });

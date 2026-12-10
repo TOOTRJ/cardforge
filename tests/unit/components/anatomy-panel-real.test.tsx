@@ -188,11 +188,17 @@ describe("a hybrid artifact (m15artifact has no hybrid dress yet)", () => {
     render(<Harness stored template="m15artifact" cardType="artifact" cost="{W/U}{W/U}" colors={["white", "blue"]} />);
     expect(twoColorSwitch()).not.toBeNull();
     expect(screen.getByTestId("anatomy-note-twoColor").textContent).toBe(HYBRID_FALLBACK_NOTE);
+    // …and the note is part of the switch's description, after its help
+    // (#904 fix round 2): a screen reader hears it too.
+    const ids = (twoColorSwitch()!.getAttribute("aria-describedby") ?? "").split(" ");
+    expect(ids[0]).toBe("anatomy-twoColor-help");
+    expect(ids.map((id) => document.getElementById(id)?.textContent)).toContain(HYBRID_FALLBACK_NOTE);
   });
 
   it("no note on m15, which draws the hybrid dress, nor for a gold-split cost on the artifact frame", () => {
     render(<Harness stored cost="{G/W}{G/W}" colors={["green", "white"]} />);
     expect(screen.queryByTestId("anatomy-note-twoColor")).toBeNull();
+    expect(twoColorSwitch()!.getAttribute("aria-describedby")).toBe("anatomy-twoColor-help");
     cleanup();
     render(<Harness stored template="m15artifact" cardType="artifact" cost="{1}{W}{U}" colors={["white", "blue"]} />);
     expect(screen.queryByTestId("anatomy-note-twoColor")).toBeNull();
