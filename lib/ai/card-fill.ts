@@ -23,6 +23,7 @@ import { LevelerTextUnfitError, levelerFillRefusal, levelerFillText } from "@/li
 import { PrototypeTextUnfitError, prototypeFillColors, prototypeFillText } from "@/lib/ai/prototype-design";
 import { mergeMutateFill } from "@/lib/cards/mutate";
 import { ClassCaseTextUnfitError, classCaseFillRefusal, classCaseFillText, type ClassCaseSections } from "@/lib/ai/class-case-design";
+import { mergeFuseFill } from "@/lib/ai/fuse-design";
 import type { DesignVariety } from "@/lib/ai/design-variety";
 import { fillSecondPartOf, secondPartPinNote, type AiLayoutKind, type SecondPartDesign } from "@/lib/ai/layout-design";
 import { isAiDfcKind, type AiDfcKind, type BackFaceDesign, type DfcDesignFrame } from "@/lib/ai/dfc-design";
@@ -76,6 +77,11 @@ export type DesignCardFillInput = {
    *  it keeps its own Mutate line (`locked.mutate_text`) and is told nothing
    *  of the shape, as before (the fill writes the box). */
   mutateFrame?: boolean;
+  /** A split design for the FUSE frame (TODO 4.7's fuse: the frame picked in
+   *  the AI dialog, or the dress the card wears — layoutDesignTemplate): its
+   *  brief is in `frameBrief`; linted, repaired and judged for each half's
+   *  Fuse line (DesignSlot.fuse). With `layout: "split"` alone. */
+  fuse?: boolean;
 };
 
 /** The Class / Case text a fill of the rules text keeps (TODO 4.5e PR 4):
@@ -176,6 +182,7 @@ export async function designCardFill(
         ...(input.dfcFrame ? { dfcFrame: input.dfcFrame } : {}),
         ...(classFrame ? { classFrame } : {}),
         ...(input.mutateFrame && !classFrame ? { mutateFrame: true } : {}),
+        ...(input.fuse && input.layout === "split" ? { fuse: true } : {}),
       },
     ],
   });
@@ -206,6 +213,11 @@ export async function designCardFill(
     // kept character for character, the fill written as the box under it —
     // HERE, so the fill's receipt is the text the creator receives.
     if (input.locked.mutate_text !== undefined) fields.rules_text = mergeMutateFill(input.locked.mutate_text, fields.rules_text);
+    // A card on the fuse dress (TODO 4.7's fuse): its own Fuse line kept
+    // byte for byte and the effect written above it — print's line where it
+    // has none — HERE, so the fill's receipt is the text the creator
+    // receives and the bar never empties.
+    if (input.locked.fuse_text !== undefined) fields.rules_text = mergeFuseFill(input.locked.fuse_text, fields.rules_text);
     // A card on a Class / Case frame (TODO 4.5e PR 4, owner Q6 (a)): its own
     // structure kept byte for byte and its parts written — or, with none yet,
     // a whole text in print's shape; out of shape, the fill is refused HERE,

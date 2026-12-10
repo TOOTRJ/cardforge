@@ -409,11 +409,28 @@ describe("imports — the 1993 frame is the printing of Alpha → The Dark", () 
     expect(frameMatchFromScryfall(printing({ released_at: "1994-10-31" })).status).toBe("exact");
   });
 
-  it("a white-bordered printing (Unlimited, Revised) names the border first; a later one carries both gaps", () => {
-    expect(frameMatchFromScryfall(printing({ released_at: "1993-12-01", border_color: "white" }))).toMatchObject({ status: "nearest", blockedBy: "4.30", gaps: ["border"] });
-    expect(frameMatchFromScryfall(printing({ released_at: "1995-04-01", border_color: "white" }))).toMatchObject({
+  it("a white-bordered printing: Unlimited's is drawn (TODO 4.30b); a later drawing names its own gap first, and a later one both", () => {
+    // Unlimited — the Alpha drawing with a white border — is exact on the
+    // pair: the frame draws its white border.
+    expect(frameMatchFromScryfall(printing({ set: "2ed", released_at: "1993-12-01", border_color: "white" }))).toMatchObject({ status: "exact", template: "agclassic", signature: "era/1993" });
+    // Revised (and Summer Magic): another drawing — nearest, by its own gap.
+    expect(frameMatchFromScryfall(printing({ set: "3ed", released_at: "1994-04-11", border_color: "white" }))).toMatchObject({
       status: "nearest",
-      blockedBy: "4.30",
+      template: "agclassic",
+      signature: "era/1993+later-white-1993",
+      blockedBy: "4.30c",
+      gaps: ["later-white-1993"],
+    });
+    expect(frameMatchFromScryfall(printing({ set: "4ed", released_at: "1995-04-01", border_color: "white" }))).toMatchObject({
+      status: "nearest",
+      blockedBy: "4.30c",
+      gaps: ["later-white-1993", "two-line-footer"],
+    });
+    // A gold 1993 printing (the Pro Tour Collector Set) is still the border
+    // gap's, naming gold's own item.
+    expect(frameMatchFromScryfall(printing({ set: "ptc", released_at: "1996-07-01", border_color: "gold" }))).toMatchObject({
+      status: "nearest",
+      blockedBy: "4.69",
       gaps: ["border", "two-line-footer"],
     });
     // The other frames never carry the gap.

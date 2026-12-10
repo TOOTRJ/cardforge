@@ -253,9 +253,11 @@ export function scryfallPrintingUrl(
  *  in every non-foil printing — TODO 4.30's own (Fifth to Ninth Edition,
  *  Anthologies, Deckmasters: tests/unit/scryfall/fixtures/
  *  white-border-printings.json); their black-bordered foils log no
- *  "+border" row. A set not listed keeps its "+border" rows open, so the
- *  list can be short of a white set, never wrong about one. */
-const WHITE_BORDER_ROW_SETS: ReadonlySet<string> = new Set(["5ed", "6ed", "7ed", "ath", "dkm", "8ed", "9ed"]);
+ *  "+border" row — and Unlimited (2ED, TODO 4.30b: all 302 white, the 1993
+ *  frame's one white drawing PipGlyph draws; Revised and later stay open,
+ *  their drawing isn't built). A set not listed keeps its "+border" rows
+ *  open, so the list can be short of a white set, never wrong about one. */
+const WHITE_BORDER_ROW_SETS: ReadonlySet<string> = new Set(["5ed", "6ed", "7ed", "ath", "dkm", "8ed", "9ed", "2ed"]);
 
 /** …and the gold-bordered ones (TODO 4.69): the World Championship decks of
  *  1997–2004, every printing gold-bordered (Scryfall, 2026-12-06: 1,012

@@ -13,6 +13,7 @@ import { FRAME_TEMPLATE_VALUES, type FrameStyle } from "@/types/card";
 import { frameAnatomyOf, newCardFrameStyle } from "@/lib/cards/anatomy";
 import { allFixturePrintings } from "./fixture-printings";
 import { isClassCaseFrame } from "@/lib/cards/class-frame";
+import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import { LIST_STAMP_KEYS, withoutListStampKeys } from "./list-stamp-keys";
 
 // ---------------------------------------------------------------------------
@@ -83,6 +84,61 @@ function listKeysIn(value: unknown, at = "", out: Record<string, unknown> = {}):
   return out;
 }
 
+/** TODO 4.30b (the 1993 frame's white border is Unlimited's) moves exactly
+ *  these, by design — put back, every outcome is main's hash for hash:
+ *    • an Unlimited printing's import carries `printed_border_unlimited`
+ *      (the mark the 1993 pair draws an imported white for);
+ *    • a LATER white 1993 printing (Revised on: in these fixtures the ITP,
+ *      SUM, 4ED, 3ED and CHR printings) lands as before but by its own gap's
+ *      NAME (`later-white-1993`; main's was the border gap, which the pair
+ *      draws now), and the remix no longer HOLDS the white main held on the
+ *      1993 landing (dropped at its save either way);
+ *    • an UNLIMITED printing (2ED) is drawn: exact on the pair where main
+ *      was nearest by the border gap, and its plans keep the white there.
+ *  Landing, colour and every other field are main's. */
+function asBefore430b(card: ScryfallCard, outcome: ReturnType<typeof everyList>): ReturnType<typeof everyList> {
+  const white = (card.border_color ?? "").toLowerCase() === "white";
+  if (!white) return outcome;
+  const unlimited = (card.set ?? "").toLowerCase() === "2ed";
+  const laterWhite1993 = card.frame === "1993" && !unlimited;
+  const BORDER_REASON = "PipGlyph doesn't print a white border on this frame yet";
+  return outcome.map((o) => {
+    const { printed_border_unlimited: _unlimited, ...imported } = o.import as Record<string, unknown> & { frame_match?: Record<string, unknown> };
+    void _unlimited;
+    let match = imported.frame_match as Record<string, unknown> | undefined;
+    if (match && laterWhite1993 && match.signature === "era/1993+later-white-1993") {
+      match = {
+        ...match,
+        signature: "era/1993+border",
+        reason: BORDER_REASON,
+        blockedBy: "4.30",
+        gaps: (match.gaps as string[] | undefined)?.map((gap) => (gap === "later-white-1993" ? "border" : gap)),
+      };
+    }
+    if (match && unlimited && card.frame === "1993" && match.signature === "era/1993") {
+      const { unverified: _unverified, ...rest } = match;
+      void _unverified;
+      match = { ...rest, status: "nearest", reason: BORDER_REASON, signature: "era/1993+border", blockedBy: "4.30", gaps: ["border"] };
+    }
+    const remix = o.remix as { ok: boolean; mechanics?: { frame_template?: string | null; anatomy?: Record<string, unknown> } };
+    const heldOnPair = laterWhite1993 && remix.ok && remix.mechanics?.anatomy && ["agclassic", "alphaland"].includes(String(remix.mechanics.frame_template));
+    const plan = (p: unknown) => {
+      const planned = p as { ok: boolean; payload?: { frame_style: Record<string, unknown> } };
+      if (!unlimited || !planned.ok || !["agclassic", "alphaland"].includes(String(planned.payload!.frame_style.template))) return p;
+      const { border: _border, ...style } = planned.payload!.frame_style;
+      void _border;
+      return { ...planned, payload: { ...planned.payload!, frame_style: style } };
+    };
+    return {
+      ...o,
+      import: { ...imported, frame_match: match },
+      remix: heldOnPair ? { ...remix, mechanics: { ...remix.mechanics!, anatomy: { ...remix.mechanics!.anatomy!, border: "white" } } } : o.remix,
+      bulk: plan(o.bulk),
+      reart: plan(o.reart),
+    } as (typeof outcome)[number];
+  });
+}
+
 /** Re-art's choices (lib/tools/re-art/server.ts reartBulkChoices). */
 const REART_CHOICES: typeof DEFAULT_BULK_CHOICES = { ...DEFAULT_BULK_CHOICES, art: "ai", visibility: "private" };
 
@@ -127,6 +183,26 @@ const isClassCaseCard = (card: ScryfallCard) => card.layout === "class" || card.
  *  frame isn't verified — and by mutate-imports.test.ts. */
 const isMutateFramePrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).onceVerified === "m15mutate";
 
+/** A fuse printing's outcome as origin/main made it, on this tree (TODO
+ *  4.7's fuse, its AI PR — owner Q14 (a): a printing's remix lands where its
+ *  import lands; main read the verified combos WITHOUT the fuse dress on
+ *  those paths, its `withoutFuseFrames` — remixFrameFor, the re-finalize of
+ *  a finalized fuse patch in scryfallRemixMechanics and the Bulk Customize
+ *  planner — and the import with them). */
+const isFuseFrameKey = (key: string) => isFuseFrame(key.slice(0, key.indexOf("/")));
+function mainFuseOutcomeOf(card: ScryfallCard, verified: ReadonlySet<string>) {
+  const remixKeys = new Set([...verified].filter((key) => !isFuseFrameKey(key)));
+  const finalized = finalizeImportMatch(mapScryfallToFormPatch(card), verified);
+  const bulkInput = { patch: finalized, fallbackTitle: card.name, scryfallSet: card.set, verifiedKeys: remixKeys };
+  return {
+    import: finalized,
+    remix: scryfallRemixMechanics(mapScryfallToFormPatch(card, { oracleRules: true }), card.name, remixKeys),
+    bulk: planCustomizedCard({ ...bulkInput, choices: { ...DEFAULT_BULK_CHOICES, setSymbol: "printing" }, removeWatermark: true }),
+    reart: planCustomizedCard({ ...bulkInput, choices: REART_CHOICES, removeWatermark: false }),
+  };
+}
+const isFuseCard = (card: ScryfallCard) => card.layout === "split" && (card.keywords ?? []).some((k) => k.toLowerCase() === "fuse");
+
 const FIXTURE = path.join(process.cwd(), "tests/unit/scryfall/fixtures/list-stamp-main-landings.json");
 const capture = process.env.LIST_STAMP_MAIN_CAPTURE;
 
@@ -165,6 +241,10 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
      *  purpose (TODO 4.5e PR 4) — each one main's outcome once those frames
      *  are read as unverified there, as main read them. */
     const classCaseMoves: string[] = [];
+    /** …and fuse printings whose remix paths moved onto the fuse dress on
+     *  purpose (TODO 4.7's fuse, its AI PR) — each one main's outcome once
+     *  the dress is read as unverified there, as main read it. */
+    const fuseMoves: string[] = [];
     /** Mutate printings of the 2020 design (isMutateFramePrinting). */
     const mutateMoves: string[] = [];
     const strangers: string[] = [];
@@ -175,9 +255,11 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const states = Object.keys(STATES);
     for (const [key, card] of printings) {
       const outcome = everyList(card);
-      if (hash(withoutListStampKeys(outcome)) !== main.outcomes[key]) {
+      if (hash(withoutListStampKeys(asBefore430b(card, outcome))) !== main.outcomes[key]) {
         const asMain = isClassCaseCard(card) ? hash(withoutListStampKeys(Object.values(STATES).map((verified) => mainClassCaseOutcomeOf(card, verified)))) : null;
+        const asMainFuse = isFuseCard(card) ? hash(withoutListStampKeys(Object.values(STATES).map((verified) => mainFuseOutcomeOf(card, verified)))) : null;
         if (asMain === main.outcomes[key]) classCaseMoves.push(key);
+        else if (asMainFuse === main.outcomes[key]) fuseMoves.push(key);
         else if (isMutateFramePrinting(card)) mutateMoves.push(key);
         else moved.push(key);
       }
@@ -222,6 +304,12 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // Customize or Re-art landing reaches a Class / Case frame on one of the
     // three lists: 127 — and nothing else of theirs moved.)
     expect(classCaseMoves.length).toBe(127);
+    // (Every fuse printing the fixtures hold whose remix, Bulk Customize or
+    // Re-art landing reaches the fuse dress on one of the three lists — and
+    // nothing else of theirs moved. import-printings.json's dgm-123 Beck //
+    // Call holds no rules text: it remixes on split, as main — the #899
+    // check, F5: never an empty bar.)
+    expect(fuseMoves.length).toBe(47);
     // (Every fixture copy of the 2020 design's mutate printings: the 86 of
     // mutate-printings.json, The List's IKO-47 again in
     // list-stamp-printings.json and 19 in cards/fixtures/
@@ -236,7 +324,9 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // landed on only where they are verified.
     expect(list).toBe(131);
     // (131 printings × 3 lists × the remix and two plans, wherever each
-    // resolves: 502 saves keep it, 22 on the landscape frames drop it.)
-    expect({ kept, dropped }).toEqual({ kept: 502, dropped: { room: 6, split: 16 } });
+    // resolves: 502 saves keep it, 22 on the landscape frames drop it — 12
+    // of split's 16 on the fuse dress since its AI PR: the DGM fuse cards'
+    // remixes land where their import lands, owner Q14 (a).)
+    expect({ kept, dropped }).toEqual({ kept: 502, dropped: { fuse: 12, room: 6, split: 4 } });
   }, 600_000);
 });

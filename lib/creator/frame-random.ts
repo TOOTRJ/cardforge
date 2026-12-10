@@ -188,8 +188,9 @@ export function resolveGeneratedFrame(input: {
   // grammar and in a colour print has, below. So is the mutate frame since
   // its AI PR, TODO 4.7's mutate: a creature lands there only with its
   // Mutate line first, generatedMutateFrameFits below.)
-  // …and never the fuse dress until its AI PR (TODO 4.7's fuse,
-  // lib/cards/fuse-frame.ts). (The Prototype frame is the Prototype kind's
+  // …and never the fuse dress (TODO 4.7's fuse, lib/cards/fuse-frame.ts):
+  // no one-faced design is a split card; its AI PR lands a fuse design
+  // through the layout fill alone. (The Prototype frame is the Prototype kind's
   // alone — no other kind's design lands on it — and lands one only with a
   // text in its shape, prototypeFrameFits below: the frame's AI PR.)
   const verifiedKeys = withoutFuseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype }));

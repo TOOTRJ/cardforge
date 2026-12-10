@@ -60,7 +60,7 @@ import {
   type CardKind,
   type FrameColorKey,
 } from "@/lib/creator/card-kinds";
-import { isFuseFrame, withoutFuseFrames } from "@/lib/cards/fuse-frame";
+import { isFuseFrame } from "@/lib/cards/fuse-frame";
 
 // ---------------------------------------------------------------------------
 // One resolver for every programmatic frame write in the creator — kind
@@ -1435,12 +1435,15 @@ export function remixFrameFor(
   // where its import lands: `class/2015` / `case/2015` and the textured
   // looks' rules once verified in its colour, M15 short of it; the step
   // holds the renamed text to its structure, sameClassCaseShape.)
-  // …and never onto the fuse dress until its AI PR (TODO 4.7's fuse,
-  // lib/cards/fuse-frame.ts): a fuse printing's remix — the deck remix, Bulk
-  // Customize, Re-art — lands where main's did, the split frame, from the
-  // static match (fuseMainPatch).
+  // (A fuse printing — TODO 4.7's fuse, owner Q14 (a) — lands where its
+  // import lands since the dress's AI PR: on the dress where BOTH halves'
+  // colours are verified there, from the static match (fuseMainPatch, which
+  // finalizeImportMatch restarts from), else main's landing; the step holds
+  // the renamed halves to their Fuse lines, sameFuseShape.) (The Prototype
+  // frames, TODO 4.7, and the mutate frame since its AI PR — mutate above —
+  // land where the import lands too.)
   patch = fuseMainPatch(patch);
-  verifiedKeys = withoutFuseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype }));
+  verifiedKeys = verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype });
   patch = finalizeImportMatch(patch, verifiedKeys);
   // A printing with no modelled card type (the mapper found neither) keeps
   // none; its frame resolves as a creature's, which is the default frame.

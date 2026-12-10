@@ -2285,9 +2285,17 @@ Rules and gotchas:
   the form and an edit's patch also say `"black"`, never stored) — a card's
   own choice on the frames whose `PROFILES` entry declares the colour
   (`whiteBorder` / `goldBorder`: `retro`, `retroland`, `modern`,
-  `modernland`; `silverBorder`: those four and `m15`, `m15artifact`,
-  `m15land`; never the 1993 pair — other drawings on another box, 4.30b's
-  ask-first — nor the reprint look). ONE door, `lib/cards/card-border.ts`
+  `modernland`; `whiteBorder` also on the 1993 pair, UNLIMITED's (TODO
+  4.30b, owner 2026-12-09 — never Revised / Fourth Edition / Chronicles,
+  other drawings: their imports keep landing nearest and black there, gap
+  `later-white-1993`, read by SET — `ALPHA_WHITE_BORDER_SETS`; the white is
+  judged PER LANDING: the import marks an Unlimited printing alone
+  `printed_border_unlimited`, the pair's slot draws an imported white only
+  from one (`importedOnlyFrom`, `importedWhiteDrawn` — `importedAnatomy` and
+  the compare preview), so every other printing's white stays on the 1997 /
+  2003 frames as before);
+  `silverBorder`: the four and `m15`, `m15artifact`, `m15land`; never the
+  reprint look). ONE door, `lib/cards/card-border.ts`
   (`resolveCardBorder`, `cardBorderDataUrl`, `cardBorderRgb`,
   `cardBorderCorners`, `cardBorderBackdropClass`, `profileDrawsBorder`,
   `CARD_BORDER_COLORS`): both renderers, both finish masks, the corner
@@ -2314,7 +2322,18 @@ Rules and gotchas:
   the rasterised paths over all 61 masters of m15 / m15artifact / m15land,
   plain and under each one's crown key: no frame pixel touched, the 4 px
   line kept, the border silver to the card's edge, the foot black — it
-  refuses to write otherwise. Square corners fill the border's colour
+  refuses to write otherwise. The 1993 frame's white is its own recipe
+  (`ALPHA_WHITE_BORDER`): the white to 7 px short of the frame and a GREY
+  line (`#272320`, `keylineHex`) OUTSIDE it, and the frame with EVERYTHING
+  on it — art, text, finishes — 6 px DOWN (`frameDyPx`;
+  `cardBorderFrameDyPx` is the one answer): the bake draws the face in ONE
+  wrapper that far down (`shiftedFace`: every other card's tree never
+  passes through it), the preview translates the face's root, and the
+  border (its image and its finish-mask rect, `cardBorderRectIn`) is drawn
+  that far back up; its © slot is ON the border, so on the white the mark
+  and a clean download's text take ONE flat dark ink
+  (`CopyrightSlot.whiteBorderInkHex`, `copyrightSlotLayout`'s `border`).
+  Square corners fill the border's colour
   where it reaches (`squareCornerFillsOf`, `cardBorderCorners`: every
   corner but the 2015 silver's bottom two), a bleed copies it out, and a
   tile backs the picture with it (`cardBorderBackdropClass`:
@@ -2345,13 +2364,16 @@ Rules and gotchas:
   border gap naming the colour's own item (`gapItemFor`: white 4.30, gold
   4.69, silver 4.78); the AI paths that save a real printing (Re-art's
   `border: "keep"`, the deck remix's mechanics) follow it as the import
-  does. No ink sits on the old frames' borders: a profile may declare
-  white or gold only beside a © slot inside the frame (a test holds it;
-  their silver is the white's own ring); on the 2015 frame the mark and
+  does. No ink sits on the 1997 / 2003 frames' borders: a profile may
+  declare white or gold only beside a © slot inside the frame (a test
+  holds it; their silver is the white's own ring) — or, the 1993 pair, a
+  slot on the border that declares its white ink (held by
+  `white-border-1993.test.ts`); on the 2015 frame the mark and
   the collector line sit in the bottom border, which the silver leaves
   black. The player's signature on a World Championship card's art is the
   picture's, never drawn. Never a sweep or a bump; `docs/FRAMES.md` "The
-  white border", "The gold border (4.69)" and "The silver border (4.78)".
+  white border", "The white border on the 1993 frame (4.30b)", "The gold
+  border (4.69)" and "The silver border (4.78)".
 - The List's stamp (TODO 4.76): `frame_style.listStamp` (`true` or absent; an
   edit's patch also says `false`) — the white planeswalker symbol The List
   (`set:plst`) prints in the bottom-left corner of its reprints, on the 1997 /
@@ -2544,15 +2566,39 @@ Rules and gotchas:
   (`partColourKeysMissing`; the Universes Beyond four then their dress's
   gap, 4.25); `fuse/2015+fuse` exact there (`fuseOnceVerified`; the
   Universes Beyond four nearest), DGM's 2003 printings nearest
-  (`fuse/older`), the playtest cards unchanged. The AI is kept off it until
-  its own PR (`lib/cards/fuse-frame.ts` `withoutFuseFrames` in
-  `resolveGeneratedFrame` / `remixFrameFor`, `aiFrameOptions`,
-  `FUSE_UNFILLED_FIELDS`; an own remix keeps split): every pass on a match
+  (`fuse/older`), the playtest cards unchanged. Every pass on a match
   naming the dress keeps the STATIC match beside it (`printed_fuse_main`,
-  on the dress or short of it); a second finalize restarts from it and
-  lands as a first pass would, and every remix and the Bulk Customize /
-  Re-art planner finalize it again with the dress left out (`fuseMainPatch`,
-  `withoutFuseFrames`) — the part colour judged again. References part by
+  on the dress or short of it); a second finalize — every remix, the Bulk
+  Customize / Re-art planner — restarts from it (`fuseMainPatch`) and lands
+  as a first pass would, the part colour judged again. The AI (its own PR,
+  owner Q10–Q16 "as recommended", `lib/ai/fuse-design.ts`): the dialog's
+  Split kind offers "Split | Fuse" (`AI_LAYOUT_SKINS`, the taught skins of
+  a layout kind's frame; `layoutDesignTemplate`: the Fuse pick, or Surprise
+  me on a card wearing it — a Split pick is split's prompt byte for byte;
+  Fuse offered only in colours split is published in, the Split chip judged
+  on split alone);
+  the text saved is Oracle's, the Fuse line ENDING EACH half (lint errors,
+  the normalize respells and moves, the autofix appends; two card types a
+  WARNING); the fit is part by part and a half the AI wrote must end with
+  its line, the bar never empty (`fuseTextMiss`; a kept half is the
+  maker's); short of it for a COLOUR, split with the line in each box and
+  the maker told (`skinMiss` → `fuseMoveNotice` → `frame_notice`, never
+  redone) — a TEXT miss is never put on split: redone once, then refused,
+  and a kept text with no Fuse line is refused before the model
+  (`layoutPrecheckError`, which judges a kept colour on the dress or split);
+  the creator never re-tries a SEAM skin the plan fell back from
+  (`skinBeforeFill`: no `partColorSeam` skin) and judges a part-coloured
+  fill in its first half's colour (the save's gate: `fuse/m` need not be
+  ticked); `secondHalfSharesPicture` reads the profile (seam + second
+  window); a rules fill on the dress
+  sends `fuse_text` (`mergeFuseFill`: the half's own line kept, print's
+  where none); a printing's remix lands where its import lands (with no
+  Fuse line in its text: split), an own one keeps the dress only where its
+  part verdict passes and a half holds its line (else split, both halves),
+  the renaming never touches
+  a Fuse line on either half (`keepBackLine`) and `sameFuseShape` →
+  `REMIX_FUSE_SHAPE_LOST` before the art. No ONE-FACED design lands on it
+  (`withoutFuseFrames` in `resolveGeneratedFrame`). References part by
   part (`PART_BY_PART_REFERENCE_TEMPLATES`); a `digital` printing (Magic
   Online / Arena) warns on every row, never refused. A NEW split card
   FOLLOWS its Fuse line (owner Q1, `lib/creator/fuse-follow.ts`): while
@@ -2584,7 +2630,7 @@ Rules and gotchas:
   dies with the form. A Variations pick sticks (`fusePinnedRef`; another
   kind is automatic again); an import, an AI fill or an idea SETTLES it
   (`settleFuseFollow`: an import lands where the import lands it and saves
-  untouched, the AI never lands a card there); an edit or a remix never
+  untouched, an AI fill where its plan landed it); an edit or a remix never
   moves; the walk-through pins its combo. On the
   dress alone the Text step shows ONE note under each half's rules toolbar
   (`components/creator/fuse-bar-note.tsx`, never a live region): "The bar

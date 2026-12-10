@@ -3,20 +3,19 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 
 // ---------------------------------------------------------------------------
-// The fuse dress and the AI (TODO 4.7's fuse) — as lib/cards/class-frame.ts
-// holds the Class and Case frames (and lib/cards/prototype-frame.ts held the
-// Prototype frame until its AI PR): until the dress's AI PR teaches the
-// designer the fuse bar
-// (one Fuse line, printed once, the halves' boxes shorter), the AI is
-// taught nothing of it. No AI path lands a card on it — the card job, the
-// deck AI, a fill, a remix of a printing (the deck remix, Bulk Customize and
-// Re-art, which resolve their frame through remixFrameFor), the estimate —
-// withoutFuseFrames, read by resolveGeneratedFrame and remixFrameFor (the
-// mutate frame's withoutMutateFrame was the last beside it until its AI PR);
-// the AI dialog never offers it (lib/ai/
-// frame-choices.ts aiFrameOptions); and a remix of the maker's OWN fuse card
-// keeps no fuse frame (lib/ai/remix-mechanics.ts keptOwnFrame): it lands on
-// the split frame, the AI's text in both boxes, as main's.
+// The fuse dress and the AI (TODO 4.7's fuse). Since the dress's AI PR (owner
+// Q10–Q16 "as recommended", 2026-12-09; lib/ai/fuse-design.ts) the designer
+// is taught it: the AI dialog's Split kind offers "Split | Fuse"
+// (lib/ai/layout-design.ts AI_LAYOUT_SKINS), a fuse design lands on it where
+// both halves' colours are verified there and each half the AI wrote ends
+// with its Fuse line (layoutFitOf) — else on split, the maker told; a fill of
+// the rules text keeps a half's Fuse line (mergeFuseFill); a printing's remix
+// lands where its import lands, and an own fuse card's keeps the dress while
+// a half holds its Fuse line (keptOwnFrame).
+// What stays: no ONE-FACED design is a split card, so the generated landing
+// (resolveGeneratedFrame, the random pool) never reads the dress —
+// withoutFuseFrames (the mutate frame's withoutMutateFrame, beside it until
+// the mutate AI PR, is gone).
 // ---------------------------------------------------------------------------
 
 /** True on a frame whose profile has `fuseBar` (the split frame's fuse
@@ -26,9 +25,10 @@ export function isFuseFrame(template: string | null | undefined): boolean {
   return Boolean(getFrameProfile(normalizeFrameTemplate(template)).fuseBar);
 }
 
-/** The verified combos with the fuse dress left out — what an AI path lands
- *  a card by until the dress's AI PR. Hot (every generated frame and
- *  every remix reads it): the templates are known once, a key is tested by its prefix, a list holding
+/** The verified combos with the fuse dress left out — what a ONE-FACED
+ *  generated landing reads (resolveGeneratedFrame, the random pool): no
+ *  one-faced design is a split card. Hot (every generated frame reads it): the
+ *  templates are known once, a key is tested by its prefix, a list holding
  *  none comes back as it is, and one that does is filtered once per list. */
 export function withoutFuseFrames(verifiedKeys: ReadonlySet<string>): ReadonlySet<string> {
   const templates = fuseTemplates();

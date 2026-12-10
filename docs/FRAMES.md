@@ -3276,7 +3276,10 @@ shows.
   so it ends past the slot's end — 5 px on a 16-letter text, 8 px on one
   cut at the slot's full width (12 px at most), still 14 px inside the card
   — the same rounding the mark has on every frame. On main that text was set at the END of the credit line, in the
-  credit's face; at 70 px it would run into the P/T.
+  credit's face; at 70 px it would run into the P/T. On Unlimited's white
+  border (4.30b) the slot takes ONE flat dark ink, mark and text alike,
+  and moves 6 px down with the frame ([the white border on the 1993
+  frame](#the-white-border-on-the-1993-frame-430b)).
 - **The symbols** (`symbolStyle: "original"`, 4.24): the five colour symbols
   are the 1993 DRAWINGS — the ringed twelve-ray sun; the drop, skull, flame
   and tree drawn to fill their pale discs — as IMAGES, Card Conjurer's
@@ -7122,7 +7125,7 @@ portrait frame). Every 2015-frame fuse card is two colours.
   Variations skin (`TEMPLATE_SKIN_VARIANTS.split`; `TREATMENT_KINDS` and
   `LAYOUT_FRAME_CARD_TYPES` the split's: an instant or a sorcery). An
   ADDITION: no stored card sits on it — no bump, no sweep, no badge. The AI
-  is kept off it until its own PR (below).
+  is taught it since its own PR ([The AI](#the-fuse-dress-47s-fuse), below).
 - **Masters** (frames bucket only; `CC_TEMPLATES.fuse`,
   `scripts/lib/cc-frames.mjs`): Card Conjurer's 'Fuse' pack (packFuse.js) —
   its split pack with each half's text box 96 px shorter, the full-width bar
@@ -7242,8 +7245,8 @@ portrait frame). Every 2015-frame fuse card is two colours.
   rule): only a frame it would itself have chosen for the inputs it last
   judged. So for a card the maker typed the order never matters, while a
   frame an import, an AI fill or an idea SETTLED on — an import lands where
-  the import lands it and saves untouched, the AI never lands a card on the
-  dress — stands until the maker's own edits change the follow's answer to
+  the import lands it and saves untouched, an AI fill where its plan landed
+  it (the dress or, short of it, split) — stands until the maker's own edits change the follow's answer to
   the frame it wears, and an edit undone (the inputs back to the settled
   ones, the card still on the frame it was settled on) never moves anything
   (the Fast // Furious playtest card stays on split, untouched, when "Each
@@ -7302,19 +7305,72 @@ portrait frame). Every 2015-frame fuse card is two colours.
   (`printed_fuse_main`), onto the dress or short of it: a second pass with
   another list (Bulk Customize and Re-art finalize the import, then the
   remix again) restarts from it (`fuseMainPatch`) and lands as a first pass
-  would, the part colour decided again; a remix is finalized from it with
-  the dress's ticks left out, its part colour judged on the frame it lands
-  on. (`fuse-gap-main.test.ts` counts that record with the match, not the
-  landing.)
-- **The AI is kept off it** until its own PR teaches the designer the bar
-  (`lib/cards/fuse-frame.ts`, as `prototype-frame.ts`): `withoutFuseFrames` in
-  `resolveGeneratedFrame` and `remixFrameFor` — so every remix of a fuse
-  printing (the deck remix, Bulk Customize, Re-art, the estimate) lands where
-  main's does, whatever is verified (`fuse-dress-imports.test.ts`); the AI
-  dialog never offers it (`aiFrameOptions`); no per-field fill writes its
-  rules text (`FUSE_UNFILLED_FIELDS`); a remix of the maker's OWN fuse card
-  keeps the split frame (`keptOwnFrame`). `job-payloads-pinned` and
-  `job-judge-pinned` are untouched.
+  would, the part colour decided again; a remix is finalized from it too,
+  its part colour judged on the frame it lands on. (`fuse-gap-main.test.ts`
+  counts that record with the match, not the landing.)
+- **The AI** (its own PR, 2026-12-09 — owner Q10–Q16 "as recommended";
+  `design-backup/layout-ai/fuse-mutate-class-case.md` §2;
+  `lib/ai/fuse-design.ts`). The AI dialog's Split kind offers **Split |
+  Fuse** on its frame row (Q10 (a): `AI_LAYOUT_SKINS`, the taught skins of a
+  layout kind's frame — fuse alone; `aiFrameOptions`), in the colours Split
+  is published in too — its misses land there — and the Split chip is
+  judged on split alone (the #899 check, F3). A design is made for
+  the dress (`layoutDesignTemplate`) when Fuse is picked, or with "Surprise
+  me" on a card already wearing it; the Split pick is the maker's — split's
+  prompt byte for byte, and the fit never tries the dress then. The
+  designer is told print's shape (`FUSE_SHAPE_RULES`, in place of split's:
+  both halves the same card type, each ONE short effect under about 110
+  characters, then Oracle's Fuse line word for word as the LAST line of EACH
+  half — Q11 (a), the import's text; plain split prints it in both boxes as
+  an import there does); M2 colour (the whole card covers both halves) with
+  each half's colour held to the dress's published ones (Q16 (a)). The lint
+  (`lintFuseDesign`, that design only): ERRORS a half with no Fuse line,
+  one not last, or nothing but it; WARNINGS two card types (Q13 (b): legal,
+  never printed), a long effect, the line spelt another way. The normalize
+  respells and moves a half's line (`repairFuseHalf`: never adds one), the
+  judge is told to keep them (`FUSE_JUDGE_RULE`), the autofix appends print's
+  where a half has none — never an effect's word or a type changed. The fit
+  (`layoutFitOf` on `fuse`): PART BY PART as the import (both halves'
+  colours verified there, never the whole colour with the look off), a half
+  the AI wrote in print's shape and the bar never empty (`fuseTextMiss`: a
+  half the MAKER kept is theirs — the creator's Add Fuse puts the line on
+  the first half alone). Short of it, the split frame with each half's Fuse
+  line in its box, and the maker told why (Q12 (a): `layoutFrameFitOf`'s
+  `skinMiss` → `fuseMoveNotice` → the plan's `frame_notice`) — a colour the
+  dress isn't published in is never redone. A TEXT miss is never put on
+  split for a credit (the #899 check, F4): the AI's own text out of shape
+  is redone ONCE, then refused (`frame_unfit`, nothing charged), and a kept
+  text with no Fuse line for the bar is refused before any model call
+  (`layoutPrecheckError`, which judges a kept colour on the dress OR split:
+  F3). The one picture shows in both windows (`secondHalfSharesPicture`,
+  read from the profile — every seam frame with a second window, the MH2
+  sketch aftermath too: F6). The creator never re-tries a SEAM skin the plan
+  fell back from (`skinBeforeFill` leaves every `partColorSeam` skin out —
+  the fuse dress, the sketch aftermath: F1) and judges a part-coloured
+  fill's frame in its first half's colour — the save's gate
+  (`frameGateColors`), so `fuse/m`, no 2015 card's master, need not be
+  ticked. A fill of the rules text on the dress (its kind kept) sends
+  `fuse_text`: the server keeps the half's own Fuse line byte for byte and
+  writes the effect above it, print's line where it has none
+  (`mergeFuseFill`: the bar never empties, the receipt is the text the
+  creator receives). Card Ideas: unchanged (Q15 (b)). Remixes (Q14 (a)):
+  every remix of a fuse printing — the deck remix, Bulk Customize, Re-art,
+  the estimate — lands where its import lands (on the dress with both
+  halves' colours verified there, else main's landing) — but a printing
+  whose text holds no Fuse line lands on split (F5: no empty bar); an own
+  fuse card's keeps the dress only where its PART verdict passes there (the
+  look on, both halves verified) and a half holds its Fuse line, else the
+  split frame it re-dresses, both halves kept (`ownCardRemixFrame`; the
+  verdict judged on the template kept: F2); the renaming never touches a
+  Fuse line on either half (`applyRemixNames`' `keepLine` / `keepBackLine`)
+  and a new name that made, unmade or rewrote one fails the step before the
+  art, refunded (`sameFuseShape` → `REMIX_FUSE_SHAPE_LOST`). What stays: no
+  ONE-FACED design is a split card, so the generated landing
+  (`resolveGeneratedFrame`, the random pool) still reads the list without
+  the dress (`withoutFuseFrames`). `job-payloads-pinned` and
+  `job-judge-pinned` are untouched (split's records byte for byte; the
+  fuse records are new tests: `tests/unit/ai/fuse-design.test.ts`,
+  `fuse-jobs.test.ts`, `tests/unit/components/creator-fuse-ai.test.tsx`).
 - **References** (`lib/cards/frame-references.json`, part by part — each
   reference a HALF's colour, its note saying which half): `fuse/r` CMR #456
   Wear (alternates DMC #174, MOC #343, GK1 #45's Burn), `fuse/w` CMR #456
@@ -7335,14 +7391,15 @@ portrait frame). Every 2015-frame fuse card is two colours.
   halves' (`SPLIT_MANA_VALUE_TEMPLATES`).
 - **Not built**: the 2003 frame's fuse design (DGM: nearest on this dress);
   the Universes Beyond fuse dress; the playtest frame (4.15); the second
-  half's set symbol (split's TODO 3.9); the fuse bar's AI (its own PR).
+  half's set symbol (split's TODO 3.9).
 - **Tests**: `tests/unit/cards/fuse.test.ts` (the text, the profile, the fade's
-  keys, the AI kept off), `tests/unit/frames/fuse-recipe.test.ts` (the recipe,
+  keys, what the AI is offered and keeps), `tests/unit/frames/fuse-recipe.test.ts` (the recipe,
   the resampled spine, the pieces and the published objects),
   `tests/unit/render/fuse-bake.test.tsx` (real bakes on the published masters:
   the bar's line where print sets it, the halves without their Fuse lines,
   the fade, an empty bar), `tests/unit/scryfall/fuse-dress-imports.test.ts`
-  (every fuse printing's landing on five tick lists, the remixes at main's);
+  (every fuse printing's landing on five tick lists, every remix where its
+  import lands);
   `tests/unit/creator/fuse-follow.test.ts` (the follow's rule, its gate held
   to createCardAction, the answer the same from either frame, the note's
   state and words),
@@ -13753,8 +13810,9 @@ bump, no sweep, no badge.
   the creator's switch is a Black | White | Gold chip row: [the gold
   border](#the-gold-border-469).)
 - **Where.** `retro`, `retroland`, `modern`, `modernland` — declared on
-  those four `PROFILES` entries, never on the `RETRO` / `MODERN` bases. Not
-  the 1993 pair (below), not the 2015 frames.
+  those four `PROFILES` entries, never on the `RETRO` / `MODERN` bases — and
+  since TODO 4.30b `agclassic` / `alphaland`, Unlimited's, on its own recipe
+  ([below](#the-white-border-on-the-1993-frame-430b)). Not the 2015 frames.
 - **What is drawn** (`lib/cards/white-border.ts`): ONE inline SVG of two
   flat rings, stretched over the whole card right after the frame master
   and its overlays, under both finishes and every text layer — the same
@@ -13810,8 +13868,9 @@ bump, no sweep, no badge.
   that: a profile may declare `whiteBorder` only beside a `copyrightSlot`
   whose line, like every text slot, ends above the keyline
   (`tests/unit/cards/white-border.test.ts`). A frame whose mark sits ON the
-  border (the 1993 pair) must give the mark the brand's dark single-ink
-  treatment before it declares the piece.
+  border (the 1993 pair) gives the mark the brand's dark single-ink
+  treatment instead (`CopyrightSlot.whiteBorderInkHex`, 4.30b — held by
+  `white-border-1993.test.ts`).
 - **Corners, print, finishes.**
   - The white runs to the PNG's edge; the bake's corner cut rounds it
     (`applyCardCornerMask`) and the display clip does on screen.
@@ -13844,8 +13903,9 @@ bump, no sweep, no badge.
   printing is `exact` on its frame and imports with the switch on
   (`printed_border`), its black-bordered foil twin imports black, and a
   later gap still holds beside it (a 2021+ reprint: `reprint-colours`). A
-  white border on the 1993 or the 2015 frame, and every yellow border,
-  stays `nearest` (gold on these two frames is drawn since 4.69: [the gold
+  white border on the 2015 frame, and every yellow border, stays `nearest`
+  (Unlimited's white on the 1993 frame is drawn since 4.30b, its later
+  drawings keep a gap of their own; gold on these two frames is drawn since 4.69: [the gold
   border](#the-gold-border-469); silver since 4.78, on these and the 2015
   frame: [the silver border](#the-silver-border-478)). A `…+border` request row logged before
   4.30 stays open (the row doesn't say which border it was). The rule
@@ -13862,15 +13922,8 @@ bump, no sweep, no badge.
   (`tests/unit/render/white-border-bake.test.tsx`). A white-bordered
   reference printing is compared with its border drawn
   (`previewDataFromPatch`).
-- **Not built: the 1993 pair.** Unlimited, Revised, Fourth Edition and
-  Chronicles were measured with the rest (33 prints) and need their own
-  step: the line there is OUTSIDE the frame box, 7 px wide and dark grey
-  (2ED / 3ED); the frame sits 6 px higher than Alpha's (85 px of white
-  below it, 98 px of black on our master); Revised and Fourth Edition are
-  other drawings — flat, no bevel, Fourth Edition on a larger box with a
-  thinner, fainter line; and the mark sits on that frame's border in
-  silver. `agclassic` and `alphaland` declare nothing, the switch is not
-  offered there, and their white-bordered printings import `nearest`.
+- **The 1993 pair** is its own recipe, built in 4.30b (Unlimited only):
+  [the white border on the 1993 frame](#the-white-border-on-the-1993-frame-430b).
 - **Tests:** `white-border.test.ts` (the rules), `white-border-save.test.ts`
   (the actions), `white-border-bake.test.tsx` (real bakes: the rings, the
   frame inside them unchanged, square corners, bleeds, finishes, and no
@@ -13878,6 +13931,103 @@ bump, no sweep, no badge.
   `white-border-preview.test.tsx` (the preview's image, the creator's
   switch, the tile's backing), `white-border-import.test.ts`; 23 visual
   cases (`@white…`).
+
+### The white border on the 1993 frame (4.30b)
+
+TODO 4.30b (owner 2026-12-09: **Unlimited only** — the Alpha drawing with a
+white border, the one honest match for the `agclassic` / `alphaland`
+masters; never Revised, Summer Magic, Fourth Edition or Chronicles, which
+are other, flat drawings on a larger box with no masters). The same switch
+as 4.30 (`frame_style.border: "white"`, Black | White in the creator, a new
+card black, an import following its printing) on its own recipe. An
+addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
+
+- **Measured** (2026-12-09; 49 Scryfall 2ED scans, 47 3ED, and the
+  black-bordered Alpha / Beta controls, 97; numbers as data in
+  `scripts/lib/white-border-1993.mjs`, scans never committed):
+  - the white ends 86.7 px in on top, 84.6 below, 71.2 on the left and 70.3
+    on the right — the same on every scan: Scryfall's template, as 4.30
+    found;
+  - between it and the frame a dark grey LINE ≈ 7 px wide (6.8 on top, 7.4
+    on the left; Revised's 7.0–7.5 all round), **outside** the frame —
+    the reverse of the 1997 / 2003 keyline, printed over the frame. Its
+    core is `#272320` (the mean of 35 light-framed cards, luma 23–53);
+  - the frame — the Alpha drawing at its size: its box is 1912.2 px tall on
+    the scans and on the masters — sits ≈ **5 px LOWER** on the card than on
+    the Alpha / Beta prints the masters were cut to: its own top edge
+    93.5 px down against 88.4, its bottom edge 94 px up against 99.4. (The
+    era-e8 proof's "6 px higher" was this, read the other way up: less
+    border below.) Read by the frame's inner structure instead — a 2-D
+    registration of title band, art window and text box on the master of
+    each card's colour — the move is smaller, +2 px (median, −4…+9 from
+    card to card): the line also covers the frame's outermost few px, and
+    the frame's place under the fixed template varies by ±5 px from card to
+    card. The build follows the edges (what the eye reads: the white, the
+    line, where the frame starts); that is the owner's question on the PR.
+- **What is drawn.** `ALPHA_WHITE_BORDER` on the two `PROFILES` entries
+  (never the `AGCLASSIC` base `ALPHALAND` spreads):
+  - the frame **and everything drawn on it** — the art, every line of text,
+    both finishes — **6 px DOWN** (`WhiteBorderSlot.frameDyPx`: even, so 3
+    whole px at 750). `cardBorderFrameDyPx` (`lib/cards/card-border.ts`) is
+    the one answer; the bake draws the face in ONE wrapper that far down
+    (`shiftedFace`, `lib/render/card-image.tsx`: never a Fragment, and
+    every other card's tree never passes through it), the preview
+    translates the face's root `0.4cqw` (`components/cards/card-preview.tsx`);
+  - the border image, inside the moved face, drawn as far back UP (and its
+    rect in both finish masks: `cardBorderRectIn`), so it stays on the
+    card's edge — the white ring from the edge to 86 / 70 / 85 / 71 px and
+    the line ring from there to the moved masters' black border (93 / 77 /
+    92 / 78: every one of the fifteen masters' black border is 87 / 77 /
+    98 / 78), `keylinePx` 7 in `keylineHex` `#272320` — the same two rings
+    and the same `data:` URL in the preview, the bake and both finish masks
+    as on the 1997 / 2003 frames. Inside the line a white card is the black
+    card moved down, pixel for pixel (`white-border-1993-bake.test.tsx`);
+  - the © slot is the border here (the 1993 card has one line in its
+    strip), so on the white it takes ONE flat ink: the pipglyph.com mark in
+    the brand's single-ink treatment and a clean download's footer text,
+    both `#17120c` (`CopyrightSlot.whiteBorderInkHex`; `copyrightSlotLayout`
+    takes the border both renderers draw). It moves with the face: its
+    baseline lands at 2065 px, inside the 85 px white band.
+- **Two whites, corners, finishes** as 4.30: `#ececea` on display, pure
+  `#ffffff` in a print file (the line the same grey in both — it is ink);
+  square corners and a bleed white; the print path composites the full
+  resolution art in the MOVED window (Satori hands back the box where the
+  wrapper put it). Foil and etched sheens move with the face, so the white
+  border's top 6 px (3 at 750) carry no sheen — on a foil white card only.
+- **Imports** (owner's answer): an Unlimited printing (2ED, all 302) is
+  `exact` on its frame and imports with the border white; every LATER
+  white-bordered printing on the frame — Revised, Summer Magic, Fourth
+  Edition, Chronicles, the starter sets, the 1995 media promos — keeps
+  landing `nearest` and imports BLACK there as before, now by a gap of its
+  own (`later-white-1993`, TODO 4.30c: the `border` gap is drawn on the
+  pair now; `ALPHA_WHITE_BORDER_SETS` = `2ed`, read by SET, never a date).
+  The white is decided PER LANDING (the #894 check): the import names every
+  white printing's white exactly as main (`printed_border`), and marks an
+  Unlimited printing alone `printed_border_unlimited`; the pair's slot says
+  its white is Unlimited's (`WhiteBorderSlot.importedOnlyFrom`), so
+  `importedAnatomy` (the creator's landing, the import's frame chooser, Bulk
+  Customize's looks, Re-art, the deck remix) and the frame-compare preview
+  (`importedWhiteDrawn`) leave any other printing's white off there, and keep
+  it on the 1997 and 2003 frames exactly as main: a Revised card put on the 1997 frame is
+  white, a Seventh Edition card put on the 1993 frame is black. (Not yet a hand switch on the Frame step AFTER the creator's import has
+  landed — TODO 4.30d: the creator keeps no copy of the printing, so the
+  form's border stays what the landing gave it. A Revised-era card landed
+  black on the 1993 frame stays black when switched to the 1997 / 2003
+  frames, where main kept a white it held; a 5ED–9ED white card switched
+  onto the 1993 frame shows and saves Unlimited's white there, where main
+  drew black.) A logged `era/1993+border`
+  row from 2ED reads answered on the admin page; Revised's and later stay
+  open. The 1993 frame's GOLD (the Pro Tour Collector Set) is 4.69's, not
+  built.
+- **Tests:** `white-border-1993.test.ts` (the slot against the proof's data
+  and the masters in git, the drawing, the © slot's ink and box, every
+  text slot inside the moved frame), `white-border-1993-bake.test.tsx`
+  (real bakes on the git masters: the rings, the face moved pixel for pixel
+  at HD and 750, the mark and the footer text, black cards byte for byte,
+  print, bleed, the print art's box, foil), `white-border-1993-preview
+  .test.tsx`, `white-border-1993-import.test.ts`; 12 visual cases
+  (`agclassic/…@white…`, `alphaland/…@white…`) and two parity cases
+  (`agclassic/r/creature-short@white`, `alphaland/g/land-short@white`).
 
 ### The gold border (4.69)
 

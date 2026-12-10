@@ -143,6 +143,7 @@ const GAP_PHRASES: Readonly<Record<string, string>> = {
   "timeshifted-frame": "The 2006 timeshifted redrawing",
   "reprint-colours": "The lighter reprint colours",
   "two-line-footer": "The later two-line footer",
+  "later-white-1993": "The later white-bordered 1993 drawings",
   nickname: "The nickname plate",
   "nyx-dress": "The Nyx dress",
   nyx: "The Nyx starfield",

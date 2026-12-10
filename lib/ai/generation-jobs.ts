@@ -78,8 +78,10 @@ import { frameArtBrief } from "@/lib/ai/frame-art-brief";
 import { isAiDesignKind, type AiDesignKind } from "@/lib/ai/frame-choices";
 import {
   LAYOUT_TEMPLATE,
+  fuseMoveNotice,
   layoutColorHints,
   layoutColorKeys,
+  layoutDesignTemplate,
   layoutFrameFitOf,
   layoutFrameBrief,
   layoutLockedOf,
@@ -87,9 +89,9 @@ import {
   layoutSteerType,
   secondHalfSharesPicture,
   secondPartCostKept,
+  secondPartRulesKept,
   mergedSecondPart,
   type AiLayoutKind,
-  type LayoutFit,
 } from "@/lib/ai/layout-design";
 import {
   dfcColorHints,
@@ -148,6 +150,8 @@ import { PrototypeTextUnfitError, isPrototypeStructureLine, samePrototypeShape }
 import { ClassCaseTextUnfitError, classCaseTextProblems, isClassStructureLine, sameClassCaseShape } from "@/lib/ai/class-case-design";
 import { isMutateStructureLine, mutateDesignProblems, repairMutateText, sameMutateShape } from "@/lib/ai/mutate-design";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
+import { isFuseStructureLine, sameFuseShape } from "@/lib/ai/fuse-design";
+import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import { designSymbolMeanings } from "@/lib/ai/own-symbols";
 import { classFrameSections } from "@/lib/cards/class-frame";
 import { printsPowerToughness, withSupertypeWord } from "@/lib/cards/card-display";
@@ -1685,28 +1689,42 @@ async function createLayoutFillJob(
   input = { ...input, locked: layoutLockedOf(input.locked, layout) };
   const unfit = (): CreateCardJobResult => ({ ok: false, error: aiFailureMessage("frame_unfit"), code: "frame_unfit" });
   const wants = (field: CardFillField) => input.want.includes(field);
+  // The frame the card is DESIGNED for (TODO 4.7's fuse, owner Q10 (a)): the
+  // Fuse frame the maker picked on the Split kind's row — or the dress the
+  // card wears with no frame picked (layoutDesignTemplate); else the kind's
+  // own frame, its prompt what it always was.
+  const designTemplate = layoutDesignTemplate(layout, input.frame, input.layoutSkin);
+  const fuse = layout === "split" && isFuseFrame(designTemplate);
   // What no design can mend is refused before any model call, in its own
   // words: a kept saga text that is no saga's chapters, a kept colour the
-  // frame isn't published in.
+  // frame — the design's (the #899 check, F3) — isn't published in, a fuse
+  // design's kept text that gives the bar no words.
   const precheck = layoutPrecheckError({
     kind: layout,
     want: input.want,
     lockedRules: input.locked.rules_text,
     lockedColors: input.locked.color_identity,
     verifiedKeys,
+    ...(fuse ? { template: designTemplate, lockedSecondRules: input.locked.back_face?.rules_text } : {}),
   });
   if (precheck) return { ok: false, error: precheck, code: "frame_unfit" };
   const wantsColors = wants("color_identity");
-  // A free colour is held to the colours the frame is published in.
+  // A free colour is held to the colours the frame is published in (the
+  // fuse dress's, each half's colour there, on a fuse design).
   let colorHint: ColorIdentity | undefined = deckBrief?.colorHint;
   if (wantsColors) {
-    const hints = layoutColorHints(layout, verifiedKeys);
+    const hints = layoutColorHints(layout, verifiedKeys, designTemplate);
     if (hints.length > 0) colorHint = hints[Math.floor(Math.random() * hints.length)];
   }
   // (A page kind's spell is told the colours its page is published in where
-  // the card's colour is pinned — the spell's colour is its own.)
-  const frameKeys = layoutColorKeys(layout, verifiedKeys);
-  const brief = layoutFrameBrief(layout, wantsColors ? frameKeys : undefined, frameKeys);
+  // the card's colour is pinned — the spell's colour is its own — and a fuse
+  // card's halves the dress's.)
+  const frameKeys = layoutColorKeys(layout, verifiedKeys, designTemplate);
+  const brief = layoutFrameBrief(layout, wantsColors ? frameKeys : undefined, frameKeys, designTemplate);
+  // The skin the fit tries first: the fuse dress only for a design made for
+  // it (a Split pick on a fuse card is the maker's pick: split); any other
+  // skin the card wears, as before (the extended-art Prepare dress).
+  const skinTried = fuse ? designTemplate : isFuseFrame(input.layoutSkin) ? undefined : input.layoutSkin;
 
   await logAiCall(userId, "fill_card");
   // The maker's own live symbols, only while the tool is open to them (new
@@ -1715,7 +1733,7 @@ async function createLayoutFillJob(
   type DesignedFill = Awaited<ReturnType<typeof designCardFill>>;
   // (The card's Variations skin of the frame — the extended-art Prepare
   // dress — is kept where the filled card fits there, TODO 4.27b.)
-  const fitOf = (result: DesignedFill): LayoutFit & { template: FrameTemplate } => {
+  const fitOf = (result: DesignedFill): ReturnType<typeof layoutFrameFitOf> => {
     const f = result.fields;
     return layoutFrameFitOf(
       layout,
@@ -1735,9 +1753,11 @@ async function createLayoutFillJob(
         // card where that is verified — layoutFitOf.)
         second_part_cost_kept: secondPartCostKept(layout, input.want, input.locked.back_face),
         color_kept: !wants("color_identity"),
+        // (Read on the fuse dress alone: a half the maker kept is theirs.)
+        ...(fuse ? { rules_kept: !wants("rules_text"), second_part_rules_kept: secondPartRulesKept(input.want, input.locked.back_face) } : {}),
       },
       verifiedKeys,
-      input.layoutSkin,
+      skinTried,
     );
   };
   let designs = 0;
@@ -1745,6 +1765,9 @@ async function createLayoutFillJob(
   // A refusal no design can mend — the maker's kept spell cost — said in
   // its own words when the plan refuses (no credits used).
   let keptCostNote: string | null = null;
+  // …and a fuse design's own text out of the dress's shape twice (the #899
+  // check, F4): refused in its words, never landed on split.
+  let fuseTextNote: string | null = null;
   let designed: DesignedFill;
   try {
     designed = await designFreshly(
@@ -1762,6 +1785,7 @@ async function createLayoutFillJob(
           variety,
           frameBrief: designs > 1 && redoNote ? `${brief} ${redoNote}` : brief,
           layout,
+          ...(fuse ? { fuse: true } : {}),
           ...(input.assembled ? { assembled: true } : {}),
           ...(ownSymbols.length > 0 ? { ownSymbols } : {}),
         });
@@ -1771,10 +1795,20 @@ async function createLayoutFillJob(
         acceptable: (result) => {
           const fit = fitOf(result);
           if (!fit.ok && fit.keptCost) keptCostNote = fit.reason;
-          if (!fit.ok && designs === 1) {
+          // A fuse design that missed the Fuse frame for its TEXT (a half
+          // without its Fuse line or its effect) is designed again once with
+          // why, then refused — never put on split for a credit (the #899
+          // check, F4); one that missed it for a colour the dress isn't
+          // published in lands on split, the maker told (owner Q12 (a): no
+          // redo).
+          const fuseTextMissed = fuse && fit.ok && fit.skinMiss?.text === true;
+          if (fuseTextMissed) fuseTextNote = fit.skinMiss!.reason;
+          if (fuseTextMissed && designs === 1) {
+            redoNote = `YOUR LAST DESIGN COULD NOT BE PUT ON THE FUSE FRAME: ${fit.skinMiss!.reason}. This time follow every frame rule above exactly.`;
+          } else if (!fit.ok && designs === 1) {
             redoNote = `YOUR LAST DESIGN COULD NOT BE PUT ON THIS FRAME: ${fit.reason ?? "it broke a frame rule."} This time follow every frame rule above exactly.`;
           }
-          return fit.ok;
+          return fit.ok && !fuseTextMissed;
         },
         secondFits: planRedesignFits,
       },
@@ -1784,6 +1818,9 @@ async function createLayoutFillJob(
       console.warn(`[ai:design] card_fill didn't fit ${LAYOUT_TEMPLATE[layout]} twice`);
       if (keptCostNote) {
         return { ok: false, error: `${keptCostNote} Tick Cost so the AI writes the spell's cost, or keep a cost in a color its page is published in. No credits were used.`, code: "frame_unfit" };
+      }
+      if (fuseTextNote) {
+        return { ok: false, error: `${fuseTextNote}, so the AI's design can't go on the Fuse frame. Try again, or pick the Split frame. No credits were used.`, code: "frame_unfit" };
       }
       return unfit();
     }
@@ -1811,12 +1848,23 @@ async function createLayoutFillJob(
     fields.back_face = { ...(fields.back_face ?? {}), color_identity: fit.partColour.second ?? [] };
   }
   const template = fit.template;
+  // A fuse design short of the Fuse frame (owner Q12 (a)): on split, the Fuse
+  // line printed in each half's box as an import there draws it — and the
+  // maker is told why, in the fit's own words.
+  const fuseNotice =
+    fuse && !isFuseFrame(template)
+      ? fuseMoveNotice(fit.skinMiss ?? { reason: "It can't be put on the Fuse frame" }, template, {
+          front: fields.rules_text ?? input.locked.rules_text,
+          back: mergedSecondPart(layout, designed.second_part, input.want, input.locked.back_face)?.rules_text,
+        })
+      : null;
   const plan: CardFillJobPlan = {
     want: input.want,
     fields,
     art_prompt: designed.art_prompt,
     style: (input.assembled ? input.assembled.artStyle : input.style)?.trim() || null,
     frame_template: template,
+    ...(fuseNotice ? { frame_notice: fuseNotice } : {}),
     ...(wants("art")
       ? {
           art_face: {
@@ -2801,6 +2849,11 @@ export const REMIX_CLASS_CASE_SHAPE_LOST =
 export const REMIX_MUTATE_SHAPE_LOST =
   "The new name changed this card's Mutate line — retry this card.";
 
+/** A fuse remix whose new name made, unmade or rewrote a half's Fuse line
+ *  (TODO 4.7's fuse, owner Q14 (a)): failed before the art, refunded. */
+export const REMIX_FUSE_SHAPE_LOST =
+  "The new name changed this card's Fuse line — retry this card.";
+
 async function runDeckRemixStep(
   userId: string,
   job: GenerationJobRow,
@@ -3027,8 +3080,11 @@ async function executeDeckRemixStep(
   // on the Prototype frame, TODO 4.7, the Prototype line:
   // isPrototypeStructureLine — nor, on a Class frame, TODO 4.5e PR 4, the
   // reminder and the level lines: isClassStructureLine — nor, on the mutate
-  // frame, TODO 4.7's mutate, the Mutate line: isMutateStructureLine.)
+  // frame, TODO 4.7's mutate, the Mutate line: isMutateStructureLine — nor,
+  // on the fuse dress, TODO 4.7's fuse, either half's Fuse line:
+  // isFuseStructureLine.)
   const remixClassSections = classFrameSections(mechanics.frame_template);
+  const remixOnFuse = isFuseFrame(mechanics.frame_template);
   const named = applyRemixNames(
     mechanics,
     identity,
@@ -3040,7 +3096,9 @@ async function executeDeckRemixStep(
           ? { keepLine: isClassStructureLine }
           : isMutateFrame(mechanics.frame_template)
             ? { keepLine: isMutateStructureLine }
-            : {},
+            : remixOnFuse
+              ? { keepLine: isFuseStructureLine, keepBackLine: isFuseStructureLine }
+              : {},
   );
   if (!named.ok) {
     return { ...step, status: "failed", error: named.error };
@@ -3104,6 +3162,18 @@ async function executeDeckRemixStep(
   // leaves alone; a new name that made, unmade or moved one fails here.
   if (isMutateFrame(mechanics.frame_template) && !sameMutateShape(mechanics.rules_text, named.rules_text)) {
     return { ...step, status: "failed", error: REMIX_MUTATE_SHAPE_LOST };
+  }
+  // …and one on the FUSE dress (TODO 4.7's fuse, owner Q14 (a)): each half's
+  // Fuse line, which the renaming leaves alone; a new name that made, unmade
+  // or rewrote one fails here.
+  if (
+    remixOnFuse &&
+    !sameFuseShape(
+      { front: mechanics.rules_text, back: mechanics.back_face?.rules_text },
+      { front: named.rules_text, back: named.back_face?.rules_text },
+    )
+  ) {
+    return { ...step, status: "failed", error: REMIX_FUSE_SHAPE_LOST };
   }
 
   // ---- The frames the card SAVES on, decided BEFORE any art (owner Round
