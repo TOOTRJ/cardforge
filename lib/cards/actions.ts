@@ -990,6 +990,9 @@ async function updateCard(
       },
       colorIdentity: data.color_identity ?? existing.color_identity,
       framePreview: previewCard,
+      // (The two-colour switch as the edit leaves it: a walker on m15pw's
+      // pair dress keeps it — TODO 4.7's tall walker.)
+      twoColor: data.frame_anatomy?.twoColor ?? (existing.frame_style as { twoColor?: boolean } | null)?.twoColor === true,
     };
     // The verified set is read only when the text asks for a move.
     if (editFrameFollow(followInput).moved) {

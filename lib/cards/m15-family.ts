@@ -65,6 +65,9 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // the dark frame's slots and sizes — so it joined without a bump.
   "m15borderlesslight",
   "m15pw",
+  // The tall walker (TODO 4.7's tall walker): a new template with no stored
+  // card, so it joined without a bump (m15pw's slots and sizes).
+  "m15pwtall",
   // The borderless planeswalkers (TODO 4.33): new templates with no stored
   // card, so they joined without a bump (m15pw's slots and sizes).
   "m15borderlesspw",

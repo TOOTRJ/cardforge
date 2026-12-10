@@ -18959,6 +18959,129 @@
       "the loyalty shield is the walker master's, untouched: the profile draws m15pw/loyalty/<key>"
     ]
   },
+  "m15pwtall": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packPlaneswalkerTall.js 'Tall' (groupPlaneswalker.js:5)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100, pixels copied 1:1 (no resample), corners rounded to the importer radius; the loyalty shield cut out through maskLoyalty.png",
+    "colors": {
+      "w": [
+        "img/frames/planeswalker/tall/planeswalkerTallW.png"
+      ],
+      "u": [
+        "img/frames/planeswalker/tall/planeswalkerTallU.png"
+      ],
+      "b": [
+        "img/frames/planeswalker/tall/planeswalkerTallB.png"
+      ],
+      "r": [
+        "img/frames/planeswalker/tall/planeswalkerTallR.png"
+      ],
+      "g": [
+        "img/frames/planeswalker/tall/planeswalkerTallG.png"
+      ],
+      "c": [
+        "img/frames/planeswalker/tall/planeswalkerTallA.png"
+      ],
+      "m": [
+        "img/frames/planeswalker/tall/planeswalkerTallM.png"
+      ]
+    },
+    "shield": {
+      "mask": "img/frames/planeswalker/maskLoyalty.png",
+      "box": {
+        "x": 1194,
+        "y": 1841,
+        "width": 240,
+        "height": 154
+      },
+      "output": "loyalty/<colour>.png"
+    },
+    "sourceFiles": [
+      "img/frames/planeswalker/maskLoyalty.png",
+      "img/frames/planeswalker/tall/planeswalkerTallA.png",
+      "img/frames/planeswalker/tall/planeswalkerTallB.png",
+      "img/frames/planeswalker/tall/planeswalkerTallG.png",
+      "img/frames/planeswalker/tall/planeswalkerTallM.png",
+      "img/frames/planeswalker/tall/planeswalkerTallR.png",
+      "img/frames/planeswalker/tall/planeswalkerTallU.png",
+      "img/frames/planeswalker/tall/planeswalkerTallW.png"
+    ],
+    "notes": [
+      "the bordered tall planeswalker (four printed ability rows or more): the pack's frames whole, as m15pw's are the 'Regular' pack's — on w u b r g m the title bar (rows 0–231, within 4 levels), the shield (within 9 levels on 0.06 % of its box) and the foot and bottom bar (from row 1928, within 2) are the regular pack's; the type bar and the ability window's top 138 px higher, the side field between them re-drawn",
+      "measured on 26 mono / colourless / three-colour tall prints (2014–2026, Scryfall PNGs at 1500x2100, the type-bar band's edge profile cross-correlated with the master's): the type bar sits −4 … +3 px from print (median −1), the same rows on every colour",
+      "colourless planeswalker = CC's artifact planeswalker frame (planeswalkerTallA.png), see-through like m15pw's c (body α ≈ 166, the type bar α ≈ 191): the art runs under the whole frame for c, as on m15pw. It is a cooler silver than the regular pack's (the bottom bar 181/187/199 against 182/182/182; the title bar up to 59 levels apart) — the pack's own, kept (TDM #1 and DFT #231 print the cooler bars)",
+      "the pack's 'Land Frame' (planeswalkerTallL.png) is not listed by the pack and not imported: no land walker prints on it",
+      "the loyalty shield is the master's own pixels cut out through CC's maskLoyalty.png (loyalty/<colour>.png), drawn above the ability stripes, as on m15pw"
+    ]
+  },
+  "m15pwtallholostamp": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "Planeswalker 'Holo Stamps' (packPlaneswalkerHoloStamps.js)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "kind": "overlay",
+    "output": "182x107 notch piece (1:1 at 1500x2100, stretched over 43.94/90.15/12.14×5.1 %), the oval region cut to transparent, webp q90",
+    "colors": {
+      "w": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to m15pwtall/w.png's bar (252,254,255) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "u": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to m15pwtall/u.png's bar (0,117,190) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "b": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to m15pwtall/b.png's bar (39,38,36) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "r": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to m15pwtall/r.png's bar (239,56,39) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "g": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to m15pwtall/g.png's bar (0,123,67) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "m": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to m15pwtall/m.png's bar (246,210,98) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "c": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to m15pwtall/c.png's bar (181,187,199) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ]
+    },
+    "cut": {
+      "oval": {
+        "leftPct": 45.54,
+        "topPct": 91.38666666666667,
+        "widthPct": 8.94,
+        "heightPct": 3.2
+      },
+      "marginPx": 2,
+      "what": "the hologram capture inside CC's oval (WotC's planeswalker symbol tiled) — never published"
+    },
+    "sourceFiles": [
+      "img/frames/planeswalker/holo/u.png"
+    ],
+    "notes": [
+      "the tall planeswalker's notch (TODO 4.7's tall walker): m15pwholostamp's arch, bounds, oval and cut over the tall masters' bars (x 750, rows 1932–1935)",
+      "the 'Tall' pack's bottom bar is the 'Regular' pack's on w u b r g m, so those pieces are m15pwholostamp's; its colourless (artifact) frame's bar is a cooler silver (181/187/199 against 182/182/182), sampled like the rest",
+      "the oval (45.54/91.39/8.94×3.2 %, 7 px higher than M15's) cut to transparent plus 2 px like m15pwholostamp's: CC's piece holds a capture of WotC's hologram there, which is never published; our own oval bitmap (lib/cards/holo-stamp-art.ts) covers the cut"
+    ]
+  },
   "m15snow": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

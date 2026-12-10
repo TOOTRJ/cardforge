@@ -70,6 +70,14 @@ const DERMOTAXI = "mh2-378";
  *  m15pw draws the two-colour frame, so its AI remix — which lands on m15pw
  *  — keeps the pair and the switch on (its import and landing are main's). */
 const GRIST = "mh2-368";
+/** #363 Dakkon and #367 Geyadrone Dihada print four ability rows (a static
+ *  line and three loyalty abilities): short of the sketch walker body their
+ *  bordered landing takes its TALL twin where m15pwtall is verified in gold
+ *  (TODO 4.7's tall walker, the #896 check R4) — the landing, the remix and
+ *  the match's stand-in; everything else is main's. (Grist prints the
+ *  two-colour frame: m15pw keeps its pair dress.) */
+const TALL_SKETCH = ["mh2-363", "mh2-367"];
+const TALL_TICK = "m15pwtall/m";
 const VEHICLE_TICK = "m15vehicle/c";
 
 /** What the fixture records, on this branch's code. */
@@ -130,6 +138,19 @@ describe("the sketch aftermath and saga's imports (TODO 4.67 follow-ups)", () =>
               twoColor: true,
               colors: ["black", "green"],
             });
+          } else if (TALL_SKETCH.includes(key) && verified.has(TALL_TICK)) {
+            // (The landing, the remix and the hashes of what they make.)
+            const moved = ["frame_template", "remix", "patch", "mechanics", "mechanicsFinalized"];
+            const same = (row: Record<string, unknown>) => Object.fromEntries(Object.entries(row).filter(([field]) => !moved.includes(field)));
+            const was = wantRest as Record<string, unknown>;
+            expect(same(gotRest), `${name} ${key}`).toEqual(same(was));
+            expect({ frame_template: gotRest.frame_template, remix: gotRest.remix, was: [was.frame_template, was.remix] }, `${name} ${key}`).toEqual({
+              frame_template: "m15pwtall",
+              remix: "m15pwtall",
+              was: ["m15pw", "m15pw"],
+            });
+            expect({ ...gotMatch, sha: undefined }, `${name} ${key}`).toEqual({ ...wantMatch, sha: undefined, signature, template: "m15pwtall" });
+            continue;
           } else {
             expect(gotRest, `${name} ${key}`).toEqual(wantRest);
           }

@@ -197,6 +197,10 @@ export const LIST_STAMP_M15_TEMPLATES: readonly FrameTemplate[] = [
   // The transform planeswalker front (TODO 5.13b): the List prints its
   // faces (SOI #243 / MID #211 Arlinn) — last for the same reason.
   "m15pwdfcfront",
+  // The bordered tall walker (TODO 4.7's tall walker): m15pw's foot, black
+  // under the stamp (the pack's bottom rows are the regular pack's) — after the
+  // transform walker front, last for the same reason.
+  "m15pwtall",
 ];
 
 /** The older frames' looks (the tab), declared on these PROFILES entries:

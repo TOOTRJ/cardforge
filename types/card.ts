@@ -427,6 +427,12 @@ export const FRAME_TEMPLATE_VALUES = [
   "m15snowland",
   "m15devoid",
   "m15pw",
+  // The bordered planeswalker's TALL box (TODO 4.7's tall walker, Card
+  // Conjurer 'Tall'): m15pw with the type bar and the ability window's top
+  // 138 px higher, for four printed ability rows or more. Its twin: the
+  // rows pick it (lib/cards/walker-row-twins.ts WALKER_ROW_TWINS), never a
+  // pick of its own. An addition: no stored card sits on it.
+  "m15pwtall",
   "m15tokenartifact",
   // The 2014–19 arch token with a text box (TODO 4.49 (b), Card Conjurer
   // 'Regular (Bordered M15)', re-cut onto the prints), and its artifact
@@ -993,6 +999,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   m15borderlessmdfcfront: "Borderless modal front",
   m15borderlessmdfcback: "Borderless modal back",
   m15pw: "Planeswalker",
+  m15pwtall: "Planeswalker, 4+ abilities",
   agclassic: "Standard",
   alphaland: "Land",
   battle: "Battle (Siege)",
@@ -1191,6 +1198,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   m15snowland: "m15",
   m15devoid: "m15",
   m15pw: "m15",
+  m15pwtall: "m15",
   m15tokenartifact: "m15",
   m15tokentext: "m15",
   m15tokenartifacttext: "m15",
@@ -1512,9 +1520,10 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
   // …and the Universes Beyond Vehicle (TODO 4.25 follow-up), last: a pick
   // for a Vehicle, never followed.
   m15artifact: ["m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact", "m15ubvehicle"],
-  // The planeswalker kind's borderless dresses (frames plan 4.33): the tall
-  // one follows the ability rows (walkerRowsFrameFor).
-  m15pw: ["m15borderlesspw", "m15borderlesspwtall"],
+  // The planeswalker kind's tall box (TODO 4.7's tall walker) and its
+  // borderless dresses (frames plan 4.33): each tall one follows the
+  // ability rows (walkerRowsFrameFor), never offered as a pick.
+  m15pw: ["m15pwtall", "m15borderlesspw", "m15borderlesspwtall"],
   // The land kind's own borderless dress (frames plan 4.34).
   // …and the station frame (TODO 4.27a), a Planet's.
   m15land: ["m15snowland", "m15borderlessland", "m15stationland", "m15ubland"],

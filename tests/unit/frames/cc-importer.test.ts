@@ -244,6 +244,8 @@ describe("Card Conjurer recipe", () => {
       // The Nyx dress (TODO 4.7; tests/unit/creator/nyx-frame.test.ts).
       "m15nyx",
       "m15pw",
+      // The bordered tall walker (TODO 4.7's tall walker).
+      "m15pwtall",
       "m15snow",
       "m15snowland",
       // The textless promo pair (TODO 4.35 / 4.42, layout v58).
@@ -740,7 +742,7 @@ describe("Card Conjurer recipe", () => {
     for (const template of [
       "m15land", "m15snow", "m15pw", "m15token", "m15tokentext", "m15devoid",
       "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15fullartland", "fullartland",
-      "m15borderlesspw", "m15borderlesspwtall",
+      "m15borderlesspw", "m15borderlesspwtall", "m15pwtall",
     ]) {
       expect(templates[template].notes.join(" "), template).toMatch(/colourless/);
     }
@@ -757,9 +759,22 @@ describe("Card Conjurer recipe", () => {
     expect(SHIELD_BOX.y + SHIELD_BOX.height).toBeGreaterThan(1991);
     expect(Object.entries(templates).filter(([, d]) => d.shield).map(([t]) => t)).toEqual([
       "m15pw",
+      "m15pwtall",
       "m15borderlesspw",
       "m15borderlesspwtall",
     ]);
+  });
+
+  it("imports the bordered tall planeswalker 1:1 per colour from the 'Tall' pack, with m15pw's shield cut (TODO 4.7's tall walker)", () => {
+    const tall = templates.m15pwtall;
+    for (const k of ["w", "u", "b", "r", "g", "m"]) {
+      expect(tall.colors[k]).toEqual([{ src: `img/frames/planeswalker/tall/planeswalkerTall${k.toUpperCase()}.png` }]);
+    }
+    // Colourless = the pack's artifact frame, as m15pw's c is the regular pack's.
+    expect(tall.colors.c).toEqual([{ src: "img/frames/planeswalker/tall/planeswalkerTallA.png" }]);
+    expect(templates.m15pw.colors.c).toEqual([{ src: "img/frames/planeswalker/regular/planeswalkerFrameA.png" }]);
+    expect(tall.shield).toEqual(templates.m15pw.shield);
+    expect(tall.pack).toMatch(/packPlaneswalkerTall\.js 'Tall'/);
   });
 
   it("imports the borderless planeswalkers 1:1 per colour, with the same shield cut (4.33)", () => {

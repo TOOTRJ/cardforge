@@ -25,12 +25,14 @@ import {
   kindFromCard,
   templateIsBasicOnly,
   walkerRowCount,
-  walkerRowsFrameFits,
+  walkerRowsFrameFitsWhere,
+  walkerRowsFrameFor,
   type CardKind,
   type FrameChoice,
   type FrameColorKey,
 } from "@/lib/creator/card-kinds";
 import { describeFrame, importFrameColorKey, resolveImportFrame } from "@/lib/creator/frame-resolve";
+import { importedWalkerPair, walkerTallDropsPair } from "@/lib/creator/walker-tall";
 import { isM15Treatment, standardFrameFor } from "@/lib/creator/frame-picker";
 import { colorWord, pickFrameColorKey } from "@/components/cards/frame-layer";
 
@@ -69,6 +71,8 @@ export type ImportChooserPatch = Pick<
   | "frame_template"
   | "frame_match"
   | "printed_plain_land_master"
+  | "printed_two_color"
+  | "color_pair"
 >;
 
 export type ImportFrameOption = {
@@ -188,8 +192,18 @@ export function frameFitsImport(
   // Artifact — FIN #421, WHO #923 / #332 print a see-through frame.
   if (!colorlessFrameFits(template, importFrameColorKey(template, patch), { cardType: patch.card_type, supertype: patch.supertype })) return false;
   // The borderless planeswalker's regular or tall box, as the rows pick it
-  // (4.33): never the other one.
-  if (!walkerRowsFrameFits(kind, template, walkerRowCount({ rulesText: patch.rules_text }))) return false;
+  // (4.33): never the other one — but the regular box while its tall twin
+  // isn't verified in the card's colour (TODO 4.7's tall walker: the
+  // import lands a four-row walker on m15pw until m15pwtall is ticked).
+  // …and never a tall box that would drop the pair dress m15pw draws for a
+  // printing that prints the two-colour frame (the #896 re-check R3: the
+  // landing keeps m15pw there, finalizeImportMatch — so does the chooser).
+  const rows = walkerRowCount({ rulesText: patch.rules_text });
+  const pair = importedWalkerPair(patch);
+  if (walkerTallDropsPair(template, pair)) return false;
+  const tallAvailable = (tall: FrameTemplate) =>
+    isFrameComboAvailable(tall, importFrameColorKey(tall, patch), verifiedKeys) && !walkerTallDropsPair(tall, pair);
+  if (!walkerRowsFrameFitsWhere(kind, template, rows, tallAvailable)) return false;
   return borrowedFrameFits(kind, template, {
     cardType: patch.card_type,
     supertype: patch.supertype,
@@ -328,12 +342,23 @@ export function importFramePlan(
   // with nothing else published it was preselected for any printing).
   const namedByPrinting = (template: FrameTemplate) => template === match.template || template === match.landOn;
   const offeredFirst = (template: FrameTemplate) => !isPickOnlyFrame(template) || namedByPrinting(template);
+  // A walker's landing that its rows don't pick — m15pw for a four-row
+  // walker once the tall box is verified (TODO 4.7's tall walker: a
+  // borderless or showcase printing lands on m15pw, 1.18) — is offered as
+  // the twin the rows pick, never dropped for another design.
+  const rows = walkerRowCount({ rulesText: patch.rules_text });
+  const byRows = (template: FrameTemplate) => {
+    const twin = walkerRowsFrameFor(kind, template, rows);
+    return twin !== template && !fits(template) && fits(twin) ? twin : template;
+  };
+  const resolved = resolution.status === "exact" || resolution.status === "frame-switched" ? byRows(resolution.template) : null;
   const nearest =
+    resolved !== null &&
     (resolution.status === "exact" || resolution.status === "frame-switched") &&
-    resolution.colorKey === keyOn(resolution.template) &&
-    fits(resolution.template) &&
-    offeredFirst(resolution.template)
-      ? resolution.template
+    resolution.colorKey === keyOn(resolved) &&
+    fits(resolved) &&
+    offeredFirst(resolved)
+      ? resolved
       : null;
 
   // Short of nothing but a detail no frame draws (the crown, a colour
@@ -352,7 +377,7 @@ export function importFramePlan(
   const gallery = framesForKind(kind, verifiedKeys);
   const first = Array.from(
     new Set(
-      [nearest, match.template, importStandardFrame(kind), ...familyOf(match.template, gallery, patch)].filter(
+      [nearest, match.template, ...[importStandardFrame(kind)].map((t) => (t ? byRows(t) : t)), ...familyOf(match.template, gallery, patch)].filter(
         (t): t is FrameTemplate => t !== null && fits(t) && offeredFirst(t),
       ),
     ),
