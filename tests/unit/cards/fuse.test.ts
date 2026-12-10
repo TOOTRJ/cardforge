@@ -17,7 +17,7 @@ import { partSeamKeysFor } from "@/components/cards/frame-layer";
 import { frameAnatomyOf } from "@/lib/cards/anatomy";
 import { rulesPxToPct } from "@/lib/cards/typography";
 import { AI_DIALOG_KINDS, aiFrameOptions } from "@/lib/ai/frame-choices";
-import { FUSE_UNFILLED_FIELDS, fillHiddenFieldsFor } from "@/lib/ai/card-fill-shared";
+import { fillHiddenFieldsFor } from "@/lib/ai/card-fill-shared";
 import { ownCardRemixFrame } from "@/lib/ai/remix-mechanics";
 import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { CARD_KIND_VALUES, framesForKind, templateRefusesKind, templateSupportsKind } from "@/lib/creator/card-kinds";
@@ -37,8 +37,10 @@ import { FRAME_TEMPLATE_VALUES, TEMPLATE_SKIN_VARIANTS, type ColorIdentity } fro
 //   • the bar's fade: two pieces keyed by the two masters the seam paints,
 //     drawn only where they differ;
 //   • the kind gate: the Split kind's one skin, a split card's types alone;
-//   • the AI kept off it (lib/cards/fuse-frame.ts) — never offered, never a
-//     generated landing, no rules-text fill, an own remix keeps split.
+//   • the AI (its AI PR, owner Q10–Q16 "as recommended", 2026-12-09):
+//     offered as the Split kind's "Fuse" frame alone, the rules-text fill
+//     open on it, an own remix keeps it while a half holds its Fuse line —
+//     and never a ONE-FACED generated landing (lib/cards/fuse-frame.ts).
 // ---------------------------------------------------------------------------
 
 /** The renderers' `aspect` on a landscape frame (height / width). */
@@ -222,7 +224,7 @@ describe("the kind gate: the Split kind's one skin", () => {
   });
 });
 
-describe("the AI is taught nothing of the fuse dress (lib/cards/fuse-frame.ts)", () => {
+describe("the AI and the fuse dress (lib/cards/fuse-frame.ts; its AI PR)", () => {
   const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
   const ALL = new Set(FRAME_TEMPLATE_VALUES.flatMap((t) => KEYS.map((k) => frameComboKey(t, k))));
 
@@ -235,21 +237,22 @@ describe("the AI is taught nothing of the fuse dress (lib/cards/fuse-frame.ts)",
     expect(withoutFuseFrames(ALL)).toBe(left);
   });
 
-  it("is never offered in the AI dialog, whatever is verified", () => {
+  it("is offered in the AI dialog for the Split kind alone — \"Split | Fuse\" (owner Q10 (a))", () => {
     for (const kind of AI_DIALOG_KINDS) {
       for (const colorKey of [null, ...KEYS] as const) {
-        expect(aiFrameOptions(kind, ALL, colorKey as never).map((o) => o.template), `${kind} / ${colorKey}`).not.toContain("fuse");
+        const templates = aiFrameOptions(kind, ALL, colorKey as never).map((o) => o.template);
+        if (kind === "split") expect(templates, `${kind} / ${colorKey}`).toEqual(["split", "fuse"]);
+        else expect(templates, `${kind} / ${colorKey}`).not.toContain("fuse");
       }
     }
   });
 
-  it("hides the rules-text fill on the dress — and nothing else", () => {
-    expect(fillHiddenFieldsFor("split", "fuse")).toBe(FUSE_UNFILLED_FIELDS);
-    expect(FUSE_UNFILLED_FIELDS).toEqual(["rules_text"]);
+  it("the rules-text fill is open on the dress (its Fuse line kept by the server: fuse_text)", () => {
+    expect(fillHiddenFieldsFor("split", "fuse")).toBeUndefined();
     expect(fillHiddenFieldsFor("split", "split")).toBeUndefined();
   });
 
-  it("is never a generated card's landing, even asked for by name", () => {
+  it("is never a ONE-FACED generated card's landing, even asked for by name", () => {
     for (const colorIdentity of [["red"], ["white", "red"], ["multicolor"]] as ColorIdentity[][]) {
       for (const requested of ["fuse", "split", "random"] as const) {
         for (let i = 0; i < 20; i += 1) {
@@ -260,7 +263,7 @@ describe("the AI is taught nothing of the fuse dress (lib/cards/fuse-frame.ts)",
     }
   });
 
-  it("a remix of the maker's own fuse card keeps the split frame", () => {
+  it("a remix of the maker's own fuse card keeps the dress while a half holds its Fuse line — else the split frame, as main", () => {
     const source = {
       title: "Wear",
       cost: "{1}{R}",
@@ -273,7 +276,13 @@ describe("the AI is taught nothing of the fuse dress (lib/cards/fuse-frame.ts)",
       back_face: { title: "Tear", cost: "{W}", card_type: "instant", rules_text: ORACLE_TEAR, color_identity: ["white"] },
     };
     const kept = ownCardRemixFrame(source as never, ALL);
-    expect(kept.frame_template).toBe("split");
+    expect(kept.frame_template).toBe("fuse");
+    // (The creator's Add Fuse: the first half's line alone — the bar's words.)
+    const addFuse = { ...source, back_face: { ...source.back_face, rules_text: "Destroy target enchantment." } };
+    expect(ownCardRemixFrame(addFuse as never, ALL).frame_template).toBe("fuse");
+    // No Fuse line in either half: an empty bar — main's split.
+    const none = { ...source, rules_text: "Destroy target artifact.", back_face: { ...source.back_face, rules_text: "Destroy target enchantment." } };
+    expect(ownCardRemixFrame(none as never, ALL).frame_template).toBe("split");
   });
 });
 

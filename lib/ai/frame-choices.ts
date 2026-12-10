@@ -31,7 +31,8 @@ import {
   type FrameColorKey,
 } from "@/lib/creator/card-kinds";
 import { verifiedKeysForType } from "@/lib/cards/frame-availability";
-import { AI_LAYOUT_KINDS, LAYOUT_TEMPLATE, isAiLayoutKind, type AiLayoutKind } from "@/lib/ai/layout-design";
+import { getFrameProfile } from "@/lib/cards/template-layout";
+import { AI_LAYOUT_KINDS, AI_LAYOUT_SKINS, LAYOUT_TEMPLATE, isAiLayoutKind, type AiLayoutKind } from "@/lib/ai/layout-design";
 import { AI_DFC_KINDS, dfcFrontChoices, dfcKindOffReason, isAiDfcKind, type AiDfcKind } from "@/lib/ai/dfc-design";
 import {
   FRAME_ERA_LABELS,
@@ -42,7 +43,6 @@ import {
 } from "@/types/card";
 import { classLookColourFits } from "@/lib/creator/class-frame-auto";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
-import { isFuseFrame } from "@/lib/cards/fuse-frame";
 
 /** The kinds PR 1 can generate, in the creator's chip order. Each is a
  *  standard kind: its card type is the kind itself. */
@@ -119,8 +119,10 @@ export function aiFrameOptions(
     : framesForKind(kind, keysForKind(kind, verifiedKeys));
   return choices
     // A layout kind is made on its one frame (the double-faced saga front
-    // is PR 3's).
-    .filter((choice) => !isAiLayoutKind(kind) || choice.template === LAYOUT_TEMPLATE[kind])
+    // is PR 3's) — and on the Variations skins the designer is taught
+    // (AI_LAYOUT_SKINS: the Split kind's Fuse frame, owner Q10 (a) — "Split
+    // | Fuse").
+    .filter((choice) => !isAiLayoutKind(kind) || choice.template === LAYOUT_TEMPLATE[kind] || (AI_LAYOUT_SKINS[kind] ?? []).includes(choice.template))
     // (The Class and Case frames and their textured looks are offered for
     // the Enchantment kind since TODO 4.5e PR 4 — owner Q2 (a), the
     // station's pattern: the designer writes print's grammar,
@@ -131,10 +133,9 @@ export function aiFrameOptions(
     .filter((choice) => !isMutateFrame(choice.template))
     // (The Prototype frame is offered for the Prototype kind since its AI
     // PR, TODO 4.7: the designer writes the Prototype line —
-    // lib/ai/prototype-design.ts.)
-    // …nor the split frame's fuse dress until its AI PR (TODO 4.7's fuse):
-    // the designer doesn't write the fuse bar's one line yet.
-    .filter((choice) => !isFuseFrame(choice.template))
+    // lib/ai/prototype-design.ts — and the split frame's fuse dress for the
+    // Split kind since its AI PR, TODO 4.7's fuse: the designer writes each
+    // half's Fuse line, lib/ai/fuse-design.ts.)
     // A Class / Case look in the colours print has (owner Q16 (a)): a Case
     // never gold, a textured look one colour only — resolveGeneratedFrame's
     // rule (classLookColourFits), so a colour the plan would refuse is no
@@ -148,10 +149,21 @@ export function aiFrameOptions(
       eraLabel: FRAME_ERA_LABELS[choice.era],
       colorKeys: choice.availableColorKeys,
       offReason:
-        colorKey && !choice.availableColorKeys.includes(colorKey)
+        colorKey && !choice.availableColorKeys.includes(colorKey) && !seamGold(choice.template, colorKey, choice.availableColorKeys)
           ? `Not published in ${colorWord(colorKey)} yet`
           : null,
     }));
+}
+
+/** A card KEPT gold (the creator's two-colour card) on a frame that draws
+ *  each part in its own colour across a seam (split, aftermath and the fuse
+ *  dress — TODO 4.7's fuse): it may land in its first half's own colour, so
+ *  the plan's fit judges it part by part (layoutPrecheckError's `seamGold`)
+ *  — a pick, wherever the frame is published in some colour, never an off
+ *  chip for its gold master alone (no 2015 fuse card is printed on
+ *  `fuse/m`). */
+function seamGold(template: FrameTemplate, colorKey: FrameColorKey, published: readonly string[]): boolean {
+  return colorKey === "m" && published.length > 0 && getFrameProfile(template).partColorSeam !== undefined;
 }
 
 /** The colour key the dialog holds a KEPT colour to: the card's frame
