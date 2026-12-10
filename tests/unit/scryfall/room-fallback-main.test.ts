@@ -5,7 +5,9 @@ import { importedAnatomy } from "@/lib/cards/anatomy";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { scryfallRemixMechanics } from "@/lib/ai/remix-mechanics";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
-import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
+// A List printing's collector line as main wrote it (the TODO 4.76 follow-up
+// moves it; list-collector-line.test.ts holds the move).
+import { mapScryfallToFormPatchAsMainListLine as mapScryfallToFormPatch } from "./list-line-main";
 import type { ScryfallCard } from "@/lib/scryfall/client";
 import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
 import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
