@@ -69,6 +69,10 @@ function plateKeysOf(template: string): string[] {
   return [...keys];
 }
 
+/** The strip rider's folder: a modal body's own — the modal walker bodies
+ *  (TODO 5.13c) draw the plain modal bodies' pieces. */
+const stripFolderOf = (template: string) => template.replace(/^m15pwmdfc/, "m15mdfc");
+
 describe("bake path = preview path", () => {
   it("every frame master a profile can paint, pair masters and crowned twins included", () => {
     let pairKeys = 0;
@@ -181,7 +185,9 @@ describe("bake path = preview path", () => {
                 // extended-art dress draws the Prepare frame's (4.27b).
                 `${template === "extendedartprepare" ? "prepare" : template}/page`
             : slot.anatomy === "mdfcStrip"
-              ? `${template}/strip`
+              ? // (…the modal walker bodies, TODO 5.13c, draw the plain
+                // modal bodies' own pieces.)
+                `${stripFolderOf(template)}/strip`
             : slot.anatomy === "partBar"
               ? // The fuse bar's fade pieces (TODO 4.7's fuse), each side its own folder.
                 `${template}/barfade/${slot.side}`
@@ -190,8 +196,9 @@ describe("bake path = preview path", () => {
                 // off its own masters, beside them.
                 template === "fullart"
                 ? "fullart/holostamp"
-                : template === "m15pw"
-                ? "m15pwholostamp"
+                : template === "m15pw" || template === "m15pwdfcfront"
+                ? // (…and the transform planeswalker front's, TODO 5.13b: m15pw's slot.)
+                  "m15pwholostamp"
                 : template === "m15pwtall"
                 ? // …and its tall twin's (TODO 4.7's tall walker).
                   "m15pwtallholostamp"
@@ -371,7 +378,7 @@ describe("bake path = preview path", () => {
             riders += 1;
           }
           if (slot.anatomy === "mdfcStrip") {
-            expect(previewOverlayUrl(slot.assetPathTemplate.replace("{key}", key))).toContain(`${template}/strip/${key}.`);
+            expect(previewOverlayUrl(slot.assetPathTemplate.replace("{key}", key))).toContain(`${stripFolderOf(template)}/strip/${key}.`);
             strips += 1;
           }
         }
@@ -382,12 +389,17 @@ describe("bake path = preview path", () => {
     // The four rider slots × 12 glyphs (m15dfcfront, m15dfclandfront,
     // m15dfcbackleft, and the borderless front's, TODO 5.7) — and the double-
     // faced saga front's (5.5 (b)): five.
-    expect(riders).toBe(60);
+    // …and since 5.13b the walker rider on three walker bodies (the front,
+    // the spark back, the left-icon back), every slot with the 8 re-cut
+    // print keys beside the 12 glyphs (spark/<w u b r g m a>,
+    // planeswalker/print): eight slots × 20.
+    expect(riders).toBe(8 * (12 + 8));
     // The four modal strip slots (5.1c): 9 keys on each spell body (w u b r
     // g m a + l, and the see-through `c` since TODO 5.11a), 7 on each land
     // body (w u b r g m c).
     // …and the borderless modal pair's 7 each (TODO 5.7: no `l`).
-    expect(strips).toBe(9 + 9 + 7 + 7 + 7 + 7);
+    // …and the modal walker bodies' 9 each (TODO 5.13c: the spell bodies' slots).
+    expect(strips).toBe(9 + 9 + 7 + 7 + 7 + 7 + 9 + 9);
     // Not vacuous: 9 bar keys + the 10 pairs (the 4.9c follow-up) × the eight
     // M15-family entries (the Vehicle frame's since 4.5c, the Nyx dress's since 4.7) + the walker's 7 (+ its 10 pairs since the walker pairs, 2026-12-09) — and none on a DFC body, the
     // transform (5.1a) and modal (5.1b) bodies alike (no holoStamp on a back
@@ -451,7 +463,10 @@ describe("bake path = preview path", () => {
     // Beyond slot whole, its 9 bar keys + 10 pairs.
     // …and the bordered tall walker's (TODO 4.7's tall walker): the
     // walker's 7 keys, its own pieces.
-    expect(notches).toBe(7 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
+    // …and the transform planeswalker front's (TODO 5.13b): m15pw's piece
+    // under its own six colour keys — no `c` (no colourless walker face) and
+    // no pair (the walker DFC pairs are 5.13g's).
+    expect(notches).toBe(7 + 6 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

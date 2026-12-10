@@ -16,6 +16,7 @@
 
 import { pngImageResponse } from "@/lib/render/satori-png";
 import type { SatoriNode } from "satori";
+import { cloneElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { cardCornerRadiusPx, type CardCornerFills } from "@/lib/cards/card-corner";
 import { squareCornerFills } from "@/lib/frames/square-corners";
 import type { CardCorners } from "@/lib/cards/output-corners";
@@ -192,10 +193,14 @@ import {
   type FoilArtSource,
 } from "@/lib/cards/foil-finish";
 import {
+  lastLoyaltyStripeHex,
   layoutProfileLoyaltyRows,
   rowsStampKeepOut,
   loyaltyBadgesDrawing,
   loyaltyRowsDrawing,
+  loyaltyRowsFootRect,
+  loyaltyRowsRect,
+  stripeRectOf,
   type LoyaltyRowsLayout,
 } from "@/lib/cards/loyalty-rows";
 import {
@@ -229,7 +234,7 @@ import {
 } from "@/lib/cards/copyright-slot";
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import type { WhiteBorderMedium } from "@/lib/cards/white-border";
-import { CARD_BORDER_RECT, cardBorderCorners, cardBorderDataUrl, cardBorderRgb, resolveCardBorder } from "@/lib/cards/card-border";
+import { cardBorderCorners, cardBorderDataUrl, cardBorderFrameDyPx, cardBorderRectIn, cardBorderRgb, resolveCardBorder } from "@/lib/cards/card-border";
 import { listStampDataUrl, resolveListStamp } from "@/lib/cards/list-stamp";
 import type { CardPreviewData } from "@/components/cards/card-preview";
 import type { CardBackFace, ColorIdentity, Rarity } from "@/types/card";
@@ -600,7 +605,14 @@ function CardImage({
   // (The 2015 frame's silver follows a legendary crown's outline, TODO 4.78.)
   const crownDrawn = allOverlays.some((overlay) => overlay.anatomy === "crown");
   const borderHref = cardBorder ? cardBorderDataUrl(cardBorder, layout.orientation === "landscape", whiteBorderMedium, crownDrawn) : null;
-  const borderMaskOverlays = borderHref ? [{ href: borderHref, rect: CARD_BORDER_RECT }] : [];
+  // The 1993 frame's white border moves the frame — and everything drawn on
+  // it — DOWN (TODO 4.30b, cardBorderFrameDyPx: Unlimited's frame sits
+  // lower on the card than Alpha's), in whole px of this render (6 at HD, 3
+  // at 750): the face is drawn in one wrapper that far down (shiftedFace),
+  // and the border, inside it, that far back up — so it stays on the card's
+  // edge. 0 on every other card, whose tree is untouched.
+  const frameDy = Math.round((cardBorderFrameDyPx(cardBorder) * width) / (layout.orientation === "landscape" ? 2100 : 1500));
+  const borderMaskOverlays = borderHref ? [{ href: borderHref, rect: cardBorderRectIn((frameDy / height) * 100) }] : [];
   // The List's stamp (TODO 4.76): one inline SVG — the symbol, over its
   // black tab on the old frames — drawn with the holofoil oval, above both
   // sheens; the preview's twin, the same bytes (lib/cards/list-stamp.ts).
@@ -782,7 +794,7 @@ function CardImage({
   // never beside a collector line, which has its own.
   const copyright = collector
     ? null
-    : copyrightSlotLayout(layout, masterKey, brandMark ? { kind: "display" } : { kind: "download", footerText: watermarkText });
+    : copyrightSlotLayout(layout, masterKey, brandMark ? { kind: "display" } : { kind: "download", footerText: watermarkText }, cardBorder);
 
   const focalX = clamp(card.artPosition?.focalX ?? 0.5, 0, 1) * 100;
   const focalY = clamp(card.artPosition?.focalY ?? 0.5, 0, 1) * 100;
@@ -830,6 +842,17 @@ function CardImage({
   // (The borderless walkers' stamp arch, TODO 4.9d: the last row's text
   // keeps above it — rowsStampKeepOut.)
   const loyaltyLayout = layoutProfileLoyaltyRows(layout, loyaltyAbilities, aspect, rowsStampKeepOut(holoStamp));
+  // The box the rows fill (loyaltyRowsRect): the rules slot, ended at the
+  // frame's rows bottom where it declares one (the modal walker bodies, at
+  // the strip's top — TODO 5.13c, owner Q6), and below it the last stripe's
+  // FOOT, drawn under the frame — the preview's twin.
+  const rowsRect = loyaltyRowsRect(layout);
+  const rowsSlot = rowsRect === layout.rules.rect ? layout.rules : { ...layout.rules, rect: rowsRect };
+  const rowsFootRect = loyaltyRowsFootRect(layout);
+  const rowsFoot =
+    rowsFootRect && layout.loyaltyRows && !textless && !layout.chapters && loyaltyAbilities.length > 0
+      ? { rect: rowsFootRect, hex: lastLoyaltyStripeHex(layout.loyaltyRows, loyaltyAbilities.length) }
+      : null;
   // Saga chapter rail content — same structured-first resolution — and the
   // printed rail laid out for it (lib/cards/saga-rail.ts sagaRail: the
   // reminder block, the content-sized rows, the badge stacks), then its px
@@ -1041,7 +1064,7 @@ function CardImage({
     <span style={{ display: "flex" }} />
   );
   const typeCopies = bandTextCopies(typeSlot, width);
-  return (
+  const face = (
     <div
       style={{
         display: "flex",
@@ -1165,6 +1188,28 @@ function CardImage({
         ? BasicSymbolDiscBake({ plan: basicSymbolPlan, colorKey, cardWidth: width, cardHeight: height })
         : null}
 
+      {/* The ability rows' foot (TODO 5.13c, loyaltyRowsFootRect): the last
+          stripe below a rows box that ends above the slot — after the art,
+          before the frame, so the master's strip clips it to the window;
+          the preview's twin. Nothing on any other frame. */}
+      {rowsFoot ? (
+        <div style={{ ...slotBox(rowsFoot.rect), display: "flex", background: rowsFoot.hex }}>
+          {/* Foil: the foot's sheen, as each stripe carries its own (the
+              last stripe's runs on into it; card-space, so they meet). */}
+          {plateFoil ? (
+            <FoilStripeSheen
+              id="foil-rows-foot"
+              region={rowsFoot.rect}
+              fill={rowsFoot.hex}
+              landscape={plateFoil.landscape}
+              width={Math.round((rowsFoot.rect.widthPct / 100) * width)}
+              height={Math.round((rowsFoot.rect.heightPct / 100) * height)}
+              style={{ width: "100%", height: "100%" }}
+            />
+          ) : null}
+        </div>
+      ) : null}
+
       {/* Frame PNG — above the art. A two-colour split frame draws its two
           halves as FrameSlice boxes instead (the preview's FrameLayer clips
           the same two images with clip-path) — plain sibling divs, never a
@@ -1238,7 +1283,7 @@ function CardImage({
           alt=""
           width={width}
           height={height}
-          style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", objectFit: "fill", zIndex: 5 }}
+          style={{ position: "absolute", top: frameDy ? -frameDy : 0, left: 0, width: "100%", height: "100%", objectFit: "fill", zIndex: 5 }}
         />
       ) : null}
 
@@ -1642,7 +1687,8 @@ function CardImage({
           : null
         : layout.loyaltyRows && loyaltyAbilities.length > 0
           ? LoyaltyRowsBake({
-              slot: layout.rules,
+              slot: rowsSlot,
+              footed: rowsFoot !== null,
               rows: layout.loyaltyRows,
               abilities: loyaltyAbilities,
               rowsLayout: loyaltyLayout,
@@ -2029,6 +2075,24 @@ function CardImage({
         </div>
       ) : null}
     </div>
+  );
+  return frameDy ? shiftedFace(face, frameDy) : face;
+}
+
+/**
+ * The card's face drawn `dy` px further DOWN (TODO 4.30b: the 1993 frame's
+ * white border — Unlimited's frame sits lower on the card than Alpha's): the
+ * root keeps its box and its background, and its children — the art, the
+ * frame, the finishes, every text — ride ONE wrapper of the card's own size
+ * that far down. A wrapper, never a Fragment (Satori lays a Fragment out as
+ * a zero-width flex item); the border image inside it is drawn `dy` back up,
+ * on the card's edge. Every other card's tree never passes through here.
+ */
+function shiftedFace(face: ReactElement<{ style?: CSSProperties; children?: ReactNode }>, dy: number): ReactElement {
+  return cloneElement(
+    face,
+    undefined,
+    <div style={{ display: "flex", position: "absolute", left: 0, top: dy, width: "100%", height: "100%" }}>{face.props.children}</div>,
   );
 }
 
@@ -3681,8 +3745,13 @@ function LoyaltyRowsBake({
   pipOverrides,
   symbols,
   foil = null,
+  footed = false,
 }: {
   slot: TextSlot;
+  /** The last stripe runs on below the box (loyaltyRowsFootRect, TODO
+   *  5.13c): the box's bottom-right corner is square — the preview's
+   *  twin. */
+  footed?: boolean;
   rows: NonNullable<FrameProfile["loyaltyRows"]>;
   abilities: LoyaltyAbility[];
   rowsLayout: LoyaltyRowsLayout;
@@ -3706,15 +3775,22 @@ function LoyaltyRowsBake({
   const rowHeight = (i: number) => edges[i + 1] - edges[i];
   const last = abilities.length - 1;
   const stripe = (i: number) => (i % 2 === 0 ? rows.stripeAHex : rows.stripeBHex);
-  const stripeRects = foil ? loyaltyStripeRects(slot.rect, rowsLayout.rowFractions) : null;
+  // The box the stripes fill (stripeRectOf: from the window's edge where a
+  // frame starts them there — TODO 5.13c's modal walker bodies — else the
+  // slot itself): its left corners square, and the rail shortened by the
+  // inset so the text stays where the slot puts it. The preview's twin.
+  const box = stripeRectOf(slot.rect, rows.stripeLeftPct);
+  const inset = ((box.leftPct - slot.rect.leftPct) / 100) * cardWidth;
+  const stripeRects = foil ? loyaltyStripeRects(box, rowsLayout.rowFractions) : null;
   const radius = Math.round(cardWidth * 0.012);
   // Satori clips an image (the sheen SVG) to its own shape and only to the
   // bounding rectangle of the box's rounded overflow, so the outer rows'
   // sheens round their own outer corners to the box's radius (the browser
   // already clips the preview's).
+  const leftRadius = inset > 0 ? 0 : radius;
   const sheenCorners = (i: number) => ({
-    ...(i === 0 ? { borderTopLeftRadius: radius, borderTopRightRadius: radius } : {}),
-    ...(i === last ? { borderBottomLeftRadius: radius, borderBottomRightRadius: radius } : {}),
+    ...(i === 0 ? { borderTopLeftRadius: leftRadius, borderTopRightRadius: radius } : {}),
+    ...(i === last ? { borderBottomLeftRadius: leftRadius, borderBottomRightRadius: footed ? 0 : radius } : {}),
   });
   // The printed badges and colons (layout v75): card-absolute, in a layer
   // of their own after the rows — they straddle the frame's edge, outside
@@ -3725,7 +3801,7 @@ function LoyaltyRowsBake({
     <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", display: "flex", zIndex: 20 }}>
     <div
       style={{
-        ...slotBox(slot.rect),
+        ...slotBox(box),
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
@@ -3733,6 +3809,8 @@ function LoyaltyRowsBake({
         color: slot.colorHex,
         zIndex: 20,
         borderRadius: radius,
+        ...(footed ? { borderBottomRightRadius: 0 } : {}),
+        ...(inset > 0 ? { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 } : {}),
       }}
     >
       {abilities.map((ab, i) => (
@@ -3764,7 +3842,7 @@ function LoyaltyRowsBake({
           {/* The rail: the text column starts where it ends — the column
               the ability's lines were broken for (a static ability's
               starts further left, layout v75). The badge is drawn below. */}
-          <div style={{ display: "flex", flexShrink: 0, width: draw.rails[i] - a.padX, height: 1 }} />
+          <div style={{ display: "flex", flexShrink: 0, width: draw.rails[i] - a.padX - inset, height: 1 }} />
           {/* The ability's lines, in the column they were broken for — the
               last one short of the loyalty shield when its text would reach
               it (lastRowInsetPct) — centred in the row, with the ink

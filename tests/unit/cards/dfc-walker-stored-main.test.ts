@@ -15,6 +15,11 @@ import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/
 //   • a BATTLE whose back is a legacy planeswalker back (an import from
 //     before the walker-face drop): it keeps the back on every edit, as on
 //     main — the new refusal of a planeswalker back (M1) is a new card's.
+// Since TODO 5.13b the walker bodies exist and a stored "spark" DRAWS the
+// spark, but walker faces aren't savable until their editor (5.13d,
+// lib/cards/walker-faces.ts WALKER_FACES_SAVABLE): the save side still reads
+// these rows as main did, so not one outcome moves. 5.13d re-pins what it
+// moves when it turns the flag on.
 // fixtures/dfc-walker-stored-main-outcomes.json was recorded on origin/main
 // 3a4c6cc27 by this file with DFC_WALKER_STORED_CAPTURE set to the base
 // (re-record there, never on a branch).

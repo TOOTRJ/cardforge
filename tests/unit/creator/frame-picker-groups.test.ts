@@ -393,6 +393,22 @@ const STATION_DRESSES: readonly string[] = [
   // -imports.test.ts (its 44 printings land there once verified; main's
   // landing until then, and nothing else moves).
   "m15ubvehicle",
+  // …and the transform planeswalker bodies (TODO 5.13b): body templates no
+  // kind's gallery lists until the editor (5.13d) — pinned in
+  // tests/unit/cards/dfc-walker-plumbing.test.ts, dfc-walker-stored-main
+  // .test.ts (no stored card moves) and tests/unit/creator/dfc-walker-chips
+  // .test.ts (the creator offers no walker face yet).
+  "m15pwdfcfront",
+  "m15pwdfcbackspark",
+  "m15pwdfcbackleft",
+  "m15pwdfcback",
+  // …and the modal walker bodies (TODO 5.13c): two new double-faced bodies
+  // in no body table yet (the editor's walker faces, 5.13d, add the rows) —
+  // pinned in tests/unit/cards/dfc-walker-plumbing.test.ts (declared, never
+  // offered), tests/unit/creator/mdfc-walker-not-offered.test.ts and
+  // tests/unit/scryfall/reference-preview-mdfc-walker.test.ts.
+  "m15pwmdfcfront",
+  "m15pwmdfcback",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"

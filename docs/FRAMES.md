@@ -3293,7 +3293,10 @@ shows.
   so it ends past the slot's end — 5 px on a 16-letter text, 8 px on one
   cut at the slot's full width (12 px at most), still 14 px inside the card
   — the same rounding the mark has on every frame. On main that text was set at the END of the credit line, in the
-  credit's face; at 70 px it would run into the P/T.
+  credit's face; at 70 px it would run into the P/T. On Unlimited's white
+  border (4.30b) the slot takes ONE flat dark ink, mark and text alike,
+  and moves 6 px down with the frame ([the white border on the 1993
+  frame](#the-white-border-on-the-1993-frame-430b)).
 - **The symbols** (`symbolStyle: "original"`, 4.24): the five colour symbols
   are the 1993 DRAWINGS — the ringed twelve-ray sun; the drop, skull, flame
   and tree drawn to fill their pale discs — as IMAGES, Card Conjurer's
@@ -13844,8 +13847,9 @@ bump, no sweep, no badge.
   the creator's switch is a Black | White | Gold chip row: [the gold
   border](#the-gold-border-469).)
 - **Where.** `retro`, `retroland`, `modern`, `modernland` — declared on
-  those four `PROFILES` entries, never on the `RETRO` / `MODERN` bases. Not
-  the 1993 pair (below), not the 2015 frames.
+  those four `PROFILES` entries, never on the `RETRO` / `MODERN` bases — and
+  since TODO 4.30b `agclassic` / `alphaland`, Unlimited's, on its own recipe
+  ([below](#the-white-border-on-the-1993-frame-430b)). Not the 2015 frames.
 - **What is drawn** (`lib/cards/white-border.ts`): ONE inline SVG of two
   flat rings, stretched over the whole card right after the frame master
   and its overlays, under both finishes and every text layer — the same
@@ -13901,8 +13905,9 @@ bump, no sweep, no badge.
   that: a profile may declare `whiteBorder` only beside a `copyrightSlot`
   whose line, like every text slot, ends above the keyline
   (`tests/unit/cards/white-border.test.ts`). A frame whose mark sits ON the
-  border (the 1993 pair) must give the mark the brand's dark single-ink
-  treatment before it declares the piece.
+  border (the 1993 pair) gives the mark the brand's dark single-ink
+  treatment instead (`CopyrightSlot.whiteBorderInkHex`, 4.30b — held by
+  `white-border-1993.test.ts`).
 - **Corners, print, finishes.**
   - The white runs to the PNG's edge; the bake's corner cut rounds it
     (`applyCardCornerMask`) and the display clip does on screen.
@@ -13935,8 +13940,9 @@ bump, no sweep, no badge.
   printing is `exact` on its frame and imports with the switch on
   (`printed_border`), its black-bordered foil twin imports black, and a
   later gap still holds beside it (a 2021+ reprint: `reprint-colours`). A
-  white border on the 1993 or the 2015 frame, and every yellow border,
-  stays `nearest` (gold on these two frames is drawn since 4.69: [the gold
+  white border on the 2015 frame, and every yellow border, stays `nearest`
+  (Unlimited's white on the 1993 frame is drawn since 4.30b, its later
+  drawings keep a gap of their own; gold on these two frames is drawn since 4.69: [the gold
   border](#the-gold-border-469); silver since 4.78, on these and the 2015
   frame: [the silver border](#the-silver-border-478)). A `…+border` request row logged before
   4.30 stays open (the row doesn't say which border it was). The rule
@@ -13953,15 +13959,8 @@ bump, no sweep, no badge.
   (`tests/unit/render/white-border-bake.test.tsx`). A white-bordered
   reference printing is compared with its border drawn
   (`previewDataFromPatch`).
-- **Not built: the 1993 pair.** Unlimited, Revised, Fourth Edition and
-  Chronicles were measured with the rest (33 prints) and need their own
-  step: the line there is OUTSIDE the frame box, 7 px wide and dark grey
-  (2ED / 3ED); the frame sits 6 px higher than Alpha's (85 px of white
-  below it, 98 px of black on our master); Revised and Fourth Edition are
-  other drawings — flat, no bevel, Fourth Edition on a larger box with a
-  thinner, fainter line; and the mark sits on that frame's border in
-  silver. `agclassic` and `alphaland` declare nothing, the switch is not
-  offered there, and their white-bordered printings import `nearest`.
+- **The 1993 pair** is its own recipe, built in 4.30b (Unlimited only):
+  [the white border on the 1993 frame](#the-white-border-on-the-1993-frame-430b).
 - **Tests:** `white-border.test.ts` (the rules), `white-border-save.test.ts`
   (the actions), `white-border-bake.test.tsx` (real bakes: the rings, the
   frame inside them unchanged, square corners, bleeds, finishes, and no
@@ -13969,6 +13968,103 @@ bump, no sweep, no badge.
   `white-border-preview.test.tsx` (the preview's image, the creator's
   switch, the tile's backing), `white-border-import.test.ts`; 23 visual
   cases (`@white…`).
+
+### The white border on the 1993 frame (4.30b)
+
+TODO 4.30b (owner 2026-12-09: **Unlimited only** — the Alpha drawing with a
+white border, the one honest match for the `agclassic` / `alphaland`
+masters; never Revised, Summer Magic, Fourth Edition or Chronicles, which
+are other, flat drawings on a larger box with no masters). The same switch
+as 4.30 (`frame_style.border: "white"`, Black | White in the creator, a new
+card black, an import following its printing) on its own recipe. An
+addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
+
+- **Measured** (2026-12-09; 49 Scryfall 2ED scans, 47 3ED, and the
+  black-bordered Alpha / Beta controls, 97; numbers as data in
+  `scripts/lib/white-border-1993.mjs`, scans never committed):
+  - the white ends 86.7 px in on top, 84.6 below, 71.2 on the left and 70.3
+    on the right — the same on every scan: Scryfall's template, as 4.30
+    found;
+  - between it and the frame a dark grey LINE ≈ 7 px wide (6.8 on top, 7.4
+    on the left; Revised's 7.0–7.5 all round), **outside** the frame —
+    the reverse of the 1997 / 2003 keyline, printed over the frame. Its
+    core is `#272320` (the mean of 35 light-framed cards, luma 23–53);
+  - the frame — the Alpha drawing at its size: its box is 1912.2 px tall on
+    the scans and on the masters — sits ≈ **5 px LOWER** on the card than on
+    the Alpha / Beta prints the masters were cut to: its own top edge
+    93.5 px down against 88.4, its bottom edge 94 px up against 99.4. (The
+    era-e8 proof's "6 px higher" was this, read the other way up: less
+    border below.) Read by the frame's inner structure instead — a 2-D
+    registration of title band, art window and text box on the master of
+    each card's colour — the move is smaller, +2 px (median, −4…+9 from
+    card to card): the line also covers the frame's outermost few px, and
+    the frame's place under the fixed template varies by ±5 px from card to
+    card. The build follows the edges (what the eye reads: the white, the
+    line, where the frame starts); that is the owner's question on the PR.
+- **What is drawn.** `ALPHA_WHITE_BORDER` on the two `PROFILES` entries
+  (never the `AGCLASSIC` base `ALPHALAND` spreads):
+  - the frame **and everything drawn on it** — the art, every line of text,
+    both finishes — **6 px DOWN** (`WhiteBorderSlot.frameDyPx`: even, so 3
+    whole px at 750). `cardBorderFrameDyPx` (`lib/cards/card-border.ts`) is
+    the one answer; the bake draws the face in ONE wrapper that far down
+    (`shiftedFace`, `lib/render/card-image.tsx`: never a Fragment, and
+    every other card's tree never passes through it), the preview
+    translates the face's root `0.4cqw` (`components/cards/card-preview.tsx`);
+  - the border image, inside the moved face, drawn as far back UP (and its
+    rect in both finish masks: `cardBorderRectIn`), so it stays on the
+    card's edge — the white ring from the edge to 86 / 70 / 85 / 71 px and
+    the line ring from there to the moved masters' black border (93 / 77 /
+    92 / 78: every one of the fifteen masters' black border is 87 / 77 /
+    98 / 78), `keylinePx` 7 in `keylineHex` `#272320` — the same two rings
+    and the same `data:` URL in the preview, the bake and both finish masks
+    as on the 1997 / 2003 frames. Inside the line a white card is the black
+    card moved down, pixel for pixel (`white-border-1993-bake.test.tsx`);
+  - the © slot is the border here (the 1993 card has one line in its
+    strip), so on the white it takes ONE flat ink: the pipglyph.com mark in
+    the brand's single-ink treatment and a clean download's footer text,
+    both `#17120c` (`CopyrightSlot.whiteBorderInkHex`; `copyrightSlotLayout`
+    takes the border both renderers draw). It moves with the face: its
+    baseline lands at 2065 px, inside the 85 px white band.
+- **Two whites, corners, finishes** as 4.30: `#ececea` on display, pure
+  `#ffffff` in a print file (the line the same grey in both — it is ink);
+  square corners and a bleed white; the print path composites the full
+  resolution art in the MOVED window (Satori hands back the box where the
+  wrapper put it). Foil and etched sheens move with the face, so the white
+  border's top 6 px (3 at 750) carry no sheen — on a foil white card only.
+- **Imports** (owner's answer): an Unlimited printing (2ED, all 302) is
+  `exact` on its frame and imports with the border white; every LATER
+  white-bordered printing on the frame — Revised, Summer Magic, Fourth
+  Edition, Chronicles, the starter sets, the 1995 media promos — keeps
+  landing `nearest` and imports BLACK there as before, now by a gap of its
+  own (`later-white-1993`, TODO 4.30c: the `border` gap is drawn on the
+  pair now; `ALPHA_WHITE_BORDER_SETS` = `2ed`, read by SET, never a date).
+  The white is decided PER LANDING (the #894 check): the import names every
+  white printing's white exactly as main (`printed_border`), and marks an
+  Unlimited printing alone `printed_border_unlimited`; the pair's slot says
+  its white is Unlimited's (`WhiteBorderSlot.importedOnlyFrom`), so
+  `importedAnatomy` (the creator's landing, the import's frame chooser, Bulk
+  Customize's looks, Re-art, the deck remix) and the frame-compare preview
+  (`importedWhiteDrawn`) leave any other printing's white off there, and keep
+  it on the 1997 and 2003 frames exactly as main: a Revised card put on the 1997 frame is
+  white, a Seventh Edition card put on the 1993 frame is black. (Not yet a hand switch on the Frame step AFTER the creator's import has
+  landed — TODO 4.30d: the creator keeps no copy of the printing, so the
+  form's border stays what the landing gave it. A Revised-era card landed
+  black on the 1993 frame stays black when switched to the 1997 / 2003
+  frames, where main kept a white it held; a 5ED–9ED white card switched
+  onto the 1993 frame shows and saves Unlimited's white there, where main
+  drew black.) A logged `era/1993+border`
+  row from 2ED reads answered on the admin page; Revised's and later stay
+  open. The 1993 frame's GOLD (the Pro Tour Collector Set) is 4.69's, not
+  built.
+- **Tests:** `white-border-1993.test.ts` (the slot against the proof's data
+  and the masters in git, the drawing, the © slot's ink and box, every
+  text slot inside the moved frame), `white-border-1993-bake.test.tsx`
+  (real bakes on the git masters: the rings, the face moved pixel for pixel
+  at HD and 750, the mark and the footer text, black cards byte for byte,
+  print, bleed, the print art's box, foil), `white-border-1993-preview
+  .test.tsx`, `white-border-1993-import.test.ts`; 12 visual cases
+  (`agclassic/…@white…`, `alphaland/…@white…`) and two parity cases
+  (`agclassic/r/creature-short@white`, `alphaland/g/land-short@white`).
 
 ### The gold border (4.69)
 
@@ -16317,8 +16413,8 @@ list, the seed list and everything ticked).
 
 - **The walker face kind.** `DfcFaceKind` is `land | spell | walker`
   (`dfcFaceKindOf`: a planeswalker face is a walker face); a body declares
-  `DfcProfile.walker` (none does yet — 5.13b's transform bodies, 5.13c's
-  modal ones) and dresses a planeswalker face only, as a land body a land
+  `DfcProfile.walker` (none did in 5.13a — 5.13b's transform bodies, below,
+  5.13c's modal ones) and dresses a planeswalker face only, as a land body a land
   (`dfcBodyFaceKind`). `bodyFor` keys its tables by the face kind, so a
   planeswalker face has NO body until a `…/walker` row exists — before
   5.13a the key read every type but a land as a spell, and a planeswalker
@@ -16380,9 +16476,277 @@ list, the seed list and everything ticked).
 - **The rows' bottom** (owner Q6): `FrameProfile.loyaltyRows.rowsBottomPct`
   ends the ability rows above the rules slot's bottom
   (`LoyaltyRowsInput.rowsBottomPct`, `loyaltyRowsRect`) — the modal walker
-  bodies' rows stop at the flipside strip's top. No frame declares it: 5.13c
-  declares it with both renderers' row boxes reading `loyaltyRowsRect` (a
-  test fails on a declaration until then).
+  bodies' rows stop at the flipside strip's top. The modal walker bodies
+  declare it (5.13c, below), with both renderers' row boxes reading
+  `loyaltyRowsRect` (a test holds every other frame to none).
+
+### The modal walker bodies (5.13c)
+
+TODO 5.13c, 2026-12-09 (`feat/dfc-walker-modal`; research 2026-12-05 in
+`design-backup/dfc-walkers`, the owner's answers Q1–Q11 all "as
+recommended"). Two templates for the PLANESWALKER faces of a modal
+double-faced card — `m15pwmdfcfront` and `m15pwmdfcback` — declared walker
+bodies (`dfc: { layout: "modal", role, well: "left", walker: true }`) with
+NO row in `lib/cards/dfc.ts`'s tables yet: the editor's walker faces (5.13d)
+bring the rows, the chips and the gates' admission together, so nothing is
+offered and nothing moves before them, ticked or not (0 px on every other
+card; no bump, no sweep, no badge). The compare page and the walk-through
+reach them already: a back body's paired front is found by the printing's
+front type (`frontBodyFor` — a walker front the walker front body), a walker
+back is compared with the printing's back scan although the import still
+drops that face (5.13e).
+
+**Print** (Scryfall PNGs at 745 × 1040 resized to 1500 × 2100; the research's
+measurements, their "modal" block): STX #156 Rowan // Will, STX #153 Mila // Lukka,
+KHM #114 Valki // Tibalt and their prerelease / List reprints are the 2015
+walker frame — m15pw's bars (title 77–192, type 1180–1295), its ability
+window, rows and shield — with the modal pieces where the M15 modal frame
+has them: the drop HOUSING at the title bar's left (m15mdfc's moved +1…+4,
+−27…−28), the flipside STRIP in the box's bottom-left corner on m15mdfc's
+rows (dy 0 ± 1, the chevron's tip ≈ 700), the window ending at 1866 over the
+strip and at 1920 right of it, the last row's badge (~1778–1823) and text
+(above ~1850) ending above the strip, and a BACK's bars dark with its box
+the front's (INR #230 / #197 read the same box on both faces).
+
+**The masters** are PipGlyph's own derivation
+(`scripts/build-mdfc-walker-frames.mjs`, every number in
+`scripts/lib/mdfc-walker.mjs`; bucket only): the published `m15pw/<key>`
+master with, in order,
+
+| step | what | numbers |
+|---|---|---|
+| back's bars | m15pw's title and type bars (CC's walker Title / Type masks) × the MODAL back's own dark ratio per channel (CC's modal back over its front — a per-channel multiply of one texture, interquartile ≤ 0.023 but `m`'s blue 0.05) × `MDFC_BACK_TONES`' bar gain | `MODAL_DARK_RATIO`, `BACK_BAR_RAMP_LO` (the gain fades from 10 luma above each key's bar face to none at 255, so the bevel's light top line keeps part of its light, as CC's back does) |
+| housing | the published `m15mdfcfront/<key>` (front) or `m15mdfcback/<key>` (back) drop moved (+2, −27): its disc to the rim band's outer edge (centre 139.5, 160.5 in the modal master, r 72), its tip (the band's measured left edge row by row), and on the bar's rows its outline and concave shade to r 86, faded over 8 px into the walker's bar; the drop's LOWER band flat in its own colour (the modal master paints the M15 window's corner there) | `HOUSING` |
+| rim bend | the walker's left rim leaves the DROP on print, not the bar's end — painted BEFORE the housing (which covers its red with the drop's feathered edge): rows 158–231, from x 60, print's three parts row by row at its measured edges (`edges`: the silver's end `s` and the red's start `r`, the median of six faces at 1500 px with a light blur, held non-decreasing; above row 176 the fronts' red edge, the outline 12 px wide, so the silver enters as a wedge from row ~172 on print's diagonal) — the silver the master's own 70 rows lower (mirrored past x 96, where its own outline starts), its TIP shaded towards the outline over its first 7 rows within 8 px of the border (print: luma 60–100 at the tip, 120–140 four rows on), the outline's two antialias px, core and last two px and the red from the master's straight rim at row 234 — faded into the master over 6 rows (where print's edges and the master's meet: 106 / 115); rows 150–157 left of the drop the border's black | `RIM_BEND` |
+| strip | the same modal master's tab through CC's Flipside mask (`img/frames/modal/regular/reminder.svg`) on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar: the walker's rounded box corner dips 1–2 px below the strip there) | `FOOT` |
+
+Every pixel outside the graft rects (`GRAFT_RECTS`) is m15pw's byte for byte
+but a back's bars (the run refuses anything else), and inside the 5.1c
+rider cut the strip is the modal master's own — so the published strip
+riders `m15mdfcfront/strip/<key>` and `m15mdfcback/strip/<key>` lie on these
+masters 1:1 and the profiles draw THOSE pieces (no new rider objects). The
+back's bars land on the published `m15mdfcback` bars within 1 per channel
+(r 193,75,45: STX #153 b Lukka reads 100–108 luma on its bars, ours 98 — the
+spell modal backs' tone). Keys w u b r g m from their own masters; `c` the
+see-through colourless walker (`m15pw/c`) with the see-through modal frame's
+pieces (`m15mdfc*/c`, 5.11a) — a stand-in, no colourless modal walker was
+printed (its band is the modal frame's opaque grey over the walker's
+translucent rim). No pairs (4.6's walker pairs, then 5.13g), no crown (a
+walker prints none). 28 objects (14 PNG + 14 WebP), each WebP's alpha its
+PNG's.
+
+**The profiles** (`lib/cards/template-layout.ts` `M15PWMDFCFRONT` /
+`M15PWMDFCBACK`): M15PW — its slots, sizes, shield (`m15pw/loyalty/<key>`,
+the master's own shield is untouched), stripes, the see-through `c` as ONE
+picture, `M15PW_COLLECTOR` — with the name from the housing's inset
+(`DFC_ICON_FACE_TITLE_LEFT_PCT`; prints 247–254 px) to m15pw's right edge,
+the strip's texts (`MDFC_FLIPSIDE_FRONT` / `_BACK`: white on the front's dark
+strip, dark on the back's light one), the strip riders, and on the back
+WHITE name and type ink on the dark bars, its cost printed (a modal back
+keeps it), no indicator (no modal back prints one).
+
+**The rows end at the strip's top** (owner Q6, `rect`):
+`loyaltyRows.rowsBottomPct` = `MDFC_STRIP_KEEP_OUT`'s top (88.67 %H — the
+strip's top outline at 1866 px less 4 px of air). The rows are laid out,
+drawn and judged in `loyaltyRowsRect` alone: both renderers' row boxes (its
+bottom-right corner square), the foil stripes' sheens, the badges
+(card-absolute, from the cut box) and the creator's crowding note (one-line
+rows meet at 5 here, 6 on m15pw — `tests/unit/creator/walker-crowding
+.test.ts`). Print's LAST stripe still runs on to the window's bottom beside
+the strip (the band right of the chevron reads the last row's colour): both
+renderers draw it as the rows' FOOT (`loyaltyRowsFootRect`, the slot below
+the rows' box, in `lastLoyaltyStripeHex`) UNDER the frame, right after the
+art, so the master's strip and rims clip it to the window — never above the
+strip (a stripe over the strip would wash it). Every other frame has no rows
+bottom and draws exactly as before. The STRIPES start at the window's inner
+edge, 180 px (`loyaltyRows.stripeLeftPct` = `MDFC_WALKER_STRIPE_LEFT_PCT`,
+read through `loyaltyStripeRect`): the rows' box from there, its left
+corners square on the window's outline, and the rail shortened by the inset
+so the text and the badges stay where m15pw's slot puts them — m15pw's own
+stripes still start at 127.5 px, over its rim, untouched. The foot spans the
+stripes' columns. On foil the foot carries its own stripe sheen
+(`FoilStripeSheen`, card-space, so the last stripe's runs on into it) in
+both renderers. Parity cases `m15pwmdfcfront/r/planeswalker-long` and
+`m15pwmdfcback/r/mdfc-short@strip-w`. `tests/unit/frames/mdfc-walker-assets
+.test.ts` holds every master (PNG and WebP), plate, badge and rider a
+render of the bodies can name to the manifest or `public/` (no pairs, crown
+or stamp declared — m15pw's ENTRY has the pairs since #892, the bodies
+spread its profile only), `tests/unit/creator/mdfc-walker-not-offered
+.test.ts` holds every offer path (galleries, skins, the DFC gate, the AI's
+random / requested frames and dialog, every fixture printing's import and
+remix, an own card's remix) to offering neither before 5.13d, and
+frames-fetch fetches their WebPs beside the PNGs (`FETCHED_WEBP_TEMPLATES`,
+`scripts/lib/frame-objects.mjs`) so the WebP-alpha check runs on CI.
+
+**References** (`frame-references.json`): front `r` STX #156 a Rowan (+ its
+prerelease), back `r` STX #153 b Lukka (+ prerelease, The List); every other
+combo null — STX #156 b Will (u) prints the TALL box (5.13f) and KHM #114 b
+Tibalt is a B|R pair (5.13g). The pin check takes a walker-face printing on a
+walker body (a planeswalker on the face under test; any other face is
+refused by name) and the signature test holds their references to that
+until the registry names the bodies (5.13e). The rest are ticked by eye on
+the review sheet (owner Q11; `design-backup/dfc-walkers/5.13c/`).
+
+**What waits:** the editor (5.13d: the table rows, the chips, the front's
+row editor keyed by the face type, the back's row editor as a view of its
+rules text — Q4), the import and registry (5.13e), the tall twins (5.13f),
+the pairs (5.13g), the holofoil stamp (m15pw's notch would paint over the
+strip's chevron: a notch cut from these masters is its own piece — an owner
+question), and the borderless faces (5.13x).
+
+### The transform planeswalker bodies (5.13b)
+
+TODO 5.13b, 2026-12-09 (`feat/dfc-walker-transform`; research 2026-12-05 in
+`design-backup/dfc-walkers`, the owner's answers Q1–Q11 all "as
+recommended"; the review sheet `design-backup/dfc-walkers/5.13b/`). The
+walker faces of a TRANSFORM card — four bodies (`dfc.walker` on their
+`PROFILES` entries; `bodyFor`'s `transform/*/walker` rows). Additions under
+the owner rule: no stored card changes, no bump, no sweep, no badge; nothing
+is offered until the owner ticks each colour, and no walker face is offered
+or SAVED until its editor (5.13d: `WALKER_FACES_IN_CREATOR` and the save's
+`WALKER_FACES_SAVABLE`, below) — the bodies draw.
+
+| template | print | masters |
+|---|---|---|
+| `m15pwdfcfront` | the walker FRONT (V17 #9 / INR #197 Garruk, ECL #61 Oko): the icon well at the title bar's left end, the rim notch on the box's right edge — EMPTY on every print (no reverse loyalty) | m15pw + the walker 'Transform (Front)' well and notch |
+| `m15pwdfcbackspark` | the spark family's back (ORI ×5, M19's Bolas): the colour's LIGHT walker bars (owner Q2), the planeswalker glyph in the left well | m15pw + the well |
+| `m15pwdfcbackleft` | every other left family's back (SOI / MID / V17 Arlinn, V17 Garruk's moon): DARK bars, white ink | m15pw + the well, the bars toned dark |
+| `m15pwdfcback` | the ▼ family's back since 2022 (MH3, INR, MOM, ECL): DARK bars, white ink, the ▼ at the right | m15pw + the well mirrored with m15dfcback's ▼ disc, the bars toned dark |
+
+**The masters** are PipGlyph's own derivation
+(`scripts/build-dfc-walker-frames.mjs`, every number in
+`scripts/lib/dfc-walker.mjs`): the published `m15pw/<key>` master (Card
+Conjurer's regular walker frame byte for byte but its card-corner cut) with
+- the WELL and the NOTCH: Card Conjurer's walker FRONT's own pixels wherever
+  it differs from its regular walker frame by more than 6 levels inside the
+  well rect (40–250 × 40–264) and the notch rect (1370–1472 × 1636–1884),
+  dilated 3 px — the rest of the two files is the same image, so no edge
+  shows (the build refuses a seam). Card Conjurer's front cuts the box's
+  see-through window INTO the notch's point (to x ≈ 1429), where print runs
+  the box's wash: the build paints it with M15PW's first ability stripe,
+  rgba(244, 238, 226, 0.78) (`NOTCH_WASH`; our rows' stripes end at the
+  rules slot, 1380 px), and the front's art slot reaches 95.4 %W so the art
+  is under it (layout v35's coverage rule);
+- the DARK bars: the regular bars times Card Conjurer's own dark ratio (its
+  walker back over its regular walker, per channel, the bars' median —
+  `DARK_RATIO`) times `DFC_BACK_TONES`' bars gain (5.1a's tone pass: Card
+  Conjurer's walker back bars ARE its non-walker transform back's), through
+  the pack's title mask with the well's concave cut (`transform/title.svg`)
+  and the walker type mask; the box untouched (INR #230 / #197: a dark back
+  darkens its bars only);
+- the ▼ well: the front's left well MIRRORED onto the bar's right end — the
+  walker frame is mirror-symmetric (its masks match their mirror images
+  within a few edge pixels), so the mirrored well's rim runs into the
+  frame's right rim and stem as the prints' does; its frame-body pixels the
+  base's own texture with the well's shading carried over (never a mirrored
+  texture) — with the published `m15dfcback`'s ▼ disc in it, moved up 27.5
+  px (`V_DISC`). Its centre is the mirrored front well's, (1355.5, 133.5):
+  4.5 px right of the walker prints' ▼ (1351.0, 133.7 on six, within 1 px) —
+  the same 4–6 px Card Conjurer's wells sit outward of print on every body
+  (the front's left well 5.5 px left of print, `m15dfcback`'s ▼ 4–6 px
+  right; both kept). The plan's ▼ well (`m15dfcback`'s whole well moved
+  (−4.5, −27.5)) drew M15's rim over the walker frame — its circle stood out
+  on the frame body and the walker bar's corners showed beyond it — so the
+  build mirrors the walker's own well instead;
+- the SHIELD: the front publishes its own (`m15pwdfcfront/loyalty/<key>`,
+  cut as m15pw's: it carries the notch's black beside it); a back's cut is
+  m15pw's to the byte (the build checks it) and its profile draws m15pw's.
+
+Keys w u b r g m only — no colourless or artifact walker double-faced card
+was printed (`colorlessFaceAllowed` refuses `c` on a walker body,
+`DFC_COLORLESS_WALKER`); the pairs are 5.13g, the tall twins 5.13f. Each
+WebP's alpha equals its PNG's (the build checks it;
+`tests/unit/frames/dfc-walker-masters.test.ts` holds the published masters
+to m15pw's pixels outside the pieces).
+
+**The riders, re-cut onto print** (owner Q7; `dfcicon/spark` and
+`dfcicon/planeswalker` were published but drawn by no profile):
+`dfcicon/spark/<key>` (w u b r g m, and `a` for the artifact stand-in of the
+bodies that dress one) — Card Conjurer's spark glyph ~18 % smaller each way
+(print's ink 67–70 × 61–63 px against its 83 × 75, at the same luma
+threshold) on a disc TONED to print's (the frame's colour darkened, never
+black: the medians of ORI #23 / #60 / #106 / #135 / #189 and M19 #218, the
+tint ending 3.5 px inside the ring as print's; `a` a least-squares line
+through the six — no print); `dfcicon/planeswalker/print` — the glyph at
+print's 63 × 74 px (Card Conjurer's 74 × 93: ~30 % less area), the disc
+black. The rider slot's `glyphKeys` (`DFC_ICON_PRINT_GLYPH_KEYS`) maps a
+glyph to its re-cut key, `{color}` the face's colour key
+(`dfcIconRiderColorKey`: a pair master's FIRST colour — the rim round the
+well — an artifact as its artifact master); every other glyph keys by its
+name as before. The spark is drawn on any front the family dresses — ORI's
+creature fronts are `m15dfcfront`.
+
+**The profiles** (`lib/cards/template-layout.ts`): M15PW's slots, rows,
+stripes, type band and shield whole, with `dfc` (`walker: true`); the
+rider `DFC_WALKER_ICON_RIDER` (the M15 rider 27.6 px up: the walker's title
+bar sits 26–27 px above M15's, Card Conjurer's walker disc at (143.5,
+133.5)); the name from the left icon face's inset on the left-well faces
+(5.1a's 16.45 %W: print's ink at 246–254 px) and from M15PW's 8.5 % to
+82.0 %W on the ▼ back (print's ink 130–132); on a back no cost, the colour
+indicator (5.1a's module as it is — owner Q8), white name and type ink on
+the dark backs, M15PW's dark ink on the light spark back; M15PW's
+collector line on every face, the holofoil stamp's notch on the FRONT only
+(INR #197 and ECL #61 print it), and the List's stamp on the front (4.76's
+2015-frame stamp: The List prints walker fronts, SOI #243 / MID #211
+Arlinn; the front's own shield measured into `plate-ink.ts`, m15pw's ink).
+The box and the rows are the walker's on
+every face; the back's rows are parsed from its rules text (owner Q4: no
+`face_content` on a back).
+
+**The gates — closed until the editor.** `bodyFor` names a walker body for
+a planeswalker face on a bordered transform card (front: `m15pwdfcfront`;
+back by family: `arrows` → `m15pwdfcback`, `spark` → `m15pwdfcbackspark`,
+the other left families → `m15pwdfcbackleft`), so the bodies DRAW — the
+admin compare page, the frame preview, the review sheets. But a SAVE takes
+no walker face until its editor (5.13d) can open one: a card the server
+admitted would be un-editable and un-remixable in the creator (#895's
+check, R2 / R3 / R5). ONE flag, `WALKER_FACES_SAVABLE`
+(`lib/cards/walker-faces.ts`), off — the server's twin of the creator's
+`WALKER_FACES_IN_CREATOR`; 5.13d turns both on together. With it off the
+gates read `dfcFaceTypeSavable` (a body AND the flag, or no walker), so
+create, update, the one-click move and the own-card remix's frame refuse a
+walker face on every body exactly as main did before 5.13b, in its words
+(`DFC_FRONT_TYPE_REFUSED`, `DFC_BACK_TYPE_REFUSED`; a battle's walker back
+too, body named or none), and the SAVE side reads the spark as none
+(`SAVED_DFC_ICON_FAMILY_VALUES`: the five — the schema refuses "spark" in a
+payload, the gate's `dfcFamilyOf`, the anatomy normalizer, the creator's
+`savedDfcIconOf` and the AI read a stored "spark" as `arrows`), so an edit
+of such a row (only a direct API write makes one) behaves as main — no new
+refusal. What a face DRAWS reads every family a body exists for
+(`isDrawnDfcIconFamily`, `faces.ts dfcIconOf`): such a row's RENDER changes
+— the spark on its front, the planeswalker glyph on a 2016–22 back — where
+it drew the ▲ / ▼. `tests/unit/cards/dfc-walker-closed.test.ts` holds every
+crafted save of the check to main's refusal; `dfc-walker-open.test.ts`
+(the flag mocked on) the admissions 5.13d will open — a walker back on the
+body its family derives, a walker front on its body, the spark over a
+walker back, an own card's remix keeping its walker back — with the gate's
+own refusals (the spark over a creature back, owner Q3; a walker on the
+spell front). Before it turns the flag on, 5.13d closes the never-printed
+combos the open gate would take (a walker front over a creature back; a
+walker back under the double-faced saga front; the spark on the land front
+— colourless, drawing `spark/a`). A modal walker face (5.13c) and a
+borderless one (owner Q9: later) are refused regardless. No import moves:
+every fixture printing — the eight walker references included — lands as
+on main (`list-stamp-landings-main.test.ts`). The creator's face-type chips
+read `dfcFaceTypeOffered`, so no Planeswalker chip shows on either face and
+no spark chip.
+
+**The admin tools.** A walker back body pins its printing's walker back
+(`frame-reference-validation.ts`: the walker-face drop no longer refuses a
+walker back body's row) and the compare view draws that face on it;
+ORI's fronts compare with their spark (`withPrintedFamily`). The front body
+has no signature yet (`TEMPLATES_WITHOUT_PRINTED_SIGNATURE`: the import
+drops a walker face until 5.13e), so its rows are allowlisted in
+`frame-reference-signatures.test.ts`. References (`frame-references.json`):
+`m15pwdfcfront` g V17 #9 / INR #197, u ECL #61; `m15pwdfcbackspark` w u b r
+g ORI #23 / #60 / #106 / #135 / #189 (face 1); every other combo has no
+mono print (pairs and tall boxes only) — ticked by eye on the sheet (owner
+Q11).
+
+**What waits:** the editor (5.13d: the chips, the back's loyalty and row
+view, the kinds' layout templates), the walker import (5.13e), the tall
+twins (5.13f) and the pairs (5.13g), the modal bodies (5.13c), the
+borderless walker DFC bodies (Q9), the crown on a walker frame.
 
 ### The editor (5.2)
 
@@ -17754,13 +18118,13 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 121 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 127 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.7's bordered tall
 walker, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies and 5.8's Ixalan parchment land back, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle (a 4.25 follow-up), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), new templates that joined without a bump, and the battle, which
+bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle (a 4.25 follow-up), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

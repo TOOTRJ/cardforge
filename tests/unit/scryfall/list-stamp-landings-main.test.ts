@@ -87,6 +87,61 @@ function listKeysIn(value: unknown, at = "", out: Record<string, unknown> = {}):
   return out;
 }
 
+/** TODO 4.30b (the 1993 frame's white border is Unlimited's) moves exactly
+ *  these, by design — put back, every outcome is main's hash for hash:
+ *    • an Unlimited printing's import carries `printed_border_unlimited`
+ *      (the mark the 1993 pair draws an imported white for);
+ *    • a LATER white 1993 printing (Revised on: in these fixtures the ITP,
+ *      SUM, 4ED, 3ED and CHR printings) lands as before but by its own gap's
+ *      NAME (`later-white-1993`; main's was the border gap, which the pair
+ *      draws now), and the remix no longer HOLDS the white main held on the
+ *      1993 landing (dropped at its save either way);
+ *    • an UNLIMITED printing (2ED) is drawn: exact on the pair where main
+ *      was nearest by the border gap, and its plans keep the white there.
+ *  Landing, colour and every other field are main's. */
+function asBefore430b(card: ScryfallCard, outcome: ReturnType<typeof everyList>): ReturnType<typeof everyList> {
+  const white = (card.border_color ?? "").toLowerCase() === "white";
+  if (!white) return outcome;
+  const unlimited = (card.set ?? "").toLowerCase() === "2ed";
+  const laterWhite1993 = card.frame === "1993" && !unlimited;
+  const BORDER_REASON = "PipGlyph doesn't print a white border on this frame yet";
+  return outcome.map((o) => {
+    const { printed_border_unlimited: _unlimited, ...imported } = o.import as Record<string, unknown> & { frame_match?: Record<string, unknown> };
+    void _unlimited;
+    let match = imported.frame_match as Record<string, unknown> | undefined;
+    if (match && laterWhite1993 && match.signature === "era/1993+later-white-1993") {
+      match = {
+        ...match,
+        signature: "era/1993+border",
+        reason: BORDER_REASON,
+        blockedBy: "4.30",
+        gaps: (match.gaps as string[] | undefined)?.map((gap) => (gap === "later-white-1993" ? "border" : gap)),
+      };
+    }
+    if (match && unlimited && card.frame === "1993" && match.signature === "era/1993") {
+      const { unverified: _unverified, ...rest } = match;
+      void _unverified;
+      match = { ...rest, status: "nearest", reason: BORDER_REASON, signature: "era/1993+border", blockedBy: "4.30", gaps: ["border"] };
+    }
+    const remix = o.remix as { ok: boolean; mechanics?: { frame_template?: string | null; anatomy?: Record<string, unknown> } };
+    const heldOnPair = laterWhite1993 && remix.ok && remix.mechanics?.anatomy && ["agclassic", "alphaland"].includes(String(remix.mechanics.frame_template));
+    const plan = (p: unknown) => {
+      const planned = p as { ok: boolean; payload?: { frame_style: Record<string, unknown> } };
+      if (!unlimited || !planned.ok || !["agclassic", "alphaland"].includes(String(planned.payload!.frame_style.template))) return p;
+      const { border: _border, ...style } = planned.payload!.frame_style;
+      void _border;
+      return { ...planned, payload: { ...planned.payload!, frame_style: style } };
+    };
+    return {
+      ...o,
+      import: { ...imported, frame_match: match },
+      remix: heldOnPair ? { ...remix, mechanics: { ...remix.mechanics!, anatomy: { ...remix.mechanics!.anatomy!, border: "white" } } } : o.remix,
+      bulk: plan(o.bulk),
+      reart: plan(o.reart),
+    } as (typeof outcome)[number];
+  });
+}
+
 /** Re-art's choices (lib/tools/re-art/server.ts reartBulkChoices). */
 const REART_CHOICES: typeof DEFAULT_BULK_CHOICES = { ...DEFAULT_BULK_CHOICES, art: "ai", visibility: "private" };
 
@@ -167,7 +222,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const states = Object.keys(STATES);
     for (const [key, card] of printings) {
       const outcome = everyList(card);
-      if (hash(withoutListStampKeys(outcome)) !== main.outcomes[key]) {
+      if (hash(withoutListStampKeys(asBefore430b(card, outcome))) !== main.outcomes[key]) {
         const asMain = isClassCaseCard(card) ? hash(withoutListStampKeys(Object.values(STATES).map((verified) => mainClassCaseOutcomeOf(card, verified)))) : null;
         if (asMain === main.outcomes[key]) classCaseMoves.push(key);
         else moved.push(key);
@@ -240,10 +295,11 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // and those in other files — arch-token-crown-printings.json's plst
     // TORI-7 among them). It is carried onto every landing and dropped by the
     // save only on the landscape frames (split, Room: not built) — which are
-    // landed on only where they are verified.
-    expect(list).toBe(131);
-    // (131 printings × 3 lists × the remix and two plans, wherever each
-    // resolves: 502 saves keep it, 22 on the landscape frames drop it.)
-    expect({ kept, dropped }).toEqual({ kept: 502, dropped: { room: 6, split: 16 } });
+    // landed on only where they are verified. (…and PLST STX-153, Mila //
+    // Lukka, the modal walker back's reference — TODO 5.13c.)
+    expect(list).toBe(132);
+    // (132 printings × 3 lists × the remix and two plans, wherever each
+    // resolves: 506 saves keep it, 22 on the landscape frames drop it.)
+    expect({ kept, dropped }).toEqual({ kept: 506, dropped: { room: 6, split: 16 } });
   }, 600_000);
 });

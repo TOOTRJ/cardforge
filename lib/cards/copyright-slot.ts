@@ -26,6 +26,13 @@
 // Before this slot a centred footer DROPPED a paid viewer's custom footer
 // text (TextSlot.prefix: "a custom mark then has no place on this line").
 //
+// A slot ON the border (the 1993 frame's) takes ONE flat ink on a WHITE
+// border (TODO 4.30b, CopyrightSlot.whiteBorderInkHex): the mark in the
+// brand's single-ink treatment and a clean download's footer text in the
+// same dark ink — the light mark and the strip's silver are for the black.
+// The renderers hand the border they draw (`border`); without one, or on any
+// other slot, nothing here changes.
+//
 // A TURNED slot (layout v77: split and battle, LANDSCAPE_COPYRIGHT) is the
 // legal line down a landscape card's left border: its positions are the
 // UNTURNED card's (the portrait card the landscape one is a quarter turn
@@ -120,9 +127,13 @@ export function copyrightSlotLayout(
   profile: Pick<FrameProfile, "copyrightSlot" | "orientation">,
   masterKey: string,
   surface: CollectorSurface,
+  border: { color: string } | null = null,
 ): CopyrightSlotLayout | null {
   const slot = profile.copyrightSlot;
   if (!slot) return null;
+  // On a white border, a slot on the border has its ONE flat ink (TODO
+  // 4.30b); every other slot and border: the master's.
+  const onWhite = border?.color === "white" && slot.whiteBorderInkHex !== undefined ? slot.whiteBorderInkHex : null;
   const aspect = profile.orientation === "landscape" ? 1500 / 2100 : 2100 / 1500;
   // The frame the slot's positions are in: the card, or — a turned slot —
   // its unturned box, as tall as the card is wide and as wide as it is tall.
@@ -132,7 +143,7 @@ export function copyrightSlotLayout(
   // A width in % of the card's width, as % of the frame's width.
   const frameWidthPct = (cardWidthPct: number) => (turned ? cardWidthPct / aspect : cardWidthPct);
   const turn: Turned = turned ? { turn: 90 } : {};
-  const ink = copyrightInk(slot, masterKey);
+  const ink = onWhite ?? copyrightInk(slot, masterKey);
   if (surface.kind === "display") {
     // The mark at the slot's em — its text at `markSizePct` where the slot
     // sets one, else at `sizePct` — star and gap in proportion
@@ -154,7 +165,7 @@ export function copyrightSlotLayout(
         lineHeight: lineBox(BRAND_FACE),
         widthPct,
       },
-      ink: dark ? { kind: "flat", colorHex: ink } : { kind: "light" },
+      ink: dark || onWhite ? { kind: "flat", colorHex: ink } : { kind: "light" },
       ...turn,
     };
   }

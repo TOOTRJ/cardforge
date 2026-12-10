@@ -321,26 +321,51 @@ Rules and gotchas:
   dresses — `DfcProfile.land` / `.walker`, `dfcBodyFaceKind`), and `bodyFor`
   keys its tables by the kind — never read every non-land type as a spell
   (a planeswalker face derived the spell body by accident before 5.13a).
-  `DFC_FACE_TYPES` holds the planeswalker; what a gate admits and a chip
-  offers is the subset with a body (`dfcFaceTypeHasBody`, any look or
-  family) — so until a walker body exists (5.13b transform, 5.13c modal) a
-  planeswalker face is refused as a TYPE in the old words and has no chip
-  (not even while a back holds the type), and a walker body dresses a
-  planeswalker face only (`dfcFrontTypeError`, `resolveDfcBackFace`) — a
-  BATTLE's planeswalker back too, body named or none, but where the battle
-  already holds one as a legacy back (its stored back on an edit; in a remix
-  the parent's, when the parent IS a battle and the sent back is that very
-  back, its words folded: `DfcBackGateInput.parent`), which it keeps. The AI never designs a walker face and the Q3 move
+  `DFC_FACE_TYPES` holds the planeswalker; what a gate admits is
+  `dfcFaceTypeSavable` — a body (`dfcFaceTypeHasBody`, any look or family)
+  AND, for a walker face, `WALKER_FACES_SAVABLE` (`lib/cards/walker-faces.ts`:
+  OFF until the walker editor, 5.13d, turns it on with the creator's
+  `WALKER_FACES_IN_CREATOR` — never one without the other: a walker face the
+  server took that the creator can't open is un-editable). The TRANSFORM
+  walker bodies exist and DRAW since 5.13b (`m15pwdfcfront`; the backs by family,
+  owner Q2: `m15pwdfcbackspark` the spark's LIGHT bars, `m15pwdfcbackleft`
+  the other left families' dark bars, `m15pwdfcback` the ▼; PipGlyph's own
+  masters, `scripts/build-dfc-walker-frames.mjs`, w u b r g m only — a
+  walker face is never colourless, `DFC_COLORLESS_WALKER`), the modal ones
+  are 5.13c's (`m15pwmdfcfront` / `m15pwmdfcback`: DECLARED on their
+  profiles but in no row of `bodyFor`'s tables until 5.13d, so they offer
+  nothing and dress no saved face — `mdfc-walker-not-offered.test.ts`):
+  until the flag, every walker face is refused as a TYPE in
+  the old words on every save path (`dfc-walker-closed.test.ts`; the open
+  admissions, flag mocked on, `dfc-walker-open.test.ts`) —
+  and what a CHIP offers is `dfcFaceTypeOffered`: no planeswalker chip on
+  either face until its editor (`WALKER_FACES_IN_CREATOR`, 5.13d). A walker
+  body dresses a planeswalker face only (`dfcFrontTypeError`,
+  `resolveDfcBackFace`); a BATTLE's planeswalker back that names no body is
+  refused (never a new legacy back) but where the battle already holds one
+  as a legacy back (its stored back on an edit; in a remix the parent's,
+  when the parent IS a battle and the sent back is that very back, its words
+  folded: `DfcBackGateInput.parent`), which it keeps. The AI never designs a walker face and the Q3 move
   never adopts one (`DFC_NON_WALKER_FACE_TYPES`, owner Q10). The `spark`
   family (ORI's `originpwdfc`, `dfcIconFamilyFromEffects`) is a walker
   back's ALONE (owner Q3, `dfcFamilyFitsBack`): no spell or land back for it
   in `bodyFor`, the gate refuses it over another back
   (`DFC_SPARK_NEEDS_WALKER_BACK`), the creator's icon row offers it only with
-  a planeswalker back, the save takes only `SAVABLE_DFC_ICON_FAMILY_VALUES`
-  (the families a back body exists for — a test holds it to `bodyFor`) and
-  the AI jobs never (`DFC_NON_WALKER_ICON_FAMILIES`); until a spark back body
-  exists a STORED "spark" reads as arrows (`isDfcIconFamily` asks the
-  savable list — every reader of the key goes through it). A walker box's two
+  a planeswalker back, the save takes only `SAVED_DFC_ICON_FAMILY_VALUES`
+  (`lib/cards/walker-faces.ts`: the five until the flag) and the AI jobs
+  never (`DFC_NON_WALKER_ICON_FAMILIES`); every SAVE-side reader of the key
+  goes through `isDfcIconFamily` (that list: the gate's `dfcFamilyOf`, the
+  anatomy normalizer, the creator's `savedDfcIconOf`), so a stored "spark"
+  (a direct write) edits and remixes as `arrows`; what a face DRAWS reads
+  `isDrawnDfcIconFamily` (`SAVABLE_DFC_ICON_FAMILY_VALUES`, every family a
+  back body exists for — a test holds it to `bodyFor`; `faces.ts
+  dfcIconOf`): that row draws the spark. Its glyphs draw RE-CUT onto print (owner Q7): the
+  spark on a disc toned per colour key (`dfcicon/spark/<key>`, a pair's
+  first colour, an artifact's `a`) and the walker back's planeswalker glyph
+  at print's size (`dfcicon/planeswalker/print`) — the rider slot's
+  `glyphKeys` (`DFC_ICON_PRINT_GLYPH_KEYS`), never Card Conjurer's own
+  `spark` / `planeswalker`; a walker body's rider is
+  `DFC_WALKER_ICON_RIDER` (the M15 rider 27.6 px up). A walker box's two
   heights are TWINS keyed by TEMPLATE (`lib/cards/walker-row-twins.ts`
   `WALKER_ROW_TWINS`, owner Q5; the creator's kind-keyed `ROW_DRESSES` is
   derived from it): the back gate moves a STORED back body onto the height
@@ -2274,9 +2299,17 @@ Rules and gotchas:
   the form and an edit's patch also say `"black"`, never stored) — a card's
   own choice on the frames whose `PROFILES` entry declares the colour
   (`whiteBorder` / `goldBorder`: `retro`, `retroland`, `modern`,
-  `modernland`; `silverBorder`: those four and `m15`, `m15artifact`,
-  `m15land`; never the 1993 pair — other drawings on another box, 4.30b's
-  ask-first — nor the reprint look). ONE door, `lib/cards/card-border.ts`
+  `modernland`; `whiteBorder` also on the 1993 pair, UNLIMITED's (TODO
+  4.30b, owner 2026-12-09 — never Revised / Fourth Edition / Chronicles,
+  other drawings: their imports keep landing nearest and black there, gap
+  `later-white-1993`, read by SET — `ALPHA_WHITE_BORDER_SETS`; the white is
+  judged PER LANDING: the import marks an Unlimited printing alone
+  `printed_border_unlimited`, the pair's slot draws an imported white only
+  from one (`importedOnlyFrom`, `importedWhiteDrawn` — `importedAnatomy` and
+  the compare preview), so every other printing's white stays on the 1997 /
+  2003 frames as before);
+  `silverBorder`: the four and `m15`, `m15artifact`, `m15land`; never the
+  reprint look). ONE door, `lib/cards/card-border.ts`
   (`resolveCardBorder`, `cardBorderDataUrl`, `cardBorderRgb`,
   `cardBorderCorners`, `cardBorderBackdropClass`, `profileDrawsBorder`,
   `CARD_BORDER_COLORS`): both renderers, both finish masks, the corner
@@ -2303,7 +2336,18 @@ Rules and gotchas:
   the rasterised paths over all 61 masters of m15 / m15artifact / m15land,
   plain and under each one's crown key: no frame pixel touched, the 4 px
   line kept, the border silver to the card's edge, the foot black — it
-  refuses to write otherwise. Square corners fill the border's colour
+  refuses to write otherwise. The 1993 frame's white is its own recipe
+  (`ALPHA_WHITE_BORDER`): the white to 7 px short of the frame and a GREY
+  line (`#272320`, `keylineHex`) OUTSIDE it, and the frame with EVERYTHING
+  on it — art, text, finishes — 6 px DOWN (`frameDyPx`;
+  `cardBorderFrameDyPx` is the one answer): the bake draws the face in ONE
+  wrapper that far down (`shiftedFace`: every other card's tree never
+  passes through it), the preview translates the face's root, and the
+  border (its image and its finish-mask rect, `cardBorderRectIn`) is drawn
+  that far back up; its © slot is ON the border, so on the white the mark
+  and a clean download's text take ONE flat dark ink
+  (`CopyrightSlot.whiteBorderInkHex`, `copyrightSlotLayout`'s `border`).
+  Square corners fill the border's colour
   where it reaches (`squareCornerFillsOf`, `cardBorderCorners`: every
   corner but the 2015 silver's bottom two), a bleed copies it out, and a
   tile backs the picture with it (`cardBorderBackdropClass`:
@@ -2334,13 +2378,16 @@ Rules and gotchas:
   border gap naming the colour's own item (`gapItemFor`: white 4.30, gold
   4.69, silver 4.78); the AI paths that save a real printing (Re-art's
   `border: "keep"`, the deck remix's mechanics) follow it as the import
-  does. No ink sits on the old frames' borders: a profile may declare
-  white or gold only beside a © slot inside the frame (a test holds it;
-  their silver is the white's own ring); on the 2015 frame the mark and
+  does. No ink sits on the 1997 / 2003 frames' borders: a profile may
+  declare white or gold only beside a © slot inside the frame (a test
+  holds it; their silver is the white's own ring) — or, the 1993 pair, a
+  slot on the border that declares its white ink (held by
+  `white-border-1993.test.ts`); on the 2015 frame the mark and
   the collector line sit in the bottom border, which the silver leaves
   black. The player's signature on a World Championship card's art is the
   picture's, never drawn. Never a sweep or a bump; `docs/FRAMES.md` "The
-  white border", "The gold border (4.69)" and "The silver border (4.78)".
+  white border", "The white border on the 1993 frame (4.30b)", "The gold
+  border (4.69)" and "The silver border (4.78)".
 - The List's stamp (TODO 4.76): `frame_style.listStamp` (`true` or absent; an
   edit's patch also says `false`) — the white planeswalker symbol The List
   (`set:plst`) prints in the bottom-left corner of its reprints, on the 1997 /
@@ -2834,7 +2881,13 @@ Rules and gotchas:
   badges touch on its frame gets a note under its rows
   (`lib/creator/walker-crowding.ts`: read from `layoutProfileLoyaltyRows`,
   never a count compared — 9 one-line rows on `m15pw`, 11 on the tall
-  borderless box; nothing is blocked, no renderer reads it).
+  borderless box; nothing is blocked, no renderer reads it). A frame whose
+  rows END above its rules slot (`loyaltyRows.rowsBottomPct`: the modal
+  walker bodies, at the flipside strip's top — TODO 5.13c, owner Q6) is
+  laid out, drawn and judged in `loyaltyRowsRect` alone — both renderers'
+  row boxes and the note — and the last stripe runs on under the frame
+  beside the strip (`loyaltyRowsFootRect`); never size a row box from
+  `rules.rect` directly.
 - Creator fields and chips for a keyboard and a screen reader (TODO 3b.10 /
   3b.19 / 3b.24): a `FieldGroup` (`components/creator/field-group.tsx`) has
   ONE of three shapes, all the same look. `field` (default): one text input /

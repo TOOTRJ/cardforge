@@ -1710,6 +1710,82 @@
       "keys are lowercase (the frames bucket's object keys are: downarrow, fanclosed, fanopen); CC's Lesson and Hammer icons have no DFC printing (BOT prints the plain ▲ / ▼) and are not built; the silver / SLD waxing-and-waning moon and upside-down families have no file"
     ]
   },
+  "dfcicon/planeswalker": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-dfc-walker-frames.mjs",
+    "kind": "rider",
+    "output": "220x220 rider glyphs (the published riders' black disc, the glyph in white), webp q90 with the PNG's alpha exactly",
+    "derivedFrom": "Card Conjurer's planeswalker icon (the m15 transform pack's, as dfcicon/planeswalker) re-cut onto print: its ink box set to print's",
+    "colors": {
+      "print": [
+        "cc:img/frames/m15/transform/icons/planeswalker.svg@2feb9ef2c41f (the glyph, its ink box 64 × 80 drawn px at (1, 2.5) from the disc's centre)",
+        "dfcicon/spark.png@f6286724fd3e (the disc's alpha)"
+      ]
+    },
+    "notes": [
+      "TODO 5.13b, owner Q7: the walker back's planeswalker glyph re-cut onto print before first use — 63 × 74 drawn px against Card Conjurer's 74 × 93 (~30 % less area; ORI #23 / #60 / #106 / #135 / #189's backs; M19 #218's tall back, 63 × 68, is the tall twin's); the disc stays black (print's reads 29–40, the scans' black)"
+    ],
+    "sourceFiles": [
+      "cc:img/frames/m15/transform/icons/planeswalker.svg",
+      "dfcicon/spark.png"
+    ]
+  },
+  "dfcicon/spark": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-dfc-walker-frames.mjs",
+    "kind": "rider",
+    "output": "220x220 rider glyphs (the published riders' black disc, the glyph in white), webp q90 with the PNG's alpha exactly",
+    "derivedFrom": "Card Conjurer's spark icon (the m15 transform pack's, as dfcicon/spark) re-cut onto print: its ink box set to print's, on a disc toned per colour key",
+    "colors": {
+      "w": [
+        "cc:img/frames/m15/transform/icons/spark.svg@710d5b4367a4 (the glyph, its ink box 67.5 × 62 drawn px at (0.25, 6) from the disc's centre)",
+        "dfcicon/spark.png@f6286724fd3e (the disc's alpha)",
+        "the disc toned rgb(101, 93, 80) to r 52 drawn px"
+      ],
+      "u": [
+        "cc:img/frames/m15/transform/icons/spark.svg@710d5b4367a4 (the glyph, its ink box 67.5 × 62 drawn px at (0.25, 6) from the disc's centre)",
+        "dfcicon/spark.png@f6286724fd3e (the disc's alpha)",
+        "the disc toned rgb(33, 38, 68) to r 52 drawn px"
+      ],
+      "b": [
+        "cc:img/frames/m15/transform/icons/spark.svg@710d5b4367a4 (the glyph, its ink box 67.5 × 62 drawn px at (0.25, 6) from the disc's centre)",
+        "dfcicon/spark.png@f6286724fd3e (the disc's alpha)",
+        "the disc toned rgb(65, 58, 58) to r 52 drawn px"
+      ],
+      "r": [
+        "cc:img/frames/m15/transform/icons/spark.svg@710d5b4367a4 (the glyph, its ink box 67.5 × 62 drawn px at (0.25, 6) from the disc's centre)",
+        "dfcicon/spark.png@f6286724fd3e (the disc's alpha)",
+        "the disc toned rgb(80, 29, 22) to r 52 drawn px"
+      ],
+      "g": [
+        "cc:img/frames/m15/transform/icons/spark.svg@710d5b4367a4 (the glyph, its ink box 67.5 × 62 drawn px at (0.25, 6) from the disc's centre)",
+        "dfcicon/spark.png@f6286724fd3e (the disc's alpha)",
+        "the disc toned rgb(31, 38, 30) to r 52 drawn px"
+      ],
+      "m": [
+        "cc:img/frames/m15/transform/icons/spark.svg@710d5b4367a4 (the glyph, its ink box 67.5 × 62 drawn px at (0.25, 6) from the disc's centre)",
+        "dfcicon/spark.png@f6286724fd3e (the disc's alpha)",
+        "the disc toned rgb(113, 105, 74) to r 52 drawn px"
+      ],
+      "a": [
+        "cc:img/frames/m15/transform/icons/spark.svg@710d5b4367a4 (the glyph, its ink box 67.5 × 62 drawn px at (0.25, 6) from the disc's centre)",
+        "dfcicon/spark.png@f6286724fd3e (the disc's alpha)",
+        "the disc toned rgb(84, 84, 84) to r 52 drawn px"
+      ]
+    },
+    "notes": [
+      "TODO 5.13b, owner Q7: the spark family's front glyph re-cut onto print before first use — ~18 % smaller each way (print 67–70 × 61–63 drawn px against Card Conjurer's 83 × 75 at luma > 170) on a disc toned per colour key (print's disc is the frame's colour darkened, never black: ORI #23 / #60 / #106 / #135 / #189, M19 #218; design-backup/dfc-walkers)",
+      "a has no print: the artifact stand-in's tint is a least-squares line through the six measured tints on the artifact master's rim (scripts/lib/dfc-walker.mjs SPARK_DISC_TINTS)"
+    ],
+    "sourceFiles": [
+      "cc:img/frames/m15/transform/icons/spark.svg",
+      "dfcicon/spark.png"
+    ]
+  },
   "dndsourcebook": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",
@@ -17862,6 +17938,469 @@
       "two-colour pair masters (the walker pairs, the prerequisite of TODO 5.13g, 2026-12-09): Card Conjurer has no two-colour walker recipe, so 4.6b's carried onto the walker pack's own masks (walkerPairLayers), the rim split across 44.5→56.25 %W (PAIR_RAMPS.walkerRim: 10 / 50 / 90 % at 45.7 / 50.4 / 55.1 on 84 two-colour 2015-frame walker designs, KTK 2014 → MBC 2026) — gold-split <pair> = planeswalkerFrameM.png whole with the rim (Pinline) split, as the 90 gold two-colour designs print; hybrid <pair>-h = the two colour frames lerped whole across the same ramp (the stone and the rim split, as WAR #227–236 print) with GREY bars: the artifact walker's (planeswalkerFrameA.png) through Title and Type, its alpha lifted to opaque (× 255/191) and its colour toned onto the prints' neutral grey (× 0.913 / 0.886 / 0.858: 188,187,184); the loyalty shield cut out of each pair master (loyalty/<pair>.png, loyalty/<pair>-h.png); first canonical colour on the left"
     ]
   },
+  "m15pwdfcback": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-dfc-walker-frames.mjs",
+    "derivedFrom": "the published m15pw masters of the frames bucket (Card Conjurer imports: see \"m15pw\") with pieces of Card Conjurer's walker 'Transform (Front)' pack grafted in (the icon well, the rim notch), the bars toned dark through its masks, and on the ▼ back the front's well mirrored with the published m15dfcback's ▼ disc in it",
+    "output": "1500x2100, m15pw's corners, webp q90 with the PNG's alpha exactly; no shield of its own: the cut is m15pw's loyalty/<key>.png to the byte (checked), which the profile draws",
+    "colors": {
+      "w": [
+        "m15pw/w.png@f632518e3aba",
+        "cc:img/frames/planeswalker/transform/wf.png@38bd9357b50f (the well, mirrored)",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameW.png@3aa449cb879a (the difference, mirrored)",
+        "cc:img/frames/planeswalker/transform/frameFront.svg@9e51ac832883 (frame mask, mirrored)",
+        "cc:img/frames/planeswalker/transform/title.svg@56188dc8d76f (title mask, mirrored)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (type mask)",
+        "m15dfcback/w.png@fae725a6ad69 (the ▼ disc, moved up 27.5 px)"
+      ],
+      "u": [
+        "m15pw/u.png@7a57a3615695",
+        "cc:img/frames/planeswalker/transform/uf.png@8e85fe12ba31 (the well, mirrored)",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameU.png@85431aa245a5 (the difference, mirrored)",
+        "cc:img/frames/planeswalker/transform/frameFront.svg@9e51ac832883 (frame mask, mirrored)",
+        "cc:img/frames/planeswalker/transform/title.svg@56188dc8d76f (title mask, mirrored)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (type mask)",
+        "m15dfcback/u.png@988e035dcf02 (the ▼ disc, moved up 27.5 px)"
+      ],
+      "b": [
+        "m15pw/b.png@a74e6d0c64ec",
+        "cc:img/frames/planeswalker/transform/bf.png@dc80611a95f4 (the well, mirrored)",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameB.png@cbda59feefda (the difference, mirrored)",
+        "cc:img/frames/planeswalker/transform/frameFront.svg@9e51ac832883 (frame mask, mirrored)",
+        "cc:img/frames/planeswalker/transform/title.svg@56188dc8d76f (title mask, mirrored)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (type mask)",
+        "m15dfcback/b.png@cd529342ee3e (the ▼ disc, moved up 27.5 px)"
+      ],
+      "r": [
+        "m15pw/r.png@41f5763269a3",
+        "cc:img/frames/planeswalker/transform/rf.png@2e2cf36bfedc (the well, mirrored)",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameR.png@9e668d4df87c (the difference, mirrored)",
+        "cc:img/frames/planeswalker/transform/frameFront.svg@9e51ac832883 (frame mask, mirrored)",
+        "cc:img/frames/planeswalker/transform/title.svg@56188dc8d76f (title mask, mirrored)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (type mask)",
+        "m15dfcback/r.png@fe5a929fd235 (the ▼ disc, moved up 27.5 px)"
+      ],
+      "g": [
+        "m15pw/g.png@ee7fad65f579",
+        "cc:img/frames/planeswalker/transform/gf.png@17b2dda402fa (the well, mirrored)",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameG.png@6fda6c842a4d (the difference, mirrored)",
+        "cc:img/frames/planeswalker/transform/frameFront.svg@9e51ac832883 (frame mask, mirrored)",
+        "cc:img/frames/planeswalker/transform/title.svg@56188dc8d76f (title mask, mirrored)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (type mask)",
+        "m15dfcback/g.png@3cddb652b6e8 (the ▼ disc, moved up 27.5 px)"
+      ],
+      "m": [
+        "m15pw/m.png@afa182a713d7",
+        "cc:img/frames/planeswalker/transform/mf.png@b43e59f462d8 (the well, mirrored)",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameM.png@13753fabd9e0 (the difference, mirrored)",
+        "cc:img/frames/planeswalker/transform/frameFront.svg@9e51ac832883 (frame mask, mirrored)",
+        "cc:img/frames/planeswalker/transform/title.svg@56188dc8d76f (title mask, mirrored)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (type mask)",
+        "m15dfcback/m.png@6e2dbe62fe42 (the ▼ disc, moved up 27.5 px)"
+      ]
+    },
+    "changedPixels": {
+      "w": {
+        "vWell": 22618,
+        "title": 137601,
+        "type": 163878,
+        "vDisc": 9168,
+        "vWellSeams": 0
+      },
+      "u": {
+        "vWell": 22685,
+        "title": 137601,
+        "type": 163878,
+        "vDisc": 9168,
+        "vWellSeams": 0
+      },
+      "b": {
+        "vWell": 22512,
+        "title": 137601,
+        "type": 163878,
+        "vDisc": 9168,
+        "vWellSeams": 0
+      },
+      "r": {
+        "vWell": 22609,
+        "title": 137601,
+        "type": 163878,
+        "vDisc": 9168,
+        "vWellSeams": 0
+      },
+      "g": {
+        "vWell": 22563,
+        "title": 137601,
+        "type": 163878,
+        "vDisc": 9168,
+        "vWellSeams": 0
+      },
+      "m": {
+        "vWell": 22932,
+        "title": 137601,
+        "type": 163878,
+        "vDisc": 9168,
+        "vWellSeams": 0
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameB.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameG.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameM.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameR.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameU.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameW.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png",
+      "cc:img/frames/planeswalker/transform/bf.png",
+      "cc:img/frames/planeswalker/transform/frameFront.svg",
+      "cc:img/frames/planeswalker/transform/gf.png",
+      "cc:img/frames/planeswalker/transform/mf.png",
+      "cc:img/frames/planeswalker/transform/rf.png",
+      "cc:img/frames/planeswalker/transform/title.svg",
+      "cc:img/frames/planeswalker/transform/uf.png",
+      "cc:img/frames/planeswalker/transform/wf.png",
+      "m15dfcback/b.png",
+      "m15dfcback/g.png",
+      "m15dfcback/m.png",
+      "m15dfcback/r.png",
+      "m15dfcback/u.png",
+      "m15dfcback/w.png",
+      "m15pw/b.png",
+      "m15pw/g.png",
+      "m15pw/m.png",
+      "m15pw/r.png",
+      "m15pw/u.png",
+      "m15pw/w.png"
+    ],
+    "transforms": "native 1500x2100, no resample: the published m15pw master whole; the front's left well MIRRORED onto the bar's right end (the walker frame is mirror-symmetric) by the same difference rule, its frame-body pixels (the front's frameFront.svg, mirrored) the base's own texture times the mirrored front's shading (luma ratio, clamped 0–1.3); the title bar (through img/frames/planeswalker/transform/title.svg, mirrored) and the type bar (through img/frames/planeswalker/regular/planeswalkerMaskType.png) multiplied per channel by Card Conjurer's own dark ratio (its walker back over its regular walker, the bars' median) times DFC_BACK_TONES' bars gain — the transform backs' tone onto print (5.1a); the box untouched; the published m15dfcback's ▼ disc (black, the ▼) inside the white ring, moved up 27.5 px — bilinear, premultiplied — r 54",
+    "notes": [
+      "Transform walker back (2022–) (TODO 5.13b): research 2026-12-05 (design-backup/dfc-walkers), the owner's answers Q1–Q11 as recommended",
+      "keys w u b r g m only: no colourless or artifact walker double-faced card was printed; two-colour pairs are 5.13g, the tall twins 5.13f",
+      "the shield is m15pw's (m15pw/loyalty/<key>.png): this master's cut equals it to the byte"
+    ]
+  },
+  "m15pwdfcbackleft": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-dfc-walker-frames.mjs",
+    "derivedFrom": "the published m15pw masters of the frames bucket (Card Conjurer imports: see \"m15pw\") with pieces of Card Conjurer's walker 'Transform (Front)' pack grafted in (the icon well, the rim notch), the bars toned dark through its masks, and on the ▼ back the front's well mirrored with the published m15dfcback's ▼ disc in it",
+    "output": "1500x2100, m15pw's corners, webp q90 with the PNG's alpha exactly; no shield of its own: the cut is m15pw's loyalty/<key>.png to the byte (checked), which the profile draws",
+    "colors": {
+      "w": [
+        "m15pw/w.png@f632518e3aba",
+        "cc:img/frames/planeswalker/transform/wf.png@38bd9357b50f",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameW.png@3aa449cb879a (the difference)",
+        "cc:img/frames/planeswalker/transform/title.svg@56188dc8d76f (title mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (type mask)"
+      ],
+      "u": [
+        "m15pw/u.png@7a57a3615695",
+        "cc:img/frames/planeswalker/transform/uf.png@8e85fe12ba31",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameU.png@85431aa245a5 (the difference)",
+        "cc:img/frames/planeswalker/transform/title.svg@56188dc8d76f (title mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (type mask)"
+      ],
+      "b": [
+        "m15pw/b.png@a74e6d0c64ec",
+        "cc:img/frames/planeswalker/transform/bf.png@dc80611a95f4",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameB.png@cbda59feefda (the difference)",
+        "cc:img/frames/planeswalker/transform/title.svg@56188dc8d76f (title mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (type mask)"
+      ],
+      "r": [
+        "m15pw/r.png@41f5763269a3",
+        "cc:img/frames/planeswalker/transform/rf.png@2e2cf36bfedc",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameR.png@9e668d4df87c (the difference)",
+        "cc:img/frames/planeswalker/transform/title.svg@56188dc8d76f (title mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (type mask)"
+      ],
+      "g": [
+        "m15pw/g.png@ee7fad65f579",
+        "cc:img/frames/planeswalker/transform/gf.png@17b2dda402fa",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameG.png@6fda6c842a4d (the difference)",
+        "cc:img/frames/planeswalker/transform/title.svg@56188dc8d76f (title mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (type mask)"
+      ],
+      "m": [
+        "m15pw/m.png@afa182a713d7",
+        "cc:img/frames/planeswalker/transform/mf.png@b43e59f462d8",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameM.png@13753fabd9e0 (the difference)",
+        "cc:img/frames/planeswalker/transform/title.svg@56188dc8d76f (title mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (type mask)"
+      ]
+    },
+    "changedPixels": {
+      "w": {
+        "well": 22618,
+        "title": 137601,
+        "type": 163878,
+        "wellSeams": 0
+      },
+      "u": {
+        "well": 22685,
+        "title": 137601,
+        "type": 163878,
+        "wellSeams": 0
+      },
+      "b": {
+        "well": 22512,
+        "title": 137601,
+        "type": 163878,
+        "wellSeams": 0
+      },
+      "r": {
+        "well": 22609,
+        "title": 137601,
+        "type": 163878,
+        "wellSeams": 0
+      },
+      "g": {
+        "well": 22563,
+        "title": 137601,
+        "type": 163878,
+        "wellSeams": 0
+      },
+      "m": {
+        "well": 22932,
+        "title": 137601,
+        "type": 163878,
+        "wellSeams": 0
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameB.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameG.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameM.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameR.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameU.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameW.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png",
+      "cc:img/frames/planeswalker/transform/bf.png",
+      "cc:img/frames/planeswalker/transform/gf.png",
+      "cc:img/frames/planeswalker/transform/mf.png",
+      "cc:img/frames/planeswalker/transform/rf.png",
+      "cc:img/frames/planeswalker/transform/title.svg",
+      "cc:img/frames/planeswalker/transform/uf.png",
+      "cc:img/frames/planeswalker/transform/wf.png",
+      "m15pw/b.png",
+      "m15pw/g.png",
+      "m15pw/m.png",
+      "m15pw/r.png",
+      "m15pw/u.png",
+      "m15pw/w.png"
+    ],
+    "transforms": "native 1500x2100, no resample: the published m15pw master whole; where Card Conjurer's walker FRONT differs from its regular walker frame by more than 6 levels inside the well rect (40–250 × 40–264), dilated 3 px, the front's pixels (never over m15pw's corner cut); the title bar (through img/frames/planeswalker/transform/title.svg) and the type bar (through img/frames/planeswalker/regular/planeswalkerMaskType.png) multiplied per channel by Card Conjurer's own dark ratio (its walker back over its regular walker, the bars' median) times DFC_BACK_TONES' bars gain — the transform backs' tone onto print (5.1a); the box untouched",
+    "notes": [
+      "Transform walker back (2016–22) (TODO 5.13b): research 2026-12-05 (design-backup/dfc-walkers), the owner's answers Q1–Q11 as recommended",
+      "keys w u b r g m only: no colourless or artifact walker double-faced card was printed; two-colour pairs are 5.13g, the tall twins 5.13f",
+      "the shield is m15pw's (m15pw/loyalty/<key>.png): this master's cut equals it to the byte"
+    ]
+  },
+  "m15pwdfcbackspark": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-dfc-walker-frames.mjs",
+    "derivedFrom": "the published m15pw masters of the frames bucket (Card Conjurer imports: see \"m15pw\") with pieces of Card Conjurer's walker 'Transform (Front)' pack grafted in (the icon well, the rim notch), the bars toned dark through its masks, and on the ▼ back the front's well mirrored with the published m15dfcback's ▼ disc in it",
+    "output": "1500x2100, m15pw's corners, webp q90 with the PNG's alpha exactly; no shield of its own: the cut is m15pw's loyalty/<key>.png to the byte (checked), which the profile draws",
+    "colors": {
+      "w": [
+        "m15pw/w.png@f632518e3aba",
+        "cc:img/frames/planeswalker/transform/wf.png@38bd9357b50f",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameW.png@3aa449cb879a (the difference)"
+      ],
+      "u": [
+        "m15pw/u.png@7a57a3615695",
+        "cc:img/frames/planeswalker/transform/uf.png@8e85fe12ba31",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameU.png@85431aa245a5 (the difference)"
+      ],
+      "b": [
+        "m15pw/b.png@a74e6d0c64ec",
+        "cc:img/frames/planeswalker/transform/bf.png@dc80611a95f4",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameB.png@cbda59feefda (the difference)"
+      ],
+      "r": [
+        "m15pw/r.png@41f5763269a3",
+        "cc:img/frames/planeswalker/transform/rf.png@2e2cf36bfedc",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameR.png@9e668d4df87c (the difference)"
+      ],
+      "g": [
+        "m15pw/g.png@ee7fad65f579",
+        "cc:img/frames/planeswalker/transform/gf.png@17b2dda402fa",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameG.png@6fda6c842a4d (the difference)"
+      ],
+      "m": [
+        "m15pw/m.png@afa182a713d7",
+        "cc:img/frames/planeswalker/transform/mf.png@b43e59f462d8",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameM.png@13753fabd9e0 (the difference)"
+      ]
+    },
+    "changedPixels": {
+      "w": {
+        "well": 22618,
+        "wellSeams": 0
+      },
+      "u": {
+        "well": 22685,
+        "wellSeams": 0
+      },
+      "b": {
+        "well": 22512,
+        "wellSeams": 0
+      },
+      "r": {
+        "well": 22609,
+        "wellSeams": 0
+      },
+      "g": {
+        "well": 22563,
+        "wellSeams": 0
+      },
+      "m": {
+        "well": 22932,
+        "wellSeams": 0
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameB.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameG.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameM.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameR.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameU.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameW.png",
+      "cc:img/frames/planeswalker/transform/bf.png",
+      "cc:img/frames/planeswalker/transform/gf.png",
+      "cc:img/frames/planeswalker/transform/mf.png",
+      "cc:img/frames/planeswalker/transform/rf.png",
+      "cc:img/frames/planeswalker/transform/uf.png",
+      "cc:img/frames/planeswalker/transform/wf.png",
+      "m15pw/b.png",
+      "m15pw/g.png",
+      "m15pw/m.png",
+      "m15pw/r.png",
+      "m15pw/u.png",
+      "m15pw/w.png"
+    ],
+    "transforms": "native 1500x2100, no resample: the published m15pw master whole; where Card Conjurer's walker FRONT differs from its regular walker frame by more than 6 levels inside the well rect (40–250 × 40–264), dilated 3 px, the front's pixels (never over m15pw's corner cut)",
+    "notes": [
+      "Transform walker back (spark, 2015–18) (TODO 5.13b): research 2026-12-05 (design-backup/dfc-walkers), the owner's answers Q1–Q11 as recommended",
+      "keys w u b r g m only: no colourless or artifact walker double-faced card was printed; two-colour pairs are 5.13g, the tall twins 5.13f",
+      "the shield is m15pw's (m15pw/loyalty/<key>.png): this master's cut equals it to the byte"
+    ]
+  },
+  "m15pwdfcfront": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-dfc-walker-frames.mjs",
+    "derivedFrom": "the published m15pw masters of the frames bucket (Card Conjurer imports: see \"m15pw\") with pieces of Card Conjurer's walker 'Transform (Front)' pack grafted in (the icon well, the rim notch), the bars toned dark through its masks, and on the ▼ back the front's well mirrored with the published m15dfcback's ▼ disc in it",
+    "output": "1500x2100, m15pw's corners, webp q90 with the PNG's alpha exactly; loyalty/<key>.png the shield cut through maskLoyalty.png at SHIELD_BOX, as m15pw's",
+    "colors": {
+      "w": [
+        "m15pw/w.png@f632518e3aba",
+        "cc:img/frames/planeswalker/transform/wf.png@38bd9357b50f",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameW.png@3aa449cb879a (the difference)"
+      ],
+      "u": [
+        "m15pw/u.png@7a57a3615695",
+        "cc:img/frames/planeswalker/transform/uf.png@8e85fe12ba31",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameU.png@85431aa245a5 (the difference)"
+      ],
+      "b": [
+        "m15pw/b.png@a74e6d0c64ec",
+        "cc:img/frames/planeswalker/transform/bf.png@dc80611a95f4",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameB.png@cbda59feefda (the difference)"
+      ],
+      "r": [
+        "m15pw/r.png@41f5763269a3",
+        "cc:img/frames/planeswalker/transform/rf.png@2e2cf36bfedc",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameR.png@9e668d4df87c (the difference)"
+      ],
+      "g": [
+        "m15pw/g.png@ee7fad65f579",
+        "cc:img/frames/planeswalker/transform/gf.png@17b2dda402fa",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameG.png@6fda6c842a4d (the difference)"
+      ],
+      "m": [
+        "m15pw/m.png@afa182a713d7",
+        "cc:img/frames/planeswalker/transform/mf.png@b43e59f462d8",
+        "cc:img/frames/planeswalker/regular/planeswalkerFrameM.png@13753fabd9e0 (the difference)"
+      ]
+    },
+    "changedPixels": {
+      "w": {
+        "well": 22618,
+        "notch": 6945,
+        "notchWash": 2136,
+        "wellSeams": 0,
+        "notchSeams": 0
+      },
+      "u": {
+        "well": 22685,
+        "notch": 6974,
+        "notchWash": 2136,
+        "wellSeams": 0,
+        "notchSeams": 0
+      },
+      "b": {
+        "well": 22512,
+        "notch": 6956,
+        "notchWash": 2136,
+        "wellSeams": 0,
+        "notchSeams": 0
+      },
+      "r": {
+        "well": 22609,
+        "notch": 6969,
+        "notchWash": 2136,
+        "wellSeams": 0,
+        "notchSeams": 0
+      },
+      "g": {
+        "well": 22563,
+        "notch": 6970,
+        "notchWash": 2136,
+        "wellSeams": 0,
+        "notchSeams": 0
+      },
+      "m": {
+        "well": 22932,
+        "notch": 6974,
+        "notchWash": 2136,
+        "wellSeams": 0,
+        "notchSeams": 0
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameB.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameG.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameM.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameR.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameU.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerFrameW.png",
+      "cc:img/frames/planeswalker/transform/bf.png",
+      "cc:img/frames/planeswalker/transform/gf.png",
+      "cc:img/frames/planeswalker/transform/mf.png",
+      "cc:img/frames/planeswalker/transform/rf.png",
+      "cc:img/frames/planeswalker/transform/uf.png",
+      "cc:img/frames/planeswalker/transform/wf.png",
+      "m15pw/b.png",
+      "m15pw/g.png",
+      "m15pw/m.png",
+      "m15pw/r.png",
+      "m15pw/u.png",
+      "m15pw/w.png"
+    ],
+    "transforms": "native 1500x2100, no resample: the published m15pw master whole; where Card Conjurer's walker FRONT differs from its regular walker frame by more than 6 levels inside the well rect (40–250 × 40–264) and the notch rect (1370–1472 × 1636–1884), dilated 3 px, the front's pixels (never over m15pw's corner cut); on the rows where the front's window cuts into the notch (less opaque than m15pw), every pixel from x 1380 (where the rows' stripes end) that is not opaque takes M15PW's first ability stripe rgba(244, 238, 226, 0.78), composited under it — print's box runs into the point",
+    "notes": [
+      "Transform walker front (TODO 5.13b): research 2026-12-05 (design-backup/dfc-walkers), the owner's answers Q1–Q11 as recommended",
+      "keys w u b r g m only: no colourless or artifact walker double-faced card was printed; two-colour pairs are 5.13g, the tall twins 5.13f",
+      "the shield is the master's own, cut out as m15pw's (loyalty/<key>.png) and drawn above the ability stripes — the rim notch's black beside it"
+    ]
+  },
   "m15pwholostamp": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",
@@ -17975,6 +18514,283 @@
       "the same recipe as m15holostamp over the walker masters' bars (x 750, rows 1928–1935): CC's own walker rims match them exactly, so w u b r g m reproduce CC's pieces outside the cut; c — the colourless walker's grey (181,181,181), which CC has no piece for — is sampled like the rest",
       "the oval sits 7 px higher than M15's (45.54/91.39/8.94×3.2 %: 683–817 × 1919–1986), where CC's walker piece holds its hologram; cut to transparent plus 2 px like M15's",
       "the ten two-colour PAIR keys (the walker pairs, the prerequisite of TODO 5.13g, 2026-12-09): the same geometry with the rim tinted PER COLUMN to the pair master's own bottom rim — the two colour masters lerped across the untilted 44.5→56.25 %W ramp (PAIR_RAMPS.walkerRim), which the notch's 659–841 px straddle — read off m15pw/<pair>.png at rows 1932–1935 for every column of the piece's bounds, so the arch runs through the split as the rim does (Teferi, Hero of Dominaria DOM #207 and Ral, Storm Conduit WAR #211 print it so); one piece per pair serves m15pw/<pair>-h too (its bottom rim is the same lerp), checked against the sample at every column"
+    ]
+  },
+  "m15pwmdfcback": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-mdfc-walker-frames.mjs",
+    "derivedFrom": "the published m15pw masters of the frames bucket (Card Conjurer imports: see \"m15pw\") with the published m15mdfcback masters' housing and flipside strip grafted in (Card Conjurer imports: see \"m15mdfcback\"), the bars darkened by Card Conjurer's modal back's own per-channel dark ratio times MDFC_BACK_TONES",
+    "output": "1500x2100, the walker master's corners, webp q90 with the PNG's alpha exactly",
+    "colors": {
+      "w": [
+        "m15pw/w.png@f632518e3aba",
+        "m15mdfcback/w.png@b7719dd5078d (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/w.png@eb5062a43b8e (dark ratio)",
+        "cc:img/frames/modal/regular/wb.png@7683db5bd3fd (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "u": [
+        "m15pw/u.png@7a57a3615695",
+        "m15mdfcback/u.png@614d4ac5ee3a (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/u.png@ba9a7f474b8f (dark ratio)",
+        "cc:img/frames/modal/regular/ub.png@1316a9791b0e (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "b": [
+        "m15pw/b.png@a74e6d0c64ec",
+        "m15mdfcback/b.png@920c5fdef966 (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/b.png@ca71d843cce7 (dark ratio)",
+        "cc:img/frames/modal/regular/bb.png@6b659ab48cb8 (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "r": [
+        "m15pw/r.png@41f5763269a3",
+        "m15mdfcback/r.png@98edbac641a6 (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/r.png@974cf298eef6 (dark ratio)",
+        "cc:img/frames/modal/regular/rb.png@e57cc13a43d5 (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "g": [
+        "m15pw/g.png@ee7fad65f579",
+        "m15mdfcback/g.png@da8ce5890100 (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/g.png@61e66b9146c0 (dark ratio)",
+        "cc:img/frames/modal/regular/gb.png@7ad3287de354 (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "m": [
+        "m15pw/m.png@afa182a713d7",
+        "m15mdfcback/m.png@457d534614bb (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/m.png@c92088393f85 (dark ratio)",
+        "cc:img/frames/modal/regular/mb.png@82a6f4791357 (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "c": [
+        "m15pw/c.png@8836e8a11bf7",
+        "m15mdfcback/c.png@c873bca773bf (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/a.png@436ac615d9d9 (dark ratio)",
+        "cc:img/frames/modal/regular/ab.png@9c08d48a166a (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ]
+    },
+    "changedPixels": {
+      "w": {
+        "bars": 306792,
+        "rimBend": 2899,
+        "housing": 18138,
+        "border": 2,
+        "strip": 51225
+      },
+      "u": {
+        "bars": 306818,
+        "rimBend": 2902,
+        "housing": 18215,
+        "border": 2,
+        "strip": 51223
+      },
+      "b": {
+        "bars": 306807,
+        "rimBend": 3383,
+        "housing": 18461,
+        "border": 2,
+        "strip": 51216
+      },
+      "r": {
+        "bars": 306817,
+        "rimBend": 2911,
+        "housing": 18173,
+        "border": 2,
+        "strip": 51225
+      },
+      "g": {
+        "bars": 306823,
+        "rimBend": 2904,
+        "housing": 18220,
+        "border": 2,
+        "strip": 51220
+      },
+      "m": {
+        "bars": 306816,
+        "rimBend": 2912,
+        "housing": 18327,
+        "border": 2,
+        "strip": 51225
+      },
+      "c": {
+        "bars": 306756,
+        "rimBend": 2925,
+        "housing": 19870,
+        "border": 2,
+        "strip": 51224
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/modal/regular/a.png",
+      "cc:img/frames/modal/regular/ab.png",
+      "cc:img/frames/modal/regular/b.png",
+      "cc:img/frames/modal/regular/bb.png",
+      "cc:img/frames/modal/regular/g.png",
+      "cc:img/frames/modal/regular/gb.png",
+      "cc:img/frames/modal/regular/m.png",
+      "cc:img/frames/modal/regular/mb.png",
+      "cc:img/frames/modal/regular/r.png",
+      "cc:img/frames/modal/regular/rb.png",
+      "cc:img/frames/modal/regular/reminder.svg",
+      "cc:img/frames/modal/regular/u.png",
+      "cc:img/frames/modal/regular/ub.png",
+      "cc:img/frames/modal/regular/w.png",
+      "cc:img/frames/modal/regular/wb.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png",
+      "m15mdfcback/b.png",
+      "m15mdfcback/c.png",
+      "m15mdfcback/g.png",
+      "m15mdfcback/m.png",
+      "m15mdfcback/r.png",
+      "m15mdfcback/u.png",
+      "m15mdfcback/w.png",
+      "m15pw/b.png",
+      "m15pw/c.png",
+      "m15pw/g.png",
+      "m15pw/m.png",
+      "m15pw/r.png",
+      "m15pw/u.png",
+      "m15pw/w.png"
+    ],
+    "transforms": "native 1500x2100, no resample: the published m15pw master whole; its title and type bars (Card Conjurer's walker Title and Type masks) multiplied per channel by the modal back's dark ratio (MODAL_DARK_RATIO: Card Conjurer's modal back over its front, the bar face's median) times MDFC_BACK_TONES' bar gain, faded to ×1 between BACK_BAR_RAMP_LO (10 luma above the key's bar face) and 255 luma; the m15mdfcback master's HOUSING moved (+2, -27) onto the walker's bar: the drop's disc (centre 139.5, 160.5, radius 72 — its rim band's outer edge), its tip (the band's measured left edge), and on the bar's rows its outline and concave shade to radius 86, fading over 8 px; a premultiplied lerp; the lower band of the drop flat (its own colour, below row 180.5 within 40 px of the centre's column, r 61.5–72: the M15 frame's window corner sits there on the modal master); the walker's left rim under the housing bent onto print BEFORE the housing (RIM_BEND: rows 158–231, print's three parts row by row at its measured edges — the master's own silver 70 rows lower, its own outline and red from its straight rim at row 234 — faded into the master over the last 6 rows), and on rows 150–157 the border's black left of the drop (print's drop meets the border there); the same master's flipside STRIP through img/frames/modal/regular/reminder.svg on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar)",
+    "notes": [
+      "modal walker back: the walker frame (m15pw) with the modal double-faced pieces where print has them — STX #156 Rowan // Will, STX #153 Mila // Lukka, KHM #114 Valki // Tibalt and their promos (research 2026-12-05, design-backup/dfc-walkers): the housing m15mdfc's moved (+1…+4, −27…−28), the strip on m15mdfc's rows (dy 0 ± 1, chevron tip ≈ 700), the bars dark (STX #153 b Lukka's red 100 luma, ours 98), the ability box the front's",
+      "c = the see-through colourless walker (m15pw/c) with the see-through modal frame's pieces (m15mdfc*/c, TODO 5.11a) — a stand-in, no colourless modal walker was printed; no pairs and no crown",
+      "the strip's pixels inside the 5.1c rider cut are m15mdfcback's own (checked by the run), so the published m15mdfcback/strip/<key> riders draw on these masters 1:1 — no pieces of their own",
+      "the loyalty shield is the walker master's, untouched: the profile draws m15pw/loyalty/<key>"
+    ]
+  },
+  "m15pwmdfcfront": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-mdfc-walker-frames.mjs",
+    "derivedFrom": "the published m15pw masters of the frames bucket (Card Conjurer imports: see \"m15pw\") with the published m15mdfcfront masters' housing and flipside strip grafted in (Card Conjurer imports: see \"m15mdfcfront\")",
+    "output": "1500x2100, the walker master's corners, webp q90 with the PNG's alpha exactly",
+    "colors": {
+      "w": [
+        "m15pw/w.png@f632518e3aba",
+        "m15mdfcfront/w.png@6674303e036a (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "u": [
+        "m15pw/u.png@7a57a3615695",
+        "m15mdfcfront/u.png@2f32e057e9ec (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "b": [
+        "m15pw/b.png@a74e6d0c64ec",
+        "m15mdfcfront/b.png@41a0abdd6da7 (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "r": [
+        "m15pw/r.png@41f5763269a3",
+        "m15mdfcfront/r.png@1316b8491ceb (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "g": [
+        "m15pw/g.png@ee7fad65f579",
+        "m15mdfcfront/g.png@c65d083637a9 (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "m": [
+        "m15pw/m.png@afa182a713d7",
+        "m15mdfcfront/m.png@854bbfb45953 (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "c": [
+        "m15pw/c.png@8836e8a11bf7",
+        "m15mdfcfront/c.png@a42754388c8d (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ]
+    },
+    "changedPixels": {
+      "w": {
+        "rimBend": 2899,
+        "housing": 17828,
+        "border": 2,
+        "strip": 51491
+      },
+      "u": {
+        "rimBend": 2902,
+        "housing": 18084,
+        "border": 2,
+        "strip": 51491
+      },
+      "b": {
+        "rimBend": 3383,
+        "housing": 18567,
+        "border": 2,
+        "strip": 51482
+      },
+      "r": {
+        "rimBend": 2911,
+        "housing": 18189,
+        "border": 2,
+        "strip": 51493
+      },
+      "g": {
+        "rimBend": 2904,
+        "housing": 18214,
+        "border": 2,
+        "strip": 51485
+      },
+      "m": {
+        "rimBend": 2912,
+        "housing": 18065,
+        "border": 2,
+        "strip": 51493
+      },
+      "c": {
+        "rimBend": 2925,
+        "housing": 19870,
+        "border": 2,
+        "strip": 51492
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/modal/regular/reminder.svg",
+      "m15mdfcfront/b.png",
+      "m15mdfcfront/c.png",
+      "m15mdfcfront/g.png",
+      "m15mdfcfront/m.png",
+      "m15mdfcfront/r.png",
+      "m15mdfcfront/u.png",
+      "m15mdfcfront/w.png",
+      "m15pw/b.png",
+      "m15pw/c.png",
+      "m15pw/g.png",
+      "m15pw/m.png",
+      "m15pw/r.png",
+      "m15pw/u.png",
+      "m15pw/w.png"
+    ],
+    "transforms": "native 1500x2100, no resample: the published m15pw master whole; the m15mdfcfront master's HOUSING moved (+2, -27) onto the walker's bar: the drop's disc (centre 139.5, 160.5, radius 72 — its rim band's outer edge), its tip (the band's measured left edge), and on the bar's rows its outline and concave shade to radius 86, fading over 8 px; a premultiplied lerp; the lower band of the drop flat (its own colour, below row 180.5 within 40 px of the centre's column, r 61.5–72: the M15 frame's window corner sits there on the modal master); the walker's left rim under the housing bent onto print BEFORE the housing (RIM_BEND: rows 158–231, print's three parts row by row at its measured edges — the master's own silver 70 rows lower, its own outline and red from its straight rim at row 234 — faded into the master over the last 6 rows), and on rows 150–157 the border's black left of the drop (print's drop meets the border there); the same master's flipside STRIP through img/frames/modal/regular/reminder.svg on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar)",
+    "notes": [
+      "modal walker front: the walker frame (m15pw) with the modal double-faced pieces where print has them — STX #156 Rowan // Will, STX #153 Mila // Lukka, KHM #114 Valki // Tibalt and their promos (research 2026-12-05, design-backup/dfc-walkers): the housing m15mdfc's moved (+1…+4, −27…−28), the strip on m15mdfc's rows (dy 0 ± 1, chevron tip ≈ 700)",
+      "c = the see-through colourless walker (m15pw/c) with the see-through modal frame's pieces (m15mdfc*/c, TODO 5.11a) — a stand-in, no colourless modal walker was printed; no pairs and no crown",
+      "the strip's pixels inside the 5.1c rider cut are m15mdfcfront's own (checked by the run), so the published m15mdfcfront/strip/<key> riders draw on these masters 1:1 — no pieces of their own",
+      "the loyalty shield is the walker master's, untouched: the profile draws m15pw/loyalty/<key>"
     ]
   },
   "m15pwtall": {

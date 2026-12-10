@@ -45,6 +45,7 @@ import {
   dfcBodyOf,
   isDfcBackBody,
   isDfcIconFamily,
+  isDrawnDfcIconFamily,
   templateHasBackFace,
   type DfcIconFamily,
   type DfcLayout,
@@ -258,8 +259,20 @@ export function backBodyOf(card: Pick<CardPreviewData, "frameStyle" | "backFace"
   return { template: body, colorIdentity: card.backFace?.color_identity ?? null };
 }
 
-/** The family a transform card wears: its stored key, else `arrows`. */
+/** The family a transform card DRAWS: its stored key, else `arrows` — every
+ *  family a back body exists for, the spark included (TODO 5.13b:
+ *  isDrawnDfcIconFamily; a stored "spark" draws the spark). */
 export function dfcIconOf(card: Pick<CardPreviewData, "frameStyle">): DfcIconFamily {
+  const stored = card.frameStyle?.dfcIcon;
+  return isDrawnDfcIconFamily(stored) ? stored : DEFAULT_DFC_ICON;
+}
+
+/** The family a SAVE reads for a transform card: its stored key where the
+ *  save takes it (lib/cards/dfc.ts isDfcIconFamily — no spark until walker
+ *  faces are savable, TODO 5.13d), else `arrows`: what the creator derives
+ *  the back's body and the save's payload from, as the server's gate does
+ *  (dfcFamilyOf). */
+export function savedDfcIconOf(card: Pick<CardPreviewData, "frameStyle">): DfcIconFamily {
   const stored = card.frameStyle?.dfcIcon;
   return isDfcIconFamily(stored) ? stored : DEFAULT_DFC_ICON;
 }

@@ -142,11 +142,22 @@ export const COLLECTOR_TEMPLATES = [
   "m15dfcbackleft",
   "m15dfclandfront",
   "m15dfclandback",
+  // …and the transform planeswalker bodies (TODO 5.13b), through m15pw's
+  // slot (M15PW_COLLECTOR: the mark off the shield's line).
+  "m15pwdfcfront",
+  "m15pwdfcbackspark",
+  "m15pwdfcbackleft",
+  "m15pwdfcback",
   // …and the modal bodies (5.1b), the same way.
   "m15mdfcfront",
   "m15mdfcback",
   "m15mdfclandfront",
   "m15mdfclandback",
+  // …and the modal walker bodies (TODO 5.13c): STX #156 / #153 and KHM
+  // #114 set both lines in the black bottom bar under the strip, as m15pw's
+  // walkers (the © slot on line 2, M15PW_COLLECTOR).
+  "m15pwmdfcfront",
+  "m15pwmdfcback",
   // The saga creature (TODO 4.5d): FIN's summons print both lines in the
   // black bottom bar where M15 does — the body's foot is M15's.
   "sagacreature",

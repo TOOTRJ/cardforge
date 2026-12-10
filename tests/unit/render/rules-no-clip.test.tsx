@@ -347,6 +347,9 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "mh2sketchpw/main", "mh2sketchpw/walker",
       // …and the bordered tall walker (TODO 4.7's tall walker): the same box.
       "m15pwtall/main", "m15pwtall/walker",
+      // 5.13b's transform planeswalker bodies: m15pw's box on every face.
+      "m15pwdfcfront/main", "m15pwdfcfront/walker", "m15pwdfcbackspark/main", "m15pwdfcbackspark/walker",
+      "m15pwdfcbackleft/main", "m15pwdfcbackleft/walker", "m15pwdfcback/main", "m15pwdfcback/walker",
       "nyx/main", "retro/main", "retroland/main", "tarkirdraconic/main", "tarkirdragon/main", "tarkirghostfire/main",
       // 4.10e's 1997 reprint look: retro's box.
       "retroreprint/main", "retrolandreprint/main",
@@ -355,6 +358,9 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       // 5.1b's modal bodies: the same box, the flipside strip a keep-out
       // in its last lines.
       "m15mdfcfront/main", "m15mdfcback/main", "m15mdfclandfront/main", "m15mdfclandback/main",
+      // 5.13c's modal walker bodies: m15pw's box, the rows ending at the
+      // strip's top (shorter still).
+      "m15pwmdfcfront/main", "m15pwmdfcfront/walker", "m15pwmdfcback/main", "m15pwmdfcback/walker",
       // 4.5c's Vehicle frame: m15artifact's box, its own plate in the corner.
       "m15vehicle/main",
       // 4.7's Nyx dress: m15's box.

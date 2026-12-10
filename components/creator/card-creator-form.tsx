@@ -362,7 +362,7 @@ import {
   withTransformBackShape,
   type DfcIconFamily,
 } from "@/lib/cards/dfc";
-import { dfcIconOf } from "@/lib/cards/faces";
+import { savedDfcIconOf } from "@/lib/cards/faces";
 import { BATTLE_ONE_FACE_NOTE, battleBackBodyFor, battleBackUnavailableNote } from "@/lib/creator/battle-back";
 import { SAGA_TWO_FACES_COLOURLESS, sagaTwoFacesColourMove } from "@/lib/creator/saga-faces";
 import { creatorBackBodyFor } from "@/lib/creator/saga-back";
@@ -1172,7 +1172,7 @@ export function CardCreatorForm({
       mode,
       verifiedKeys: new Set(verifiedFrameKeys),
       storedBackTemplate: (card?.back_face as { frame_style?: { template?: string } | null } | null | undefined)?.frame_style?.template ?? null,
-      storedFamily: card ? dfcIconOf({ frameStyle: (card.frame_style as FrameStyle | null) ?? undefined }) : null,
+      storedFamily: card ? savedDfcIconOf({ frameStyle: (card.frame_style as FrameStyle | null) ?? undefined }) : null,
     }),
     [mode, verifiedFrameKeys, card],
   );
@@ -1475,7 +1475,7 @@ export function CardCreatorForm({
     () => ((card?.back_face as { color_identity?: ColorIdentity[] | null } | null | undefined)?.color_identity ?? null),
     [card],
   );
-  const storedDfcFamily = card ? dfcIconOf({ frameStyle: (card.frame_style as FrameStyle | null) ?? undefined }) : null;
+  const storedDfcFamily = card ? savedDfcIconOf({ frameStyle: (card.frame_style as FrameStyle | null) ?? undefined }) : null;
   /** Whether a battle on this form edits its back as a face of its own. */
   const battleBackOffered = battleOfferNote === null;
   const battleCard = isBattleFront(watched.frame_style?.template);
@@ -1498,7 +1498,7 @@ export function CardCreatorForm({
         // transform front: dfcLayoutForCard.)
         dfcLayoutForCard(kind, watched.frame_style?.template)
     : null;
-  const dfcFamily: DfcIconFamily = dfcIconOf({ frameStyle: watched.frame_style });
+  const dfcFamily: DfcIconFamily = savedDfcIconOf({ frameStyle: watched.frame_style });
   const dfcBackBody = dfcLayout
     ? battleCard
       ? battleBackBodyFor({
@@ -3527,7 +3527,7 @@ export function CardCreatorForm({
     // leaveColourlessDfcFront's rule, in a saga's words.
     const move =
       two && currentColorKey === "c"
-        ? sagaTwoFacesColourMove(verifiedKeys, dfcIconOf({ frameStyle: getValues("frame_style") }))
+        ? sagaTwoFacesColourMove(verifiedKeys, savedDfcIconOf({ frameStyle: getValues("frame_style") }))
         : null;
     const resolution = resolvePublishedFrame({
       kind: "saga",
@@ -5391,7 +5391,7 @@ export function CardCreatorForm({
             backType: values.back_face.card_type,
             backSubtypes: values.back_face.subtypes_text,
             backSupertype: values.back_face.supertype,
-            family: dfcIconOf({ frameStyle: values.frame_style }),
+            family: savedDfcIconOf({ frameStyle: values.frame_style }),
             look: dfcLookOf(submitTemplate),
             backColorIdentity: values.back_face.color_identity,
             frontColorIdentity: values.color_identity,

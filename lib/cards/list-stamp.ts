@@ -193,9 +193,12 @@ export const LIST_STAMP_M15_TEMPLATES: readonly FrameTemplate[] = [
   // last for the same reason.
   "classnyx",
   "casenyx",
+  // The transform planeswalker front (TODO 5.13b): the List prints its
+  // faces (SOI #243 / MID #211 Arlinn) — last for the same reason.
+  "m15pwdfcfront",
   // The bordered tall walker (TODO 4.7's tall walker): m15pw's foot, black
-  // under the stamp (the pack's bottom rows are the regular pack's) — last
-  // for the same reason.
+  // under the stamp (the pack's bottom rows are the regular pack's) — after the
+  // transform walker front, last for the same reason.
   "m15pwtall",
 ];
 
@@ -238,6 +241,9 @@ export const LIST_STAMP_LEFT_OUT: Readonly<Partial<Record<FrameTemplate, string>
   m15dfcback: "a back face: print stamps the front only",
   m15dfcbackleft: "a back face",
   m15dfclandback: "a back face",
+  m15pwdfcbackspark: "a back face",
+  m15pwdfcbackleft: "a back face",
+  m15pwdfcback: "a back face",
   m15mdfcback: "a back face",
   m15mdfclandback: "a back face",
   ixalanlandback: "a back face",
@@ -253,6 +259,8 @@ export const LIST_STAMP_LEFT_OUT: Readonly<Partial<Record<FrameTemplate, string>
   futuretextless: "the futureshifted textless body: The List prints none (its foot under the tab not measured)",
   futurereprint: "the futureshifted frame's 2024 redrawing: The List prints none (its List copies are the 2007 printings)",
   futurelandreprint: "the futureshifted frame's 2024 redrawing: The List prints none",
+  m15pwmdfcfront: "the modal walker front (TODO 5.13c): not declared yet — The List's walker-faced modal printing is a back (PLST STX-153); its corner beside the strip a follow-up",
+  m15pwmdfcback: "a back face",
 };
 
 /** True when a frame style asks for the stamp (the ONE render rule:

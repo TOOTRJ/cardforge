@@ -67,8 +67,9 @@ describe("resolveDfcBackFace — create", () => {
       expect(result, String(type)).toEqual({ ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED });
     }
     // The planeswalker is a face type since TODO 5.13a — of its own kind,
-    // on a walker body, none of which exists yet: refused above as a type,
-    // with the words it always had.
+    // on a walker body: the bodies exist since 5.13b, but walker faces
+    // aren't savable until their editor (5.13d, lib/cards/walker-faces.ts):
+    // refused above as a type, with the words it always had.
     expect(DFC_FACE_TYPES).toEqual(["creature", "artifact", "enchantment", "land", "instant", "sorcery", "planeswalker"]);
     for (const type of DFC_FACE_TYPES) expect(isDfcFaceType(type)).toBe(true);
     expect(isDfcFaceType("battle")).toBe(false);
@@ -94,7 +95,8 @@ describe("resolveDfcBackFace — create", () => {
     expect(dfcFamilyOf(undefined)).toBe("arrows");
     expect(dfcFamilyOf("fan")).toBe("fan");
     // (The spark is in the vocabulary since TODO 5.13a, but a stored or sent
-    // "spark" reads as arrows until a spark back body exists.)
+    // "spark" reads as arrows on the save side until walker faces are
+    // savable, 5.13d — its back body exists since 5.13b.)
     expect(dfcFamilyOf("spark")).toBe("arrows");
   });
 

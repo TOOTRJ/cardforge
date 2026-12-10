@@ -182,12 +182,30 @@ const DOCUMENTED_NULLS = new Set([
   // emblem's model — verified on c only (INR #287 / FIN #31).
   "m15dfclandfront/w", "m15dfclandfront/u", "m15dfclandfront/b", "m15dfclandfront/r", "m15dfclandfront/g", "m15dfclandfront/m",
   "m15dfclandback/w", "m15dfclandback/u", "m15dfclandback/b", "m15dfclandback/r", "m15dfclandback/g", "m15dfclandback/m",
+  // The transform planeswalker bodies (TODO 5.13b; design-backup/dfc-walkers
+  // census): every walker face is coloured (no `c`, refused by the gate);
+  // the mono walker FRONTS printed are green (V17 #9 / INR #197 Garruk) and
+  // blue (ECL #61 Oko) alone; the spark back's gold print (M19 #218 Bolas)
+  // is the tall twin's (5.13f); every 2016–22 left-icon back and every ▼
+  // back is a pair (5.13g) or tall (ECL #61's green, 5.13f) — those bodies
+  // are judged by eye (owner Q11).
+  "m15pwdfcfront/w", "m15pwdfcfront/b", "m15pwdfcfront/r", "m15pwdfcfront/c", "m15pwdfcfront/m",
+  "m15pwdfcbackspark/c", "m15pwdfcbackspark/m",
+  "m15pwdfcbackleft/w", "m15pwdfcbackleft/u", "m15pwdfcbackleft/b", "m15pwdfcbackleft/r", "m15pwdfcbackleft/g", "m15pwdfcbackleft/c", "m15pwdfcbackleft/m",
+  "m15pwdfcback/w", "m15pwdfcback/u", "m15pwdfcback/b", "m15pwdfcback/r", "m15pwdfcback/g", "m15pwdfcback/c", "m15pwdfcback/m",
   // The modal land pair (TODO 5.1b): its `c` (CC's grey land modal) and `m`
   // (the gold land tint) are stand-ins — no colourless or gold modal land
   // was printed. (The spell bodies' `c` is STX #6 Wandering Archaic's
   // see-through frame since TODO 5.11a: referenced, front and back.)
   "m15mdfclandfront/c", "m15mdfclandfront/m",
   "m15mdfclandback/c", "m15mdfclandback/m",
+  // The modal walker bodies (TODO 5.13c): one mono-colour modal walker
+  // front was printed (STX #156 Rowan, red) and one regular-box mono back
+  // (STX #153 Lukka, red) — STX #156's blue Will is the TALL box (5.13f) and
+  // KHM #114's Tibalt a B|R pair (5.13g). The rest are ticked by eye on the
+  // review sheet (owner Q11).
+  "m15pwmdfcfront/w", "m15pwmdfcfront/u", "m15pwmdfcfront/b", "m15pwmdfcfront/g", "m15pwmdfcfront/c", "m15pwmdfcfront/m",
+  "m15pwmdfcback/w", "m15pwmdfcback/u", "m15pwmdfcback/b", "m15pwmdfcback/g", "m15pwmdfcback/c", "m15pwmdfcback/m",
   // The station frame (TODO 4.27a): Edge of Eternities prints five Planets,
   // one per colour — no gold or colourless one. The two masters exist so no
   // colour of a land resolves to a missing master.

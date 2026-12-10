@@ -20,7 +20,7 @@ import {
   toneMasked,
   tonesFor,
 } from "@/scripts/lib/cc-frames.mjs";
-import { DFC_ICON_GLYPH_KEYS } from "@/lib/cards/dfc-icons";
+import { DFC_ICON_GLYPH_KEYS, DFC_ICON_PRINT_KEYS } from "@/lib/cards/dfc-icons";
 import { DFC_ICON_RIDER, getFrameProfile } from "@/lib/cards/template-layout";
 
 // ---------------------------------------------------------------------------
@@ -199,7 +199,9 @@ describe("the transform bodies' recipes (TODO 5.1a)", () => {
     expect(CC_RIDERS.dfcicon.size).toBe(DFC_ICON_SIZE);
     expect(DFC_ICON_SIZE).toBe(220);
     expect(Object.keys(DFC_ICON_FILES)).toEqual([...DFC_ICON_GLYPH_KEYS]);
-    expect([...DFC_ICON_RIDER.keys]).toEqual([...DFC_ICON_GLYPH_KEYS]);
+    // (…and the spark family's glyphs re-cut onto print, TODO 5.13b: built
+    // by scripts/build-dfc-walker-frames.mjs, never the importer.)
+    expect([...DFC_ICON_RIDER.keys]).toEqual([...DFC_ICON_GLYPH_KEYS, ...DFC_ICON_PRINT_KEYS]);
     for (const [key, src] of Object.entries(DFC_ICON_FILES)) {
       expect(key).toBe(key.toLowerCase());
       expect(src).toMatch(/^img\/frames\/m15\/transform\/icons\/[A-Za-z]+\.(png|svg)$/);

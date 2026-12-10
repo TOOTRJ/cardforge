@@ -89,12 +89,21 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   m15dfcfront: ["1184x864", "4:3", 1.365],
   m15dfcback: ["1184x864", "4:3", 1.365],
   m15dfcbackleft: ["1184x864", "4:3", 1.365],
+  // The transform planeswalker bodies (TODO 5.13b): m15pw's window — the
+  // front's run on under the rim notch's washed point (to 95.4 %W).
+  m15pwdfcfront: ["896x1152", "3:4", 0.775],
+  m15pwdfcbackspark: ["880x1168", "3:4", 0.755],
+  m15pwdfcbackleft: ["880x1168", "3:4", 0.755],
+  m15pwdfcback: ["880x1168", "3:4", 0.755],
   m15dfclandfront: ["1184x864", "4:3", 1.365],
   m15dfclandback: ["1184x864", "4:3", 1.365],
   // The Ixalan parchment land back (TODO 5.8): the art from border to border.
   ixalanlandback: ["1232x848", "3:2", 1.45],
   m15mdfcfront: ["1184x864", "4:3", 1.365],
   m15mdfcback: ["1184x864", "4:3", 1.365],
+  // The modal walker bodies (TODO 5.13c): m15pw's slot.
+  m15pwmdfcfront: ["880x1168", "3:4", 0.755],
+  m15pwmdfcback: ["880x1168", "3:4", 0.755],
   m15mdfclandfront: ["1184x864", "4:3", 1.365],
   m15mdfclandback: ["1184x864", "4:3", 1.365],
   m15borderlessdfcfront: ["896x1168", "3:4", 0.774],

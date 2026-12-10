@@ -35,7 +35,10 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // (TODO 4.53b) the same way on d62e96ab9 — main's import of them, the arch
 // with the crown's gap — and its `ub-vehicle-printings.json` rows (the
 // Universes Beyond Vehicle, a 4.25 follow-up) the same way on d62e96ab9;
-// every other row is as recorded.
+// and its `white-border-1993-printings.json` rows (TODO 4.30b's Unlimited,
+// Revised, Summer Magic, Fourth Edition, Chronicles and starter printings)
+// the same way on b15db8e5e — main's import of them: every one nearest on the
+// 1993 pair, its frame preselected; every other row is as recorded.
 // ---------------------------------------------------------------------------
 
 /** Every Scryfall card object in a fixture file (a map, a list, or one
@@ -131,6 +134,11 @@ function record(): { rows: Record<string, string>; named: Set<string>; newFrame:
       // tests/unit/scryfall/walker-tall-imports.test.ts pins those rows.
       if (patch.kind === "planeswalker" && walkerRowCount({ rulesText: patch.rules_text }) >= TALL_WALKER_MIN_ROWS) newFrame.add(key);
       if (["gold", "silver"].includes((card.border_color ?? "").toLowerCase())) coloured.set(key, patch.frame_template ?? "");
+      // …and an UNLIMITED printing on the 1993 frame (TODO 4.30b): the pair
+      // draws its white now — the 2ED rows alone; Revised's and every later
+      // white 1993 printing are held to main (nearest by their own gap, the
+      // same frame preselected).
+      if ((card.border_color ?? "").toLowerCase() === "white" && card.frame === "1993" && (card.set ?? "").toLowerCase() === "2ed") coloured.set(key, patch.frame_template ?? "");
       if (patch.card_type === "token" && (card.frame_effects ?? []).includes("legendary") && String(patch.frame_template ?? "").startsWith("m15token")) archCrown.add(key);
     }
   }
@@ -262,6 +270,7 @@ describe("the import chooser never preselects a frame that is a pick only", () =
     let pickOnlyOnMain = 0;
     let same = 0;
     let borderNowExact = 0;
+    let unlimitedNowExact = 0;
     for (const [key, before] of Object.entries(main)) {
       const after = head[key]!;
       // A printing that NAMES a pick-only frame (the MH2 sketch walkers, the
@@ -272,17 +281,20 @@ describe("the import chooser never preselects a frame that is a pick only", () =
       // A printing that names a frame made after the recording (the fuse
       // dress) is that frame's own tests' too.
       if (newFrame.has(key)) continue;
-      // A gold-bordered (TODO 4.69) or silver-bordered (4.78) printing that
-      // imports EXACT on its frame now that its border is drawn opens no
-      // chooser (main opened it with the same frame preselected) — the ONE
-      // change allowed, and only on those rows; every other coloured row is
-      // held to main below. Their own tests pin the plans
-      // (tests/unit/scryfall/gold-border-import.test.ts,
-      // silver-border-import.test.ts).
+      // A gold-bordered (TODO 4.69) or silver-bordered (4.78) printing — or
+      // an Unlimited (2ED) printing on the 1993 frame, whose white the pair
+      // draws since TODO 4.30b — that imports EXACT on its frame now that its
+      // border is drawn opens no chooser (main opened it with the same frame
+      // preselected: agclassic / alphaland for every 2ED row, under all three
+      // ticked sets) — the ONE change allowed, and only on those rows; every
+      // other coloured or 2ED row is held to main below. Their own tests pin
+      // the plans (tests/unit/scryfall/gold-border-import.test.ts,
+      // silver-border-import.test.ts, white-border-1993-import.test.ts).
       if (coloured.has(key) && after !== before) {
         expect(after, key).toBe("none");
         expect(before, key).toBe(coloured.get(key));
         borderNowExact += 1;
+        if (key.includes("white-border-1993-printings.json#2ed-")) unlimitedNowExact += 1;
         continue;
       }
       // A legendary arch token whose crown the arch draws now (TODO 4.53b)
@@ -305,6 +317,9 @@ describe("the import chooser never preselects a frame that is a pick only", () =
     }
     expect(same).toBeGreaterThan(9000);
     expect(borderNowExact).toBeGreaterThan(0);
+    // The nine Unlimited printings × the three ticked sets (agclassic and
+    // alphaland are ticked in all three): every one exact now, nothing else.
+    expect(unlimitedNowExact).toBe(27);
     // (Recorded on main: how many rows main preselected a pick-only frame.)
     expect(pickOnlyOnMain).toBeGreaterThanOrEqual(0);
   }, 300_000);

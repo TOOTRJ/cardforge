@@ -154,7 +154,9 @@ describe("the creator's border row", () => {
     expect(screen.queryByTestId("anatomy-hint-border")).toBeNull();
   });
 
-  it.each(["agclassic", "alphaland", "retroreprint", "m15borderless", "split"])("%s: not shown — the frame draws no coloured border", (template) => {
+  // (The 1993 pair shows Black | White since TODO 4.30b — no Gold:
+  // white-border-1993-preview.test.tsx.)
+  it.each(["alphatoken", "retroreprint", "m15borderless", "split"])("%s: not shown — the frame draws no coloured border", (template) => {
     render(<Harness template={template} />);
     expect(borderRow()).toBeNull();
   });

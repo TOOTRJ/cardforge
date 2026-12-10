@@ -3525,6 +3525,106 @@
       "m": null
     }
   },
+  "m15pwdfcfront": {
+    "note": "The transform PLANESWALKER front (TODO 5.13b): a walker face with the icon well at the title bar's left end and the rim notch (empty on every print). Mono print exists in green (V17 #9 Garruk Relentless — the sun / moon family's sun; INR #197, the ▲) and blue (ECL #61 Oko, Lorwyn Liege, the ▲; its back is the tall twin's, 5.13f). w b r m: no mono walker front printed on this frame — ticked by eye on the review sheet (owner Q11). The import drops a printing's walker face until 5.13e, so these resolve to the frame they land on today (frame-reference-signatures ALLOWLIST).",
+    "colors": {
+      "w": null,
+      "u": [
+        {
+          "name": "Oko, Lorwyn Liege",
+          "set": "ecl",
+          "scryfallId": "1dab370a-1067-4d94-be1f-10362d4abf5a"
+        }
+      ],
+      "b": null,
+      "r": null,
+      "g": [
+        {
+          "name": "Garruk Relentless",
+          "set": "v17",
+          "scryfallId": "bb89599a-1883-45da-a87a-25e3f70c5a33"
+        },
+        {
+          "name": "Garruk Relentless",
+          "set": "inr",
+          "scryfallId": "6897514f-e396-46d6-91e3-158366c741bb"
+        }
+      ],
+      "c": null,
+      "m": null
+    }
+  },
+  "m15pwdfcbackspark": {
+    "note": "The spark family's transform PLANESWALKER back (TODO 5.13b, owner Q2: the colour's LIGHT walker bars, the planeswalker glyph in the left well): Magic Origins' five walkers, face 1 of each. m: M19 #218 Nicol Bolas, the Arisen prints the TALL box (4+ rows) — the tall twin's reference (5.13f), never this row's; no regular gold spark back was printed, so m is ticked by eye (owner Q11). c: no colourless walker double-faced card was printed (no master).",
+    "colors": {
+      "w": [
+        {
+          "name": "Kytheon, Hero of Akros // Gideon, Battle-Forged",
+          "set": "ori",
+          "scryfallId": "58c39df6-b237-40d1-bdcb-2fe5d05392a9",
+          "face": 1
+        }
+      ],
+      "u": [
+        {
+          "name": "Jace, Vryn's Prodigy // Jace, Telepath Unbound",
+          "set": "ori",
+          "scryfallId": "02d6d693-f1f3-4317-bcc0-c21fa8490d38",
+          "face": 1
+        }
+      ],
+      "b": [
+        {
+          "name": "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
+          "set": "ori",
+          "scryfallId": "9f25e1cf-eeb4-458d-8fb2-b3a2f86bdd54",
+          "face": 1
+        }
+      ],
+      "r": [
+        {
+          "name": "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
+          "set": "ori",
+          "scryfallId": "b0d6caf0-4fa8-4ec5-b7f4-1307474d1b13",
+          "face": 1
+        }
+      ],
+      "g": [
+        {
+          "name": "Nissa, Vastwood Seer // Nissa, Sage Animist",
+          "set": "ori",
+          "scryfallId": "ff0063da-ab6b-499d-8e87-8b34d46f0372",
+          "face": 1
+        }
+      ],
+      "c": null,
+      "m": null
+    }
+  },
+  "m15pwdfcbackleft": {
+    "note": "The 2016–22 transform PLANESWALKER back (TODO 5.13b: DARK bars, white ink, the family's back glyph in the left well): every print is a two-colour PAIR (SOI #243 / MID #211 / V17 #3 Arlinn R|G, V17 #9 Garruk B|G — split rims on gold bars; walker pairs are 5.13g), so no colour has a mono reference: ticked by eye on the review sheet (owner Q11, 4.5b b2's precedent). c: no colourless walker double-faced card was printed (no master).",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": null,
+      "g": null,
+      "c": null,
+      "m": null
+    }
+  },
+  "m15pwdfcback": {
+    "note": "The 2022+ transform PLANESWALKER back (TODO 5.13b: DARK bars, white ink, the ▼ at the right): every regular-box print is a two-colour PAIR (MH3 #237 / #242 / #251, INR #197 / #230, MOM #239 — split rims on gold bars, 5.13g) and ECL #61's green back prints the TALL box (5.13f), so no colour has a mono reference: ticked by eye on the review sheet (owner Q11). c: no colourless walker double-faced card was printed (no master).",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": null,
+      "g": null,
+      "c": null,
+      "m": null
+    }
+  },
   "ixalanlandback": {
     "note": "The Ixalan parchment land back (TODO 5.8; Card Conjurer's 'Ixalan Maps', colour-matched onto print): the land back Ixalan and Rivals of Ixalan print behind every compass-family card — the land icon at the top left, the name centred in small caps, the set symbol centred under it over the art's torn edge, a scroll banner and an opaque parchment page whose rims wear the colour of the mana the land makes. Every reference is the printing's BACK face (face 1). w XLN #22 Adanto, the First Fort; u XLN #74 Azcanta, the Sunken Ruin; b XLN #90 Temple of Aclazotz (alternate V17 #2); r XLN #173 Spitfire Bastion; g XLN #191 Itlimoc, Cradle of the Sun (alternate P22 #10, the Judge printing); m — a land that taps for ANY colour prints gold — XLN #235 Lost Vale and RIX #158 Winged Temple of Orazca (a two-colour front: its back prints gold, never a pair); c — a land that taps for colourless prints the grey land — XLN #250 Treasure Cove and #249 Spires of Orazca. The prerelease (PXLN / PRIX) and Buy-a-Box (PXTC) scans read a cast of their own (set aside, as every promo scan with one). Lost Caverns of Ixalan's parchment back (the ▼ at the right, cave paintings) is another drawing with no source: never a reference here.",
     "colors": {
@@ -3982,6 +4082,60 @@
           "face": 1
         }
       ],
+      "c": null,
+      "m": null
+    }
+  },
+  "m15pwmdfcfront": {
+    "note": "The modal walker FRONT body (TODO 5.13c): a modal double-faced card's planeswalker FRONT on the 2015 walker frame with the modal housing and strip. The one mono-colour modal walker front printed: r STX #156 Rowan, Scholar of Sparks (its strip blue for Will's back — the 5.1c rider), with its prerelease promo. w u b g m c: no printing (STX #153 Mila and KHM #114 Valki are creature fronts; no gold, colourless or other-colour walker front) — ticked by eye on the review sheet (owner Q11).",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": [
+        {
+          "name": "Rowan, Scholar of Sparks",
+          "set": "stx",
+          "scryfallId": "18c16872-3675-4a4d-962a-2e17ad6f3886"
+        },
+        {
+          "name": "Rowan, Scholar of Sparks",
+          "set": "pstx",
+          "scryfallId": "9bf78711-0e41-458d-9841-72b173f092d0"
+        }
+      ],
+      "g": null,
+      "c": null,
+      "m": null
+    }
+  },
+  "m15pwmdfcback": {
+    "note": "The modal walker BACK body (TODO 5.13c): every reference is the printing's BACK face (face 1). The one mono-colour REGULAR-box modal walker back printed: r STX #153 Lukka, Wayward Bonder (its strip white for Mila's front — the 5.1c rider), with its prerelease promo and The List's reprint. w u b g m c: no printing — STX #156 Will (u) prints the TALL box (5.13f's twin, owner Q5) and KHM #114 Tibalt is a B|R pair (5.13g) — ticked by eye on the review sheet (owner Q11).",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": [
+        {
+          "name": "Lukka, Wayward Bonder",
+          "set": "stx",
+          "scryfallId": "8e4e0f81-f92b-4a3a-bb29-adcc3de211b4",
+          "face": 1
+        },
+        {
+          "name": "Lukka, Wayward Bonder",
+          "set": "pstx",
+          "scryfallId": "633ce306-23a8-408d-95fd-fdeb995e6786",
+          "face": 1
+        },
+        {
+          "name": "Lukka, Wayward Bonder",
+          "set": "plst",
+          "scryfallId": "1845d858-07d0-4c74-a475-7950ad1c0d64",
+          "face": 1
+        }
+      ],
+      "g": null,
       "c": null,
       "m": null
     }

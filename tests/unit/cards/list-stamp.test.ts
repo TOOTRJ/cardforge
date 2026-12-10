@@ -69,8 +69,9 @@ describe("where it is declared", () => {
     }
     for (const t of [...m15, ...tab, ...out]) expect(FRAME_TEMPLATE_VALUES as readonly string[]).toContain(t);
     for (const reason of Object.values(LIST_STAMP_LEFT_OUT)) expect(reason?.length).toBeGreaterThan(5);
-    // (…94 with the tall walker, TODO 4.7's tall walker.)
-    expect(m15.size).toBe(94);
+    // (94 with the transform planeswalker front, TODO 5.13b.)
+    // (95 with the bordered tall walker, TODO 4.7's tall walker.)
+    expect(m15.size).toBe(95);
     expect(tab.size).toBe(8);
   });
 

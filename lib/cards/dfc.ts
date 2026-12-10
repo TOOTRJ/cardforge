@@ -29,6 +29,7 @@ import { getFrameProfile, type DfcProfile } from "@/lib/cards/template-layout";
 import { isTokenPairBack, isTokenPairFront } from "@/lib/cards/token-faces";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
+import { SAVED_DFC_ICON_FAMILY_VALUES, WALKER_FACES_SAVABLE } from "@/lib/cards/walker-faces";
 import {
   DFC_ICON_FAMILY_VALUES,
   FRAME_TEMPLATE_VALUES,
@@ -101,14 +102,25 @@ export function dfcBodyFaceKind(template: FrameTemplate | string | null | undefi
  *  since 2022-11 (owner decision Q5, 2026-10-02). */
 export const DEFAULT_DFC_ICON: DfcIconFamily = "arrows";
 
-/** Whether a stored or sent `frame_style.dfcIcon` READS as a family — one
- *  the save takes (SAVABLE_DFC_ICON_FAMILY_VALUES: a family some back body
- *  exists for). The spark is in the vocabulary (DFC_ICON_FAMILY_VALUES,
- *  TODO 5.13a) but reads as the default until a spark back body exists: a
- *  row a direct write gave "spark" draws, edits and remixes as it did before
- *  5.13a (as `arrows`). Every reader of the key asks this (the gate's
- *  dfcFamilyOf, faces.ts dfcIconOf, anatomy's normalizer, the creator). */
+/** Whether a stored or sent `frame_style.dfcIcon` READS as a family on the
+ *  SAVE side — one the save takes (lib/cards/walker-faces.ts
+ *  SAVED_DFC_ICON_FAMILY_VALUES). The spark is in the vocabulary
+ *  (DFC_ICON_FAMILY_VALUES, TODO 5.13a) and its bodies exist (5.13b), but it
+ *  is a walker back's alone and walker faces aren't savable until 5.13d: a
+ *  row a direct write gave "spark" edits and remixes as it did before 5.13a
+ *  (as `arrows`) — the gate's dfcFamilyOf, anatomy's normalizer, the
+ *  creator and the AI ask this. What a face DRAWS asks
+ *  isDrawnDfcIconFamily. */
 export function isDfcIconFamily(value: unknown): value is DfcIconFamily {
+  return typeof value === "string" && (SAVED_DFC_ICON_FAMILY_VALUES as readonly string[]).includes(value);
+}
+
+/** Whether a stored `frame_style.dfcIcon` DRAWS as a family: every family
+ *  some back body exists for (SAVABLE_DFC_ICON_FAMILY_VALUES) — the spark
+ *  since 5.13b (its riders are published: the admin compare page draws
+ *  ORI's fronts with it). A row a direct write gave "spark" therefore draws
+ *  the spark where it drew the ▲ before (lib/cards/faces.ts dfcIconOf). */
+export function isDrawnDfcIconFamily(value: unknown): value is DfcIconFamily {
   return typeof value === "string" && (SAVABLE_DFC_ICON_FAMILY_VALUES as readonly string[]).includes(value);
 }
 
@@ -242,9 +254,9 @@ export function frontBodyFor(
     const candidate = dfcBodyOf(template);
     return candidate?.layout === body.layout && candidate.role === "front" && !candidate.battle && !candidate.saga && dfcLookOf(template) === look;
   });
-  // (A walker front — TODO 5.13a, none declared yet — pairs only with a
-  // walker front face; any other face falls back to a non-walker front, as
-  // a planeswalker front did before the walker bodies: the spell front.)
+  // (A walker front — 5.13b's transform one through the table, 5.13c's
+  // modal one by its face kind — pairs only with a walker front face; any
+  // other face falls back to a non-walker front: the spell front.)
   const faceKind = dfcFaceKindOf(frontFaceType);
   const landFront = faceKind === "land";
   const notWalker = fronts.filter((template) => dfcBodyFaceKind(template) !== "walker");
@@ -267,10 +279,10 @@ type DfcBodyKey = `${DfcLayout}/${DfcRole}/${DfcFaceKind}`;
  *  modal face's body follows its face kind alone (the housing's ▲ / ▲▼ is
  *  in the masters; no family). The spark family (owner Q3) has no spell or
  *  land back — it is a walker back's alone — so `bodyFor` answers null for
- *  it there. The WALKER rows (`…/walker`: the transform walker bodies are
- *  5.13b's, the modal ones 5.13c's) are none yet: a planeswalker face has no
- *  body, never the spell body (it had one by accident before 5.13a — the
- *  key read every type but a land as a spell). */
+ *  it there. The WALKER rows (`…/walker`) are the transform walker bodies
+ *  (5.13b; the modal ones are 5.13c's): a planeswalker face draws on them
+ *  and nothing else does, never the spell body (it had one by accident
+ *  before 5.13a — the key read every type but a land as a spell). */
 const DFC_BODIES: Partial<Record<DfcBodyKey, FrameTemplate | Partial<Record<DfcIconFamily, FrameTemplate>>>> = {
   "transform/front/spell": "m15dfcfront",
   "transform/front/land": "m15dfclandfront",
@@ -287,6 +299,18 @@ const DFC_BODIES: Partial<Record<DfcBodyKey, FrameTemplate | Partial<Record<DfcI
   // Ixalan's parchment back (the arrows family) has no source: its imports
   // stay nearest here.
   "transform/back/land": "m15dfclandback",
+  // The transform WALKER bodies (TODO 5.13b): a planeswalker face's — the
+  // front one body, the back by family (owner Q2: the spark family's LIGHT
+  // back, every other left family's dark left-well back, the arrows' ▼).
+  "transform/front/walker": "m15pwdfcfront",
+  "transform/back/walker": {
+    arrows: "m15pwdfcback",
+    sunmoon: "m15pwdfcbackleft",
+    moon: "m15pwdfcbackleft",
+    compass: "m15pwdfcbackleft",
+    fan: "m15pwdfcbackleft",
+    spark: "m15pwdfcbackspark",
+  },
   // The modal bodies (TODO 5.1b): the spell pair and the land pair, by the
   // face's kind — a modal back keeps its cost and has no family.
   "modal/front/spell": "m15mdfcfront",
@@ -336,6 +360,34 @@ export function dfcFaceTypeHasBody(layout: DfcLayout, role: DfcRole, faceType: s
   return [DFC_BODIES[key], DFC_BORDERLESS_BODIES[key]].some(
     (entry) => entry !== undefined && (typeof entry === "string" || Object.keys(entry).length > 0),
   );
+}
+
+/** Whether the CREATOR offers a planeswalker face on the double-faced kinds.
+ *  The transform walker bodies exist since TODO 5.13b and the server's gates
+ *  admit a walker face where its body is verified in its colour — but the
+ *  creator's Planeswalker chips (either face) wait for the walker face's
+ *  editor, TODO 5.13d (the front's rows keyed by the face type, the back's
+ *  loyalty and its row view of the rules text, owner Q4), which turns this
+ *  on. Until then the face-type rows offer what they offered before. */
+export const WALKER_FACES_IN_CREATOR = false;
+
+/** The face types a SAVE takes for a layout and role — the server's gates
+ *  (lib/cards/dfc-gate.ts dfcFrontTypeError, resolveDfcBackFace): the types
+ *  with a body (dfcFaceTypeHasBody), the planeswalker only once walker faces
+ *  are savable (lib/cards/walker-faces.ts WALKER_FACES_SAVABLE, TODO 5.13d).
+ *  Until then a walker face is refused on every body in the words main gave
+ *  it before 5.13b; the bodies still draw. */
+export function dfcFaceTypeSavable(layout: DfcLayout, role: DfcRole, faceType: string | null | undefined): boolean {
+  if (!dfcFaceTypeHasBody(layout, role, faceType)) return false;
+  return WALKER_FACES_SAVABLE || dfcFaceKindOf(faceType) !== "walker";
+}
+
+/** The face types the creator's chip rows offer for a layout and role: the
+ *  types with a body (dfcFaceTypeHasBody), the planeswalker only once its
+ *  editor exists (WALKER_FACES_IN_CREATOR). */
+export function dfcFaceTypeOffered(layout: DfcLayout, role: DfcRole, faceType: string | null | undefined): boolean {
+  if (!dfcFaceTypeHasBody(layout, role, faceType)) return false;
+  return WALKER_FACES_IN_CREATOR || dfcFaceKindOf(faceType) !== "walker";
 }
 
 /** The templates `bodyFor` can answer: the declared bodies. A template that
@@ -682,7 +734,11 @@ export function colorlessFaceAllowed(
   face: FrameTypeInfo | null | undefined,
   verifiedKeys: ReadonlySet<string> | null,
 ): boolean {
-  if (!dfcBodyOf(template)) return true;
+  const body = dfcBodyOf(template);
+  if (!body) return true;
+  // A WALKER body (TODO 5.13b) has no colourless master at all: no
+  // colourless or artifact walker double-faced card was printed.
+  if (body.walker) return false;
   if (getFrameProfile(template ?? undefined).artifactMasterKeys?.c !== "a") return true;
   if (isArtifactFrameType(face)) return true;
   if (!hasSeeThroughColorless(template)) return false;

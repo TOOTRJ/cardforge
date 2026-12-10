@@ -6,9 +6,10 @@ import { frameMatchFromScryfall, frontFacePairFromScryfall, printsTwoColorFrame 
 import { TWO_COLOR_PAIRS, frameComboKey, framePairReferenceOptions } from "@/lib/cards/frame-reference-registry";
 import { withVerification } from "@/lib/creator/frame-resolve";
 import { validateReferenceForCombo } from "@/lib/cards/frame-reference-validation";
-import { backBodyFor, dfcIconFamilyFromEffects, dfcLookOf, templateHasBackFace } from "@/lib/cards/dfc";
+import { backBodyFor, dfcBodyOf, dfcIconFamilyFromEffects, dfcLookOf, templateHasBackFace } from "@/lib/cards/dfc";
 import { parseTypeLine } from "@/lib/scryfall/import-mapper";
 import type { FrameTemplate } from "@/types/card";
+import { getFrameProfile } from "@/lib/cards/template-layout";
 
 // ---------------------------------------------------------------------------
 // TODO 1.4 (c): every frame-registry reference printing resolves, through
@@ -16,7 +17,8 @@ import type { FrameTemplate } from "@/types/card";
 // passes the pin check (validateReferenceForCombo) — except the documented
 // allowlist below. The printings were captured once from Scryfall
 // (/cards/collection, 2026-09-28; TODO 4.49's token pins 2026-09-29; TODO
-// 5.8's Ixalan parchment land backs 2026-12-05) and
+// 5.8's Ixalan parchment land backs 2026-12-05; TODO 5.13b's walker
+// printings, the 5.13 research's capture of 2026-12-05) and
 // trimmed to the fields the validator and the resolver read
 // (tests/unit/cards/fixtures/reference-printings.json, keyed by Scryfall id;
 // it keeps the M20+ token prints 4.49 moved off the arch frames for 4.48 /
@@ -80,6 +82,14 @@ const ALLOWLIST: Record<string, string> = {
   "m15borderlesslight/u#0": "a light double-faced front (Delver of Secrets SLD #722): borderless/dfc/light names the double-faced bodies; the one print of the whole light look in blue",
   "m15borderlesslight/b#0": "a light double-faced front (Bloodline Keeper SLD #1157): borderless/dfc/light names the double-faced bodies; the one print of the whole light look in black",
   "m15borderlesslight/g#0": "a light double-faced front (Esika SLD #1155): borderless/dfc/light names the modal bodies; the one print of the whole light look in green",
+  // The transform walker front (TODO 5.13b): the import drops a printing's
+  // walker face until the walker import (5.13e), so a walker-front printing
+  // resolves where it always has (no signature names the body yet:
+  // TEMPLATES_WITHOUT_PRINTED_SIGNATURE); each is the print the body is
+  // verified against.
+  "m15pwdfcfront/u#0": "ECL #61 Oko, Lorwyn Liege: a walker front — the import drops the walker face until 5.13e; the blue walker front's one mono print",
+  "m15pwdfcfront/g#0": "V17 #9 Garruk Relentless: a walker front (the sun) — the import drops the walker face until 5.13e",
+  "m15pwdfcfront/g#1": "INR #197 Garruk Relentless: a walker front (the ▲) — the import drops the walker face until 5.13e",
 };
 
 type Row = { combo: string; template: FrameTemplate; colour: string; ref: Ref };
@@ -106,14 +116,27 @@ describe("frame registry references vs the signature registry (TODO 1.4 (c))", (
     const match = frameMatchFromScryfall(card);
     const { errors } = validateReferenceForCombo(card, row.template, row.colour);
     expect(errors, row.combo).toEqual([]);
+    // The modal walker bodies (TODO 5.13c): no row of lib/cards/dfc.ts's
+    // tables names them and the signature registry doesn't either until the
+    // editor and the import take walker faces (5.13d / 5.13e) — so their
+    // references are held to what they are: a modal printing whose face
+    // under test is a planeswalker.
+    if (dfcBodyOf(row.template)?.walker) {
+      expect(card.layout, row.combo).toBe("modal_dfc");
+      expect(parseTypeLine(card.card_faces?.[row.ref.face ?? 0]?.type_line).card_type, row.combo).toBe("planeswalker");
+      return;
+    }
     if (row.ref.face === 1) {
       // A back body's reference (TODO 5.1a; the pin check holds the same,
       // folded into 5.0b's back-body rules): the printing's FRONT resolves
       // to a front body of its layout (once verified) — transform, or
       // 5.1b's modal — and its BACK wears this body: by its family
-      // (frame_effects; the modal pair has one) and the back's type.
+      // (frame_effects; the modal pair has one) and the back's type. (A
+      // walker back body's printing — TODO 5.13b — is still the import's
+      // walker-face drop until 5.13e: its front resolves as it always has.)
       const front = match.onceVerified ?? match.template;
-      expect(templateHasBackFace(front), `${row.combo} ${match.signature}`).toBe(true);
+      if (getFrameProfile(row.template).dfc?.walker) expect(match.signature, row.combo).toBe("dfc/walker");
+      else expect(templateHasBackFace(front), `${row.combo} ${match.signature}`).toBe(true);
       const back = card.card_faces?.[1];
       const { card_type, subtypes_text } = parseTypeLine(back?.type_line);
       const layout = card.layout === "modal_dfc" ? "modal" : "transform";
