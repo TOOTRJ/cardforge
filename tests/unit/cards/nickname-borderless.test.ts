@@ -1,4 +1,5 @@
-import { existsSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
@@ -27,6 +28,8 @@ import { selfNameOf } from "@/lib/cards/self-name";
 import { cardFrameSplit, frameColorKeysFor, nicknameCrownSplitFor } from "@/components/cards/frame-layer";
 import { frameAnatomyOf } from "@/lib/cards/anatomy";
 import { getFrameProfile } from "@/lib/cards/template-layout";
+import manifestJson from "@/lib/frames/frame-manifest.json";
+import { frameObjectKey } from "@/lib/frames/frame-url";
 import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -268,49 +271,81 @@ describe("the crowned master's cut (the frame-split machinery's horizontal seam)
   });
 });
 
-// The crown's feet, on every crowned borderless master (the frames cache:
-// FRAMES_BUILD_DIR, else tmp/visual/frames): the crowned master above the
-// cut, the plain master below, the crowned master through the feet's
-// windows and the plate — outside the plate (its path, ± the stroke's 9 px)
-// exactly the crowned master. No seam at row 236, no foot of ours.
+type ManifestEntry = { hash: string; sha256: string };
+const MANIFEST = (manifestJson as { files: Record<string, ManifestEntry> }).files;
+
+/** A published object's local copy at the manifest's sha256, or null. A
+ *  frames cache names it by its MANIFEST key (`m15borderless/b-legendary.png`:
+ *  .frames-cache, an importer build) or by the bucket's content-addressed
+ *  OBJECT key (`m15borderless/b-legendary.73094e5458ba.png`, frameObjectKey:
+ *  the visual suite's tmp/visual/frames) — either is read. */
+function localCopy(dirs: readonly string[], rel: string): Buffer | null {
+  const entry = MANIFEST[rel];
+  if (!entry) return null;
+  for (const dir of dirs) {
+    for (const name of [rel, frameObjectKey(rel, entry.hash)]) {
+      const file = path.join(dir, name);
+      if (!existsSync(file)) continue;
+      const bytes = readFileSync(file);
+      if (createHash("sha256").update(bytes).digest("hex") === entry.sha256) return bytes;
+    }
+  }
+  return null;
+}
+
+// The crown's feet, on every crowned borderless master — each one and its
+// plain twin found by manifest key in the frames caches (FRAMES_BUILD_DIR,
+// else tmp/visual/frames): the crowned master above the cut, the plain
+// master below, the crowned master through the feet's windows and the plate
+// — outside the plate (its path, ± the stroke's 9 px) exactly the crowned
+// master. No seam at row 236, no foot of ours.
 describe("the crown's feet beside the plate", () => {
-  const cache = [process.env.FRAMES_BUILD_DIR, path.join(process.cwd(), "tmp/visual/frames")].find((dir) => dir && existsSync(dir));
-  it.skipIf(!cache)("a plated crowned card is its crowned master everywhere but the plate (every crowned master)", async () => {
+  const caches = [process.env.FRAMES_BUILD_DIR, path.join(process.cwd(), "tmp/visual/frames")]
+    .filter((dir): dir is string => !!dir && existsSync(dir))
+    .map((dir) => path.resolve(dir));
+  const TEMPLATES = ["m15borderless", "m15borderlessartifact"] as const;
+  const masters = TEMPLATES.flatMap((template) =>
+    Object.keys(MANIFEST)
+      .filter((rel) => rel.startsWith(`${template}/`) && /^[^/]+-legendary\.png$/.test(rel.slice(template.length + 1)))
+      .sort()
+      .map((rel) => {
+        const plainRel = rel.replace(/-legendary\.png$/, ".png");
+        return { template, rel, plainRel, crowned: localCopy(caches, rel), plain: localCopy(caches, plainRel) };
+      }),
+  );
+  it.skipIf(!masters.some((m) => m.crowned))("a plated crowned card is its crowned master everywhere but the plate (every crowned master)", async () => {
     const PLATE_PATH = "M148 227 C177 251 192 240 212 297.5 L1288 297.5 C1308 240 1323 251 1352 227";
     const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="2100"><path d="${PLATE_PATH} Z" fill="white" stroke="white" stroke-width="18" stroke-linejoin="round"/></svg>`;
     const mask = (await sharp(Buffer.from(maskSvg)).greyscale().raw().toBuffer()) as Buffer;
     const grey = { r: 120, g: 140, b: 160, alpha: 1 };
     const flatten = (layers: sharp.OverlayOptions[]) => sharp({ create: { width: 1500, height: 2100, channels: 4, background: grey } }).composite(layers).raw().toBuffer();
+    // A cache holding some of them holds them all: name what it lacks.
+    expect(masters.flatMap((m) => [...(m.crowned ? [] : [m.rel]), ...(m.plain ? [] : [m.plainRel])]), "no local copy at the manifest's sha256").toEqual([]);
     let read = 0;
-    for (const template of ["m15borderless", "m15borderlessartifact"] as const) {
-      const dir = path.join(cache!, template);
-      if (!existsSync(dir)) continue;
+    for (const { template, rel, crowned, plain } of masters) {
+      if (!crowned || !plain) continue;
       const slot = getFrameProfile(template).nickname!;
-      for (const file of readdirSync(dir).filter((f) => f.endsWith("-legendary.png"))) {
-        const key = file.split(".")[0]!;
-        const crowned = path.join(dir, file);
-        const plain = path.join(dir, `${key.slice(0, -"-legendary".length)}.png`);
-        // The split's top half runs a px past its seam (FRAME_SPLIT_OVERLAP_PX),
-        // the plain half over it from the seam: what both renderers draw.
-        const top = await sharp(crowned).extract({ left: 0, top: 0, width: 1500, height: NICKNAME_CROWN_CUT_PX + 1 }).png().toBuffer();
-        const bottom = await sharp(plain).extract({ left: 0, top: NICKNAME_CROWN_CUT_PX, width: 1500, height: 2100 - NICKNAME_CROWN_CUT_PX }).png().toBuffer();
-        const feet = await Promise.all(
-          NICKNAME_CROWN_FOOT_WINDOWS_PX.map(async (w) => ({ input: await sharp(crowned).extract({ left: w.x, top: w.y, width: w.w, height: w.h }).png().toBuffer(), left: w.x, top: w.y })),
-        );
-        const plate = await sharp(Buffer.from(decodeURIComponent(floatingNicknamePlateArt(key, slot).split(",")[1]!))).png().toBuffer();
-        const drawn = await flatten([{ input: top, left: 0, top: 0 }, { input: bottom, left: 0, top: NICKNAME_CROWN_CUT_PX }, ...feet, { input: plate, left: FLOATING_NICKNAME_PLATE_BOX.x, top: FLOATING_NICKNAME_PLATE_BOX.y }]);
-        const master = await flatten([{ input: crowned, left: 0, top: 0 }]);
-        let differ = 0;
-        for (let y = 150; y < 340; y += 1) {
-          for (let x = 0; x < 1500; x += 1) {
-            if (mask[y * 1500 + x]! > 0) continue;
-            const i = (y * 1500 + x) * 4;
-            if (Math.max(Math.abs(drawn[i]! - master[i]!), Math.abs(drawn[i + 1]! - master[i + 1]!), Math.abs(drawn[i + 2]! - master[i + 2]!)) > 2) differ += 1;
-          }
+      const key = path.posix.basename(rel, ".png");
+      // The split's top half runs a px past its seam (FRAME_SPLIT_OVERLAP_PX),
+      // the plain half over it from the seam: what both renderers draw.
+      const top = await sharp(crowned).extract({ left: 0, top: 0, width: 1500, height: NICKNAME_CROWN_CUT_PX + 1 }).png().toBuffer();
+      const bottom = await sharp(plain).extract({ left: 0, top: NICKNAME_CROWN_CUT_PX, width: 1500, height: 2100 - NICKNAME_CROWN_CUT_PX }).png().toBuffer();
+      const feet = await Promise.all(
+        NICKNAME_CROWN_FOOT_WINDOWS_PX.map(async (w) => ({ input: await sharp(crowned).extract({ left: w.x, top: w.y, width: w.w, height: w.h }).png().toBuffer(), left: w.x, top: w.y })),
+      );
+      const plate = await sharp(Buffer.from(decodeURIComponent(floatingNicknamePlateArt(key, slot).split(",")[1]!))).png().toBuffer();
+      const drawn = await flatten([{ input: top, left: 0, top: 0 }, { input: bottom, left: 0, top: NICKNAME_CROWN_CUT_PX }, ...feet, { input: plate, left: FLOATING_NICKNAME_PLATE_BOX.x, top: FLOATING_NICKNAME_PLATE_BOX.y }]);
+      const master = await flatten([{ input: crowned, left: 0, top: 0 }]);
+      let differ = 0;
+      for (let y = 150; y < 340; y += 1) {
+        for (let x = 0; x < 1500; x += 1) {
+          if (mask[y * 1500 + x]! > 0) continue;
+          const i = (y * 1500 + x) * 4;
+          if (Math.max(Math.abs(drawn[i]! - master[i]!), Math.abs(drawn[i + 1]! - master[i + 1]!), Math.abs(drawn[i + 2]! - master[i + 2]!)) > 2) differ += 1;
         }
-        expect(differ, `${template}/${key}`).toBe(0);
-        read += 1;
       }
+      expect(differ, `${template}/${key}`).toBe(0);
+      read += 1;
     }
     expect(read).toBe(44);
   }, 300_000);
