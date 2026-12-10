@@ -385,7 +385,7 @@ import {
 } from "@/lib/creator/token-frame-auto";
 import { defaultSagaFrameIn, isSagaLookFrame, isSagaLookToReturnTo, newSagaFrame, sagaLookToReturnTo } from "@/lib/creator/saga-frame-auto";
 import { colorChoiceOf } from "@/lib/creator/color-choice";
-import { walkerTallAvailable } from "@/lib/creator/walker-tall";
+import { walkerPairOf, walkerTallAvailable } from "@/lib/creator/walker-tall";
 import { walkerRowTwinsOf } from "@/lib/cards/walker-row-twins";
 import { classLookAvailable, classLookBase, classLookFor, defaultClassFrameIn, newClassFrame } from "@/lib/creator/class-frame-auto";
 import { editFrameFollow } from "@/lib/creator/edit-frame-follow";
@@ -2762,8 +2762,12 @@ export function CardCreatorForm({
   // colour picked where it isn't brings the card back to the regular box —
   // which STANDS IN for it there, silently (walkerRowsFrameWhere: no toast,
   // the card keeps its frame and its colour, as before the tall box).
+  // …and the pair the card wears or will wear (walkerPairOf: its colours'
+  // pair, or a Multicolor card's cost pair with the switch on — the #896
+  // re-check R4): a two-colour walker wears m15pw's pair dress whatever the
+  // order it was built in, the tall box drawing none yet.
   const walkerColorKey = pickFrameColorKey(watched.color_identity);
-  const walkerFollowKey = `${walkerTall}|${walkerColorKey}|${watched.frame_style?.twoColor === true}`;
+  const walkerFollowKey = walkerFollowKeyOf(walkerTall, watched.color_identity, watched.frame_style?.twoColor === true, watched.cost);
   const lastWalkerTallRef = useRef(walkerFollowKey);
   const walkerRowsPinnedRef = useRef(false);
   useEffect(() => {
@@ -2781,6 +2785,7 @@ export function CardCreatorForm({
           verifiedKeys: new Set(verifiedFrameKeys),
           colors: getValues("color_identity"),
           twoColor: getValues("frame_style.twoColor") === true,
+          cost: getValues("cost"),
         }),
     });
     if (!next) return;
@@ -2834,10 +2839,12 @@ export function CardCreatorForm({
     // on or off the token's Nyx dress (TODO 4.51).
     tokenNyxFollowedRef.current = false;
     lastTokenColorKeyRef.current = pickFrameColorKey(getValues("color_identity"));
-    lastWalkerTallRef.current = `${
-      walkerRowCount({ editorRows: getValues("loyalty_abilities"), rulesText: getValues("rules_text") }) >=
-      TALL_WALKER_MIN_ROWS
-    }|${pickFrameColorKey(getValues("color_identity"))}|${getValues("frame_style.twoColor") === true}`;
+    lastWalkerTallRef.current = walkerFollowKeyOf(
+      walkerRowCount({ editorRows: getValues("loyalty_abilities"), rulesText: getValues("rules_text") }) >= TALL_WALKER_MIN_ROWS,
+      getValues("color_identity"),
+      getValues("frame_style.twoColor") === true,
+      getValues("cost"),
+    );
     walkerRowsPinnedRef.current = manual;
     // …and the fuse dress's follow (TODO 4.7's fuse): the card's frame
     // stands for the halves it came with.
@@ -3697,8 +3704,12 @@ export function CardCreatorForm({
                     walkerTallAvailable(template, {
                       colorKey,
                       verifiedKeys: verifiedFrameSet,
-                      colors: [colorIdentityForKey(colorKey)],
+                      // (The card's own colours in its own key — a pair stays
+                      // a pair — else that chip's; and the cost, whose pair a
+                      // Multicolor walker will wear: walkerPairOf.)
+                      colors: colorKey === walkerColorKey ? watched.color_identity : [colorIdentityForKey(colorKey)],
                       twoColor: watched.frame_style?.twoColor === true,
+                      cost: watched.cost,
                     }),
                 )
             : undefined;
@@ -6063,6 +6074,7 @@ export function CardCreatorForm({
     parseSubtypes(watched.subtypes_text),
     watched.supertype,
   );
+  const editTwoColor = watched.frame_style?.twoColor === true;
   const editFollowNext = useStableValue(
     isEdit && card
       ? {
@@ -6088,9 +6100,12 @@ export function CardCreatorForm({
             colorIdentity: card.color_identity,
             verifiedKeys: publishedFrameSet,
             framePreview: card.frame_preview === true,
+            // (The two-colour switch as the edit leaves it, as the save reads
+            // it: a walker on m15pw's pair dress keeps it.)
+            twoColor: editTwoColor,
           })
         : null,
-    [editFollowNext, card, publishedFrameSet],
+    [editFollowNext, card, publishedFrameSet, editTwoColor],
   );
   const lastEditUnverifiedRef = useRef<FrameTemplate | null>(null);
   useEffect(() => {
@@ -7815,4 +7830,17 @@ function CardGeneratingOverlay({
       </span>
     </div>
   );
+}
+
+/** The walker row follow's key (TODO 4.7's tall walker): it runs again when
+ *  the rows cross four, the colour key changes, or the pair the card wears
+ *  or will wear does (walkerPairOf — a pair picked, the switch, a cost pair
+ *  on a Multicolor card). */
+function walkerFollowKeyOf(
+  tall: boolean,
+  colors: readonly ColorIdentity[] | null | undefined,
+  twoColor: boolean,
+  cost: string | null | undefined,
+): string {
+  return `${tall}|${pickFrameColorKey(colors ?? [])}|${walkerPairOf({ colors, twoColor, cost }) ?? "-"}`;
 }

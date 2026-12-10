@@ -248,4 +248,21 @@ describe("planeswalker/tall/2015 (TODO 4.7's tall walker)", () => {
       }
     }
   });
+
+  it("the chooser agrees with the landing for a printing that prints the two-colour frame: m15pw preselected, the tall box never offered (the #896 re-check R3)", () => {
+    const keys = ticked("m15pw", "m15pwtall", "m15borderlesspw", "m15borderlesspwtall");
+    const modes: string[] = [];
+    for (const [set, number] of [["mkm", "335"], ["dmu", "375"], ["snc", "348"], ["snc", "448"], ["dmu", "370"], ["dmu", "371"], ["mh2", "368"]] as const) {
+      const card = fixture(set, number);
+      const finalized = finalizeImportMatch(mapScryfallToFormPatch(card), keys);
+      expect(finalized.frame_template, `${set} #${number}`).toBe("m15pw");
+      const plan = importFramePlan(finalized, keys);
+      modes.push(plan.mode);
+      if (plan.mode !== "choose") continue;
+      expect(plan.preselected, `${set} #${number}`).toEqual({ template: "m15pw" });
+      expect(plan.options.map((o) => o.template), `${set} #${number}`).not.toContain("m15pwtall");
+    }
+    // (Every one of them asks: none is exact on its own frame here.)
+    expect(modes).toEqual(Array(7).fill("choose"));
+  });
 });

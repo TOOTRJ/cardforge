@@ -12,7 +12,9 @@ import {
   walkerRowsFrameFitsWhere,
   walkerRowsFrameFor,
 } from "@/lib/creator/card-kinds";
-import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
+import { resolveDeckCardFrame, resolveGeneratedFrame } from "@/lib/creator/frame-random";
+import { editFrameFollow } from "@/lib/creator/edit-frame-follow";
+import { walkerPairOf, walkerTallDropsPair } from "@/lib/creator/walker-tall";
 import { resolvePublishedFrame } from "@/lib/creator/frame-resolve";
 import { frameFitsImport, type ImportChooserPatch } from "@/lib/creator/import-frame-choice";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
@@ -222,5 +224,74 @@ describe("the bordered tall walker: m15pw stands in until m15pwtall is verified 
   it("an unpublished tall box never stands in for another frame", () => {
     const res = resolvePublishedFrame({ kind: "planeswalker", candidates: ["m15pw"], colorKey: "w", verifiedKeys: allOf("m15pwtall"), prefer: "frame" });
     expect(res.status === "frame-switched" ? res.template : null).not.toBe("m15pwtall");
+  });
+});
+
+// The #896 re-check: a TWO-COLOUR walker keeps m15pw's pair dress — the tall
+// box draws no pairs yet — on the paths that don't land through the
+// creator's colour chips: the AI's frame pick (R1), an edit's follow (R2)
+// and the import chooser (R3). Everything ticked.
+describe("a two-colour walker keeps m15pw's pair dress (the walker pairs; the tall box's are a later step)", () => {
+  const ALL = allOf("m15pw", "m15pwtall", "m15borderlesspw", "m15borderlesspwtall");
+  const WU = ["white", "blue"] as const;
+
+  it("walkerPairOf / walkerTallDropsPair: a pair with the switch on, or a Multicolor card's cost pair", () => {
+    expect(walkerPairOf({ colors: [...WU], twoColor: true })).toBe("wu");
+    expect(walkerPairOf({ colors: [...WU], twoColor: false })).toBeNull();
+    expect(walkerPairOf({ colors: ["multicolor"], twoColor: true, cost: "{1}{W}{U}" })).toBe("wu");
+    expect(walkerPairOf({ colors: ["multicolor"], twoColor: true, cost: "{B}{R}{U}" })).toBeNull();
+    expect(walkerPairOf({ colors: ["white"], twoColor: true, cost: "{1}{W}{U}" })).toBeNull();
+    expect(walkerTallDropsPair("m15pwtall", { colors: [...WU], twoColor: true })).toBe(true);
+    expect(walkerTallDropsPair("m15pw", { colors: [...WU], twoColor: true })).toBe(false);
+    // (The borderless regular box draws no pairs: nothing to drop.)
+    expect(walkerTallDropsPair("m15borderlesspwtall", { colors: [...WU], twoColor: true })).toBe(false);
+  });
+
+  it("R1 — the AI: a white/blue four-row walker lands on m15pw, asked onto it, onto the tall box, at random and in a deck; a mono one on the tall box", () => {
+    const face = { cardType: "planeswalker" as const, rulesText: TEFERI };
+    for (const requested of ["m15pw", "m15pwtall"] as FrameTemplate[]) {
+      expect(resolveGeneratedFrame({ cardType: "planeswalker", requested, colorIdentity: [...WU], verifiedKeys: ALL, face }), requested).toBe("m15pw");
+      expect(resolveGeneratedFrame({ cardType: "planeswalker", requested, colorIdentity: ["blue"], verifiedKeys: ALL, face }), requested).toBe("m15pwtall");
+    }
+    for (let i = 0; i < 12; i += 1) {
+      expect(resolveGeneratedFrame({ cardType: "planeswalker", requested: "random", colorIdentity: [...WU], verifiedKeys: ALL, face, random: () => i / 12 })).not.toBe("m15pwtall");
+    }
+    expect(resolveDeckCardFrame({ cardType: "planeswalker", colorIdentity: [...WU], verifiedKeys: ALL, face })).toBe("m15pw");
+    expect(resolveDeckCardFrame({ cardType: "planeswalker", colorIdentity: ["blue"], verifiedKeys: ALL, face })).toBe("m15pwtall");
+    // (Three colours are gold on either box: the tall one.)
+    expect(resolveDeckCardFrame({ cardType: "planeswalker", colorIdentity: ["blue", "black", "red"], verifiedKeys: ALL, face })).toBe("m15pwtall");
+  });
+
+  it("R2 — an edit: a stored two-colour three-row m15pw walker given a fourth row keeps m15pw while its pair look is on", () => {
+    const stored = { card_type: "planeswalker", supertype: "Legendary", rules_text: BASRI };
+    const next = { ...stored, rules_text: TEFERI };
+    const follow = (twoColor: boolean | undefined, colorIdentity: string[], verifiedKeys?: ReadonlySet<string>) =>
+      editFrameFollow({ storedTemplate: "m15pw", stored, next, colorIdentity: colorIdentity as never, verifiedKeys, twoColor });
+    expect(follow(true, [...WU], ALL)).toEqual({ template: "m15pw", moved: null });
+    // (…the server's first look, with no verified set, says so too.)
+    expect(follow(true, [...WU])).toEqual({ template: "m15pw", moved: null });
+    // The look off (gold), or one colour: onto the tall box.
+    expect(follow(false, [...WU], ALL)).toEqual({ template: "m15pwtall", moved: "m15pwtall" });
+    expect(follow(undefined, ["blue"], ALL)).toEqual({ template: "m15pwtall", moved: "m15pwtall" });
+  });
+
+  it("R3 — the import chooser: a printing that prints the two-colour frame keeps m15pw and is never offered the tall box", () => {
+    const patch = {
+      kind: "planeswalker",
+      card_type: "planeswalker",
+      supertype: "Legendary",
+      subtypes_text: "Ajani",
+      title: "Ajani, Sleeper Agent",
+      rules_text: TEFERI,
+      color_identity: ["multicolor"],
+      color_pair: "gw",
+      printed_two_color: true,
+    } as unknown as ImportChooserPatch;
+    expect(frameFitsImport("m15pw", { kind: "planeswalker", verifiedKeys: ALL, patch })).toBe(true);
+    expect(frameFitsImport("m15pwtall", { kind: "planeswalker", verifiedKeys: ALL, patch })).toBe(false);
+    // A gold printing (no two-colour frame): the tall box, as its rows pick.
+    const gold = { ...patch, printed_two_color: undefined, color_pair: undefined } as unknown as ImportChooserPatch;
+    expect(frameFitsImport("m15pw", { kind: "planeswalker", verifiedKeys: ALL, patch: gold })).toBe(false);
+    expect(frameFitsImport("m15pwtall", { kind: "planeswalker", verifiedKeys: ALL, patch: gold })).toBe(true);
   });
 });

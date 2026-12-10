@@ -11154,14 +11154,26 @@ the import's landing, and it never becomes unreachable for a four-row
 walker while its twin waits for its ticks. ONE predicate says where the
 tall box can take a card, `walkerTallAvailable` (`lib/creator/walker-tall.ts`:
 verified in the card's colour key, and never where it would drop the pair
-dress m15pw draws for a two-colour card with the switch on) through ONE
-pick, `walkerRowsFrameWhere` (`lib/creator/card-kinds.ts`: the rows' box,
-or the regular one standing in): the creator's row follow (keyed on the
-colour and the two-colour switch too, so a colour change re-judges it),
-the Standard / Variations pick (`pickFrame`: a pick in a colour the tall
-box isn't published in lands on m15pw, never a colour switch), the colour
-chips (`colorPickFrameFor`: a chip is never locked by the tall box — the
-colour's own box is judged instead) and the import's landing. The
+dress m15pw draws — `walkerTallDropsPair`), through ONE pick,
+`walkerRowsFrameWhere` (`lib/creator/card-kinds.ts`: the rows' box, or the
+regular one standing in). A TWO-COLOUR walker is ONE answer too,
+`walkerPairOf`: its colours' pair with the two-colour switch on — or, a
+Multicolor card, the pair its cost names (the "Two colours" pre-fill) — so
+it wears m15pw's pair dress whatever the order the maker builds it in; a
+gold walker of three colours takes the tall box. Every path reads them:
+the creator's row follow (keyed on the colour and that pair, so a colour,
+a cost or a pair re-judges it), the Standard / Variations pick
+(`pickFrame`: a pick in a colour the tall box isn't published in lands on
+m15pw, never a colour switch), the colour chips (`colorPickFrameFor`: a
+chip is never locked by the tall box — the colour's own box is judged
+instead), the "Two colours" row (shown on the tall box too — a pair picked
+there takes the card back to m15pw), the AI's frame pick
+(`resolveGeneratedFrame` / `resolveDeckCardFrame`: the design's colours as a
+pair, the switch as the save stamps it), an edit's follow
+(`editFrameFollow`'s `twoColor`: the switch as the edit leaves it — a
+stored two-colour walker given a fourth row keeps m15pw), the import's
+landing and its chooser (`importedWalkerPair`: a printing that prints the
+two-colour frame). The
 Variations note about the rows' box shows only where the tall box is
 published in the card's colour. The AI's brief asks the
 regular box for two or three abilities only where the tall one could take

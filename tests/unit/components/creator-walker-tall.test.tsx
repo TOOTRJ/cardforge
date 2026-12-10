@@ -18,7 +18,12 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 //        card back to m15pw;
 //   N5 — crossing four rows where the tall box isn't ticked says nothing;
 //   N6 — the Variations note shows only where a tall box is ticked in the
-//        card's colour.
+//        card's colour;
+//   R4 (the re-check) — a TWO-COLOUR walker wears m15pw's pair dress
+//        whatever the order it was built in (the tall box draws no pairs
+//        yet): Multicolor picked on the tall box with a two-colour cost, or
+//        its pair picked there, takes it back to m15pw; a gold walker of
+//        three colours stays on the tall box.
 // ---------------------------------------------------------------------------
 
 const toast = vi.hoisted(() => ({ info: vi.fn(), error: vi.fn(), success: vi.fn(), message: vi.fn() }));
@@ -48,6 +53,12 @@ vi.mock("@/components/creator/scryfall-import-dialog", () => ({ ScryfallImportDi
 vi.mock("@/components/creator/ai-fill-dialog", () => ({ AiFillDialog: () => null }));
 vi.mock("@/components/creator/card-ideas-dialog", () => ({ CardIdeasDialog: () => null }));
 vi.mock("@/components/cards/card-preview", () => ({ CardPreview: () => <div data-testid="card-preview" /> }));
+// The cost picker as a plain box (its own tests hold the picker).
+vi.mock("@/components/cards/mana-cost-picker", () => ({
+  ManaCostPicker: ({ value, onChange }: { value: string; onChange: (next: string) => void }) => (
+    <input aria-label="cost" data-cost-stub value={value} onChange={(e) => onChange(e.target.value)} />
+  ),
+}));
 vi.mock("@/components/creator/art-uploader", () => ({
   ArtUploader: (props: {
     fieldAnchor?: string;
@@ -270,5 +281,75 @@ describe("N6 — the Variations note shows only where a tall box is ticked in th
     await newWalker(EVERY, /^red/i, 1);
     await goTo(/^card/i);
     expect(noteShown()).toBe(true);
+  });
+});
+
+async function typeCost(value: string) {
+  const el = await reach(() => document.querySelector<HTMLInputElement>("[data-cost-stub]"), "cost");
+  await act(async () => {
+    fireEvent.change(el, { target: { value } });
+  });
+}
+async function pickPair(...colours: RegExp[]) {
+  for (const colour of colours) {
+    const el = await reach(() => {
+      const group = document.querySelector("[aria-label='Two colours']");
+      return (Array.from(group?.querySelectorAll("[role='checkbox'], button") ?? []).find((c) => colour.test(c.textContent ?? "")) as HTMLElement | undefined) ?? null;
+    }, `pair ${colour}`);
+    await click(el);
+  }
+}
+const pairRowShown = () => document.querySelector("[data-testid='two-colour-row']") !== null;
+const saved = (payload: Record<string, unknown>) => ({
+  template: template(payload),
+  colors: payload.color_identity,
+  twoColor: (payload.frame_style as { twoColor?: boolean }).twoColor === true,
+});
+const ON_PAIRS = { template: "m15pw", colors: ["white", "blue"], twoColor: true };
+
+describe("R4 — a two-colour walker wears m15pw's pair dress, whatever the order (everything ticked)", () => {
+  it("four rows on the tall box, the W/U cost, THEN Multicolor: back on m15pw, the pair filled from the cost", async () => {
+    await newWalker(EVERY, /^white/i, 4);
+    await typeCost("{1}{W}{U}");
+    await chip("Color identity", /^multicolor/i);
+    expect(saved(await sent("createCardAction"))).toEqual(ON_PAIRS);
+  });
+
+  it("…Multicolor, THEN the cost: the same", async () => {
+    await newWalker(EVERY, /^white/i, 4);
+    await chip("Color identity", /^multicolor/i);
+    await typeCost("{1}{W}{U}");
+    expect(saved(await sent("createCardAction"))).toEqual(ON_PAIRS);
+  });
+
+  it("…the cost and Multicolor FIRST, then four rows: the same", async () => {
+    await newWalker(EVERY, /^white/i, 0);
+    await typeCost("{1}{W}{U}");
+    await chip("Color identity", /^multicolor/i);
+    for (let i = 0; i < 4; i += 1) await addRow(i);
+    expect(saved(await sent("createCardAction"))).toEqual(ON_PAIRS);
+  });
+
+  it("Multicolor on the tall box with no cost: gold there, the Two colours row offered — its pair takes the card back to m15pw", async () => {
+    await newWalker(EVERY, /^white/i, 4);
+    await chip("Color identity", /^multicolor/i);
+    await goTo(/^card/i);
+    expect(pairRowShown()).toBe(true);
+    await pickPair(/^white/i, /^blue/i);
+    expect(saved(await sent("createCardAction"))).toEqual(ON_PAIRS);
+  });
+
+  it("a gold walker of three colours ({B}{R}{U}) stays on the tall box, in either order", async () => {
+    await newWalker(EVERY, /^black/i, 4);
+    await typeCost("{B}{R}{U}");
+    await chip("Color identity", /^multicolor/i);
+    expect(saved(await sent("createCardAction"))).toMatchObject({ template: "m15pwtall", colors: ["multicolor"] });
+    cleanup();
+    for (const fn of Object.values(actions)) fn.mockClear();
+    await newWalker(EVERY, /^black/i, 0);
+    await typeCost("{B}{R}{U}");
+    await chip("Color identity", /^multicolor/i);
+    for (let i = 0; i < 4; i += 1) await addRow(i);
+    expect(saved(await sent("createCardAction"))).toMatchObject({ template: "m15pwtall", colors: ["multicolor"] });
   });
 });

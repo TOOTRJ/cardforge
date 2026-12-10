@@ -32,6 +32,7 @@ import {
   type FrameColorKey,
 } from "@/lib/creator/card-kinds";
 import { describeFrame, importFrameColorKey, resolveImportFrame } from "@/lib/creator/frame-resolve";
+import { importedWalkerPair, walkerTallDropsPair } from "@/lib/creator/walker-tall";
 import { isM15Treatment, standardFrameFor } from "@/lib/creator/frame-picker";
 import { colorWord, pickFrameColorKey } from "@/components/cards/frame-layer";
 
@@ -70,6 +71,8 @@ export type ImportChooserPatch = Pick<
   | "frame_template"
   | "frame_match"
   | "printed_plain_land_master"
+  | "printed_two_color"
+  | "color_pair"
 >;
 
 export type ImportFrameOption = {
@@ -192,8 +195,14 @@ export function frameFitsImport(
   // (4.33): never the other one — but the regular box while its tall twin
   // isn't verified in the card's colour (TODO 4.7's tall walker: the
   // import lands a four-row walker on m15pw until m15pwtall is ticked).
+  // …and never a tall box that would drop the pair dress m15pw draws for a
+  // printing that prints the two-colour frame (the #896 re-check R3: the
+  // landing keeps m15pw there, finalizeImportMatch — so does the chooser).
   const rows = walkerRowCount({ rulesText: patch.rules_text });
-  const tallAvailable = (tall: FrameTemplate) => isFrameComboAvailable(tall, importFrameColorKey(tall, patch), verifiedKeys);
+  const pair = importedWalkerPair(patch);
+  if (walkerTallDropsPair(template, pair)) return false;
+  const tallAvailable = (tall: FrameTemplate) =>
+    isFrameComboAvailable(tall, importFrameColorKey(tall, patch), verifiedKeys) && !walkerTallDropsPair(tall, pair);
   if (!walkerRowsFrameFitsWhere(kind, template, rows, tallAvailable)) return false;
   return borrowedFrameFits(kind, template, {
     cardType: patch.card_type,

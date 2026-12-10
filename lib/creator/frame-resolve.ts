@@ -20,8 +20,7 @@ import { hasRulesBoxText, printsPowerToughness } from "@/lib/cards/card-display"
 import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout";
 import { archTallStandIn, isArchTallTokenTemplate } from "@/lib/cards/token-height";
 import { walkerRowTwinsOf } from "@/lib/cards/walker-row-twins";
-import { pairColorIdentity } from "@/lib/cards/anatomy";
-import { walkerTallAvailable } from "@/lib/creator/walker-tall";
+import { importedWalkerPair, walkerTallAvailable } from "@/lib/creator/walker-tall";
 import {
   colorWord,
   isArtifactFrameType,
@@ -1110,14 +1109,8 @@ export function finalizeImportMatch<
   const exactOnLanding = match.status === "exact" && !match.landOn && match.template === walkerLanding;
   if (walkerKind === "planeswalker" && walkerLanding && !exactOnLanding) {
     const walkerKey = pickFrameColorKey(patch.color_identity ? [...patch.color_identity] : undefined);
-    const printedPair = patch.printed_two_color === true && patch.color_pair ? patch.color_pair : null;
     const twin = walkerRowsFrameWhere("planeswalker", walkerLanding, walkerRowCount({ rulesText: patch.rules_text ?? null }), (template) =>
-      walkerTallAvailable(template, {
-        colorKey: walkerKey,
-        verifiedKeys,
-        colors: printedPair ? pairColorIdentity(printedPair) : patch.color_identity,
-        twoColor: printedPair !== null || (patch as { frame_style?: { twoColor?: boolean } }).frame_style?.twoColor === true,
-      }),
+      walkerTallAvailable(template, { colorKey: walkerKey, verifiedKeys, ...importedWalkerPair(patch) }),
     );
     if (twin !== walkerLanding && walkerRowTwinsOf(twin)?.tall === twin) {
       return {

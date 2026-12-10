@@ -65,6 +65,7 @@ import { withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import { parseStationText } from "@/lib/cards/station";
 import type { BasicLandFace } from "@/lib/cards/watermark";
 import { verifiedKeysForType } from "@/lib/cards/frame-availability";
+import { walkerTallDropsPair } from "@/lib/creator/walker-tall";
 
 export type FrameRequest = FrameTemplate | "random" | undefined;
 
@@ -233,6 +234,8 @@ export function resolveGeneratedFrame(input: {
     }),
   };
   const rows = walkerRowCount({ rulesText: face?.rulesText });
+  // (The design's colours as a pair, the switch as the save stamps it.)
+  const walkerPair = { colors: colorIdentity, twoColor: true };
   const typed = choices.filter(
     (choice) =>
       choice.availableColorKeys.includes(colorKey as never) &&
@@ -284,8 +287,20 @@ export function resolveGeneratedFrame(input: {
       // regular box still dresses four rows while its tall twin isn't
       // published in the card's colour (TODO 4.7's tall walker: m15pw,
       // until m15pwtall is ticked — what every walker wore before it).
-      walkerRowsFrameFitsWhere(kind, choice.template, rows, (template) =>
-        choices.some((c) => c.template === template && c.availableColorKeys.includes(colorKey as never)),
+      // …and never onto a tall box that would drop the pair dress the save
+      // stamps on the regular one (TODO 4.7's tall walker, the #896
+      // re-check R1: a new card's two-colour switch starts on, and
+      // newCardFrameStyle keeps it where the frame draws pairs — m15pw's
+      // walker pairs; the tall box's are a later step): a two-colour walker
+      // stays on m15pw, its rows set shorter, as on main.
+      !walkerTallDropsPair(choice.template, walkerPair) &&
+      walkerRowsFrameFitsWhere(
+        kind,
+        choice.template,
+        rows,
+        (template) =>
+          choices.some((c) => c.template === template && c.availableColorKeys.includes(colorKey as never)) &&
+          !walkerTallDropsPair(template, walkerPair),
       ),
   );
   const has = (template: FrameTemplate) => typed.some((choice) => choice.template === template);

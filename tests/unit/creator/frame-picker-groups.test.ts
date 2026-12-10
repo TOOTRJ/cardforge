@@ -924,17 +924,18 @@ describe("the frame picker's groups: a classification change only", () => {
     });
     expect(changed("imports")).toEqual([
       // The borderless walkers with FOUR printed rows (TODO 4.7's tall
-      // walker: AFR #284, CMR #512, DMU #375, FDN #359, M21 #281, NEO #303,
-      // PS19 #207, WOE #297) land on m15pw as on main (1.18), and where the
+      // walker: AFR #284, CMR #512, FDN #359, M21 #281, NEO #303, PS19
+      // #207, WOE #297) land on m15pw as on main (1.18), and where the
       // bordered tall box is verified ("all" alone) the chooser takes it
       // instead of m15pw (the rows pick it; the dump drops its name) —
       // tests/unit/scryfall/walker-tall-imports.test.ts holds those plans.
+      // (DMU #375 Ajani prints the two-colour frame: m15pw's pair dress,
+      // as main.)
       "all|afr-284",
       "all|blb-295",
       "all|blb-316",
       "all|blb-343",
       "all|cmr-512",
-      "all|dmu-375",
       // DSK #334 Dazzling Theater // Prop Room, a borderless Room (TODO
       // 4.27): the Room kind on the Room frame where it is verified ("all"
       // alone; below).
