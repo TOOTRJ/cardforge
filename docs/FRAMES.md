@@ -16242,7 +16242,10 @@ bar sits 26–27 px above M15's, Card Conjurer's walker disc at (143.5,
 indicator (5.1a's module as it is — owner Q8), white name and type ink on
 the dark backs, M15PW's dark ink on the light spark back; M15PW's
 collector line on every face, the holofoil stamp's notch on the FRONT only
-(INR #197 and ECL #61 print it). The box and the rows are the walker's on
+(INR #197 and ECL #61 print it), and the List's stamp on the front (4.76's
+2015-frame stamp: The List prints walker fronts, SOI #243 / MID #211
+Arlinn; the front's own shield measured into `plate-ink.ts`, m15pw's ink).
+The box and the rows are the walker's on
 every face; the back's rows are parsed from its rules text (owner Q4: no
 `face_content` on a back).
 
@@ -16256,7 +16259,11 @@ verified in its colour; a modal walker face (5.13c) and a borderless one
 "spark" reads as the spark and owner Q3's refusal is live
 (`DFC_SPARK_NEEDS_WALKER_BACK` over a creature or land back). A battle's
 body-less planeswalker back is still refused (never a new legacy back); one
-that names its body takes the path every back does. The creator's face-type
+that names its body takes the path every back does. A transform front's
+back always takes the body its type derives, so a walker back under a
+creature front (ORI's spark, MH3's ▼) saves where that body is verified. No
+import moves: every fixture printing — the eight walker references
+included — lands as on main (`list-stamp-landings-main.test.ts`). The creator's face-type
 chips read `dfcFaceTypeOffered` (`WALKER_FACES_IN_CREATOR` is off until
 5.13d), so no Planeswalker chip shows on either face and the spark chip
 (offered only with a walker back) with it.
