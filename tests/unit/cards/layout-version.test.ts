@@ -520,7 +520,13 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "futuretextless",
   // TODO 4.15d's 2024 redrawing of the futureshifted pair.
   "futurereprint", "futurelandreprint",
+  // TODO 5.13b's transform planeswalker bodies.
+  "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback",
 ];
+/** The transform planeswalker bodies (TODO 5.13b): BORN on the walker's
+ *  rows, cost and shadows — new templates, no stored card, no bump. */
+const WALKER_DFC_BODIES: readonly string[] = ["m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback"];
+
 /** The modal bodies added after v53 (TODO 5.7's borderless pair): the v49
  *  and v53 frozen lists never name them. */
 const POST_V53_FLIPSIDE: readonly string[] = ["m15borderlessmdfcfront", "m15borderlessmdfcback"];
@@ -630,6 +636,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "futuretextless",
   // TODO 4.15d's 2024 redrawing of the futureshifted pair.
   "futurereprint", "futurelandreprint",
+  // TODO 5.13b's transform planeswalker bodies.
+  "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback",
 ];
 
 describe("v29 — the round-5 leftovers, one sweep (2026-09-25)", () => {
@@ -1074,6 +1082,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "m15mutate",
       // …and TODO 4.7's Prototype frame: the same, no bump.
       "prototype",
+      // …and TODO 5.13b's transform planeswalker bodies: the same, no bump.
+      "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback",
     ];
     // An EXISTING template that joined brought its own bump: the battle
     // (TODO 4.21b), with layout v43 — its Card Conjurer master and the
@@ -2943,7 +2953,8 @@ describe("v52 — a name's room before a detached cost of Phyrexian symbols (TOD
         // OTJ Breaking News masthead, TODO 4.11 wave 2: costRectSharesTitleRows.)
         // (The MH2 sketch walker, a 4.67 follow-up, was BORN with the
         // walker's box — a new template, no bump.)
-        return Boolean(p.costRect) && !p.hideCost && costRectSharesTitleRows(p) && t !== "mh2sketchpw";
+        // (…and the transform planeswalker front, TODO 5.13b: born with it too.)
+        return Boolean(p.costRect) && !p.hideCost && costRectSharesTitleRows(p) && t !== "mh2sketchpw" && t !== "m15pwdfcfront";
       }).sort(),
     ).toEqual([...DETACHED].sort());
     // No second face draws its cost in a detached box: the front's cost alone is read.
@@ -3415,7 +3426,8 @@ describe("v60 — the planeswalker's cost row and name on its prints", () => {
         const p = getFrameProfile(t);
         // (The MH2 sketch walker, a 4.67 follow-up, was BORN on the
         // walker's rows — a new template, no bump.)
-        return p.costDy === pw.costDy && p.title.dy === pw.title.dy && t !== "mh2sketchpw";
+        // (…and the transform planeswalker bodies, TODO 5.13b: born on them too.)
+        return p.costDy === pw.costDy && p.title.dy === pw.title.dy && t !== "mh2sketchpw" && !WALKER_DFC_BODIES.includes(t);
       }),
     ).toEqual(WALKERS);
   });
@@ -3501,7 +3513,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["mh2sketchpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "classnyx", "casenyx", "prototype", "m15ubvehicle"];
+    const later = ["mh2sketchpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "classnyx", "casenyx", "prototype", "m15ubvehicle", ...WALKER_DFC_BODIES];
     // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: a new
     // template BORN on the saga's row — no bump.)
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on
@@ -3527,9 +3539,10 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
         continue;
       }
       // The family: 5 px down and 2 px right; the walkers: #597's place, 4 px right.
-      // (…and the MH2 sketch walker, a 4.67 follow-up, born on the walkers'.)
+      // (…and the MH2 sketch walker, a 4.67 follow-up, born on the walkers' —
+      // and the transform planeswalker bodies, TODO 5.13b.)
       expect([p.costSizePct, p.costDy, p.costDx], t).toEqual(
-        WALKERS.includes(t) || t === "mh2sketchpw" ? [70 / 1500, 2 / 1500, 4 / 1500] : [70 / 1500, -6.6 / 1500, 2 / 1500],
+        WALKERS.includes(t) || t === "mh2sketchpw" || WALKER_DFC_BODIES.includes(t) ? [70 / 1500, 2 / 1500, 4 / 1500] : [70 / 1500, -6.6 / 1500, 2 / 1500],
       );
     }
     // The portrait layouts and the MSE-framed showcases keep their rows
@@ -4152,7 +4165,8 @@ describe("v74 — rendering corrections, round 1 (TODO 3.5 / 3.16 / 3.19 / 3.22 
     // 4.27b, the Prepare page's ADV_SHADOW — has no card a v74 sweep could
     // re-bake: the frozen list never names it.)
     // (…and the Omen frame, TODO 4.27: its page's ADV_SHADOW, no stored card.)
-    const BORN_AFTER_V74 = ["extendedartprepare", "omen"];
+    // (…and the transform planeswalker bodies, TODO 5.13b: M15PW's shadows, no stored card.)
+    const BORN_AFTER_V74 = ["extendedartprepare", "omen", ...WALKER_DFC_BODIES];
     const declared = FRAME_TEMPLATE_VALUES.filter((t) => JSON.stringify(getFrameProfile(t)).includes("cqw") && !BORN_AFTER_V74.includes(t));
     expect([...V74_SHADOW_TEMPLATES].sort()).toEqual([...declared].sort());
   });

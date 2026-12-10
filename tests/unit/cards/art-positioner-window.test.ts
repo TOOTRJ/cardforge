@@ -98,6 +98,13 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m15dfcfront: { front: DFC_WINDOW },
   m15dfcback: { front: DFC_WINDOW },
   m15dfcbackleft: { front: DFC_WINDOW },
+  // The transform planeswalker bodies (TODO 5.13b): m15pw's window (no `c`
+  // master: no colourless walker double-faced card) — the front's to
+  // 95.4 %W, under the rim notch's washed point.
+  m15pwdfcfront: { front: [1331, 1716] },
+  m15pwdfcbackspark: { front: [1296, 1716] },
+  m15pwdfcbackleft: { front: [1296, 1716] },
+  m15pwdfcback: { front: [1296, 1716] },
   m15dfclandfront: { front: DFC_WINDOW },
   m15dfclandback: { front: DFC_WINDOW },
   // The Ixalan parchment land back (TODO 5.8): the art from border to border.
@@ -381,7 +388,9 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // one picture under the whole frame, 1363 × 1965 — and its textless
     // body, TODO 4.15c: the window grown down, 1360 × 1716.)
     // (+2: the textured Class and Case, TODO 4.5e PR 3 — the same column.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(65);
+    // (+4: the transform planeswalker bodies, TODO 5.13b — m15pw's window,
+    // the front's 1331 × 1716.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(69);
   });
 });
 

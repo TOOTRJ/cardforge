@@ -132,6 +132,14 @@ describe("frame reference registry", () => {
       "m15dfclandback/r",
       "m15dfclandback/g",
       "m15dfclandback/m",
+      // 5.13b's transform planeswalker bodies: no colourless walker face; the
+      // mono fronts printed are green and blue alone; the spark back's gold
+      // print is the tall twin's (5.13f); every left-icon and ▼ walker back is
+      // a pair (5.13g) or tall (5.13f) — judged by eye (owner Q11).
+      ...["w", "b", "r", "c", "m"].map((k) => `m15pwdfcfront/${k}`),
+      ...["c", "m"].map((k) => `m15pwdfcbackspark/${k}`),
+      ...["w", "u", "b", "r", "g", "c", "m"].map((k) => `m15pwdfcbackleft/${k}`),
+      ...["w", "u", "b", "r", "g", "c", "m"].map((k) => `m15pwdfcback/${k}`),
       // 5.1b's modal land pair: no colourless or gold modal land printed on
       // the plain 2015 frame. (The spell bodies' `c` is STX #6 Wandering
       // Archaic's see-through frame since TODO 5.11a: referenced.)
@@ -315,7 +323,8 @@ describe("frame reference registry", () => {
     // + 4.5e PR 3's textured Class and Case.
     // + 4.25's Universes Beyond Vehicle (a follow-up; no green print — the
     //   documented null).
-    expect(m15Templates.length).toBe(95);
+    // + 5.13b's four transform planeswalker bodies (their nulls above).
+    expect(m15Templates.length).toBe(99);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

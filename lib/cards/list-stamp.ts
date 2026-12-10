@@ -193,6 +193,9 @@ export const LIST_STAMP_M15_TEMPLATES: readonly FrameTemplate[] = [
   // last for the same reason.
   "classnyx",
   "casenyx",
+  // The transform planeswalker front (TODO 5.13b): the List prints its
+  // faces (SOI #243 / MID #211 Arlinn) — last for the same reason.
+  "m15pwdfcfront",
 ];
 
 /** The older frames' looks (the tab), declared on these PROFILES entries:
@@ -234,6 +237,9 @@ export const LIST_STAMP_LEFT_OUT: Readonly<Partial<Record<FrameTemplate, string>
   m15dfcback: "a back face: print stamps the front only",
   m15dfcbackleft: "a back face",
   m15dfclandback: "a back face",
+  m15pwdfcbackspark: "a back face",
+  m15pwdfcbackleft: "a back face",
+  m15pwdfcback: "a back face",
   m15mdfcback: "a back face",
   m15mdfclandback: "a back face",
   ixalanlandback: "a back face",
