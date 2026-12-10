@@ -1692,7 +1692,12 @@ Rules and gotchas:
   (`defaultClassFrameIn`). The follow is an EFFECT on `color_identity`,
   whoever writes it — never the colour chips' handler alone: the cost prompt's
   "Switch" (`pips-panel.tsx`) writes the colour itself. The saga and token
-  switches still follow the chips alone (TODO 3b.39). A Class retyped as a
+  switches follow it the same way (TODO 3b.39), and that "Switch" reads the
+  chips' rule (`colorChoiceOf`, `lib/creator/color-choice.ts`): a colour the
+  frame the card wears (or the switch's frame there, or a two-faced saga's
+  back that takes the front's colour) isn't published in is aria-disabled
+  with its reason, naming the frame that colour needs — a picked frame stays
+  the maker's, never a recolour the save refuses. A Class retyped as a
   Case (and back) keeps its look (`classLookFor`): the textured look while the
   switch holds or the card wore it, the plain look where the maker picked
   that, and never a look the save refuses. A hand pick (the plain frame in
