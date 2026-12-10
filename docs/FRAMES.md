@@ -5269,9 +5269,15 @@ skin of a layout template as that kind), never a default nor a stand-in
 stand-in search pass over a layout template's skins, so a dress ticked in a
 colour the Prepare frame isn't never becomes the kind's frame by itself). A
 layout AI fill on a card wearing it keeps it where the filled card fits
-there (`layoutFrameFitOf`, the request's `layout_skin`; the creator puts a
-fill back on it where it is verified in the fill's colour, else lands on
-`prepare` and says so); its art brief is the Prepare frame's. Imports: the
+there (`layoutFrameFitOf`, the request's `layout_skin`: every gate the save
+runs, each part's colour included). The plan's frame is the answer — the
+creator never re-tries a dress the request carried (`applyFill`'s
+`judgedSkin`: its one-colour re-try put a {R} creature // {W} spell back on
+a dress verified in red only, and the save's second-part gate refused the
+white page) and says so where the dress lacks one of the card's colours; a
+dress the plan never judged (a fill offered back after the tab was closed)
+is re-tried only where the save's gates take both parts' colours there.
+Its art brief is the Prepare frame's. Imports: the
 extended family names it for a Prepare printing — EXACT once verified in the
 card's colour; short of it the Prepare frame, nearest, where THAT is
 verified; short of both the creature on `extendedart` with the spell a
@@ -7345,8 +7351,9 @@ portrait frame). Every 2015-frame fuse card is two colours.
   F3). The one picture shows in both windows (`secondHalfSharesPicture`,
   read from the profile — every seam frame with a second window, the MH2
   sketch aftermath too: F6). The creator never re-tries a SEAM skin the plan
-  fell back from (`skinBeforeFill` leaves every `partColorSeam` skin out —
-  the fuse dress, the sketch aftermath: F1) and judges a part-coloured
+  fell back from (`skinLeft` leaves every `partColorSeam` skin out —
+  the fuse dress, the sketch aftermath: F1; nor, since the skin-verdict
+  fix, any skin the request carried as `layout_skin`) and judges a part-coloured
   fill's frame in its first half's colour — the save's gate
   (`frameGateColors`), so `fuse/m`, no 2015 card's master, need not be
   ticked. A fill of the rules text on the dress (its kind kept) sends
