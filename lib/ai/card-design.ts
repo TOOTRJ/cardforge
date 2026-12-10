@@ -321,7 +321,7 @@ function lintDesign(
 ) {
   const lint = symbolMeanings ? lintCardDesign(card, { symbolMeanings }) : lintCardDesign(card);
   if (classFrame) {
-    const own = lintClassCaseDesign(card, classFrame);
+    const own = lintClassCaseDesign(card, classFrame, symbolMeanings);
     return { errors: [...lint.errors, ...own.errors], warnings: [...lint.warnings, ...own.warnings] };
   }
   if (!layout) return lint;

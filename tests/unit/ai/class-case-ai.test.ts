@@ -269,7 +269,11 @@ describe("the notice names each reason (the #893 check) — it is the redo's not
   it("the text: no level lines, or levels out of print's shape", () => {
     expect(fit("class", "enchantment", ["white"], { rulesText: "Draw." }).notice).toBe("Its text has no level lines, so it's on Standard.");
     expect(fit("class", "enchantment", ["white"], { rulesText: `${PRINT}\n{7}{W}: Level 4\nWin.` }).notice).toBe("Its levels aren't print's three, each with its cost and ability, so it's on Standard.");
-    expect(fit("case", "enchantment", ["white"], { subtypes: ["Case"], rulesText: "Draw.\nTo solve — (If unsolved, solve at the beginning of your end step.)\nSolved — Scry." }).notice).toBe("Its To solve and Solved aren't each written once, so it's on Standard.");
+    // An EMPTY section has its own words; a section written twice the last (the #893 re-check).
+    const REMINDER = "(If unsolved, solve at the beginning of your end step.)";
+    expect(fit("case", "enchantment", ["white"], { subtypes: ["Case"], rulesText: `Draw.\nTo solve — ${REMINDER}\nSolved — Scry.` }).notice).toBe("Its To solve has no condition, so it's on Standard.");
+    expect(fit("case", "enchantment", ["white"], { subtypes: ["Case"], rulesText: `Draw.\nTo solve — X. ${REMINDER}\nSolved — ` }).notice).toBe("Its Solved has no payoff, so it's on Standard.");
+    expect(fit("case", "enchantment", ["white"], { subtypes: ["Case"], rulesText: `Draw.\nTo solve — X. ${REMINDER}\nSolved — Scry.\nSolved — Again.` }).notice).toBe("Its To solve and Solved aren't each written once, so it's on Standard.");
   });
 });
 

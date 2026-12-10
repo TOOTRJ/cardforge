@@ -146,6 +146,7 @@ import { StationGapUnfilledError, sameStationShape, stationSaveFields } from "@/
 import { LevelerTextUnfitError, isLevelerStructureLine, sameLevelerShape } from "@/lib/ai/leveler-design";
 import { PrototypeTextUnfitError, isPrototypeStructureLine, samePrototypeShape } from "@/lib/ai/prototype-design";
 import { ClassCaseTextUnfitError, classCaseTextProblems, isClassStructureLine, sameClassCaseShape } from "@/lib/ai/class-case-design";
+import { designSymbolMeanings } from "@/lib/ai/own-symbols";
 import { classFrameSections } from "@/lib/cards/class-frame";
 import { printsPowerToughness, withSupertypeWord } from "@/lib/cards/card-display";
 import { isStationFrame } from "@/lib/cards/station-frame";
@@ -1433,7 +1434,10 @@ export async function createCardFillJob(
               // with the reason, or refused — at plan time, before any charge.
               acceptable: (result: DesignedFill) => {
                 const fit = fitOf(result.fields);
-                const problems = pickedClassFrame ? classCaseTextProblems(faceOf(result.fields).rulesText, pickedClassFrame) : [];
+                // (fit.exact already holds the text to print's grammar —
+                // resolveGeneratedFrame's gate; the problems, read with the
+                // owner's symbols, are what the redo is told.)
+                const problems = pickedClassFrame ? classCaseTextProblems(faceOf(result.fields).rulesText, pickedClassFrame, designSymbolMeanings(ownSymbols)) : [];
                 const exact = fit.exact && problems.length === 0;
                 if (!exact && designs === 1) {
                   redoNote = frameRedoNote(pickedFrame, fit.notice);

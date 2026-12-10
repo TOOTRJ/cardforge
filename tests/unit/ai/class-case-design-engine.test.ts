@@ -72,6 +72,22 @@ describe("a slot on a Class / Case frame", () => {
   });
 });
 
+describe("the maker's own symbols in a level cost (the #893 re-check)", () => {
+  const OWN = `${CLASS_REMINDER}\nDraw.\n{1}{*EMBER}: Level 2\nScry 1.\n{3}{*EMBER}: Level 3\nDraw two.`;
+  const ownSymbols = [{ code: "EMBER", name: "Ember", manaValue: 1, baseColor: "R" as const }];
+  it("a design on the Class frame passes the lint — no judge call", async () => {
+    s.answers = [[klass({ cost: "{R}", color_identity: ["red"], rules_text: OWN })]];
+    const { cards, report } = await designCards({ ownSymbols, slots: [{ cardType: "enchantment", classFrame: "levels" }] });
+    expect(report.judged).toBe(false);
+    expect(cards[0]!.rules_text).toBe(OWN);
+  });
+  it("a fill of a Class's rules text keeps it", async () => {
+    s.answers = [[klass({ cost: "{R}", color_identity: ["red"], rules_text: OWN })]];
+    const out = await designCardFill({ want: ["rules_text"], locked: { title: "X", card_type: "enchantment", subtypes: ["Class"], cost: "{R}", color_identity: ["red"], class_text: "" }, steer: {}, ownSymbols });
+    expect(out.fields.rules_text).toBe(OWN);
+  });
+});
+
 describe("every other slot is what it was", () => {
   it("a design that merely says Class: no Class lint, no judge, its text untouched", async () => {
     s.answers = [[klass()]];

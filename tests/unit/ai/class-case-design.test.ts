@@ -252,6 +252,26 @@ describe("the AI's landing gate (the #893 check): print's grammar, stricter than
   });
 });
 
+describe("a level cost may name the maker's OWN symbol (the #893 re-check)", () => {
+  const EMBER = { EMBER: { manaValue: 1, baseColor: "R" as const } };
+  const OWN = `${CLASS_REMINDER}\nDraw.\n{1}{*EMBER}: Level 2\nScry 1.\n{3}{*EMBER}: Level 3\nDraw two.`;
+  it("the lint reads it with the owner's meanings; the landing gate reads the owner's token as valid; an unknown code with meanings is no mana", () => {
+    expect(classTextProblems(OWN, EMBER)).toEqual([]);
+    expect(classTextProblems(OWN)).toEqual([]);
+    expect(generatedClassFrameFits("class", OWN)).toBe(true);
+    expect(classTextProblems(OWN, { OTHER: { manaValue: 1, baseColor: null } })).toEqual([
+      'The cost of "{1}{*EMBER}: Level 2" isn\'t valid mana — use curly-brace symbols such as {2}{W}.',
+      'The cost of "{3}{*EMBER}: Level 3" isn\'t valid mana — use curly-brace symbols such as {2}{W}.',
+    ]);
+    // (Its colour and mana value count where the meanings are held: no warning.)
+    expect(classDesignWarnings(klass({ cost: "{R}", color_identity: ["red"], rules_text: OWN }), EMBER)).toEqual([]);
+  });
+  it("the fill keeps such a text — never refused for the maker's own symbol", () => {
+    expect(classCaseFillText("", "levels", OWN, EMBER)).toBe(OWN);
+    expect(classCaseFillText(CLERIC, "levels", OWN, EMBER)).toContain("\n{3}{W}: Level 2\nScry 1.\n");
+  });
+});
+
 describe("the remix's renamed text (owner Q14 (a))", () => {
   it("a Class's reminder and level lines hold no name", () => {
     expect(isClassStructureLine(CLASS_REMINDER)).toBe(true);

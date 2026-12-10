@@ -70,7 +70,8 @@ import {
   withSolveReminder,
   type CaseDocSection,
 } from "@/lib/cards/class-case";
-import { colorLettersFromWords, deriveColorLetters, parseManaCost, type LintIssue } from "@/lib/ai/mtg-rules";
+import { colorLettersFromWords, deriveColorLetters, parseManaCost, type LintIssue, type ParsedManaCost } from "@/lib/ai/mtg-rules";
+import { customSymbolCodeOfInner, type SymbolMeanings } from "@/lib/symbols/symbol-token";
 import { classFrameSections } from "@/lib/cards/class-frame";
 import type { CardType, ColorIdentity } from "@/types/card";
 
@@ -156,10 +157,26 @@ function levelLinesOf(text: string | null | undefined) {
   });
 }
 
+/**
+ * A level cost read as mana (the #893 re-check): with the OWNER's symbol
+ * meanings where the caller holds them (the design lint, the fill's check,
+ * the frame-first fit — lib/ai/own-symbols.ts designSymbolMeanings), so
+ * `{1}{*EMBER}` counts as the maker's symbol; without them (the landing
+ * gate, the notice) the owner's `{*CODE}` tokens are read as valid and the
+ * rest as plain mana — whether a code is the owner's is the general lint's
+ * and the save's question (unknownSymbolCodesIn, lib/symbols/card-check.ts),
+ * never this grammar's.
+ */
+function levelCostOf(cost: string, meanings: SymbolMeanings | null | undefined): ParsedManaCost | null {
+  if (meanings) return parseManaCost(cost, meanings);
+  return parseManaCost(cost.replace(/\{([^{}]*)\}/g, (group, inner: string) => (customSymbolCodeOfInner(inner) ? "" : group)));
+}
+
 /** What is wrong with a Class's RULES TEXT against print's shape — the
  *  errors a fill's designed text is held to (classCaseFillText) as well as
- *  the design lint's. [] when the frame draws it as print does. */
-export function classTextProblems(rulesText: string | null | undefined): string[] {
+ *  the design lint's. [] when the frame draws it as print does. `meanings`:
+ *  the owner's symbols (levelCostOf). */
+export function classTextProblems(rulesText: string | null | undefined, meanings?: SymbolMeanings | null): string[] {
   const levels = levelLinesOf(rulesText);
   if (levels.length === 0) {
     return [
@@ -172,7 +189,7 @@ export function classTextProblems(rulesText: string | null | undefined): string[
   }
   levels.forEach((level, i) => {
     if (level.cost.trim() === "") problems.push(`"${level.line}" needs its cost before it: "{2}{W}: Level ${i + 2}".`);
-    else if (parseManaCost(level.cost) === null) problems.push(`The cost of "${level.line}" isn't valid mana — use curly-brace symbols such as {2}{W}.`);
+    else if (levelCostOf(level.cost, meanings) === null) problems.push(`The cost of "${level.line}" isn't valid mana — use curly-brace symbols such as {2}{W}.`);
     if (level.level !== i + 2) problems.push(`The level lines are numbered by their place: "Level ${i + 2}", not "Level ${level.level}".`);
   });
   for (const level of parseClassText(rulesText).levels) {
@@ -185,35 +202,32 @@ export function classTextProblems(rulesText: string | null | undefined): string[
 
 /** The Class's design ERRORS (the slot on a Class frame): its text, its
  *  type line. */
-export function classDesignProblems(card: ClassCaseLintInput): LintIssue[] {
-  return [...classTextProblems(card.rules_text).map((message) => issue("rules_text", message)), ...typeProblems(card, "levels")];
+export function classDesignProblems(card: ClassCaseLintInput, meanings?: SymbolMeanings | null): LintIssue[] {
+  return [...classTextProblems(card.rules_text, meanings).map((message) => issue("rules_text", message)), ...typeProblems(card, "levels")];
 }
-
-/** The mana value of a plain cost, or null. */
-const manaValueOf = (cost: string) => parseManaCost(cost)?.manaValue ?? null;
 
 /** The Class's print-shape WARNINGS (the judge reads them; nothing is
  *  refused): the reminder (which the machine fix puts first anyway), a
  *  level cost in a colour the card's own cost doesn't name, a level 3 no
  *  dearer than level 2. */
-export function classDesignWarnings(card: ClassCaseLintInput): LintIssue[] {
+export function classDesignWarnings(card: ClassCaseLintInput, meanings?: SymbolMeanings | null): LintIssue[] {
   const warnings: LintIssue[] = [];
   const text = lines(card.rules_text);
   if (!isClassReminderLine(text[0] ?? "")) {
     warnings.push(issue("rules_text", `A Class's text opens with print's reminder, word for word: "${CLASS_REMINDER}"`));
   }
   const levels = levelLinesOf(card.rules_text);
-  const own = new Set(deriveColorLetters(card.cost ?? "", null));
+  const own = new Set(deriveColorLetters(card.cost ?? "", null, meanings));
   if (own.size > 0) {
     for (const [i, level] of levels.entries()) {
-      const outside = (parseManaCost(level.cost)?.colorLetters ?? []).filter((letter) => !own.has(letter));
+      const outside = (levelCostOf(level.cost, meanings)?.colorLetters ?? []).filter((letter) => !own.has(letter));
       if (outside.length > 0) {
         warnings.push(issue("rules_text", `Level ${i + 2}'s cost ${level.cost} names ${outside.join(", ")} — print's level costs are in the card's own colors.`));
       }
     }
   }
   if (levels.length === 2) {
-    const [two, three] = levels.map((level) => manaValueOf(level.cost));
+    const [two, three] = levels.map((level) => levelCostOf(level.cost, meanings)?.manaValue ?? null);
     if (two != null && three != null && three <= two) {
       warnings.push(issue("balance", `Level 3 (mana value ${three}) costs no more than level 2 (${two}): print's level 3 is the dearer one.`));
     }
@@ -278,9 +292,13 @@ export function caseDesignWarnings(card: ClassCaseLintInput): LintIssue[] {
 
 /** The lint of a design on a Class / Case frame (lib/ai/card-design.ts,
  *  beside the one-faced lint). */
-export function lintClassCaseDesign(card: ClassCaseLintInput, sections: ClassCaseSections): { errors: LintIssue[]; warnings: LintIssue[] } {
+export function lintClassCaseDesign(
+  card: ClassCaseLintInput,
+  sections: ClassCaseSections,
+  meanings?: SymbolMeanings | null,
+): { errors: LintIssue[]; warnings: LintIssue[] } {
   return sections === "levels"
-    ? { errors: classDesignProblems(card), warnings: classDesignWarnings(card) }
+    ? { errors: classDesignProblems(card, meanings), warnings: classDesignWarnings(card, meanings) }
     : { errors: caseDesignProblems(card), warnings: caseDesignWarnings(card) };
 }
 
@@ -386,9 +404,10 @@ export function repairClassCaseText(rulesText: string, sections: ClassCaseSectio
   return sections === "levels" ? repairClassText(rulesText) : repairCaseText(rulesText);
 }
 
-/** The lint's text errors of `sections`' grammar. */
-export function classCaseTextProblems(rulesText: string | null | undefined, sections: ClassCaseSections): string[] {
-  return sections === "levels" ? classTextProblems(rulesText) : caseTextProblems(rulesText);
+/** The lint's text errors of `sections`' grammar (`meanings`: the owner's
+ *  symbols, levelCostOf). */
+export function classCaseTextProblems(rulesText: string | null | undefined, sections: ClassCaseSections, meanings?: SymbolMeanings | null): string[] {
+  return sections === "levels" ? classTextProblems(rulesText, meanings) : caseTextProblems(rulesText);
 }
 
 /** True when a GENERATED card may land on `template` as far as the Class /
@@ -512,11 +531,17 @@ const partWith = (part: ReturnType<typeof classDocOf>["first"], value: string, e
  * (ClassCaseTextUnfitError) — never a plain text poured onto the column,
  * never a line of the card's structure rewritten or dropped.
  */
-export function classCaseFillText(current: string | null | undefined, sections: ClassCaseSections, designed: string): string | null {
+export function classCaseFillText(
+  current: string | null | undefined,
+  sections: ClassCaseSections,
+  designed: string,
+  /** The owner's symbols (levelCostOf): a level cost may name them. */
+  meanings?: SymbolMeanings | null,
+): string | null {
   const shape = classCaseFillShapeOf(current, sections);
   if (shape.kind === "odd") return null;
   const repaired = repairClassCaseText(designed, sections);
-  if (classCaseTextProblems(repaired, sections).length > 0) return null;
+  if (classCaseTextProblems(repaired, sections, meanings).length > 0) return null;
   if (shape.kind === "none") return repaired;
   const now = current ?? "";
   if (sections === "levels") {

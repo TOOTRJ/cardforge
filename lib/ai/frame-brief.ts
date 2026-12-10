@@ -40,7 +40,7 @@ import { frameChoicesForType, resolveGeneratedFrame } from "@/lib/creator/frame-
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { CLASS_CASE_WORDS, classFrameSections } from "@/lib/cards/class-frame";
-import { caseTextFits, classTextFits } from "@/lib/cards/class-case";
+import { caseSectionsMissing, caseTextFits, classTextFits } from "@/lib/cards/class-case";
 import { classLookAvailable, classLookColourFits } from "@/lib/creator/class-frame-auto";
 import { classCaseShapeRules, classCaseTextProblems } from "@/lib/ai/class-case-design";
 import { getFrameProfile } from "@/lib/cards/template-layout";
@@ -314,7 +314,13 @@ function classCaseMoveReason(input: Parameters<typeof frameMoveNotice>[0], where
   }
   if (classFrameSections(landed) || classCaseTextProblems(face.rulesText, sections).length === 0) return null;
   if (sections === "levels") return classTextFits(face.rulesText) ? `Its levels aren't print's three, each with its cost and ability, ${where}` : `Its text has no level lines, ${where}`;
-  return caseTextFits(face.rulesText) ? `Its To solve and Solved aren't each written once, ${where}` : `Its text has no To solve and Solved, ${where}`;
+  if (!caseTextFits(face.rulesText)) return `Its text has no To solve and Solved, ${where}`;
+  // An EMPTY section has its own words; the last reason left is a section
+  // written twice (the #893 re-check).
+  const missing = caseSectionsMissing(face.rulesText);
+  if (missing.includes("toSolve")) return `Its To solve has no condition, ${where}`;
+  if (missing.includes("solved")) return `Its Solved has no payoff, ${where}`;
+  return `Its To solve and Solved aren't each written once, ${where}`;
 }
 
 /** Why the last design missed the frame, for the redo's stronger brief. */

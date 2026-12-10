@@ -6078,7 +6078,10 @@ creator's and the import's `classFrameFits`; the #893 check: a fourth
 level, a level line with no cost or an empty To solve stays off the
 frame, and the frame-first fill redoes it once with the problems, then
 keeps it on its base with the reason — `frameMoveNotice` names the card
-type, the colour or the text, whichever kept it off), no Creature word and
+type, the colour or the text, whichever kept it off, an empty To solve or
+Solved its own; a level cost may name the maker's own `{*CODE}` symbol: the
+lint and the fill read it with the owner's meanings, the landing gate as a
+valid token), no Creature word and
 print's colours, and a NEW card on
 its TEXTURED look where verified in its one colour (Q5, the creator's
 switch) — a plain look asked for by name sticks. Another frame's brief

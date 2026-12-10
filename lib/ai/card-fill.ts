@@ -1,7 +1,7 @@
 import "server-only";
 
 import { designCards } from "@/lib/ai/card-design";
-import type { DesignOwnSymbol } from "@/lib/ai/own-symbols";
+import { designSymbolMeanings, type DesignOwnSymbol } from "@/lib/ai/own-symbols";
 import {
   fillPromptNote,
   pickFillResult,
@@ -203,7 +203,7 @@ export async function designCardFill(
     // a whole text in print's shape; out of shape, the fill is refused HERE,
     // at plan time, before the job (and its credit) exists.
     if (kept) {
-      const text = classCaseFillText(kept.text, kept.sections, fields.rules_text);
+      const text = classCaseFillText(kept.text, kept.sections, fields.rules_text, designSymbolMeanings(input.ownSymbols));
       if (text === null) throw new ClassCaseTextUnfitError(kept.sections, input.want.some((field) => field !== "rules_text"));
       fields.rules_text = text;
     }

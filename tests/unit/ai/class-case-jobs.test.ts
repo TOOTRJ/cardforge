@@ -265,7 +265,7 @@ describe("the AI dialog's Class / Case frame picked (owner Q2 (a))", () => {
     "an empty To solve": {
       frame: "case",
       answer: design({ subtypes: ["Case"], rules_text: `When this Case enters, scry 2.\nTo solve — ${CASE_SOLVE_REMINDER}\nSolved — At the beginning of your upkeep, draw a card.` }),
-      notice: "Its To solve and Solved aren't each written once, so it's on Standard.",
+      notice: "Its To solve has no condition, so it's on Standard.",
       problem: '"To solve —" has no condition',
     },
   };
