@@ -68,6 +68,7 @@ import {
   FUTURE_REDRAWN_FROM,
   isM20DesignPrinting,
   landFrameColorRule,
+  listNumberParts,
   twoColourLandOnPlainFrame,
   resolveFrameSignature,
   ownFramesOfSignature,
@@ -1597,18 +1598,17 @@ export function listStampOfPrinting(card: Pick<ScryfallCard, "set">): true | und
 // right on 29, the source's on 15 — Wizards re-set it both ways.
 // ---------------------------------------------------------------------------
 
-/** A List printing's number: the source's code, a hyphen, its number. */
-const LIST_SOURCE_NUMBER = /^([A-Za-z0-9]{2,10})-(\S+)$/;
-
 /** The SOURCE printing a List printing reprints (`set` lower-case,
- *  `collector_number` as Scryfall numbers it), from its List number — or
+ *  `collector_number` as Scryfall numbers it), from its List number
+ *  (frame-signatures' listNumberParts, the one parser) — a code the set
+ *  lookup can take (2–10 letters and digits) and a number with no space; or
  *  null for a printing that is not on The List or whose number names none. */
-export function listSourceOf(
+export function listSourceOfPrinting(
   card: Pick<ScryfallCard, "set" | "collector_number">,
 ): { set: string; collector_number: string } | null {
-  if (!listStampOfPrinting(card)) return null;
-  const match = LIST_SOURCE_NUMBER.exec((card.collector_number ?? "").trim());
-  return match ? { set: match[1].toLowerCase(), collector_number: match[2] } : null;
+  const parts = listNumberParts(card.set ?? "", card.collector_number ?? "");
+  if (!parts || !/^[A-Za-z0-9]{2,10}$/.test(parts.code) || !/^\S+$/.test(parts.number)) return null;
+  return { set: parts.code.toLowerCase(), collector_number: parts.number };
 }
 
 /** The List printing as its SOURCE prints its collector line: the source's
@@ -1619,7 +1619,7 @@ function listSourcePrintingOf<C extends Pick<ScryfallCard, "set" | "collector_nu
   card: C,
   set: ScryfallSet | null | undefined,
 ): (C & Pick<ScryfallCard, "set_type">) | null {
-  const source = listSourceOf(card);
+  const source = listSourceOfPrinting(card);
   if (!source || !set || set.code.trim().toLowerCase() !== source.set) return null;
   return {
     ...card,
@@ -1638,7 +1638,7 @@ function listSourcePrintingOf<C extends Pick<ScryfallCard, "set" | "collector_nu
  * or for a List printing whose number names no source, which fills nothing.
  */
 export function collectorSetCodeOf(card: ScryfallCard): string | null {
-  if (listStampOfPrinting(card)) return listSourceOf(card)?.set ?? null;
+  if (listStampOfPrinting(card)) return listSourceOfPrinting(card)?.set ?? null;
   const code = (card.set ?? "").trim().toLowerCase();
   return code && needsScryfallSet(card) ? code : null;
 }

@@ -8,7 +8,7 @@ import {
   collectorFieldsFromPrinting,
   collectorSetCodeOf,
   collectorStyleOfPrinting,
-  listSourceOf,
+  listSourceOfPrinting,
   listStampOfPrinting,
   mapScryfallToFormPatch,
   needsScryfallSet,
@@ -44,7 +44,7 @@ const setFor = (card: ScryfallCard): ScryfallSet => {
   return scryfallSetSchema.parse(sets[code]);
 };
 
-describe("listSourceOf — the source a List number names", () => {
+describe("listSourceOfPrinting — the source a List number names", () => {
   it.each([
     ["KHM-174", "khm", "174"],
     ["TAFR-1", "tafr", "1"],
@@ -52,20 +52,20 @@ describe("listSourceOf — the source a List number names", () => {
     ["JUD-78†", "jud", "78†"],
     ["SLX-18", "slx", "18"],
   ])("%s → %s #%s", (number, set, collector) => {
-    expect(listSourceOf({ set: "plst", collector_number: number })).toEqual({ set, collector_number: collector });
+    expect(listSourceOfPrinting({ set: "plst", collector_number: number })).toEqual({ set, collector_number: collector });
   });
 
   it("names none for a printing off The List, or a List number with no source in it", () => {
-    expect(listSourceOf({ set: "khm", collector_number: "174" })).toBeNull();
-    expect(listSourceOf({ set: "plst", collector_number: "174" })).toBeNull();
-    expect(listSourceOf({ set: "plst", collector_number: "" })).toBeNull();
+    expect(listSourceOfPrinting({ set: "khm", collector_number: "174" })).toBeNull();
+    expect(listSourceOfPrinting({ set: "plst", collector_number: "174" })).toBeNull();
+    expect(listSourceOfPrinting({ set: "plst", collector_number: "" })).toBeNull();
   });
 
   it("every fixture List printing names its source, and the fixture holds its set", () => {
     expect(printings).toHaveLength(59);
     for (const card of printings) {
       expect(listStampOfPrinting(card), card.collector_number ?? "").toBe(true);
-      const source = listSourceOf(card);
+      const source = listSourceOfPrinting(card);
       expect(source, card.collector_number ?? "").not.toBeNull();
       expect(collectorSetCodeOf(card)).toBe(source!.set);
       expect(sets[source!.set], card.collector_number ?? "").toBeDefined();
