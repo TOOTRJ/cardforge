@@ -31,6 +31,8 @@ const s = vi.hoisted(() => ({
   spend: vi.fn(),
   refund: vi.fn(),
   identity: vi.fn(),
+  /** The AI-provenance receipts the plans record (lib/cards/ai-provenance-server.ts). */
+  receipt: vi.fn(),
   job: null as unknown as Record<string, unknown>,
   stepKey: "fill:0",
   answers: [] as (unknown[] | null)[],
@@ -99,6 +101,10 @@ vi.mock("@/lib/ai/provider", async (importOriginal) => ({
   judgeModel: () => "test/judge",
 }));
 vi.mock("@/lib/ai/remix", () => ({ generateRemixIdentity: s.identity }));
+vi.mock("@/lib/cards/ai-provenance-server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/cards/ai-provenance-server")>()),
+  recordAiReceipt: s.receipt,
+}));
 vi.mock("@/lib/ai/image-gen", async (importOriginal) => {
   const image = async () => {
     s.images += 1;
@@ -180,6 +186,7 @@ beforeEach(() => {
   s.spend.mockReset().mockResolvedValue({ ok: true, balance: 4, charged: true });
   s.refund.mockReset().mockResolvedValue(true);
   s.identity.mockReset().mockResolvedValue({ title: "Remixed Name", flavor_text: null, art_instruction: "A painted scene." });
+  s.receipt.mockReset().mockResolvedValue(undefined);
   vi.restoreAllMocks();
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -286,7 +293,8 @@ describe("the AI dialog's Mutate frame picked (owner Q8 (a))", () => {
     expect((await pick("random")).ok).toBe(true);
     expect(plan()!.frame_template).toBe("m15mutate");
     expect(plan()!.fields.rules_text).toBe(GEMRAZER);
-    // (The receipt is the plan's text: the same object the plan stores.)
+    // The receipt holds the respelt text — the text the creator applies.
+    expect(s.receipt).toHaveBeenLastCalledWith(USER, "fill", [expect.objectContaining({ rules_text: GEMRAZER })]);
     s.verified = M15_AND_MUTATE.filter((key) => !key.startsWith("m15mutate/"));
     s.answers = [[design({ rules_text: own })]];
     expect((await pick("random")).ok).toBe(true);
@@ -302,6 +310,8 @@ describe("the AI dialog's Mutate frame picked (owner Q8 (a))", () => {
     const stored = s.inserted.at(-1)!.plan as { card: { rules_text: string }; frame_template: string };
     expect(stored.frame_template).toBe("m15mutate");
     expect(stored.card.rules_text).toBe(GEMRAZER);
+    // …and so does its receipt: the text the step saves.
+    expect(s.receipt).toHaveBeenLastCalledWith(USER, "job", [expect.objectContaining({ rules_text: GEMRAZER })]);
   });
 
   it("a colourless creature with no Artifact word is redone, then kept on Standard with the reason (owner 2026-12-09) — an Artifact Creature lands", async () => {

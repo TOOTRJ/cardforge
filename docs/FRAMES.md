@@ -6480,7 +6480,10 @@ frame's brief names Mutate — while a Surprise-me design or an AI deck card
 with its Mutate line follows from M15 onto the frame where verified
 (`mutateDressFor`, the creator's follow — Q8; a deck card only when its
 standard landing IS M15: an Artifact, Enchantment or Snow creature keeps its
-dress), its line respelt as print's on the way (`repairMutateText`). A
+dress). A Surprise-me fill or a card job that lands there has its Mutate
+line respelt as print's (`repairMutateText`) before its plan and receipt; a
+deck card's is not (its frame is resolved at the step, after the plan's
+receipt — the deck AI is paused). A
 two-colour card wears the gold-split pair (Q16). The frame's `c` is the
 artifact frame, so a colourless creature with no Artifact word never wears
 it — in the creator (chip, follow, the save's kind gate) and on every AI

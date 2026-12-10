@@ -1554,7 +1554,9 @@ Rules and gotchas:
   every AI path — never a design out of it); a frame NAMED sticks (M15
   picked = M15, no other brief names Mutate), a Surprise-me / deck design
   with its line follows from M15 — only from M15 — where verified
-  (`mutateDressFor`), respelt as print's; its `c` is the artifact frame, so
+  (`mutateDressFor`) — a Surprise-me fill / card job's line respelt as
+  print's before its plan and receipt (a deck card's not: framed at the
+  step, after its receipt); its `c` is the artifact frame, so
   a colourless non-artifact creature never wears it
   (`COLORLESS_ARTIFACT_FRAMES`: creator, save, AI); every
   remix of a printing lands where its import lands (no `mutateMainPatch` /
