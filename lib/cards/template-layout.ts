@@ -12055,6 +12055,32 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     overlays: [{ ...EXTENDED_ART_UB_CROWN, keyMap: { c: "a" } }, EXTENDED_ART_UB_HOLO_STAMP],
     twoColorMasters: ["split"],
   },
+  // The extended-art VEHICLE in the regular dress (TODO 4.5f, 2026-12-10):
+  // the extended pack's bronze 'Vehicle Frame' where extendedart's
+  // colourless artifact has its silver one, under the same bars, box and
+  // pinline — so extendedart's slots and floating crown (a colourless
+  // legend's the grey C, owner Round 67: MSC #433 The Fantasticar) — and
+  // m15vehicle's ONE toned brown plate under every colour key with WHITE
+  // digits (all 35 printings: NEC / NEO 2022 → HOB 2026). The colourless
+  // key IS the artifact frame's bars over bronze (no see-through `c`, no
+  // artifact master key, no art under the frame). Its bottom border is
+  // m15vehicle's pixel for pixel (the box's foot within 9 levels on blue),
+  // so m15vehicle's stamp notch (c → a) and M15's collector line, both
+  // printed there (every one is a rare or mythic with the oval; the 2022
+  // sets — NEC, NEO, NCC, SNC, CLB — set the 2015 line, MOC 2023 on the
+  // 2023 one). Its two-colour dress is the split over the bronze frame (NEC
+  // #76, LCI #384, MKM #417), no hybrid. No nickname plate (extendedart
+  // draws none). An ADDITION: a new template no stored card sits on.
+  extendedartvehicle: {
+    ...EXTENDEDART,
+    label: "Extended Art Vehicle",
+    underFrameArt: undefined,
+    artifactMasterKeys: undefined,
+    pt: { ...EXTENDEDART.pt!, plateAssetPathTemplate: "/frames/m15vehicle/pt/{color}.png", colorHex: VEHICLE_PT_INK },
+    overlays: [EXTENDED_CROWN, { ...M15_HOLO_STAMP, keyMap: { c: "a" } }],
+    twoColorMasters: ["split"],
+    collector: M15_COLLECTOR,
+  },
   // The Zendikar Rising hedron showcase (TODO 4.11, layout v63): its own
   // crown band and stamp notch (both split off Card Conjurer's pack), and
   // the 2015-style collector line where M15 prints it (ZNR #293 / #313: the

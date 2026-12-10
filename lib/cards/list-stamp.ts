@@ -203,6 +203,10 @@ export const LIST_STAMP_M15_TEMPLATES: readonly FrameTemplate[] = [
   // The extended-art Universes Beyond Vehicle (a 4.25 follow-up):
   // extendedartub's foot, black under the stamp — last for the same reason.
   "extendedartubvehicle",
+  // …and the regular extended-art Vehicle (TODO 4.5f): extendedart's foot
+  // (M15's pixels below the box), black under the stamp — last for the
+  // same reason.
+  "extendedartvehicle",
 ];
 
 /** The older frames' looks (the tab), declared on these PROFILES entries:
