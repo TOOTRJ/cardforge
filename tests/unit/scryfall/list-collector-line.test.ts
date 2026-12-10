@@ -192,7 +192,9 @@ describe("every other printing is untouched", () => {
   it("a printing off The List keeps its own set, number and date's style", () => {
     const khm = { ...printing("KHM-266"), set: "khm", collector_number: "266", set_type: "expansion", released_at: "2021-02-05" };
     const set = scryfallSetSchema.parse(sets.khm);
-    expect(collectorFieldsFromPrinting(khm, set)).toEqual({ set_code: "KHM", collector_number: "266", lang: "en" });
+    // KHM prints its main run's 285 (KHM #1 "001/285"), pinned since the
+    // TODO 4.9a follow-up — main stored "266" (Scryfall holds no size).
+    expect(collectorFieldsFromPrinting(khm, set)).toEqual({ set_code: "KHM", collector_number: "266/285", lang: "en" });
     expect(collectorStyleOfPrinting(khm)).toBe("2015");
     expect(collectorStyleOfPrinting(khm, set)).toBe("2015");
   });

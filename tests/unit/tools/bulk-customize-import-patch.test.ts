@@ -38,7 +38,9 @@ describe("importPatchOf — the set the collector line reads", () => {
     const patch = await importPatchOf(card, new Set());
     expect(m.set).toHaveBeenCalledTimes(1);
     expect(m.set).toHaveBeenCalledWith("khm");
-    expect(patch.collector).toEqual({ set_code: "KHM", collector_number: "50", lang: "en" });
+    // KHM's 285 is pinned from the scans (KHM #174 prints "174/285"; the
+    // TODO 4.9a follow-up) — Scryfall holds no printed size for it.
+    expect(patch.collector).toEqual({ set_code: "KHM", collector_number: "50/285", lang: "en" });
     expect(patch.printed_collector).toBe("2015");
     // The plan's printing set symbol: plst has no glyph, KHM's is drawn.
     expect(printingSetSymbolCode(card.set, patch.collector?.set_code)).toBe("khm");

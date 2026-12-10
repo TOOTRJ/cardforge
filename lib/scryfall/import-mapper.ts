@@ -1648,18 +1648,136 @@ export function collectorSetCodeOf(card: ScryfallCard): string | null {
 const PARENT_CODE_SET_TYPES: ReadonlySet<string> = new Set(["token", "memorabilia", "promo"]);
 
 /** Set types whose 2015-era printings print `N/printed_size` after the
- *  number (DMU #107 "107/281"). Tokens print `N/card_count` (TDOM #1
- *  "001/016", TELD #1 "001/020"); commander deck sets print the size
- *  `deckSetPrintedSize` reads; promo, box and every other type print the
- *  number alone (SLD #134 "134", 2020). Scryfall's `printed_size` is
- *  missing on some sets that print one (ELD, THB, M20, CMR): those store
- *  the number alone — never an invented size. Scans 2026-09-30. */
+ *  number (DMU #107 "107/281"). Tokens print the size `tokenSetPrintedSize`
+ *  reads; commander deck sets the size `deckSetPrintedSize` reads; the
+ *  box-type products `N/card_count` (printsCardCount); promo, the other box
+ *  sets and every other type print the number alone (SLD #134 "134", 2020).
+ *  Where Scryfall holds no size for a set that prints one, or a count that
+ *  is not the printed one, PRINTED_SET_SIZES pins the size the scans read —
+ *  never an invented one. Scans 2026-09-30 and 2026-12-10. */
 const PRINTED_SIZE_SET_TYPES: ReadonlySet<string> = new Set([
   "expansion",
   "core",
   "masters",
   "draft_innovation",
 ]);
+
+/** Box-type set types whose 2015-era printings print `N/card_count` after
+ *  the number (TODO 4.9a follow-up, scans 2026-12-10: #1 and the last card
+ *  of every such set, 2007–2022) — the duel decks (DDP #3 "003/080", DD1 #1
+ *  "1/62" on the 2003 frame), Planechase (PCA #1 "001/156", HOP #1
+ *  "1/169"), Archenemy (E01 #1 "001/106", ARC #1 "1/150"), Signature
+ *  Spellbook (SS2 #1 "001/008"), From the Vault (V15 #1 "001/015", DRB #1
+ *  "1/15"), the Premium Deck Series (H09 #1 "1/41") and the arsenals (CC1 #1
+ *  "001/008", CM1 #18 ".../18"). Scryfall's `printed_size` is NOT the
+ *  printed size there (SS1 holds 9 and prints "001/008"; V16 holds 15 and
+ *  prints "016/016"), so the count is read, and a set whose count holds
+ *  cards outside the printed run is pinned in PRINTED_SET_SIZES (DD2, GS1,
+ *  V17, CC2). A Planechase or Archenemy set with a PARENT is the parent's
+ *  oversized planes or schemes (OPCA #43 prints "043/086 PCA"): those keep
+ *  the number alone, as before — they print the parent's code. */
+export const CARD_COUNT_SET_TYPES: ReadonlySet<string> = new Set([
+  "duel_deck",
+  "planechase",
+  "archenemy",
+  "spellbook",
+  "from_the_vault",
+  "premium_deck",
+  "arsenal",
+]);
+
+/** The `box` sets whose 2015-era printings print `N/card_count` (scans
+ *  2026-12-10, #1 and the last card): the Guild Kits (GK1 #1 "001/127", GK2
+ *  #133 "133/133"), the Game Nights (GNT #1 "001/068", GN2 #64 "064/064",
+ *  GN3 — pinned, below), Explorers of Ixalan (pinned), the 2021 Pioneer
+ *  Challenger Decks (Q06 #10 "010/010"), Duels of the Planeswalkers 2010
+ *  (DPA #1 "1/113") and the Modern Event Deck (MD1 #26 ".../26"). Scryfall's
+ *  `box` type holds Secret Lair as well, whose numbers print alone (SLD #134
+ *  "134", SLU #1 "001"), so the other box sets keep the number alone. */
+export const CARD_COUNT_BOX_SETS: ReadonlySet<string> = new Set(["dpa", "md1", "e02", "gk1", "gnt", "gk2", "gn2", "q06", "gn3"]);
+
+/**
+ * The size a set's 2015-era printings print after the number, pinned from
+ * Scryfall's scans where Scryfall's set object holds none or a count that
+ * is not the printed one (TODO 4.9a follow-up, 2026-12-10; keyed by
+ * Scryfall's lower-case code) — or `null`: a set whose printings print the
+ * number alone where its type prints a size. It wins over the set-type rule;
+ * the import still asks for the set as its type does (the parent code of a
+ * token set). Each value is what the scans print, never a count worked out.
+ */
+export const PRINTED_SET_SIZES: Readonly<Record<string, number | null>> = {
+  // Expansion-type sets with no `printed_size` on Scryfall (a count of
+  // every variant in its place): the main run's size, read on its first
+  // and last cards; past it a number prints alone from ELD on.
+  war: 264, // WAR #1 "001/264", #264 "264/264", #275 "275/264" (before ELD)
+  m20: 280, // M20 #1 "001/280", #280 "280/280", #340 "340/280"
+  eld: 269, // ELD #1 "001/269", #21 "021/269", #269 "269/269", #270 "270"
+  thb: 254, // THB #1 "001/254", #254 "254/254", #255 "255"
+  jmp: 78, // JMP #1 "001/078", #46 "046/078", #78 "078/078", #79 "079"
+  cmr: 361, // CMR #1 "001/361", #21 "021/361", #361 "361/361", #362 "362"
+  khm: 285, // KHM #1 "001/285", #174 "174/285", #285 "285/285", #286 "286"
+  tsr: 289, // TSR #1 "001/289", #289 "289/289", #290 (1997 frame) "290"
+  h1r: 40, // H1R #1 (1997 frame) "1/40", #20 "20/40", #40 "40/40"
+  dmr: 261, // DMR #1 "001/261", #261 "261/261", #262 (1997 frame) "262"
+  // Box-type sets whose count holds cards outside the printed run.
+  dd2: 62, // DD2 #1 "1/62", #32 "32/62" (64 cards: the two Japanese ★ promos)
+  gs1: 40, // GS1 #1 "001/040", #40 "040/040" (41 cards: its token T1)
+  v17: 15, // V17 #1 "001/015", #15 "015/015" (16 cards: #5b)
+  cc2: 8, // CC2 #1 "001/008", #8 "008/008" (9 cards: a token)
+  e02: 47, // E02 #1 "001/047", #24 "024/047" (48 cards: its token T1)
+  gn3: 136, // GN3 #1 "001/136", #135 "135/136" (Scryfall holds 135)
+  // Token sets whose count is not the printed size (checklists,
+  // punchcards and helper cards counted, a number missing) or whose
+  // `printed_size` is wrong (TUNF holds 244).
+  tevg: 11, // the Duel Decks Anthology tokens share one run of 11:
+  tjvc: 11, // TEVG #1 "001/011", TJVC #4 "004/011",
+  tdvd: 11, // TDVD #5 "005/011",
+  tgvl: 11, // TGVL #11 "011/011"
+  l16: 12, // L16 #5 "005/012" (it prints KLD's code)
+  l17: 4, // L17 #1 "001/004" (it prints AER's code)
+  tori: 14, // TORI #1 "001/014", #14 "014/014"
+  tc15: 24, // TC15 #1 "001/024", #24 "024/024"
+  tsoi: 18, // TSOI #1 "001/018", #17 "017/018", #18 "018/018"
+  temn: 10, // TEMN #1 "001/010", #10 "010/010"
+  tkld: 12, // TKLD #1 "001/012", #12 "012/012"
+  takh: 25, // TAKH #1 "001/025", #25 "025/025"
+  tcma: 19, // TCMA #1 "001/019", #19 "019/019"
+  thou: 12, // THOU #1 "001/012", #12 "012/012"
+  txln: 10, // TXLN #1 "001/010", #10 "010/010"
+  trix: 6, // TRIX #1 "001/006", #6 "006/006"
+  ta25: 15, // TA25 #1 "001/015", #15 "015/015"
+  tm19: 17, // TM19 #1 "001/017", #17 "017/017"
+  tgk1: 11, // TGK1 #1 "001/011", #11 "011/011" (Scryfall holds 10)
+  tc20: 19, // TC20 #1 "001/019", #19 "019/019"
+  tiko: 13, // TIKO #1 "001/013", #13 "013/013"
+  tcmr: 14, // TCMR #1 "001/014", #14 "014/014", #23 "023"
+  tbrc: 13, // TBRC #1 "001/013", #13 "013/013", #14 "014"
+  tunf: 14, // TUNF #1 "001/014", #14 "014/014"
+  // Token sets that print the number alone.
+  smid: null, // the substitute cards from MID on: SMID #1 "1"
+  svow: null, // SVOW #1 "1"
+  sneo: null, // SNEO #1 "1"
+  sbro: null, // SBRO #1 "1"
+  tbot: null, // TBOT #1 "001", #2 "002"
+  t30a: null, // T30A #1 "T 0001" (the 2023 style)
+  tscd: null, // TSCD #1 "001", #27 "027"
+  tone: null, // TONE #1 "001", #14 "014"
+  tonc: null, // TONC #1 "001", #23 "023"
+};
+
+/** A size pinned for this Scryfall set code (PRINTED_SET_SIZES): the number,
+ *  null for "the number alone", or undefined when nothing is pinned. */
+function pinnedPrintedSize(code: string): number | null | undefined {
+  return Object.prototype.hasOwnProperty.call(PRINTED_SET_SIZES, code) ? PRINTED_SET_SIZES[code] : undefined;
+}
+
+/** Whether this printing's set type prints `N/card_count` (the box-type
+ *  products: CARD_COUNT_SET_TYPES, CARD_COUNT_BOX_SETS). */
+function printsCardCount(card: Pick<ScryfallCard, "set" | "set_type">): boolean {
+  const setType = (card.set_type ?? "").trim().toLowerCase();
+  if (CARD_COUNT_SET_TYPES.has(setType)) return true;
+  return setType === "box" && CARD_COUNT_BOX_SETS.has((card.set ?? "").trim().toLowerCase());
+}
 
 /** The first release date from which a number PAST the printed size prints
  *  alone: ELD (2019-10-04), the first set whose collector-booster variants
@@ -1702,9 +1820,11 @@ export function isCollector2023Style(releasedAt: string | null | undefined): boo
 /** Whether the collector fields of this printing need a SET object: the
  *  parent code of a token / memorabilia / promo set (unless an exception
  *  names the printed code), or the size of a 2015-era expansion-type,
- *  token or commander printing — and, always, a List printing (its
- *  SOURCE's set: collectorSetCodeOf says which set to fetch). A 2023-era
- *  expansion, a promo or a box set needs no call at all. */
+ *  token, commander or box-type printing (printsCardCount; a size pinned
+ *  in PRINTED_SET_SIZES still asks, as its type does) — and, always, a
+ *  List printing (its SOURCE's set: collectorSetCodeOf says which set to
+ *  fetch). A 2023-era expansion, a promo, Secret Lair and the other box
+ *  sets need no call at all. */
 export function needsScryfallSet(card: ScryfallCard): boolean {
   // A List printing's fields are its SOURCE's: they always need that set
   // (collectorSetCodeOf names it — never the List's own).
@@ -1714,7 +1834,7 @@ export function needsScryfallSet(card: ScryfallCard): boolean {
   const needsParent = PARENT_CODE_SET_TYPES.has(setType) && !PRINTED_SET_CODE_EXCEPTIONS[set];
   const needsSize =
     !isCollector2023Style(card.released_at) &&
-    (PRINTED_SIZE_SET_TYPES.has(setType) || setType === "token" || setType === "commander");
+    (PRINTED_SIZE_SET_TYPES.has(setType) || setType === "token" || setType === "commander" || printsCardCount(card));
   return needsParent || needsSize;
 }
 
@@ -1755,13 +1875,29 @@ function deckSetPrintedSize(card: ScryfallCard, set: ScryfallSet | null): number
     : null;
 }
 
+/** The size a token set prints after its numbers: Scryfall's
+ *  `printed_size` where it holds one (TAFR #1 "001/019" of 22 cards, TM21,
+ *  TSNC, TCLB, T40K; 2020–22), else the set's `card_count` (TDOM #1
+ *  "001/016", TELD #1 "001/020") — PRINTED_SET_SIZES pins the sets where
+ *  neither is the printed size. */
+function tokenSetPrintedSize(set: ScryfallSet | null): number | null {
+  return positiveCount(set?.printed_size) ?? positiveCount(set?.card_count);
+}
+
 /** The size a 2015-era printing's set type prints after the number, or
- *  null where the type prints none or Scryfall doesn't hold it. */
+ *  null where the type prints none or Scryfall doesn't hold it — a size
+ *  PRINTED_SET_SIZES pins for the set first. */
 function printedSizeFor(card: ScryfallCard, set: ScryfallSet | null): number | null {
+  const pinned = pinnedPrintedSize((card.set ?? "").trim().toLowerCase());
+  if (pinned !== undefined) return pinned;
   const setType = (card.set_type ?? "").trim().toLowerCase();
   if (PRINTED_SIZE_SET_TYPES.has(setType)) return positiveCount(set?.printed_size);
-  if (setType === "token") return positiveCount(set?.card_count);
+  if (setType === "token") return tokenSetPrintedSize(set);
   if (setType === "commander") return deckSetPrintedSize(card, set);
+  // The box-type products print their count — but a Planechase or
+  // Archenemy set's oversized planes and schemes (a set with a parent) keep
+  // the number alone.
+  if (printsCardCount(card)) return set?.parent_set_code?.trim() ? null : positiveCount(set?.card_count);
   return null;
 }
 
