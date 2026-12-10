@@ -159,12 +159,13 @@ export function DfcIconFamilySection({
    *  isDfcIconFamily; its back body exists since 5.13b). */
   backFaceType?: string | null;
 }) {
-  // (A family the save takes: lib/cards/walker-faces.ts SAVED_DFC_ICON_FAMILY_VALUES.)
+  // (A family the save takes: lib/cards/walker-faces.ts SAVED_DFC_ICON_FAMILY_VALUES
+  // — a stored "spark" reads as arrows here until walker faces are savable.)
   const current: DfcIconFamily = isDfcIconFamily(family) ? family : "arrows";
-  // The spark: over a planeswalker back — or where the card already holds
-  // it (the gate's rule: its back is a walker's), so its chip is picked.
+  // The spark: only where the save takes it (isDfcIconFamily — never until
+  // TODO 5.13d) and only over a planeswalker back (owner Q3, the gate's rule).
   const offered = DFC_ICON_FAMILY_VALUES.filter(
-    (value) => value !== WALKER_BACK_DFC_ICON || value === current || (isDfcIconFamily(value) && dfcFamilyFitsBack(value, backFaceType)),
+    (value) => value !== WALKER_BACK_DFC_ICON || (isDfcIconFamily(value) && dfcFamilyFitsBack(value, backFaceType)),
   );
   const options: ChipOption<DfcIconFamily>[] = offered.map((value) => {
     const off = look === "borderless" && value !== DEFAULT_DFC_ICON && value !== current;
