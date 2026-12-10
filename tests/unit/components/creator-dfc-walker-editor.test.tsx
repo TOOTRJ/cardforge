@@ -470,11 +470,35 @@ describe("a stored spark over a creature back (#895's R1; #904 check, F4)", () =
     expect(payload.back_face).toMatchObject({ frame_style: { template: "m15dfcback" } });
   });
 
-  it("a REMIX (a create on the server) goes back to the arrows — previewed and saved on the ▼ back", async () => {
+  it("an EDIT of such a row whose stored back is the Ixalan parchment keeps that body in the preview, as the server keeps it (#904 fix round 2)", () => {
+    const card = storedSparkOverCreature();
+    renderForm({
+      mode: "edit",
+      card: {
+        ...card,
+        back_face: {
+          title: "Spires of Orazca",
+          card_type: "land",
+          rules_text: "{T}: Add {C}.",
+          art_url: "https://example.com/back.png",
+          frame_style: { template: "ixalanlandback" },
+          color_identity: ["colorless"],
+        },
+      } as unknown as Card,
+    });
+    expect(preview().backFace).toMatchObject({ frame_style: { template: "ixalanlandback" } });
+  });
+
+  it("a REMIX (a create on the server) goes back to the arrows — previewed and saved on the ▼ back — and the reset is no change of the maker's", async () => {
     renderForm({ mode: "remix", card: storedSparkOverCreature() });
     await waitFor(() => expect(preview().family).toBe("arrows"));
     expect(preview().backFace).toMatchObject({ frame_style: { template: "m15dfcback" } });
+    // Untouched: the automatic reset doesn't make the remix the maker's own
+    // (#904 fix round 2, L1) — Save stays off with its note.
+    expect(saveButton().disabled).toBe(true);
+    expect(document.body.textContent).toMatch(/Change something — the name, art, text or numbers — to make this remix your own\./);
     await setNamed("title", "Delver Remixed");
+    expect(saveButton().disabled).toBe(false);
     await saveDraft();
     await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
     const payload = actions.createCardAction.mock.calls[0]![0] as Record<string, unknown>;
@@ -506,6 +530,10 @@ describe("the two-colour switch on a mono front over a two-colour back (#905's c
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     expect(preview().twoColor).toBe("true");
     expect(screen.getByTestId("anatomy-note-twoColor-back").textContent).toMatch(/Only the back face is two colours/);
+    // …and it describes the switch, after its help (#904 fix round 2).
+    const describedBy = (toggle.getAttribute("aria-describedby") ?? "").split(" ");
+    expect(describedBy[0]).toBe("anatomy-twoColor-help");
+    expect(describedBy.map((id) => document.getElementById(id)?.textContent ?? "").join(" ")).toMatch(/Only the back face is two colours/);
     // …and the switch takes it off: the back is its mono master.
     await act(async () => {
       fireEvent.click(toggle);

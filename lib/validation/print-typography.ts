@@ -57,6 +57,7 @@ import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { mapPrototypeParts } from "@/lib/cards/prototype";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 import { dfcBodyOf } from "@/lib/cards/dfc";
+import { loyaltyLineParts } from "@/lib/cards/card-display";
 
 /** How a field is read: a card name, a type-line part (supertype, subtype),
  *  rules-style text (rules, a loyalty row, a saga's intro and chapters) or
@@ -593,8 +594,11 @@ function apply<T extends TypographyPayload>(data: T, stored: StoredTypographyTex
   // a row whose text the stored card already holds is left as it is.
   const rawFace = out.face_content ?? null;
   let face = rawFace;
-  const keptRows = storedRowTexts(stored);
-  const row = (text: string, max: number) => (changed(text, keptRows.has(asResent(text)) ? text : null) ? within(text, "rules", max) : text);
+  // (ONE rule for a row's text, the front walker's and a walker back's: a
+  // text the stored face already holds as a row is kept as sent.)
+  const rowOf = (kept: ReadonlySet<string>) => (text: string, max: number) =>
+    changed(text, kept.has(asResent(text)) ? text : null) ? within(text, "rules", max) : text;
+  const row = rowOf(storedRowTexts(stored));
   if (rawFace) {
     face = {
       ...rawFace,
@@ -657,7 +661,10 @@ function apply<T extends TypographyPayload>(data: T, stored: StoredTypographyTex
       // stored back holds byte for byte (lib/creator/back-walker-rows.ts),
       // as a front walker's rows are kept (storedRowTexts). A new card's
       // back is converted whole, as before.
-      const lines = storedBack && walkerBackOnBody(back, storedBack) ? walkerBackLines(back.rules_text, storedBack.rules_text ?? null) : null;
+      const lines =
+        storedBack && walkerBackOnBody(back, storedBack)
+          ? walkerBackLines(back.rules_text, rowOf(new Set(loyaltyFromRulesText(storedBack.rules_text).map((r) => asResent(r.text)))))
+          : null;
       back = { ...back, rules_text: lines !== null && lines.length <= RULES_MAX ? lines : within(back.rules_text, "rules", RULES_MAX) };
     }
     out = { ...out, back_face: back };
@@ -674,14 +681,18 @@ function walkerBackOnBody(back: FaceText & { card_type?: unknown; frame_style?: 
   return typeof body === "string" && dfcBodyOf(body)?.walker === true;
 }
 
-/** A walker back's rules text with only its CHANGED lines in print
- *  typography: a line the stored text holds (read as resent) is kept as
- *  sent. */
-function walkerBackLines(text: string, storedText: string | null): string {
-  const kept = new Set((storedText ?? "").split(/\r\n|\r|\n/).map(asResent).filter(Boolean));
+/** A walker back's rules text, a row a line, each row's TEXT through the
+ *  front walker's row rule (`row`: a text the stored back holds as a row's
+ *  is kept as sent, whatever its cost — a cost changed alone converts
+ *  nothing); the cost prefix is never converted (loyaltyLineParts, the
+ *  renderers' reading). */
+function walkerBackLines(text: string, row: (text: string, max: number) => string): string {
   return text
     .split(/\r\n|\r|\n/)
-    .map((line) => (kept.has(asResent(line)) ? line : printTypography(line, "rules")))
+    .map((line) => {
+      const parts = loyaltyLineParts(line);
+      return `${parts.prefix}${row(parts.text, ROW_MAX)}`;
+    })
     .join("\n");
 }
 

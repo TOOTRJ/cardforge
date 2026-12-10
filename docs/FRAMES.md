@@ -16866,7 +16866,9 @@ admin's `?previewFrames=` lights them for a check).
   outcomes that moved). The creator derives the back's body from the same
   reading (`wornDfcFamily`): an edit of such a row previews and sends the
   body the save keeps, and a remix — a create, where no pin holds — goes
-  back to the arrows.
+  back to the arrows (not dirtied: the form's own reset is no change of the
+  maker's, so "change something" still asks; `storedDfcFamily` is the worn
+  family too, so a stored saga or parchment back stays in the preview).
 - **The kinds.** A card on a walker FRONT body is its double-faced kind
   (`TEMPLATE_KIND`, card-kinds.ts — the walker fronts by their profile's
   layout) but NOT one of the kinds' layout templates: no gallery tile, never
@@ -16895,8 +16897,10 @@ admin's `?previewFrames=` lights them for a check).
   changed row rewrites its own line alone (a stored "−2:" elsewhere keeps
   its sign); an empty row an empty line the renderers skip; print
   typography per row on blur, never a row still as it opened — and the
-  server's pass on an EDIT converts only the lines it changes, keeping every
-  line the stored back holds byte for byte (`walkerBackLines`,
+  server's pass on an EDIT runs each row's TEXT through the front walker's
+  row rule: a text the stored back holds as a row's is kept byte for byte,
+  whatever its cost (a cost changed alone converts nothing), and the cost
+  prefix is never converted (`walkerBackLines`, `loyaltyLineParts`,
   `lib/validation/print-typography.ts`; a new card's back is converted
   whole). A walker back shows no flavour field unless it holds one.
 - **The spark chip** (`DfcIconFamilySection` `backFaceType` / `frontTemplate`,
@@ -16913,7 +16917,9 @@ admin's `?previewFrames=` lights them for a check).
   (`DerivedBackBodyContext`), while the FRONT's frame keeps the switch at the
   save. A mono front over a two-colour back (MH3 #237 …, KHM #114: the
   commonest walker DFC; pre-existing on the spell backs since 5.1d) starts on
-  and can now be turned off, the note saying it dresses the back. The walker
+  and can now be turned off, the note saying it dresses the back — that note
+  and the hybrid fallback's are part of the switch's description
+  (`SwitchRow describedBy`). The walker
   bodies' pairs are #905 (5.13g): they join the rule the day they exist.
 - **The AI stays out (Q10):** it designs no walker face (as before); an own
   card's remix with a walker face — front or back, a battle's included —

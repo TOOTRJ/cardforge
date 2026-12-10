@@ -297,6 +297,17 @@ describe("walker faces are savable (TODO 5.13d)", () => {
     const lines = (backOf(stub, "update")?.rules_text as string).split("\n");
     expect(lines[0]).toBe("+1: Draw two cards — then “discard” one.");
     expect(lines.slice(1)).toEqual([`-- it's "hot" - really.`, `Static "quoted" line.`]);
+    // A cost changed alone converts nothing: the row's TEXT is the stored
+    // one (the front walker's rule — #904 fix round 2, L2).
+    state.existing = {
+      ...storedSparkRow(),
+      frame_style: { template: "m15dfcfront", finish: "regular", dfcIcon: "arrows" },
+      back_face: { ...WALKER_BACK, rules_text: `+1: Target creature's power is "big".\n-2: Hit.`, frame_style: { template: "m15pwdfcback" }, color_identity: ["blue"] },
+    };
+    const recosted = db();
+    const resent = `+2: Target creature's power is "big".\n-2: Hit.`;
+    expect(await updateCardAction(CARD, { back_face: { ...WALKER_BACK, rules_text: resent, color_identity: ["blue"] } } as never)).toMatchObject({ ok: true });
+    expect(backOf(recosted, "update")?.rules_text).toBe(resent);
     // (A NEW card's walker back is converted whole, as before.)
     const created = db();
     expect(await createCardAction(transformPayload({}, { ...WALKER_BACK, rules_text: sent }) as never)).toMatchObject({ ok: true });

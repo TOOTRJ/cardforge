@@ -379,6 +379,17 @@ export type LoyaltyAbility = { cost: string | null; text: string };
 
 const LOYALTY_LINE = /^\s*([+\-−–]?)\s*(\d+|X)\s*:\s*(.+)$/i;
 
+/** One rules line as the renderers read a walker's row
+ *  (parseLoyaltyAbilities): its loyalty-cost prefix AS SENT ("+2: ", "−3:
+ *  ") and the ability's text after it — or, for a static line, no prefix
+ *  and the whole line. prefix + text is the line. */
+export function loyaltyLineParts(line: string): { prefix: string; text: string } {
+  const match = LOYALTY_LINE.exec(line);
+  if (!match) return { prefix: "", text: line };
+  const text = match[3]!;
+  return { prefix: line.slice(0, line.length - text.length), text };
+}
+
 export function parseLoyaltyAbilities(
   rulesText: string | null | undefined,
 ): LoyaltyAbility[] {

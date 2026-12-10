@@ -395,6 +395,10 @@ export const HYBRID_FALLBACK_NOTE =
 export const TWO_COLOR_BACK_ONLY_NOTE =
   "Only the back face is two colours: this switch draws its two-colour frame (the front stays as it is).";
 
+/** The two notes' ids — the switch's description names them. */
+const TWO_COLOR_HYBRID_NOTE_ID = "anatomy-twoColor-hybrid-note";
+const TWO_COLOR_BACK_NOTE_ID = "anatomy-twoColor-back-note";
+
 const PAIR_COLORS = ["white", "blue", "black", "red", "green"] as const;
 type PairColor = (typeof PAIR_COLORS)[number];
 
@@ -515,6 +519,7 @@ export function SwitchRow({
   help,
   onToggle,
   children,
+  describedBy = [],
 }: {
   anatomy: SwitchKey;
   on: boolean;
@@ -523,6 +528,9 @@ export function SwitchRow({
   help?: string;
   onToggle: (next: boolean) => void;
   children?: React.ReactNode;
+  /** The ids of the notes under the switch (in `children`) that describe
+   *  it too — after the help, in the order they are drawn. */
+  describedBy?: readonly string[];
 }) {
   const copy = help ? { ...ANATOMY_COPY[anatomy], help } : ANATOMY_COPY[anatomy];
   const helpId = `anatomy-${anatomy}-help`;
@@ -545,7 +553,7 @@ export function SwitchRow({
           role="switch"
           aria-checked={on}
           aria-label={copy.label}
-          aria-describedby={helpId}
+          aria-describedby={[helpId, ...describedBy].join(" ")}
           onClick={() => onToggle(!on)}
           className={cn(
             "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -765,6 +773,12 @@ export function AnatomyPanel({
             anatomy="twoColor"
             on={twoColor === true}
             hint={hintFor("twoColor", twoColor === true)}
+            // (The notes under it are part of its description — a screen
+            // reader hears which face it dresses, and the hybrid fallback.)
+            describedBy={[
+              ...(hybridFallback && twoColorFaces.front ? [TWO_COLOR_HYBRID_NOTE_ID] : []),
+              ...(twoColorFaces.back && !twoColorFaces.front ? [TWO_COLOR_BACK_NOTE_ID] : []),
+            ]}
             onToggle={(next) => {
               setSwitch("twoColor", next);
               // Switching it on pre-fills a missing pair from the cost for
@@ -777,12 +791,12 @@ export function AnatomyPanel({
             }}
           >
             {hybridFallback && twoColorFaces.front ? (
-              <p className="text-xs leading-5 text-muted" data-testid="anatomy-note-twoColor">
+              <p id={TWO_COLOR_HYBRID_NOTE_ID} className="text-xs leading-5 text-muted" data-testid="anatomy-note-twoColor">
                 {HYBRID_FALLBACK_NOTE}
               </p>
             ) : null}
             {twoColorFaces.back && !twoColorFaces.front ? (
-              <p className="text-xs leading-5 text-muted" data-testid="anatomy-note-twoColor-back">
+              <p id={TWO_COLOR_BACK_NOTE_ID} className="text-xs leading-5 text-muted" data-testid="anatomy-note-twoColor-back">
                 {TWO_COLOR_BACK_ONLY_NOTE}
               </p>
             ) : null}

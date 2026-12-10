@@ -1486,7 +1486,17 @@ export function CardCreatorForm({
     () => ((card?.back_face as { color_identity?: ColorIdentity[] | null } | null | undefined)?.color_identity ?? null),
     [card],
   );
-  const storedDfcFamily = card ? savedDfcIconOf({ frameStyle: (card.frame_style as FrameStyle | null) ?? undefined }) : null;
+  // (The family the stored card's back body is derived from — the WORN one,
+  // wornDfcFamily, as the derivations below are handed: a stored spark over
+  // a back that can't wear it reads as the default, as the server's gate
+  // reads it, so an edit keeps a stored saga / parchment back.)
+  const storedDfcFamily = card
+    ? wornDfcFamily(
+        savedDfcIconOf({ frameStyle: (card.frame_style as FrameStyle | null) ?? undefined }),
+        (card.back_face as { card_type?: string | null } | null | undefined)?.card_type ?? null,
+        (card.frame_style as FrameStyle | null)?.template ?? null,
+      )
+    : null;
   /** Whether a battle on this form edits its back as a face of its own. */
   const battleBackOffered = battleOfferNote === null;
   const battleCard = isBattleFront(watched.frame_style?.template);
@@ -1524,9 +1534,12 @@ export function CardCreatorForm({
     ? savedDfcFamily
     : wornDfcFamily(savedDfcFamily, watched.back_face.card_type, watched.frame_style?.template);
   const sparkUnfit = mode !== "edit" && !battleCard && dfcLayout === "transform" && dfcFamily !== savedDfcFamily;
+  // (On a REMIX the reset is the form's own, never the maker's change: it
+  // is not dirtied, so "change something" still asks for one — and the
+  // arrows ride in the payload once they do.)
   useEffect(() => {
-    if (sparkUnfit) setValue("frame_style.dfcIcon", DEFAULT_DFC_ICON, { shouldDirty: true });
-  }, [sparkUnfit, setValue]);
+    if (sparkUnfit) setValue("frame_style.dfcIcon", DEFAULT_DFC_ICON, { shouldDirty: mode !== "remix" });
+  }, [sparkUnfit, mode, setValue]);
   const dfcBackBody = dfcLayout
     ? battleCard
       ? battleBackBodyFor({
