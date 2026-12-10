@@ -3006,8 +3006,8 @@ export function visualCases(): VisualCase[] {
   }
   add("m15pwmdfcfront", "planeswalker", "r", "long", { preset: "hd", suffix: "@hd", row: modalWalkerFrontRow("r", "long") });
   add("m15pwmdfcback", "mdfc", "r", "long", { preset: "hd", suffix: "@hd", back: { frontTemplate: "m15mdfcfront" }, row: modalWalkerBackRow("r", "long") });
-  add("m15pwmdfcfront", "planeswalker", "r", "short", { suffix: "@strip", row: modalWalkerFrontRow("r", "short", "u") });
-  add("m15pwmdfcback", "mdfc", "r", "short", { suffix: "@strip", back: { frontTemplate: "m15mdfcfront" }, row: modalWalkerBackRow("r", "short", "w") });
+  add("m15pwmdfcfront", "planeswalker", "r", "short", { suffix: "@strip-u", row: modalWalkerFrontRow("r", "short", "u") });
+  add("m15pwmdfcback", "mdfc", "r", "short", { suffix: "@strip-w", back: { frontTemplate: "m15mdfcfront" }, row: modalWalkerBackRow("r", "short", "w") });
   add("m15pwmdfcfront", "planeswalker", "g", "short", { finish: "foil", suffix: "@foil", row: { ...modalWalkerFrontRow("g", "short"), frame_style: { template: "m15pwmdfcfront", finish: "foil" } } });
   add("m15mdfcfront", "mdfc", "u", "short", { corners: "square", suffix: "@square" });
   // TODO 5.1d: the crown and the two-colour frames on the double-faced
