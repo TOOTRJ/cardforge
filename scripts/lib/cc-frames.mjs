@@ -4047,11 +4047,19 @@ export const WALKER_HYBRID_BAR_TONE = Object.freeze({ lift: 255 / 191, rgbGain: 
  *  gold master, the rim split) or "hybrid" (the two colour masters split
  *  whole, the grey bars over them). `fileOf` resolves a letter to a pack
  *  file (the walker pack's by default — a walker body with the same masks
- *  passes its own). */
-export function walkerPairLayers(pair, dress, fileOf = walkerFrameFile) {
+ *  passes its own). `ramp` and `pinline` name the split's ramp and the rim's
+ *  mask: the walker's own by default — the double-faced walker bodies
+ *  (TODO 5.13g, scripts/build-dfc-walker-frames.mjs) pass their masters,
+ *  the rim mask with their pieces' rims and, on the ▼ back, its wider ramp
+ *  (PAIR_RAMPS.walkerDfcBackRim).
+ *  @param {string} pair
+ *  @param {string} dress
+ *  @param {(letter: string) => string} [fileOf]
+ *  @param {{ ramp?: readonly number[]; pinline?: string }} [options] */
+export function walkerPairLayers(pair, dress, fileOf = walkerFrameFile, { ramp = PAIR_RAMPS.walkerRim, pinline = WALKER_PAIR_MASK.pinline } = {}) {
   const [a, b] = pairSides(pair);
-  const split = (mask) => ({ src: fileOf(a), right: fileOf(b), ramp: [...PAIR_RAMPS.walkerRim], ...(mask ? { mask } : {}) });
-  if (dress === "split") return [layer(fileOf("m")), split(WALKER_PAIR_MASK.pinline)];
+  const split = (mask) => ({ src: fileOf(a), right: fileOf(b), ramp: [...ramp], ...(mask ? { mask } : {}) });
+  if (dress === "split") return [layer(fileOf("m")), split(pinline)];
   if (dress !== "hybrid") throw new Error(`walkerPairLayers: no ${dress} dress`);
   const bar = (mask) => ({ src: fileOf("c"), mask, gain: WALKER_HYBRID_BAR_TONE.lift, rgbGain: [...WALKER_HYBRID_BAR_TONE.rgbGain] });
   return [split(), bar(WALKER_PAIR_MASK.title), bar(WALKER_PAIR_MASK.type)];

@@ -9,10 +9,12 @@
 //   m15pwmdfcfront/<key>   m15pw + m15mdfcfront's housing (▲) and dark strip
 //   m15pwmdfcback/<key>    m15pw, dark bars + m15mdfcback's housing (▲▼) and
 //                          light strip
-// keys: w u b r g m c (no pairs, no crown).
+// keys: w u b r g m c and the ten split pairs (TODO 5.13g: a pair's base is
+// the m15pw gold-split pair at the body's ramp, its pieces the modal pair
+// master's); no crown.
 //
 //   node scripts/build-mdfc-walker-frames.mjs                # → .frames-build
-//   node scripts/build-mdfc-walker-frames.mjs --out <dir> [--masters <dir>] [--only a,b]
+//   node scripts/build-mdfc-walker-frames.mjs --out <dir> [--masters <dir>] [--only a,b] [--no-pairs]
 //   npm run frames:publish -- --source .frames-build --only m15pwmdfcfront,m15pwmdfcback --write
 //
 // The sources are local copies of the PUBLISHED masters, each sha256-checked
@@ -34,7 +36,21 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { CC_COMMIT, CC_RAW, MDFC_BACK_TONES, MDFC_STRIP_CUTS, WEBP, stripRiderInterior } from "./lib/cc-frames.mjs";
+import {
+  CC_COMMIT,
+  CC_RAW,
+  MDFC_BACK_TONES,
+  MDFC_STRIP_CUTS,
+  SHIELD_BOX,
+  WALKER_PAIR_MASK,
+  WEBP,
+  compositeLayers,
+  cutThroughMask,
+  stripRiderInterior,
+  toRgba8,
+  walkerPairLayers,
+} from "./lib/cc-frames.mjs";
+import { PAIR_RAMPS, blendPair, pairSides } from "./lib/pair-ramp.mjs";
 import {
   BACK_BAR_RAMP_HI,
   BACK_BAR_RAMP_LO,
@@ -49,6 +65,8 @@ import {
   KEYS,
   MDFC_WALKER_TEMPLATES,
   MODAL_DARK_RATIO,
+  PAIR_KEYS,
+  PAIR_RAMP_OF,
   RIM_BEND,
   STRIP,
   W,
@@ -58,11 +76,13 @@ import {
   channelRatio,
   graftShifted,
   housingWeightAt,
+  isPairKey,
   modalSourceOf,
   outsideGrafts,
   riderIdentity,
   stripWeightAt,
   toneBarsRgb,
+  toneKeyOf,
   walkerBaseOf,
   withFlatLowerBand,
 } from "./lib/mdfc-walker.mjs";
@@ -73,6 +93,7 @@ const flag = (name) => {
   return at >= 0 ? args[at + 1] : undefined;
 };
 const only = flag("--only")?.split(",").filter(Boolean) ?? null;
+const pairs = !args.includes("--no-pairs");
 const outDir = path.resolve(flag("--out") ?? ".frames-build");
 const cacheDir = process.env.CC_CACHE ?? path.join(os.homedir(), ".cache", "pipglyph-cc", CC_COMMIT);
 const PROVENANCE = "lib/cards/frame-sources.json";
@@ -137,6 +158,14 @@ const flipside = await raw(flipsideFile);
 const flipsideAlpha = new Uint8Array(W * H);
 for (let p = 0; p < W * H; p += 1) flipsideAlpha[p] = flipside[p * 4 + 3];
 const riderCut = stripRiderInterior(flipside, W, H, MDFC_STRIP_CUTS.m15mdfcfront);
+// The pairs' base (TODO 5.13g): Card Conjurer's walker Pinline, the rim the
+// m15pw pair splits through; and the loyalty mask every key's shield is
+// checked through (the profile draws m15pw's shield, a pair's m15pw's pair
+// shield: the cut must be it to the byte).
+const pinlineFile = await ccFile(WALKER_PAIR_MASK.pinline);
+const pinline = await raw(pinlineFile);
+const loyaltyMaskFile = await ccFile("img/frames/planeswalker/maskLoyalty.png");
+const loyaltyMask = await raw(loyaltyMaskFile);
 
 // The modal back's dark ratio, re-read on Card Conjurer's pack: the data
 // must still be what the pack says.
@@ -171,23 +200,55 @@ for (const template of templates) {
     sourceFiles: [],
   };
   const files = new Set();
-  for (const key of KEYS) {
-    const baseRel = walkerBaseOf(key);
+  for (const key of [...KEYS, ...(pairs ? PAIR_KEYS : [])]) {
+    const pair = isPairKey(key);
     const modalRel = modalSourceOf(template, key);
-    const base = published(baseRel);
     const modal = published(modalRel);
-    const walker = await raw(base.file);
     const piece = await raw(modal.file);
-    const sources = [`${baseRel}.png@${base.sha.slice(0, 12)}`, `${modalRel}.png@${modal.sha.slice(0, 12)} (housing, strip)`];
+    let walker;
+    let baseRel;
+    let sources;
+    let fileNames = null;
+    if (pair) {
+      // The m15pw gold-split pair at this body's ramp: the gold master whole,
+      // the rim (Card Conjurer's walker Pinline) split between the two colour
+      // masters — on the walker's own ramp the published m15pw/<pair>.
+      const [a, b] = pairSides(key);
+      const rampName = PAIR_RAMP_OF[template];
+      const ramp = PAIR_RAMPS[rampName];
+      const layers = walkerPairLayers(key, "split", (k) => `m15pw/${k}`, { ramp });
+      const m = published(layers[0].src);
+      const left = published(layers[1].src);
+      const right = published(layers[1].right);
+      walker = toRgba8(
+        compositeLayers([{ data: await raw(m.file) }, { data: blendPair(await raw(left.file), await raw(right.file), W, H, layers[1].ramp), mask: pinline }], W, H),
+      );
+      if (rampName === "walkerRim" && !walker.equals(await raw(published(walkerBaseOf(key)).file))) {
+        throw new Error(`${template}/${key}: the m15pw pair recomposed on the walker's ramp is not the published m15pw/${key}`);
+      }
+      baseRel = rampName === "walkerRim" ? walkerBaseOf(key) : `m15pw/${key} at ${rampName}`;
+      sources = [
+        `m15pw/m.png@${m.sha.slice(0, 12)} (whole)`,
+        `(m15pw/${a}.png@${left.sha.slice(0, 12)} | m15pw/${b}.png@${right.sha.slice(0, 12)} across ${rampName} ${ramp[0]}→${ramp[1]} %W) through cc:${WALKER_PAIR_MASK.pinline}@${sha(pinlineFile).slice(0, 12)}${rampName === "walkerRim" ? ` (= m15pw/${key}.png, checked)` : ""}`,
+        `${modalRel}.png@${modal.sha.slice(0, 12)} (housing, strip)`,
+      ];
+      fileNames = ["m15pw/m.png", `m15pw/${a}.png`, `m15pw/${b}.png`, `cc:${WALKER_PAIR_MASK.pinline}`, `${modalRel}.png`];
+    } else {
+      baseRel = walkerBaseOf(key);
+      const base = published(baseRel);
+      walker = await raw(base.file);
+      sources = [`${baseRel}.png@${base.sha.slice(0, 12)}`, `${modalRel}.png@${modal.sha.slice(0, 12)} (housing, strip)`];
+    }
+    const toneKey = toneKeyOf(key);
     const changes = {};
     let out = Buffer.from(walker);
     if (back) {
-      const gains = backBarGains(key, MDFC_BACK_TONES);
-      out = toneBarsRgb(out, barMasks, gains, BACK_BAR_RAMP_LO[key], BACK_BAR_RAMP_HI);
+      const gains = backBarGains(toneKey, MDFC_BACK_TONES);
+      out = toneBarsRgb(out, barMasks, gains, BACK_BAR_RAMP_LO[toneKey], BACK_BAR_RAMP_HI);
       let toned = 0;
       for (let i = 0; i < out.length; i += 4) if (out[i] !== walker[i] || out[i + 1] !== walker[i + 1] || out[i + 2] !== walker[i + 2]) toned += 1;
       changes.bars = toned;
-      sources.push(`cc:${CC_PW_TITLE_MASK}@${sha(titleMaskFile).slice(0, 12)} (mask)`, `cc:${CC_PW_TYPE_MASK}@${sha(typeMaskFile).slice(0, 12)} (mask)`, ...ratioSources[key].map((s) => `${s} (dark ratio)`));
+      sources.push(`cc:${CC_PW_TITLE_MASK}@${sha(titleMaskFile).slice(0, 12)} (mask)`, `cc:${CC_PW_TYPE_MASK}@${sha(typeMaskFile).slice(0, 12)} (mask)`, ...ratioSources[toneKey].map((s) => `${s} (dark ratio)`));
     }
     // The rim bent onto print first: the housing, grafted over it, covers
     // its red with the drop's own feathered edge.
@@ -203,6 +264,16 @@ for (const template of templates) {
     // The published strip riders lie on it 1:1.
     const riderMiss = riderIdentity(out, piece, riderCut);
     if (riderMiss) throw new Error(`${template}/${key}: ${riderMiss} px of the strip differ from ${modalRel} inside the riders' cut`);
+    // A pair paints the GOLD tab (5.1d's split dress: the strip rider's own
+    // key is `m`, mdfcStripOwnKey) — the gold master's to the byte there.
+    if (pair) {
+      const goldMiss = riderIdentity(out, await raw(published(modalSourceOf(template, "m")).file), riderCut);
+      if (goldMiss) throw new Error(`${template}/${key}: ${goldMiss} px of the strip differ from the gold master's inside the riders' cut`);
+    }
+    // The shield the profile draws (m15pw/loyalty/<key>) is this master's cut.
+    const shield = cutThroughMask(out, loyaltyMask, W, SHIELD_BOX);
+    const theirs = await sharp(published(`m15pw/loyalty/${key}`).file).ensureAlpha().raw().toBuffer();
+    if (!theirs.equals(shield)) throw new Error(`${template}/${key}: the shield differs from m15pw/loyalty/${key}, which the profile draws`);
 
     const pngFile = path.join(outDir, template, `${key}.png`);
     fs.mkdirSync(path.dirname(pngFile), { recursive: true });
@@ -218,7 +289,7 @@ for (const template of templates) {
     }
     record.colors[key] = sources;
     record.changedPixels[key] = changes;
-    for (const src of sources) files.add(src.replace(/@.*/, ""));
+    for (const src of fileNames ?? sources.map((x) => x.replace(/@.*/, ""))) files.add(src);
     written++;
     console.log(`✓ ${template}/${key}  ${Object.entries(changes).map(([g, n]) => `${g} ${n}`).join(", ")}`);
   }
@@ -236,10 +307,13 @@ for (const template of templates) {
     .join("; ");
   record.notes = [
     `${def.label}: the walker frame (m15pw) with the modal double-faced pieces where print has them — STX #156 Rowan // Will, STX #153 Mila // Lukka, KHM #114 Valki // Tibalt and their promos (research 2026-12-05, design-backup/dfc-walkers): the housing m15mdfc's moved (+1…+4, −27…−28), the strip on m15mdfc's rows (dy 0 ± 1, chevron tip ≈ 700)${back ? ", the bars dark (STX #153 b Lukka's red 100 luma, ours 98), the ability box the front's" : ""}`,
-    "c = the see-through colourless walker (m15pw/c) with the see-through modal frame's pieces (m15mdfc*/c, TODO 5.11a) — a stand-in, no colourless modal walker was printed; no pairs and no crown",
+    "c = the see-through colourless walker (m15pw/c) with the see-through modal frame's pieces (m15mdfc*/c, TODO 5.11a) — a stand-in, no colourless modal walker was printed; no crown",
+    pairs
+      ? `the ten split pairs (TODO 5.13g, 2026-12-10; design-backup/walker-dfc-pairs): the same derivation over the m15pw gold-split pair recomposed at PAIR_RAMPS.${PAIR_RAMP_OF[template]} (${PAIR_RAMPS[PAIR_RAMP_OF[template]].join("→")} %W${back ? " — KHM #114 Tibalt and its prerelease, the only two-colour modal walker (tall, 5.13f), split wide: 43.0 / 50.6 / 58.2 %W at 10 / 50 / 90 %, the ▼ back's ramp" : " — no two-colour modal walker front was printed: as every walker front, the base m15pw/<pair> itself (checked)"}) with the modal pair master's housing (gold, its rim band the first colour, as KHM #114 prints it) and gold strip (the strip rider's own key m: the gold master's tab to the byte, checked)${back ? ", the bars toned as the gold back's (m's ratio and gain)" : ""}; no hybrid dress (none printed)`
+      : null,
     `the strip's pixels inside the 5.1c rider cut are ${def.modal}'s own (checked by the run), so the published ${def.modal}/strip/<key> riders draw on these masters 1:1 — no pieces of their own`,
-    "the loyalty shield is the walker master's, untouched: the profile draws m15pw/loyalty/<key>",
-  ];
+    "the loyalty shield is the walker master's, untouched: the profile draws m15pw/loyalty/<key> (a pair m15pw/loyalty/<pair>) — this master's cut to the byte (checked)",
+  ].filter(Boolean);
   record.sourceFiles = [...files].sort();
   provenance[template] = record;
 }

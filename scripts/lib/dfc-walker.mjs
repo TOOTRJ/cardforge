@@ -49,7 +49,25 @@
 // published m15dfcback's ▼ disc in it moved (0, −27.5): see V_DISC.
 //
 // Keys w u b r g m only: no colourless or artifact walker double-faced card
-// was ever printed (owner plan: no c / a). Pairs are 5.13g, tall twins 5.13f.
+// was ever printed (owner plan: no c / a). Tall twins are 5.13f.
+//
+// The PAIRS (TODO 5.13g, 2026-12-10; the walker pairs' recipe, #892, run
+// over each body's own masters): `<template>/<pair>` = the body's GOLD
+// master whole with its RIM — Card Conjurer's walker Pinline region, and
+// inside the pieces' rects the walker transform pack's own pinline masks
+// (the rim round the well, the notch, the mirrored ▼ well) — split between
+// the body's two colour masters, the first colour on the left. Print
+// (design-backup/walker-dfc-pairs: every two-colour 2015-frame printing of
+// each body against its masters) is the gold dress on all of them — the
+// stone and the bars (light on the front, dark on a dark back) the gold
+// master's, the rim round the left well the first colour's and round the
+// notch and the ▼ well the second's — and the rim splits as the walker's
+// on the front and the 2016–22 back (PAIR_RAMPS.walkerRim) but WIDE on the
+// ▼ back (PAIR_RAMPS.walkerDfcBackRim). No hybrid dress: a transform back
+// has no cost (its dress can never be the hybrid one), and no hybrid-cost
+// walker front was printed. Each pair's shield is cut out of its master
+// (the front publishes `loyalty/<pair>`; a back's cut is m15pw's
+// `loyalty/<pair>` to the byte — checked).
 //
 // The RIDERS (owner Q7: re-cut onto print before first use) — the spark
 // family's glyphs, which no profile drew before 5.13b:
@@ -98,6 +116,12 @@ export const CC_WALKER = Object.freeze({
   /** The regular walker title and type masks. */
   title: `${PW}/regular/planeswalkerMaskTitle.png`,
   type: `${PW}/regular/planeswalkerMaskType.png`,
+  /** The rim masks the pairs split through (TODO 5.13g, PAIR_RIM_PIECES):
+   *  the regular walker's Pinline, and the walker transform pack's own —
+   *  the back's (the well) and the front's (the well and the notch). */
+  regularPinline: `${PW}/regular/planeswalkerMaskPinline.png`,
+  pinline: `${PW}/transform/pinline.svg`,
+  pinlineFront: `${PW}/transform/pinlineFront.svg`,
   /** The loyalty shield's mask (m15pw's cut, SHIELD_BOX). */
   loyalty: `${PW}/maskLoyalty.png`,
   /** The icon glyphs (the m15 transform pack's: CC_RIDERS.dfcicon). */
@@ -173,6 +197,81 @@ export const V_DISC = Object.freeze({
  *  loyalty mask — it carries the notch's black where the frame body is cut
  *  away beside it; a back's cut is m15pw's to the byte. */
 export { SHIELD_BOX } from "./cc-frames.mjs";
+
+// ---------------------------------------------------------------------------
+// The pairs (TODO 5.13g).
+// ---------------------------------------------------------------------------
+
+/** The ten pairs every body publishes (printed order, first colour left). */
+export { TWO_COLOR_PAIRS as WALKER_PAIR_KEYS } from "./pair-ramp.mjs";
+
+/** The split ramp each body's rim takes (a PAIR_RAMPS name) — print,
+ *  de-shaded between each body's own two colour masters (2026-12-10):
+ *  the FRONT (SOI / MID / V17 / INR #230 Arlinn R|G, 20 fits) 46.1 / 50.5 /
+ *  55.0 %W at 10 / 50 / 90 %; the 2016–22 DARK left back (SOI / MID / V17
+ *  Arlinn R|G, V17 Garruk B|G, 17 fits) 45.2 / 49.6 / 54.9 — both the
+ *  walker's own rim; the ▼ back (INR #230 R|G, #197 B|G, MH3 #237 R|W, #242
+ *  G|U, #245 W|B, #247 U|R, #251 B|G and their prereleases, MOM #239 W|U and
+ *  its prerelease: 45 fits) 41.6 / 50.3 / 58.9 — wide. The spark back has no
+ *  two-colour print (ORI's five are mono, M19's Bolas three-colour): it
+ *  splits as the left back it shares its pack and years with. */
+export const PAIR_RAMP_OF = Object.freeze({
+  m15pwdfcfront: "walkerRim",
+  m15pwdfcbackspark: "walkerRim",
+  m15pwdfcbackleft: "walkerRim",
+  m15pwdfcback: "walkerDfcBackRim",
+});
+
+/** The rim's mask of each body: Card Conjurer's regular walker Pinline,
+ *  and inside the pieces' rects the walker transform pack's own pinline
+ *  (`transform/pinlineFront.svg` — the well and the notch — on the front,
+ *  `transform/pinline.svg` — the well — on a left back, the same MIRRORED
+ *  on the ▼ back, whose well is the front's mirrored), so the rim round a
+ *  piece splits with the rest of the rim and the piece's ring, disc and bar
+ *  end stay the gold master's. The two masks rasterise the same rim a
+ *  little apart (their anti-aliasing differs on ~9 k px of the frame, up to
+ *  110 levels), so inside each rect the switch is FEATHERED over
+ *  RIM_MASK_FEATHER px from the rect's edge — no step where the rim crosses
+ *  it. */
+export const PAIR_RIM_PIECES = Object.freeze({
+  m15pwdfcfront: Object.freeze({ mask: "pinlineFront", mirror: false, rects: Object.freeze([WELL_RECT, NOTCH_RECT]) }),
+  m15pwdfcbackspark: Object.freeze({ mask: "pinline", mirror: false, rects: Object.freeze([WELL_RECT]) }),
+  m15pwdfcbackleft: Object.freeze({ mask: "pinline", mirror: false, rects: Object.freeze([WELL_RECT]) }),
+  m15pwdfcback: Object.freeze({ mask: "pinline", mirror: true, rects: Object.freeze([Object.freeze(mirrorRect(WELL_RECT))]) }),
+});
+export const RIM_MASK_FEATHER = 8;
+
+/** The weight of the piece's mask at (x, y): 1 deep inside a piece rect,
+ *  falling linearly to 0 at its edge over `feather` px; 0 outside. */
+export function pieceWeightAt(x, y, rects, feather = RIM_MASK_FEATHER) {
+  let w = 0;
+  for (const r of rects) {
+    if (x < r.x0 || x >= r.x1 || y < r.y0 || y >= r.y1) continue;
+    const d = Math.min(x - r.x0, r.x1 - 1 - x, y - r.y0, r.y1 - 1 - y) + 1;
+    w = Math.max(w, Math.min(1, d / feather));
+  }
+  return w;
+}
+
+/** A body's rim mask (raw RGBA, alpha only): `regular` (Card Conjurer's
+ *  walker Pinline) blended into `piece` (the transform pack's pinline,
+ *  already mirrored for the ▼ back) by pieceWeightAt. */
+export function pairRimMask(regular, piece, rects, feather = RIM_MASK_FEATHER) {
+  const out = Buffer.alloc(W * H * 4);
+  for (let y = 0; y < H; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const o = (y * W + x) * 4 + 3;
+      const w = pieceWeightAt(x, y, rects, feather);
+      out[o] = w === 0 ? regular[o] : clamp8(regular[o] * (1 - w) + piece[o] * w);
+    }
+  }
+  return out;
+}
+
+/** Whether (x, y) lies inside one of `rects`. */
+export function inRects(x, y, rects) {
+  return rects.some((r) => x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1);
+}
 
 // ---------------------------------------------------------------------------
 // The riders (owner Q7).

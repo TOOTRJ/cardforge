@@ -16494,7 +16494,7 @@ spell modal backs' tone). Keys w u b r g m from their own masters; `c` the
 see-through colourless walker (`m15pw/c`) with the see-through modal frame's
 pieces (`m15mdfc*/c`, 5.11a) — a stand-in, no colourless modal walker was
 printed (its band is the modal frame's opaque grey over the walker's
-translucent rim). No pairs (4.6's walker pairs, then 5.13g), no crown (a
+translucent rim). The pairs came with 5.13g (below), no crown (a
 walker prints none). 28 objects (14 PNG + 14 WebP), each WebP's alpha its
 PNG's.
 
@@ -16544,7 +16544,7 @@ frames-fetch fetches their WebPs beside the PNGs (`FETCHED_WEBP_TEMPLATES`,
 **References** (`frame-references.json`): front `r` STX #156 a Rowan (+ its
 prerelease), back `r` STX #153 b Lukka (+ prerelease, The List); every other
 combo null — STX #156 b Will (u) prints the TALL box (5.13f) and KHM #114 b
-Tibalt is a B|R pair (5.13g). The pin check takes a walker-face printing on a
+Tibalt is a B|R pair on the TALL box (5.13f; its pair is 5.13g's, below). The pin check takes a walker-face printing on a
 walker body (a planeswalker on the face under test; any other face is
 refused by name) and the signature test holds their references to that
 until the registry names the bodies (5.13e). The rest are ticked by eye on
@@ -16553,7 +16553,7 @@ the review sheet (owner Q11; `design-backup/dfc-walkers/5.13c/`).
 **What waits:** the editor (5.13d: the table rows, the chips, the front's
 row editor keyed by the face type, the back's row editor as a view of its
 rules text — Q4), the import and registry (5.13e), the tall twins (5.13f),
-the pairs (5.13g), the holofoil stamp (m15pw's notch would paint over the
+the pairs (5.13g — built, below), the holofoil stamp (m15pw's notch would paint over the
 strip's chevron: a notch cut from these masters is its own piece — an owner
 question), and the borderless faces (5.13x).
 
@@ -16617,7 +16617,7 @@ Conjurer's regular walker frame byte for byte but its card-corner cut) with
 
 Keys w u b r g m only — no colourless or artifact walker double-faced card
 was printed (`colorlessFaceAllowed` refuses `c` on a walker body,
-`DFC_COLORLESS_WALKER`); the pairs are 5.13g, the tall twins 5.13f. Each
+`DFC_COLORLESS_WALKER`); the pairs are 5.13g's (below), the tall twins 5.13f. Each
 WebP's alpha equals its PNG's (the build checks it;
 `tests/unit/frames/dfc-walker-masters.test.ts` holds the published masters
 to m15pw's pixels outside the pieces).
@@ -16708,8 +16708,113 @@ Q11).
 
 **What waits:** the editor (5.13d: the chips, the back's loyalty and row
 view, the kinds' layout templates), the walker import (5.13e), the tall
-twins (5.13f) and the pairs (5.13g), the modal bodies (5.13c), the
+twins (5.13f), the modal bodies (5.13c), the
 borderless walker DFC bodies (Q9), the crown on a walker frame.
+
+### The walker double-faced bodies' pairs (5.13g)
+
+TODO 5.13g, 2026-12-10 (`feat/walker-dfc-pairs`; the owner started it on
+2026-12-10; plan `design-backup/dfc-walkers/research/data/pr-plan.json`;
+the print readings in `design-backup/walker-dfc-pairs/research/`, never in
+git). The two-colour pair masters of the SIX walker double-faced bodies
+(5.13b's four transform bodies, 5.13c's two modal ones), after the walker
+pairs (#892, "The planeswalker's pairs" above). An ADDITION under the owner
+rule: opt-in per card, no bump, no sweep, no badge, and no walker face is
+offered or saved before the editor (5.13d).
+
+- **What print does** (every two-colour 2015-frame walker DFC printing, 33
+  faces, each read at 1500 × 2100 against the BODY's own masters — the
+  walker pairs' de-shade):
+
+  | body | printings | dress | rim split (10 / 50 / 90 %W) |
+  |---|---|---|---|
+  | `m15pwdfcfront` | SOI #243, MID #211, V17 #3, INR #230 Arlinn (R\|G) + prerelease / List | gold | 46.1 / 50.5 / 55.0 — the walker's |
+  | `m15pwdfcbackleft` | the same Arlinns' backs (SOI / MID / V17), V17 #9 Garruk (B\|G) | gold (V17 #9: see below) | 45.2 / 49.6 / 54.9 — the walker's |
+  | `m15pwdfcback` | INR #230 / #197, MH3 #237 R\|W, #242 G\|U, #245 W\|B, #247 U\|R, #251 B\|G + prereleases, MOM #239 W\|U + prerelease | gold | 41.6 / 50.3 / 58.9 — WIDE |
+  | `m15pwmdfcback` | KHM #114 Tibalt (B\|R) + prerelease / List | gold | 43.0 / 50.6 / 58.2 — wide |
+  | `m15pwdfcbackspark`, `m15pwmdfcfront` | none (ORI's walkers are mono, M19's Bolas three-colour; STX's modal fronts mono) | — | — |
+
+  On every gold face the stone (the frame field) and both bars are the
+  gold master's — light on the front, the dark gold on a dark back — and
+  the rim splits, the first colour on the left: round the left well the
+  FIRST colour (share 0.85–1.15 of it on the rim pixels, the well's own
+  body gold), round the front's notch and the ▼ well the SECOND (0.83–1.04);
+  the modal back's housing gold with its rim band the first colour, its
+  right rim the second, its strip the FRONT's colour (the 5.1c rider). The
+  ▼ back's rim splits wide — 45 clean fits on 14 scans, interquartile
+  41.2–41.9 / 49.5–50.5 / 57.9–59.1, near M15's pinline — where the
+  front and the 2016–22 back split as the walker does: a new ramp,
+  `PAIR_RAMPS.walkerDfcBackRim` 39.5 → 61, shared by the modal back (its
+  two tall scans within 1.4 %W).
+- **Built — the transform bodies** (`scripts/build-dfc-walker-frames.mjs`,
+  data in `scripts/lib/dfc-walker.mjs`): the walker pairs' recipe
+  (`walkerPairLayers(pair, "split", fileOf, { ramp, pinline })` — the
+  options are new; m15pw's own call is unchanged) over the body's own
+  PUBLISHED masters: the gold master whole, the rim split between the two
+  colour masters across `PAIR_RAMP_OF` (the walker's rim on the front and
+  both left backs — the spark back has no two-colour print and takes its
+  pack's and years' — `walkerDfcBackRim` on the ▼ back). The rim is Card
+  Conjurer's walker Pinline everywhere but the pieces' rects, where it is
+  the walker transform pack's own pinline (`PAIR_RIM_PIECES`:
+  `transform/pinlineFront.svg` in the well and notch rects on the front,
+  `transform/pinline.svg` in the well rect on a left back, the same
+  MIRRORED in the mirrored rect on the ▼ back); the two masks rasterise
+  the same rim a little apart, so the switch is feathered over 8 px from
+  each rect's edge (`pairRimMask`, `pieceWeightAt`). The run refuses a
+  seam where the masks switch, and any pixel outside the rects (and a dark
+  back's toned bars) that is not the m15pw pair at the body's ramp — on the
+  walker's own ramp the published `m15pw/<pair>` to the byte.
+- **Built — the modal bodies** (`scripts/build-mdfc-walker-frames.mjs`,
+  `scripts/lib/mdfc-walker.mjs`): 5.13c's derivation run over a PAIR base —
+  the m15pw gold-split pair recomposed at the body's ramp (`PAIR_RAMP_OF`:
+  the walker's on the front, checked equal to the published `m15pw/<pair>`;
+  `walkerDfcBackRim` on the back) — with the published modal PAIR master's
+  pieces (`m15mdfcfront/<pair>`, `m15mdfcback/<pair>`: 5.1d's split dress,
+  the gold housing with its rim band in the first colour, the gold strip),
+  the rim bent from the base's own first-colour rim, and on the back the
+  gold bars' tone (`toneKeyOf`: `m`'s ratio and gain). The run checks, on
+  top of 5.13c's, that a pair's strip is the GOLD master's tab inside the
+  rider cut (`mdfcStripOwnKey` is `m` on a split pair, so the other face's
+  colour draws over it — Tibalt's black strip — and a gold other face draws
+  none) and that every key's shield cut is the m15pw shield its profile
+  draws.
+- **The profiles** (`lib/cards/template-layout.ts`, the six `PROFILES`
+  entries): `twoColorMasters: ["split"]` and `pairPlates: true` — the
+  front's own pair shields (`m15pwdfcfront/loyalty/<pair>`, cut out of each
+  pair master: its edge holds the second colour's rim and the notch's
+  black), every other body's m15pw's (`m15pw/loyalty/<pair>`, #892's; the
+  run checks the cut is it to the byte); the front's stamp slot
+  (`DFC_WALKER_HOLO_STAMP`) gains m15pw's ten pair notches
+  (`m15pwholostamp/<pair>`: the front pair's bottom rim is the m15pw pair's,
+  split on the walker's own ramp). No crown (no walker prints one).
+- **No hybrid dress.** A transform back has no cost, so the cost rule can
+  never pick it there; no hybrid-cost walker front was printed (Arlinn is
+  {2}{R}{G}, Tibalt {5}{B}{R}). A hybrid cost on any walker body draws the
+  split pair (`resolveTwoColor` falls back to the split dress). The one
+  printing that differs is **V17 #9 Garruk, the Veil-Cursed** (From the
+  Vault: Transform, 2017): its back splits the STONE (black left, green
+  right) under dark GREY bars — the ISD original's look; INR #197's 2025
+  reprint of the same back is gold. Kept nearest, an owner question.
+- **The tall faces** (MH3 #245 Sorin, #247 Ral and their prereleases, KHM
+  #114 Tibalt) print the tall box: their pairs are 5.13f's tall twins'. Their
+  rims, stone and bars read the same as the regular faces' (the table
+  above).
+- **Rollout:** `frame_style.twoColor` opt-in per card, as every pair — a
+  new two-colour walker face starts on (`anatomyDefaults` of a body with
+  pairs), a stored card keeps its look; an import follows its printing
+  (`printsTwoColorFrame`) once 5.13e names the bodies (today the import
+  drops a walker face: `dfc/walker`). No bump, no sweep, no badge.
+- **Verification:** a pair rides its body's `m` tick (4.6b's V-A); the owner
+  signs the sheet off (`design-backup/walker-dfc-pairs/`: each pair per
+  body beside its printings, at the same scale).
+- **Objects:** 140 — 60 masters and the front's 10 shields, PNG and WebP
+  (`design-backup/walker-dfc-pairs/promote-list.json`).
+  `tests/unit/frames/walker-dfc-pair-masters.test.ts` holds the recipe, the
+  profiles, the listing, the provenance and (with `FRAMES_BUILD_DIR`) the
+  pixels: the stone and bars gold, the rim's split at every top-rim column,
+  each piece's rim in its side's colour and its own body gold, the m15pw
+  pair outside the pieces, the front's bottom rim under the notch, the
+  modal housing and strip, the shields.
 
 ### The editor (5.2)
 

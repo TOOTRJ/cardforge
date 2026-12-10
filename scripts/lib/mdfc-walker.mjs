@@ -50,8 +50,23 @@
 // Keys: w u b r g m from their own masters; `c` the see-through colourless
 // walker (m15pw/c) with the see-through modal frame's pieces (m15mdfc*/c,
 // TODO 5.11a), a stand-in — no colourless modal walker was printed. No
-// pairs (two-colour walker frames are 4.6's walker pairs, then 5.13g) and no
 // crown (a walker prints none).
+//
+// The PAIRS (TODO 5.13g, 2026-12-10): the same derivation run over a PAIR
+// base — the m15pw gold-split pair (its gold master whole, its rim split
+// through Card Conjurer's walker Pinline; walkerPairLayers) at the body's
+// ramp — with the published modal PAIR master's pieces (m15mdfcfront/<pair>,
+// m15mdfcback/<pair>: 5.1d's split dress — the gold housing with its rim
+// band in the FIRST colour, the gold strip) and, on the back, the gold
+// bars' tone (`m`'s ratio and gain). Print (design-backup/walker-dfc-pairs):
+// KHM #114 Tibalt (B|R) and its prerelease — the only two-colour modal
+// walker, on the TALL box (5.13f) — print the gold stone and bars, the
+// housing gold with its rim band black (the first colour), the right rim
+// red, the strip the front's colour (the 5.1c rider), and the rim split
+// WIDE (43.0 / 50.6 / 58.2 %W at 10 / 50 / 90 %: PAIR_RAMPS.walkerDfcBackRim,
+// the ▼ back's); no two-colour modal walker FRONT was printed, so the front
+// splits as every walker front does (PAIR_RAMPS.walkerRim — and its base
+// is m15pw/<pair> to the byte: checked). No hybrid dress (none printed).
 //
 // Pure: no I/O. Every number here is DATA; no scan is read by a build.
 // ---------------------------------------------------------------------------
@@ -69,7 +84,18 @@ export const MDFC_WALKER_TEMPLATES = Object.freeze({
   m15pwmdfcback: Object.freeze({ role: "back", label: "modal walker back", modal: "m15mdfcback" }),
 });
 
-/** The walker master a key starts from. */
+/** The ten pairs (printed order, first colour left; TODO 5.13g). */
+export { TWO_COLOR_PAIRS as PAIR_KEYS } from "./pair-ramp.mjs";
+/** A key that is a pair (two colour letters). */
+export const isPairKey = (key) => key.length === 2;
+/** The key whose bar tone a key's back takes: a pair's bars are gold. */
+export const toneKeyOf = (key) => (isPairKey(key) ? "m" : key);
+/** The split ramp each body's pairs take (a PAIR_RAMPS name; see above). */
+export const PAIR_RAMP_OF = Object.freeze({ m15pwmdfcfront: "walkerRim", m15pwmdfcback: "walkerDfcBackRim" });
+
+/** The walker master a key starts from (a pair's is RECOMPOSED at the
+ *  body's ramp from m15pw's gold and colour masters — the published
+ *  m15pw/<pair> on the walker's own ramp). */
 export const walkerBaseOf = (key) => `m15pw/${key}`;
 /** The published modal master a key's pieces come from. */
 export const modalSourceOf = (template, key) => `${MDFC_WALKER_TEMPLATES[template].modal}/${key}`;
