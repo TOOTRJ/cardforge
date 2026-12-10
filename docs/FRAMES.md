@@ -14009,13 +14009,16 @@ addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
   Customize's looks, Re-art, the deck remix) and the frame-compare preview
   (`importedWhiteDrawn`) leave any other printing's white off there, and keep
   it on the 1997 and 2003 frames exactly as main: a Revised card put on the 1997 frame is
-  white, a Seventh Edition card put on the 1993 frame is black. (Not yet a hand switch on the Frame step AFTER the creator's import has
-  landed — TODO 4.30d: the creator keeps no copy of the printing, so the
-  form's border stays what the landing gave it. A Revised-era card landed
-  black on the 1993 frame stays black when switched to the 1997 / 2003
-  frames, where main kept a white it held; a 5ED–9ED white card switched
-  onto the 1993 frame shows and saves Unlimited's white there, where main
-  drew black.) A logged `era/1993+border`
+  white, a Seventh Edition card put on the 1993 frame is black. So does a
+  frame change AFTER the creator's import has landed (TODO 4.30d,
+  `useImportedBorderFollow`, `components/creator/use-imported-border.ts`):
+  a NEW card keeps the printing's two facts from the import and, on every
+  frame move (a Frame-step pick, a kind change), sets the border
+  `importedAnatomy` gives the new frame (through `frameStyleWithPick`) —
+  never at the landing itself (an untouched import stays the import), never
+  on an edit or a remix; a pick on the Border row (it sticks), Start over,
+  another card, an idea or AI fill that names the card and the next import
+  forget it. A logged `era/1993+border`
   row from 2ED reads answered on the admin page; Revised's and later stay
   open. The 1993 frame's GOLD (the Pro Tour Collector Set) is 4.69's, not
   built.
@@ -14025,7 +14028,8 @@ addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
   (real bakes on the git masters: the rings, the face moved pixel for pixel
   at HD and 750, the mark and the footer text, black cards byte for byte,
   print, bleed, the print art's box, foil), `white-border-1993-preview
-  .test.tsx`, `white-border-1993-import.test.ts`; 12 visual cases
+  .test.tsx`, `white-border-1993-import.test.ts`,
+  `creator-import-border-frame-switch.test.tsx` (4.30d); 12 visual cases
   (`agclassic/…@white…`, `alphaland/…@white…`) and two parity cases
   (`agclassic/r/creature-short@white`, `alphaland/g/land-short@white`).
 
