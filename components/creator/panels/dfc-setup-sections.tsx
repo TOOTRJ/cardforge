@@ -9,7 +9,11 @@
 //     The body follows the type — the land front for a land, the walker
 //     front for a planeswalker, the spell front for the rest
 //     (dfcFrontBodyFor) — so a hand-made modal card can be ZNR's spell //
-//     land. The orchestrator writes both and keeps the colour verified.
+//     land. The orchestrator writes both and keeps the colour verified. A
+//     planeswalker front types its back a planeswalker too, so its chip
+//     lights only where the walker front AND the walker back body behind it
+//     are verified in the card's colours (#904's note: else the card lands
+//     where it can't save).
 //   • DfcIconFamilySection — a transform card's icon family: today's ▲ / ▼
 //     (`arrows`, the default — owner Q5: every transform printed since
 //     2022-11), the sun / moon, the full moon / Emrakul, the compass / land
@@ -17,7 +21,8 @@
 //     (lib/cards/dfc.ts bodyFor): the four left families move the back's
 //     icon to the left well. The spark / planeswalker pair (TODO 5.13a) is
 //     offered only with a planeswalker back (owner Q3) and never on the land
-//     front (5.13d). A modal card's housing has no family.
+//     front (5.13d) nor on a walker front (#904, owner Q2:
+//     dfcFamilyFitsFront). A modal card's housing has no family.
 //
 // Both are chip rows in existing sections of the stepper; nothing moves
 // (6.29 stays last). The family chips are rendered again on the Identity
@@ -35,13 +40,16 @@ import {
   DEFAULT_DFC_LOOK,
   DFC_ICON_FAMILY_VALUES,
   WALKER_BACK_DFC_ICON,
+  bodyFor,
   dfcFaceTypeOffered,
   dfcFamilyFitsBack,
   dfcFamilyFitsFront,
   isDfcIconFamily,
+  wornDfcFamily,
   type DfcIconFamily,
   type DfcLook,
 } from "@/lib/cards/dfc";
+import { dfcFamilyOf } from "@/lib/cards/dfc-gate";
 import {
   DFC_FACE_TYPES,
   KIND_DEFS,
@@ -62,6 +70,13 @@ export const DFC_ICON_FAMILY_COPY: Record<DfcIconFamily, { label: string; descri
   spark: { label: "Spark / planeswalker", description: "Magic Origins' planeswalkers: the spark on the front, the planeswalker icon at the left of the back" },
 };
 
+/** Why the Front face's Planeswalker chip is off where the walker front and
+ *  the walker back body behind it are verified together in some colour, but
+ *  not in this card's (#904's note: a planeswalker front types its back a
+ *  planeswalker, which must save too). */
+export const WALKER_FACES_NOT_IN_COLOUR =
+  "The planeswalker faces aren't verified in this card's colours yet — pick another colour first";
+
 export function DfcFaceTypeSection({
   kind,
   cardType,
@@ -69,6 +84,8 @@ export function DfcFaceTypeSection({
   verifiedKeys,
   onPick,
   look = DEFAULT_DFC_LOOK,
+  family = null,
+  backColorKey = null,
 }: {
   kind: CardKind;
   cardType: CardType | "" | null | undefined;
@@ -78,6 +95,13 @@ export function DfcFaceTypeSection({
   /** The card's look (TODO 5.7): a borderless card keeps it — a type with
    *  no borderless front (a land) is off. */
   look?: DfcLook;
+  /** The card's icon family (frame_style.dfcIcon; absent reads as `arrows`):
+   *  a transform walker front's back body is the family's (the spark's
+   *  reads as the arrows there — wornDfcFamily, #904 owner Q2). */
+  family?: DfcIconFamily | string | null;
+  /** The colour key the BACK wears once a planeswalker front types it a
+   *  planeswalker — its own colour, or null where it follows the front. */
+  backColorKey?: FrameColorKey | null;
 }) {
   const current = (cardType || KIND_DEFS[kind].cardType) as CardType;
   const layout = dfcLayoutForKind(kind);
@@ -98,6 +122,29 @@ export function DfcFaceTypeSection({
       (option.value === current ||
         ["w", "u", "b", "r", "g", "c", "m"].some((k) => isFrameComboAvailable(body, k, verifiedKeys)));
     const inColour = body !== null && isFrameComboAvailable(body, colorKey, verifiedKeys);
+    // A PLANESWALKER front turns into a planeswalker (TODO 5.13d — the pick
+    // types the back so): its chip lights only where, in the card's colours,
+    // the walker front AND the walker back body the card's choices put
+    // behind it are verified — the kind chips' rule, a front AND its back
+    // (kindHasAvailableFrame) — never on a colour switch, or the card lands
+    // where it can't save (#904's note). The chip already picked stays.
+    if (option.value === "planeswalker" && option.value !== current && body !== null && layout !== null) {
+      const walkerBack = bodyFor(layout, "back", "planeswalker", wornDfcFamily(dfcFamilyOf(family), "planeswalker", body), look);
+      const pairIn = (key: string) =>
+        walkerBack !== null &&
+        isFrameComboAvailable(body, key, verifiedKeys) &&
+        isFrameComboAvailable(walkerBack, backColorKey ?? key, verifiedKeys);
+      if (!pairIn(colorKey)) {
+        const elsewhere = ["w", "u", "b", "r", "g", "c", "m"].some(pairIn);
+        return {
+          ...option,
+          description: elsewhere ? WALKER_FACES_NOT_IN_COLOUR : "Frames awaiting verification",
+          leading: <FrameThumb template={body} colorKey={colorKey} type={{ cardType: option.value }} />,
+          disabled: true,
+          badge: elsewhere ? undefined : <SoonBadge />,
+        };
+      }
+    }
     return {
       ...option,
       description: !available
@@ -165,14 +212,16 @@ export function DfcIconFamilySection({
    *  walker faces' editor, it is a chip over a planeswalker back). */
   backFaceType?: string | null;
   /** The card's FRONT template: the spark is never on the land front (TODO
-   *  5.13d — print never made it; dfcFamilyFitsFront). */
+   *  5.13d) nor on a walker front (#904, owner Q2) — print made neither;
+   *  dfcFamilyFitsFront. */
   frontTemplate?: string | null;
 }) {
   // (A family the save takes: lib/cards/walker-faces.ts SAVED_DFC_ICON_FAMILY_VALUES.)
   const current: DfcIconFamily = isDfcIconFamily(family) ? family : "arrows";
   // The spark: only where the save takes it (isDfcIconFamily), only over a
   // planeswalker back (owner Q3, the gate's rule) and never on the land
-  // front (TODO 5.13d) — but shown while the card wears it (a stored row).
+  // front (TODO 5.13d) or a walker front (#904, owner Q2) — but shown while
+  // the card wears it (a stored row).
   const offered = DFC_ICON_FAMILY_VALUES.filter(
     (value) =>
       value !== WALKER_BACK_DFC_ICON ||

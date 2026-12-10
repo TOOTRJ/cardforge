@@ -1526,15 +1526,16 @@ export function CardCreatorForm({
     : null;
   const savedDfcFamily: DfcIconFamily = savedDfcIconOf({ frameStyle: watched.frame_style });
   // The spark is a walker back's alone (owner Q3) and never on the land
-  // front (TODO 5.13d). Where the card holds it anyway — a stored row a
-  // direct API write gave a creature back (#895's R1) — the BACK's body is
-  // derived from the default family, as the server's gate reads it
-  // (wornDfcFamily: the preview draws the back the bake draws, the payload
-  // names the body the save keeps). A NEW card or a REMIX (a create on the
-  // server, where no pin holds) whose spark stops fitting — its back leaves
-  // the planeswalker, its front becomes a land, a stored row remixed — goes
-  // back to the arrows as the spark's chip leaves the row; an EDIT keeps the
-  // stored key (its types are locked, and the gate's pin keeps it).
+  // front (TODO 5.13d) nor on a walker front (#904, owner Q2). Where the
+  // card holds it anyway — a stored row a direct API write gave a creature
+  // back (#895's R1) — the BACK's body is derived from the default family,
+  // as the server's gate reads it (wornDfcFamily: the preview draws the
+  // back the bake draws, the payload names the body the save keeps). A NEW
+  // card or a REMIX (a create on the server, where no pin holds) whose spark
+  // stops fitting — its back leaves the planeswalker, its front becomes a
+  // land or a planeswalker, a stored row remixed — goes back to the arrows
+  // as the spark's chip leaves the row; an EDIT keeps the stored key (its
+  // types are locked, and the gate's pin keeps it).
   const dfcFamily: DfcIconFamily = battleCard
     ? savedDfcFamily
     : wornDfcFamily(savedDfcFamily, watched.back_face.card_type, watched.frame_style?.template);
@@ -6847,7 +6848,7 @@ export function CardCreatorForm({
                     family={watched.frame_style?.dfcIcon ?? null}
                     look={dfcLookOf(watched.frame_style?.template)}
                     // The spark over a walker back only, never on the land
-                    // front (owner Q3, TODO 5.13d).
+                    // or a walker front (owner Q3, TODO 5.13d, #904 Q2).
                     backFaceType={watched.back_face.card_type}
                     frontTemplate={watched.frame_style?.template}
                     onChange={(next) => setValue("frame_style.dfcIcon", next, { shouldDirty: true })}

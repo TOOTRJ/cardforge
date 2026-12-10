@@ -19,12 +19,14 @@ import {
   dfcFaceTypeHasBody,
   dfcFaceTypeOffered,
   dfcFamilyFitsBack,
+  dfcFamilyFitsFront,
   dfcIconFamilyForBackBody,
   dfcIconFamilyFromEffects,
   frontBodyFor,
   isDeclaredDfcBody,
   isDfcIconFamily,
   transformBackBodyFor,
+  wornDfcFamily,
   WALKER_FACES_IN_CREATOR,
 } from "@/lib/cards/dfc";
 import { DFC_ICON_GLYPHS, dfcIconGlyph } from "@/lib/cards/dfc-icons";
@@ -36,6 +38,7 @@ import {
   DFC_SAGA_FRONT_NO_WALKER_BACK,
   DFC_SPARK_NEEDS_WALKER_BACK,
   DFC_SPARK_NOT_ON_LAND_FRONT,
+  DFC_SPARK_NOT_ON_WALKER_FRONT,
   dfcFamilyOf,
   dfcFrontColorError,
   dfcFrontTypeError,
@@ -367,6 +370,33 @@ describe("the gates (5.13b: a walker face on its bodies, where verified)", () =>
       field: "frame_style",
       message: DFC_SPARK_NOT_ON_LAND_FRONT,
     });
+    // …nor on a WALKER front (#904, owner Q2: ORI's and M19's spark fronts
+    // are creatures), in its own words.
+    expect(resolveDfcBackFace({ frontTemplate: "m15pwdfcfront", back: BACK, family: "spark", frontColorIdentity: ["white"], verifiedKeys: VERIFIED })).toEqual({
+      ok: false,
+      field: "frame_style",
+      message: DFC_SPARK_NOT_ON_WALKER_FRONT,
+    });
+    // Every other family on the walker front saves, the back on its family's
+    // walker body.
+    for (const family of DFC_NON_WALKER_ICON_FAMILIES) {
+      const ok = resolveDfcBackFace({ frontTemplate: "m15pwdfcfront", back: BACK, family, frontColorIdentity: ["white"], verifiedKeys: VERIFIED });
+      expect(ok.ok && ok.back?.frame_style, family).toEqual({ template: family === "arrows" ? "m15pwdfcback" : "m15pwdfcbackleft" });
+    }
+  });
+
+  it("the front side of the spark rule is ONE function: the spark fits the spell fronts alone — never the land or a walker front (#904, owner Q2); every other family fits every front", () => {
+    for (const front of FRONTS) {
+      const kind = dfcBodyFaceKind(front);
+      expect(dfcFamilyFitsFront(WALKER_BACK_DFC_ICON, front), front).toBe(kind === "spell");
+      for (const family of DFC_NON_WALKER_ICON_FAMILIES) expect(dfcFamilyFitsFront(family, front), `${front}/${family}`).toBe(true);
+    }
+    // A stored spark the front can't wear is read as the default family
+    // (the gate's legacy pin, the creator's derivation).
+    expect(wornDfcFamily("spark", "planeswalker", "m15pwdfcfront")).toBe(DEFAULT_DFC_ICON);
+    expect(wornDfcFamily("spark", "planeswalker", "m15dfclandfront")).toBe(DEFAULT_DFC_ICON);
+    expect(wornDfcFamily("spark", "planeswalker", "m15dfcfront")).toBe("spark");
+    expect(wornDfcFamily("sunmoon", "planeswalker", "m15pwdfcfront")).toBe("sunmoon");
   });
 });
 

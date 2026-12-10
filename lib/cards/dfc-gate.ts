@@ -12,8 +12,8 @@
 //     dfcFaceTypeSavable — wave 1's six and, since the walker faces' editor
 //     (TODO 5.13d, lib/cards/walker-faces.ts), a planeswalker — and never a
 //     combo print never made: a walker front's back is a walker, the saga
-//     front's never one, no spark on the land front (dfcBackTypeRefusal,
-//     dfcFamilyFitsFront);
+//     front's never one, no spark on the land front nor on a walker front
+//     (dfcBackTypeRefusal, dfcFamilyFitsFront);
 //   • its body is `bodyFor(layout, "back", back type, family)` — on a
 //     create filled in when the payload names none and refused when it
 //     names another; the stored template is always the derived one;
@@ -126,7 +126,7 @@ export type DfcBackGateField =
   | "back_face.card_type"
   | "back_face.color_identity"
   /** The card's own family on its front (TODO 5.13d: the spark on the land
-   *  front). */
+   *  front, or on a walker front). */
   | "frame_style";
 
 export type DfcBackGateResult =
@@ -236,7 +236,12 @@ export const DFC_WALKER_FRONT_NEEDS_WALKER_BACK =
 export const DFC_SAGA_FRONT_NO_WALKER_BACK =
   "A transforming saga's back face can't be a planeswalker — pick another type.";
 export const DFC_SPARK_NOT_ON_LAND_FRONT =
-  "The spark icons are printed only on a creature or planeswalker front — pick another icon pair, or another front type.";
+  "The spark icons are never printed on a land front — pick another icon pair, or another front type.";
+/** …nor on a PLANESWALKER front (#904, owner Q2): ORI's and M19's spark
+ *  fronts are creatures; a walker front over the spark back was never
+ *  printed. */
+export const DFC_SPARK_NOT_ON_WALKER_FRONT =
+  "The spark icons are never printed on a planeswalker front — pick another icon pair, or another front type.";
 
 /** The words of a back type the front refuses (dfcBackTypeRefusal). */
 export function dfcBackTypeRefusalMessage(refusal: "walker-front" | "saga-front"): string {
@@ -412,14 +417,16 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
   // back is the default's whatever the key says.
   let family = body?.battle ? DEFAULT_DFC_ICON : dfcFamilyOf(input.family);
   // The spark family is a walker back's alone (TODO 5.13a, owner Q3), and
-  // never on the land front (TODO 5.13d). A STORED spark an edit leaves
-  // where it is — a row a direct API write gave it over another back, or on
-  // the land front, before 5.13d — reads as the default family, as it did
-  // then (the legacy pin: an edit that touches neither the family nor the
-  // front is never newly refused; its face still DRAWS the spark, 5.13b). A
+  // never on the land front (TODO 5.13d) nor on a walker front (#904, owner
+  // Q2). A STORED spark an edit leaves where it is — a row a direct API
+  // write gave it over another back, or on the land front, before 5.13d; a
+  // walker front saved with it between #904 and its refusal — reads as the
+  // default family, as it did then (the legacy pin: an edit that touches
+  // neither the family nor the front is never newly refused; its face still
+  // DRAWS the spark, 5.13b, and its back keeps its stored body below). A
   // create, an edit that sets the family, and an edit that MOVES the front
-  // (a crafted frame_style patch onto the land front, keeping the spark)
-  // are judged.
+  // (a crafted frame_style patch onto the land or the walker front, keeping
+  // the spark) are judged.
   const frontStays =
     input.stored !== undefined &&
     (input.stored.frontTemplate === undefined || normalizeFrameTemplate(input.stored.frontTemplate) === front);
@@ -429,7 +436,11 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
     } else if (!dfcFamilyFitsBack(family, backType)) {
       return { ok: false, field: "back_face.frame_style", message: DFC_SPARK_NEEDS_WALKER_BACK };
     } else {
-      return { ok: false, field: "frame_style", message: DFC_SPARK_NOT_ON_LAND_FRONT };
+      return {
+        ok: false,
+        field: "frame_style",
+        message: dfcBodyFaceKind(front) === "walker" ? DFC_SPARK_NOT_ON_WALKER_FRONT : DFC_SPARK_NOT_ON_LAND_FRONT,
+      };
     }
   }
   // The back follows the front's look (TODO 5.7): a borderless front's back

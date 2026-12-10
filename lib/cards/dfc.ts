@@ -141,12 +141,20 @@ export function dfcFamilyFitsBack(family: DfcIconFamily, backFaceType: string | 
 }
 
 /** Whether a transform card may wear `family` on its FRONT `frontTemplate`
- *  (TODO 5.13d — a combo print never made): the spark never on the LAND
- *  front. Every spark front is a creature (ORI's five, M19's Bolas); on the
- *  land front — one master under every key — its rider would draw the
- *  artifact stand-in's tint (`dfcicon/spark/a`), never printed. */
+ *  (TODO 5.13d — the combos print never made): the spark never on the LAND
+ *  front, nor on a WALKER front (#904, owner Q2). Every spark front is a
+ *  creature (ORI's five, M19's Bolas): on the land front — one master under
+ *  every key — its rider would draw the artifact stand-in's tint
+ *  (`dfcicon/spark/a`); a planeswalker front with the spark glyph over the
+ *  spark back was never printed either. The gate refuses both
+ *  (lib/cards/dfc-gate.ts: DFC_SPARK_NOT_ON_LAND_FRONT /
+ *  DFC_SPARK_NOT_ON_WALKER_FRONT), the creator offers neither
+ *  (DfcIconFamilySection), and wornDfcFamily reads a stored one as the
+ *  default. */
 export function dfcFamilyFitsFront(family: DfcIconFamily, frontTemplate: FrameTemplate | string | null | undefined): boolean {
-  return family !== WALKER_BACK_DFC_ICON || dfcBodyFaceKind(frontTemplate) !== "land";
+  if (family !== WALKER_BACK_DFC_ICON) return true;
+  const kind = dfcBodyFaceKind(frontTemplate);
+  return kind !== "land" && kind !== "walker";
 }
 
 /** The family a transform card's BACK body is derived from: its own where
