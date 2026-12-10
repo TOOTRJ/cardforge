@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import printingsData from "../cards/fixtures/reference-printings.json";
+import { frameArtBrief } from "@/lib/ai/frame-art-brief";
 import { frameAnatomyOf } from "@/lib/cards/anatomy";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
 import { CROWN_REFERENCES } from "@/lib/cards/crown";
@@ -145,6 +146,11 @@ describe("the server's gate", () => {
 });
 
 describe("AI and random frames (resolveGeneratedFrame)", () => {
+  it("asks the AI for extended art's wide composition, as the extended-art frame does", () => {
+    expect(frameArtBrief("extendedartvehicle")).toBe(frameArtBrief("extendedart"));
+    expect(frameArtBrief("extendedartvehicle")).not.toBe(frameArtBrief("m15vehicle"));
+  });
+
   const face = { cardType: "artifact", subtypes: ["Vehicle"], title: "Reckoner Bankbuster", power: "4", toughness: "4" };
 
   it("never draws it at random, but takes it when asked for by name", () => {

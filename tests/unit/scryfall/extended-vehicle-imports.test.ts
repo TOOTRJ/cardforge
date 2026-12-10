@@ -182,6 +182,20 @@ describe("the registry's extendedart/vehicle rule", () => {
     }
   });
 
+  it("an etched or inverted extended-art Vehicle (none printed) keeps the extended-art rule and its gaps", () => {
+    const base = printing("neo-499");
+    for (const [label, over] of [
+      ["etched", { frame_effects: ["extendedart", "etched"], finishes: ["etched"] }],
+      ["inverted", { frame_effects: ["extendedart", "inverted"] }],
+    ] as const) {
+      const card = scryfallCardSchema.parse({ ...base, id: "00000000-0000-4000-8000-000000000499", collector_number: "9499", ...over }) as ScryfallCard;
+      const match = frameMatchFromScryfall(card);
+      expect(match.signature, label).not.toBe("extendedart/vehicle");
+      expect(match.onceVerified, label).not.toBe("extendedartvehicle");
+      expect(withVerification(match, "c", STATES.all!).template, label).not.toBe("extendedartvehicle");
+    }
+  });
+
   it("a hybrid Vehicle (none printed) stays nearest on it once verified: the frame draws no hybrid dress", () => {
     const base = printing("mkm-417");
     const hybrid = scryfallCardSchema.parse({ ...base, id: "00000000-0000-4000-8000-0000000004a7", collector_number: "9417", mana_cost: "{1}{U/R}{U/R}" }) as ScryfallCard;
