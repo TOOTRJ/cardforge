@@ -93,7 +93,8 @@ describe("the subtype dress", () => {
     // (…and their textured looks, PR 3 — and the Universes Beyond Vehicle,
     // TODO 4.25 follow-up: a pick.)
     expect(FRAME_TEMPLATE_VALUES.filter(isSubtypeDress)).toEqual(
-      ["m15vehicle", "m15station", "m15stationland", "m15ubvehicle", "m15borderlessstation", "class", "case", "classnyx", "casenyx", "extendedartstation"].sort(
+      // (…and its extended-art dress, a 4.25 follow-up.)
+      ["m15vehicle", "m15station", "m15stationland", "m15ubvehicle", "extendedartubvehicle", "m15borderlessstation", "class", "case", "classnyx", "casenyx", "extendedartstation"].sort(
         (a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never),
       ),
     );

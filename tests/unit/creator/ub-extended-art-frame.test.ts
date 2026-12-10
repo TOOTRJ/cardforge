@@ -231,9 +231,19 @@ describe("imports follow the printing (the registry's ub/extendedart rule)", () 
       const patch = mapScryfallToFormPatch(printing(key));
       expect(finalizeImportMatch(patch, EVERY), key).toEqual(finalizeImportMatch(patch, NO_UBX));
     }
-    // A Vehicle keeps the Vehicle rule's stand-in; a layout or a double-faced
-    // card its own body.
-    for (const key of ["pip-964", "who-1046", "fin-513", "fic-173"]) {
+    // A Vehicle has a frame of its own (its extended-art dress, a 4.25
+    // follow-up: the `ub/extendedart/vehicle` rule — tests/unit/scryfall/
+    // ub-extended-vehicle-imports.test.ts), never the spell frame.
+    for (const key of ["pip-964", "who-1046"]) {
+      const match = frameMatchFromScryfall(printing(key));
+      expect(match.signature, key).toBe("ub/extendedart/vehicle");
+      expect(match.onceVerified, key).toBe("extendedartubvehicle");
+      const patch = mapScryfallToFormPatch(printing(key));
+      expect(finalizeImportMatch(patch, EVERY).frame_template, key).toBe("extendedartubvehicle");
+      expect(finalizeImportMatch(patch, NO_UBX).frame_template, key).not.toMatch(/^extendedartub/);
+    }
+    // A layout or a double-faced card keeps its own body.
+    for (const key of ["fin-513", "fic-173"]) {
       const match = frameMatchFromScryfall(printing(key));
       expect(match.signature, key).not.toMatch(/^ub\/extendedart/);
       expect(match.onceVerified === "extendedartub" || match.onceVerified === "extendedartubland", key).toBe(false);
@@ -329,7 +339,9 @@ describe("a colourless card wears the spell frame only as an artifact (its `c` i
     // artifact frame: every colourless 2024 printing is an artifact — and
     // the mutate frame, TODO 4.7's mutate, whose `c` is the silver artifact
     // frame: no colourless mutate card is printed, owner 2026-12-09.)
-    expect(FRAME_TEMPLATE_VALUES.filter(colorlessIsArtifactFrame)).toEqual(["m15mutate", "mh2sketch", "extendedartub", "futuretextless", "futurereprint"]);
+    // (…and the extended-art Universes Beyond Vehicle, a 4.25 follow-up:
+    // extendedartub's `c`, the artifact frame — a Vehicle is an artifact.)
+    expect(FRAME_TEMPLATE_VALUES.filter(colorlessIsArtifactFrame)).toEqual(["m15mutate", "mh2sketch", "extendedartub", "extendedartubvehicle", "futuretextless", "futurereprint"]);
     for (const key of ["w", "u", "b", "r", "g", "m"]) expect(colorlessFrameFits("extendedartub", key, { cardType: "creature" }), key).toBe(true);
     expect(colorlessFrameFits("extendedartub", "c", { cardType: "artifact" })).toBe(true);
     expect(colorlessFrameFits("extendedartub", "c", { cardType: "creature", supertype: "Artifact" })).toBe(true);

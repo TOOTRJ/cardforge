@@ -261,6 +261,10 @@ describe("frame reference registry", () => {
       // makes red or green mana alone printed it.
       "extendedartubland/r",
       "extendedartubland/g",
+      // …and its Vehicle's extended-art dress (a 4.25 follow-up): no blue
+      // or green print.
+      "extendedartubvehicle/u",
+      "extendedartubvehicle/g",
       // The Universes Beyond Vehicle (a 4.25 follow-up): no green Universes
       // Beyond Vehicle printed.
       "m15ubvehicle/g",
@@ -329,7 +333,9 @@ describe("frame reference registry", () => {
     //   documented null).
     // + 5.13b's four transform planeswalker bodies (their nulls above).
     // + 5.13c's modal walker bodies (red referenced on each).
-    expect(m15Templates.length).toBe(101);
+    // + the extended-art Universes Beyond Vehicle (a 4.25 follow-up; no
+    //   blue or green print — the documented nulls).
+    expect(m15Templates.length).toBe(102);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

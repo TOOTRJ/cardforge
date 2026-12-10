@@ -223,7 +223,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // split's — the fuse bar is always centred.)
     // (…and the futureshifted pair's 2024 redrawing, TODO 4.15d, as 2007's.)
     // (…and the Universes Beyond Vehicle, a 4.25 follow-up, as m15ubartifact.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(106);
+    // (…and the extended-art Universes Beyond Vehicle, a 4.25 follow-up, as extendedartub.)
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(107);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

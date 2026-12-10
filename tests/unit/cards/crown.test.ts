@@ -58,7 +58,7 @@ describe("which card draws the crown", () => {
       "extendedartstation", "m15borderlessstation",
       // The Universes Beyond extended-art frames (TODO 4.25): the floating
       // Universes Beyond crown band.
-      "extendedartub", "extendedartubland",
+      "extendedartub", "extendedartubland", "extendedartubvehicle",
       // …and extended art's Nyx and snow dresses (TODO 4.72): the floating
       // crown with the starfield strip, and extended art's own band.
       "extendedartnyx", "extendedartsnow",

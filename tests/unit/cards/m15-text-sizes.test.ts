@@ -134,7 +134,9 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 5.13b's four transform planeswalker bodies (new templates:
     // no bump).
     // …and TODO 5.13c's modal walker bodies (new templates: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(126);
+    // …and the extended-art Universes Beyond Vehicle (a 4.25 follow-up: a
+    // new template, no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(127);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -295,6 +297,8 @@ describe("one M15-era display size (layout v32)", () => {
         // template on m15ubartifact's (CC M15) row.
         t === "m15ubvehicle" ||
         t === "extendedartubland" ||
+        // …and its Vehicle's extended-art dress (a 4.25 follow-up).
+        t === "extendedartubvehicle" ||
         // …and the borderless light box (TODO 4.37), a new template on the
         // dark borderless frame's (CC M15) row.
         t === "m15borderlesslight" ||
@@ -579,6 +583,8 @@ describe("baselines (TextSlot.dy)", () => {
     // 'Universes Beyond (Extended art)' pack on the extended twins' slots.
     ["extendedartub", base.title, cc],
     ["extendedartubland", base.title, cc],
+    // …and its Vehicle (a 4.25 follow-up): extendedartub's slots.
+    ["extendedartubvehicle", base.title, cc],
     // Extended art's Nyx and snow dresses (TODO 4.72): extendedart's slots.
     ["extendedartnyx", base.title, cc],
     ["extendedartsnow", base.title, cc],

@@ -390,7 +390,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       "prototype",
       // …and the Universes Beyond extended-art frames (TODO 4.25): the
       // floating Universes Beyond crown band and their twins' pairs.
-      "extendedartub", "extendedartubland",
+      "extendedartub", "extendedartubland", "extendedartubvehicle",
       // …and extended art's Nyx and snow dresses (TODO 4.72): the floating
       // crown with the starfield strip, and extended art's own band.
       "extendedartnyx", "extendedartsnow",
@@ -523,6 +523,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // twins' dresses over the pack's own masters.
       extendedartub: ["split", "hybrid"],
       extendedartubland: ["split"],
+      // …and its Vehicle (a 4.25 follow-up): the split over the bronze frame.
+      extendedartubvehicle: ["split"],
       // Extended art's Nyx dress (4.72): the gold-split over the gold starfield.
       extendedartnyx: ["split"],
       // The Prepare frame (4.26): m15's two dresses with the page.
@@ -699,7 +701,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     // …and the OTJ Breaking News (4.11 wave 2): the pack's one oval tab.
     "breakingnews",
     // …and the Universes Beyond extended-art frames (4.25): the triangle on the pack's own piece.
-    "extendedartub", "extendedartubland",
+    "extendedartub", "extendedartubland", "extendedartubvehicle",
     // …and the Innistrad: Double Feature's (TODO 5.9): the pack's arch, the
     // land's per colour.
     "doublefeature", "doublefeatureland",
