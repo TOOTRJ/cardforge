@@ -242,7 +242,10 @@ describe("the gates (5.13b: a walker face on its bodies, where verified)", () =>
     for (const front of FRONTS) {
       const body = dfcBodyOf(front)!;
       if (body.battle || body.saga) continue;
-      const expected = body.walker ? null : body.layout === "transform" ? DFC_FRONT_WALKER_MISMATCH : DFC_FRONT_TYPE_REFUSED;
+      // (The modal walker front, TODO 5.13c, is in no body table until the
+      // editor's walker faces, 5.13d: on it, as on every modal front, the
+      // type is refused in the words it always had.)
+      const expected = body.walker && body.layout === "transform" ? null : body.layout === "transform" ? DFC_FRONT_WALKER_MISMATCH : DFC_FRONT_TYPE_REFUSED;
       expect(dfcFrontTypeError(front, "planeswalker"), front).toBe(expected);
     }
     // …and no other face type on the walker front.
