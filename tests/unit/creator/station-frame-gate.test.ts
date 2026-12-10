@@ -131,6 +131,9 @@ describe("where the subtype sends a card (subtypeFrameFor)", () => {
     // (…and its extended-art dress, a dress of the Universes Beyond
     // extended-art frame — tests/unit/creator/ub-extended-vehicle-frame.test.ts.)
     families.push("extendedartubvehicle");
+    // (…and the regular extended-art Vehicle, TODO 4.5f, a dress of the
+    // extended-art frame — tests/unit/creator/extended-vehicle-frame.test.ts.)
+    families.push("extendedartvehicle");
     for (const t of FRAME_TEMPLATE_VALUES) {
       if (families.includes(t)) continue;
       for (const subtypes of [["Spacecraft"], ["Planet"], ["Vehicle"], []]) {

@@ -336,7 +336,8 @@ describe("frame reference registry", () => {
     // + 4.7's bordered tall walker.
     // + the extended-art Universes Beyond Vehicle (a 4.25 follow-up; no
     //   blue or green print — the documented nulls).
-    expect(m15Templates.length).toBe(103);
+    // + 4.5f's extended-art Vehicle (every colour referenced).
+    expect(m15Templates.length).toBe(104);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

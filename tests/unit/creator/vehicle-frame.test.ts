@@ -93,8 +93,9 @@ describe("the subtype dress", () => {
     // (…and their textured looks, PR 3 — and the Universes Beyond Vehicle,
     // TODO 4.25 follow-up: a pick.)
     expect(FRAME_TEMPLATE_VALUES.filter(isSubtypeDress)).toEqual(
-      // (…and its extended-art dress, a 4.25 follow-up.)
-      ["m15vehicle", "m15station", "m15stationland", "m15ubvehicle", "extendedartubvehicle", "m15borderlessstation", "class", "case", "classnyx", "casenyx", "extendedartstation"].sort(
+      // (…and its extended-art dress, a 4.25 follow-up; and the regular
+      // extended-art Vehicle, TODO 4.5f.)
+      ["m15vehicle", "m15station", "m15stationland", "m15ubvehicle", "extendedartubvehicle", "extendedartvehicle", "m15borderlessstation", "class", "case", "classnyx", "casenyx", "extendedartstation"].sort(
         (a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never),
       ),
     );
@@ -376,29 +377,35 @@ describe("borderless and extended-art Vehicles land on the Vehicle frame, neares
   });
 
   it("an extended-art Vehicle lands on the Vehicle frame while the extended-art frame is not verified in its colour — and stays on its own frame once it is", () => {
+    // Its rule since TODO 4.5f is `extendedart/vehicle`, which names the
+    // extended-art Vehicle frame once THAT is verified (exact:
+    // tests/unit/scryfall/extended-vehicle-imports.test.ts); the landings
+    // before it are the `extendedart` rule's `vehicle` gap's, as below.
     const match = frameMatchFromScryfall(extended);
     expect(match).toMatchObject({
-      signature: "extendedart+vehicle",
+      signature: "extendedart/vehicle",
       status: "nearest",
       template: "extendedart",
-      landOnOnceVerified: {
-        template: "m15vehicle",
-        reason: "this printing is extended art, and PipGlyph draws the Vehicle plate on its bordered Vehicle frame only",
-      },
+      onceVerified: "extendedartvehicle",
+      landOnOnceVerified: { template: "m15vehicle", reason: null },
     });
     expect(match.landOn).toBeUndefined();
-    expect(withVerification(match, "u", production("u"))).toEqual(match);
+    expect(withVerification(match, "u", production("u"))).toMatchObject({ status: "nearest", template: "extendedart", unverified: true });
+    expect(withVerification(match, "u", production("u")).landOn).toBeUndefined();
     expect(withVerification(match, "u", withVehicle("u"))).toMatchObject({
       status: "nearest",
       template: "extendedart",
       landOn: "m15vehicle",
-      reason: "this printing is extended art, and PipGlyph draws the Vehicle plate on its bordered Vehicle frame only",
+      reason: "PipGlyph's extended-art Vehicle frame isn't verified yet",
     });
     expect(finalizeImportMatch(mapScryfallToFormPatch(extended), withVehicle("u")).frame_template).toBe("m15vehicle");
     // The printing's OWN frame, verified in the colour, is never taken away.
     const own = withVerification(match, "u", new Set([...withVehicle("u"), frameComboKey("extendedart", "u")]));
-    expect(own).toMatchObject({ status: "nearest", template: "extendedart", reason: "PipGlyph doesn't draw the Vehicle P/T plate yet" });
+    expect(own).toMatchObject({ status: "nearest", template: "extendedart" });
     expect(own.landOn).toBeUndefined();
+    // …and the extended-art Vehicle frame, verified in the colour, is exact.
+    const ticked = withVerification(match, "u", new Set([...withVehicle("u"), frameComboKey("extendedart", "u"), frameComboKey("extendedartvehicle", "u")]));
+    expect(ticked).toMatchObject({ status: "exact", template: "extendedartvehicle", reason: null });
   });
 
   it("only a brown-plate Vehicle of the Artifact kind takes the landing: no other artifact, no silver-plated print, no Spacecraft, no showcase", () => {

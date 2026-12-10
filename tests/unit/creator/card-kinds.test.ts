@@ -198,7 +198,7 @@ describe("framesForKind", () => {
     // (a 4.25 follow-up), a treatment, in template order.
     expect(skinsFor("artifact")).toEqual([
       "retroreprint", "futuretextless", "futurereprint",
-      "m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact", "m15ubvehicle", "m15nyx", "extendedart", "extendedartstation", "extendedartub", "extendedartubvehicle", "extendedartnyx", "m15textless", "m15borderlesstextless", "sourcematerial",
+      "m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact", "m15ubvehicle", "m15nyx", "extendedart", "extendedartstation", "extendedartub", "extendedartubvehicle", "extendedartvehicle", "extendedartnyx", "m15textless", "m15borderlesstextless", "sourcematerial",
     ]);
     // The land's borderless dress (4.34) — and the station frame (TODO
     // 4.27a), a Planet's — and the Universes Beyond land frame (4.25).

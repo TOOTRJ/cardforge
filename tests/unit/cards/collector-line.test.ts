@@ -60,6 +60,8 @@ describe("the switch values", () => {
       "m15stationland",
       // …and its extended-art dress (step 2): M15's bottom border.
       "extendedartstation",
+      // The extended-art Vehicle (TODO 4.5f): m15vehicle's bottom border.
+      "extendedartvehicle",
       // The Prepare frame and its extended-art dress (TODO 4.27b): M15's rows.
       "prepare",
       "extendedartprepare",

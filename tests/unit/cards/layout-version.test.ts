@@ -475,6 +475,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "breakingnews",
   // TODO 4.25's Universes Beyond extended-art frames.
   "extendedartub", "extendedartubland", "extendedartubvehicle",
+  // TODO 4.5f's extended-art Vehicle.
+  "extendedartvehicle",
   // TODO 4.72's extended-art Nyx and snow dresses.
   "extendedartnyx", "extendedartsnow",
   // TODO 5.9's Innistrad: Double Feature pair.
@@ -601,6 +603,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "breakingnews",
   // TODO 4.25's Universes Beyond extended-art frames.
   "extendedartub", "extendedartubland", "extendedartubvehicle",
+  // TODO 4.5f's extended-art Vehicle.
+  "extendedartvehicle",
   // TODO 4.72's extended-art Nyx and snow dresses.
   "extendedartnyx", "extendedartsnow",
   // TODO 5.9's Innistrad: Double Feature pair.
@@ -1058,6 +1062,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "breakingnews",
       // …and TODO 4.25's Universes Beyond extended-art frames: the same, no bump.
       "extendedartub", "extendedartubland", "extendedartubvehicle",
+      // …and TODO 4.5f's extended-art Vehicle: the same, no bump.
+      "extendedartvehicle",
       // …and TODO 4.72's extended-art Nyx and snow dresses: the same, no bump.
       "extendedartnyx", "extendedartsnow",
       // …and TODO 5.9's Innistrad: Double Feature pair: the same, no bump.
@@ -3531,7 +3537,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["mh2sketchpw", "m15pwtall", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartubvehicle", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "classnyx", "casenyx", "prototype", "m15ubvehicle", ...WALKER_DFC_BODIES];
+    const later = ["mh2sketchpw", "m15pwtall", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "classnyx", "casenyx", "prototype", "m15ubvehicle", ...WALKER_DFC_BODIES];
     // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: a new
     // template BORN on the saga's row — no bump.)
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on
