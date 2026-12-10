@@ -17110,18 +17110,29 @@ admin's `?previewFrames=` lights them for a check).
   NEW card whose back leaves the planeswalker (or whose front becomes a land
   or a planeswalker) goes back to the arrows.
 - **The Front face's Planeswalker chip asks the back too** (#904's note on
-  Q3; `DfcFaceTypeSection` `family` / `backColorKey`): the pick types the
-  back a planeswalker, so the chip lights only where, in the card's colours,
-  the walker front (`m15pwdfcfront` / `m15pwmdfcfront`) AND the walker back
-  body the card's choices put behind it are ticked — the family's on a
-  transform card (`m15pwdfcback`, `m15pwdfcbackleft`; the spark reads as the
-  arrows there, `wornDfcFamily`), `m15pwmdfcback` on a modal one — in the
-  back's own colour where it has one (a transform land back's colourless is
-  handed back to the front by the pick, so the front's): the kind chips'
-  rule, a front AND its back (`kindHasAvailableFrame`). Never a colour switch
-  onto a back that can't save: off, `aria-disabled` with "Frames awaiting
-  verification", or `WALKER_FACES_NOT_IN_COLOUR` where the pair is ticked
-  in another colour. The chip already picked stays.
+  Q3, #907's check; ONE answer for the chip and the pick, `walkerFrontPick`
+  in `lib/creator/walker-front-pair.ts`): the pick types the back a
+  planeswalker, so it asks for BOTH faces, each in the colour it will wear —
+  the walker front (`m15pwdfcfront` / `m15pwmdfcfront`) in the card's
+  colour, and the walker back body the card's choices put behind it (the
+  family's on a transform card: `m15pwdfcback`, `m15pwdfcbackleft`, the
+  spark read as the arrows there, `wornDfcFamily`; `m15pwmdfcback` on a
+  modal one) in the BACK's colour: its own where it has one, else the
+  front's (`walkerBackColorKeyOf`: a TRANSFORM land back's colourless is
+  handed back to the front by the pick; a modal land back keeps its own).
+  Both there: the chip is on. The pair verified in another colour: the
+  chip is on and says so (`WALKER_FACES_SWITCH_COLOUR`), and the pick
+  switches the card's colour to the first colour that holds the PAIR —
+  never one only the front is in (the pick never goes through
+  `resolvePublishedFrame`: the walker front is no gallery frame, and its
+  stand-in there is the spell front). The back's OWN colour the blocker:
+  off, `WALKER_BACK_NOT_IN_BACK_COLOUR` (a colourless back:
+  `DFC_COLORLESS_WALKER`), no Soon badge. No colour holds the pair: off,
+  "Frames awaiting verification" and the Soon badge. The chip already
+  picked stays. Not covered (a follow-up): after the pick, the colour row
+  and the Transform icons can still move the card onto a colour or family
+  whose walker back isn't ticked (`colorOtherFaceFor` is the saga's alone;
+  the family chips ask nothing).
 - **The crowding note on both faces** (`walkerBadgesCollide` on the face's
   own profile): the modal walker bodies' rows end at the strip (Q6), so the
   note comes at 5 one-line rows there, 6 on the transform bodies.

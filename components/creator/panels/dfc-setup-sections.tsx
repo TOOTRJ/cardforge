@@ -10,10 +10,11 @@
 //     front for a planeswalker, the spell front for the rest
 //     (dfcFrontBodyFor) — so a hand-made modal card can be ZNR's spell //
 //     land. The orchestrator writes both and keeps the colour verified. A
-//     planeswalker front types its back a planeswalker too, so its chip
-//     lights only where the walker front AND the walker back body behind it
-//     are verified in the card's colours (#904's note: else the card lands
-//     where it can't save).
+//     planeswalker front types its back a planeswalker too, so its chip asks
+//     for BOTH faces: the walker front AND the walker back body behind it,
+//     each in the colour it will wear — or a colour switch onto one where
+//     both are (lib/creator/walker-front-pair.ts; #904's note: else the card
+//     lands where it can't save).
 //   • DfcIconFamilySection — a transform card's icon family: today's ▲ / ▼
 //     (`arrows`, the default — owner Q5: every transform printed since
 //     2022-11), the sun / moon, the full moon / Emrakul, the compass / land
@@ -40,16 +41,14 @@ import {
   DEFAULT_DFC_LOOK,
   DFC_ICON_FAMILY_VALUES,
   WALKER_BACK_DFC_ICON,
-  bodyFor,
   dfcFaceTypeOffered,
   dfcFamilyFitsBack,
   dfcFamilyFitsFront,
   isDfcIconFamily,
-  wornDfcFamily,
   type DfcIconFamily,
   type DfcLook,
 } from "@/lib/cards/dfc";
-import { dfcFamilyOf } from "@/lib/cards/dfc-gate";
+import { WALKER_FACES_SWITCH_COLOUR, walkerFrontPick } from "@/lib/creator/walker-front-pair";
 import {
   DFC_FACE_TYPES,
   KIND_DEFS,
@@ -69,13 +68,6 @@ export const DFC_ICON_FAMILY_COPY: Record<DfcIconFamily, { label: string; descri
   fan: { label: "Fans", description: "Kamigawa: Neon Dynasty's sagas: a closed fan, then an open one" },
   spark: { label: "Spark / planeswalker", description: "Magic Origins' planeswalkers: the spark on the front, the planeswalker icon at the left of the back" },
 };
-
-/** Why the Front face's Planeswalker chip is off where the walker front and
- *  the walker back body behind it are verified together in some colour, but
- *  not in this card's (#904's note: a planeswalker front types its back a
- *  planeswalker, which must save too). */
-export const WALKER_FACES_NOT_IN_COLOUR =
-  "The planeswalker faces aren't verified in this card's colours yet — pick another colour first";
 
 export function DfcFaceTypeSection({
   kind,
@@ -100,7 +92,8 @@ export function DfcFaceTypeSection({
    *  reads as the arrows there — wornDfcFamily, #904 owner Q2). */
   family?: DfcIconFamily | string | null;
   /** The colour key the BACK wears once a planeswalker front types it a
-   *  planeswalker — its own colour, or null where it follows the front. */
+   *  planeswalker — its own colour, or null where it follows the front
+   *  (walkerBackColorKeyOf). */
   backColorKey?: FrameColorKey | null;
 }) {
   const current = (cardType || KIND_DEFS[kind].cardType) as CardType;
@@ -123,25 +116,29 @@ export function DfcFaceTypeSection({
         ["w", "u", "b", "r", "g", "c", "m"].some((k) => isFrameComboAvailable(body, k, verifiedKeys)));
     const inColour = body !== null && isFrameComboAvailable(body, colorKey, verifiedKeys);
     // A PLANESWALKER front turns into a planeswalker (TODO 5.13d — the pick
-    // types the back so): its chip lights only where, in the card's colours,
-    // the walker front AND the walker back body the card's choices put
-    // behind it are verified — the kind chips' rule, a front AND its back
-    // (kindHasAvailableFrame) — never on a colour switch, or the card lands
-    // where it can't save (#904's note). The chip already picked stays.
-    if (option.value === "planeswalker" && option.value !== current && body !== null && layout !== null) {
-      const walkerBack = bodyFor(layout, "back", "planeswalker", wornDfcFamily(dfcFamilyOf(family), "planeswalker", body), look);
-      const pairIn = (key: string) =>
-        walkerBack !== null &&
-        isFrameComboAvailable(body, key, verifiedKeys) &&
-        isFrameComboAvailable(walkerBack, backColorKey ?? key, verifiedKeys);
-      if (!pairIn(colorKey)) {
-        const elsewhere = ["w", "u", "b", "r", "g", "c", "m"].some(pairIn);
+    // types the back so): its chip asks for BOTH faces — the walker front in
+    // the card's colour AND the walker back body the card's choices put
+    // behind it in the colour the back will wear (its own, else the
+    // front's). Where the pair is verified in another colour, picking it
+    // switches the card's colour there, as the other chips switch theirs —
+    // never onto a colour whose back can't save; where the back's own colour
+    // blocks it, it says so; verified nowhere, it waits (#904's note:
+    // walkerFrontPick, the pick's own answer). The chip already picked stays.
+    if (option.value === "planeswalker" && option.value !== current && body !== null) {
+      const pick = walkerFrontPick({ kind, look, family, colorKey, backColorKey, verifiedKeys });
+      if (pick && pick.status !== "exact") {
+        const off = pick.status !== "colour-switched";
         return {
           ...option,
-          description: elsewhere ? WALKER_FACES_NOT_IN_COLOUR : "Frames awaiting verification",
+          description:
+            pick.status === "colour-switched"
+              ? WALKER_FACES_SWITCH_COLOUR
+              : pick.status === "back-colour"
+                ? pick.message
+                : "Frames awaiting verification",
           leading: <FrameThumb template={body} colorKey={colorKey} type={{ cardType: option.value }} />,
-          disabled: true,
-          badge: elsewhere ? undefined : <SoonBadge />,
+          ...(off ? { disabled: true } : {}),
+          badge: pick.status === "unavailable" ? <SoonBadge /> : undefined,
         };
       }
     }

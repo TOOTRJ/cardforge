@@ -7,11 +7,11 @@ import {
   BORDERLESS_NO_WALKER_FACE,
   DfcFaceTypeSection,
   DfcIconFamilySection,
-  WALKER_FACES_NOT_IN_COLOUR,
 } from "@/components/creator/panels/dfc-setup-sections";
+import { WALKER_BACK_NOT_IN_BACK_COLOUR, WALKER_FACES_SWITCH_COLOUR } from "@/lib/creator/walker-front-pair";
 import { BACK_WALKER_AWAITING, BackFaceLockedRows, BackFaceTypeSection } from "@/components/creator/panels/back-face-panels";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
-import { DFC_SAGA_FRONT_NO_WALKER_BACK, DFC_WALKER_FRONT_NEEDS_WALKER_BACK } from "@/lib/cards/dfc-gate";
+import { DFC_COLORLESS_WALKER, DFC_SAGA_FRONT_NO_WALKER_BACK, DFC_WALKER_FRONT_NEEDS_WALKER_BACK } from "@/lib/cards/dfc-gate";
 import { EMPTY_BACK_FACE, type FormValues } from "@/lib/creator/form-types";
 import type { DfcLayout } from "@/lib/cards/dfc";
 import { chipOff } from "@/tests/unit/helpers/chip";
@@ -26,9 +26,10 @@ import { chipOff } from "@/tests/unit/helpers/chip";
 // colour; the Transform icons row offers the spark over a planeswalker back
 // only (owner Q3) and never on the land front — nor on a walker front (#904,
 // owner Q2). The Front face's Planeswalker chip lights only where, in the
-// card's colours, the walker front AND the walker back body behind it are
-// verified (#904's note: a planeswalker front types its back a planeswalker,
-// and a card on an unverified back can't save).
+// colour it will wear, the walker front AND the walker back body behind it
+// are verified — or switches the card's colour onto one where both are
+// (#904's note: a planeswalker front types its back a planeswalker, and a
+// card on an unverified back can't save; #907's check).
 // ---------------------------------------------------------------------------
 
 afterEach(cleanup);
@@ -163,6 +164,8 @@ describe("the Front face's Planeswalker chip asks the walker back body too (#904
       render(<DfcFaceTypeSection kind={kind} cardType="creature" colorKey="g" verifiedKeys={keys([["m15dfcfront", "g"], ["m15mdfcfront", "g"], [frontBody, "g"]])} onPick={onPick} />);
       expect(chipOff(front()), kind).toBe(true);
       expect(front().textContent, kind).toMatch(/Frames awaiting verification/);
+      // (Verified nowhere: the Soon badge, as every frame awaiting a tick.)
+      expect(front().textContent, kind).toMatch(/Soon$/);
       front().click();
       expect(onPick, kind).not.toHaveBeenCalled();
       // The other face types are untouched.
@@ -199,23 +202,48 @@ describe("the Front face's Planeswalker chip asks the walker back body too (#904
     }
   });
 
-  it("in the card's colours only: a pair verified in another colour leaves it off with that reason — never a colour switch onto a back that can't save", () => {
+  it("the pair verified in another colour: on, and says picking it switches the colour — no Soon badge; a front and a back verified in two DIFFERENT colours are no pair", () => {
     // The front ticked in green and red, the back in red alone.
+    const onPick = vi.fn();
     const verified = keys([["m15pwdfcfront", "g"], ["m15pwdfcfront", "r"], ["m15pwdfcback", "r"]]);
-    render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="g" verifiedKeys={verified} />);
-    expect(chipOff(front())).toBe(true);
-    expect(front().textContent).toContain(WALKER_FACES_NOT_IN_COLOUR);
+    render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="g" verifiedKeys={verified} onPick={onPick} />);
+    expect(chipOff(front())).toBe(false);
+    expect(front().textContent).toContain(WALKER_FACES_SWITCH_COLOUR);
+    expect(front().textContent).not.toMatch(/Soon/);
+    front().click();
+    expect(onPick).toHaveBeenCalledWith("planeswalker");
     cleanup();
+    // In red the pair is there: the plain chip.
     render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="r" verifiedKeys={verified} />);
     expect(chipOff(front())).toBe(false);
+    expect(front().textContent).not.toContain(WALKER_FACES_SWITCH_COLOUR);
     cleanup();
-    // A back of its own colour: the walker back is asked in THAT colour.
-    const greenPair = keys([["m15pwdfcfront", "g"], ["m15pwdfcback", "g"]]);
-    render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="g" verifiedKeys={greenPair} backColorKey="u" />);
+    // The front in green alone and the back in red alone: no colour holds
+    // both, so no switch — off, awaiting, with the badge.
+    render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="u" verifiedKeys={keys([["m15pwdfcfront", "g"], ["m15pwdfcback", "r"]])} />);
     expect(chipOff(front())).toBe(true);
-    cleanup();
+    expect(front().textContent).toMatch(/Frames awaiting verification/);
+    expect(front().textContent).toMatch(/Soon$/);
+  });
+
+  it("a back with its OWN colour is asked in that colour — and where that colour is the blocker, the chip says so (a colourless back in the walker face's own words), no Soon badge", () => {
+    const greenPair = keys([["m15pwdfcfront", "g"], ["m15pwdfcback", "g"]]);
     render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="g" verifiedKeys={greenPair} backColorKey="g" />);
     expect(chipOff(front())).toBe(false);
+    cleanup();
+    for (const [backColorKey, words] of [["u", WALKER_BACK_NOT_IN_BACK_COLOUR], ["c", DFC_COLORLESS_WALKER]] as const) {
+      const onPick = vi.fn();
+      render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="g" verifiedKeys={greenPair} backColorKey={backColorKey} onPick={onPick} />);
+      expect(chipOff(front()), backColorKey).toBe(true);
+      expect(front().textContent, backColorKey).toContain(words);
+      expect(front().textContent, backColorKey).not.toMatch(/Frames awaiting verification|Soon/);
+      front().click();
+      expect(onPick, backColorKey).not.toHaveBeenCalled();
+      cleanup();
+    }
+    // …and where no colour holds the pair at all, it waits.
+    render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="g" verifiedKeys={keys([["m15pwdfcfront", "g"], ["m15pwdfcback", "r"]])} backColorKey="u" />);
+    expect(front().textContent).toMatch(/Frames awaiting verification/);
   });
 
   it("the chip already picked stays as it is", () => {

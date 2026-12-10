@@ -249,7 +249,9 @@ import {
   type ImportFrameColors,
   resolveImportFrame,
   resolvePublishedFrame,
+  type FrameResolution,
 } from "@/lib/creator/frame-resolve";
+import { walkerBackColorKeyOf, walkerFrontPick } from "@/lib/creator/walker-front-pair";
 import {
   loyaltyFromRulesText,
   keepsStoredMarker,
@@ -3627,19 +3629,45 @@ export function CardCreatorForm({
    *  for it — the land front for a land, the spell front for the rest — in
    *  the current colour where that body is verified, else in a colour it
    *  is (and says so), as a frame tile does; a body verified nowhere keeps
-   *  the card where it is. */
+   *  the card where it is. A PLANESWALKER front (TODO 5.13d) types its back
+   *  a planeswalker, so its pick asks for both faces (walkerFrontPick — the
+   *  chip's own answer, #907): the walker front and the walker back behind
+   *  it, each in the colour it will wear, or a switch onto a colour where
+   *  both are — never resolvePublishedFrame, whose stand-in for the walker
+   *  front (no gallery frame) is the SPELL front. */
   const handleDfcFaceTypePick = (next: CardType) => {
     if (next === watched.card_type) return;
     const body = dfcFrontBodyFor(kind, next, dfcLookOf(watched.frame_style?.template));
     if (!body) return;
     const currentColorKey = pickFrameColorKey(getValues("color_identity")) as FrameColorKey;
-    const resolution = resolvePublishedFrame({
-      kind,
-      candidates: [body],
-      colorKey: currentColorKey,
-      verifiedKeys: new Set(verifiedFrameKeys),
-      prefer: "frame",
-    });
+    const walkerPick =
+      next === "planeswalker"
+        ? walkerFrontPick({
+            kind,
+            look: dfcLookOf(watched.frame_style?.template),
+            family: getValues("frame_style.dfcIcon"),
+            colorKey: currentColorKey,
+            backColorKey: walkerBackColorKeyOf(kind, getValues("back_face.card_type"), getValues("back_face.color_identity")),
+            verifiedKeys: new Set(verifiedFrameKeys),
+          })
+        : null;
+    if (walkerPick?.status === "back-colour") {
+      toast.info(walkerPick.message);
+      return;
+    }
+    const resolution: FrameResolution = walkerPick
+      ? walkerPick.status === "exact"
+        ? { status: "exact", template: walkerPick.front, colorKey: walkerPick.colorKey }
+        : walkerPick.status === "colour-switched"
+          ? { status: "colour-switched", template: walkerPick.front, colorKey: walkerPick.colorKey, fromColorKey: walkerPick.fromColorKey }
+          : { status: "unavailable" }
+      : resolvePublishedFrame({
+          kind,
+          candidates: [body],
+          colorKey: currentColorKey,
+          verifiedKeys: new Set(verifiedFrameKeys),
+          prefer: "frame",
+        });
     if (resolution.status === "unavailable") {
       toast.info(`${describeFrame(body)} isn't verified yet — keeping the current face type.`);
       return;
@@ -3668,8 +3696,9 @@ export function CardCreatorForm({
     }
     if (resolution.status === "colour-switched") {
       setValue("color_identity", [colorIdentityForKey(resolution.colorKey)], { shouldDirty: true });
+      // (A walker front's switch is the PAIR's: the front or its back.)
       toast.info(
-        `${describeFrame(body)} isn't verified in ${colorWord(resolution.fromColorKey)} yet — switched the colour to ${colorWord(resolution.colorKey)}.`,
+        `${walkerPick ? "The planeswalker faces aren't" : `${describeFrame(body)} isn't`} verified in ${colorWord(resolution.fromColorKey)} yet — switched the colour to ${colorWord(resolution.colorKey)}.`,
       );
     }
     leaveColourlessDfcFront(resolution.template, next);
