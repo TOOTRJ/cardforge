@@ -23,6 +23,9 @@ describe("the row count where one-line abilities' badges touch", () => {
     ["m15pw", 6],
     ["m15borderlesspw", 6],
     ["m15borderlesspwtall", 7],
+    // TODO 4.7's tall walker: the bordered twin's box is as tall (the tall
+    // masters shift the type bar 138 px up, 594 + 138 = 732 px).
+    ["m15pwtall", 7],
   ])("%s: %i rows", (template, count) => {
     const profile = getFrameProfile(template);
     expect(firstCollidingRowCount(profile, ASPECT)).toBe(count);

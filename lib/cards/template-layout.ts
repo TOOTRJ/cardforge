@@ -9871,6 +9871,9 @@ export const M15PW_HOLO_STAMP: FrameOverlaySlot = {
 export const M15PWTALL_HOLO_STAMP: FrameOverlaySlot = {
   ...M15PW_HOLO_STAMP,
   assetPathTemplate: "/frames/m15pwtallholostamp/{key}.png",
+  // The colour keys alone: the tall box draws no pair masters yet (its
+  // pairs are a later step), so no pair notch is published.
+  keys: ["w", "u", "b", "r", "g", "m", "c"],
 };
 
 /** The planeswalker's collector slot: M15's, with the © slot ALWAYS on line

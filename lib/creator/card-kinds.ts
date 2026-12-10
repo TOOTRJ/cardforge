@@ -29,7 +29,7 @@ import {
   type FrameEra,
   type FrameTemplate,
 } from "@/types/card";
-import { TALL_WALKER_MIN_ROWS, WALKER_ROW_TWINS, walkerRowCount } from "@/lib/cards/walker-row-twins";
+import { TALL_WALKER_MIN_ROWS, WALKER_ROW_TWINS, walkerRowCount, walkerRowTwinsOf } from "@/lib/cards/walker-row-twins";
 import {
   DEFAULT_DFC_ICON,
   DEFAULT_DFC_LOOK,
@@ -2314,6 +2314,34 @@ export function walkerRowsFrameFitsWhere(
 }
 
 /**
+ * The frame the rows pick on `template` where the tall box may not be
+ * `available` (published / verified in the card's colour): walkerRowsFrameFor,
+ * the REGULAR twin standing in for a tall one that isn't — what the card
+ * wore before the tall box existed, its rows set shorter (TODO 4.7's tall
+ * walker: never a refusal, so nothing is said). Any other template as
+ * walkerRowsFrameFor answers. The creator's follow, the frame pickers, the
+ * colour chips and the import's landing read it.
+ */
+export function walkerRowsFrameWhere(
+  kind: CardKind,
+  template: FrameTemplate,
+  rows: number,
+  available: (template: FrameTemplate) => boolean,
+): FrameTemplate {
+  const picked = walkerRowsFrameFor(kind, template, rows);
+  const regular = rowDressBaseFor(kind, picked);
+  return regular !== picked && !available(picked) ? regular : picked;
+}
+
+/** The regular twin a TALL walker box stands in with (m15pwtall →
+ *  m15pw, m15borderlesspwtall → m15borderlesspw, TODO 4.7's tall walker);
+ *  null for any other template. */
+export function walkerTallStandIn(template: FrameTemplate): FrameTemplate | null {
+  const twins = walkerRowTwinsOf(template);
+  return twins && twins.tall === template ? twins.regular : null;
+}
+
+/**
  * The creator's row follow: when the walker's rows change, the frame they
  * now pick, or null to leave the frame alone (not a row-dressed frame, or
  * already the right one). Unlike the token text box there is no manual pick
@@ -2323,8 +2351,11 @@ export function followWalkerRows(input: {
   kind: CardKind;
   template: FrameTemplate;
   rows: number;
+  /** Where the tall box may not be published (walkerRowsFrameWhere): the
+   *  regular twin stands in for it, silently. Absent: every frame is. */
+  available?: (template: FrameTemplate) => boolean;
 }): FrameTemplate | null {
-  const next = walkerRowsFrameFor(input.kind, input.template, input.rows);
+  const next = walkerRowsFrameWhere(input.kind, input.template, input.rows, input.available ?? (() => true));
   return next === input.template ? null : next;
 }
 

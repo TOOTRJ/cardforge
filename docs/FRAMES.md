@@ -1405,8 +1405,10 @@ badges to Exact the moment its `frame_reviews` row is ticked.
 - **The bordered planeswalker's tall box follows the rows too (4.7's tall
   walker).** `planeswalker/tall/2015`: a walker on the plain 2015 frame
   with four printed rows or more (`Match.walkerRows`, the same
-  `walkerRowCount`) is `nearest` on m15pw until `m15pwtall` is verified in
-  its colour, then names it (`onceVerified`) and is exact; the bordered
+  `walkerRowCount`) is EXACT on m15pw under the era rule's label until
+  `m15pwtall` is verified in its colour (main's import: no chooser, no
+  request row), then names it (`onceVerified`) and is exact there; a
+  two-colour plain printing keeps the era rule (m15pw's pair dress); the bordered
   printings whose box isn't the one their rows pick (Gideon Blackblade WAR
   #13 and its reprints, Comet UNF #166 / #452: tall on fewer rows) are
   `WALKER_ROW_BOX_PINS` too — the era rule's `row-box` gap. See [The
@@ -11139,8 +11141,9 @@ machinery that 4.33 built for the borderless walker now holds for the
 bordered one: the tall box is never a pick of its own (the Planeswalker
 Standard chip stands for both; `isRowDress` keeps it off the pickers and
 the gallery), a NEW walker follows its rows onto it as they cross four —
-only where it is verified in the card's colour, else the card keeps m15pw
-and the creator says so — and a STORED walker keeps its frame
+only where it is verified in the card's colour, else the card keeps m15pw,
+silently (the regular box STANDS IN: no "isn't verified yet" toast, as
+the arch token's tall box) — and a STORED walker keeps its frame
 (`lib/creator/edit-frame-follow.ts`: a stored frame its stored rows don't
 pick is a pick; a stored three-row m15pw walker given a fourth row by an
 edit moves, as on the borderless pair). Until `m15pwtall` is verified in a
@@ -11148,13 +11151,40 @@ colour the regular box still dresses four rows there in every gate that
 judges the rows (`walkerRowsFrameFitsWhere`: the import chooser, the AI's
 frame pick and its by-name request) — m15pw is every walker's standard and
 the import's landing, and it never becomes unreachable for a four-row
-walker while its twin waits for its ticks. The AI's brief asks the
+walker while its twin waits for its ticks. ONE predicate says where the
+tall box can take a card, `walkerTallAvailable` (`lib/creator/walker-tall.ts`:
+verified in the card's colour key, and never where it would drop the pair
+dress m15pw draws for a two-colour card with the switch on) through ONE
+pick, `walkerRowsFrameWhere` (`lib/creator/card-kinds.ts`: the rows' box,
+or the regular one standing in): the creator's row follow (keyed on the
+colour and the two-colour switch too, so a colour change re-judges it),
+the Standard / Variations pick (`pickFrame`: a pick in a colour the tall
+box isn't published in lands on m15pw, never a colour switch), the colour
+chips (`colorPickFrameFor`: a chip is never locked by the tall box — the
+colour's own box is judged instead) and the import's landing. The
+Variations note about the rows' box shows only where the tall box is
+published in the card's colour. The AI's brief asks the
 regular box for two or three abilities only where the tall one could take
 a fourth (published in a colour the design may have). An ADDITION: no
 layout bump, no sweep, no badge.
 
+The tall box's text sets at the walker rules cap every walker frame shares
+(64 px at HD, `walkerSizePct`), about 15–20 % larger than print's on a
+long four-row card — the existing walker policy, not this frame's.
+
 **Imports.** `planeswalker/tall/2015` (above, "Which printing is which
-frame"): nearest on m15pw until verified, exact on m15pwtall once it is.
+frame"): exact on m15pw until verified — main's landing, main's label —
+exact on m15pwtall once it is. A first pass's "not yet verified" on the
+stand-in reads back as exact (`withoutPreviousVerdicts`: an `onceVerified`
+match with no `onceVerifiedMatch` was exact on its stand-in), so a second
+pass lands as a single pass would. A borderless, showcase, Double Feature
+or Modern Horizons 2 sketch printing with four rows whose landing is m15pw
+takes its tall twin where that is verified, on every path that finalizes
+an import (`finalizeImportMatch`: the creator, the deck remix, Bulk
+Customize, Re-art) — a borderless one as its landing (`landOn`), a
+showcase's nearest stand-in as the match's frame — but a printing that
+prints the two-colour frame (`printed_two_color`, its `color_pair`) keeps
+m15pw's pair dress.
 References: three mono prints per colour (two for `c`) and three
 three-colour ones for `m`; four of them moved off m15pw (Tezzeret NEO #84,
 Ashiok WOE #78, Wrenn and Seven MID #208, Tezzeret EOE #2: tall prints).

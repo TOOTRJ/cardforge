@@ -47,7 +47,7 @@ import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { cardFieldsFace, frameKindGateError } from "@/lib/cards/frame-kind-gate";
 import { normalizeFrameTemplate, retiredFrameTemplate, supertypeHasWord } from "@/lib/cards/card-display";
 import { archTallStandIn, tokenHeightOf } from "@/lib/cards/token-height";
-import { kindFromCard, walkerRowCount, walkerRowsFrameFits, walkerRowsFrameFor } from "@/lib/creator/card-kinds";
+import { kindFromCard, walkerRowCount, walkerRowsFrameFits, walkerRowsFrameFor, walkerTallStandIn } from "@/lib/creator/card-kinds";
 import { followTokenHeight, tokenFrameText, type TokenFrameText } from "@/lib/creator/token-frame-auto";
 import type { CardType, ColorIdentity, FaceContent, FrameTemplate } from "@/types/card";
 
@@ -151,8 +151,10 @@ export function editFrameFollow(input: {
   const colorKey = pickFrameColorKey(input.colorIdentity ? [...input.colorIdentity] : undefined);
   if (!isFrameComboAvailable(target, colorKey, input.verifiedKeys)) {
     // The arch's tall box not verified in the colour: its regular box
-    // stands in, silently (the text shrinks to fit, as before 4.55).
-    const standIn = archTallStandIn(target);
+    // stands in, silently (the text shrinks to fit, as before 4.55) — and
+    // a walker's tall box the same (TODO 4.7's tall walker: the regular box
+    // its rows were set on before the tall one existed).
+    const standIn = archTallStandIn(target) ?? walkerTallStandIn(target);
     if (standIn === template) return stay;
     if (!standIn || !isFrameComboAvailable(standIn, colorKey, input.verifiedKeys)) {
       return { ...stay, unverified: standIn ?? target };

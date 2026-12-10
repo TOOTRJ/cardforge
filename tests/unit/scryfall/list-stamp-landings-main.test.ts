@@ -209,10 +209,16 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
       });
     }
     // The ONE other change allowed (TODO 4.7's tall walker): a planeswalker
-    // on the plain 2015 frame with four printed rows or more — the
-    // registry's `planeswalker/tall/2015` — names the bordered tall box once
-    // it is verified and is nearest on m15pw until then (main: exact on
-    // m15pw). tests/unit/scryfall/walker-tall-imports.test.ts pins them.
+    // on the 2015 frame with four printed rows or more lands on the
+    // bordered tall box where it is verified (the `all` list) — the plain
+    // ones through the registry's `planeswalker/tall/2015`, the borderless,
+    // showcase and Double Feature ones because their bordered landing takes
+    // its row twin (finalizeImportMatch) — on every path. Where it isn't
+    // (`prod`, `none`) every landing is main's; the plain ones' match then
+    // differs only in its signature (main: `era/2015`, the same label,
+    // status and frame). A walker that prints the two-colour frame keeps
+    // m15pw's pair dress everywhere. 20 plain + 24 others;
+    // tests/unit/scryfall/walker-tall-imports.test.ts pins the landings.
     const tall = moved.filter((key) => {
       const card = printings.get(key)!;
       const face = card.card_faces?.[0];
@@ -222,7 +228,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         walkerRowCount({ rulesText: face?.oracle_text ?? card.oracle_text ?? "" }) >= TALL_WALKER_MIN_ROWS
       );
     });
-    expect(tall.length).toBe(20);
+    expect(tall.length).toBe(44);
     expect(moved.filter((key) => !tall.includes(key))).toEqual([]);
     // (Every Class / Case printing the fixtures hold whose remix, Bulk
     // Customize or Re-art landing reaches a Class / Case frame on one of the

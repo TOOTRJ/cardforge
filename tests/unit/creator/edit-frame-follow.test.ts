@@ -190,12 +190,14 @@ describe("the bordered walker's tall box follows its rows on an edit (TODO 4.7's
     expect(follow("m15pwtall", walker({ rules_text: FOUR }), walker({}), BOTH, { colour: ["blue"] })).toEqual({ template: "m15pw", moved: "m15pw" });
   });
 
-  it("unverified in the colour: the walker keeps m15pw and the creator is told which frame waits", () => {
+  it("unverified in the colour: the regular box STANDS IN, silently — no frame is named as waiting (the #896 check, N5)", () => {
     expect(follow("m15pw", walker({}), walker({ rules_text: FOUR }), verified("m15pw"), { colour: ["blue"] })).toEqual({
       template: "m15pw",
       moved: null,
-      unverified: "m15pwtall",
     });
+    // …and verified in another colour only: the same.
+    const red = new Set([frameComboKey("m15pwtall", "r"), ...verified("m15pw")]);
+    expect(follow("m15pw", walker({}), walker({ rules_text: FOUR }), red, { colour: ["blue"] })).toEqual({ template: "m15pw", moved: null });
   });
 });
 
@@ -210,11 +212,12 @@ describe("only onto a frame verified in the card's colour", () => {
     // Verified in another colour only: the same.
     const red = new Set([frameComboKey("m15tokentext", "r"), frameComboKey("m15token", "w")]);
     expect(follow("m15token", soldier(), soldier({ flavor_text: "x" }), red).unverified).toBe("m15tokentext");
-    // The walker's tall box the same.
+    // (The walker's tall box is no refusal: its regular box stands in,
+    // silently — TODO 4.7's tall walker, the #896 check N5.)
     const walker = (rules: string): EditFollowFace => ({ card_type: "planeswalker", rules_text: rules });
     expect(
       follow("m15borderlesspw", walker("+1: A.\n−2: B."), walker("+1: A.\n−2: B.\n−3: C.\n−8: D."), verified("m15borderlesspw")),
-    ).toEqual({ template: "m15borderlesspw", moved: null, unverified: "m15borderlesspwtall" });
+    ).toEqual({ template: "m15borderlesspw", moved: null });
   });
 
   it("the arch's tall box unverified: its regular box stands in, silently", () => {

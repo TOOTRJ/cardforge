@@ -80,7 +80,9 @@ import {
   toggleTokenWord,
   tokenFrameFor,
   walkerRowCount,
+  walkerRowsFrameWhere,
   walkerRowsFrameFor,
+  TALL_WALKER_MIN_ROWS,
   tokenPickerWordsOf,
   typeLineHasWord,
   typeWordBaseFor,
@@ -95,6 +97,7 @@ import {
 import { KIND_PICKER_KINDS, kindPickerChip } from "@/lib/creator/card-kinds";
 import { EmblemChoice } from "@/components/creator/panels/emblem-choice";
 import { isFrameComboAvailable, verifiedKeysForType } from "@/lib/cards/frame-availability";
+import { walkerTallAvailable } from "@/lib/creator/walker-tall";
 import {
   COMING_SOON_ERAS,
   DEFAULT_FRAME_TEMPLATE,
@@ -520,7 +523,14 @@ export function CardSetupPanel({
           // …and the walker's tall box follows the rows (4.33: the
           // borderless walker; TODO 4.7's tall walker: the bordered one,
           // whose Standard chip is the base itself).
-          const rowsFollow = hasRowDress(kind, base) || variationChoices.some((c) => hasRowDress(kind, c.template));
+          // Said only where a tall box is published in the card's colour
+          // (the #896 check, N6): short of it the regular box takes every
+          // row, as before the tall one existed.
+          const rowsFollow = [base, ...variationChoices.map((c) => c.template)].some((template) => {
+            if (!hasRowDress(kind, template)) return false;
+            const tall = walkerRowsFrameFor(kind, template, TALL_WALKER_MIN_ROWS);
+            return isFrameComboAvailable(tall, gateKeyFor(tall), verifiedKeys);
+          });
           const heightFollows = variationChoices.some((c) => isTokenHeightDress(kind, c.template));
 
           const frameSummary =
@@ -591,10 +601,17 @@ export function CardSetupPanel({
                     toughness: getValues("toughness"),
                   }),
                 );
-            const next = walkerRowsFrameFor(
+            // …and while the tall box isn't published in the card's colour
+            // its regular twin stands in (TODO 4.7's tall walker: the #896
+            // check, B1 — a four-row walker picking Planeswalker keeps its
+            // colour and is told nothing, as on main).
+            const next = walkerRowsFrameWhere(
               kind,
               dressed,
               walkerRowCount({ editorRows: getValues("loyalty_abilities"), rulesText: getValues("rules_text") }),
+              // (…nor where the card wears the two-colour dress the tall box
+              // doesn't draw yet: the walker pairs are m15pw's.)
+              (template) => walkerTallAvailable(template, { colorKey: gateKeyFor(template), verifiedKeys, colors: colorIdentity, twoColor: twoColorOn === true }),
             );
             // The arch's tall box (TODO 4.55) not published in the colour:
             // its regular text box stands in (archTallStandIn).

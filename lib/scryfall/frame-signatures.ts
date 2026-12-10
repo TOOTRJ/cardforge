@@ -5138,35 +5138,39 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // Scryfall's scans (2026-12-09): every plain one prints the box its rows
   // pick but Gideon Blackblade and Comet, Stellar Pup (WALKER_ROW_BOX_PINS:
   // tall on fewer rows — the era rule's `row-box` gap). Until `m15pwtall` is
-  // verified in the card's colour m15pw is the nearest — where the import
-  // always landed, its rows set shorter; once it is, this rule names it
-  // (`onceVerified`) and is exact (`exactOnceVerified`), every other M15-era
-  // gap still naming its item (two colours: the tall box's pair masters are
-  // a later step). A playtest printing (Mystery Booster's, Unknown Event's:
-  // their own frame, 4.15) keeps main's landing; the showcases, the
-  // extended-art, borderless, Double Feature and Signature Spellbook ones
-  // are named by earlier rules.
+  // verified in the card's colour the regular box STANDS IN: the match is
+  // main's — exact on m15pw under the era rule's own label, its rows set
+  // shorter, no chooser and no request row (the #896 check, R3); a request
+  // row a gap writes names this signature. Once it is verified this rule names
+  // the tall box (`onceVerified`) and is exact there, every M15-era gap
+  // still naming its item before and after the swap (gapsOnceVerified). A
+  // two-colour walker keeps the era rule (m15pw's pair masters, the walker
+  // pairs; the tall box's pairs are a later step), and a playtest printing
+  // (Mystery Booster's, Unknown Event's: their own frame, 4.15) main's
+  // landing; the showcases, the extended-art, borderless, Double Feature
+  // and Signature Spellbook ones are named by earlier rules (their bordered
+  // landing takes the tall twin where it is verified: finalizeImportMatch).
   ...withGaps(
     {
       key: "planeswalker/tall/2015",
-      exactLabel: "Planeswalker, tall box (2015)",
+      // The era rule's label: the printing IS the 2015 frame, and the
+      // regular box stands in until the tall one is verified.
+      exactLabel: "M15 (2015) frame",
       match: {
         frames: ["2015"],
         kinds: ["planeswalker"],
         walkerRows: { min: TALL_WALKER_MIN_ROWS },
-        noneOf: [{ promosAny: ["playtest"] }],
+        noneOf: [{ promosAny: ["playtest"] }, { colorCount: { min: 2, max: 2 } }],
       },
-      outcome: {
-        status: "nearest",
-        template: { family: "m15" },
-        onceVerified: "m15pwtall",
-        exactOnceVerified: true,
-        reason: "PipGlyph's tall planeswalker frame isn't verified yet",
-        blockedBy: "4.7",
-      },
+      outcome: { status: "exact", template: { family: "m15" }, onceVerified: "m15pwtall" },
     },
     M15_ERA_GAPS,
-  ),
+    { crown: ERA_CROWN_ITEM },
+    // (The exact base needs no `exactOnceVerified`: exact before the swap,
+    // exact after it — and a first pass's "not yet verified" on the stand-in
+    // reads back as exact (withoutPreviousVerdicts). Its gap rules do: they
+    // name their gaps after the swap too.)
+  ).map((rule): Rule => (rule.gaps ? { ...rule, outcome: { ...rule.outcome, exactOnceVerified: true }, gapsOnceVerified: rule.gaps } : rule)),
   ...nyxOnceVerified(
     withGaps(
       {
