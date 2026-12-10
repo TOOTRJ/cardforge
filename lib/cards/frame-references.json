@@ -6830,6 +6830,63 @@
       ]
     }
   },
+  "extendedartubvehicle": {
+    "note": "The extended-art Universes Beyond Vehicle frame (the 4.25 follow-up's extended-art leftover, 2026-12-10): extended-art Vehicle printings with the triangle stamp, WHO / PIP 2023–24, ACR #167, FIC #116 — the extended pack's bronze Vehicle frame under the colour's streaked bars and box, the brown P/T plate with white digits. Non-legendary first where one was printed; white, black, red and two colours print only legends (the floating crown is drawn). m: two-colour Vehicles, which print the split box and pinline over gold bars (ACR #167 Jackdaw, u|r — the pair masters ride this tick); no three-colour one was printed on the frame. w and r: the surge-foil printing of the one card (PIP #898, WHO #980) its alternate. u, g: no blue or green extended-art Universes Beyond Vehicle.",
+    "colors": {
+      "w": [
+        {
+          "name": "The Prydwen, Steel Flagship",
+          "set": "pip",
+          "scryfallId": "aafd7f68-4dab-49b3-a151-dec47f5c30b1"
+        },
+        {
+          "name": "The Prydwen, Steel Flagship",
+          "set": "pip",
+          "scryfallId": "b18c8974-61d6-4076-a612-9f5df80ac076"
+        }
+      ],
+      "u": null,
+      "b": [
+        {
+          "name": "The Falcon, Airship Restored",
+          "set": "fic",
+          "scryfallId": "81313ac5-ee30-4ac4-ad5f-e9dbda46b2b0"
+        }
+      ],
+      "r": [
+        {
+          "name": "RMS Titanic",
+          "set": "who",
+          "scryfallId": "f94727f3-4d5f-44aa-b66a-30a670ac07ed"
+        },
+        {
+          "name": "RMS Titanic",
+          "set": "who",
+          "scryfallId": "bac6d214-87e8-4b39-ae22-8f0a69c9933c"
+        }
+      ],
+      "g": null,
+      "c": [
+        {
+          "name": "Cybership",
+          "set": "who",
+          "scryfallId": "71c6fe5d-3964-440a-93ee-0e193263a5b6"
+        },
+        {
+          "name": "Brotherhood Vertibird",
+          "set": "pip",
+          "scryfallId": "900da9ff-01d5-429e-b11a-48e0dca5df69"
+        }
+      ],
+      "m": [
+        {
+          "name": "Jackdaw",
+          "set": "acr",
+          "scryfallId": "55196729-4a74-49b9-acd0-07b8f2d632bb"
+        }
+      ]
+    }
+  },
   "fullart": {
     "note": "ZNR showcase (hedron) frame — confirm the thumbnail shows the hedron treatment.",
     "confirm": true,

@@ -11953,6 +11953,25 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     twoColorMasters: ["split"],
     twoColorForLands: true,
   },
+  // The extended-art Universes Beyond VEHICLE (the 4.25 follow-up's
+  // extended-art leftover, 2026-12-10): the pack's bronze 'Vehicle Frame'
+  // where extendedartub has its silver artifact frame, under the same bars,
+  // box and pinline — so extendedartub's slots, its floating crown (a
+  // colourless Vehicle's the artifact silver "a") and triangle notch — and
+  // m15ubvehicle's ONE toned brown plate under every colour key (the pack
+  // draws the same `m15/ub/pt/v.png`) with WHITE digits: 14 printings, WHO /
+  // PIP 2023–24, ACR #167, FIC #116. No colorlessPlateKey: a colourless
+  // Vehicle paints the brown plate as every other. Its two-colour dress is
+  // the split over the bronze frame (ACR #167 Jackdaw), no hybrid. An
+  // ADDITION: a new template no stored card sits on.
+  extendedartubvehicle: {
+    ...EXTENDEDARTUB,
+    label: "Extended Art Universes Beyond Vehicle",
+    pt: { ...EXTENDEDARTUB.pt!, plateAssetPathTemplate: "/frames/m15ubvehicle/pt/{color}.png", colorHex: VEHICLE_PT_INK },
+    colorlessPlateKey: undefined,
+    overlays: [{ ...EXTENDED_ART_UB_CROWN, keyMap: { c: "a" } }, EXTENDED_ART_UB_HOLO_STAMP],
+    twoColorMasters: ["split"],
+  },
   // The Zendikar Rising hedron showcase (TODO 4.11, layout v63): its own
   // crown band and stamp notch (both split off Card Conjurer's pack), and
   // the 2015-style collector line where M15 prints it (ZNR #293 / #313: the

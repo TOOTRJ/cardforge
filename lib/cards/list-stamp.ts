@@ -174,6 +174,7 @@ export const LIST_STAMP_M15_TEMPLATES: readonly FrameTemplate[] = [
   "extendedartprepare",
   "extendedartub",
   "extendedartubland",
+  "extendedartubvehicle",
   "extendedartnyx",
   "extendedartsnow",
   "m15fullartland",

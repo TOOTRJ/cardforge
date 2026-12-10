@@ -204,6 +204,18 @@ export const CROWN_REFERENCES: Partial<Record<FrameTemplate, Partial<Record<stri
     c: ref("Bessie, the Doctor's Roadster", "who", "171", "e5bb585d-2b49-44a0-93d0-98dc8e0727c2"),
     ur: ref("Jackdaw", "acr", "58", "63056bb9-e825-418a-a8ff-692980aa65fe"),
   },
+  // …and its extended-art dress (the 4.25 follow-up's extended-art
+  // leftover): Universes Beyond's floating crown over the bronze frame — the
+  // crowned extended-art Vehicle of each colour printed, Bessie for `c` (the
+  // artifact silver A crown) and Jackdaw for the u|r split crown. No blue,
+  // green or three-colour one was printed.
+  extendedartubvehicle: {
+    w: ref("The Prydwen, Steel Flagship", "pip", "370", "aafd7f68-4dab-49b3-a151-dec47f5c30b1"),
+    b: ref("The Falcon, Airship Restored", "fic", "116", "81313ac5-ee30-4ac4-ad5f-e9dbda46b2b0"),
+    r: ref("RMS Titanic", "who", "389", "f94727f3-4d5f-44aa-b66a-30a670ac07ed"),
+    c: ref("Bessie, the Doctor's Roadster", "who", "455", "e82b7f05-a73e-4db3-85cf-4fb2be77073f"),
+    ur: ref("Jackdaw", "acr", "167", "55196729-4a74-49b9-acd0-07b8f2d632bb"),
+  },
   extendedartubland: {
     u: ref("Trenzalore Clocktower", "who", "1054", "7f517d29-aa30-4890-ba4e-b572ac873bb4"),
     b: ref("The Black Gate", "ltc", "160", "d6f6dca3-c618-4916-b93c-17c83ac3af0b"),

@@ -2303,6 +2303,27 @@ const UB_VEHICLE_DRAWS: Match = {
   allOf: [UB_DRESS],
 };
 
+/**
+ * The extended-art Universes Beyond Vehicles the extended-art Universes
+ * Beyond Vehicle frame draws (the 4.25 follow-up's extended-art leftover,
+ * 2026-12-10; Scryfall: `t:vehicle frame:extendedart stamp:triangle`, 14
+ * printings — WHO #389 / #455 / #458 and their surge foils #980 / #1046 /
+ * #1049, PIP #370 / #431 / #436 and #898 / #959 / #964, ACR #167, FIC
+ * #116): a brown-plate Vehicle in the Universes Beyond dress on the
+ * extended frame, layout `normal`, no etched or inverted dress. Every one
+ * prints the extended pack's bronze 'Vehicle Frame' with the colour's
+ * streaked bars and box and the brown plate with white digits. (The 2026
+ * Marvel / Hobbit / TMNT extended Vehicles carry the oval stamp: no dress.)
+ */
+const UB_EXTENDED_VEHICLE_DRAWS: Match = {
+  ...BROWN_PLATE_VEHICLE,
+  borders: ["black"],
+  layouts: ["normal"],
+  effectsAny: ["extendedart"],
+  effectsNone: ["etched", "inverted"],
+  allOf: [UB_DRESS],
+};
+
 /** The gap rule of the Nyx starfield, naming the Nyx frame once it is
  *  verified (TODO 4.7): `<base>+nyx` keeps its match, status, reason and
  *  gaps, and gains `onceVerified: "m15nyx"`, exact after the swap unless a
@@ -4350,6 +4371,33 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // stamp are drawn there. Every other Universes Beyond extended-art
   // printing keeps the extended-art rule below and its `universes-beyond`
   // gap.
+  // An extended-art Universes Beyond VEHICLE (the 4.25 follow-up's
+  // extended-art leftover, 2026-12-10; UB_EXTENDED_VEHICLE_DRAWS: 14
+  // printings, WHO / PIP 2023–24, ACR #167, FIC #116) prints the Vehicle
+  // frame in the Universes Beyond extended dress — the bronze 'Vehicle
+  // Frame', the streaked bars and box, the brown plate with white digits.
+  // Once `extendedartubvehicle` is verified in the card's colour this rule
+  // names it and is exact (the floating crown, the split and the triangle
+  // stamp are drawn there). Until then the import lands where it did before
+  // (the `extendedart` rule, as `ub/extendedart` below): the extended-art
+  // frame, nearest — and, where THAT isn't verified in the colour, the
+  // bordered Vehicle frame once it is (`landOnOnceVerified`, the extended-art
+  // Vehicles' stand-in).
+  {
+    key: "ub/extendedart/vehicle",
+    exactLabel: "Universes Beyond extended-art Vehicle frame (2023–25)",
+    match: UB_EXTENDED_VEHICLE_DRAWS,
+    outcome: {
+      status: "nearest",
+      template: { family: "extended" },
+      onceVerified: "extendedartubvehicle",
+      exactOnceVerified: true,
+      landOnOnceVerified: vehicleStandIn("extended art"),
+      reason: "PipGlyph's Universes Beyond extended-art Vehicle frame isn't verified yet",
+      blockedBy: "4.25",
+    },
+    gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
+  },
   {
     key: "ub/extendedart",
     exactLabel: "Universes Beyond extended-art frame (2023–25)",
@@ -5696,7 +5744,7 @@ const GOLD_PAIR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([
  *  crown, 4.6a, and the pairs, 4.6b; the borderless, extended-art and snow
  *  frames theirs, 4.6f) — or, for the gold-split gap, where the frame's
  *  two-colour printings are its plain gold master (GOLD_PAIR_TEMPLATES). */
-const UB_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "extendedartub", "extendedartubland"]);
+const UB_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "extendedartub", "extendedartubland", "extendedartubvehicle"]);
 
 function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): boolean {
   switch (gap) {
