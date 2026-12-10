@@ -66,6 +66,10 @@ const WALKERS = ["mh2-363", "mh2-367", "mh2-368"];
 /** #378 Dermotaxi: its own rule (`showcase/mh2/sketch/vehicle`), the Vehicle
  *  frame once verified in colourless — compared with main short of that tick. */
 const DERMOTAXI = "mh2-378";
+/** #368 Grist, the Hunger Tide (b|g): since the walker pairs (2026-12-09)
+ *  m15pw draws the two-colour frame, so its AI remix — which lands on m15pw
+ *  — keeps the pair and the switch on (its import and landing are main's). */
+const GRIST = "mh2-368";
 const VEHICLE_TICK = "m15vehicle/c";
 
 /** What the fixture records, on this branch's code. */
@@ -114,7 +118,21 @@ describe("the sketch aftermath and saga's imports (TODO 4.67 follow-ups)", () =>
             key === ROAD ? "showcase/mh2/sketch/aftermath" : key === URZA ? "showcase/mh2/sketch/saga" : key === DERMOTAXI ? "showcase/mh2/sketch/vehicle" : "showcase/mh2/sketch/walker";
           const { match: wantMatch, ...wantRest } = want as { match: Record<string, unknown> };
           const { match: gotMatch, ...gotRest } = got;
-          expect(gotRest, `${name} ${key}`).toEqual(wantRest);
+          if (key === GRIST && !String(got.mechanics).startsWith("error")) {
+            // The walker pairs' one change: the remix's mechanics (the pair
+            // kept, the two-colour switch on); everything else is main's.
+            const { mechanics: _m, mechanicsFinalized: _f, ...gotSame } = gotRest;
+            const { mechanics: _wm, mechanicsFinalized: _wf, ...wantSame } = wantRest as Record<string, unknown>;
+            expect(gotSame, `${name} ${key}`).toEqual(wantSame);
+            const remixed = scryfallRemixMechanics(mapScryfallToFormPatch(card(key)), "x", verified);
+            expect(remixed.ok && { template: remixed.mechanics.frame_template, twoColor: remixed.mechanics.anatomy?.twoColor, colors: remixed.mechanics.color_identity }, `${name} ${key}`).toEqual({
+              template: "m15pw",
+              twoColor: true,
+              colors: ["black", "green"],
+            });
+          } else {
+            expect(gotRest, `${name} ${key}`).toEqual(wantRest);
+          }
           expect({ ...gotMatch, sha: undefined }, `${name} ${key}`).toEqual({ ...wantMatch, sha: undefined, signature });
           continue;
         }

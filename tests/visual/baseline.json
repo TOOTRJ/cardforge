@@ -20,7 +20,7 @@
       "public/fonts/mplantin-italic.ttf": "e81d83608cfa12d5",
       "public/fonts/Montserrat-Medium.ttf": "4a5a218d2b8efa4f"
     },
-    "manifest": "ad076ecbac5a87f0"
+    "manifest": "ae2dc448c24028ce"
   },
   "cases": {
     "adventure/b/adventure-long": "79ea512d1db3721e:42614af9",
@@ -2254,7 +2254,13 @@
     "m15pw/w/planeswalker-short": "47e490dc80bb43dc:56b88a51",
     "m15pw/w/planeswalker-short@selfname": "ecf7f8a3416b2bb0:0ee786f2",
     "m15pw/wu/planeswalker-long": "4974184cc91b12af:c2cd2657",
+    "m15pw/wu/planeswalker-long@pair-hd": "b66876373c2f1b87:504eddc8",
     "m15pw/wu/planeswalker-short": "bbf9665f64ed7044:be85c483",
+    "m15pw/wu/planeswalker-short@pair": "6048b6f620c36550:6fd25d18",
+    "m15pw/wu/planeswalker-short@pair-foil": "d8d83516f183ac95:94bfb4ba",
+    "m15pw/wu/planeswalker-short@pair-hybrid": "819825d7d8259df3:18acf8de",
+    "m15pw/wu/planeswalker-short@pair-hybrid-bg": "49718136c1ba10f4:266e40c9",
+    "m15pw/wu/planeswalker-short@stamp-pair-split": "ad71df170801748a:06c6bcb3",
     "m15pw/wub/planeswalker-long": "2ca88e08d275e705:55f8b4cc",
     "m15pw/wub/planeswalker-short": "0dea4703242ab8d5:faaffa7c",
     "m15snow/b/creature-long": "acc496ccbb7ae0d9:a823f9bc",

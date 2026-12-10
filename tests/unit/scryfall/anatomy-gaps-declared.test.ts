@@ -18,9 +18,10 @@ vi.mock("@/lib/cards/template-layout", async (importOriginal) => {
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import { frameMatchFromScryfall } from "@/lib/scryfall/import-mapper";
 import printings from "./fixtures/anatomy-printings.json";
+import { WALKER_PAIR_PRINTINGS } from "../frames/walker-pair-printings";
 
 const P = Object.fromEntries(
-  Object.entries(printings).map(([key, raw]) => [key, scryfallCardSchema.parse(raw) as ScryfallCard]),
+  Object.entries({ ...printings, ...WALKER_PAIR_PRINTINGS }).map(([key, raw]) => [key, scryfallCardSchema.parse(raw) as ScryfallCard]),
 );
 const match = (key: string) => frameMatchFromScryfall(P[key]);
 
@@ -55,5 +56,12 @@ describe("gaps the landing frame draws drop out", () => {
     expect(match("woe-220")).toMatchObject({ status: "exact", template: "adventure", signature: "layout/2015" });
     expect(match("khm-201")).toMatchObject({ status: "exact", template: "saga", signature: "layout/2015" });
     expect(match("dsk-75")).toMatchObject({ status: "exact", template: "saga", signature: "layout/2015" });
+  });
+
+  it("the 2015 planeswalker draws both pair dresses (the walker pairs): a gold and a hybrid two-colour walker are exact", () => {
+    expect(match("war-211")).toMatchObject({ status: "exact", template: "m15pw" });
+    expect(match("war-211").gaps).toBeUndefined();
+    expect(match("war-231")).toMatchObject({ status: "exact", template: "m15pw" });
+    expect(match("war-231").gaps).toBeUndefined();
   });
 });

@@ -11769,6 +11769,73 @@ m15land (the land frame and bars, the split in the two land tints; MKM
   W|B, B|G and R|G split crowns (FDN #120 / #125 / #117: FDN printed no
   crowned card in those pairs).
 
+#### The planeswalker's pairs (the walker pairs)
+
+The 2015 planeswalker (`m15pw`) draws both of print's two-colour dresses
+since 2026-12-09 — the prerequisite of TODO 5.13g (the double-faced walker
+bodies' pairs), built under the owner's 2026-12-05 rule that walker frames
+are built without asking first. 20 pair masters, 20 pair shields and 10
+pair notches in the frames bucket; `twoColorMasters: ["split", "hybrid"]`
+and `pairPlates` on the `m15pw` `PROFILES` entry only (the borderless,
+sketch and double-faced walker bodies keep theirs; `m15pwtall` has none
+yet).
+
+- **What print does** (Scryfall 2026-12-09: the 316 two-colour
+  black-bordered 2015-frame walker printings, 110 designs; one printing of
+  each read at 1500 × 2100 against the published masters — the readings
+  in `design-backup/walker-pairs/research/`, never in git):
+  - the walker's coloured RIM — Card Conjurer's Pinline region: the band
+    round the title bar, down both sides of the window, round the type
+    bar, down the ability box's left rail and under the box — SPLITS, the
+    first colour on the left (the rail too), the second on the right;
+  - it splits steeper than M15's pinline: 10 / 50 / 90 % at 45.7 / 50.4 /
+    55.1 %W (219 least-squares fits on 84 designs, each pixel de-shaded
+    between the pair's two single-colour masters; the ten hybrids alone
+    45.6 / 50.8 / 55.8, the bottom rim on the unstamped uncommons 45.7 /
+    50.8 / 55.7) — `PAIR_RAMPS.walkerRim`, 44.5 → 56.25 %W;
+  - a GOLD two-colour walker (90 designs, KTK 2014 → MBC 2026) is the gold
+    master everywhere else — the frame field beside the window, both bars,
+    the shield's surround (M15 #210 Garruk, Apex Predator, the frame's
+    first set, prints pale bars once; not followed);
+  - a HYBRID walker (WAR #227–236, every pair once) splits the frame field
+    too and prints GREY bars, a smooth neutral grey (194,189,192 on all
+    ten within 6 levels).
+- **Built by the Card Conjurer importer** (`walkerPairLayers` in
+  `scripts/lib/cc-frames.mjs`): gold-split `<pair>` = the gold master with
+  the rim split through the pack's Pinline mask; hybrid `<pair>-h` = the
+  two colour masters lerped WHOLE across the same ramp, with the bars of
+  the pack's only grey — the artifact walker's (the `c` master's), which is
+  translucent (α 191) and cool — lifted opaque and toned per channel onto
+  print (`WALKER_HYBRID_BAR_TONE`, × 0.913 / 0.886 / 0.858 → 188,187,184:
+  the prints' grey read in master terms through WAR's one-colour black
+  walkers; a layer's `rgbGain`, `scaleRgbRgba8`). The same run rebuilds the
+  seven one-colour masters byte-identical.
+- **The shield:** the loyalty shield is the same drawing on every key, but
+  its anti-aliased edge holds what is under it — on a pair the SECOND
+  colour's rim — so each pair master's shield is cut out of that master
+  (`loyalty/<pair>.png`, `loyalty/<pair>-h.png`; `FrameProfile.pairPlates`
+  keys the plate by the pair). A gold-split pair's shield is new (the gold
+  stone beside the second colour's rim); a hybrid's is byte for byte its
+  second colour's (the shield sits wholly right of the ramp). Same shape,
+  so `plate-ink.ts`'s walker entry is unchanged (its `MEASURED_ON` lists
+  the pairs).
+- **The stamp:** a rare drawn as its pair master takes
+  `m15pwholostamp/<pair>` — the walker notch with its rim tinted per column
+  off the gold-split pair master's bottom rim, which the notch straddles
+  (DOM #207, WAR #211 print the arch through the split); one piece per
+  pair serves the hybrid dress too (its bottom rim is the same lerp — the
+  importer checks every column).
+- **No crown** (no 2015-frame walker prints one).
+- **Rollout:** an addition — `frame_style.twoColor` opt-in per card: a new
+  two-colour walker starts on, a stored one keeps its gold look until its
+  owner switches it on, an import follows its printing
+  (`printsTwoColorFrame`: every 2015-frame two-colour printing). The
+  `two-colour` / `two-colour-hybrid` gaps drop on `m15pw` by themselves
+  (`gapDrawnBy`). No bump, no sweep, no badge.
+- **Verification (V-A):** a pair rides the template's `m` tick; the owner
+  signs the pair sheet off (`design-backup/walker-pairs/`: each pair and
+  dress beside real printings at the same scale).
+
 #### The borderless crown and pair pinline (4.6f, wave 2a)
 
 m15borderless and m15borderlessartifact draw both pieces from their own
