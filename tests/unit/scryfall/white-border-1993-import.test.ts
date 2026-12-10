@@ -43,6 +43,7 @@ describe("Unlimited (2ED): exact on the pair, the border white", () => {
     expect(frameMatchFromScryfall(card)).toMatchObject({ status: "exact", template, signature: "era/1993" });
     const patch = mapScryfallToFormPatch(card);
     expect(patch.printed_border).toBe("white");
+    expect(patch.printed_border_unlimited).toBe(true);
     const style = importedAnatomy(patch, template).style;
     expect(style.border).toBe("white");
     expect(newCardFrameStyle({ template, ...style } as Parameters<typeof newCardFrameStyle>[0], patch.card_type ?? "creature").border).toBe("white");
@@ -66,12 +67,12 @@ describe("a later white-bordered printing: nearest by its own gap, black on the 
     expect(m).toMatchObject({ status: "nearest", signature: "era/1993+later-white-1993", blockedBy: "4.30c" });
     expect(m.gaps?.[0]).toBe("later-white-1993");
     expect(m.template === "agclassic" || m.template === "alphaland").toBe(true);
-    // The import names its white (as main) and the 1993 pair as frames
-    // that don't draw it as printed (TODO 4.30b, per landing): black there,
-    // white on the 1997 / 2003 frames.
+    // The import names its white, as main — and no Unlimited mark — so the
+    // 1993 pair (whose white is Unlimited's: importedOnlyFrom) leaves it off
+    // and the 1997 / 2003 frames draw it (TODO 4.30b, per landing).
     const patch = mapScryfallToFormPatch(card);
     expect(patch.printed_border).toBe("white");
-    expect(patch.printed_border_not_on).toEqual(["agclassic", "alphaland"]);
+    expect("printed_border_unlimited" in patch).toBe(false);
     expect("border" in importedAnatomy(patch, m.template).style).toBe(false);
     const elsewhere = m.template === "alphaland" ? ["retroland", "modernland"] : ["retro", "modern"];
     for (const t of elsewhere) expect(importedAnatomy(patch, t).style.border, t).toBe("white");
@@ -80,19 +81,17 @@ describe("a later white-bordered printing: nearest by its own gap, black on the 
   it("the rule reads the SET, never a date: a trimmed later printing with no date stays nearest and black", () => {
     const undated = { ...P["4ed-50"], released_at: undefined } as ScryfallCard;
     expect(frameMatchFromScryfall(undated)).toMatchObject({ status: "nearest", gaps: ["later-white-1993"] });
-    expect(printedBorderOf(undated)).toEqual({ printed_border: "white", printed_border_not_on: ["agclassic", "alphaland"] });
+    expect(printedBorderOf(undated)).toEqual({ printed_border: "white" });
     expect(ALPHA_WHITE_BORDER_SETS).toEqual(["2ed"]);
     // …and the white of the 1997 / 2003 frames, and every gold and silver,
     // are read as before.
-    // The 1997 / 2003 core sets: white, the 1993 pair named (a 7ED card put
-    // on the 1993 frame is black, as main); gold and silver as before; an
-    // Unlimited printing names no frame.
-    for (const [frame, set] of [["1997", "5ed"], ["2003", "9ed"]] as const) {
-      expect(printedBorderOf({ frame, set, border_color: "white" } as ScryfallCard), `${frame} ${set}`).toEqual({ printed_border: "white", printed_border_not_on: ["agclassic", "alphaland"] });
-    }
-    for (const [frame, set, border] of [["1997", "wc99", "gold"], ["1993", "ptc", "gold"], ["2015", "ust", "silver"], ["1993", "2ed", "white"]] as const) {
+    // Every other white, gold and silver printing names its border as main
+    // did; only an Unlimited printing carries the mark the 1993 pair asks for.
+    for (const [frame, set, border] of [["1997", "5ed", "white"], ["2003", "9ed", "white"], ["1997", "wc99", "gold"], ["1993", "ptc", "gold"], ["2015", "ust", "silver"]] as const) {
       expect(printedBorderOf({ frame, set, border_color: border } as ScryfallCard), `${frame} ${set}`).toEqual({ printed_border: border });
     }
+    expect(printedBorderOf({ frame: "1993", set: "2ed", border_color: "white" } as ScryfallCard)).toEqual({ printed_border: "white", printed_border_unlimited: true });
+    expect(printedBorderOf({ frame: "1993", set: "2ED", border_color: "White " } as ScryfallCard)).toEqual({ printed_border: "white", printed_border_unlimited: true });
   });
 });
 

@@ -73,7 +73,7 @@ export const BULK_LOOK_HINTS: Record<BulkLook, string> = {
  *  frames — lib/cards/card-border.ts: white, TODO 4.30; gold, TODO 4.69;
  *  silver, TODO 4.78, which the 2015 frame draws too; and the 1993 frame's
  *  white, Unlimited's, TODO 4.30b). "keep" = the printing's — on the 1993
- *  frame only an Unlimited printing's white (printed_border_not_on). */
+ *  frame only an Unlimited printing's white (importedWhiteDrawn). */
 export const BULK_BORDER_VALUES = ["keep", "black", "white", "gold", "silver"] as const;
 export type BulkBorder = (typeof BULK_BORDER_VALUES)[number];
 

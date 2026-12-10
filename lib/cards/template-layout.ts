@@ -3971,6 +3971,9 @@ const ALPHA_WHITE_BORDER: WhiteBorderSlot = {
   keylinePx: 7,
   keylineHex: WHITE_BORDER_1993_LINE_HEX,
   frameDyPx: 6,
+  // An import draws it only from an Unlimited printing (printed_border_
+  // unlimited): every other white printing lands here black, as before.
+  importedOnlyFrom: "unlimited",
 };
 /** The 1997 frame's GOLD border (TODO 4.69): the World Championship decks of
  *  1997–2002 print no keyline — the gold meets the frame's edge as the black

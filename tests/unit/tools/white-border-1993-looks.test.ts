@@ -93,11 +93,11 @@ describe("the import's frame chooser and a frame switch — importedAnatomy per 
     // Switched from one landing to another, the card follows the printing on
     // the new frame (the chooser's pick re-reads it): 1993 ↔ 1997 both ways.
     expect([chosen(printing, "agclassic"), chosen(printing, "retro")]).toEqual([byFrame.agclassic, byFrame.retro]);
-    // The import names the printing's white whatever the frame; the 1993
-    // pair is named where that white isn't this printing's.
+    // The import names the printing's white whatever the frame, as main; only
+    // an Unlimited printing carries the mark the 1993 pair asks for.
     const patch = mapScryfallToFormPatch(printing);
     expect(patch.printed_border).toBe("white");
-    expect(patch.printed_border_not_on ?? null).toEqual(printing.set === "2ed" ? null : ["agclassic", "alphaland"]);
+    expect(patch.printed_border_unlimited ?? null).toBe(printing.set === "2ed" ? true : null);
     // The reference preview the frame-compare page draws agrees.
     expect(previewFromImportPatch(patch, printing.name, "agclassic").frameStyle?.border ?? "black").toBe(byFrame.agclassic);
     expect(previewFromImportPatch(patch, printing.name, "retro").frameStyle?.border ?? "black").toBe("white");

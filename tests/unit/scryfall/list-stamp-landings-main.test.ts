@@ -85,9 +85,8 @@ function listKeysIn(value: unknown, at = "", out: Record<string, unknown> = {}):
 
 /** TODO 4.30b (the 1993 frame's white border is Unlimited's) moves exactly
  *  these, by design — put back, every outcome is main's hash for hash:
- *    • every white printing but Unlimited's names the 1993 pair in
- *      `printed_border_not_on` (the import's new key: its white is not drawn
- *      there, and is everywhere else, as on main);
+ *    • an Unlimited printing's import carries `printed_border_unlimited`
+ *      (the mark the 1993 pair draws an imported white for);
  *    • a LATER white 1993 printing (Revised on: in these fixtures the ITP,
  *      SUM, 4ED, 3ED and CHR printings) lands as before but by its own gap's
  *      NAME (`later-white-1993`; main's was the border gap, which the pair
@@ -103,8 +102,8 @@ function asBefore430b(card: ScryfallCard, outcome: ReturnType<typeof everyList>)
   const laterWhite1993 = card.frame === "1993" && !unlimited;
   const BORDER_REASON = "PipGlyph doesn't print a white border on this frame yet";
   return outcome.map((o) => {
-    const { printed_border_not_on: _notOn, ...imported } = o.import as Record<string, unknown> & { frame_match?: Record<string, unknown> };
-    void _notOn;
+    const { printed_border_unlimited: _unlimited, ...imported } = o.import as Record<string, unknown> & { frame_match?: Record<string, unknown> };
+    void _unlimited;
     let match = imported.frame_match as Record<string, unknown> | undefined;
     if (match && laterWhite1993 && match.signature === "era/1993+later-white-1993") {
       match = {

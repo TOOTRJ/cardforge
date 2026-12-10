@@ -2278,9 +2278,11 @@ Rules and gotchas:
   4.30b, owner 2026-12-09 — never Revised / Fourth Edition / Chronicles,
   other drawings: their imports keep landing nearest and black there, gap
   `later-white-1993`, read by SET — `ALPHA_WHITE_BORDER_SETS`; the white is
-  judged PER LANDING: `printed_border_not_on` names the 1993 pair for every
-  white printing but Unlimited's, read by `importedAnatomy` and the compare
-  preview, so its white stays on the 1997 / 2003 frames as before);
+  judged PER LANDING: the import marks an Unlimited printing alone
+  `printed_border_unlimited`, the pair's slot draws an imported white only
+  from one (`importedOnlyFrom`, `importedWhiteDrawn` — `importedAnatomy` and
+  the compare preview), so every other printing's white stays on the 1997 /
+  2003 frames as before);
   `silverBorder`: the four and `m15`, `m15artifact`, `m15land`; never the
   reprint look). ONE door, `lib/cards/card-border.ts`
   (`resolveCardBorder`, `cardBorderDataUrl`, `cardBorderRgb`,

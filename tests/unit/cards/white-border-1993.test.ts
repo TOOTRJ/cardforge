@@ -6,7 +6,7 @@ import { frameBorderColorsOf, normalizeAnatomy } from "@/lib/cards/anatomy";
 import { cardBorderFrameDyPx, cardBorderRectIn, CARD_BORDER_RECT, resolveCardBorder } from "@/lib/cards/card-border";
 import { BRAND_MARK_LIGHT_INK, copyrightSlotLayout } from "@/lib/cards/copyright-slot";
 import { getFrameProfile, type FrameProfile } from "@/lib/cards/template-layout";
-import { WHITE_BORDER_1993_LINE_HEX, whiteBorderFrameDyPx, whiteBorderSvg } from "@/lib/cards/white-border";
+import { WHITE_BORDER_1993_LINE_HEX, importedWhiteDrawn, whiteBorderFrameDyPx, whiteBorderSvg } from "@/lib/cards/white-border";
 import { BUILD, PROOF_2026_12_09 } from "@/scripts/lib/white-border-1993.mjs";
 
 // ---------------------------------------------------------------------------
@@ -37,7 +37,11 @@ describe("the slot", () => {
   it("is the proof's: the white to the line, the line outside the frame, the frame 6 px down", () => {
     for (const t of ALPHA) {
       const slot = getFrameProfile(t).whiteBorder!;
-      expect(slot, t).toEqual({ insetPx: BUILD.insetPx, keylinePx: BUILD.keylinePx, keylineHex: BUILD.lineHex, frameDyPx: BUILD.frameDyPx });
+      expect(slot, t).toEqual({ insetPx: BUILD.insetPx, keylinePx: BUILD.keylinePx, keylineHex: BUILD.lineHex, frameDyPx: BUILD.frameDyPx, importedOnlyFrom: "unlimited" });
+      // An import draws it only from an Unlimited printing (the #894 check:
+      // every other white printing keeps its white elsewhere, black here).
+      expect(importedWhiteDrawn(slot, { printed_border_unlimited: true })).toBe(true);
+      expect(importedWhiteDrawn(slot, {})).toBe(false);
       expect(slot.keylineHex).toBe(WHITE_BORDER_1993_LINE_HEX);
       expect(whiteBorderFrameDyPx(slot)).toBe(6);
     }
@@ -105,6 +109,12 @@ describe("the slot", () => {
       expect(cardBorderFrameDyPx(resolveCardBorder(getFrameProfile(t), { border })), `${t} ${border}`).toBe(0);
     }
     expect(cardBorderFrameDyPx(null)).toBe(0);
+    // …and every other frame draws any imported white (no importedOnlyFrom).
+    for (const t of ["retro", "retroland", "modern", "modernland"]) {
+      expect(getFrameProfile(t).whiteBorder!.importedOnlyFrom, t).toBeUndefined();
+      expect(importedWhiteDrawn(getFrameProfile(t).whiteBorder, {}), t).toBe(true);
+    }
+    expect(importedWhiteDrawn(undefined, {})).toBe(true);
     // The border's own rect, inside a moved face, is the card's: drawn back up.
     expect(cardBorderRectIn(0)).toBe(CARD_BORDER_RECT);
     expect(cardBorderRectIn((6 / 2100) * 100)).toEqual({ topPct: -(6 / 2100) * 100, leftPct: 0, widthPct: 100, heightPct: 100 });

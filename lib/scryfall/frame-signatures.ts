@@ -1617,16 +1617,11 @@ export const ALPHA_TWO_LINE_FOOTER_FROM = "1994-11-01";
  *  the starter sets and the 1995 media promos a third on a larger box
  *  (era-e8 proof, sheet 7; Scryfall 2026-12-09: 1,250 printings) — and keeps
  *  landing NEAREST, black there as before (lib/scryfall/import-mapper.ts
- *  printedBorderOf names the pair in `printed_border_not_on`; the printing's
- *  white stays on every other frame that draws one). By set, never by date:
+ *  printedBorderOf marks only an Unlimited printing `printed_border_unlimited`,
+ *  and the pair draws an imported white only from one; every other
+ *  printing's white stays on every other frame that draws one). By set, never by date:
  *  a trimmed fixture or a future reprint carries no date to read. */
 export const ALPHA_WHITE_BORDER_SETS: readonly string[] = ["2ed"];
-
-/** The templates that draw THAT white — Unlimited's, the 1993 pair (TODO
- *  4.30b). A white-bordered printing of any other set wears its white on
- *  every other frame that draws one, as before, but never here
- *  (lib/scryfall/import-mapper.ts printedBorderOf: `printed_border_not_on`). */
-export const ALPHA_WHITE_BORDER_TEMPLATES: readonly FrameTemplate[] = ["agclassic", "alphaland"];
 
 const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = {
   // The legendary crown and the two-colour dresses (TODO 4.6a / 4.6b): a gap

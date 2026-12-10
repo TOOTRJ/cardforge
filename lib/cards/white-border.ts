@@ -93,7 +93,22 @@ export type WhiteBorderSlot = {
    *  much lower on the card than Alpha's). EVEN, so it is whole px at
    *  750. Absent = 0: nothing moves (the 1997 / 2003 frames). */
   frameDyPx?: number;
+  /** An import draws this white only from the one printing it is (TODO
+   *  4.30b: the 1993 frame's is Unlimited's — `"unlimited"`): a white
+   *  printing of any other set lands here black (its patch carries no
+   *  `printed_border_unlimited`), and keeps its white on every other frame
+   *  that draws one. Absent: every white printing's white (the 1997 / 2003
+   *  frames). Import-only — no renderer reads it. */
+  importedOnlyFrom?: "unlimited";
 };
+
+/** True when an import's printed white is drawn on a frame with this white
+ *  border slot (TODO 4.30b): always, but where the slot is one printing's
+ *  own (`importedOnlyFrom`) and the printing isn't it. Read by
+ *  lib/cards/anatomy.ts importedAnatomy and the frame-compare preview. */
+export function importedWhiteDrawn(slot: WhiteBorderSlot | undefined, printing: { printed_border_unlimited?: true }): boolean {
+  return slot?.importedOnlyFrom !== "unlimited" || printing.printed_border_unlimited === true;
+}
 
 /** True when a frame style asks for the white border (the ONE render rule:
  *  exactly "white" — absent, "black" and anything else are the black one). */

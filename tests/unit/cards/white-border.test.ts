@@ -71,7 +71,7 @@ describe("where the white border is declared", () => {
     // The 1993 pair (TODO 4.30b): the white to the line, the line outside
     // the frame in Unlimited's grey, the frame 6 px down.
     for (const t of ALPHA) {
-      expect(getFrameProfile(t).whiteBorder, t).toEqual({ insetPx: { top: 86, right: 70, bottom: 85, left: 71 }, keylinePx: 7, keylineHex: "#272320", frameDyPx: 6 });
+      expect(getFrameProfile(t).whiteBorder, t).toEqual({ insetPx: { top: 86, right: 70, bottom: 85, left: 71 }, keylinePx: 7, keylineHex: "#272320", frameDyPx: 6, importedOnlyFrom: "unlimited" });
     }
   });
 
