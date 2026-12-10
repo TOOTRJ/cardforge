@@ -522,6 +522,9 @@ describe("foil backdrops — which frames have one", () => {
     expect(withBackdrop).toEqual([
       "m15token",
       "m15pw",
+      // …and its tall twin (TODO 4.7's tall walker): a NEW template, m15pw's
+      // box and backdrop.
+      "m15pwtall",
       "m15tokenartifact",
       "m15borderlesspw",
       "m15borderlesspwtall",
