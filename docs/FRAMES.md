@@ -16678,13 +16678,11 @@ of such a row (only a direct API write makes one) behaves as main — no new
 refusal. What a face DRAWS reads every family a body exists for
 (`isDrawnDfcIconFamily`, `faces.ts dfcIconOf`): such a row's RENDER changes
 — the spark on its front, the planeswalker glyph on a 2016–22 back — where
-it drew the ▲ / ▼. `tests/unit/cards/dfc-walker-closed.test.ts` holds every
-crafted save of the check to main's refusal; `dfc-walker-open.test.ts`
-(the flag mocked on) the admissions 5.13d will open — a walker back on the
-body its family derives, a walker front on its body, the spark over a
-walker back, an own card's remix keeping its walker back — with the gate's
-own refusals (the spark over a creature back, owner Q3; a walker on the
-spell front). Before it turns the flag on, 5.13d closes the never-printed
+it drew the ▲ / ▼. A closed-state test held every crafted save of the check
+to main's refusal, and `dfc-walker-open.test.ts` (the flag mocked on) the
+admissions 5.13d would open — since 5.13d that file holds them all with the
+flag on as shipped (the closed-state file went with the flag; the remix now
+keeps a walker-faced card's front alone, owner Q10). Before it turned the flag on, 5.13d closed the never-printed
 combos the open gate would take (a walker front over a creature back; a
 walker back under the double-faced saga front; the spark on the land front
 — colourless, drawing `spark/a`). A modal walker face (5.13c) and a
