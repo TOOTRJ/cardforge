@@ -161,7 +161,8 @@ export type RemixNamedFaces =
  * `keepLine` (the leveler frame's, TODO 4.5e PR 2: isLevelerStructureLine):
  * the front's rules lines it names are never renamed — a card titled "3"
  * keeps its "3/3" and "LEVEL 1-3". Without it, the whole text is renamed as
- * it always was.
+ * it always was. `keepBackLine` (the fuse dress's, TODO 4.7's fuse: a half's
+ * Fuse line) does the same for the second half's rules text.
  */
 export function applyRemixNames(
   source: {
@@ -171,7 +172,7 @@ export function applyRemixNames(
     back_face?: CardBackFace;
   },
   names: RemixNames,
-  options: { keepLine?: (line: string) => boolean } = {},
+  options: { keepLine?: (line: string) => boolean; keepBackLine?: (line: string) => boolean } = {},
 ): RemixNamedFaces {
   const back = source.back_face;
   const secondTitle = names.second_title?.trim();
@@ -207,7 +208,9 @@ export function applyRemixNames(
         ? {
             ...back,
             title: secondTitle,
-            rules_text: renameSelfReferences(back.rules_text, pairs),
+            rules_text: options.keepBackLine
+              ? renameSelfReferencesKeeping(back.rules_text, pairs, options.keepBackLine)
+              : renameSelfReferences(back.rules_text, pairs),
             flavor_text: back.flavor_text?.trim()
               ? names.second_flavor_text?.trim() || undefined
               : undefined,

@@ -109,7 +109,10 @@ describe("The List's printings", () => {
       if (expected[key]) expect(template, key).toBe(expected[key]);
       if (style.listStamp !== true) without.push(`${key} → ${template}`);
     }
-    expect(without).toEqual(["plst-DGM-122 → split", "plst-APC-131 → split", "plst-GRN-224 → split", "plst-DSK-3 → room"]);
+    // (plst-DGM-122, a DGM fuse card, is Re-arted where its import lands —
+    // the split frame's fuse dress, nearest, once verified: TODO 4.7's fuse,
+    // its AI PR, owner Q14 (a) — a landscape skin with no List-stamp slot.)
+    expect(without).toEqual(["plst-DGM-122 → fuse", "plst-APC-131 → split", "plst-GRN-224 → split", "plst-DSK-3 → room"]);
   });
 
   it("the import chooser's reference preview draws it where the frame does", () => {

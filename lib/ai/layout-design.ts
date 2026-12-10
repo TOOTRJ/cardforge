@@ -36,6 +36,11 @@
 //     (reminder)", the card's colour its prototype's
 //     (lib/ai/prototype-design.ts): no field of its own beside the text, no
 //     second part.
+//   • Fuse (TODO 4.7's fuse, its AI PR — owner Q10–Q16, 2026-12-09) — the
+//     Split kind on its FUSE frame (a Variations skin the designer is taught,
+//     AI_LAYOUT_SKINS): split's two halves, the same card type, each half's
+//     rules text ending with Oracle's Fuse line (lib/ai/fuse-design.ts); the
+//     dress prints the line once, in its bar.
 //
 // A second part's field the frame NEVER draws is never written (the
 // creator's own rule, lib/creator/second-part-fields.ts): no flavour, artist,
@@ -73,7 +78,7 @@ import { serializeSaga, sagaFromRulesText } from "@/lib/cards/face-content";
 import { frameGateError } from "@/lib/cards/frame-availability";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { cardFieldsFace, frameKindGateError } from "@/lib/cards/frame-kind-gate";
-import { drawsPartColor, frameGateColors, partColorFromCost, partColourVerdict } from "@/lib/cards/part-color";
+import { drawsPartColor, frameGateColors, partColorFromCost, partColourKeysMissing, partColourVerdict } from "@/lib/cards/part-color";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { FRAME_COLOR_KEYS, KIND_DEFS, framesForKind } from "@/lib/creator/card-kinds";
 import { neverDrawnSecondPartUnits } from "@/lib/creator/second-part-fields";
@@ -88,6 +93,9 @@ import {
   repairPrototypeText,
 } from "@/lib/ai/prototype-design";
 import { prototypeColorsOfText } from "@/lib/creator/prototype-rows";
+import { FUSE_SHAPE_RULES, autofixFuseHalves, fuseTextMiss, lintFuseDesign, normalizeFuseHalves } from "@/lib/ai/fuse-design";
+import { isFuseFrame } from "@/lib/cards/fuse-frame";
+import { fuseBarText, isFuseLine } from "@/lib/cards/fuse";
 import { FRAME_TEMPLATE_LABELS, TEMPLATE_SKIN_VARIANTS, type CardType, type ColorIdentity, type FrameTemplate } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -118,6 +126,34 @@ export const LAYOUT_TEMPLATE: Readonly<Record<AiLayoutKind, FrameTemplate>> = {
   aftermath: "aftermath",
   flip: "flip",
 };
+
+/** The Variations skins of a layout kind's frame the designer is TAUGHT
+ *  (TODO 4.7's fuse, owner Q10 (a)): offered on the AI dialog's frame row
+ *  beside the kind's own frame — "Split | Fuse" — and designed for by name
+ *  (layoutDesignTemplate). Any other skin (the extended-art Prepare dress,
+ *  the textured saga, the sketch aftermath) is never offered: a fill only
+ *  KEEPS a card already on one where it fits there (layoutSkinOf). */
+export const AI_LAYOUT_SKINS: Readonly<Partial<Record<AiLayoutKind, readonly FrameTemplate[]>>> = {
+  split: ["fuse"],
+};
+
+/**
+ * The frame a layout fill is DESIGNED for: a taught skin (AI_LAYOUT_SKINS)
+ * the maker picked in the dialog — or, with no frame picked ("Surprise me"),
+ * the taught skin the card already wears (a fill keeps it where it fits:
+ * layoutFrameFitOf); else the kind's own frame, its prompt what it always
+ * was (the Split frame picked on a fuse card included: the maker's pick).
+ */
+export function layoutDesignTemplate(
+  kind: AiLayoutKind,
+  picked: string | null | undefined,
+  current: string | null | undefined,
+): FrameTemplate {
+  const taught: readonly string[] = AI_LAYOUT_SKINS[kind] ?? [];
+  if (picked && taught.includes(picked)) return picked as FrameTemplate;
+  if ((!picked || picked === "random") && current && taught.includes(current)) return current as FrameTemplate;
+  return LAYOUT_TEMPLATE[kind];
+}
 
 /** The card types the FIRST part may be (what the AI designs). */
 export const LAYOUT_FRONT_TYPES: Readonly<Record<AiLayoutKind, readonly CardType[]>> = {
@@ -176,16 +212,16 @@ export function secondPartDrawsPt(kind: AiLayoutKind): boolean {
   return !neverDrawnSecondPartUnits(getFrameProfile(LAYOUT_TEMPLATE[kind])).has("pt");
 }
 
-/** The colour keys the kind's frame is published in. */
-export function layoutColorKeys(kind: AiLayoutKind, verifiedKeys: ReadonlySet<string>): string[] {
-  const template = LAYOUT_TEMPLATE[kind];
+/** The colour keys the kind's frame is published in — or a taught skin's
+ *  (the fuse dress, TODO 4.7's fuse: the colours a half may be there). */
+export function layoutColorKeys(kind: AiLayoutKind, verifiedKeys: ReadonlySet<string>, template: FrameTemplate = LAYOUT_TEMPLATE[kind]): string[] {
   return [...(framesForKind(kind, verifiedKeys).find((choice) => choice.template === template)?.availableColorKeys ?? [])];
 }
 
 /** The same colours as the words the designer's colour hint takes. */
-export function layoutColorHints(kind: AiLayoutKind, verifiedKeys: ReadonlySet<string>): ColorIdentity[] {
+export function layoutColorHints(kind: AiLayoutKind, verifiedKeys: ReadonlySet<string>, template: FrameTemplate = LAYOUT_TEMPLATE[kind]): ColorIdentity[] {
   const byKey: Record<string, ColorIdentity> = { w: "white", u: "blue", b: "black", r: "red", g: "green", c: "colorless", m: "multicolor" };
-  return layoutColorKeys(kind, verifiedKeys).map((key) => byKey[key]!).filter(Boolean);
+  return layoutColorKeys(kind, verifiedKeys, template).map((key) => byKey[key]!).filter(Boolean);
 }
 
 // ---------------------------------------------------------------------------
@@ -491,13 +527,23 @@ export const PAGE_KIND_COLOR_RULE =
  * is FREE — every part is held to them; omit when the colour is pinned.
  * `pageColorKeys`: a page kind's (LAYOUT_PAGE_KINDS) — the colours its page
  * is published in, told for the SPELL where the card's colour is pinned (a
- * free colour's line above holds every part already).
+ * free colour's line above holds every part already) — and the fuse dress's
+ * for each HALF where the card's colour is pinned (TODO 4.7's fuse: each
+ * half its own colour there, judged part by part).
+ * `template`: a taught skin the design is for (layoutDesignTemplate — the
+ * fuse dress: FUSE_SHAPE_RULES in place of split's); the kind's own frame
+ * otherwise, its brief what it always was.
  */
-export function layoutFrameBrief(kind: AiLayoutKind, colorKeys?: readonly string[], pageColorKeys?: readonly string[]): string {
-  const template = LAYOUT_TEMPLATE[kind];
+export function layoutFrameBrief(
+  kind: AiLayoutKind,
+  colorKeys?: readonly string[],
+  pageColorKeys?: readonly string[],
+  template: FrameTemplate = LAYOUT_TEMPLATE[kind],
+): string {
+  const fuse = kind === "split" && isFuseFrame(template);
   const parts = [
     `FRAME (the maker picked it — design the card FOR it): "${FRAME_TEMPLATE_LABELS[template]}", the modern frame (2015 on).`,
-    layoutShapeRules(kind),
+    fuse ? FUSE_SHAPE_RULES : layoutShapeRules(kind),
   ];
   const someKeys = (keys: readonly string[] | undefined): keys is readonly string[] =>
     Boolean(keys && keys.length > 0 && !FRAME_COLOR_KEYS.every((key) => keys.includes(key)));
@@ -509,6 +555,8 @@ export function layoutFrameBrief(kind: AiLayoutKind, colorKeys?: readonly string
     );
   } else if (layoutColoursEachPart(kind) && !colorKeys && someKeys(pageColorKeys)) {
     parts.push(`The spell's color (its mana cost's) must be ${pageColorKeys.map(colorWord).join(" or ")}, or the creature's — its page is published in no other.`);
+  } else if (fuse && !colorKeys && someKeys(pageColorKeys)) {
+    parts.push(`Each half's own color (its mana cost's) must be ${pageColorKeys.map(colorWord).join(" or ")} — the Fuse frame is published in no other.`);
   }
   if (layoutColoursEachPart(kind)) parts.push(PAGE_KIND_COLOR_RULE);
   else if (layoutHasSecondPart(kind)) {
@@ -549,7 +597,10 @@ export type LockedSecondPart = {
  *  intro the standard reminder — and a prototype's Prototype line in print's
  *  spelling, first (TODO 4.7: repairPrototypeText, which invents nothing).
  *  Every other design: untouched. */
-export function normalizeLayoutDesign<T extends LayoutDesignCard>(card: T, kind: AiLayoutKind | undefined): T {
+export function normalizeLayoutDesign<T extends LayoutDesignCard>(card: T, kind: AiLayoutKind | undefined, options: { fuse?: boolean } = {}): T {
+  // A fuse card (TODO 4.7's fuse): each half's Fuse line in print's words,
+  // its own last line — none added (the lint names a missing one).
+  if (kind === "split" && options.fuse) return normalizeFuseHalves(card);
   if (kind === "prototype") {
     const rules_text = repairPrototypeText(card.rules_text);
     return rules_text === card.rules_text ? card : { ...card, rules_text };
@@ -644,12 +695,14 @@ export function pageKindColourProblem(card: LayoutDesignCard, kind: AiLayoutKind
  * spell's (pageKindColourProblem) — `creatureColour: false` leaves that out
  * (the plan's fit, whose colour may be the maker's own: layoutFitOf).
  * `symbolMeanings`: the maker's own symbols (new pips PR 6), which the
- * first part may name.
+ * first part may name. `fuse`: a split design for the FUSE frame (TODO
+ * 4.7's fuse) — each half's Fuse line, its effect and both halves' types
+ * too (lintFuseDesign).
  */
 export function lintLayoutDesign(
   card: LayoutDesignCard,
   kind: AiLayoutKind,
-  options: { symbolMeanings?: SymbolMeanings | null; creatureColour?: boolean } = {},
+  options: { symbolMeanings?: SymbolMeanings | null; creatureColour?: boolean; fuse?: boolean } = {},
 ): { errors: LintIssue[]; warnings: LintIssue[] } {
   const errors: LintIssue[] = [];
   const warnings: LintIssue[] = [];
@@ -756,6 +809,13 @@ export function lintLayoutDesign(
   if (missing.length > 0) {
     errors.push(issue("color_identity", `The second part's mana symbols use ${missing.join(", ")} but the card's color_identity doesn't include them.`));
   }
+  // A fuse card (TODO 4.7's fuse): each half ends with its Fuse line, and a
+  // pair of two card types is a nudge (owner Q13 (b)).
+  if (kind === "split" && options.fuse) {
+    const own = lintFuseDesign(card);
+    errors.push(...own.errors);
+    warnings.push(...own.warnings);
+  }
   return { errors, warnings };
 }
 
@@ -806,8 +866,15 @@ export function autofixLayoutFront<T extends LayoutDesignCard>(card: T, kind: Ai
  *  colours — the whole card's from both parts (M2: split, aftermath, flip),
  *  a page kind's from its creature alone.
  *  `symbolMeanings` = the maker's own symbols (new pips PR 6): the FRONT's
- *  colours count them (a second part never names one). */
-export function autofixLayoutParts<T extends LayoutDesignCard>(card: T, kind: AiLayoutKind, symbolMeanings?: SymbolMeanings | null): T {
+ *  colours count them (a second part never names one). `fuse`: a fuse
+ *  card's halves end with print's Fuse line (TODO 4.7's fuse,
+ *  autofixFuseHalves: the kind's own keyword, its one right value). */
+export function autofixLayoutParts<T extends LayoutDesignCard>(
+  card: T,
+  kind: AiLayoutKind,
+  symbolMeanings?: SymbolMeanings | null,
+  options: { fuse?: boolean } = {},
+): T {
   const fixed = { ...card };
   if (kind === "saga") {
     fixed.power = null;
@@ -870,7 +937,7 @@ export function autofixLayoutParts<T extends LayoutDesignCard>(card: T, kind: Ai
     ...deriveColorLetters(part.cost, part.rules_text),
   ]);
   if (letters.size > 0) fixed.color_identity = colorWordsFromLetters([...letters].sort());
-  return fixed;
+  return kind === "split" && options.fuse ? autofixFuseHalves(fixed) : fixed;
 }
 
 // ---------------------------------------------------------------------------
@@ -895,6 +962,12 @@ export type LayoutFace = {
   second_part_cost_kept?: boolean;
   /** The card's colour is the MAKER's (a fill with Colors unticked). */
   color_kept?: boolean;
+  /** Each half's rules text is the MAKER's (a fill with Rules text unticked
+   *  on a card that holds one): read on the fuse dress alone (TODO 4.7's
+   *  fuse) — a kept half is the maker's, as the creator takes it; a half
+   *  the AI wrote must end with its Fuse line (fuseTextMiss). */
+  rules_kept?: boolean;
+  second_part_rules_kept?: boolean;
 };
 
 export type LayoutPartColour = {
@@ -922,6 +995,11 @@ export type LayoutFit = {
   /** No design can mend the refusal: it is the maker's kept spell cost
    *  (its words name it — what the plan tells the maker). */
   keptCost?: true;
+  /** The fuse dress refused the card's TEXT (a half the AI wrote without
+   *  its Fuse line or its effect, a bar with no words — TODO 4.7's fuse):
+   *  redesigned once, then REFUSED at plan time — never the split fallback,
+   *  which is a colour miss's alone (owner Q12 (a); the #899 check, F4). */
+  fuseText?: true;
 };
 
 /** A split / aftermath half's own colour where it is not the whole card's
@@ -983,6 +1061,19 @@ export function layoutFitOf(
     cardFieldsFace({ card_type: face.card_type, supertype: face.supertype, subtypes: face.subtypes, title: face.title, rules_text: face.rules_text }),
   );
   if (kindError) return no(kindError);
+  // The fuse dress (TODO 4.7's fuse, owner Q11 (a)): a half the AI wrote
+  // ends with its Fuse line, and the bar has words — no AI path lands a card
+  // there out of print's shape or with an empty bar.
+  const fuseDress = kind === "split" && isFuseFrame(template);
+  if (fuseDress) {
+    const miss = fuseTextMiss({
+      front: face.rules_text,
+      back: face.second_part?.rules_text,
+      frontKept: Boolean(face.rules_kept),
+      backKept: Boolean(face.second_part_rules_kept),
+    });
+    if (miss) return { ...no(miss.reason), fuseText: true as const };
+  }
   const whole = [...face.color_identity];
   const pageKind = layoutColoursEachPart(kind);
   let partColour: LayoutPartColour = {};
@@ -991,6 +1082,15 @@ export function layoutFitOf(
     const first = firstPartColorOf(template, face.cost, whole);
     const verdict = partColourVerdict(template, whole, first, second, verifiedKeys);
     partColour = verdict.ok ? { on: true, ...(first ? { first } : {}), second } : { on: false, second: [] };
+    // The fuse dress is judged PART BY PART, as its import is (TODO 4.7's
+    // fuse): both halves' colours verified there, never the card's whole
+    // colour with the look off — short of it, the split frame (owner Q12
+    // (a): layoutFrameFitOf), the maker told which colour it waits for.
+    if (fuseDress && !verdict.ok) {
+      const missing = partColourKeysMissing(template, whole, first, second, verifiedKeys);
+      const keys = missing.length > 0 ? missing : [pickFrameColorKey(whole)];
+      return no(`The Fuse frame isn't published in ${keys.map(colorWord).join(" and ")} yet`);
+    }
   }
   const gateColours = frameGateColors(template, { partColor: partColour.on, firstPartColor: partColour.first }, whole);
   const gate = frameGateError(template, gateColours, verifiedKeys);
@@ -1033,8 +1133,9 @@ export function layoutFitOf(
 }
 
 /** The Variations skin of the kind's frame (TEMPLATE_SKIN_VARIANTS — the
- *  extended-art Prepare dress, TODO 4.27b) that `current` names, or null:
- *  the frame a fill keeps the card on where it fits there. */
+ *  extended-art Prepare dress, TODO 4.27b; the fuse dress, TODO 4.7's fuse)
+ *  that `current` names, or null: the frame a fill keeps the card on where
+ *  it fits there. */
 export function layoutSkinOf(kind: AiLayoutKind, current: string | null | undefined): FrameTemplate | null {
   const skins: readonly FrameTemplate[] = TEMPLATE_SKIN_VARIANTS[LAYOUT_TEMPLATE[kind]] ?? [];
   return current && skins.includes(current as FrameTemplate) ? (current as FrameTemplate) : null;
@@ -1047,20 +1148,49 @@ export function layoutSkinOf(kind: AiLayoutKind, current: string | null | undefi
  * gate there — the skin verified in the card's colour included — and else
  * the kind's own frame, as before (TODO 4.27b: a fill used to move the card
  * back to `prepare` without a word). A card on no skin: layoutFitOf alone.
+ * The fuse dress (TODO 4.7's fuse — the skin a fill is designed for when
+ * the maker picks it, layoutDesignTemplate): short of it, the split frame,
+ * the Fuse line printed in each half's box as an import there does (owner
+ * Q12 (a)), and `skinMiss` says why — the maker is told (fuseMoveNotice);
+ * `skinMiss.text` marks a miss for the card's TEXT, which the plan never
+ * lands on split (it redesigns, then refuses: the #899 check, F4).
  */
 export function layoutFrameFitOf(
   kind: AiLayoutKind,
   face: LayoutFace,
   verifiedKeys: ReadonlySet<string>,
   current?: string | null,
-): LayoutFit & { template: FrameTemplate } {
+): LayoutFit & { template: FrameTemplate; skinMiss?: { reason: string; text: boolean } } {
   const skin = layoutSkinOf(kind, current);
   if (skin) {
     const onSkin = layoutFitOf(kind, face, verifiedKeys, skin);
     if (onSkin.ok) return { ...onSkin, template: skin };
+    if (isFuseFrame(skin)) {
+      return {
+        ...layoutFitOf(kind, face, verifiedKeys),
+        template: LAYOUT_TEMPLATE[kind],
+        skinMiss: { reason: onSkin.reason ?? "It can't be put on the Fuse frame", text: Boolean(onSkin.fuseText) },
+      };
+    }
   }
   return { ...layoutFitOf(kind, face, verifiedKeys), template: LAYOUT_TEMPLATE[kind] };
 }
+
+/** What the maker is told when a fuse design missed the Fuse frame (owner
+ *  Q12 (a)): why, in the fit's own words, and where it is — with the Fuse
+ *  line in each half's box where both halves hold one (as an import of a
+ *  fuse printing draws on split). */
+export function fuseMoveNotice(
+  miss: { reason: string },
+  landed: FrameTemplate,
+  halves: { front: string | null | undefined; back: string | null | undefined },
+): string {
+  const both = fuseHalfHolds(halves.front) && fuseHalfHolds(halves.back);
+  return `${miss.reason}, so it's on ${FRAME_TEMPLATE_LABELS[landed]}${both ? ", its Fuse line printed in each half's box" : ""}.`;
+}
+
+/** True when a half's text holds a Fuse line. */
+const fuseHalfHolds = (text: string | null | undefined) => (text ?? "").split(/\r\n|\r|\n/).some(isFuseLine);
 
 // ---------------------------------------------------------------------------
 // The fill — what the creator pours into its back_face.* paths
@@ -1094,8 +1224,13 @@ export type FillSecondPart = {
 /** True when the frame paints the second half in a window of its own (split,
  *  aftermath): the fill puts the card's one picture there too. */
 export function secondHalfSharesPicture(template: FrameTemplate | string | null | undefined): boolean {
-  return Boolean(template) && (template === LAYOUT_TEMPLATE.split || template === LAYOUT_TEMPLATE.aftermath) &&
-    Boolean(getFrameProfile(template as FrameTemplate).secondFace?.artSlot);
+  // Read from the PROFILE (the #899 check, F6): a frame that paints its
+  // halves across a seam with a window each — split, aftermath and their
+  // skins (the fuse dress, the MH2 sketch aftermath); never a template list,
+  // which missed a skin (the Room's seam has one window).
+  if (!template) return false;
+  const profile = getFrameProfile(template as FrameTemplate);
+  return profile.partColorSeam !== undefined && Boolean(profile.secondFace?.artSlot);
 }
 
 /** The second part's units the fill may write, and the front tick each
@@ -1116,6 +1251,13 @@ function keptUnit(unit: SecondPartUnit, want: readonly string[], locked: LockedS
  *  `second_part_cost_kept`. */
 export function secondPartCostKept(kind: AiLayoutKind, want: readonly string[], locked: LockedSecondPart | undefined): boolean {
   return secondPartDrawsCost(kind) && keptUnit("cost", want, locked);
+}
+
+/** True when a fill keeps the maker's second-part rules text (Rules text
+ *  unticked on a card that holds one) — the fit's `second_part_rules_kept`
+ *  (TODO 4.7's fuse). */
+export function secondPartRulesKept(want: readonly string[], locked: LockedSecondPart | undefined): boolean {
+  return keptUnit("rules_text", want, locked);
 }
 
 /** Whether the frame draws the unit on the second part. */
@@ -1210,8 +1352,22 @@ export function layoutPrecheckError(input: {
   lockedRules: string | null | undefined;
   lockedColors: readonly ColorIdentity[] | null | undefined;
   verifiedKeys: ReadonlySet<string>;
+  /** The frame the design is made for (layoutDesignTemplate): a taught skin
+   *  — the fuse dress, TODO 4.7's fuse — or the kind's own (the default). */
+  template?: FrameTemplate;
+  /** The second part's rules text the maker keeps (a fuse design: its bar's
+   *  words may be there). */
+  lockedSecondRules?: string | null;
 }): string | null {
   const { kind, want, verifiedKeys } = input;
+  const template = input.template ?? LAYOUT_TEMPLATE[kind];
+  const fuse = kind === "split" && isFuseFrame(template);
+  // …and a fuse design whose kept rules text gives the bar no words (TODO
+  // 4.7's fuse, the #899 check F4): no design can mend the maker's text,
+  // and the dress would print an empty bar.
+  if (fuse && !want.includes("rules_text") && fuseBarText(input.lockedRules, input.lockedSecondRules) === null) {
+    return `The rules text you kept has no Fuse line for the Fuse frame's bar. Tick Rules text so the AI writes each half's, or add Fuse on the Text step, or pick the Split frame. No credits were used.`;
+  }
   if (kind === "saga" && !want.includes("rules_text")) {
     const rows = sagaFromRulesText(input.lockedRules);
     const problems = sagaRowProblems(rows);
@@ -1242,9 +1398,15 @@ export function layoutPrecheckError(input: {
   }
   if (!want.includes("color_identity") && input.lockedColors && input.lockedColors.length > 0 && verifiedKeys.size > 0) {
     const key = pickFrameColorKey([...input.lockedColors]);
-    const seamGold = key === "m" && getFrameProfile(LAYOUT_TEMPLATE[kind]).partColorSeam !== undefined;
-    if (!seamGold && !layoutColorKeys(kind, verifiedKeys).includes(key)) {
-      return `The ${KIND_DEFS[kind].label} frame isn't published in ${colorWord(key)} yet. Tick Colors so the AI picks one it is, or pick another kind. No credits were used.`;
+    const seamGold = key === "m" && getFrameProfile(template).partColorSeam !== undefined;
+    // (A fuse design lands on the dress or, short of it, on split — owner
+    // Q12 (a): a kept colour either is published in is no refusal; the
+    // #899 check, F3.)
+    const keys = fuse ? [...layoutColorKeys(kind, verifiedKeys, template), ...layoutColorKeys(kind, verifiedKeys)] : layoutColorKeys(kind, verifiedKeys);
+    if (!seamGold && !keys.includes(key)) {
+      return fuse
+        ? `Neither the Fuse frame nor the Split frame is published in ${colorWord(key)} yet. Tick Colors so the AI picks one they are. No credits were used.`
+        : `The ${KIND_DEFS[kind].label} frame isn't published in ${colorWord(key)} yet. Tick Colors so the AI picks one it is, or pick another kind. No credits were used.`;
     }
   }
   return null;

@@ -7111,7 +7111,7 @@ portrait frame). Every 2015-frame fuse card is two colours.
   Variations skin (`TEMPLATE_SKIN_VARIANTS.split`; `TREATMENT_KINDS` and
   `LAYOUT_FRAME_CARD_TYPES` the split's: an instant or a sorcery). An
   ADDITION: no stored card sits on it — no bump, no sweep, no badge. The AI
-  is kept off it until its own PR (below).
+  is taught it since its own PR ([The AI](#the-fuse-dress-47s-fuse), below).
 - **Masters** (frames bucket only; `CC_TEMPLATES.fuse`,
   `scripts/lib/cc-frames.mjs`): Card Conjurer's 'Fuse' pack (packFuse.js) —
   its split pack with each half's text box 96 px shorter, the full-width bar
@@ -7231,8 +7231,8 @@ portrait frame). Every 2015-frame fuse card is two colours.
   rule): only a frame it would itself have chosen for the inputs it last
   judged. So for a card the maker typed the order never matters, while a
   frame an import, an AI fill or an idea SETTLED on — an import lands where
-  the import lands it and saves untouched, the AI never lands a card on the
-  dress — stands until the maker's own edits change the follow's answer to
+  the import lands it and saves untouched, an AI fill where its plan landed
+  it (the dress or, short of it, split) — stands until the maker's own edits change the follow's answer to
   the frame it wears, and an edit undone (the inputs back to the settled
   ones, the card still on the frame it was settled on) never moves anything
   (the Fast // Furious playtest card stays on split, untouched, when "Each
@@ -7291,19 +7291,72 @@ portrait frame). Every 2015-frame fuse card is two colours.
   (`printed_fuse_main`), onto the dress or short of it: a second pass with
   another list (Bulk Customize and Re-art finalize the import, then the
   remix again) restarts from it (`fuseMainPatch`) and lands as a first pass
-  would, the part colour decided again; a remix is finalized from it with
-  the dress's ticks left out, its part colour judged on the frame it lands
-  on. (`fuse-gap-main.test.ts` counts that record with the match, not the
-  landing.)
-- **The AI is kept off it** until its own PR teaches the designer the bar
-  (`lib/cards/fuse-frame.ts`, as `prototype-frame.ts`): `withoutFuseFrames` in
-  `resolveGeneratedFrame` and `remixFrameFor` — so every remix of a fuse
-  printing (the deck remix, Bulk Customize, Re-art, the estimate) lands where
-  main's does, whatever is verified (`fuse-dress-imports.test.ts`); the AI
-  dialog never offers it (`aiFrameOptions`); no per-field fill writes its
-  rules text (`FUSE_UNFILLED_FIELDS`); a remix of the maker's OWN fuse card
-  keeps the split frame (`keptOwnFrame`). `job-payloads-pinned` and
-  `job-judge-pinned` are untouched.
+  would, the part colour decided again; a remix is finalized from it too,
+  its part colour judged on the frame it lands on. (`fuse-gap-main.test.ts`
+  counts that record with the match, not the landing.)
+- **The AI** (its own PR, 2026-12-09 — owner Q10–Q16 "as recommended";
+  `design-backup/layout-ai/fuse-mutate-class-case.md` §2;
+  `lib/ai/fuse-design.ts`). The AI dialog's Split kind offers **Split |
+  Fuse** on its frame row (Q10 (a): `AI_LAYOUT_SKINS`, the taught skins of a
+  layout kind's frame — fuse alone; `aiFrameOptions`), in the colours Split
+  is published in too — its misses land there — and the Split chip is
+  judged on split alone (the #899 check, F3). A design is made for
+  the dress (`layoutDesignTemplate`) when Fuse is picked, or with "Surprise
+  me" on a card already wearing it; the Split pick is the maker's — split's
+  prompt byte for byte, and the fit never tries the dress then. The
+  designer is told print's shape (`FUSE_SHAPE_RULES`, in place of split's:
+  both halves the same card type, each ONE short effect under about 110
+  characters, then Oracle's Fuse line word for word as the LAST line of EACH
+  half — Q11 (a), the import's text; plain split prints it in both boxes as
+  an import there does); M2 colour (the whole card covers both halves) with
+  each half's colour held to the dress's published ones (Q16 (a)). The lint
+  (`lintFuseDesign`, that design only): ERRORS a half with no Fuse line,
+  one not last, or nothing but it; WARNINGS two card types (Q13 (b): legal,
+  never printed), a long effect, the line spelt another way. The normalize
+  respells and moves a half's line (`repairFuseHalf`: never adds one), the
+  judge is told to keep them (`FUSE_JUDGE_RULE`), the autofix appends print's
+  where a half has none — never an effect's word or a type changed. The fit
+  (`layoutFitOf` on `fuse`): PART BY PART as the import (both halves'
+  colours verified there, never the whole colour with the look off), a half
+  the AI wrote in print's shape and the bar never empty (`fuseTextMiss`: a
+  half the MAKER kept is theirs — the creator's Add Fuse puts the line on
+  the first half alone). Short of it, the split frame with each half's Fuse
+  line in its box, and the maker told why (Q12 (a): `layoutFrameFitOf`'s
+  `skinMiss` → `fuseMoveNotice` → the plan's `frame_notice`) — a colour the
+  dress isn't published in is never redone. A TEXT miss is never put on
+  split for a credit (the #899 check, F4): the AI's own text out of shape
+  is redone ONCE, then refused (`frame_unfit`, nothing charged), and a kept
+  text with no Fuse line for the bar is refused before any model call
+  (`layoutPrecheckError`, which judges a kept colour on the dress OR split:
+  F3). The one picture shows in both windows (`secondHalfSharesPicture`,
+  read from the profile — every seam frame with a second window, the MH2
+  sketch aftermath too: F6). The creator never re-tries a SEAM skin the plan
+  fell back from (`skinBeforeFill` leaves every `partColorSeam` skin out —
+  the fuse dress, the sketch aftermath: F1) and judges a part-coloured
+  fill's frame in its first half's colour — the save's gate
+  (`frameGateColors`), so `fuse/m`, no 2015 card's master, need not be
+  ticked. A fill of the rules text on the dress (its kind kept) sends
+  `fuse_text`: the server keeps the half's own Fuse line byte for byte and
+  writes the effect above it, print's line where it has none
+  (`mergeFuseFill`: the bar never empties, the receipt is the text the
+  creator receives). Card Ideas: unchanged (Q15 (b)). Remixes (Q14 (a)):
+  every remix of a fuse printing — the deck remix, Bulk Customize, Re-art,
+  the estimate — lands where its import lands (on the dress with both
+  halves' colours verified there, else main's landing) — but a printing
+  whose text holds no Fuse line lands on split (F5: no empty bar); an own
+  fuse card's keeps the dress only where its PART verdict passes there (the
+  look on, both halves verified) and a half holds its Fuse line, else the
+  split frame it re-dresses, both halves kept (`ownCardRemixFrame`; the
+  verdict judged on the template kept: F2); the renaming never touches a
+  Fuse line on either half (`applyRemixNames`' `keepLine` / `keepBackLine`)
+  and a new name that made, unmade or rewrote one fails the step before the
+  art, refunded (`sameFuseShape` → `REMIX_FUSE_SHAPE_LOST`). What stays: no
+  ONE-FACED design is a split card, so the generated landing
+  (`resolveGeneratedFrame`, the random pool) still reads the list without
+  the dress (`withoutFuseFrames`). `job-payloads-pinned` and
+  `job-judge-pinned` are untouched (split's records byte for byte; the
+  fuse records are new tests: `tests/unit/ai/fuse-design.test.ts`,
+  `fuse-jobs.test.ts`, `tests/unit/components/creator-fuse-ai.test.tsx`).
 - **References** (`lib/cards/frame-references.json`, part by part — each
   reference a HALF's colour, its note saying which half): `fuse/r` CMR #456
   Wear (alternates DMC #174, MOC #343, GK1 #45's Burn), `fuse/w` CMR #456
@@ -7324,14 +7377,15 @@ portrait frame). Every 2015-frame fuse card is two colours.
   halves' (`SPLIT_MANA_VALUE_TEMPLATES`).
 - **Not built**: the 2003 frame's fuse design (DGM: nearest on this dress);
   the Universes Beyond fuse dress; the playtest frame (4.15); the second
-  half's set symbol (split's TODO 3.9); the fuse bar's AI (its own PR).
+  half's set symbol (split's TODO 3.9).
 - **Tests**: `tests/unit/cards/fuse.test.ts` (the text, the profile, the fade's
-  keys, the AI kept off), `tests/unit/frames/fuse-recipe.test.ts` (the recipe,
+  keys, what the AI is offered and keeps), `tests/unit/frames/fuse-recipe.test.ts` (the recipe,
   the resampled spine, the pieces and the published objects),
   `tests/unit/render/fuse-bake.test.tsx` (real bakes on the published masters:
   the bar's line where print sets it, the halves without their Fuse lines,
   the fade, an empty bar), `tests/unit/scryfall/fuse-dress-imports.test.ts`
-  (every fuse printing's landing on five tick lists, the remixes at main's);
+  (every fuse printing's landing on five tick lists, every remix where its
+  import lands);
   `tests/unit/creator/fuse-follow.test.ts` (the follow's rule, its gate held
   to createCardAction, the answer the same from either frame, the note's
   state and words),

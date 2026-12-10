@@ -191,6 +191,10 @@ const requestSchema = z.discriminatedUnion("kind", [
         // A mutate card's current text (TODO 4.7's mutate): its Mutate line
         // is kept and the fill writes the box under it. Never clipped.
         mutate_text: z.string().max(4000).optional().catch(undefined),
+        // A card on the split frame's fuse dress (TODO 4.7's fuse, its AI
+        // PR): its left half's text, whose Fuse line a fill of the rules
+        // text keeps byte for byte. Never clipped, as the others.
+        fuse_text: z.string().max(4000).optional().catch(undefined),
         // A two-part card's second part as the maker keeps it (the AI
         // dialog, PR 2) — context, clipped like every other pin.
         back_face: z
@@ -224,8 +228,9 @@ const requestSchema = z.discriminatedUnion("kind", [
      *  default frame, never a refused fill. Read for the shape alone. */
     art_frame: z.enum(FRAME_TEMPLATE_VALUES).optional().catch(undefined),
     /** The creator's current frame where it is a Variations skin of a
-     *  layout kind's frame (TODO 4.27b: the extended-art Prepare dress): a
-     *  layout fill keeps the card there where it fits. A known template
+     *  layout kind's frame (TODO 4.27b: the extended-art Prepare dress; the
+     *  fuse dress, TODO 4.7's fuse — designed for it with no frame picked):
+     *  a layout fill keeps the card there where it fits. A known template
      *  only, else dropped; read by a layout fill alone. */
     layout_skin: z.enum(FRAME_TEMPLATE_VALUES).optional().catch(undefined),
     /** Which creator this fill belongs to ("create", "card:<id>",

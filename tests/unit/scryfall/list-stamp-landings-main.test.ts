@@ -14,6 +14,7 @@ import { frameAnatomyOf, newCardFrameStyle } from "@/lib/cards/anatomy";
 import { allFixturePrintings } from "./fixture-printings";
 import { TALL_WALKER_MIN_ROWS, walkerRowCount } from "@/lib/cards/walker-row-twins";
 import { isClassCaseFrame } from "@/lib/cards/class-frame";
+import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import { LIST_STAMP_KEYS, withoutListStampKeys } from "./list-stamp-keys";
 
 // ---------------------------------------------------------------------------
@@ -176,6 +177,26 @@ function mainClassCaseOutcomeOf(card: ScryfallCard, verified: ReadonlySet<string
 }
 const isClassCaseCard = (card: ScryfallCard) => card.layout === "class" || card.layout === "case";
 
+/** A fuse printing's outcome as origin/main made it, on this tree (TODO
+ *  4.7's fuse, its AI PR — owner Q14 (a): a printing's remix lands where its
+ *  import lands; main read the verified combos WITHOUT the fuse dress on
+ *  those paths, its `withoutFuseFrames` — remixFrameFor, the re-finalize of
+ *  a finalized fuse patch in scryfallRemixMechanics and the Bulk Customize
+ *  planner — and the import with them). */
+const isFuseFrameKey = (key: string) => isFuseFrame(key.slice(0, key.indexOf("/")));
+function mainFuseOutcomeOf(card: ScryfallCard, verified: ReadonlySet<string>) {
+  const remixKeys = new Set([...verified].filter((key) => !isFuseFrameKey(key)));
+  const finalized = finalizeImportMatch(mapScryfallToFormPatch(card), verified);
+  const bulkInput = { patch: finalized, fallbackTitle: card.name, scryfallSet: card.set, verifiedKeys: remixKeys };
+  return {
+    import: finalized,
+    remix: scryfallRemixMechanics(mapScryfallToFormPatch(card, { oracleRules: true }), card.name, remixKeys),
+    bulk: planCustomizedCard({ ...bulkInput, choices: { ...DEFAULT_BULK_CHOICES, setSymbol: "printing" }, removeWatermark: true }),
+    reart: planCustomizedCard({ ...bulkInput, choices: REART_CHOICES, removeWatermark: false }),
+  };
+}
+const isFuseCard = (card: ScryfallCard) => card.layout === "split" && (card.keywords ?? []).some((k) => k.toLowerCase() === "fuse");
+
 const FIXTURE = path.join(process.cwd(), "tests/unit/scryfall/fixtures/list-stamp-main-landings.json");
 const capture = process.env.LIST_STAMP_MAIN_CAPTURE;
 
@@ -214,6 +235,10 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
      *  purpose (TODO 4.5e PR 4) — each one main's outcome once those frames
      *  are read as unverified there, as main read them. */
     const classCaseMoves: string[] = [];
+    /** …and fuse printings whose remix paths moved onto the fuse dress on
+     *  purpose (TODO 4.7's fuse, its AI PR) — each one main's outcome once
+     *  the dress is read as unverified there, as main read it. */
+    const fuseMoves: string[] = [];
     const strangers: string[] = [];
     const wrong: string[] = [];
     let list = 0;
@@ -224,7 +249,9 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
       const outcome = everyList(card);
       if (hash(withoutListStampKeys(asBefore430b(card, outcome))) !== main.outcomes[key]) {
         const asMain = isClassCaseCard(card) ? hash(withoutListStampKeys(Object.values(STATES).map((verified) => mainClassCaseOutcomeOf(card, verified)))) : null;
+        const asMainFuse = isFuseCard(card) ? hash(withoutListStampKeys(Object.values(STATES).map((verified) => mainFuseOutcomeOf(card, verified)))) : null;
         if (asMain === main.outcomes[key]) classCaseMoves.push(key);
+        else if (asMainFuse === main.outcomes[key]) fuseMoves.push(key);
         else moved.push(key);
       }
       const keys = listKeysIn(outcome);
@@ -289,6 +316,12 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // Customize or Re-art landing reaches a Class / Case frame on one of the
     // three lists: 127 — and nothing else of theirs moved.)
     expect(classCaseMoves.length).toBe(127);
+    // (Every fuse printing the fixtures hold whose remix, Bulk Customize or
+    // Re-art landing reaches the fuse dress on one of the three lists — and
+    // nothing else of theirs moved. import-printings.json's dgm-123 Beck //
+    // Call holds no rules text: it remixes on split, as main — the #899
+    // check, F5: never an empty bar.)
+    expect(fuseMoves.length).toBe(47);
     expect(strangers).toEqual([]);
     expect(wrong).toEqual([]);
     // Every List printing the fixtures hold (fixtures/list-stamp-printings.json
@@ -299,7 +332,9 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // Lukka, the modal walker back's reference — TODO 5.13c.)
     expect(list).toBe(132);
     // (132 printings × 3 lists × the remix and two plans, wherever each
-    // resolves: 506 saves keep it, 22 on the landscape frames drop it.)
-    expect({ kept, dropped }).toEqual({ kept: 506, dropped: { room: 6, split: 16 } });
+    // resolves: 506 saves keep it, 22 on the landscape frames drop it — 12
+    // of split's 16 on the fuse dress since its AI PR: the DGM fuse cards'
+    // remixes land where their import lands, owner Q14 (a).)
+    expect({ kept, dropped }).toEqual({ kept: 506, dropped: { fuse: 12, room: 6, split: 4 } });
   }, 600_000);
 });

@@ -190,8 +190,9 @@ export function resolveGeneratedFrame(input: {
   // …and never the mutate frame until its AI PR teaches the designer the Mutate
   // line (TODO 4.7's mutate, withoutMutateFrame: never drawn at random,
   // never landed on by name — the request falls back as for a frame that
-  // isn't published) — nor the fuse dress until its AI PR (TODO 4.7's fuse,
-  // lib/cards/fuse-frame.ts). (The Prototype frame is the Prototype kind's
+  // isn't published) — nor the fuse dress (TODO 4.7's fuse, lib/cards/
+  // fuse-frame.ts): no one-faced design is a split card; its AI PR lands a
+  // fuse design through the layout fill alone. (The Prototype frame is the Prototype kind's
   // alone — no other kind's design lands on it — and lands one only with a
   // text in its shape, prototypeFrameFits below: the frame's AI PR.)
   const verifiedKeys = withoutMutateFrame(withoutFuseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype })));
