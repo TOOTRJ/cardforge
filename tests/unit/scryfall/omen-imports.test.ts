@@ -6,7 +6,10 @@ import fixture from "./fixtures/omen-printings.json";
 import mainLandings from "./fixtures/omen-main-landings.json";
 import { importedAnatomy } from "@/lib/cards/anatomy";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
-import { frameMatchFromScryfall, kindFromScryfall, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
+import { frameMatchFromScryfall, kindFromScryfall } from "@/lib/scryfall/import-mapper";
+// A List printing's collector line as main wrote it (the TODO 4.76 follow-up
+// moves it; list-collector-line.test.ts holds the move).
+import { mapScryfallToFormPatchAsMainListLine as mapScryfallToFormPatch } from "./list-line-main";
 import { finalizeImportMatch, remixFrameFor } from "@/lib/creator/frame-resolve";
 import { importFramePlan } from "@/lib/creator/import-frame-choice";
 import type { ScryfallCard } from "@/lib/scryfall/client";

@@ -115,8 +115,8 @@ import type {
   Rarity,
 } from "@/types/card";
 import type { DesignedCard } from "@/lib/ai/card-design";
-import { getCardById as getScryfallCardById } from "@/lib/scryfall/client";
-import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
+import { getCardById as getScryfallCardById, getScryfallSet } from "@/lib/scryfall/client";
+import { collectorSetCodeOf, listStampOfPrinting, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import {
   REMIX_EMBLEM_LEFT_OUT,
   REMIX_MODERATION_LEFT_OUT,
@@ -3008,9 +3008,17 @@ async function executeDeckRemixStep(
     const doubleFacedPlan = remixEntryCredits(entry) >= DFC_REMIX_CREDITS;
     const printingVerifiedKeys = await verifiedKeysOrNull();
     if (!printingVerifiedKeys) return { ...step, status: "failed", error: FRAME_LIST_UNAVAILABLE_MESSAGE };
+    // A List printing prints its SOURCE's collector line (TODO 4.76
+    // follow-up): its style is read from the source's set, fetched as the
+    // import route fetches it (collectorSetCodeOf → getScryfallSet, cached a
+    // day) — one call per List entry. A set Scryfall can't answer leaves
+    // what the route leaves: the style only where the List date settles it.
+    // Every other printing maps as before (its style needs no set).
+    const listSourceCode = listStampOfPrinting(scry) ? collectorSetCodeOf(scry) : null;
+    const listSourceSet = listSourceCode ? await getScryfallSet(listSourceCode) : undefined;
     const resolved = scryfallRemixMechanics(
       // Oracle's own rules (TODO 6.2): the remix renames them itself.
-      mapScryfallToFormPatch(scry, { oracleRules: true }),
+      mapScryfallToFormPatch(scry, { oracleRules: true, ...(listSourceSet !== undefined ? { set: listSourceSet } : {}) }),
       entry.name,
       printingVerifiedKeys,
       { singleFace: !doubleFacedPlan },
