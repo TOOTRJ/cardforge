@@ -472,7 +472,8 @@ describe("the published masters", () => {
     // FETCHED_WEBP_TEMPLATES — these two templates among them.
     for (const t of TEMPLATES) expect(FETCHED_WEBP_TEMPLATES, t).toContain(t);
     for (const t of TEMPLATES) {
-      for (const key of KEYS) {
+      // (…and the ten split pairs, TODO 5.13g.)
+      for (const key of [...KEYS, ...PAIR_KEYS]) {
         const png = local(`${t}/${key}.png`)!;
         const webp = local(`${t}/${key}.webp`);
         if (!webp) {
