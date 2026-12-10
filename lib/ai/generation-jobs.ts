@@ -1644,23 +1644,25 @@ async function createLayoutFillJob(
   input = { ...input, locked: layoutLockedOf(input.locked, layout) };
   const unfit = (): CreateCardJobResult => ({ ok: false, error: aiFailureMessage("frame_unfit"), code: "frame_unfit" });
   const wants = (field: CardFillField) => input.want.includes(field);
-  // What no design can mend is refused before any model call, in its own
-  // words: a kept saga text that is no saga's chapters, a kept colour the
-  // frame isn't published in.
-  const precheck = layoutPrecheckError({
-    kind: layout,
-    want: input.want,
-    lockedRules: input.locked.rules_text,
-    lockedColors: input.locked.color_identity,
-    verifiedKeys,
-  });
-  if (precheck) return { ok: false, error: precheck, code: "frame_unfit" };
   // The frame the card is DESIGNED for (TODO 4.7's fuse, owner Q10 (a)): the
   // Fuse frame the maker picked on the Split kind's row — or the dress the
   // card wears with no frame picked (layoutDesignTemplate); else the kind's
   // own frame, its prompt what it always was.
   const designTemplate = layoutDesignTemplate(layout, input.frame, input.layoutSkin);
   const fuse = layout === "split" && isFuseFrame(designTemplate);
+  // What no design can mend is refused before any model call, in its own
+  // words: a kept saga text that is no saga's chapters, a kept colour the
+  // frame — the design's (the #899 check, F3) — isn't published in, a fuse
+  // design's kept text that gives the bar no words.
+  const precheck = layoutPrecheckError({
+    kind: layout,
+    want: input.want,
+    lockedRules: input.locked.rules_text,
+    lockedColors: input.locked.color_identity,
+    verifiedKeys,
+    ...(fuse ? { template: designTemplate, lockedSecondRules: input.locked.back_face?.rules_text } : {}),
+  });
+  if (precheck) return { ok: false, error: precheck, code: "frame_unfit" };
   const wantsColors = wants("color_identity");
   // A free colour is held to the colours the frame is published in (the
   // fuse dress's, each half's colour there, on a fuse design).
@@ -1718,6 +1720,9 @@ async function createLayoutFillJob(
   // A refusal no design can mend — the maker's kept spell cost — said in
   // its own words when the plan refuses (no credits used).
   let keptCostNote: string | null = null;
+  // …and a fuse design's own text out of the dress's shape twice (the #899
+  // check, F4): refused in its words, never landed on split.
+  let fuseTextNote: string | null = null;
   let designed: DesignedFill;
   try {
     designed = await designFreshly(
@@ -1745,11 +1750,14 @@ async function createLayoutFillJob(
         acceptable: (result) => {
           const fit = fitOf(result);
           if (!fit.ok && fit.keptCost) keptCostNote = fit.reason;
-          // A fuse design that missed the Fuse frame for its OWN text (a half
+          // A fuse design that missed the Fuse frame for its TEXT (a half
           // without its Fuse line or its effect) is designed again once with
-          // why; one that missed it for a colour the dress isn't published
-          // in lands on split, the maker told (owner Q12 (a): no redo).
-          const fuseTextMissed = fuse && fit.ok && fit.skinMiss?.mendable === true;
+          // why, then refused — never put on split for a credit (the #899
+          // check, F4); one that missed it for a colour the dress isn't
+          // published in lands on split, the maker told (owner Q12 (a): no
+          // redo).
+          const fuseTextMissed = fuse && fit.ok && fit.skinMiss?.text === true;
+          if (fuseTextMissed) fuseTextNote = fit.skinMiss!.reason;
           if (fuseTextMissed && designs === 1) {
             redoNote = `YOUR LAST DESIGN COULD NOT BE PUT ON THE FUSE FRAME: ${fit.skinMiss!.reason}. This time follow every frame rule above exactly.`;
           } else if (!fit.ok && designs === 1) {
@@ -1757,8 +1765,6 @@ async function createLayoutFillJob(
           }
           return fit.ok && !fuseTextMissed;
         },
-        // (…and short of the Fuse frame twice, the split frame keeps it.)
-        ...(fuse ? { fallbackAcceptable: (result: DesignedFill) => fitOf(result).ok } : {}),
         secondFits: planRedesignFits,
       },
     );
@@ -1767,6 +1773,9 @@ async function createLayoutFillJob(
       console.warn(`[ai:design] card_fill didn't fit ${LAYOUT_TEMPLATE[layout]} twice`);
       if (keptCostNote) {
         return { ok: false, error: `${keptCostNote} Tick Cost so the AI writes the spell's cost, or keep a cost in a color its page is published in. No credits were used.`, code: "frame_unfit" };
+      }
+      if (fuseTextNote) {
+        return { ok: false, error: `${fuseTextNote}, so the AI's design can't go on the Fuse frame. Try again, or pick the Split frame. No credits were used.`, code: "frame_unfit" };
       }
       return unfit();
     }

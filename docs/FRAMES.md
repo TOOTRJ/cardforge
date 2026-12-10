@@ -7278,7 +7278,9 @@ portrait frame). Every 2015-frame fuse card is two colours.
   `design-backup/layout-ai/fuse-mutate-class-case.md` §2;
   `lib/ai/fuse-design.ts`). The AI dialog's Split kind offers **Split |
   Fuse** on its frame row (Q10 (a): `AI_LAYOUT_SKINS`, the taught skins of a
-  layout kind's frame — fuse alone; `aiFrameOptions`). A design is made for
+  layout kind's frame — fuse alone; `aiFrameOptions`), in the colours Split
+  is published in too — its misses land there — and the Split chip is
+  judged on split alone (the #899 check, F3). A design is made for
   the dress (`layoutDesignTemplate`) when Fuse is picked, or with "Surprise
   me" on a card already wearing it; the Split pick is the maker's — split's
   prompt byte for byte, and the fit never tries the dress then. The
@@ -7301,22 +7303,31 @@ portrait frame). Every 2015-frame fuse card is two colours.
   the first half alone). Short of it, the split frame with each half's Fuse
   line in its box, and the maker told why (Q12 (a): `layoutFrameFitOf`'s
   `skinMiss` → `fuseMoveNotice` → the plan's `frame_notice`) — a colour the
-  dress isn't published in is never redone; the AI's own text out of shape
-  is redone ONCE, then kept on split and told. The one picture shows in
-  both windows (`secondHalfSharesPicture`). The creator never re-dresses a
-  fill the plan put on split (`skinBeforeFill` leaves the dress out) and
-  judges a part-coloured fill's frame in its first half's colour — the
-  save's gate (`frameGateColors`), so `fuse/m`, no 2015 card's master, need
-  not be ticked. A fill of the rules text on the dress (its kind kept) sends
+  dress isn't published in is never redone. A TEXT miss is never put on
+  split for a credit (the #899 check, F4): the AI's own text out of shape
+  is redone ONCE, then refused (`frame_unfit`, nothing charged), and a kept
+  text with no Fuse line for the bar is refused before any model call
+  (`layoutPrecheckError`, which judges a kept colour on the dress OR split:
+  F3). The one picture shows in both windows (`secondHalfSharesPicture`,
+  read from the profile — every seam frame with a second window, the MH2
+  sketch aftermath too: F6). The creator never re-tries a SEAM skin the plan
+  fell back from (`skinBeforeFill` leaves every `partColorSeam` skin out —
+  the fuse dress, the sketch aftermath: F1) and judges a part-coloured
+  fill's frame in its first half's colour — the save's gate
+  (`frameGateColors`), so `fuse/m`, no 2015 card's master, need not be
+  ticked. A fill of the rules text on the dress (its kind kept) sends
   `fuse_text`: the server keeps the half's own Fuse line byte for byte and
   writes the effect above it, print's line where it has none
   (`mergeFuseFill`: the bar never empties, the receipt is the text the
   creator receives). Card Ideas: unchanged (Q15 (b)). Remixes (Q14 (a)):
   every remix of a fuse printing — the deck remix, Bulk Customize, Re-art,
   the estimate — lands where its import lands (on the dress with both
-  halves' colours verified there, else main's landing); an own fuse card's
-  keeps the dress where the save's gates pass and a half holds its Fuse
-  line (`keptOwnFrame`; none: split, as main); the renaming never touches a
+  halves' colours verified there, else main's landing) — but a printing
+  whose text holds no Fuse line lands on split (F5: no empty bar); an own
+  fuse card's keeps the dress only where its PART verdict passes there (the
+  look on, both halves verified) and a half holds its Fuse line, else the
+  split frame it re-dresses, both halves kept (`ownCardRemixFrame`; the
+  verdict judged on the template kept: F2); the renaming never touches a
   Fuse line on either half (`applyRemixNames`' `keepLine` / `keepBackLine`)
   and a new name that made, unmade or rewrote one fails the step before the
   art, refunded (`sameFuseShape` → `REMIX_FUSE_SHAPE_LOST`). What stays: no

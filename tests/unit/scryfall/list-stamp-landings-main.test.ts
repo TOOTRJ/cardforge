@@ -238,8 +238,10 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     expect(classCaseMoves.length).toBe(127);
     // (Every fuse printing the fixtures hold whose remix, Bulk Customize or
     // Re-art landing reaches the fuse dress on one of the three lists — and
-    // nothing else of theirs moved.)
-    expect(fuseMoves.length).toBe(48);
+    // nothing else of theirs moved. import-printings.json's dgm-123 Beck //
+    // Call holds no rules text: it remixes on split, as main — the #899
+    // check, F5: never an empty bar.)
+    expect(fuseMoves.length).toBe(47);
     expect(strangers).toEqual([]);
     expect(wrong).toEqual([]);
     // Every List printing the fixtures hold (fixtures/list-stamp-printings.json

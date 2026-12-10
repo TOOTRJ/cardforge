@@ -368,6 +368,23 @@ describe("every remix of a fuse printing lands where its import lands (owner Q14
     expect(restarted).toBe(41 * 4 * 3);
   });
 
+  // The #899 check, F5: the KEYWORD names the dress, the text gives the bar
+  // its words — a printing whose text holds no Fuse line would print an
+  // empty bar (and the deck remix's guard could never pass), so every remix
+  // path lands it on split, as an own card with no Fuse line does.
+  it("a fuse printing whose text holds no Fuse line: every remix path on split, never an empty bar", () => {
+    const raw = structuredClone((fixture as { printings: Record<string, { card_faces: { oracle_text: string }[] }> }).printings["cmr-456"]!);
+    for (const face of raw.card_faces) face.oracle_text = face.oracle_text.split("\n").filter((line) => !line.startsWith("Fuse")).join("\n");
+    const bare = scryfallCardSchema.parse(raw) as ScryfallCard;
+    const r = remixesOf(bare, ALL);
+    expect(templatesOf(r)).toEqual({ remix: "split", bulk: "split", reart: "split" });
+    const m = (r.remix as { mechanics: { rules_text?: string; back_face?: { rules_text?: string } } }).mechanics;
+    expect(m.rules_text).toBe("Destroy target artifact.");
+    expect(m.back_face?.rules_text).toBe("Destroy target enchantment.");
+    // (The printing as Scryfall has it, Fuse lines and all: the dress.)
+    expect(templatesOf(remixesOf(PRINTINGS["cmr-456"]!, ALL))).toEqual({ remix: "fuse", bulk: "fuse", reart: "fuse" });
+  });
+
   it("CMR #456 Wear // Tear with the dress in red and white: every remix path on the dress, each half in its own colour", () => {
     const PROD_RW = new Set([...PROD, ...FUSE_TICKS(["r", "w"])]);
     const r = remixesOf(PRINTINGS["cmr-456"]!, PROD_RW);

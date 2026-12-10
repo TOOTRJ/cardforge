@@ -4754,12 +4754,16 @@ export function CardCreatorForm({
     // fill's colour — read before the kind change below moves the frame.
     // Never a two-faced fill's (TODO 4.5d: the textured saga dresses the
     // one-faced saga frame; a double-faced saga lands on its own front) —
-    // nor the fuse dress (TODO 4.7's fuse): the server judged it, part by
-    // part and for its Fuse lines, and named it where the card fits there;
-    // a fill it landed on split stays there (owner Q12 (a)).
+    // nor a skin that paints its halves across a SEAM, each in its own
+    // colour (the fuse dress, the MH2 sketch aftermath: TODO 4.7's fuse, the
+    // #899 check F1): the server judged it part by part — and the fuse
+    // dress for its Fuse lines — and named it where the card fits there; a
+    // fill it landed on the base frame stays there (owner Q12 (a)), never
+    // re-tried here in one colour and refused by the save's second-part gate.
+    const wornSkin = getValues("frame_style.template");
     const skinBeforeFill =
-      fillKind && isAiLayoutKind(fillKind) && !twoFacedFill && fill.frame_template && fill.frame_template !== getValues("frame_style.template") && !isFuseFrame(getValues("frame_style.template"))
-        ? layoutSkinOf(fillKind, getValues("frame_style.template"))
+      fillKind && isAiLayoutKind(fillKind) && !twoFacedFill && fill.frame_template && fill.frame_template !== wornSkin && getFrameProfile(normalizeFrameTemplate(wornSkin)).partColorSeam === undefined
+        ? layoutSkinOf(fillKind, wornSkin)
         : null;
     if (fill.card_type && fillKind && !isRevise) {
       // A saga / two-part fill's kind change is judged in the colour the

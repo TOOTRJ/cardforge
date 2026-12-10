@@ -267,7 +267,7 @@ describe("the Split kind's Fuse frame picked (owner Q10 (a))", () => {
     expect(plan()!.fields.rules_text).toBe(half("Kindle deals 3 damage to any target."));
   });
 
-  it("a half with nothing but its Fuse line: designed again ONCE, told why; twice, kept on split and told", async () => {
+  it("a half with nothing but its Fuse line: designed again ONCE, told why; twice, REFUSED at plan time — never a credit for an effectless half on split (the #899 check, F4)", async () => {
     const empty = design({ second_part: { ...design().second_part, rules_text: FUSE_LINE_TEXT } });
     s.answers = [[empty], [structuredClone(empty)], [design()]];
     expect((await fill("fuse")).ok).toBe(true);
@@ -278,10 +278,15 @@ describe("the Split kind's Fuse frame picked (owner Q10 (a))", () => {
     s.inserted = [];
     s.calls = [];
     s.answers = [[empty], [structuredClone(empty)], [empty], [structuredClone(empty)]];
-    expect((await fill("fuse")).ok).toBe(true);
+    const out = await fill("fuse");
+    expect(out).toMatchObject({
+      ok: false,
+      code: "frame_unfit",
+      error: "Its right half has no effect above its Fuse line, so the AI's design can't go on the Fuse frame. Try again, or pick the Split frame. No credits were used.",
+    });
     expect(designCalls()).toHaveLength(2);
-    expect(plan()!.frame_template).toBe("split");
-    expect(plan()!.frame_notice).toBe("Its right half has no effect above its Fuse line, so it's on Split, its Fuse line printed in each half's box.");
+    expect(s.inserted).toEqual([]);
+    expect(s.spend).not.toHaveBeenCalled();
   });
 
   it("halves of two card types: a warning the judge reads, never a refusal (Q13 (b))", async () => {
@@ -293,15 +298,26 @@ describe("the Split kind's Fuse frame picked (owner Q10 (a))", () => {
     expect((plan()!.fields.back_face as Record<string, unknown>).card_type).toBe("sorcery");
   });
 
-  it("a kept rules text with no Fuse line: the bar would be empty — split, and the maker told", async () => {
-    s.answers = [[design({ rules_text: "Kindle deals 3 damage to any target.", second_part: { ...design().second_part, rules_text: "You gain 4 life." } })]];
+  it("a kept rules text with no Fuse line: the bar would be empty — refused BEFORE any model call, nothing charged (F4)", async () => {
     const out = await fill("fuse", {
       want: ["card_type", "color_identity", "title", "cost", "art"],
       locked: { rules_text: "Kindle deals 3 damage to any target.", back_face: { rules_text: "You gain 4 life." } },
     });
-    expect(out.ok).toBe(true);
+    expect(out).toMatchObject({ ok: false, code: "frame_unfit", error: expect.stringContaining("The rules text you kept has no Fuse line for the Fuse frame's bar.") });
+    expect(s.calls).toEqual([]);
+    expect(s.inserted).toEqual([]);
+  });
+
+  it("a kept colour neither the dress nor split is published in: refused before any model call; one split has lands there, the maker told (F3, Q12 (a))", async () => {
+    s.verified = dressIn(["r", "w"]).filter((key) => key !== "split/g");
+    const green = await fill("fuse", { want: ["card_type", "title", "cost", "rules_text", "art"], locked: { color_identity: ["green"] } });
+    expect(green).toMatchObject({ ok: false, code: "frame_unfit", error: expect.stringContaining("Neither the Fuse frame nor the Split frame is published in green yet.") });
+    expect(s.calls).toEqual([]);
+    const blue = design({ cost: "{1}{U}", color_identity: ["blue"], second_part: { ...design().second_part, cost: "{U}" } });
+    s.answers = [[blue]];
+    expect((await fill("fuse", { want: ["card_type", "title", "cost", "rules_text", "art"], locked: { color_identity: ["blue"] } })).ok).toBe(true);
     expect(plan()!.frame_template).toBe("split");
-    expect(plan()!.frame_notice).toBe("Its rules text has no Fuse line for the bar, so it's on Split.");
+    expect(plan()!.frame_notice).toBe("The Fuse frame isn't published in blue yet, so it's on Split, its Fuse line printed in each half's box.");
   });
 
   it("…while a kept half with its Fuse line in the first half alone (the creator's Add Fuse) stays on the dress", async () => {
@@ -313,6 +329,34 @@ describe("the Split kind's Fuse frame picked (owner Q10 (a))", () => {
     expect(out.ok).toBe(true);
     expect(plan()!.frame_template).toBe("fuse");
     expect(plan()!.fields).not.toHaveProperty("rules_text");
+  });
+});
+
+describe("a split / aftermath skin's second window (the #899 check, F6)", () => {
+  it("a fill kept on the MH2 sketch aftermath shows its one picture in both windows, as aftermath does", async () => {
+    const red = {
+      title: "Cleave",
+      cost: "{2}{R}",
+      card_type: "sorcery",
+      supertype: null,
+      subtypes: [],
+      rarity: "uncommon",
+      color_identity: ["red"],
+      rules_text: "Cleave deals 4 damage to target creature.",
+      flavor_text: null,
+      power: null,
+      toughness: null,
+      loyalty: null,
+      defense: null,
+      art_prompt: "A cleft hillside.",
+      second_part: { title: "Cinderfall", cost: "{3}{R}", card_type: "sorcery", supertype: null, subtypes: [], rules_text: "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nCinderfall deals 2 damage to each creature.", power: null, toughness: null },
+    };
+    s.answers = [[red]];
+    const out = await createCardFillJob({ want: WANT_ALL as never, locked: {}, steer: {}, frame: "aftermath", layout: "aftermath", layoutSkin: "mh2sketchaftermath" });
+    expect(out.ok).toBe(true);
+    expect(plan()!.frame_template).toBe("mh2sketchaftermath");
+    const step = await stepOf(plan()!);
+    expect((step.fill!.back_face as Record<string, unknown>).art_url).toBe(step.fill!.art_url);
   });
 });
 

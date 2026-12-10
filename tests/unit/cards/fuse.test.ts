@@ -284,6 +284,43 @@ describe("the AI and the fuse dress (lib/cards/fuse-frame.ts; its AI PR)", () =>
     const none = { ...source, rules_text: "Destroy target artifact.", back_face: { ...source.back_face, rules_text: "Destroy target enchantment." } };
     expect(ownCardRemixFrame(none as never, ALL).frame_template).toBe("split");
   });
+
+  // The #899 check, F2: the dress is kept only where its PART verdict passes
+  // (the import's rule, the AI fit's) — else the split frame, two-faced as
+  // main kept it; never one face for an unticked gold master, never the
+  // dress in gold with the look off.
+  it("the dress kept part by part: both halves verified → the dress; a half's colour not → split with both halves, the gold master ticked or not", () => {
+    const source = {
+      title: "Wear",
+      cost: "{1}{R}",
+      color_identity: ["multicolor"],
+      card_type: "instant",
+      supertype: null,
+      subtypes: [],
+      rules_text: ORACLE_WEAR,
+      frame_style: { template: "fuse", partColor: true, firstPartColor: ["red"] },
+      back_face: { title: "Tear", cost: "{W}", card_type: "instant", rules_text: ORACLE_TEAR, color_identity: ["white"] },
+    };
+    const allBut = (drop: string[]) => new Set([...ALL].filter((key) => !drop.includes(key)));
+    // (1) Both halves verified on the dress, its gold master not.
+    const both = ownCardRemixFrame(source as never, allBut(["fuse/m"]));
+    expect(both.frame_template).toBe("fuse");
+    expect(both.back_face).toMatchObject({ title: "Tear", rules_text: ORACLE_TEAR });
+    expect(both).not.toHaveProperty("part_color_off");
+    // (2) The white half not, nor the gold master: split, both halves, each in its own colour.
+    const short = ownCardRemixFrame(source as never, allBut(["fuse/w", "fuse/m"]));
+    expect(short.frame_template).toBe("split");
+    expect(short.back_face).toMatchObject({ title: "Tear", rules_text: ORACLE_TEAR });
+    expect(short).not.toHaveProperty("part_color_off");
+    // (3) The white half not, the gold master ticked: still split — never the dress in gold with the look off.
+    const gold = ownCardRemixFrame(source as never, allBut(["fuse/w"]));
+    expect(gold.frame_template).toBe("split");
+    expect(gold.back_face).toMatchObject({ title: "Tear" });
+    expect(gold).not.toHaveProperty("part_color_off");
+    // …and the maker's own look off: split, as main kept it.
+    const off = ownCardRemixFrame({ ...source, frame_style: { template: "fuse", partColor: false } } as never, ALL);
+    expect(off.frame_template).toBe("split");
+  });
 });
 
 describe("the bar holds ONE line, whatever the card's Fuse line (the #873 check, L1)", () => {

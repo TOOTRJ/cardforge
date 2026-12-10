@@ -202,14 +202,15 @@ export function normalizeFuseHalves<T extends { rules_text: string; second_part?
  * then one Fuse line — owner Q11 (a)); a half the MAKER kept is theirs, as the
  * creator takes it; and the bar must have words (a Fuse line in either half,
  * fuseBarText): no AI path lands a card on the dress with an empty bar.
- * `mendable`: the AI's own half is the reason — a redesign may mend it.
+ * Every such miss is the plan's to redesign, then refuse — never the split
+ * fallback, which is a colour miss's alone (the #899 check, F4).
  */
 export function fuseTextMiss(input: {
   front: string | null | undefined;
   back: string | null | undefined;
   frontKept: boolean;
   backKept: boolean;
-}): { reason: string; mendable: boolean } | null {
+}): { reason: string } | null {
   const halves: [string, string | null | undefined, boolean][] = [
     ["left half", input.front, input.frontKept],
     ["right half", input.back, input.backKept],
@@ -217,10 +218,10 @@ export function fuseTextMiss(input: {
   for (const [which, text, kept] of halves) {
     if (kept) continue;
     const problem = fuseHalfProblem(text);
-    if (problem === "no-effect") return { reason: `Its ${which} has no effect above its Fuse line`, mendable: true };
-    if (problem) return { reason: `Its ${which}'s rules text doesn't end with the Fuse line`, mendable: true };
+    if (problem === "no-effect") return { reason: `Its ${which} has no effect above its Fuse line` };
+    if (problem) return { reason: `Its ${which}'s rules text doesn't end with the Fuse line` };
   }
-  if (fuseBarText(input.front, input.back) === null) return { reason: "Its rules text has no Fuse line for the bar", mendable: false };
+  if (fuseBarText(input.front, input.back) === null) return { reason: "Its rules text has no Fuse line for the bar" };
   return null;
 }
 

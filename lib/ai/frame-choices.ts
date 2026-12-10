@@ -69,13 +69,15 @@ export type AiDialogKind = AiDesignKind | AiLayoutKind | AiDfcKind;
 export const AI_DIALOG_KINDS: readonly AiDialogKind[] = [...AI_DESIGN_KINDS, ...AI_LAYOUT_KINDS, ...AI_DFC_KINDS];
 
 /** Why a kind chip is off, or null when the kind can be generated. A layout
- *  kind is judged on its ONE frame (never the double-faced saga front). */
+ *  kind is judged on its OWN frame alone (LAYOUT_TEMPLATE — never the
+ *  double-faced saga front, nor a taught skin: the Split kind's Fuse frame
+ *  lands its misses on split, TODO 4.7's fuse, so split must be there). */
 export function aiKindOffReason(kind: AiDialogKind, allVerifiedKeys: ReadonlySet<string>): string | null {
   // A double-faced kind: its front AND its default back published (PR 3).
   if (isAiDfcKind(kind)) return dfcKindOffReason(kind, allVerifiedKeys);
   const verifiedKeys = keysForKind(kind, allVerifiedKeys);
   const published = isAiLayoutKind(kind)
-    ? aiFrameOptions(kind, verifiedKeys, null).length > 0
+    ? aiFrameOptions(kind, verifiedKeys, null).some((option) => option.template === LAYOUT_TEMPLATE[kind])
     : kindHasAvailableFrame(kind, verifiedKeys);
   return published ? null : "No frame published yet";
 }
@@ -117,6 +119,12 @@ export function aiFrameOptions(
   const choices = isAiDfcKind(kind)
     ? dfcFrontChoices(kind, verifiedKeys)
     : framesForKind(kind, keysForKind(kind, verifiedKeys));
+  // A taught skin (the Split kind's Fuse frame, TODO 4.7's fuse) is offered
+  // only in the colours its kind's own frame is published in too: a design
+  // short of the skin lands on that frame (owner Q12 (a)), so a colour only
+  // the skin has could only be refused (the #899 check, F3).
+  const baseKeys = isAiLayoutKind(kind) ? (choices.find((choice) => choice.template === LAYOUT_TEMPLATE[kind])?.availableColorKeys ?? []) : [];
+  const taughtSkin = (template: FrameTemplate) => isAiLayoutKind(kind) && (AI_LAYOUT_SKINS[kind] ?? []).includes(template);
   return choices
     // A layout kind is made on its one frame (the double-faced saga front
     // is PR 3's) — and on the Variations skins the designer is taught
@@ -140,7 +148,12 @@ export function aiFrameOptions(
     // never gold, a textured look one colour only — resolveGeneratedFrame's
     // rule (classLookColourFits), so a colour the plan would refuse is no
     // pick here. Every other frame: its published colours.
-    .map((choice) => ({ ...choice, availableColorKeys: choice.availableColorKeys.filter((key) => classLookColourFits(choice.template, key)) }))
+    .map((choice) => ({
+      ...choice,
+      availableColorKeys: choice.availableColorKeys.filter(
+        (key) => classLookColourFits(choice.template, key) && (!taughtSkin(choice.template) || baseKeys.includes(key)),
+      ),
+    }))
     .filter((choice) => choice.availableColorKeys.length > 0)
     .map((choice) => ({
       template: choice.template,

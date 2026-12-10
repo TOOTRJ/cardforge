@@ -2541,19 +2541,28 @@ Rules and gotchas:
   owner Q10–Q16 "as recommended", `lib/ai/fuse-design.ts`): the dialog's
   Split kind offers "Split | Fuse" (`AI_LAYOUT_SKINS`, the taught skins of
   a layout kind's frame; `layoutDesignTemplate`: the Fuse pick, or Surprise
-  me on a card wearing it — a Split pick is split's prompt byte for byte);
+  me on a card wearing it — a Split pick is split's prompt byte for byte;
+  Fuse offered only in colours split is published in, the Split chip judged
+  on split alone);
   the text saved is Oracle's, the Fuse line ENDING EACH half (lint errors,
   the normalize respells and moves, the autofix appends; two card types a
   WARNING); the fit is part by part and a half the AI wrote must end with
   its line, the bar never empty (`fuseTextMiss`; a kept half is the
-  maker's); short of it, split with the line in each box and the maker told
-  (`skinMiss` → `fuseMoveNotice` → `frame_notice`: a colour is never redone,
-  the AI's own text once); the creator never re-dresses a fill the plan put
-  on split and judges a part-coloured fill in its first half's colour (the
-  save's gate: `fuse/m` need not be ticked); a rules fill on the dress
+  maker's); short of it for a COLOUR, split with the line in each box and
+  the maker told (`skinMiss` → `fuseMoveNotice` → `frame_notice`, never
+  redone) — a TEXT miss is never put on split: redone once, then refused,
+  and a kept text with no Fuse line is refused before the model
+  (`layoutPrecheckError`, which judges a kept colour on the dress or split);
+  the creator never re-tries a SEAM skin the plan fell back from
+  (`skinBeforeFill`: no `partColorSeam` skin) and judges a part-coloured
+  fill in its first half's colour (the save's gate: `fuse/m` need not be
+  ticked); `secondHalfSharesPicture` reads the profile (seam + second
+  window); a rules fill on the dress
   sends `fuse_text` (`mergeFuseFill`: the half's own line kept, print's
-  where none); a printing's remix lands where its import lands, an own one
-  keeps the dress while a half holds its line, the renaming never touches
+  where none); a printing's remix lands where its import lands (with no
+  Fuse line in its text: split), an own one keeps the dress only where its
+  part verdict passes and a half holds its line (else split, both halves),
+  the renaming never touches
   a Fuse line on either half (`keepBackLine`) and `sameFuseShape` →
   `REMIX_FUSE_SHAPE_LOST` before the art. No ONE-FACED design lands on it
   (`withoutFuseFrames` in `resolveGeneratedFrame`). References part by

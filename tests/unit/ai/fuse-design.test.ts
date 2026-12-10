@@ -33,7 +33,8 @@ import {
   type LayoutFace,
 } from "@/lib/ai/layout-design";
 import { applyRemixNames } from "@/lib/ai/remix-names";
-import { aiFrameOptions } from "@/lib/ai/frame-choices";
+import { aiFrameOptions, aiKindOffReason } from "@/lib/ai/frame-choices";
+import { layoutPrecheckError } from "@/lib/ai/layout-design";
 
 // ---------------------------------------------------------------------------
 // TODO 4.7's fuse, its AI PR (owner Q10–Q16 "as recommended", 2026-12-09;
@@ -178,6 +179,50 @@ describe("what the designer is told (owner Q10 (a), Q11 (a))", () => {
     expect(aiFrameOptions("creature", noM15Gold, "m").find((o) => o.template === "m15")?.offReason).toBe("Not published in multicolor yet");
   });
 
+  it("the dialog offers the Fuse frame only where Split is published too — its misses land there (the #899 check, F3)", () => {
+    // The dress in red and blue, split in red and white only: Fuse in red.
+    const keys = new Set([
+      ...[...EVERY].filter((key) => !key.startsWith("fuse/") && !key.startsWith("split/")),
+      "split/r",
+      "split/w",
+      "fuse/r",
+      "fuse/u",
+    ]);
+    const fuse = (key: Parameters<typeof aiFrameOptions>[2]) => aiFrameOptions("split", keys, key).find((o) => o.template === "fuse");
+    expect(fuse(null)?.colorKeys).toEqual(["r"]);
+    expect(fuse("u")?.offReason).toBe("Not published in blue yet");
+    expect(fuse("r")?.offReason).toBeNull();
+    // The dress alone: no Split chip, no Fuse pick.
+    const dressOnly = new Set([...[...EVERY].filter((key) => !key.startsWith("fuse/") && !key.startsWith("split/")), "fuse/r", "fuse/w"]);
+    expect(aiKindOffReason("split", dressOnly)).toBe("No frame published yet");
+    expect(aiFrameOptions("split", dressOnly, null)).toEqual([]);
+    expect(aiKindOffReason("split", keys)).toBeNull();
+  });
+
+  it("the plan's precheck reads the design's frames: a kept colour the dress OR split is published in passes; one neither has is refused before any model call (F3)", () => {
+    const keys = new Set([...[...EVERY].filter((key) => !key.startsWith("fuse/") && !key.startsWith("split/")), "split/r", "split/w", "fuse/r", "fuse/u"]);
+    const precheck = (template: FrameTemplate, colour: string) =>
+      layoutPrecheckError({ kind: "split", want: ["card_type", "rules_text"], lockedRules: undefined, lockedColors: [colour as never], verifiedKeys: keys, template });
+    expect(precheck("fuse", "blue")).toBeNull();
+    expect(precheck("fuse", "white")).toBeNull();
+    expect(precheck("fuse", "green")).toBe("Neither the Fuse frame nor the Split frame is published in green yet. Tick Colors so the AI picks one they are. No credits were used.");
+    // Split's own precheck is what it was.
+    expect(precheck("split", "blue")).toBe("The Split frame isn't published in blue yet. Tick Colors so the AI picks one it is, or pick another kind. No credits were used.");
+    expect(layoutPrecheckError({ kind: "split", want: ["card_type"], lockedRules: undefined, lockedColors: [], verifiedKeys: keys })).toBeNull();
+  });
+
+  it("…and a fuse design's KEPT rules text that gives the bar no words is refused before any model call (F4)", () => {
+    const precheck = (lockedRules: string, lockedSecondRules: string) =>
+      layoutPrecheckError({ kind: "split", want: ["card_type", "title", "art"], lockedRules, lockedColors: [], verifiedKeys: EVERY, template: "fuse", lockedSecondRules });
+    expect(precheck("Draw a card.", "Gain 3 life.")).toBe(
+      "The rules text you kept has no Fuse line for the Fuse frame's bar. Tick Rules text so the AI writes each half's, or add Fuse on the Text step, or pick the Split frame. No credits were used.",
+    );
+    expect(precheck(WEAR, "Gain 3 life.")).toBeNull();
+    expect(precheck("Draw a card.", TEAR)).toBeNull();
+    // (Split's precheck never reads a Fuse line.)
+    expect(layoutPrecheckError({ kind: "split", want: ["card_type"], lockedRules: "Draw.", lockedColors: [], verifiedKeys: EVERY })).toBeNull();
+  });
+
   it("the colours the dress is published in are the Fuse frame's own", () => {
     expect(layoutColorKeys("split", withFuse(["r", "w"]), "fuse")).toEqual(["w", "r"]);
     expect(layoutColorKeys("split", withFuse(["r", "w"]))).toEqual(KEYS);
@@ -239,16 +284,16 @@ describe("the fit — the Fuse frame judged part by part, a half the AI wrote in
     expect(fit.skinMiss).toBeUndefined();
   });
 
-  it("a half's colour not verified there — even with the gold master: split, the look judged there, the missing colour named, never mendable", () => {
+  it("a half's colour not verified there — even with the gold master: split, the look judged there, the missing colour named — a COLOUR miss (Q12 (a))", () => {
     const fit = layoutFrameFitOf("split", face(design()), withFuse(["r", "m"]), "fuse");
-    expect(fit).toMatchObject({ ok: true, template: "split", skinMiss: { reason: "The Fuse frame isn't published in white yet", mendable: false } });
+    expect(fit).toMatchObject({ ok: true, template: "split", skinMiss: { reason: "The Fuse frame isn't published in white yet", text: false } });
     expect(fit.partColour.on).toBe(true);
   });
 
-  it("a half the AI wrote without its Fuse line: split, MENDABLE (a redesign may mend it)", () => {
+  it("a half the AI wrote without its Fuse line: a TEXT miss (the plan redesigns, then refuses — never split: the #899 check, F4)", () => {
     const card = design({ second_part: { ...design().second_part!, rules_text: "You gain 4 life." } });
     const fit = layoutFrameFitOf("split", face(card), EVERY, "fuse");
-    expect(fit).toMatchObject({ ok: true, template: "split", skinMiss: { reason: "Its right half's rules text doesn't end with the Fuse line", mendable: true } });
+    expect(fit).toMatchObject({ ok: true, template: "split", skinMiss: { reason: "Its right half's rules text doesn't end with the Fuse line", text: true } });
     expect(layoutFitOf("split", face(card), EVERY, "fuse").fuseText).toBe(true);
   });
 
@@ -257,7 +302,7 @@ describe("the fit — the Fuse frame judged part by part, a half the AI wrote in
     expect(layoutFrameFitOf("split", face(kept, { second_part_rules_kept: true }), EVERY, "fuse").template).toBe("fuse");
     const none = design({ rules_text: "Kindle deals 3 damage to any target.", second_part: { ...design().second_part!, rules_text: "You gain 4 life." } });
     const fit = layoutFrameFitOf("split", face(none, { rules_kept: true, second_part_rules_kept: true }), EVERY, "fuse");
-    expect(fit).toMatchObject({ template: "split", skinMiss: { reason: "Its rules text has no Fuse line for the bar", mendable: false } });
+    expect(fit).toMatchObject({ template: "split", skinMiss: { reason: "Its rules text has no Fuse line for the bar", text: true } });
   });
 
   it("one colour, both halves: on the dress in that colour", () => {
@@ -280,15 +325,19 @@ describe("the fit — the Fuse frame judged part by part, a half the AI wrote in
     expect(fit.skinMiss).toBeUndefined();
   });
 
-  it("the dress shows the card's one picture in both windows, as split does", () => {
+  it("the dress shows the card's one picture in both windows, as split does — read from the profile: every seam frame with a second window (the #899 check, F6)", () => {
     expect(secondHalfSharesPicture("fuse")).toBe(true);
     expect(secondHalfSharesPicture("split")).toBe(true);
+    expect(secondHalfSharesPicture("aftermath")).toBe(true);
+    expect(secondHalfSharesPicture("mh2sketchaftermath")).toBe(true);
+    // (The Room's seam has one window; a page kind none of its own.)
+    for (const template of ["room", "adventure", "prepare", "flip", "m15", undefined] as const) expect(secondHalfSharesPicture(template), String(template)).toBe(false);
   });
 
   it("fuseTextMiss reads each half by who wrote it", () => {
     expect(fuseTextMiss({ front: WEAR, back: TEAR, frontKept: false, backKept: false })).toBeNull();
     expect(fuseTextMiss({ front: "Draw.", back: TEAR, frontKept: true, backKept: false })).toBeNull();
-    expect(fuseTextMiss({ front: "Draw.", back: TEAR, frontKept: false, backKept: false })).toEqual({ reason: "Its left half's rules text doesn't end with the Fuse line", mendable: true });
+    expect(fuseTextMiss({ front: "Draw.", back: TEAR, frontKept: false, backKept: false })).toEqual({ reason: "Its left half's rules text doesn't end with the Fuse line" });
   });
 });
 

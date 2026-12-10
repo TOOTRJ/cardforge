@@ -53,7 +53,7 @@ vi.mock("@/lib/decks/card-actions", () => ({ linkDeckCardAction: vi.fn() }));
 vi.mock("@/lib/frames/frame-request-actions", () => ({ recordFrameRequestAction: vi.fn(async () => ({ ok: true })) }));
 vi.mock("@/components/creator/scryfall-import-dialog", () => ({ ScryfallImportDialog: () => null, toastImportNotice: () => {} }));
 const EVERY_FIELD = ["card_type", "color_identity", "title", "cost", "rarity", "rules_text", "flavor_text", "stats", "art"];
-const dialog = vi.hoisted(() => ({ want: null as string[] | null, frame: "fuse" as string }));
+const dialog = vi.hoisted(() => ({ want: null as string[] | null, frame: "fuse" as string, kind: "split" as string }));
 vi.mock("@/components/creator/ai-fill-dialog", () => ({
   AiFillDialog: ({ onGenerate }: { onGenerate: (options: Record<string, unknown>) => void }) => (
     <button
@@ -61,7 +61,7 @@ vi.mock("@/components/creator/ai-fill-dialog", () => ({
       data-testid="run-fill"
       onClick={() => {
         const want = dialog.want ?? EVERY_FIELD;
-        onGenerate({ want, ...(want.includes("card_type") ? { design_kind: "split", frame: dialog.frame } : {}) });
+        onGenerate({ want, ...(want.includes("card_type") ? { design_kind: dialog.kind, frame: dialog.frame } : {}) });
       }}
     >
       run fill
@@ -110,6 +110,7 @@ beforeEach(() => {
 afterEach(() => {
   dialog.want = null;
   dialog.frame = "fuse";
+  dialog.kind = "split";
   cleanup();
   vi.unstubAllGlobals();
   for (const fn of [...Object.values(toast), ...Object.values(router), ...Object.values(actions)]) fn.mockReset();
@@ -161,8 +162,8 @@ async function save() {
   return payload;
 }
 
-const renderForm = () =>
-  render(<CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={VERIFIED} />);
+const renderForm = (verified: string[] = VERIFIED) =>
+  render(<CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={verified} />);
 
 describe("the AI dialog's Fuse frame in the creator (TODO 4.7's fuse)", () => {
   it("a fill on the dress lands there — each half in its own colour, the gold master unticked — and saves as the creator saves one", async () => {
@@ -212,5 +213,81 @@ describe("the AI dialog's Fuse frame in the creator (TODO 4.7's fuse)", () => {
     const sent = await save();
     expect(sent.rules_text).toBe(half("Kindle deals 5 damage to target creature."));
     expect(sent.frame_style).toMatchObject({ template: "fuse" });
+  });
+
+  // The #899 check, F7: a Split pick on a card wearing the dress is split's
+  // design — no Fuse line in either half — and the plan lands it on split;
+  // the creator never re-dresses it onto the dress (an empty bar).
+  it("a Split pick on a card on the dress — no Fuse line in either half — stays on split, never re-dressed onto an empty bar", async () => {
+    renderForm();
+    await run(FUSE_FILL);
+    dialog.frame = "split";
+    await run({
+      ...FUSE_FILL,
+      title: "Flare",
+      rules_text: "Flare deals 2 damage to any target.",
+      frame_template: "split",
+      back_face: { ...FUSE_FILL.back_face, title: "Mend", rules_text: "You gain 3 life." },
+    });
+    expect(jobs.posted[1]).toMatchObject({ design_kind: "split", frame: "split", layout_skin: "fuse" });
+    const sent = await save();
+    expect(sent.frame_style).toMatchObject({ template: "split" });
+    expect(sent.rules_text).toBe("Flare deals 2 damage to any target.");
+  });
+});
+
+// The #899 check, F1: a seam skin the plan judged part by part is never
+// re-tried in the creator — the MH2 sketch aftermath verified in red alone,
+// a {1}{R} // {W} fill the plan put on aftermath stays there (the save's
+// second-part gate would refuse the white half on the sketch).
+describe("a seam skin the plan fell back from stays the plan's answer (the #899 check, F1)", () => {
+  const SKETCH = [...VERIFIED, ...COLOURS.map((k) => frameComboKey("aftermath", k)), frameComboKey("mh2sketchaftermath", "r")];
+  const RED_AFTERMATH = {
+    art_url: ART,
+    artist_credit: "Tester",
+    deck_id: null,
+    rarity: "uncommon",
+    title: "Cleave",
+    cost: "{2}{R}",
+    card_type: "sorcery",
+    supertype: null,
+    subtypes: [],
+    color_identity: ["red"],
+    rules_text: "Cleave deals 4 damage to target creature.",
+    flavor_text: null,
+    power: null,
+    toughness: null,
+    frame_template: "mh2sketchaftermath",
+    back_face: {
+      card_type: "sorcery",
+      supertype: null,
+      subtypes: [],
+      title: "Cinderfall",
+      cost: "{3}{R}",
+      rules_text: "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nCinderfall deals 2 damage to each creature.",
+      color_identity: ["red"],
+      art_url: ART,
+    },
+    part_color: true,
+  };
+
+  it("a red // white fill the plan put on aftermath — the card on the sketch before — saves on aftermath, each half in its own colour", async () => {
+    dialog.kind = "aftermath";
+    dialog.frame = "random";
+    renderForm(SKETCH);
+    await run(RED_AFTERMATH);
+    // (The card wears the sketch: the next request names it as its skin.)
+    await run({
+      ...RED_AFTERMATH,
+      title: "Sunder",
+      color_identity: ["red", "white", "multicolor"],
+      frame_template: "aftermath",
+      back_face: { ...RED_AFTERMATH.back_face, title: "Restore", cost: "{3}{W}", rules_text: "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nYou gain 5 life.", color_identity: ["white"] },
+      first_part_color: ["red"],
+    });
+    expect(jobs.posted[1]).toMatchObject({ design_kind: "aftermath", layout_skin: "mh2sketchaftermath" });
+    const sent = await save();
+    expect(sent.frame_style).toMatchObject({ template: "aftermath", partColor: true, firstPartColor: ["red"] });
+    expect(sent.back_face).toMatchObject({ title: "Restore", color_identity: ["white"] });
   });
 });
