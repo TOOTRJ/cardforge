@@ -8159,8 +8159,8 @@ along the masks' meeting edges left part-transparent; and the extended type
 bar is see-through black (α 118–212), which doubled (α 181–248) when the
 colour's was drawn over the frame's own. Drawn whole and replaced, each
 master is `extendedartub`'s of the same key everywhere but the bronze frame
-field — byte for byte under the triangle notch (x 630–870, y 1880–2000) and
-in the art window. The pack's tones and seams are `extendedartub`'s
+field — identical in the art window and the type bar, within one level
+under the triangle notch (x 630–870, y 1880–2000). The pack's tones and seams are `extendedartub`'s
 (`UB_EXTENDED_SOURCE_TONES`; `sealUbExtendedSeams`, 1,149 seam pixels on
 this frame). 17 masters, each PNG + WebP (34 objects); **no plates of its
 own**: the profile draws `m15ubvehicle`'s (the pack's same `m15/ub/pt/v.png`,
@@ -8204,19 +8204,24 @@ stay open (no `TAKEN_OVER`).
 Measured against the branch with the rule taken out, on every printing the
 unit fixtures hold, through the import, the deck remix, Bulk Customize and
 Re-art: no landing moves while `extendedartubvehicle` is unverified
-(production's list, none); with it ticked the 22 copies of the 14 move onto
-it — `ub-vehicle-printings.json`'s 14, the six references and PIP #964 /
+(production's list, none); with it ticked the 24 copies of the 14 move onto
+it — `ub-vehicle-printings.json`'s 14, the eight references and PIP #964 /
 WHO #1046 in the extended-art fixture — and nothing else. Their ANSWER moves
 on every list (the new signature).
 
-*Reference printings* (`lib/cards/frame-references.json`): w PIP #370; b FIC
-#116; r WHO #389; c WHO #458, PIP #431; m ACR #167 (u|r: the pair masters
-ride the gold tick); no blue or green one was printed (documented nulls).
+*Reference printings* (`lib/cards/frame-references.json`): w PIP #370 (its
+surge foil #898 the alternate); b FIC #116; r WHO #389 (#980); c WHO #458,
+PIP #431; m ACR #167 (u|r: the pair masters ride the gold tick); no blue or
+green one was printed (documented nulls).
 `CROWN_REFERENCES.extendedartubvehicle`: w PIP #370, b FIC #116, r WHO #389,
 c WHO #455 Bessie, u|r ACR #167.
 
 *Rollout*: an ADDITION — no stored card sits on a new template: no bump, no
-sweep, no badge. The owner signs off the sheets
+sweep, no badge. The visual matrix gains the template's 27 cases (its crown,
+pairs, stamp, plate, its List stamp); no other case's pixels move — the old
+frames' eleven `@list` cases take the next colour in the rotation (the
+List-stamp list grows above them), as on every template added to it. The
+owner signs off the sheets
 (`design-backup/ub-vehicle-extended/sheets/`), promotes the 34 objects
 (`design-backup/ub-vehicle-extended/promote-list.json`, with
 `m15ubvehicle`'s plates if those aren't promoted yet) and ticks w b r c m.
