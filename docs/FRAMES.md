@@ -4145,9 +4145,12 @@ pair masters ride the gold tick; no three-colour one was printed).
 w|u NEC #76, u|r LCI #384.
 
 *Rollout*: an ADDITION — no stored card sits on a new template: no bump,
-no sweep, no badge. The visual matrix gains the template's cases (its
-crown, pairs, stamp, plate, collector line, List stamp); no other case's
-pixels move. The owner signs off the sheets
+no sweep, no badge. The visual matrix gains the template's 29 cases (its
+crown, pairs, pair crown and pair stamp, stamp, plate, star, both collector
+lines, List stamp, HD); no other case's pixels move — the old frames'
+eleven `@list` cases take the next colour in the rotation (the List-stamp
+list grows above them), as on every template added to it. The owner signs
+off the sheets
 (`design-backup/extended-vehicle/sheets/`), promotes the 34 objects
 (`design-backup/extended-vehicle/promote-list.json`) and ticks all seven
 colours.
