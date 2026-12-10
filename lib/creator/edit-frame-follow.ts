@@ -47,8 +47,9 @@ import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { cardFieldsFace, frameKindGateError } from "@/lib/cards/frame-kind-gate";
 import { normalizeFrameTemplate, retiredFrameTemplate, supertypeHasWord } from "@/lib/cards/card-display";
 import { archTallStandIn, tokenHeightOf } from "@/lib/cards/token-height";
-import { kindFromCard, walkerRowCount, walkerRowsFrameFits, walkerRowsFrameFor } from "@/lib/creator/card-kinds";
+import { kindFromCard, walkerRowCount, walkerRowsFrameFits, walkerRowsFrameFor, walkerTallStandIn } from "@/lib/creator/card-kinds";
 import { followTokenHeight, tokenFrameText, type TokenFrameText } from "@/lib/creator/token-frame-auto";
+import { walkerTallDropsPair } from "@/lib/creator/walker-tall";
 import type { CardType, ColorIdentity, FaceContent, FrameTemplate } from "@/types/card";
 
 /** The fields of a row the follow reads, in the snake_case a stored row and
@@ -139,6 +140,11 @@ export function editFrameFollow(input: {
   verifiedKeys?: ReadonlySet<string>;
   /** An admin's saved frame preview (TODO 2.3): it keeps its frame. */
   framePreview?: boolean;
+  /** The card's two-colour switch as the edit leaves it (the stored
+   *  `frame_style.twoColor`, or the edit's `frame_anatomy`): a two-colour
+   *  walker on m15pw's pair dress never moves onto a tall box that draws
+   *  no pairs (TODO 4.7's tall walker, the #896 re-check R2). */
+  twoColor?: boolean;
 }): EditFrameFollow {
   const retired = retiredFrameTemplate(input.storedTemplate, input.next);
   if (retired) return { template: retired, moved: null };
@@ -147,12 +153,19 @@ export function editFrameFollow(input: {
   if (input.framePreview) return stay;
   let target = askedFor(template, input.stored, input.next);
   if (target === template) return stay;
+  // A stored two-colour walker on m15pw's pair dress keeps it: the tall
+  // box draws no pairs yet, so the regular box stands in — silently, as
+  // for a tall box not verified in the colour (the stored card never loses
+  // its look to an edit).
+  if (walkerTallStandIn(target) === template && walkerTallDropsPair(target, { colors: input.colorIdentity, twoColor: input.twoColor })) return stay;
   if (!input.verifiedKeys) return { template: target, moved: target };
   const colorKey = pickFrameColorKey(input.colorIdentity ? [...input.colorIdentity] : undefined);
   if (!isFrameComboAvailable(target, colorKey, input.verifiedKeys)) {
     // The arch's tall box not verified in the colour: its regular box
-    // stands in, silently (the text shrinks to fit, as before 4.55).
-    const standIn = archTallStandIn(target);
+    // stands in, silently (the text shrinks to fit, as before 4.55) — and
+    // a walker's tall box the same (TODO 4.7's tall walker: the regular box
+    // its rows were set on before the tall one existed).
+    const standIn = archTallStandIn(target) ?? walkerTallStandIn(target);
     if (standIn === template) return stay;
     if (!standIn || !isFrameComboAvailable(standIn, colorKey, input.verifiedKeys)) {
       return { ...stay, unverified: standIn ?? target };

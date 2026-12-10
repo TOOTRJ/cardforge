@@ -345,6 +345,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "m15borderlesspw/main", "m15borderlesspw/walker", "m15borderlesspwtall/main", "m15borderlesspwtall/walker",
       // The MH2 sketch walker (a 4.67 follow-up): the tall box again.
       "mh2sketchpw/main", "mh2sketchpw/walker",
+      // …and the bordered tall walker (TODO 4.7's tall walker): the same box.
+      "m15pwtall/main", "m15pwtall/walker",
       // 5.13b's transform planeswalker bodies: m15pw's box on every face.
       "m15pwdfcfront/main", "m15pwdfcfront/walker", "m15pwdfcbackspark/main", "m15pwdfcbackspark/walker",
       "m15pwdfcbackleft/main", "m15pwdfcbackleft/walker", "m15pwdfcback/main", "m15pwdfcback/walker",

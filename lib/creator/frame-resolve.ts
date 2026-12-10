@@ -19,6 +19,8 @@ import { FRAME_COLOR_KEYS, frameComboKey } from "@/lib/cards/frame-reference-reg
 import { hasRulesBoxText, printsPowerToughness } from "@/lib/cards/card-display";
 import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout";
 import { archTallStandIn, isArchTallTokenTemplate } from "@/lib/cards/token-height";
+import { walkerRowTwinsOf } from "@/lib/cards/walker-row-twins";
+import { importedWalkerPair, walkerTallAvailable } from "@/lib/creator/walker-tall";
 import {
   colorWord,
   isArtifactFrameType,
@@ -57,6 +59,8 @@ import {
   isAskOnlyFrame,
   isPickOnlyFrame,
   tokenFrameFor,
+  walkerRowCount,
+  walkerRowsFrameWhere,
   type CardKind,
   type FrameColorKey,
 } from "@/lib/creator/card-kinds";
@@ -915,10 +919,15 @@ function withoutPreviousVerdicts<P extends { frame_match: FrameMatch; printed_pa
   const { printed_part_color: _verdict, ...unjudged } = patch;
   void _verdict;
   const rest = rejudged ? unjudged : patch;
+  // (A match that names another frame once verified is read back only
+  // where it was EXACT on its stand-in — no `onceVerifiedMatch`: TODO 4.7's
+  // tall walker, exact on m15pw until m15pwtall is verified. One that
+  // carries it was nearest there and waits for that frame — "not yet
+  // verified" is its own answer, never a downgraded exact.)
   const marked =
     match.unverified === true &&
     match.status === "nearest" &&
-    match.onceVerified === undefined &&
+    (match.onceVerified === undefined || match.onceVerifiedMatch === undefined) &&
     match.reason !== null &&
     NOT_YET_VERIFIED_REASONS.has(match.reason);
   if (!marked) return rest as P;
@@ -1062,6 +1071,36 @@ export function finalizeImportMatch<
     frame_match: match,
     ...(moved ? { frame_template: match.landOn ?? match.template } : {}),
   };
+  // A walker with four printed rows or more that lands on a REGULAR walker
+  // box — m15pw: a borderless, showcase, Double Feature or sketch
+  // printing's bordered landing (1.18) — lands on its tall twin where that
+  // is verified in its colour (TODO 4.7's tall walker, the #896 check R4),
+  // as the plain printing does: every path that finalizes an import (the
+  // creator, the AI deck remix, Bulk Customize, Re-art) agrees. Short of
+  // it the regular box stands in, as before; a walker that prints the
+  // two-colour frame (`printed_two_color`: its colour is gold, its pair
+  // `color_pair`) keeps the pair dress m15pw draws (walkerTallAvailable).
+  const walkerKind = patch.kind ?? (patch.card_type ? kindFromCard(patch.card_type as CardType, undefined) : null);
+  const walkerLanding = finalized.frame_template ?? match.landOn ?? match.template;
+  // (A printing EXACT on the regular box itself — a playtest card on main's
+  // era landing, whose print sets four rows in the regular box — stays.)
+  const exactOnLanding = match.status === "exact" && !match.landOn && match.template === walkerLanding;
+  if (walkerKind === "planeswalker" && walkerLanding && !exactOnLanding) {
+    const walkerKey = pickFrameColorKey(patch.color_identity ? [...patch.color_identity] : undefined);
+    const twin = walkerRowsFrameWhere("planeswalker", walkerLanding, walkerRowCount({ rulesText: patch.rules_text ?? null }), (template) =>
+      walkerTallAvailable(template, { colorKey: walkerKey, verifiedKeys, ...importedWalkerPair(patch) }),
+    );
+    if (twin !== walkerLanding && walkerRowTwinsOf(twin)?.tall === twin) {
+      return {
+        ...finalized,
+        frame_template: twin,
+        // (A match on the regular box itself — a showcase's nearest stand-in
+        // — names the tall box as that stand-in; one that lands elsewhere —
+        // the borderless frame's bordered landing — lands on the twin.)
+        frame_match: match.template === twin ? match : !match.landOn && match.template === walkerLanding ? { ...match, template: twin } : { ...match, landOn: twin },
+      };
+    }
+  }
   // Urza's Saga SCH #29 (TODO 4.42, 2026-11-30): a textless Saga that says
   // Land — the registry reads it as the land it prints, on the textless land
   // frame (`onceVerified`). The import is that land only once the frame is

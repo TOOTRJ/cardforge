@@ -60,6 +60,11 @@ const ALLOWLIST: Record<string, string> = {
     "an edge-to-edge frame (borderless): EOC #1 resolves to the borderless artifact frame and lands on the bordered station frame; it is the printing the dress is verified against",
   "m15borderlessstation/m#1":
     "an edge-to-edge frame (borderless): EOC #2 resolves to the borderless artifact frame and lands on the bordered station frame; it is the printing the dress is verified against",
+  // The bordered tall walker (TODO 4.7's tall walker): KLD #110 prints four
+  // rows on the TALL box, so it resolves to m15pwtall once verified — and
+  // stays m15pw's verified default r (it leads m15pwtall/r too).
+  "m15pw/r#0":
+    "verified default (curated); Chandra, Torch of Defiance KLD #110 prints four rows on the tall box, so it resolves to m15pwtall (planeswalker/tall/2015) — whose r it references too",
   "m15devoid/c#0":
     "verified default; no colourless devoid printing exists, so the row is referenced to BFZ's colourless Eldrazi frame (Kozilek's Channeler BFZ #10)",
   // The 2022 design's one printed left-disc Wastes is FIN #309, in the

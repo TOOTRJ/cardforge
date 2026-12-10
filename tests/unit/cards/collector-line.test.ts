@@ -95,6 +95,8 @@ describe("the switch values", () => {
       "m15snow",
       "m15devoid",
       "m15pw",
+      // …and its tall twin (TODO 4.7's tall walker).
+      "m15pwtall",
       "m15token",
       "m15tokenartifact",
       "m15tokentext",
