@@ -852,6 +852,40 @@ export const UB_EXTENDED_MASK = Object.freeze({
  *  "m15" for extendedartub (the gold-split and hybrid dresses), "land" for
  *  extendedartubland. */
 export const ubExtendedPairLayers = (pair, dress, kind) => pairMasterLayers(pair, dress, kind, ubExtendedFrameFile, UB_EXTENDED_MASK);
+/** The extended Universes Beyond VEHICLE (the 4.25 follow-up's extended-art
+ *  leftover, 2026-12-10): the pack's bronze 'Vehicle Frame'
+ *  (`m15/ub/extended/v.png`) where the artifact recipe names the artifact
+ *  frame (`a`), the pack's file for every other letter — m15ubvehicle's
+ *  ubVehicleFrameFile over the extended pack. */
+export const UB_EXTENDED_VEHICLE_FRAME_FILE = `${UB_EXTENDED}/v.png`;
+const ubExtendedVehicleFrameFile = (letter) => (letter === "a" ? UB_EXTENDED_VEHICLE_FRAME_FILE : ubExtendedFrameFile(letter));
+/**
+ * Its layers: the 'Vehicle Frame' WHOLE, then the colour's rules box, title
+ * bar, type bar and pinline REPLACING it through the pack's masks (Card
+ * Conjurer's draw order). Card Conjurer draws the frame itself through the
+ * regular M15 Border and Frame masks, whose union leaves out the REGULAR art
+ * window — and the extended files paint the title bar's and the type bar's
+ * shade into that window (rows 176–240 and 1150–1318 at HD, the shade every
+ * extended print shows over the art): through the masks that shade was lost
+ * (≈19,000 pixels) and ≈18,000 pixels along the masks' meeting edges were
+ * left part-transparent. And the extended type bar is SEE-THROUGH black (α
+ * 118–212): drawn over the frame's own it doubled (α 181–248), so the
+ * colour's regions stand INSTEAD of the frame's (`replacing`). So each
+ * master is extendedartub's of the same key everywhere but the bronze
+ * frame field.
+ */
+const UB_EXTENDED_INTERIOR_MASKS = [UB_EXTENDED_MASK.rules, UB_EXTENDED_MASK.title, UB_EXTENDED_MASK.type, UB_EXTENDED_MASK.pinline];
+const ubExtendedVehicleLayers = (colour) => [layer(UB_EXTENDED_VEHICLE_FRAME_FILE), ...UB_EXTENDED_INTERIOR_MASKS.map((mask) => replacing(colour, mask))];
+/** Its pair masters: 4.6b's artifact recipe over the extended files, the
+ *  frame drawn whole and the recipe's regions replacing it, as above (the
+ *  recipe's first two layers — the frame through the Border and Frame
+ *  masks — dropped). */
+const ubExtendedVehiclePairLayers = (pair, dress, kind) => [
+  layer(UB_EXTENDED_VEHICLE_FRAME_FILE),
+  ...pairMasterLayers(pair, dress, kind, ubExtendedVehicleFrameFile, UB_EXTENDED_MASK)
+    .slice(2)
+    .map((region) => ({ ...region, replace: true })),
+];
 /**
  * The pack's tones onto the prints (as UB_PRINT_TONES; the tone pass's
  * method: the per-channel median of the region's paper at 1500 × 2100,
@@ -4050,11 +4084,19 @@ export const WALKER_HYBRID_BAR_TONE = Object.freeze({ lift: 255 / 191, rgbGain: 
  *  gold master, the rim split) or "hybrid" (the two colour masters split
  *  whole, the grey bars over them). `fileOf` resolves a letter to a pack
  *  file (the walker pack's by default — a walker body with the same masks
- *  passes its own). */
-export function walkerPairLayers(pair, dress, fileOf = walkerFrameFile) {
+ *  passes its own). `ramp` and `pinline` name the split's ramp and the rim's
+ *  mask: the walker's own by default — the double-faced walker bodies
+ *  (TODO 5.13g, scripts/build-dfc-walker-frames.mjs) pass their masters,
+ *  the rim mask with their pieces' rims and, on the ▼ back, its wider ramp
+ *  (PAIR_RAMPS.walkerDfcBackRim).
+ *  @param {string} pair
+ *  @param {string} dress
+ *  @param {(letter: string) => string} [fileOf]
+ *  @param {{ ramp?: readonly number[]; pinline?: string }} [options] */
+export function walkerPairLayers(pair, dress, fileOf = walkerFrameFile, { ramp = PAIR_RAMPS.walkerRim, pinline = WALKER_PAIR_MASK.pinline } = {}) {
   const [a, b] = pairSides(pair);
-  const split = (mask) => ({ src: fileOf(a), right: fileOf(b), ramp: [...PAIR_RAMPS.walkerRim], ...(mask ? { mask } : {}) });
-  if (dress === "split") return [layer(fileOf("m")), split(WALKER_PAIR_MASK.pinline)];
+  const split = (mask) => ({ src: fileOf(a), right: fileOf(b), ramp: [...ramp], ...(mask ? { mask } : {}) });
+  if (dress === "split") return [layer(fileOf("m")), split(pinline)];
   if (dress !== "hybrid") throw new Error(`walkerPairLayers: no ${dress} dress`);
   const bar = (mask) => ({ src: fileOf("c"), mask, gain: WALKER_HYBRID_BAR_TONE.lift, rgbGain: [...WALKER_HYBRID_BAR_TONE.rgbGain] });
   return [split(), bar(WALKER_PAIR_MASK.title), bar(WALKER_PAIR_MASK.type)];
@@ -10532,6 +10574,30 @@ export const CC_TEMPLATES = {
       UB_EXTENDED_SEAM_NOTE,
       `${UB_EXTENDED_PAIR_NOTE}. <pair> = the grey land frame l.png whole with the text box and pinline in the two land tints (<a>l.png / <b>l.png), first canonical colour on the left — 180 of the pack's 214 land printings are two-colour lands (PIP #1049–1056, WHO #1118–1125: the grey bars, the split box)`,
       "no plates of its own: a land creature draws m15ub's (the profile's plateAssetPathTemplate; c = the grey 'Colorless' plate, the colourless land's)",
+    ],
+  },
+  // The extended-art Universes Beyond VEHICLE (the 4.25 follow-up's
+  // leftover, 2026-12-10): m15ubvehicle's recipe — Card Conjurer's own for a
+  // type line that says Vehicle (frame 'V' through the Border and Frame
+  // masks, the colour's — or the artifact's — rules, title, type and
+  // pinline on top) — over the Universes Beyond EXTENDED pack's files and
+  // masks. A NEW template: no stored card sits on it. Its plates are
+  // m15ubvehicle's (the pack draws the same `m15/ub/pt/v.png`, toned the
+  // same): no objects of their own.
+  extendedartubvehicle: {
+    colors: {
+      ...perColor((k) => ubExtendedVehicleLayers(ubExtendedFrameFile(k === "c" ? "a" : k))),
+      ...pairMasters("artifact", ["split"], ubExtendedVehiclePairLayers),
+    },
+    masterPass: (master, width, height) => sealUbExtendedSeams(master, width, height),
+    pack: `${UB_EXTENDED_PACK}; its 'Vehicle Frame' (m15/ub/extended/v.png — creator-23.js cardFrameProperties draws a Vehicle this way)`,
+    notes: [
+      "every key = the pack's bronze 'Vehicle Frame' (m15/ub/extended/v.png) WHOLE, then the colour's rules box, title bar, type bar and pinline REPLACING it through the pack's Rules, Title, Type and Pinline masks (UB_EXTENDED_MASK: the regular M15 pack's, its 'Super' Pinline) — colourless: the pack's artifact frame (a.png), as extendedartub's c; m15ubvehicle's recipe over the extended files, native 1500x2100",
+      "the frame drawn WHOLE, not through the Border and Frame masks as Card Conjurer draws it: their union leaves out the REGULAR art window, into which the extended files paint the title bar's and the type bar's shade over the art (rows 176–240 and 1150–1318) — through the masks that shade was lost and the masks' meeting edges left ≈18,000 pixels part-transparent; and the colour's regions REPLACE the frame's (replacing), since the extended type bar is see-through black (α 118–212) that doubled when drawn over the frame's own — so each master is extendedartub's of the same key everywhere but the bronze frame field",
+      UB_EXTENDED_TONE_NOTE,
+      UB_EXTENDED_SEAM_NOTE,
+      `${UB_EXTENDED_PAIR_NOTE}. <pair> = the bronze Vehicle frame + border, GOLD title and type bars (m.png), the split text box and pinline — m15ubvehicle's pair recipe over the extended files (ACR #167 Jackdaw); no hybrid dress`,
+      "no plates of its own: the profile draws m15ubvehicle's toned brown plate (/frames/m15ubvehicle/pt, the same m15/ub/pt/v.png under every key) with white digits",
     ],
   },
   // TODO 4.35 / 4.42 (owner Q6 2026-10-13): the textless pair re-sourced

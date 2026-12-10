@@ -651,6 +651,7 @@ export function AnatomyPanel({
   stored = null,
   onPairTouched,
   onPartColorTouched,
+  onBorderPicked,
   verifiedKeys,
   pairRow = true,
 }: {
@@ -661,6 +662,9 @@ export function AnatomyPanel({
   /** A pick in the second part's colour row (useSecondPartColorFollow's
    *  markTouched). */
   onPartColorTouched?: () => void;
+  /** A pick in the Border row (TODO 4.30d: the imported printing's border
+   *  follows no later frame change — useImportedBorderFollow's forget). */
+  onBorderPicked?: () => void;
   /** The verified combos — the second part's colour row offers only
    *  colours verified on the frame (TODO 4.26, M1). */
   verifiedKeys?: ReadonlySet<string>;
@@ -856,13 +860,14 @@ export function AnatomyPanel({
             // Black on a card the form opened without a border key takes
             // the key back out: re-picking the card's own border is no
             // change (frameStyleWithPick).
-            onChange={(next) =>
+            onChange={(next) => {
+              onBorderPicked?.();
               setValue(
                 "frame_style",
                 frameStyleWithPick(getValues("frame_style"), "border", next, formState.defaultValues?.frame_style?.border),
                 { shouldDirty: true },
-              )
-            }
+              );
+            }}
           />
         ) : null}
       </div>

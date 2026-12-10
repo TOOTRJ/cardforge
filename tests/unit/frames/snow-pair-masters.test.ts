@@ -134,7 +134,11 @@ describe("declared and published", () => {
       // …and the full-art tokens since 4.48's central split.
       "m20token", "m20tokentext", "m20tokentall", "m20tokenartifact", "m20tokenartifacttext", "m20tokenartifacttall",
       "m15borderless", "m15borderlessartifact", "m15borderlessland",
-      "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15mdfcfront", "m15mdfcback",
+      "m15dfcfront", "m15dfcback", "m15dfcbackleft",
+      // …and the double-faced walker bodies since 5.13g (the split dress).
+      "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback",
+      "m15mdfcfront", "m15mdfcback",
+      "m15pwmdfcfront", "m15pwmdfcback",
       // …and the borderless double-faced bodies since 5.7 (m15borderless's split).
       "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",
       // …and the saga since 4.6f (the gold-split, the ribbon in its two colours).
@@ -177,6 +181,8 @@ describe("declared and published", () => {
       "extendedartprepare",
       // …and the Universes Beyond extended-art dress since 4.25 (the extended frames' dresses).
       "extendedartub", "extendedartubland",
+      // …and its Vehicle's extended-art dress (a 4.25 follow-up).
+      "extendedartubvehicle",
       // …and extended art's Nyx dress since 4.72 (the gold-split over the gold starfield).
       "extendedartnyx",
       // …and the old frames since 4.6h (the 2003 gold card, the 2003 and 1997 lands).

@@ -55,6 +55,9 @@ describe("the ramps", () => {
       // The 2015 planeswalker's rim (the walker pairs: 84 two-colour designs,
       // tests/unit/frames/walker-pair-masters.test.ts).
       walkerRim: [44.5, 56.25],
+      // The double-faced walker backs that split wide (TODO 5.13g: the ▼
+      // back's 14 scans, tests/unit/frames/walker-dfc-pair-masters.test.ts).
+      walkerDfcBackRim: [39.5, 61],
     });
     // The pair masters (4.6b) and the pair crown bands (4.6a) read the same
     // helpers: no second name for them anywhere in the importer's library.
@@ -99,6 +102,15 @@ describe("the ramps", () => {
       // least-squares fits on 84 two-colour designs, each pixel de-shaded
       // between the pair's two single-colour masters.
       ["walkerRim", [45.7, 50.4, 55.1]],
+      // The walker double-faced bodies (TODO 5.13g, 2026-12-10, the same
+      // de-shade between each body's own masters): the transform FRONT (SOI /
+      // MID / V17 / INR Arlinn) and the 2016–22 left-well back (SOI / MID /
+      // V17) split as the walker does; the ▼ back (INR, MH3, MOM: 45 fits on
+      // 14 scans) wide. (The modal back, KHM #114's two tall scans, reads
+      // 43.0 / 50.6 / 58.2 — the ▼ back's ramp within 1.4 %W.)
+      ["walkerRim", [46.1, 50.5, 55.0]],
+      ["walkerRim", [45.2, 49.6, 54.9]],
+      ["walkerDfcBackRim", [41.6, 50.3, 58.9]],
     ];
     for (const [region, measured] of prints) {
       const mask = rampMask(1500, 3, PAIR_RAMPS[region]);

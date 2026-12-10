@@ -10185,10 +10185,11 @@ const M15DFCLANDBACK: FrameProfile = {
 //         band M15's 8.5 %W start (print 130–132 px) to the well (82.0 %W).
 // The box is the walker's on every face (a dark back darkens its bars only:
 // INR #230 / #197's two faces read the same box), so the rows, their ink and
-// the shield are M15PW's. Keys w u b r g m only (no colourless or artifact
-// walker double-faced card was printed); pairs are 5.13g, the tall twins
-// 5.13f. Additions (the owner rule): no stored card sits on them, no bump;
-// nothing is offered until each colour is ticked.
+// the shield are M15PW's. Keys w u b r g m (no colourless or artifact
+// walker double-faced card was printed) and the ten split PAIRS (TODO
+// 5.13g, on the PROFILES entries); the tall twins are 5.13f. Additions (the
+// owner rule): no stored card sits on them, no bump; nothing is offered
+// until each colour is ticked.
 // ---------------------------------------------------------------------------
 
 /** The icon rider on a WALKER body: DFC_ICON_RIDER 27.6 px up — the walker's
@@ -10201,12 +10202,14 @@ export const DFC_WALKER_ICON_RIDER: FrameOverlaySlot = {
 };
 
 /** The FRONT's holofoil stamp notch: m15pw's piece (the walker frame's foot
- *  is the same pixels) under the body's own colour keys alone — no `c` (no
- *  colourless walker face) and none of m15pw's pair notches (the walker DFC
- *  pairs are TODO 5.13g's). */
+ *  is the same pixels) under the body's own colour keys — no `c` (no
+ *  colourless walker face) — and m15pw's ten pair notches (TODO 5.13g: a
+ *  front pair's bottom rim is the m15pw pair's, split on the walker's own
+ *  ramp, so m15pwholostamp/<pair> lies on it as on m15pw; checked by
+ *  tests/unit/frames/walker-dfc-pair-masters.test.ts). */
 export const DFC_WALKER_HOLO_STAMP: FrameOverlaySlot = {
   ...M15PW_HOLO_STAMP,
-  keys: ["w", "u", "b", "r", "g", "m"],
+  keys: ["w", "u", "b", "r", "g", "m", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
 };
 
 /** The FRONT's own loyalty shield — cut out of its masters as m15pw's: it
@@ -11534,12 +11537,21 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // (opt-in) on every face, the holofoil stamp's notch on the FRONT (INR
   // #197 and ECL #61 print it; a back never does), the icon rider in the
   // left well (none on the ▼ back: the ▼ is the master's). No crown (the
-  // walker frame has none yet), no pairs (5.13g): they spread M15PW, never
-  // the m15pw entry's `twoColorMasters` / `pairPlates` (the walker pairs).
-  m15pwdfcfront: { ...M15PWDFCFRONT, overlays: [DFC_WALKER_ICON_RIDER, DFC_WALKER_HOLO_STAMP], collector: M15PW_COLLECTOR },
-  m15pwdfcbackspark: { ...M15PWDFCBACKSPARK, overlays: [DFC_WALKER_ICON_RIDER], collector: M15PW_COLLECTOR },
-  m15pwdfcbackleft: { ...M15PWDFCBACKLEFT, overlays: [DFC_WALKER_ICON_RIDER], collector: M15PW_COLLECTOR },
-  m15pwdfcback: { ...M15PWDFCBACK, collector: M15PW_COLLECTOR },
+  // walker frame has none yet). They spread M15PW, never the m15pw entry —
+  // and declare their OWN pairs (TODO 5.13g, 2026-12-10): the split dress
+  // alone (`<template>/<pair>`: the body's gold master with its rim split,
+  // the first colour round the left well, the second round the notch and
+  // the ▼ well — every two-colour walker DFC face prints gold: SOI / MID /
+  // V17 / INR Arlinn, INR / V17 Garruk, MH3's five, MOM Teferi; a back has
+  // no cost, so never the hybrid dress, and no hybrid walker front was
+  // printed), each pair's own shield (`pairPlates`: the front's
+  // m15pwdfcfront/loyalty/<pair>, a back's m15pw/loyalty/<pair> — its cut to
+  // the byte) and the front's pair notches (DFC_WALKER_HOLO_STAMP). Opt-in
+  // per card (FrameStyle.twoColor); a pair rides the body's `m` tick.
+  m15pwdfcfront: { ...M15PWDFCFRONT, overlays: [DFC_WALKER_ICON_RIDER, DFC_WALKER_HOLO_STAMP], collector: M15PW_COLLECTOR, twoColorMasters: ["split"], pairPlates: true },
+  m15pwdfcbackspark: { ...M15PWDFCBACKSPARK, overlays: [DFC_WALKER_ICON_RIDER], collector: M15PW_COLLECTOR, twoColorMasters: ["split"], pairPlates: true },
+  m15pwdfcbackleft: { ...M15PWDFCBACKLEFT, overlays: [DFC_WALKER_ICON_RIDER], collector: M15PW_COLLECTOR, twoColorMasters: ["split"], pairPlates: true },
+  m15pwdfcback: { ...M15PWDFCBACK, collector: M15PW_COLLECTOR, twoColorMasters: ["split"], pairPlates: true },
   // The Ixalan parchment land back (TODO 5.8): M15's collector line; no crown
   // (no legendary parchment back prints one), no pairs (a two-colour card's
   // land taps for any colour and prints gold), no stamp (never on a back).
@@ -11577,18 +11589,27 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // colourless walker as ONE picture under the frame, its collector line
   // with the © slot on line 2 — with the plain modal bodies' strip riders
   // (the strip's pixels inside the rider cut are theirs: the published
-  // pieces lie on these masters 1:1). No stamp, no crown, no pairs.
+  // pieces lie on these masters 1:1). No stamp, no crown. The split PAIRS
+  // (TODO 5.13g): the m15pw gold-split pair with the modal pair master's
+  // gold housing (its rim band the first colour, as KHM #114 Tibalt prints
+  // it) and gold strip — so the strip rider's own key on a pair is `m`
+  // (mdfcStripOwnKey) and the other face's colour draws over it — each
+  // pair's shield m15pw's (`pairPlates`). No hybrid dress (none printed).
   m15pwmdfcfront: {
     ...M15PWMDFCFRONT,
     underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: UNDER_FRAME_RECT },
     overlays: [MDFC_STRIP_RIDER_FRONT],
     collector: M15PW_COLLECTOR,
+    twoColorMasters: ["split"],
+    pairPlates: true,
   },
   m15pwmdfcback: {
     ...M15PWMDFCBACK,
     underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: UNDER_FRAME_RECT },
     overlays: [MDFC_STRIP_RIDER_BACK],
     collector: M15PW_COLLECTOR,
+    twoColorMasters: ["split"],
+    pairPlates: true,
   },
   // The borderless double-faced bodies (TODO 5.7): m15borderless's crowned
   // twins and split pairs, grafted (scripts/lib/dfc-borderless.mjs).
@@ -12014,6 +12035,25 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     overlays: [{ ...EXTENDED_ART_UB_CROWN, keyMap: { c: "l" } }, { ...EXTENDED_ART_UB_HOLO_STAMP, keyMap: { c: "l" } }],
     twoColorMasters: ["split"],
     twoColorForLands: true,
+  },
+  // The extended-art Universes Beyond VEHICLE (the 4.25 follow-up's
+  // extended-art leftover, 2026-12-10): the pack's bronze 'Vehicle Frame'
+  // where extendedartub has its silver artifact frame, under the same bars,
+  // box and pinline — so extendedartub's slots, its floating crown (a
+  // colourless Vehicle's the artifact silver "a") and triangle notch — and
+  // m15ubvehicle's ONE toned brown plate under every colour key (the pack
+  // draws the same `m15/ub/pt/v.png`) with WHITE digits: 14 printings, WHO /
+  // PIP 2023–24, ACR #167, FIC #116. No colorlessPlateKey: a colourless
+  // Vehicle paints the brown plate as every other. Its two-colour dress is
+  // the split over the bronze frame (ACR #167 Jackdaw), no hybrid. An
+  // ADDITION: a new template no stored card sits on.
+  extendedartubvehicle: {
+    ...EXTENDEDARTUB,
+    label: "Extended Art Universes Beyond Vehicle",
+    pt: { ...EXTENDEDARTUB.pt!, plateAssetPathTemplate: "/frames/m15ubvehicle/pt/{color}.png", colorHex: VEHICLE_PT_INK },
+    colorlessPlateKey: undefined,
+    overlays: [{ ...EXTENDED_ART_UB_CROWN, keyMap: { c: "a" } }, EXTENDED_ART_UB_HOLO_STAMP],
+    twoColorMasters: ["split"],
   },
   // The Zendikar Rising hedron showcase (TODO 4.11, layout v63): its own
   // crown band and stamp notch (both split off Card Conjurer's pack), and

@@ -114,7 +114,7 @@ describe("where the pieces are declared", () => {
       "prototype",
       // …and the Universes Beyond extended-art frames (TODO 4.25): the
       // floating Universes Beyond crown band and their twins' pairs.
-      "extendedartub", "extendedartubland",
+      "extendedartub", "extendedartubland", "extendedartubvehicle",
       // …and extended art's Nyx and snow dresses (TODO 4.72): the floating
       // crown with the starfield strip, and extended art's own band.
       "extendedartnyx", "extendedartsnow",

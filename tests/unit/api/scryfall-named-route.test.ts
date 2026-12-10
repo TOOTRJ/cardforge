@@ -59,6 +59,8 @@ import { scryfallCardSchema, scryfallSetSchema } from "@/lib/scryfall/client";
 import collectorPrintings from "../scryfall/fixtures/collector-printings.json";
 import collectorSets from "../scryfall/fixtures/collector-sets.json";
 import signaturePrintings from "../scryfall/fixtures/signature-printings.json";
+import listPrintings from "../scryfall/fixtures/list-stamp-printings.json";
+import listSourceSets from "../scryfall/fixtures/list-source-sets.json";
 
 type PrintingKey = keyof typeof printings;
 const card = (key: PrintingKey) => scryfallCardSchema.parse(printings[key]);
@@ -108,6 +110,35 @@ describe("GET /api/scryfall/named — the collector fields follow the printing (
     // The set lookup is cached upstream and counts against no user quota:
     // the card lookup is logged once, as before.
     expect(state.log).toHaveBeenCalledTimes(1);
+  });
+
+  it("a List printing fetches its SOURCE's set and fills the source's line (TODO 4.76 follow-up)", async () => {
+    state.set.mockImplementation(async (code: string) => {
+      const raw = (listSourceSets.sets as Record<string, unknown>)[code];
+      return raw ? scryfallSetSchema.parse(raw) : null;
+    });
+    const printing = scryfallCardSchema.parse(listPrintings.printings["plst-ZNR-16"]);
+    state.byId.mockResolvedValue(printing);
+    const body = await (await get(`id=${printing.id}`)).json();
+    expect(body.ok).toBe(true);
+    // "016/280 R" over "ZNR • EN" — never PLST / ZNR-16, nor its 2024 List
+    // date's 2023 style.
+    expect(body.patch.collector).toEqual({ set_code: "ZNR", collector_number: "16/280", lang: "en" });
+    expect(body.patch.printed_collector).toBe("2015");
+    expect(state.set).toHaveBeenCalledTimes(1);
+    expect(state.set).toHaveBeenCalledWith("znr");
+    expect(state.log).toHaveBeenCalledTimes(1);
+  });
+
+  it("a List printing whose source set Scryfall can't answer fills no collector fields", async () => {
+    state.set.mockResolvedValue(null);
+    const printing = scryfallCardSchema.parse(listPrintings.printings["plst-ZNR-16"]);
+    state.byId.mockResolvedValue(printing);
+    const body = await (await get(`id=${printing.id}`)).json();
+    expect(body.ok).toBe(true);
+    expect(body.patch.collector).toBeUndefined();
+    expect(body.patch.printed_collector).toBeUndefined();
+    expect(body.patch.printed_list_stamp).toBe(true);
   });
 
   it("fills no collector fields when Scryfall has no answer for the set — never a guessed size", async () => {

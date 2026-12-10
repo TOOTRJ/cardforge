@@ -177,7 +177,10 @@ const REPRINT = new Set<string>(["retroreprint", "retrolandreprint"]);
  *  Universes Beyond Vehicle, a 4.25 follow-up — its 44 printings land on it
  *  once it is verified, main's Vehicle frame until then:
  *  tests/unit/scryfall/ub-vehicle-imports.test.ts). */
-const NEW_FRAMES = new Set<string>(["fuse", "m15mutate", "classnyx", "casenyx", "m15ubvehicle", "m15pwtall"]);
+// (…and the extended-art Universes Beyond Vehicle, a 4.25 follow-up: its
+// 14 printings land on it once it is verified, main's landing until then —
+// tests/unit/scryfall/ub-extended-vehicle-imports.test.ts.)
+const NEW_FRAMES = new Set<string>(["fuse", "m15mutate", "classnyx", "casenyx", "m15ubvehicle", "m15pwtall", "extendedartubvehicle"]);
 /** The futureshifted printings TODO 4.15b drew after the recording (Ghostfire,
  *  Dryad Arbor and the duals, FUT and The List). */
 const FUTURE_FOLLOW_UP_LOOKS = new Set<string>(["fut-115", "fut-174", "fut-175", "fut-176", "fut-177", "fut-178", "fut-179", "plst-FUT-174"]);

@@ -393,6 +393,12 @@ const STATION_DRESSES: readonly string[] = [
   // -imports.test.ts (its 44 printings land there once verified; main's
   // landing until then, and nothing else moves).
   "m15ubvehicle",
+  // …and its extended-art dress (a 4.25 follow-up): a new pick-only Vehicle
+  // dress of the Universes Beyond extended-art frame — pinned in
+  // tests/unit/creator/ub-extended-vehicle-frame.test.ts and tests/unit/
+  // scryfall/ub-extended-vehicle-imports.test.ts (its 14 printings land
+  // there once verified; main's landing until then, and nothing else moves).
+  "extendedartubvehicle",
   // …and the transform planeswalker bodies (TODO 5.13b): body templates no
   // kind's gallery lists until the editor (5.13d) — pinned in
   // tests/unit/cards/dfc-walker-plumbing.test.ts, dfc-walker-stored-main

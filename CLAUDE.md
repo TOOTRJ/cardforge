@@ -1934,10 +1934,19 @@ Rules and gotchas:
   finalize pass reads as an exact match downgraded. The rows the 44 logged
   before (`vehicle/2015+universes-beyond`) are answered once the frame is
   verified in every printed colour (`TAKEN_OVER`,
-  `lib/frames/frame-requests.ts`). The extended-art, borderless, etched and
-  double-faced UB Vehicles keep their rules (the extended-art ones
-  `m15vehicle` as their stand-in); `docs/FRAMES.md` "The Universes Beyond
-  Vehicle".
+  `lib/frames/frame-requests.ts`). Its EXTENDED-ART dress
+  (`extendedartubvehicle`, a 4.25 follow-up, 2026-12-10) is the extended
+  pack's bronze `v.png` drawn WHOLE with the colour's interior REPLACING it
+  through `UB_EXTENDED_MASK` (never Card Conjurer's Border / Frame masks:
+  they drop the extended files' shade over the art, and a see-through type
+  bar drawn over another doubles), the split pairs, NO plates of its own
+  (`m15ubvehicle`'s), extendedartub's floating crown (c → a) and notch, a
+  pick-only Vehicle dress (base `extendedartub`); its import
+  `ub/extendedart/vehicle` (14 printings) is exact once verified and main's
+  landing until then — the extended-art frame, the `vehicleStandIn` where
+  that isn't verified. The borderless, etched and double-faced UB Vehicles
+  keep their rules; `docs/FRAMES.md` "The Universes Beyond Vehicle" and
+  "The extended-art Universes Beyond Vehicle".
 - The source-material frame (`sourcematerial`; TODO 4.36 part A): every
   `promo_types: sourcematerial` printing's look (MAR, TLE, FCA, PZA) — the
   name, cost, type line, rules and P/T on edge-to-edge art in white with a
@@ -2428,6 +2437,16 @@ Rules and gotchas:
   `LIST_STAMP_LEFT_OUT` with its reason: a NEW template is a decision (the
   test fails on one in no list). The Mystery Booster List's own look
   (2019-11-07 / 2020-03-13 printings) and the landscape cards are not built.
+  Its COLLECTOR LINE is the SOURCE's (the 4.76 follow-up): Scryfall numbers
+  a List printing `<source code>-<source number>` and the card prints the
+  source's line ("174/285 C" over "KHM • EN", the 2015 style) — so its
+  collector fields and style are the import of the source printing's, read
+  from the SOURCE set (`listSourceOfPrinting`; `collectorSetCodeOf` names the ONE
+  set an import fetches — never `card.set` for the line), never "PLST",
+  the List number or the List date's style; the language and the ★ stay
+  the List printing's own; no source set → no fields, and a style only
+  where the List date settles it. A test holding outcomes to an origin/main
+  recording maps through `tests/unit/scryfall/list-line-main.ts`.
   `docs/FRAMES.md` "The List's stamp (4.76)".
 - Text alignment (TODO 4.21e): `frame_style.rulesAlign` (`"center"` or
   absent = left; the form and an edit's patch also say `"left"`, never

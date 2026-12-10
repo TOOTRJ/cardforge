@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { finalizeImportMatch, remixFrameFor } from "@/lib/creator/frame-resolve";
 import { frameRequestFromImport, signatureBlockedBy } from "@/lib/frames/frame-requests";
-import { dfcImportOf, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
+import { dfcImportOf } from "@/lib/scryfall/import-mapper";
+// A List printing's collector line as main wrote it (the TODO 4.76 follow-up
+// moves it; list-collector-line.test.ts holds the move).
+import { mapScryfallToFormPatchAsMainListLine as mapScryfallToFormPatch } from "./list-line-main";
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import printingsData from "./fixtures/ixalan-land-back-printings.json";
 import { withoutListStampKeys } from "./list-stamp-keys";

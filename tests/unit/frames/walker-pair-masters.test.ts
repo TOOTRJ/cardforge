@@ -136,11 +136,16 @@ describe("the profile", () => {
     expect(profile.pairPlates).toBe(true);
     expect(profile.twoColorForLands).toBeUndefined();
     expect((profile.overlays ?? []).some((slot) => slot.anatomy === "crown")).toBe(false);
-    // The other walker bodies spread M15PW, never the entry: none gains pairs here.
+    // The other walker bodies spread M15PW, never the entry: none gains pairs
+    // here — but the double-faced walker bodies, which declare their OWN
+    // split pairs since TODO 5.13g (tests/unit/frames/walker-dfc-pair-masters.test.ts).
+    const DFC_WALKER_BODIES: readonly string[] = ["m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "m15pwmdfcfront", "m15pwmdfcback"];
     for (const t of FRAME_TEMPLATE_VALUES) {
       if (t === "m15pw") continue;
       const p = getFrameProfile(t);
-      if (p.loyalty?.plateAssetPathTemplate === "/frames/m15pw/loyalty/{color}.png") expect(p.twoColorMasters, t).toBeUndefined();
+      if (p.loyalty?.plateAssetPathTemplate !== "/frames/m15pw/loyalty/{color}.png") continue;
+      if (DFC_WALKER_BODIES.includes(t)) expect(p.twoColorMasters, t).toEqual(["split"]);
+      else expect(p.twoColorMasters, t).toBeUndefined();
     }
   });
 

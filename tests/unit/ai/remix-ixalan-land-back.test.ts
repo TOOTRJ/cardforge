@@ -8,7 +8,9 @@ import { frameGateError } from "@/lib/cards/frame-availability";
 import { cardFieldsFace, frameKindGateError } from "@/lib/cards/frame-kind-gate";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
-import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
+// A List printing's collector line as main wrote it (the TODO 4.76 follow-up
+// moves it; list-collector-line.test.ts holds the move).
+import { mapScryfallToFormPatchAsMainListLine as mapScryfallToFormPatch } from "../scryfall/list-line-main";
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import { withoutListStampKeys } from "../scryfall/list-stamp-keys";
 

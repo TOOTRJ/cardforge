@@ -88,6 +88,8 @@ describe("the untilted ramp", () => {
       m20Token: [40, 60],
       // The 2015 planeswalker's rim (the walker pairs, 2026-12-09).
       walkerRim: [44.5, 56.25],
+      // The double-faced walker backs that split wide (TODO 5.13g).
+      walkerDfcBackRim: [39.5, 61],
     });
     expect(rampName([45, 57])).toBe("procedural:ramp(45→57 %W)");
     expect(() => rampMask(10, 1, [50, 50])).toThrow();
@@ -376,7 +378,9 @@ describe("pairMasterLayers — the pair masters, over the verified masters' file
         expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs, ...pairs.map((pair) => `${pair}-h`)]);
         continue;
       }
-      if (template === "extendedartubland") {
+      // (…and its Vehicle's extended-art dress, a 4.25 follow-up: the split
+      // over the pack's bronze frame — tests/unit/creator/ub-extended-vehicle-frame.test.ts.)
+      if (template === "extendedartubland" || template === "extendedartubvehicle") {
         expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs]);
         continue;
       }

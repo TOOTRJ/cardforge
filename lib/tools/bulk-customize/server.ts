@@ -8,7 +8,7 @@ import {
   getScryfallSet,
   type ScryfallCard,
 } from "@/lib/scryfall/client";
-import { mapScryfallToFormPatch, needsScryfallSet, type ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
+import { collectorSetCodeOf, mapScryfallToFormPatch, type ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
 import { isUuid } from "@/lib/ids";
 import { bulkSourceKey, type BulkSource } from "@/lib/tools/bulk-customize/model";
@@ -142,11 +142,13 @@ export async function fetchBulkPrintings(scryfallIds: readonly string[]): Promis
   return cards;
 }
 
-/** The creator's import of a printing: mapped (with its set object where
- *  the collector line needs it — cached a day) and finalized against the
- *  verified combos, as POST /api/scryfall/named answers it. */
+/** The creator's import of a printing: mapped (with the set object its
+ *  collector line needs — a List printing's source set — cached a day) and
+ *  finalized against the verified combos, as POST /api/scryfall/named
+ *  answers it. */
 export async function importPatchOf(card: ScryfallCard, verifiedKeys: ReadonlySet<string>): Promise<ScryfallImportPatch> {
-  const set = needsScryfallSet(card) && card.set ? await getScryfallSet(card.set) : undefined;
+  const setCode = collectorSetCodeOf(card);
+  const set = setCode ? await getScryfallSet(setCode) : undefined;
   const mapped = mapScryfallToFormPatch(card, { set: set ?? undefined });
   return mapped.frame_match ? finalizeImportMatch(mapped, verifiedKeys) : mapped;
 }

@@ -119,6 +119,9 @@ describe("the declared pair masters", () => {
       // …and the Universes Beyond extended-art dress (TODO 4.25): the
       // extended frames' dresses over the Universes Beyond extended pack.
       extendedartub: 20, extendedartubland: 10,
+      // …and its Vehicle's extended-art dress (a 4.25 follow-up): the split
+      // over the bronze frame.
+      extendedartubvehicle: 10,
       // …and extended art's Nyx dress (TODO 4.72): the gold-split alone.
       extendedartnyx: 10,
       // …and the adventure's twenty (TODO 4.6f): 4.6b's two dresses on the
@@ -176,6 +179,9 @@ describe("the declared pair masters", () => {
       // …and the 2015 planeswalker's twenty (the walker pairs, 2026-12-09):
       // the rim split, gold and hybrid (tests/unit/frames/walker-pair-masters.test.ts).
       m15pw: 20,
+      // …and the double-faced walker bodies' sixty (TODO 5.13g): the split
+      // dress on each of the six (tests/unit/frames/walker-dfc-pair-masters.test.ts).
+      m15pwdfcfront: 10, m15pwdfcbackspark: 10, m15pwdfcbackleft: 10, m15pwdfcback: 10, m15pwmdfcfront: 10, m15pwmdfcback: 10,
     });
     // Every pair key is a master key the bake's loader knows (never "c").
     for (const key of TWO_COLOR_MASTER_KEYS) expect(FRAME_MASTER_KEYS as readonly string[]).toContain(key);

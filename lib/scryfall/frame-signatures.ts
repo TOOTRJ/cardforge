@@ -980,13 +980,23 @@ function contextOf(card: ScryfallCard, facts: PrintingFacts): Ctx {
 const hasAny = (set: ReadonlySet<string>, list: readonly string[]) =>
   list.some((value) => set.has(value));
 
-/** The SOURCE set of a printing on The List (`plst`): Scryfall numbers each
- *  one after the printing it reprints ("TMP-280", "UGL-84", "TSB-119"), in
- *  that set's own code. Null for any other set or a number without one. */
-export function listSourceOf(set: string, collector: string): string | null {
+/** A number on The List (`plst`) split into its SOURCE's code and number:
+ *  Scryfall numbers each List printing after the printing it reprints
+ *  ("TMP-280", "UGL-84", "TSB-119", "M19-185j"), the code as that set's
+ *  own, the number everything after the first hyphen. Null for any other
+ *  set or a number without a code. The ONE parser of a List number: the
+ *  registry's `listSources` (listSourceOf, below) and the import's collector
+ *  line (lib/scryfall/import-mapper.ts listSourceOfPrinting) both read it. */
+export function listNumberParts(set: string, collector: string): { code: string; number: string } | null {
   if (set.trim().toLowerCase() !== "plst") return null;
-  const source = /^([A-Za-z0-9]+)-/.exec(collector.trim());
-  return source ? source[1].toUpperCase() : null;
+  const parts = /^([A-Za-z0-9]+)-([\s\S]*)$/.exec(collector.trim());
+  return parts ? { code: parts[1]!, number: parts[2]! } : null;
+}
+
+/** The SOURCE set of a printing on The List (`plst`), upper-case
+ *  (listNumberParts' code). Null for any other set or a number without one. */
+export function listSourceOf(set: string, collector: string): string | null {
+  return listNumberParts(set, collector)?.code.toUpperCase() ?? null;
 }
 
 /** True when the front face's cost prints the hybrid two-colour dress
@@ -2317,6 +2327,27 @@ const UB_VEHICLE_DRAWS: Match = {
   ...BROWN_PLATE_VEHICLE,
   borders: ["black"],
   layouts: ["normal"],
+  effectsNone: ["etched", "inverted"],
+  allOf: [UB_DRESS],
+};
+
+/**
+ * The extended-art Universes Beyond Vehicles the extended-art Universes
+ * Beyond Vehicle frame draws (the 4.25 follow-up's extended-art leftover,
+ * 2026-12-10; Scryfall: `t:vehicle frame:extendedart stamp:triangle`, 14
+ * printings — WHO #389 / #455 / #458 and their surge foils #980 / #1046 /
+ * #1049, PIP #370 / #431 / #436 and #898 / #959 / #964, ACR #167, FIC
+ * #116): a brown-plate Vehicle in the Universes Beyond dress on the
+ * extended frame, layout `normal`, no etched or inverted dress. Every one
+ * prints the extended pack's bronze 'Vehicle Frame' with the colour's
+ * streaked bars and box and the brown plate with white digits. (The 2026
+ * Marvel / Hobbit / TMNT extended Vehicles carry the oval stamp: no dress.)
+ */
+const UB_EXTENDED_VEHICLE_DRAWS: Match = {
+  ...BROWN_PLATE_VEHICLE,
+  borders: ["black"],
+  layouts: ["normal"],
+  effectsAny: ["extendedart"],
   effectsNone: ["etched", "inverted"],
   allOf: [UB_DRESS],
 };
@@ -4368,6 +4399,33 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // stamp are drawn there. Every other Universes Beyond extended-art
   // printing keeps the extended-art rule below and its `universes-beyond`
   // gap.
+  // An extended-art Universes Beyond VEHICLE (the 4.25 follow-up's
+  // extended-art leftover, 2026-12-10; UB_EXTENDED_VEHICLE_DRAWS: 14
+  // printings, WHO / PIP 2023–24, ACR #167, FIC #116) prints the Vehicle
+  // frame in the Universes Beyond extended dress — the bronze 'Vehicle
+  // Frame', the streaked bars and box, the brown plate with white digits.
+  // Once `extendedartubvehicle` is verified in the card's colour this rule
+  // names it and is exact (the floating crown, the split and the triangle
+  // stamp are drawn there). Until then the import lands where it did before
+  // (the `extendedart` rule, as `ub/extendedart` below): the extended-art
+  // frame, nearest — and, where THAT isn't verified in the colour, the
+  // bordered Vehicle frame once it is (`landOnOnceVerified`, the extended-art
+  // Vehicles' stand-in).
+  {
+    key: "ub/extendedart/vehicle",
+    exactLabel: "Universes Beyond extended-art Vehicle frame (2023–25)",
+    match: UB_EXTENDED_VEHICLE_DRAWS,
+    outcome: {
+      status: "nearest",
+      template: { family: "extended" },
+      onceVerified: "extendedartubvehicle",
+      exactOnceVerified: true,
+      landOnOnceVerified: vehicleStandIn("extended art"),
+      reason: "PipGlyph's Universes Beyond extended-art Vehicle frame isn't verified yet",
+      blockedBy: "4.25",
+    },
+    gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
+  },
   {
     key: "ub/extendedart",
     exactLabel: "Universes Beyond extended-art frame (2023–25)",
@@ -5759,7 +5817,7 @@ const GOLD_PAIR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([
  *  crown, 4.6a, and the pairs, 4.6b; the borderless, extended-art and snow
  *  frames theirs, 4.6f) — or, for the gold-split gap, where the frame's
  *  two-colour printings are its plain gold master (GOLD_PAIR_TEMPLATES). */
-const UB_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "extendedartub", "extendedartubland"]);
+const UB_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "extendedartub", "extendedartubland", "extendedartubvehicle"]);
 
 function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): boolean {
   switch (gap) {

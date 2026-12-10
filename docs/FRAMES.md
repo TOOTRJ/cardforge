@@ -198,7 +198,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 98 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 99 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the split frame's fuse dress (4.7's fuse, an addition): fuse — the 'Fuse'
@@ -385,6 +385,12 @@ into `.frames-build/` — 98 templates today (`CC_TEMPLATES` in
   (`m15/ub/pt/v.png`, toned onto print: `UB_VEHICLE_PLATE_TONE`), drawn with
   m15ubartifact's crown band and notch
   ([The Universes Beyond Vehicle](#the-universes-beyond-vehicle-425-2026-12-07));
+- its extended-art dress (a 4.25 follow-up, an addition):
+  extendedartubvehicle — the extended pack's bronze 'Vehicle Frame'
+  (`m15/ub/extended/v.png`) drawn whole, the colour's interior replacing it
+  through the pack's masks, the ten split pairs; m15ubvehicle's plate,
+  extendedartub's crown band and notch
+  ([The extended-art Universes Beyond Vehicle](#the-extended-art-universes-beyond-vehicle-425-follow-up-2026-12-10));
 - extended art in the Nyx and snow dresses (4.72, additions):
   extendedartnyx and extendedartsnow — extendedart's master of each letter
   RECOLOURED in the dress's regions (its alpha and type bar kept): the older
@@ -8103,9 +8109,128 @@ tone), `tests/unit/scryfall/ub-vehicle-imports.test.ts` (the 44, their
 landings on each list, and — with the rule taken out of the registry —
 every fixture printing's landing unchanged but theirs).
 
-*Not built* (follow-ups, in 4.25): the extended-art Universes Beyond
-Vehicles (14) on a frame of their own — today `m15vehicle` stands in once
-verified, as for every extended-art Vehicle.
+*Its extended-art dress* is the next section (built 2026-12-10).
+
+#### The extended-art Universes Beyond Vehicle (4.25 follow-up, 2026-12-10)
+
+The last leftover of the Universes Beyond Vehicle above: the 14 extended-art
+Universes Beyond Vehicles on a frame of their own, `extendedartubvehicle` —
+the Universes Beyond Vehicle's bronze frame and brown plate in the
+Universes Beyond EXTENDED dress (`extendedartub`'s, below).
+
+**What the prints show** (Scryfall 2026-12-10: `t:vehicle
+frame:extendedart stamp:triangle`, 14 printings): WHO #389 RMS Titanic,
+#455 Bessie, #458 Cybership and their surge foils #980 / #1046 / #1049; PIP
+#370 The Prydwen, #431 Brotherhood Vertibird, #436 Recon Craft Theta and
+#898 / #959 / #964; ACR #167 Jackdaw; FIC #116 The Falcon — every one a
+rare. Colourless 8, white 2, red 2, black 1, the u|r pair 1 (no blue, green
+or gold); 5 legends, each with the FLOATING Universes Beyond crown in its
+colour (Bessie's the artifact silver, Jackdaw's split u|r over the gold
+bar). Every one wears the extended pack's bronze riveted 'Vehicle Frame'
+(the side rims beside the box, the corners beside the title bar), the
+colour's streaked bars and box, the extended frame's black type bar and
+the shade over the art, and the brown plate with white digits; the
+triangle stamp. (The 2026 Marvel, Hobbit and TMNT extended-art Vehicles —
+MSC, MSH, HOB, TMT — carry the OVAL stamp and the regular dress: not this
+frame.)
+
+Measured at 1500 × 2100 (Scryfall's PNGs resampled; median |ΔRGB| over the
+master's opaque, non-black pixels with the plate drawn, best offset within
+±3 px): **5.0–17.0** over the whole card against the frames the import can
+land on today — `extendedart` 13.7–35.3, `m15vehicle` 15.3–36.0 — closer on
+all 14; on the bronze rims alone 4.3–7.0 against `m15vehicle`'s 17.7–22.0
+and `extendedart`'s / `extendedartub`'s silver 34.5–127. (FIC #116 is the
+17.0: its black prints darker throughout.) The plate: `m15ubvehicle`'s toned
+face reads 89 / 59 / 35, the 14 prints' median 87 / 61 / 38 (84–100,
+56–64, 30–45) — the same plate fits; no new tone.
+
+**The masters** (`CC_TEMPLATES.extendedartubvehicle`, `scripts/lib/cc-frames
+.mjs`): the extended pack's `m15/ub/extended/v.png` drawn WHOLE, then the
+colour's file (colourless: the pack's artifact frame `a.png`) REPLACING it
+through the pack's Rules, Title, Type and Pinline masks (`UB_EXTENDED_MASK`,
+`replacing`), and the ten split pairs (4.6b's artifact recipe over the
+extended files, the frame drawn whole, the regions replacing it: gold bars,
+the split box and pinline; no hybrid dress). Two departures from Card
+Conjurer's own Vehicle recipe, both measured: the regular M15 Border and
+Frame masks leave out the REGULAR art window, into which the extended files
+paint the title bar's and the type bar's shade over the art (rows 176–240 and
+1150–1318) — through those masks ≈19,000 shade pixels were lost and ≈18,000
+along the masks' meeting edges left part-transparent; and the extended type
+bar is see-through black (α 118–212), which doubled (α 181–248) when the
+colour's was drawn over the frame's own. Drawn whole and replaced, each
+master is `extendedartub`'s of the same key everywhere but the bronze frame
+field — identical in the art window and the type bar, within one level
+under the triangle notch (x 630–870, y 1880–2000). The pack's tones and seams are `extendedartub`'s
+(`UB_EXTENDED_SOURCE_TONES`; `sealUbExtendedSeams`, 1,149 seam pixels on
+this frame). 17 masters, each PNG + WebP (34 objects); **no plates of its
+own**: the profile draws `m15ubvehicle`'s (the pack's same `m15/ub/pt/v.png`,
+toned the same), so the extended frame's objects promote with
+`m15ubvehicle`'s.
+
+**The profile** is `extendedartub`'s with `m15ubvehicle`'s plate and white
+digits — the same slots, the floating crown band (`EXTENDED_ART_UB_CROWN`,
+keyMap c → a: the artifact silver crown) and the triangle notch
+(`EXTENDED_ART_UB_HOLO_STAMP`: the masters are `extendedartub`'s under it,
+so its keys serve as they are) — `twoColorMasters: ["split"]`, and no
+`colorlessPlateKey` (a colourless Vehicle paints the brown plate, never the
+spell frame's silver artifact plate). The M15-era family, The List's stamp
+(`LIST_STAMP_M15_TEMPLATES`) and `UB_EXTENDED_ART_EDGES`, as `extendedartub`.
+
+**A pick, never followed** (`SUBTYPE_DRESSES`: subtype Vehicle, base
+`extendedartub`, `follow: false`): an extended-art treatment (`FRAME_TEMPLATE_SET`
+"extended", as the extended-art Spacecraft) the Vehicle's gate keeps to a
+card whose subtypes say Vehicle; no new card, random, stand-in or AI draw
+lands on it; asked for by name it is taken; a card whose subtypes stop
+saying Vehicle goes back to `extendedartub`. Its colourless key is the
+artifact frame (`colorlessFrameFits`: a Vehicle is an artifact).
+
+**Imports** (`ub/extendedart/vehicle`, `UB_EXTENDED_VEHICLE_DRAWS`, before
+`ub/extendedart` and the extended-art rule): a brown-plate Vehicle in the
+Universes Beyond dress on the extended frame, layout `normal`, no etched or
+inverted dress — the 14. Once `extendedartubvehicle` is verified in the
+card's colour it names it and is EXACT (the crown, the split and the stamp
+are drawn there; `gapsOnceVerified` crown / two-colour / two-colour-hybrid).
+Until then it lands exactly where main landed it — the extended-art frame,
+nearest (as `ub/extendedart` does), and where THAT isn't verified in the
+colour the bordered Vehicle frame once it is (`landOnOnceVerified:
+vehicleStandIn("extended art")`, the extended-art Vehicles' stand-in, kept)
+— its answer "PipGlyph's Universes Beyond extended-art Vehicle frame isn't
+verified yet", `unverified` in the request log ("Not yet verified"). The
+rows these printings logged before (`extendedart+universes-beyond`) are
+shared with the Universes Beyond extended-art printings no frame draws
+(coloured artifacts, the see-through colourless cards, the Nyx field): they
+stay open (no `TAKEN_OVER`).
+
+Measured against the branch with the rule taken out, on every printing the
+unit fixtures hold, through the import, the deck remix, Bulk Customize and
+Re-art: no landing moves while `extendedartubvehicle` is unverified
+(production's list, none); with it ticked the 24 copies of the 14 move onto
+it — `ub-vehicle-printings.json`'s 14, the eight references and PIP #964 /
+WHO #1046 in the extended-art fixture — and nothing else. Their ANSWER moves
+on every list (the new signature).
+
+*Reference printings* (`lib/cards/frame-references.json`): w PIP #370 (its
+surge foil #898 the alternate); b FIC #116; r WHO #389 (#980); c WHO #458,
+PIP #431; m ACR #167 (u|r: the pair masters ride the gold tick); no blue or
+green one was printed (documented nulls).
+`CROWN_REFERENCES.extendedartubvehicle`: w PIP #370, b FIC #116, r WHO #389,
+c WHO #455 Bessie, u|r ACR #167.
+
+*Rollout*: an ADDITION — no stored card sits on a new template: no bump, no
+sweep, no badge. The visual matrix gains the template's 27 cases (its crown,
+pairs, stamp, plate, its List stamp); no other case's pixels move — the old
+frames' eleven `@list` cases take the next colour in the rotation (the
+List-stamp list grows above them), as on every template added to it. The
+owner signs off the sheets
+(`design-backup/ub-vehicle-extended/sheets/`), promotes the 34 objects
+(`design-backup/ub-vehicle-extended/promote-list.json`, with
+`m15ubvehicle`'s plates if those aren't promoted yet) and ticks w b r c m.
+
+*Tests*: `tests/unit/creator/ub-extended-vehicle-frame.test.ts` (the profile,
+the pick-only dress, the gate, the AI, references, the recipe),
+`tests/unit/scryfall/ub-extended-vehicle-imports.test.ts` (the 14, their
+landings on each list, and — with the rule taken out of the registry —
+every fixture printing's landing unchanged but theirs).
 
 ### The borderless light box (4.37)
 
@@ -14138,23 +14263,28 @@ addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
   Customize's looks, Re-art, the deck remix) and the frame-compare preview
   (`importedWhiteDrawn`) leave any other printing's white off there, and keep
   it on the 1997 and 2003 frames exactly as main: a Revised card put on the 1997 frame is
-  white, a Seventh Edition card put on the 1993 frame is black. (Not yet a hand switch on the Frame step AFTER the creator's import has
-  landed — TODO 4.30d: the creator keeps no copy of the printing, so the
-  form's border stays what the landing gave it. A Revised-era card landed
-  black on the 1993 frame stays black when switched to the 1997 / 2003
-  frames, where main kept a white it held; a 5ED–9ED white card switched
-  onto the 1993 frame shows and saves Unlimited's white there, where main
-  drew black.) A logged `era/1993+border`
+  white, a Seventh Edition card put on the 1993 frame is black. So does a
+  frame change AFTER the creator's import has landed (TODO 4.30d,
+  `useImportedBorderFollow`, `components/creator/use-imported-border.ts`):
+  a NEW card keeps the printing's two facts from the import and, on every
+  frame move (a Frame-step pick, a kind change), sets the border
+  `importedAnatomy` gives the new frame (through `frameStyleWithPick`) —
+  never at the landing itself (an untouched import stays the import), never
+  on an edit or a remix; a pick on the Border row (it sticks), Start over,
+  another card, an idea or AI fill that names the card and the next import
+  forget it. A logged `era/1993+border`
   row from 2ED reads answered on the admin page; Revised's and later stay
-  open. The 1993 frame's GOLD (the Pro Tour Collector Set) is 4.69's, not
-  built.
+  open. The 1993 frame's GOLD (the Pro Tour Collector Set) is not built
+  (owner 2026-12-10): the set prints Fourth Edition's drawing, not the
+  Alpha drawing these masters are — it comes with 4.30c's masters.
 - **Tests:** `white-border-1993.test.ts` (the slot against the proof's data
   and the masters in git, the drawing, the © slot's ink and box, every
   text slot inside the moved frame), `white-border-1993-bake.test.tsx`
   (real bakes on the git masters: the rings, the face moved pixel for pixel
   at HD and 750, the mark and the footer text, black cards byte for byte,
   print, bleed, the print art's box, foil), `white-border-1993-preview
-  .test.tsx`, `white-border-1993-import.test.ts`; 12 visual cases
+  .test.tsx`, `white-border-1993-import.test.ts`,
+  `creator-import-border-frame-switch.test.tsx` (4.30d); 12 visual cases
   (`agclassic/…@white…`, `alphaland/…@white…`) and two parity cases
   (`agclassic/r/creature-short@white`, `alphaland/g/land-short@white`).
 
@@ -14182,8 +14312,9 @@ no sweep, no badge.
 - **Where.** `retro`, `retroland`, `modern`, `modernland` — the four that
   declare `whiteBorder`. Not the 1993 pair (the 1996 Pro Tour Collector
   Set prints gold on it — Collectors' and International Edition are
-  black-bordered on Scryfall; 4.30b's ask-first holds the 1993 frame's
-  coloured borders, and the border gap names gold's own item there, 4.69)
+  black-bordered on Scryfall; not built, owner 2026-12-10: the set prints
+  Fourth Edition's drawing, not the Alpha drawing of these masters — 4.30c;
+  the border gap still names 4.69 there)
   and not the reprint
   look (`retroreprint`, `retrolandreprint`: no reprint prints a coloured
   border).
@@ -14360,6 +14491,69 @@ badge.
   printing's import, AI remix, Bulk Customize and Re-art outcome is
   `origin/main`'s once the List-stamp keys are taken out
   (`tests/unit/scryfall/list-stamp-landings-main.test.ts`).
+- **The collector line** (the 4.76 follow-up, 2026-12-10). A List printing
+  is its SOURCE card reprinted with the stamp, and the line under the stamp
+  is the SOURCE's, character for character — Scryfall numbers it
+  `<source code>-<source number>` (`KHM-174`), and the card prints
+  `174/285 C` over `KHM • EN` in the 2015 style (KHM is 2021), never
+  `PLST`, the List number or its List date's style (read on Scryfall's
+  scans — 50 List printings beside their sources and 4.76's 155-scan
+  corner sample: tokens `001/019 T` over
+  `AFR` for TAFR-1, an emblem `008/009 E` over `STX`, pre-ZNC commander
+  decks `043/342`, oversize numbers alone `264 U`, a 2023+ source `U 0013`
+  over `MOM • EN` on a 2024 List card). So the import writes what the
+  import of the SOURCE printing writes (`lib/scryfall/import-mapper.ts`:
+  `listSourceOfPrinting`, `collectorFieldsFromPrinting`,
+  `collectorStyleOfPrinting`): its set code, its number in its era's form
+  and its style, read from the SOURCE SET — `collectorSetCodeOf` names it,
+  the one set the creator's import (`/api/scryfall/named`) and Bulk
+  Customize (`importPatchOf`) fetch, cached a day as before — and the AI
+  deck remix's step (`lib/ai/generation-jobs.ts`), for a List entry alone,
+  so a List remix keeps its source's style as the import does. Its number
+  is split by ONE parser, `listNumberParts` (`lib/scryfall/frame-signatures
+  .ts`), which the registry's `listSources` read too. Before, the
+  import wrote `PLST` and `KHM-174` and the style of the List date: 1,457
+  of the 3,853 2015-frame List printings (List dates from 2023-03-26 on that
+  reprint an older card) drew the 2023 line they don't print.
+  - Measured on all 5,742 (`set:plst`): 5,737 sources are on Scryfall; the
+    List printing's fields and style equal the source import's on 5,735 of
+    them. The two others are judged on their SET's release date where the
+    source CARD is dated later — SLX-18 (a 2023-09-08 card in a set of
+    2022-03-03: prints `M 0018`, imports the 2015 style — WORSE than main,
+    whose List-date rule happened to give it the 2023 style) and ALA-250 (a
+    2022 card in a 2008 set: prints `250`, imports `250/249` where the
+    source's own import stores `250`). Owner question: leave them (2 of
+    5,742), or fetch the source CARD (a second call per List import).
+  - The language stays the List printing's own (five aren't English), and
+    so does the ★ (`starOfPrinting` on the List printing's finishes): on 44
+    scans whose finishes differ from the source's, the List's own call was
+    right on 29, the source's on 15 — Wizards re-set the separator both
+    ways (DDS-1 prints `•` where its source prints `★`, BLC-6 keeps `★`).
+  - Without the source's set (Scryfall didn't answer; the reference
+    preview and the remix estimate fetch none) the import fills no collector
+    fields, and names a style only where the List printing's own date
+    settles it — a List printing released before the first 2023-style
+    product (`COLLECTOR_2023_STYLE_EARLY_FROM`) reprints a 2015-style line;
+    the old frames stay "off"; anything later names none (the save's
+    new-card default). Main named the List date's style there.
+  - What a List printing's line inherits from the source import is 4.9a's
+    — the gaps too: a set Scryfall holds no printed size for stores the
+    number alone (ELD, THB, KHM, CMR print `021/269`…), the duel decks,
+    Guild Kits, Game Nights, Planechase, Archenemy, Spellbook and From the
+    Vault sets print `N/size` that 4.9a stores alone (`003/080` for DDP),
+    and a token set's size is its `card_count` where it prints its
+    `printed_size` (TAFR-1 prints `001/019`, imports `1/22`). A direct
+    import of those printings stores the same; a correction of 4.9a's
+    table is its own item.
+  - Bulk Customize's "printing" set symbol reads the printed set code
+    (`printingSetSymbolCode`): a List card now wears its source's symbol,
+    as it prints (there is no Keyrune glyph for `plst`, so it had none).
+  - Tests: `tests/unit/scryfall/list-collector-line.test.ts` (the source,
+    the line on the fixture printings read off their scans, without the
+    set), the route's and `importPatchOf`'s set fetch. The tests that hold
+    every fixture printing's outcome to a recording made on origin/main map
+    through `tests/unit/scryfall/list-line-main.ts`, which puts a List
+    printing's two collector keys back to main's — so nothing else moves.
 - **Not built** (owner questions): the Mystery Booster List's own look
   (1,788 printings dated 2019-11-07 and 2020-03-13 print a symbol 20 %
   larger and 17 px further left, and on the old frames a narrow tab of
@@ -16623,7 +16817,7 @@ spell modal backs' tone). Keys w u b r g m from their own masters; `c` the
 see-through colourless walker (`m15pw/c`) with the see-through modal frame's
 pieces (`m15mdfc*/c`, 5.11a) — a stand-in, no colourless modal walker was
 printed (its band is the modal frame's opaque grey over the walker's
-translucent rim). No pairs (4.6's walker pairs, then 5.13g), no crown (a
+translucent rim). The pairs came with 5.13g (below), no crown (a
 walker prints none). 28 objects (14 PNG + 14 WebP), each WebP's alpha its
 PNG's.
 
@@ -16673,7 +16867,7 @@ frames-fetch fetches their WebPs beside the PNGs (`FETCHED_WEBP_TEMPLATES`,
 **References** (`frame-references.json`): front `r` STX #156 a Rowan (+ its
 prerelease), back `r` STX #153 b Lukka (+ prerelease, The List); every other
 combo null — STX #156 b Will (u) prints the TALL box (5.13f) and KHM #114 b
-Tibalt is a B|R pair (5.13g). The pin check takes a walker-face printing on a
+Tibalt is a B|R pair on the TALL box (5.13f; its pair is 5.13g's, below). The pin check takes a walker-face printing on a
 walker body (a planeswalker on the face under test; any other face is
 refused by name) and the signature test holds their references to that
 until the registry names the bodies (5.13e). The rest are ticked by eye on
@@ -16681,7 +16875,7 @@ the review sheet (owner Q11; `design-backup/dfc-walkers/5.13c/`).
 
 **What waits:** (the editor — the table rows, the chips, both row editors
 — is 5.13d, below) the import and registry (5.13e), the tall twins (5.13f),
-the pairs (5.13g), the holofoil stamp (m15pw's notch would paint over the
+the pairs (5.13g — built, below), the holofoil stamp (m15pw's notch would paint over the
 strip's chevron: a notch cut from these masters is its own piece — an owner
 question), and the borderless faces (5.13x).
 
@@ -16745,7 +16939,7 @@ Conjurer's regular walker frame byte for byte but its card-corner cut) with
 
 Keys w u b r g m only — no colourless or artifact walker double-faced card
 was printed (`colorlessFaceAllowed` refuses `c` on a walker body,
-`DFC_COLORLESS_WALKER`); the pairs are 5.13g, the tall twins 5.13f. Each
+`DFC_COLORLESS_WALKER`); the pairs are 5.13g's (below), the tall twins 5.13f. Each
 WebP's alpha equals its PNG's (the build checks it;
 `tests/unit/frames/dfc-walker-masters.test.ts` holds the published masters
 to m15pw's pixels outside the pieces).
@@ -16833,9 +17027,10 @@ g ORI #23 / #60 / #106 / #135 / #189 (face 1); every other combo has no
 mono print (pairs and tall boxes only) — ticked by eye on the sheet (owner
 Q11).
 
-**What waits:** the walker import (5.13e), the tall twins (5.13f) and the
-pairs (5.13g), the borderless walker DFC bodies (Q9), the crown on a walker
-frame. (The editor is 5.13d, below; the modal bodies 5.13c, above.)
+**What waits:** the walker import (5.13e), the tall twins (5.13f), the
+borderless walker DFC bodies (Q9), the crown on a walker frame. (The
+editor is 5.13d, below; the modal bodies 5.13c, above; the pairs 5.13g,
+below.)
 
 ### The walker faces' editor (5.13d)
 
@@ -16939,10 +17134,115 @@ admin's `?previewFrames=` lights them for a check).
   `tests/e2e/dfc-editor.spec.ts` (admin preview, no `frame_reviews` write).
 
 **What waits:** the import and registry (5.13e — an import with a walker face
-still brings the front alone), the tall twins (5.13f), the pairs (5.13g),
-the borderless faces (Q9), the one-click move of a legacy walker back (the
+still brings the front alone), the tall twins (5.13f), the pairs (5.13g —
+built, below), the borderless faces (Q9), the one-click move of a legacy walker back (the
 Q3 move adopts none; Chrollo's Tibalt and the 8 imported DFCs stay as they
 are unless their owner acts).
+
+### The walker double-faced bodies' pairs (5.13g)
+
+TODO 5.13g, 2026-12-10 (`feat/walker-dfc-pairs`; the owner started it on
+2026-12-10; plan `design-backup/dfc-walkers/research/data/pr-plan.json`;
+the print readings in `design-backup/walker-dfc-pairs/research/`, never in
+git). The two-colour pair masters of the SIX walker double-faced bodies
+(5.13b's four transform bodies, 5.13c's two modal ones), after the walker
+pairs (#892, "The planeswalker's pairs" above). An ADDITION under the owner
+rule: opt-in per card, no bump, no sweep, no badge, and no walker face is
+offered or saved before the editor (5.13d).
+
+- **What print does** (every two-colour 2015-frame walker DFC printing, 33
+  faces, each read at 1500 × 2100 against the BODY's own masters — the
+  walker pairs' de-shade):
+
+  | body | printings | dress | rim split (10 / 50 / 90 %W) |
+  |---|---|---|---|
+  | `m15pwdfcfront` | SOI #243, MID #211, V17 #3, INR #230 Arlinn (R\|G) + prerelease / List | gold | 46.1 / 50.5 / 55.0 — the walker's |
+  | `m15pwdfcbackleft` | the same Arlinns' backs (SOI / MID / V17), V17 #9 Garruk (B\|G) | gold (V17 #9: see below) | 45.2 / 49.6 / 54.9 — the walker's |
+  | `m15pwdfcback` | INR #230 / #197, MH3 #237 R\|W, #242 G\|U, #245 W\|B, #247 U\|R, #251 B\|G + prereleases, MOM #239 W\|U + prerelease | gold | 41.6 / 50.3 / 58.9 — WIDE |
+  | `m15pwmdfcback` | KHM #114 Tibalt (B\|R) + prerelease / List | gold | 43.0 / 50.6 / 58.2 — wide |
+  | `m15pwdfcbackspark`, `m15pwmdfcfront` | none (ORI's walkers are mono, M19's Bolas three-colour; STX's modal fronts mono) | — | — |
+
+  On every gold face the stone (the frame field) and both bars are the
+  gold master's — light on the front, the dark gold on a dark back — and
+  the rim splits, the first colour on the left: round the left well the
+  FIRST colour (share 0.85–1.15 of it on the rim pixels, the well's own
+  body gold), round the front's notch and the ▼ well the SECOND (0.83–1.04);
+  the modal back's housing gold with its rim band the first colour, its
+  right rim the second, its strip the FRONT's colour (the 5.1c rider). The
+  ▼ back's rim splits wide — 45 clean fits on 14 scans, interquartile
+  41.2–41.9 / 49.5–50.5 / 57.9–59.1, near M15's pinline — where the
+  front and the 2016–22 back split as the walker does: a new ramp,
+  `PAIR_RAMPS.walkerDfcBackRim` 39.5 → 61, shared by the modal back (its
+  two tall scans within 1.4 %W).
+- **Built — the transform bodies** (`scripts/build-dfc-walker-frames.mjs`,
+  data in `scripts/lib/dfc-walker.mjs`): the walker pairs' recipe
+  (`walkerPairLayers(pair, "split", fileOf, { ramp, pinline })` — the
+  options are new; m15pw's own call is unchanged) over the body's own
+  PUBLISHED masters: the gold master whole, the rim split between the two
+  colour masters across `PAIR_RAMP_OF` (the walker's rim on the front and
+  both left backs — the spark back has no two-colour print and takes its
+  pack's and years' — `walkerDfcBackRim` on the ▼ back). The rim is Card
+  Conjurer's walker Pinline everywhere but the pieces' rects, where it is
+  the walker transform pack's own pinline (`PAIR_RIM_PIECES`:
+  `transform/pinlineFront.svg` in the well and notch rects on the front,
+  `transform/pinline.svg` in the well rect on a left back, the same
+  MIRRORED in the mirrored rect on the ▼ back); the two masks rasterise
+  the same rim a little apart, so the switch is feathered over 8 px from
+  each rect's edge (`pairRimMask`, `pieceWeightAt`). The run refuses a
+  seam where the masks switch, and any pixel outside the rects (and a dark
+  back's toned bars) that is not the m15pw pair at the body's ramp — on the
+  walker's own ramp the published `m15pw/<pair>` to the byte.
+- **Built — the modal bodies** (`scripts/build-mdfc-walker-frames.mjs`,
+  `scripts/lib/mdfc-walker.mjs`): 5.13c's derivation run over a PAIR base —
+  the m15pw gold-split pair recomposed at the body's ramp (`PAIR_RAMP_OF`:
+  the walker's on the front, checked equal to the published `m15pw/<pair>`;
+  `walkerDfcBackRim` on the back) — with the published modal PAIR master's
+  pieces (`m15mdfcfront/<pair>`, `m15mdfcback/<pair>`: 5.1d's split dress,
+  the gold housing with its rim band in the first colour, the gold strip),
+  the rim bent from the base's own first-colour rim, and on the back the
+  gold bars' tone (`toneKeyOf`: `m`'s ratio and gain). The run checks, on
+  top of 5.13c's, that a pair's strip is the GOLD master's tab inside the
+  rider cut (`mdfcStripOwnKey` is `m` on a split pair, so the other face's
+  colour draws over it — Tibalt's black strip — and a gold other face draws
+  none) and that every key's shield cut is the m15pw shield its profile
+  draws.
+- **The profiles** (`lib/cards/template-layout.ts`, the six `PROFILES`
+  entries): `twoColorMasters: ["split"]` and `pairPlates: true` — the
+  front's own pair shields (`m15pwdfcfront/loyalty/<pair>`, cut out of each
+  pair master: its edge holds the second colour's rim and the notch's
+  black), every other body's m15pw's (`m15pw/loyalty/<pair>`, #892's; the
+  run checks the cut is it to the byte); the front's stamp slot
+  (`DFC_WALKER_HOLO_STAMP`) gains m15pw's ten pair notches
+  (`m15pwholostamp/<pair>`: the front pair's bottom rim is the m15pw pair's,
+  split on the walker's own ramp). No crown (no walker prints one).
+- **No hybrid dress.** A transform back has no cost, so the cost rule can
+  never pick it there; no hybrid-cost walker front was printed (Arlinn is
+  {2}{R}{G}, Tibalt {5}{B}{R}). A hybrid cost on any walker body draws the
+  split pair (`resolveTwoColor` falls back to the split dress). The one
+  printing that differs is **V17 #9 Garruk, the Veil-Cursed** (From the
+  Vault: Transform, 2017): its back splits the STONE (black left, green
+  right) under dark GREY bars — the ISD original's look; INR #197's 2025
+  reprint of the same back is gold. Kept nearest, an owner question.
+- **The tall faces** (MH3 #245 Sorin, #247 Ral and their prereleases, KHM
+  #114 Tibalt) print the tall box: their pairs are 5.13f's tall twins'. Their
+  rims, stone and bars read the same as the regular faces' (the table
+  above).
+- **Rollout:** `frame_style.twoColor` opt-in per card, as every pair — a
+  new two-colour walker face starts on (`anatomyDefaults` of a body with
+  pairs), a stored card keeps its look; an import follows its printing
+  (`printsTwoColorFrame`) once 5.13e names the bodies (today the import
+  drops a walker face: `dfc/walker`). No bump, no sweep, no badge.
+- **Verification:** a pair rides its body's `m` tick (4.6b's V-A); the owner
+  signs the sheet off (`design-backup/walker-dfc-pairs/`: each pair per
+  body beside its printings, at the same scale).
+- **Objects:** 140 — 60 masters and the front's 10 shields, PNG and WebP
+  (`design-backup/walker-dfc-pairs/promote-list.json`).
+  `tests/unit/frames/walker-dfc-pair-masters.test.ts` holds the recipe, the
+  profiles, the listing, the provenance and (with `FRAMES_BUILD_DIR`) the
+  pixels: the stone and bars gold, the rim's split at every top-rim column,
+  each piece's rim in its side's colour and its own body gold, the m15pw
+  pair outside the pieces, the front's bottom rim under the notch, the
+  modal housing and strip, the shields.
 
 ### The editor (5.2)
 
@@ -18314,13 +18614,13 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 127 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 128 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.7's bordered tall
 walker, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies and 5.8's Ixalan parchment land back, 5.1b's four modal
-bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle (a 4.25 follow-up), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, new templates that joined without a bump, and the battle, which
+bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle and its extended-art dress (4.25 follow-ups), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of
