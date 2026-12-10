@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { useForm } from "react-hook-form";
-import { FRAME_TEMPLATE_VALUES, type GameSystem } from "@/types/card";
+import { FRAME_TEMPLATE_VALUES, type Card, type GameSystem } from "@/types/card";
 import { FRAME_COLOR_KEYS, frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
 import type { FormValues } from "@/lib/creator/form-types";
@@ -424,21 +424,109 @@ describe("gold (4.69) and silver (4.78) printings: their colour on every frame t
 });
 
 describe("an untouched import still saves import_unchanged: true (the follow writes nothing at the landing)", () => {
+  // …and saves the border it LANDED with: `import_unchanged` alone can't see
+  // a write at the landing (the settle window re-takes the baseline over
+  // it — a follow that wrote Unlimited's white there stayed green).
   it.each([
-    ["2ed-40", () => w1993("2ed-40")],
-    ["3ed-40", () => w1993("3ed-40")],
-    ["4ed-50", () => w1993("4ed-50")],
-    ["itp-65", () => w1993("itp-65")],
-    ["5ed-239", () => white("5ed-239")],
-    ["8ed-43", () => white("8ed-43")],
-    ["wc98-bs118", () => gold("wc98-bs118")],
-    ["und-5", () => silver("und-5")],
-  ])("%s", { timeout: 60_000 }, async (_key, card) => {
+    ["2ed-40", "agclassic", "white", () => w1993("2ed-40")],
+    ["3ed-40", "agclassic", "black", () => w1993("3ed-40")],
+    ["4ed-50", "agclassic", "black", () => w1993("4ed-50")],
+    ["itp-65", "alphaland", "black", () => w1993("itp-65")],
+    ["5ed-239", "retro", "white", () => white("5ed-239")],
+    ["8ed-43", "modern", "white", () => white("8ed-43")],
+    ["wc98-bs118", "retro", "gold", () => gold("wc98-bs118")],
+    ["und-5", "m15", "silver", () => silver("und-5")],
+  ] as const)("%s: lands on %s, saved %s", { timeout: 60_000 }, async (_key, template, border, card) => {
     const c = card();
     await prefill(c);
+    expect(shownBorder()).toBe(border[0]!.toUpperCase() + border.slice(1));
     const payload = await saveAsDraft();
     expect(payload.source_scryfall_id).toBe(c.id);
     expect(payload.import_unchanged).toBe(true);
+    expect(savedTemplate(payload) ?? "m15").toBe(template);
+    expect(savedBorder(payload)).toBe(border);
+  });
+});
+
+/** A stored white-bordered card on the 1997 frame (a remix's parent). */
+function storedWhiteRetroCard(): Card {
+  return {
+    id: "22222222-2222-4222-8222-222222222222",
+    owner_id: USER,
+    title: "Kesh, Emberforge Warden",
+    slug: "kesh",
+    game_system_id: GAME,
+    cost: "{3}{W}{W}",
+    color_identity: ["white"],
+    supertype: "",
+    card_type: "creature",
+    subtypes: ["Angel"],
+    tags: [],
+    rarity: "rare",
+    rules_text: "Flying",
+    flavor_text: null,
+    power: "4",
+    toughness: "4",
+    loyalty: null,
+    defense: null,
+    artist_credit: null,
+    art_url: "https://example.com/art.png",
+    art_position: { focalX: 0.5, focalY: 0.5, scale: 1 },
+    frame_style: { finish: "regular", template: "retro", border: "white" },
+    visibility: "public",
+    back_face: null,
+    back_card_id: null,
+    source_scryfall_id: null,
+    set_icon_url: null,
+    set_icon_code: null,
+    set_code: null,
+    collector_number: null,
+    lang: null,
+    face_content: null,
+    watermark: null,
+    footer_text: null,
+    updated_at: "2026-09-29T10:00:00.000Z",
+  } as unknown as Card;
+}
+
+describe("a REMIX never re-reads: create only (the real form)", () => {
+  // A revise mode's import never applies the printing's anatomy (main), so
+  // the follow has no facts there and is off besides (`mode === "create"`).
+  // What this pins is that nothing of 4.30d runs: the remix's import moves
+  // the card onto the 1993 frame and its STORED white stays — Unlimited's
+  // white on a Revised printing, as on main (a follow-up item of its own, not
+  // this one's: TODO 4.30e).
+  it("a remix of a white 1997-frame card: the dialog's Revised import moves it onto the 1993 frame, the stored white kept and saved", { timeout: 60_000 }, async () => {
+    stubFetch(null);
+    render(
+      <CardCreatorForm
+        mode="remix"
+        card={storedWhiteRetroCard()}
+        userId={USER}
+        ownerUsername="tester"
+        gameSystems={GAME_SYSTEMS}
+        aiConfigured
+        verifiedFrameKeys={[...EVERYTHING]}
+      />,
+    );
+    await settle();
+    await dialogImport(w1993("3ed-40"));
+    // The 1993 frame's row (Black | White), on White.
+    const row = within(screen.getByRole("radiogroup", { name: "Border" }));
+    expect(row.getAllByRole("radio").map((chip) => chip.textContent)).toEqual(["Black", "White"]);
+    expect(shownBorder()).toBe("White");
+    while (screen.queryByRole("button", { name: /^Next/ })) {
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
+      });
+    }
+    await act(async () => {
+      fireEvent.submit(screen.getByRole("button", { name: /^Save/ }).closest("form")!);
+    });
+    await waitFor(() => expect(actions.createCardAction).toHaveBeenCalled());
+    const payload = actions.createCardAction.mock.calls[0][0] as Record<string, unknown>;
+    expect(savedTemplate(payload)).toBe("agclassic");
+    expect(savedBorder(payload)).toBe("white");
   });
 });
 

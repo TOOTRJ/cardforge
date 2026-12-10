@@ -14149,8 +14149,9 @@ addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
   another card, an idea or AI fill that names the card and the next import
   forget it. A logged `era/1993+border`
   row from 2ED reads answered on the admin page; Revised's and later stay
-  open. The 1993 frame's GOLD (the Pro Tour Collector Set) is 4.69's, not
-  built.
+  open. The 1993 frame's GOLD (the Pro Tour Collector Set) is not built
+  (owner 2026-12-10): the set prints Fourth Edition's drawing, not the
+  Alpha drawing these masters are — it comes with 4.30c's masters.
 - **Tests:** `white-border-1993.test.ts` (the slot against the proof's data
   and the masters in git, the drawing, the © slot's ink and box, every
   text slot inside the moved frame), `white-border-1993-bake.test.tsx`
@@ -14186,8 +14187,9 @@ no sweep, no badge.
 - **Where.** `retro`, `retroland`, `modern`, `modernland` — the four that
   declare `whiteBorder`. Not the 1993 pair (the 1996 Pro Tour Collector
   Set prints gold on it — Collectors' and International Edition are
-  black-bordered on Scryfall; 4.30b's ask-first holds the 1993 frame's
-  coloured borders, and the border gap names gold's own item there, 4.69)
+  black-bordered on Scryfall; not built, owner 2026-12-10: the set prints
+  Fourth Edition's drawing, not the Alpha drawing of these masters — 4.30c;
+  the border gap still names 4.69 there)
   and not the reprint
   look (`retroreprint`, `retrolandreprint`: no reprint prints a coloured
   border).
