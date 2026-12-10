@@ -11,6 +11,7 @@ import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
 import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
+import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
 
 // ---------------------------------------------------------------------------
 // TODO 4.7's fuse — every fuse printing (fixtures/fuse-printings.json, 46)
@@ -27,11 +28,14 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 //     as a first pass would;
 //   • every REMIX path — the AI deck remix (scryfallRemixMechanics), Bulk
 //     Customize and Re-art (planCustomizedCard, which resolve their frame the
-//     same way) — lands where main's does WHATEVER is verified: the AI is
-//     kept off the dress until its own PR (lib/cards/fuse-frame.ts
-//     withoutFuseFrames). With the dress ticked in every colour each one's
-//     outcome is the outcome with it ticked in none, which
-//     fuse-gap-main.test.ts pins to main.
+//     same way) — lands where its IMPORT lands since the dress's AI PR
+//     (owner Q14 (a)): on the dress exactly where the import lands there,
+//     Oracle's text in both halves (the Fuse line ending each: the bar
+//     prints it once), its part colour on; everywhere else its outcome is
+//     the outcome with the dress ticked in no colour, which
+//     fuse-gap-main.test.ts pins to main. (Until that PR every remix landed
+//     as main's whatever was verified: lib/cards/fuse-frame.ts
+//     withoutFuseFrames, which now keeps only ONE-FACED designs off it.)
 // ---------------------------------------------------------------------------
 
 const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
@@ -293,48 +297,103 @@ describe("a second pass with another list lands as a first pass would (the fuse 
   });
 });
 
-describe("every remix of a fuse printing lands where main's does, whatever is verified (the AI kept off)", () => {
-  // The #873 check, L2: a patch the import finalized ONTO the dress, handed
-  // straight to the remix's own resolution (scryfallRemixMechanics), remixes
-  // as main's import of it — the per-part colour judged again where it
-  // lands, never dropped.
-  it("scryfallRemixMechanics on a patch finalized onto the dress: main's mechanics, its part colour judged again", () => {
+describe("every remix of a fuse printing lands where its import lands (owner Q14 (a), the dress's AI PR)", () => {
+  /** The frame each remix path saves on. */
+  const templatesOf = (r: ReturnType<typeof remixesOf>) => ({
+    remix: (r.remix as { ok: boolean; mechanics?: { frame_template?: string } }).mechanics?.frame_template ?? null,
+    bulk: (r.bulk as { payload?: { frame_style?: { template?: string } } }).payload?.frame_style?.template ?? null,
+    reart: (r.reart as { payload?: { frame_style?: { template?: string } } }).payload?.frame_style?.template ?? null,
+  });
+
+  it("the deck remix, Bulk Customize and Re-art: on the dress where the import lands there — Oracle's Fuse lines, the look on; elsewhere as with the dress unticked", () => {
+    const strayed: string[] = [];
     const moved: string[] = [];
     let onDress = 0;
     for (const [key, card] of Object.entries(PRINTINGS)) {
       for (const [ticked, unticked] of [
         [ALL, ALL_BUT_FUSE],
         [PROD_FUSE_WUR, PROD],
-        [new Set([...PROD, ...FUSE_TICKS(KEYS)]), PROD],
       ] as const) {
-        const onIt = finalizeImportMatch(mapScryfallToFormPatch(card), ticked) as Finalized;
-        if (landingOf(onIt) === "fuse") onDress += 1;
-        const a = scryfallRemixMechanics(onIt as never, card.name, ticked);
-        const b = scryfallRemixMechanics(finalizeImportMatch(mapScryfallToFormPatch(card), unticked) as never, card.name, unticked);
-        if (hash(a) !== hash(b)) moved.push(key);
+        const landing = landingOf(finalizeImportMatch(mapScryfallToFormPatch(card), ticked) as Finalized);
+        const a = remixesOf(card, ticked);
+        const b = remixesOf(card, unticked);
+        const templates = templatesOf(a);
+        if (landing === "fuse") {
+          onDress += 1;
+          // (A path that makes nothing — Bulk Customize's "nothing changed"
+          // on a set PipGlyph has no symbol for — refuses as it did.)
+          for (const path of ["remix", "bulk", "reart"] as const) {
+            const made = (a[path] as { ok: boolean }).ok;
+            if (made ? templates[path] !== "fuse" : hash(a[path]) !== hash(b[path])) strayed.push(`${key} ${path} ${templates[path]}`);
+          }
+          const m = (a.remix as { mechanics: { rules_text?: string; back_face?: { rules_text?: string }; anatomy?: { partColor?: boolean } } }).mechanics;
+          if (!m.rules_text?.endsWith(FUSE_LINE_TEXT) || !m.back_face?.rules_text?.endsWith(FUSE_LINE_TEXT)) strayed.push(`${key} text`);
+          if (m.anatomy?.partColor === false) strayed.push(`${key} look off`);
+        } else {
+          for (const path of ["remix", "bulk", "reart"] as const) if (hash(a[path]) !== hash(b[path])) moved.push(`${key} ${path}`);
+        }
       }
     }
+    expect(strayed).toEqual([]);
     expect(moved).toEqual([]);
+    // Not vacuous: 41 printings name the dress, every one but a playtest
+    // card lands there with everything ticked.
     expect(onDress).toBeGreaterThan(40);
   });
 
-  it("the deck remix, Bulk Customize and Re-art: with the dress ticked as with it unticked", () => {
+  // The #873 check, L2: a patch the import finalized ONTO the dress, handed
+  // straight to the remix's own resolution (scryfallRemixMechanics — Bulk
+  // Customize's and Re-art's), remixes as the mapped patch does (the deck
+  // remix's): finalized again from its static match, the per-part colour
+  // judged where it lands, never carried.
+  it("scryfallRemixMechanics on a patch finalized onto the dress — or short of it — remixes as the mapped patch", () => {
     const moved: string[] = [];
+    let restarted = 0;
     for (const [key, card] of Object.entries(PRINTINGS)) {
-      for (const [ticked, unticked] of [
-        [ALL, ALL_BUT_FUSE],
-        [PROD_FUSE_WUR, PROD],
-      ] as const) {
-        const a = remixesOf(card, ticked);
-        const b = remixesOf(card, unticked);
-        for (const path of ["remix", "bulk", "reart"] as const) if (hash(a[path]) !== hash(b[path])) moved.push(`${key} ${path}`);
+      for (const first of [ALL, PROD_FUSE_WUR, PROD, new Set<string>()]) {
+        for (const ticked of [ALL, PROD_FUSE_WUR, PROD]) {
+          const finalized = finalizeImportMatch(mapScryfallToFormPatch(card), first) as { printed_fuse_main?: unknown };
+          // (Only a patch whose match names the dress carries its static
+          // match to restart from — every other printing is remixed on the
+          // list its import was finalized on, as any card is.)
+          if (!finalized.printed_fuse_main) continue;
+          restarted += 1;
+          const a = scryfallRemixMechanics(finalized as never, card.name, ticked);
+          const b = scryfallRemixMechanics(finalizeImportMatch(mapScryfallToFormPatch(card), ticked) as never, card.name, ticked);
+          if (hash(a) !== hash(b)) moved.push(key);
+        }
       }
     }
     expect(moved).toEqual([]);
-    // Not vacuous: the import moved on the same lists.
-    const f = finalizeImportMatch(mapScryfallToFormPatch(PRINTINGS["cmr-456"]!), ALL) as Finalized;
-    expect(landingOf(f)).toBe("fuse");
-    const remix = scryfallRemixMechanics(mapScryfallToFormPatch(PRINTINGS["cmr-456"]!, { oracleRules: true }), "Wear // Tear", ALL) as { ok: boolean; template?: string };
-    expect(JSON.stringify(remix)).not.toContain('"fuse"');
+    expect(restarted).toBe(41 * 4 * 3);
+  });
+
+  // The #899 check, F5: the KEYWORD names the dress, the text gives the bar
+  // its words — a printing whose text holds no Fuse line would print an
+  // empty bar (and the deck remix's guard could never pass), so every remix
+  // path lands it on split, as an own card with no Fuse line does.
+  it("a fuse printing whose text holds no Fuse line: every remix path on split, never an empty bar", () => {
+    const raw = structuredClone((fixture as { printings: Record<string, { card_faces: { oracle_text: string }[] }> }).printings["cmr-456"]!);
+    for (const face of raw.card_faces) face.oracle_text = face.oracle_text.split("\n").filter((line) => !line.startsWith("Fuse")).join("\n");
+    const bare = scryfallCardSchema.parse(raw) as ScryfallCard;
+    const r = remixesOf(bare, ALL);
+    expect(templatesOf(r)).toEqual({ remix: "split", bulk: "split", reart: "split" });
+    const m = (r.remix as { mechanics: { rules_text?: string; back_face?: { rules_text?: string } } }).mechanics;
+    expect(m.rules_text).toBe("Destroy target artifact.");
+    expect(m.back_face?.rules_text).toBe("Destroy target enchantment.");
+    // (The printing as Scryfall has it, Fuse lines and all: the dress.)
+    expect(templatesOf(remixesOf(PRINTINGS["cmr-456"]!, ALL))).toEqual({ remix: "fuse", bulk: "fuse", reart: "fuse" });
+  });
+
+  it("CMR #456 Wear // Tear with the dress in red and white: every remix path on the dress, each half in its own colour", () => {
+    const PROD_RW = new Set([...PROD, ...FUSE_TICKS(["r", "w"])]);
+    const r = remixesOf(PRINTINGS["cmr-456"]!, PROD_RW);
+    expect(templatesOf(r)).toEqual({ remix: "fuse", bulk: "fuse", reart: "fuse" });
+    const m = (r.remix as { mechanics: Record<string, unknown> }).mechanics as { anatomy: Record<string, unknown>; back_face: { color_identity?: string[] } };
+    expect(m.anatomy.firstPartColor).toEqual(["red"]);
+    expect(m.back_face.color_identity).toEqual(["white"]);
+    // …and short of white, main's split frame.
+    const short = remixesOf(PRINTINGS["cmr-456"]!, new Set([...PROD, ...FUSE_TICKS(["r"])]));
+    expect(templatesOf(short).remix).not.toBe("fuse");
   });
 });

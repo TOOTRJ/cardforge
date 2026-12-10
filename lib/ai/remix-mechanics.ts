@@ -23,6 +23,7 @@ import { backFaceFromPatch, splitSubtypes } from "@/lib/scryfall/preview-from-pa
 import { DFC_REMIX_CREDITS, dfcImportLanding } from "@/lib/scryfall/dfc-import";
 import { finalizeImportMatch, mutateMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
 import { isFuseFrame, withoutFuseFrames } from "@/lib/cards/fuse-frame";
+import { fuseBarText } from "@/lib/cards/fuse";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { extendedArtDressFor, kindFromCard, templatePaintsSecondFace, typeWordFrameFor } from "@/lib/creator/card-kinds";
 import { IXALAN_LAND_BACK_BODY, bodyFor, dfcBodyOf, dfcLookOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
@@ -132,12 +133,21 @@ export function scryfallRemixMechanics(
   if (patch.printed_prototype_main) patch = finalizeImportMatch(patch, verifiedKeys);
   // …and a fuse printing the import finalized — onto the fuse dress or short
   // of it (TODO 4.7's fuse: its record, printed_fuse_main, the static match)
-  // — is finalized again with the dress
-  // left out — from the static match, the per-part colour judged where it
-  // lands (the #873 check, L2): the AI is kept off the dress until its own
-  // PR, so it remixes exactly as main's import of it would.
-  if (patch.printed_fuse_main) patch = finalizeImportMatch(patch, withoutFuseFrames(verifiedKeys));
-  const landing = remixFrameFor(patch, verifiedKeys, options);
+  // — is finalized again, from the static match, the per-part colour judged
+  // where it lands (the #873 check, L2): since the dress's AI PR (owner Q14
+  // (a)) it remixes where its import lands — on the dress where BOTH halves'
+  // colours are verified there, else main's landing.
+  if (patch.printed_fuse_main) patch = finalizeImportMatch(patch, verifiedKeys);
+  let landing = remixFrameFor(patch, verifiedKeys, options);
+  // …but a fuse printing whose text holds no Fuse line in either half (the
+  // keyword alone named the dress) would print an empty bar, and the deck
+  // remix's guard (sameFuseShape) could never pass: it lands on split, as an
+  // own card with no Fuse line does (keptOwnFrame) — the #899 check, F5.
+  if (landing.ok && isFuseFrame(landing.template) && fuseBarText(patch.rules_text, patch.back_face?.rules_text) === null) {
+    const keys = withoutFuseFrames(verifiedKeys);
+    if (patch.printed_fuse_main) patch = finalizeImportMatch(patch, keys);
+    landing = remixFrameFor(patch, keys, options);
+  }
   if (!landing.ok) return landing;
 
   // A landing that draws no rules box names its stand-in (TODO 1.24): the
@@ -370,19 +380,44 @@ export function ownCardRemixFrame(
   // colours are verified on it; else the look goes OFF and the frame is
   // judged in the card's whole colour, as before 4.26.
   const style = storedAnatomyOf(source.frame_style);
-  const storedTemplate = (source.frame_style as { template?: unknown } | null)?.template;
+  const stored = (source.frame_style as { template?: unknown } | null)?.template;
+  const back = (source.back_face ?? null) as CardBackFace | null;
+  // The fuse dress (TODO 4.7's fuse; the #899 check, F2) is kept as the
+  // import and the AI's own designs are judged there: PART BY PART — the
+  // look on and BOTH halves' colours verified on the dress — with a half
+  // holding its Fuse line (the bar's words; the remix copies the text, its
+  // Fuse lines never renamed: sameFuseShape). Short of either, the split
+  // frame it re-dresses, as main kept it — never the dress in the card's
+  // whole gold with the look off, and never one face for a gold master
+  // left unticked. The verdict below is the KEPT template's.
+  const storedTemplate =
+    typeof stored === "string" && isFuseFrame(stored) && !ownFuseKeepsDress(source, style, verifiedKeys) ? "split" : stored;
   const part =
     typeof storedTemplate === "string" && style.partColor !== false
-      ? partColourVerdict(
-          storedTemplate,
-          source.color_identity ?? [],
-          style.firstPartColor,
-          ((source.back_face ?? null) as CardBackFace | null)?.color_identity,
-          verifiedKeys,
-        )
+      ? partColourVerdict(storedTemplate, source.color_identity ?? [], style.firstPartColor, back?.color_identity, verifiedKeys)
       : null;
-  const kept = keptOwnFrame(source, verifiedKeys, options, part?.drawn && part.ok ? part.frameColors : null);
+  const kept = keptOwnFrame(
+    source,
+    verifiedKeys,
+    options,
+    part?.drawn && part.ok ? part.frameColors : null,
+    storedTemplate !== stored ? (storedTemplate as FrameTemplate) : undefined,
+  );
   return part?.drawn && !part.ok && kept.frame_template ? { ...kept, part_color_off: true } : kept;
+}
+
+/** An own card on the fuse dress keeps it in a remix (ownCardRemixFrame):
+ *  its look on, both halves' colours verified there (the import's part
+ *  verdict) and a Fuse line for the bar. */
+function ownFuseKeepsDress(
+  source: OwnCardRemixSource,
+  style: ReturnType<typeof storedAnatomyOf>,
+  verifiedKeys: ReadonlySet<string>,
+): boolean {
+  const back = (source.back_face ?? null) as CardBackFace | null;
+  if (style.partColor === false) return false;
+  const verdict = partColourVerdict("fuse", source.color_identity ?? [], style.firstPartColor, back?.color_identity, verifiedKeys);
+  return verdict.drawn && verdict.ok && fuseBarText(source.rules_text, back?.rules_text) !== null;
 }
 
 function keptOwnFrame(
@@ -391,6 +426,9 @@ function keptOwnFrame(
   options: { singleFace?: boolean },
   /** The colours the frame is gated in where the parts keep their own. */
   partFrameColors: readonly ColorIdentity[] | null,
+  /** The template kept in place of the stored one (an own fuse card short
+   *  of its dress: split — ownCardRemixFrame). */
+  redressed?: FrameTemplate,
 ): OwnCardRemixFrame {
   const stored = (source.frame_style ?? {}) as { template?: unknown };
   // A current template only: a row that names none, or a retired one
@@ -403,14 +441,14 @@ function keptOwnFrame(
   }
   // A land stored on the extended-art frame before its land dress existed
   // keeps the look on that dress (TODO 4.7, owner Round 63).
-  const dressed = extendedArtDressFor(
-    kindFromCard(source.card_type ?? undefined, stored.template as FrameTemplate),
-    stored.template as FrameTemplate,
-  );
-  // The fuse dress (TODO 4.7's fuse) is never kept by a remix until its AI
-  // PR teaches the designer the fuse bar: the remix keeps the split frame
-  // it re-dresses, judged by the same gates below (lib/cards/fuse-frame.ts).
-  const template: FrameTemplate = isFuseFrame(dressed) ? "split" : dressed;
+  // (An own fuse card short of its dress is re-dressed as split by the
+  // caller, ownCardRemixFrame — judged by the same gates below.)
+  const template: FrameTemplate =
+    redressed ??
+    extendedArtDressFor(
+      kindFromCard(source.card_type ?? undefined, stored.template as FrameTemplate),
+      stored.template as FrameTemplate,
+    );
   const colours = source.color_identity ?? [];
   // A premium frame needs a plan the save checks (none exists yet): never a
   // refusal after the art.
