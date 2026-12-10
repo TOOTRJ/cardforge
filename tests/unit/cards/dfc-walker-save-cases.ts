@@ -2,12 +2,11 @@ import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 
 // ---------------------------------------------------------------------------
-// The crafted saves of #895's independent check (TODO 5.13b, R2 / R3 / R5),
-// shared by tests/unit/cards/dfc-walker-closed.test.ts (walker faces not
-// savable — the flag as shipped: every one refused as on main) and
-// dfc-walker-open.test.ts (the flag on, as 5.13d will turn it: the intended
-// admissions). Every combo is verified: no case is refused for a missing
-// tick, only for what it is.
+// The crafted saves of #895's independent check (TODO 5.13b, R2 / R3 / R5)
+// and 5.13d's hostile payloads, read by tests/unit/cards/
+// dfc-walker-open.test.ts (walker faces savable since 5.13d; the closed
+// state's file went with the flag). Every combo is verified: no case is
+// refused for a missing tick, only for what it is.
 // ---------------------------------------------------------------------------
 
 export const USER = "11111111-1111-4111-8111-111111111111";

@@ -417,8 +417,8 @@ export function validateReferenceForCombo(
     // A walker FRONT body (TODO 5.13b's transform, 5.13c's modal) is
     // verified against a printing whose front is a planeswalker — the face
     // it dresses, what the import reads it as until it lands walker faces
-    // (5.13e) — although no kind lists it until the walker face's editor
-    // (5.13d).
+    // (5.13e) — although no kind lists it as a layout template (the
+    // editor, 5.13d, reaches it by the face type).
     !(kind === "planeswalker" && dfcBodyOf(template)?.walker === true && dfcBodyOf(template)?.role === "front")
   ) {
     if (resolvedTemplate === template && !KIND_DEFS[kind].layoutTemplates) {

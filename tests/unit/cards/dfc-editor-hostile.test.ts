@@ -59,7 +59,7 @@ vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 import { createCardAction, updateCardAction } from "@/lib/cards/actions";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
-import { DFC_BACK_COLOR_SET, DFC_FRONT_BODY_MISMATCH, DFC_FRONT_TYPE_REFUSED } from "@/lib/cards/dfc-gate";
+import { DFC_BACK_COLOR_SET, DFC_FRONT_BODY_MISMATCH, DFC_FRONT_TYPE_REFUSED, DFC_FRONT_WALKER_MISMATCH } from "@/lib/cards/dfc-gate";
 
 function db() {
   const stub = chainClient((table, calls): ChainAnswer => {
@@ -148,7 +148,8 @@ describe("create: the back's body and type", () => {
     ["token", "token"],
     ["emblem", "emblem"],
     ["battle", "battle"],
-    ["planeswalker", "planeswalker"],
+    // (A planeswalker back saves on its walker body since TODO 5.13d:
+    // tests/unit/cards/dfc-walker-open.test.ts.)
   ])("refuses a %s back", async (_label, type) => {
     const stub = db();
     const result = await createCardAction(payload({ back_face: { ...BACK, card_type: type } }));
@@ -244,16 +245,16 @@ describe("create: the back's body and type", () => {
     expect((written(stub, "insert")!.back_face as { frame_style: unknown }).frame_style).toEqual({ template: "m15dfclandback" });
   });
 
-  it("FRONT type outside the wave-1 face types on the transform body (planeswalker / token / saga enchantment)", async () => {
-    for (const [type, extra] of [
-      ["planeswalker", { loyalty: "3", power: undefined, toughness: undefined }],
-      ["token", { power: "1", toughness: "1" }],
-      ["battle", { defense: "3", power: undefined, toughness: undefined }],
+  it("FRONT type outside the face types on the transform body (token / battle), and a planeswalker on the SPELL front (its own body since TODO 5.13d)", async () => {
+    for (const [type, extra, message] of [
+      ["planeswalker", { loyalty: "3", power: undefined, toughness: undefined }, DFC_FRONT_WALKER_MISMATCH],
+      ["token", { power: "1", toughness: "1" }, DFC_FRONT_TYPE_REFUSED],
+      ["battle", { defense: "3", power: undefined, toughness: undefined }, DFC_FRONT_TYPE_REFUSED],
     ] as const) {
       const stub = db();
       const result = await createCardAction(payload({ card_type: type, ...extra }));
       expect(result.ok, `${type}: ${JSON.stringify(result)}`).toBe(false);
-      expect(result.ok ? null : result.fieldErrors, type).toEqual({ frame_style: DFC_FRONT_TYPE_REFUSED });
+      expect(result.ok ? null : result.fieldErrors, type).toEqual({ frame_style: message });
       expect(written(stub, "insert"), type).toBeUndefined();
     }
   });
@@ -395,7 +396,9 @@ describe("update: crafted patches", () => {
     state.existing = stored();
     const stub = db();
     const result = await updateCardAction(CARD, { card_type: "planeswalker", loyalty: "3" });
-    expect(result.ok ? null : result.fieldErrors).toEqual({ frame_style: DFC_FRONT_TYPE_REFUSED });
+    // (A planeswalker face has a body of its own since TODO 5.13d — never
+    // the spell front.)
+    expect(result.ok ? null : result.fieldErrors).toEqual({ frame_style: DFC_FRONT_WALKER_MISMATCH });
     expect(written(stub, "update")).toBeUndefined();
     // …and a land on the spell front by a type patch alone.
     const land = db();

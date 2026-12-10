@@ -9,10 +9,11 @@
 //     second panel — is untouched; lib/cards/dfc.ts backBodyError);
 //   • a card on a DFC front body NEEDS its back face, typed one of the
 //     face types a SAVE takes for the layout (DFC_FACE_TYPES with a body,
-//     dfcFaceTypeSavable — wave 1's six; a planeswalker face only once walker
-//     faces are savable, lib/cards/walker-faces.ts, TODO 5.13d: the walker
-//     bodies exist since 5.13b and draw, but until the creator can open a
-//     walker face the save refuses it as before);
+//     dfcFaceTypeSavable — wave 1's six and, since the walker faces' editor
+//     (TODO 5.13d, lib/cards/walker-faces.ts), a planeswalker — and never a
+//     combo print never made: a walker front's back is a walker, the saga
+//     front's never one, no spark on the land front (dfcBackTypeRefusal,
+//     dfcFamilyFitsFront);
 //   • its body is `bodyFor(layout, "back", back type, family)` — on a
 //     create filled in when the payload names none and refused when it
 //     names another; the stored template is always the derived one;
@@ -53,10 +54,9 @@
 //     sent (its content drawn on the battle frame, as every battle import
 //     before 5.5 stored it); a back that names a body (or whose stored back
 //     has one) is a back of its own and meets every rule above, on the
-//     ▼ back (the battle wears no family: always the default). A
-//     PLANESWALKER back is refused there too while walker faces aren't
-//     savable (TODO 5.13a / 5.13d) — named body or none — and one that names
-//     no body always (never a new legacy back), but where the battle already holds
+//     ▼ back (the battle wears no family: always the default) — a
+//     PLANESWALKER back on the ▼ walker back (MOM #239, TODO 5.13d); one
+//     that names no body is refused (never a new legacy back), but where the battle already holds
 //     one as a legacy back (its stored back on an edit, its parent's in a
 //     remix: an import from before the walker-face drop), which it keeps;
 //   • the double-faced SAGA front (TODO 5.5 (b), DfcProfile.saga) is a
@@ -87,8 +87,10 @@ import {
   dfcBodyFaceKind,
   dfcBodyOf,
   dfcFaceKindOf,
+  dfcBackTypeRefusal,
   dfcFaceTypeSavable,
   dfcFamilyFitsBack,
+  dfcFamilyFitsFront,
   dfcLookOf,
   isBattleFront,
   isDfcBackBody,
@@ -122,7 +124,10 @@ export type DfcBackFacePayload = {
 export type DfcBackGateField =
   | "back_face.frame_style"
   | "back_face.card_type"
-  | "back_face.color_identity";
+  | "back_face.color_identity"
+  /** The card's own family on its front (TODO 5.13d: the spark on the land
+   *  front). */
+  | "frame_style";
 
 export type DfcBackGateResult =
   | {
@@ -180,7 +185,7 @@ export const DFC_FRONT_HAS_NO_BACK = "This frame has no back face of its own.";
 export const DFC_NOT_A_BACK_BODY = "Not a back-face frame.";
 export const DFC_NEEDS_BACK_FACE = "A double-faced card needs its back face.";
 export const DFC_BACK_TYPE_REFUSED =
-  "A back face can be a creature, artifact, enchantment, land, instant or sorcery.";
+  "A back face can be a creature, artifact, enchantment, land, instant, sorcery or planeswalker.";
 export const DFC_BACK_BODY_MISMATCH =
   "The back face's frame doesn't match its type and the card's icon family.";
 export const DFC_BACK_BODY_SET =
@@ -205,7 +210,7 @@ export const DFC_COLORLESS_WALKER = "A planeswalker face on a double-faced card 
 export const DFC_SEE_THROUGH_UNVERIFIED =
   "The see-through colourless frame isn't available on this double-faced frame yet — pick a colour, or add “Artifact” to the type line.";
 export const DFC_FRONT_TYPE_REFUSED =
-  "A double-faced card's front can be a creature, artifact, enchantment, land, instant or sorcery.";
+  "A double-faced card's front can be a creature, artifact, enchantment, land, instant, sorcery or planeswalker.";
 export const DFC_BATTLE_FRONT_TYPE_REFUSED = "The battle frame dresses battles only.";
 export const DFC_SAGA_FRONT_TYPE_REFUSED = "The double-faced saga frame dresses sagas only.";
 /** A double-sided token's back face is a token too (TODO 5.5 (c)). */
@@ -219,12 +224,25 @@ export const DFC_FRONT_WALKER_MISMATCH =
 /** The spark icon family over a back that is no planeswalker (owner Q3). */
 export const DFC_SPARK_NEEDS_WALKER_BACK =
   "The spark icons are printed only on a card whose back face is a planeswalker — pick another icon pair.";
+/** The never-printed combos (TODO 5.13d, #895's note; lib/cards/dfc.ts
+ *  dfcBackTypeRefusal / dfcFamilyFitsFront). */
+export const DFC_WALKER_FRONT_NEEDS_WALKER_BACK =
+  "A planeswalker front turns into a planeswalker — its back face is a planeswalker too.";
+export const DFC_SAGA_FRONT_NO_WALKER_BACK =
+  "A transforming saga's back face can't be a planeswalker — pick another type.";
+export const DFC_SPARK_NOT_ON_LAND_FRONT =
+  "The spark icons are printed only on a creature or planeswalker front — pick another icon pair, or another front type.";
+
+/** The words of a back type the front refuses (dfcBackTypeRefusal). */
+export function dfcBackTypeRefusalMessage(refusal: "walker-front" | "saga-front"): string {
+  return refusal === "walker-front" ? DFC_WALKER_FRONT_NEEDS_WALKER_BACK : DFC_SAGA_FRONT_NO_WALKER_BACK;
+}
 
 /**
  * The FRONT face's type rule (TODO 5.2): a card on a DFC front body is one
  * of the face types a save takes for its layout (DFC_FACE_TYPES with a
  * body, dfcFaceTypeSavable — the Card step's face-type chips offer nothing
- * else; a planeswalker only once walker faces are savable, TODO 5.13d), and on
+ * else; a planeswalker since walker faces are savable, TODO 5.13d), and on
  * the body its type derives (the land front dresses lands only, a walker
  * front planeswalkers only, the spell front everything else:
  * dfcFrontDressesKind's rule, dfcFaceKindOf). The kind gate can't judge
@@ -248,10 +266,8 @@ export function dfcFrontTypeError(
   // …and the double-faced saga front (TODO 5.5 (b)) a saga — the Saga
   // kind's card type (LAYOUT_KIND_CARD_TYPES.saga: an enchantment).
   if (body.saga) return cardType === "enchantment" ? null : DFC_SAGA_FRONT_TYPE_REFUSED;
-  // (A face type the save doesn't take for the layout — a planeswalker
-  // until walker faces are savable, TODO 5.13d (dfcFaceTypeSavable; the
-  // bodies exist since 5.13b and draw) — is refused as a type, as it always
-  // was.)
+  // (A face type the save doesn't take for the layout — dfcFaceTypeSavable:
+  // one with no body — is refused as a type, as it always was.)
   if (!isDfcFaceType(cardType) || !dfcFaceTypeSavable(body.layout, "front", cardType)) return DFC_FRONT_TYPE_REFUSED;
   const faceKind = dfcFaceKindOf(cardType);
   const bodyKind = dfcBodyFaceKind(front);
@@ -374,19 +390,37 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
   }
   if (!back) return { ok: false, field: "back_face.frame_style", message: DFC_NEEDS_BACK_FACE };
   const backType = back.card_type ?? null;
-  // (A face type the save doesn't take for the layout — a planeswalker
-  // until walker faces are savable, TODO 5.13d (dfcFaceTypeSavable) — is
-  // refused as a type, as it always was.)
+  // (A face type the save doesn't take for the layout — dfcFaceTypeSavable:
+  // one with no body — is refused as a type, as it always was.)
   if (!isDfcFaceType(backType) || !dfcFaceTypeSavable(layout, "back", backType)) {
     return { ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED };
   }
 
+  // The combos print never made (TODO 5.13d): a walker front over any back
+  // but a walker, a walker back under the double-faced saga front.
+  const backRefusal = dfcBackTypeRefusal(front, backType);
+  if (backRefusal) {
+    return { ok: false, field: "back_face.card_type", message: dfcBackTypeRefusalMessage(backRefusal) };
+  }
+
   // A battle wears no family (every battle printed is the plain ▲ / ▼): its
   // back is the default's whatever the key says.
-  const family = body?.battle ? DEFAULT_DFC_ICON : dfcFamilyOf(input.family);
-  // The spark family is a walker back's alone (TODO 5.13a, owner Q3).
-  if (layout === "transform" && !dfcFamilyFitsBack(family, backType)) {
-    return { ok: false, field: "back_face.frame_style", message: DFC_SPARK_NEEDS_WALKER_BACK };
+  let family = body?.battle ? DEFAULT_DFC_ICON : dfcFamilyOf(input.family);
+  // The spark family is a walker back's alone (TODO 5.13a, owner Q3), and
+  // never on the land front (TODO 5.13d). A STORED spark an edit leaves
+  // where it is — a row a direct API write gave it over another back, or on
+  // the land front, before 5.13d — reads as the default family, as it did
+  // then (the legacy pin: an edit that doesn't touch the family is never
+  // newly refused; its face still DRAWS the spark, 5.13b). A create, or an
+  // edit that sets the family, is refused.
+  if (layout === "transform" && (!dfcFamilyFitsBack(family, backType) || !dfcFamilyFitsFront(family, front))) {
+    if (input.stored && !input.stored.familyChanged) {
+      family = DEFAULT_DFC_ICON;
+    } else if (!dfcFamilyFitsBack(family, backType)) {
+      return { ok: false, field: "back_face.frame_style", message: DFC_SPARK_NEEDS_WALKER_BACK };
+    } else {
+      return { ok: false, field: "frame_style", message: DFC_SPARK_NOT_ON_LAND_FRONT };
+    }
   }
   // The back follows the front's look (TODO 5.7): a borderless front's back
   // is borderless — none yet for a land back or a 2016–22 family.

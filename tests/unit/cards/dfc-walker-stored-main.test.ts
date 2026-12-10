@@ -16,10 +16,11 @@ import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/
 //     before the walker-face drop): it keeps the back on every edit, as on
 //     main — the new refusal of a planeswalker back (M1) is a new card's.
 // Since TODO 5.13b the walker bodies exist and a stored "spark" DRAWS the
-// spark, but walker faces aren't savable until their editor (5.13d,
-// lib/cards/walker-faces.ts WALKER_FACES_SAVABLE): the save side still reads
-// these rows as main did, so not one outcome moves. 5.13d re-pins what it
-// moves when it turns the flag on.
+// spark; since 5.13d walker faces are SAVABLE (lib/cards/walker-faces.ts
+// WALKER_FACES_SAVABLE). The outcomes that moved when the flag went on are
+// MOVED below, each asserted; every other one is still main's. None is a new
+// refusal of an edit main saved (the legacy pin: a stored spark an edit
+// leaves alone reads as the default family at the gate).
 // fixtures/dfc-walker-stored-main-outcomes.json was recorded on origin/main
 // 3a4c6cc27 by this file with DFC_WALKER_STORED_CAPTURE set to the base
 // (re-record there, never on a branch).
@@ -60,6 +61,7 @@ vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 import { updateCardAction } from "@/lib/cards/actions";
+import { DFC_BACK_BODY_SET, DFC_FRONT_TYPE_REFUSED } from "@/lib/cards/dfc-gate";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 
@@ -164,6 +166,23 @@ async function outcomes(): Promise<Record<string, unknown>> {
 }
 
 const FIXTURE = path.join(process.cwd(), "tests/unit/cards/fixtures/dfc-walker-stored-main-outcomes.json");
+
+/** The outcomes the walker faces moved (TODO 5.13d) — each asserted below. */
+const MOVED = [
+  "spark-stored|anat-arrows",
+  "spark-stored|anat-spark",
+  "spark-stored|anat-comet",
+  "spark-stored|fs-spark",
+  "spark-stored|backtype-planeswalker",
+  "battle-legacy-walker-back|anat-spark",
+  "battle-legacy-walker-back|anat-comet",
+  "battle-legacy-walker-back|fs-spark",
+  "battle-legacy-walker-back|backtpl-m15borderlesspw",
+  "battle-legacy-walker-back|backtpl-m15borderlesspwtall",
+  "battle-legacy-walker-back|backtpl-m15dfcback",
+  "battle-legacy-walker-back|backtpl-m15dfcbackleft",
+  "battle-legacy-walker-back|front-m15dfcfront",
+];
 const capture = process.env.DFC_WALKER_STORED_CAPTURE;
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 16);
 
@@ -174,13 +193,42 @@ describe.skipIf(!capture)("recording (on origin/main)", () => {
   }, 120_000);
 });
 
-describe.skipIf(Boolean(capture))("a stored spark family and a battle's legacy walker back edit as on main (TODO 5.13a)", () => {
-  it("every edit's outcome — saved or refused, and what is written — is main's", async () => {
+describe.skipIf(Boolean(capture))("a stored spark family and a battle's legacy walker back edit as on main (TODO 5.13a) — but what the walker faces moved (5.13d)", () => {
+  it("every edit's outcome — saved or refused, and what is written — is main's, the MOVED ones as asserted", async () => {
     const main = JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as { outcomes: Record<string, string> };
     const out = await outcomes();
     expect(Object.keys(out).sort()).toEqual(Object.keys(main.outcomes).sort());
     const differ = Object.entries(out).filter(([key, value]) => hash(value) !== main.outcomes[key]).map(([key]) => key);
-    expect(differ).toEqual([]);
+    expect(differ.sort()).toEqual([...MOVED].sort());
+    // What moved (TODO 5.13d):
+    const ok = (key: string) => expect(out[key], key).toMatchObject({ result: { ok: true } });
+    const refusedWith = (key: string, fieldErrors: Record<string, string>) => expect(out[key], key).toEqual({ result: { ok: false, fieldErrors }, written: null });
+    // • the spark is a family a save takes: naming it — the stored one —
+    //   saves (main's schema refused the word); naming arrows is a change
+    //   of family, the back re-derived (the same ▼ back);
+    for (const key of ["spark-stored|anat-spark", "spark-stored|fs-spark", "battle-legacy-walker-back|anat-spark", "battle-legacy-walker-back|fs-spark", "spark-stored|anat-arrows"]) ok(key);
+    expect((out["spark-stored|fs-spark"] as { written: { back_face: { frame_style: unknown } } }).written.back_face.frame_style).toEqual({ template: "m15dfcback" });
+    expect((out["spark-stored|anat-arrows"] as { written: { frame_style: unknown } }).written.frame_style).toEqual({ template: "m15dfcfront", finish: "regular", dfcIcon: "arrows" });
+    // • a word that is no family is refused as before, the list it names
+    //   now six;
+    for (const key of ["spark-stored|anat-comet", "battle-legacy-walker-back|anat-comet"]) {
+      expect(JSON.stringify(out[key])).toContain('\\"spark\\"');
+    }
+    // • the stored back typed Planeswalker is refused — by the stored body's
+    //   rule now (a planeswalker is a face type), as main refused the type;
+    refusedWith("spark-stored|backtype-planeswalker", { "back_face.card_type": DFC_BACK_BODY_SET });
+    // • the battle's LEGACY walker back resent NAMING a body (a crafted
+    //   patch — the creator never sends one) moves onto the ▼ walker back
+    //   whatever it named, as a legacy creature back does onto the ▼ back
+    //   (the server derives the body; main refused the walker type);
+    for (const template of ["m15borderlesspw", "m15borderlesspwtall", "m15dfcback", "m15dfcbackleft"]) {
+      const key = `battle-legacy-walker-back|backtpl-${template}`;
+      ok(key);
+      expect((out[key] as { written: { back_face: { frame_style: unknown; card_type: unknown } } }).written.back_face, key).toMatchObject({ card_type: "planeswalker", frame_style: { template: "m15pwdfcback" } });
+    }
+    // • the battle moved onto the transform front is refused as before, in
+    //   the refusal's words that now name the planeswalker.
+    refusedWith("battle-legacy-walker-back|front-m15dfcfront", { frame_style: DFC_FRONT_TYPE_REFUSED });
     // (The edits that moved on #876's first head: the spark row's back
     // edits and its frame_anatomy → arrows, among the cases above.)
     expect(out["spark-stored|backtype-creature"]).toMatchObject({ result: { ok: true } });

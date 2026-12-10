@@ -16550,9 +16550,8 @@ refused by name) and the signature test holds their references to that
 until the registry names the bodies (5.13e). The rest are ticked by eye on
 the review sheet (owner Q11; `design-backup/dfc-walkers/5.13c/`).
 
-**What waits:** the editor (5.13d: the table rows, the chips, the front's
-row editor keyed by the face type, the back's row editor as a view of its
-rules text — Q4), the import and registry (5.13e), the tall twins (5.13f),
+**What waits:** (the editor — the table rows, the chips, both row editors
+— is 5.13d, below) the import and registry (5.13e), the tall twins (5.13f),
 the pairs (5.13g), the holofoil stamp (m15pw's notch would paint over the
 strip's chevron: a notch cut from these masters is its own piece — an owner
 question), and the borderless faces (5.13x).
@@ -16656,7 +16655,8 @@ The box and the rows are the walker's on
 every face; the back's rows are parsed from its rules text (owner Q4: no
 `face_content` on a back).
 
-**The gates — closed until the editor.** `bodyFor` names a walker body for
+**The gates — closed until the editor** (opened by 5.13d, "The walker
+faces' editor" below — what follows is the closed state as built). `bodyFor` names a walker body for
 a planeswalker face on a bordered transform card (front: `m15pwdfcfront`;
 back by family: `arrows` → `m15pwdfcback`, `spark` → `m15pwdfcbackspark`,
 the other left families → `m15pwdfcbackleft`), so the bodies DRAW — the
@@ -16706,10 +16706,93 @@ g ORI #23 / #60 / #106 / #135 / #189 (face 1); every other combo has no
 mono print (pairs and tall boxes only) — ticked by eye on the sheet (owner
 Q11).
 
-**What waits:** the editor (5.13d: the chips, the back's loyalty and row
-view, the kinds' layout templates), the walker import (5.13e), the tall
-twins (5.13f) and the pairs (5.13g), the modal bodies (5.13c), the
-borderless walker DFC bodies (Q9), the crown on a walker frame.
+**What waits:** the walker import (5.13e), the tall twins (5.13f) and the
+pairs (5.13g), the borderless walker DFC bodies (Q9), the crown on a walker
+frame. (The editor is 5.13d, below; the modal bodies 5.13c, above.)
+
+### The walker faces' editor (5.13d)
+
+TODO 5.13d, 2026-12-09 (`feat/dfc-walker-editor`; research 2026-12-05 in
+`design-backup/dfc-walkers`, the owner's answers Q1–Q11 all "as
+recommended"). Walker faces OPEN end to end for new cards and edits: the
+save's `WALKER_FACES_SAVABLE` (`lib/cards/walker-faces.ts`) and the
+creator's `WALKER_FACES_IN_CREATOR` (`lib/cards/dfc.ts`) are on, together,
+and `bodyFor` gains the modal rows (`modal/front/walker` →
+`m15pwmdfcfront`, `modal/back/walker` → `m15pwmdfcback`). Additions under
+the owner rule: no stored card changes, no bump, no sweep, no badge, no
+migration; nothing is offered until a body is ticked in a colour (an
+admin's `?previewFrames=` lights them for a check).
+
+- **Refused first — the combos print never made** (#895's note; ONE rule,
+  `dfcBackTypeRefusal` / `dfcFamilyFitsFront` in `lib/cards/dfc.ts`, read by
+  the gate, the form schema and the chips): a WALKER front over any back but
+  a planeswalker (`DFC_WALKER_FRONT_NEEDS_WALKER_BACK`, `back_face.card_type`
+  — every walker-front DFC printed is a walker on both faces); a walker back
+  under the double-faced SAGA front (`DFC_SAGA_FRONT_NO_WALKER_BACK`); the
+  spark on the LAND front (`DFC_SPARK_NOT_ON_LAND_FRONT`, on `frame_style`:
+  it would draw `dfcicon/spark/a`). The spark over a non-walker back stays
+  Q3's refusal. A STORED spark an edit leaves alone (a direct API write over
+  a creature back, R1) reads as the default family at the gate — no new
+  refusal; an edit that sets the family is judged
+  (`dfc-walker-stored-main.test.ts` lists the outcomes that moved).
+- **The kinds.** A card on a walker FRONT body is its double-faced kind
+  (`TEMPLATE_KIND`, card-kinds.ts — the walker fronts by their profile's
+  layout) but NOT one of the kinds' layout templates: no gallery tile, never
+  a default or stand-in, no AI frame, no import landing (5.13e); the Card
+  step's Front face row reaches it by the face type (`dfcFrontBodyFor`).
+  `LAYOUT_KIND_CARD_TYPES` keeps the six (`importedCardTypeForKind` and the
+  registry's `dfcFrontDressesKind` are 5.13e's).
+- **The front's rows, keyed by the face type** (`rowsKindOf` /
+  `rowsKindFromCard`, card-kinds.ts): a Transform / Modal card whose front is
+  a planeswalker edits, saves and opens its rows as the Planeswalker kind —
+  `panelConfigFor`'s `loyalty` variant, `submittedRulesOf` (face_content
+  beside the serialized text, the untouched-edit and dual-write rules as
+  ever), the form schema, an edit's hydration (`card-fields.ts`), the
+  strong-language scan, the AI fill's pinned text and its seed, the kind /
+  face-type carry (`carryStructuredRows` by rows kind). What the card IS
+  stays `kind`. Picking the Planeswalker front types the back a planeswalker
+  (P/T emptied, said in a toast); leaving it folds the rows into the text.
+- **The back** (Back face tab): a Planeswalker type chip (off with its reason
+  where the front refuses it, and "Frames awaiting verification" until a
+  walker back body the card's family derives is published in a colour), a
+  Loyalty field (`BackFaceStatsFields`; P/T emptied on the switch, loyalty
+  on the way back), and its ability ROWS — a VIEW of `back_face.rules_text`
+  (owner Q4; `lib/creator/back-walker-rows.ts`,
+  `panels/back-walker-rows-editor.tsx`, the station editor's model): read
+  from the text, every change written back; nothing written on open; a
+  changed row rewrites its own line alone (a stored "−2:" elsewhere keeps
+  its sign); an empty row an empty line the renderers skip; print
+  typography per row on blur, never a row still as it opened. A walker back
+  shows no flavour field unless it holds one.
+- **The spark chip** (`DfcIconFamilySection` `backFaceType` / `frontTemplate`,
+  on the Card step and an edit's Identity step): only over a planeswalker
+  back and never on the land front (Q3); a NEW card whose back leaves the
+  planeswalker (or whose front becomes a land) goes back to the arrows.
+- **The crowding note on both faces** (`walkerBadgesCollide` on the face's
+  own profile): the modal walker bodies' rows end at the strip (Q6), so the
+  note comes at 5 one-line rows there, 6 on the transform bodies.
+- **The AI stays out (Q10):** it designs no walker face (as before); an own
+  card's remix with a walker face — front or back, a battle's included —
+  keeps its FRONT alone (`ownCardRemixFrame`: the default landing, one face,
+  one credit; a battle on its own frame). The per-field fill of a walker
+  front's text is the plain planeswalker fill (no `back_face`).
+- **Battles.** A new battle's Back tab offers the Planeswalker too (MOM #239):
+  its body the ▼ walker back; a body-less walker back is still refused (a
+  legacy back is never a new one). A split's right half typed Planeswalker,
+  carried onto Battle or Transform, saves as that walker back.
+- **Tests.** `tests/unit/cards/dfc-walker-open.test.ts` (every crafted save
+  of #895's check and the never-printed refusals through the real actions),
+  `tests/unit/components/creator-dfc-walker-editor.test.tsx` and
+  `dfc-walker-chips.test.tsx` (the editor), `tests/unit/creator/
+  back-walker-rows.test.ts` (the view), `mdfc-walker-not-offered.test.ts`
+  (the modal bodies offered by the editor alone), the e2e walk in
+  `tests/e2e/dfc-editor.spec.ts` (admin preview, no `frame_reviews` write).
+
+**What waits:** the import and registry (5.13e — an import with a walker face
+still brings the front alone), the tall twins (5.13f), the pairs (5.13g),
+the borderless faces (Q9), the one-click move of a legacy walker back (the
+Q3 move adopts none; Chrollo's Tibalt and the 8 imported DFCs stay as they
+are unless their owner acts).
 
 ### The editor (5.2)
 

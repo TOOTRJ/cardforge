@@ -394,8 +394,10 @@ export const LAYOUT_KIND_CARD_TYPES: Readonly<Record<LayoutKind, readonly CardTy
   // enchantments (XLN #22, the VOW auras), lands (INR #287 on the land
   // front), instants and sorceries. A planeswalker face (Garruk Relentless,
   // Arlinn Kord) is a double-faced face type since TODO 5.13a but wears only
-  // a walker body, and the kind's templates have no loyalty slot until one
-  // exists: it joins here with the walker FRONT bodies (5.13b / 5.13d).
+  // a walker body, which is no layout template of the kind (the editor
+  // reaches it by the face type, 5.13d — TEMPLATE_KIND): the kind's own
+  // templates have no loyalty slot, so it is not listed here (the import's
+  // and the registry's reading are 5.13e's).
   // Sagas and battles are their own bodies (5.5).
   transform: DFC_NON_WALKER_FACE_TYPES,
   // The modal front (5.2 names it, 5.1b draws it): the same six — ZNR's
@@ -441,11 +443,22 @@ export function importedCardTypeForKind(
 // through the card_type branch of kindFromCard.
 // A layout template's skin (the Prepare frame's extended-art dress, TODO
 // 4.27b: TEMPLATE_SKIN_VARIANTS.prepare) is that kind's too.
-const TEMPLATE_KIND: ReadonlyMap<FrameTemplate, CardKind> = new Map(
-  (Object.entries(KIND_DEFS) as [CardKind, KindDef][]).flatMap(([kind, def]) =>
+// …and the WALKER front bodies (TODO 5.13d: `m15pwdfcfront`,
+// `m15pwmdfcfront`) their double-faced kind's — a card on one IS a Transform
+// / Modal card whose front face is a planeswalker. They are not the kinds'
+// layout templates (no gallery tile, never a kind's default or stand-in, no
+// AI frame, no import landing until 5.13e): the Card step's Front face row
+// reaches them by the face type (dfcFrontBodyFor).
+const TEMPLATE_KIND: ReadonlyMap<FrameTemplate, CardKind> = new Map([
+  ...(Object.entries(KIND_DEFS) as [CardKind, KindDef][]).flatMap(([kind, def]) =>
     (def.layoutTemplates ?? []).flatMap((t) => [t, ...(TEMPLATE_SKIN_VARIANTS[t] ?? [])].map((u) => [u, kind] as const)),
   ),
-);
+  ...FRAME_TEMPLATE_VALUES.flatMap((t) => {
+    const body = dfcBodyOf(t);
+    if (body?.role !== "front" || !body.walker) return [];
+    return [[t, (body.layout === "modal" ? "mdfc" : "transform") as CardKind] as const];
+  }),
+]);
 
 /** The Variations skins of the layout kinds' frames (TODO 4.27b: the
  *  extended-art Prepare dress, TEMPLATE_SKIN_VARIANTS.prepare). */
@@ -2527,6 +2540,25 @@ export function dfcLayoutForCard(kind: CardKind, template: FrameTemplate | strin
   const own = dfcLayoutForKind(kind);
   if (own) return own;
   return kind === "saga" && isSagaFront(template) ? "transform" : null;
+}
+
+/** The kind whose structured ROWS a card's FRONT edits and saves (TODO
+ *  5.13d): a double-faced card whose front face is a PLANESWALKER (Garruk
+ *  Relentless, Rowan // Will) edits loyalty rows as the Planeswalker kind
+ *  does — keyed by the FRONT face's type, never by `kind === "planeswalker"`
+ *  alone — and every other card its own kind. The row editor, the save
+ *  (submittedRulesOf), the form's checks and the hydration of an edit read
+ *  it; what the card IS stays `kind`. */
+export function rowsKindOf(kind: CardKind, cardType: string | null | undefined): CardKind {
+  return dfcLayoutForKind(kind) !== null && dfcFaceKindOf(cardType) === "walker" ? "planeswalker" : kind;
+}
+
+/** rowsKindOf from a card's type and template (kindFromCard first). */
+export function rowsKindFromCard(
+  cardType: CardType | "" | null | undefined,
+  template: FrameTemplate | string | null | undefined,
+): CardKind {
+  return rowsKindOf(kindFromCard(cardType, template), cardType);
 }
 
 /** The front BODY a double-faced kind's card wears for a face type (the

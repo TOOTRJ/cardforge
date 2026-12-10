@@ -37,7 +37,7 @@ import {
   loyaltyFromRulesText,
   sagaEditorRows,
 } from "@/lib/cards/face-content";
-import { KIND_DEFS, dfcLayoutForKind, extendedArtDressFor, isSagaCreatureDress, kindFromCard, type CardKind } from "@/lib/creator/card-kinds";
+import { KIND_DEFS, dfcLayoutForKind, extendedArtDressFor, isSagaCreatureDress, kindFromCard, rowsKindFromCard, type CardKind } from "@/lib/creator/card-kinds";
 import { remixTitleFor } from "@/lib/creator/revise";
 import { secondPartWordsFor } from "@/lib/creator/second-part";
 import { defaultWatermarkFor } from "@/lib/cards/watermark";
@@ -61,7 +61,9 @@ function structuredRowsFrom(card: Card): {
   saga_chapters: SagaChapterFormValues[];
   saga_creature_text: string;
 } {
-  const kind = kindFromCard(
+  // (A double-faced card's walker FRONT opens its rows as a walker does —
+  // TODO 5.13d, rowsKindFromCard: keyed by the face type.)
+  const kind = rowsKindFromCard(
     card.card_type,
     (card.frame_style as FrameStyle | null)?.template,
   );

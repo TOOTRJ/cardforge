@@ -274,9 +274,8 @@ export function isRulesAlign(value: unknown): value is RulesAlign {
 }
 
 /** lib/cards/dfc.ts isDfcIconFamily (this module sits below it): a family
- *  the save takes (lib/cards/walker-faces.ts SAVED_DFC_ICON_FAMILY_VALUES) —
- *  a stored "spark" reads as none until walker faces are savable (TODO
- *  5.13d), as it did before 5.13a. */
+ *  the save takes (lib/cards/walker-faces.ts SAVED_DFC_ICON_FAMILY_VALUES —
+ *  the spark since walker faces are savable, TODO 5.13d). */
 function isDfcIconFamily(value: unknown): value is DfcIconFamily {
   return typeof value === "string" && (SAVED_DFC_ICON_FAMILY_VALUES as readonly string[]).includes(value);
 }

@@ -339,8 +339,8 @@ const frameStyleBaseSchema = z
     // absent (a card from before the stamp).
     stamp: z.enum(HOLO_STAMP_SWITCH_VALUES).optional(),
     // The transform icon family (TODO 5.0a, lib/cards/dfc.ts): one of the
-    // families a save takes (SAVED_DFC_ICON_FAMILY_VALUES — the five; the
-    // spark waits for the walker faces' editor, TODO 5.13d:
+    // families a save takes (SAVED_DFC_ICON_FAMILY_VALUES — the six, the
+    // spark since the walker faces' editor, TODO 5.13d:
     // lib/cards/walker-faces.ts) or absent. The save drops it on any
     // template that is not a transform front body (normalizeAnatomy).
     dfcIcon: z.enum(SAVED_DFC_ICON_FAMILIES).optional(),
@@ -403,7 +403,7 @@ export const frameAnatomyPatchSchema = z
     // The transform icon family (TODO 5.0a): a family only — there is no
     // "off" (a transform card always wears one); the save drops it off any
     // template that is not a transform front body. The saved ones, as the
-    // create's (the spark waits for the walker faces' editor, TODO 5.13d).
+    // create's (the spark since the walker faces' editor, TODO 5.13d).
     dfcIcon: z.enum(SAVED_DFC_ICON_FAMILIES).optional(),
     // The rules text's alignment (TODO 4.21e): "center", or "left" to take
     // a stored "center" off.

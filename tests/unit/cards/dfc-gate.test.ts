@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DFC_FRONT_BODY_MISMATCH,
   DFC_FRONT_TYPE_REFUSED,
+  DFC_FRONT_WALKER_MISMATCH,
   dfcFrontTypeError,
   DFC_BACK_BODY_MISMATCH,
   DFC_BACK_BODY_SET,
@@ -60,16 +61,16 @@ describe("resolveDfcBackFace — create", () => {
     expect(colour.ok && colour.back).toEqual({ ...BACK, color_identity: ["red"] });
   });
 
-  it("a transform front NEEDS its back face, typed one of the face types with a back body (wave 1's six; a planeswalker only once a walker body exists, TODO 5.13a)", () => {
+  it("a transform front NEEDS its back face, typed one of the face types with a back body (wave 1's six and, since TODO 5.13d, the planeswalker)", () => {
     expect(resolveDfcBackFace({ frontTemplate: "m15dfcfront", back: null, family: "arrows", frontColorIdentity: ["blue"], verifiedKeys: VERIFIED })).toEqual({ ok: false, field: "back_face.frame_style", message: DFC_NEEDS_BACK_FACE });
-    for (const type of ["planeswalker", "battle", "token", "emblem", "spell", undefined, null]) {
+    for (const type of ["battle", "token", "emblem", "spell", undefined, null]) {
       const result = resolveDfcBackFace({ frontTemplate: "m15dfcfront", back: { ...BACK, card_type: type as string }, family: "arrows", frontColorIdentity: ["blue"], verifiedKeys: VERIFIED });
       expect(result, String(type)).toEqual({ ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED });
     }
     // The planeswalker is a face type since TODO 5.13a — of its own kind,
-    // on a walker body: the bodies exist since 5.13b, but walker faces
-    // aren't savable until their editor (5.13d, lib/cards/walker-faces.ts):
-    // refused above as a type, with the words it always had.
+    // on a walker body (5.13b / 5.13c), savable since its editor (5.13d).
+    const walker = resolveDfcBackFace({ frontTemplate: "m15dfcfront", back: { ...BACK, card_type: "planeswalker" }, family: "arrows", frontColorIdentity: ["blue"], verifiedKeys: new Set([frameComboKey("m15pwdfcback", "u")]) });
+    expect(walker.ok && walker.back?.frame_style).toEqual({ template: "m15pwdfcback" });
     expect(DFC_FACE_TYPES).toEqual(["creature", "artifact", "enchantment", "land", "instant", "sorcery", "planeswalker"]);
     for (const type of DFC_FACE_TYPES) expect(isDfcFaceType(type)).toBe(true);
     expect(isDfcFaceType("battle")).toBe(false);
@@ -94,10 +95,9 @@ describe("resolveDfcBackFace — create", () => {
     // The family absent reads as arrows (dfcFamilyOf).
     expect(dfcFamilyOf(undefined)).toBe("arrows");
     expect(dfcFamilyOf("fan")).toBe("fan");
-    // (The spark is in the vocabulary since TODO 5.13a, but a stored or sent
-    // "spark" reads as arrows on the save side until walker faces are
-    // savable, 5.13d — its back body exists since 5.13b.)
-    expect(dfcFamilyOf("spark")).toBe("arrows");
+    // (The spark — in the vocabulary since TODO 5.13a — reads as itself on
+    // the save side since walker faces are savable, 5.13d.)
+    expect(dfcFamilyOf("spark")).toBe("spark");
   });
 
   it("refuses a body that isn't the derived one (a crafted payload): another back body by name, a non-back template as such", () => {
@@ -149,7 +149,10 @@ describe("resolveDfcBackFace — create", () => {
     expect(dfcFrontTypeError("m15mdfclandfront", "creature")).toBe(DFC_FRONT_BODY_MISMATCH);
     expect(dfcFrontTypeError("m15mdfcfront", "land")).toBe(DFC_FRONT_BODY_MISMATCH);
     expect(dfcFrontTypeError("m15mdfclandfront", "land")).toBeNull();
-    expect(dfcFrontTypeError("m15mdfcfront", "planeswalker")).toBe(DFC_FRONT_TYPE_REFUSED);
+    // (A planeswalker has the modal walker front since TODO 5.13d.)
+    expect(dfcFrontTypeError("m15mdfcfront", "planeswalker")).toBe(DFC_FRONT_WALKER_MISMATCH);
+    expect(dfcFrontTypeError("m15pwmdfcfront", "planeswalker")).toBeNull();
+    expect(dfcFrontTypeError("m15mdfcfront", "battle")).toBe(DFC_FRONT_TYPE_REFUSED);
     // The wording a kind with no bodies would get stays for wave-2 kinds.
     expect(DFC_NO_BACK_BODY_YET).toMatch(/No back-face frame exists/);
   });

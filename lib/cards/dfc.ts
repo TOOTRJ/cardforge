@@ -104,11 +104,8 @@ export const DEFAULT_DFC_ICON: DfcIconFamily = "arrows";
 
 /** Whether a stored or sent `frame_style.dfcIcon` READS as a family on the
  *  SAVE side — one the save takes (lib/cards/walker-faces.ts
- *  SAVED_DFC_ICON_FAMILY_VALUES). The spark is in the vocabulary
- *  (DFC_ICON_FAMILY_VALUES, TODO 5.13a) and its bodies exist (5.13b), but it
- *  is a walker back's alone and walker faces aren't savable until 5.13d: a
- *  row a direct write gave "spark" edits and remixes as it did before 5.13a
- *  (as `arrows`) — the gate's dfcFamilyOf, anatomy's normalizer, the
+ *  SAVED_DFC_ICON_FAMILY_VALUES: the spark too since walker faces are
+ *  savable, TODO 5.13d) — the gate's dfcFamilyOf, anatomy's normalizer, the
  *  creator and the AI ask this. What a face DRAWS asks
  *  isDrawnDfcIconFamily. */
 export function isDfcIconFamily(value: unknown): value is DfcIconFamily {
@@ -141,6 +138,37 @@ export const DFC_NON_WALKER_ICON_FAMILIES = ["arrows", "sunmoon", "moon", "compa
  *  back (DfcIconFamilySection). */
 export function dfcFamilyFitsBack(family: DfcIconFamily, backFaceType: string | null | undefined): boolean {
   return family !== WALKER_BACK_DFC_ICON || dfcFaceKindOf(backFaceType) === "walker";
+}
+
+/** Whether a transform card may wear `family` on its FRONT `frontTemplate`
+ *  (TODO 5.13d — a combo print never made): the spark never on the LAND
+ *  front. Every spark front is a creature (ORI's five, M19's Bolas); on the
+ *  land front — one master under every key — its rider would draw the
+ *  artifact stand-in's tint (`dfcicon/spark/a`), never printed. */
+export function dfcFamilyFitsFront(family: DfcIconFamily, frontTemplate: FrameTemplate | string | null | undefined): boolean {
+  return family !== WALKER_BACK_DFC_ICON || dfcBodyFaceKind(frontTemplate) !== "land";
+}
+
+/** Why a back face of `backFaceType` can't sit under a front on
+ *  `frontTemplate`, or null (TODO 5.13d — the combos print never made,
+ *  refused before the walker faces opened, #895's note):
+ *  - `walker-front`: a WALKER front's back is a planeswalker too — every
+ *    walker-front double-faced card printed is a walker on both faces
+ *    (ISD / V17 / INR Garruk, SOI / MID Arlinn, ECL Oko, STX Rowan // Will);
+ *  - `saga-front`: the double-faced SAGA front's back is never a
+ *    planeswalker (NEO's sagas turn into creatures and artifacts).
+ *  The server's gate (lib/cards/dfc-gate.ts), the creator's form schema and
+ *  its back type chips read this one rule. */
+export function dfcBackTypeRefusal(
+  frontTemplate: FrameTemplate | string | null | undefined,
+  backFaceType: string | null | undefined,
+): "walker-front" | "saga-front" | null {
+  const front = dfcBodyOf(frontTemplate);
+  if (front?.role !== "front") return null;
+  const backKind = dfcFaceKindOf(backFaceType);
+  if (front.walker && backKind !== "walker") return "walker-front";
+  if (front.saga && backKind === "walker") return "saga-front";
+  return null;
 }
 
 /** The `dfc` declaration of a template's CODE profile, or null — an unknown
@@ -317,6 +345,11 @@ const DFC_BODIES: Partial<Record<DfcBodyKey, FrameTemplate | Partial<Record<DfcI
   "modal/front/land": "m15mdfclandfront",
   "modal/back/spell": "m15mdfcback",
   "modal/back/land": "m15mdfclandback",
+  // The modal WALKER bodies (TODO 5.13c's masters; their rows came with the
+  // editor's walker faces, 5.13d): STX's Rowan // Will and Mila // Lukka,
+  // KHM's Valki // Tibalt.
+  "modal/front/walker": "m15pwmdfcfront",
+  "modal/back/walker": "m15pwmdfcback",
 };
 
 /** The borderless bodies (TODO 5.7): the spell faces only, and on the
@@ -363,28 +396,26 @@ export function dfcFaceTypeHasBody(layout: DfcLayout, role: DfcRole, faceType: s
 }
 
 /** Whether the CREATOR offers a planeswalker face on the double-faced kinds.
- *  The transform walker bodies exist since TODO 5.13b and the server's gates
- *  admit a walker face where its body is verified in its colour — but the
- *  creator's Planeswalker chips (either face) wait for the walker face's
- *  editor, TODO 5.13d (the front's rows keyed by the face type, the back's
- *  loyalty and its row view of the rules text, owner Q4), which turns this
- *  on. Until then the face-type rows offer what they offered before. */
-export const WALKER_FACES_IN_CREATOR = false;
+ *  The walker bodies exist since TODO 5.13b (transform) and 5.13c (modal);
+ *  their editor — the front's rows keyed by the face type, the back's
+ *  loyalty and its row view of the rules text (owner Q4) — is 5.13d, which
+ *  turned this on with the save's WALKER_FACES_SAVABLE (lib/cards/
+ *  walker-faces.ts): never one without the other. */
+export const WALKER_FACES_IN_CREATOR: boolean = true;
 
 /** The face types a SAVE takes for a layout and role — the server's gates
  *  (lib/cards/dfc-gate.ts dfcFrontTypeError, resolveDfcBackFace): the types
- *  with a body (dfcFaceTypeHasBody), the planeswalker only once walker faces
- *  are savable (lib/cards/walker-faces.ts WALKER_FACES_SAVABLE, TODO 5.13d).
- *  Until then a walker face is refused on every body in the words main gave
- *  it before 5.13b; the bodies still draw. */
+ *  with a body (dfcFaceTypeHasBody), the planeswalker while walker faces are
+ *  savable (lib/cards/walker-faces.ts WALKER_FACES_SAVABLE, on since TODO
+ *  5.13d; off, a walker face is refused on every body in main's words). */
 export function dfcFaceTypeSavable(layout: DfcLayout, role: DfcRole, faceType: string | null | undefined): boolean {
   if (!dfcFaceTypeHasBody(layout, role, faceType)) return false;
   return WALKER_FACES_SAVABLE || dfcFaceKindOf(faceType) !== "walker";
 }
 
 /** The face types the creator's chip rows offer for a layout and role: the
- *  types with a body (dfcFaceTypeHasBody), the planeswalker only once its
- *  editor exists (WALKER_FACES_IN_CREATOR). */
+ *  types with a body (dfcFaceTypeHasBody), the planeswalker while its editor
+ *  is on (WALKER_FACES_IN_CREATOR, TODO 5.13d). */
 export function dfcFaceTypeOffered(layout: DfcLayout, role: DfcRole, faceType: string | null | undefined): boolean {
   if (!dfcFaceTypeHasBody(layout, role, faceType)) return false;
   return WALKER_FACES_IN_CREATOR || dfcFaceKindOf(faceType) !== "walker";

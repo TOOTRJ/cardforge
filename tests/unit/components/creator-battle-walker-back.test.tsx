@@ -8,13 +8,15 @@ import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 // ---------------------------------------------------------------------------
 // TODO 5.13a, the independent check of #876 (M1): a NEW battle whose back is
 // a planeswalker — a split's right half typed Planeswalker, the kind then
-// switched to Battle (the second part carries over) — is refused, as before
-// 5.13a. Before, the creator named the ▼ back for it (bodyFor read every
-// non-land type as a spell) and the server refused that; once bodyFor gave
-// no body, the creator sent none and the gate kept it as a legacy back. Now
-// the form refuses it in the server's words (and so does the gate:
-// tests/unit/cards/battle-walker-back-action.test.ts, the real action), and
-// the Transform kind, refused before, still is.
+// switched to Battle (the second part carries over). Before 5.13a the
+// creator named the ▼ back for it (bodyFor read every non-land type as a
+// spell) and the server refused that; once bodyFor gave no body, the creator
+// sent none and the gate would have kept it as a legacy back, so the form
+// refused it. Since the walker faces (TODO 5.13d) the back is a planeswalker
+// face of its own: the creator sends its walker body — the ▼ walker back
+// (MOM #239 prints one under a battle; on Transform the family's) — and the
+// gate takes it (tests/unit/cards/battle-walker-back-action.test.ts, the
+// real action). Never a body-less walker back: a legacy back is never new.
 // ---------------------------------------------------------------------------
 
 const toast = vi.hoisted(() => ({ info: vi.fn(), error: vi.fn(), success: vi.fn(), message: vi.fn() }));
@@ -73,7 +75,6 @@ vi.mock("@/components/cards/card-preview", () => ({
 }));
 
 import { CardCreatorForm } from "@/components/creator/card-creator-form";
-import { DFC_BACK_TYPE_REFUSED } from "@/lib/cards/dfc-gate";
 
 const GAME = "33333333-3333-4333-8333-333333333333";
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -169,12 +170,12 @@ async function setField(placeholder: string, value: string) {
 
 const VERIFIED = [
   ...TRANSFORM_VERIFIED,
-  ...["battle", "m15dfcback", "m15dfcfront", "m15mdfcfront", "m15mdfcback", "split"].flatMap((t) => EVERY_COLOUR.map((k) => frameComboKey(t, k))),
+  ...["battle", "m15dfcback", "m15dfcfront", "m15mdfcfront", "m15mdfcback", "split", "m15pwdfcback"].flatMap((t) => EVERY_COLOUR.map((k) => frameComboKey(t, k))),
 ];
 
-describe("a split's right half typed Planeswalker, carried onto a double-faced kind, is refused (no walker body yet)", () => {
+describe("a split's right half typed Planeswalker, carried onto a double-faced kind, is its walker back (TODO 5.13d)", () => {
   for (const target of [/^Battle/, /^Transform/]) {
-    it(`carried onto ${target.source.slice(1)}: no save, the server's words on the back's type`, async () => {
+    it(`carried onto ${target.source.slice(1)}: saved with its walker body, never body-less`, async () => {
       renderForm({ verifiedFrameKeys: VERIFIED });
       await clickChip("Card type", /^Split/);
       await faceTab(/^Right half/);
@@ -197,8 +198,9 @@ describe("a split's right half typed Planeswalker, carried onto a double-faced k
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 300));
       });
-      expect(actions.createCardAction).not.toHaveBeenCalled();
-      expect(screen.queryAllByRole("alert").map((el) => el.textContent ?? "")).toContain(DFC_BACK_TYPE_REFUSED);
+      expect(actions.createCardAction).toHaveBeenCalledTimes(1);
+      const back = (actions.createCardAction.mock.calls[0]![0] as { back_face?: Record<string, unknown> }).back_face;
+      expect(back).toMatchObject({ card_type: "planeswalker", title: "Some Walker", frame_style: { template: "m15pwdfcback" } });
     }, 120_000);
   }
 });
