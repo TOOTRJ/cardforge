@@ -183,10 +183,11 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // and those in other files — arch-token-crown-printings.json's plst
     // TORI-7 among them). It is carried onto every landing and dropped by the
     // save only on the landscape frames (split, Room: not built) — which are
-    // landed on only where they are verified.
-    expect(list).toBe(131);
-    // (131 printings × 3 lists × the remix and two plans, wherever each
-    // resolves: 502 saves keep it, 22 on the landscape frames drop it.)
-    expect({ kept, dropped }).toEqual({ kept: 502, dropped: { room: 6, split: 16 } });
+    // landed on only where they are verified. (…and PLST STX-153, Mila //
+    // Lukka, the modal walker back's reference — TODO 5.13c.)
+    expect(list).toBe(132);
+    // (132 printings × 3 lists × the remix and two plans, wherever each
+    // resolves: 506 saves keep it, 22 on the landscape frames drop it.)
+    expect({ kept, dropped }).toEqual({ kept: 506, dropped: { room: 6, split: 16 } });
   }, 600_000);
 });

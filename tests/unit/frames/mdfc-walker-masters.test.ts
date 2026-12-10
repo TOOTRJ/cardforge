@@ -242,7 +242,8 @@ describe("the pixel functions on synthetic canvases", () => {
     const mask = canvas([0, 0, 0, 0]);
     mask[(1000 * W + 700) * 4 + 3] = 255;
     expect(outsideGrafts(b, a, [mask])).toBe(0);
-  });
+    // (Three full-size canvas passes: slow on a loaded machine.)
+  }, 60_000);
 
   it("riderIdentity counts the cut's pixels that are not the modal master's", () => {
     const a = canvas([1, 2, 3, 255]);

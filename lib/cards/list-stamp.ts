@@ -249,6 +249,8 @@ export const LIST_STAMP_LEFT_OUT: Readonly<Partial<Record<FrameTemplate, string>
   futuretextless: "the futureshifted textless body: The List prints none (its foot under the tab not measured)",
   futurereprint: "the futureshifted frame's 2024 redrawing: The List prints none (its List copies are the 2007 printings)",
   futurelandreprint: "the futureshifted frame's 2024 redrawing: The List prints none",
+  m15pwmdfcfront: "the modal walker front (TODO 5.13c): not declared yet — The List's walker-faced modal printing is a back (PLST STX-153); its corner beside the strip a follow-up",
+  m15pwmdfcback: "a back face",
 };
 
 /** True when a frame style asks for the stamp (the ONE render rule:

@@ -521,6 +521,10 @@ describe("foil backdrops — which frames have one", () => {
       "m15tokenartifact",
       "m15borderlesspw",
       "m15borderlesspwtall",
+      // …and the modal walker bodies (TODO 5.13c): NEW templates with
+      // m15pw's box.
+      "m15pwmdfcfront",
+      "m15pwmdfcback",
       // …and the MH2 sketch walker (a 4.67 follow-up): a NEW template with
       // the walker's see-through box and its own wash.
       "mh2sketchpw",

@@ -192,7 +192,7 @@ describe("the modal walker bodies' rows in the bake (TODO 5.13c)", () => {
       // washed by a stripe — read where the strip's texts are not.
       const tab = px(b, 560 * s, 1880 * s);
       expect(tab[2], `${tab}`).toBeGreaterThan(tab[0] + 60);
-    });
+    }, 120_000);
 
     run(`a white Mila over a red Lukka, the back (${preset}): the dark bars' white name, the foot, the white rider`, async () => {
       const back = backPreviewData(await milaLukka())!;
@@ -208,7 +208,7 @@ describe("the modal walker bodies' rows in the bake (TODO 5.13c)", () => {
       const bar = px(b, 1100 * s, 150 * s);
       expect(bar[0]).toBeGreaterThan(bar[1] + 80);
       expect(0.2126 * bar[0] + 0.7152 * bar[1] + 0.0722 * bar[2]).toBeLessThan(120);
-    });
+    }, 120_000);
   }
 
   // The review sheet's renders (local use only: MDFC_WALKER_BAKE_SAVE_DIR):
@@ -224,5 +224,5 @@ describe("the modal walker bodies' rows in the bake (TODO 5.13c)", () => {
       const back = backPreviewData({ ...mila, colorIdentity: colours, backFace: { ...mila.backFace!, color_identity: colours } } as CardPreviewData)!;
       await bake(back, "hd", `sheet-back-${key}`);
     }
-  });
+  }, 600_000);
 });

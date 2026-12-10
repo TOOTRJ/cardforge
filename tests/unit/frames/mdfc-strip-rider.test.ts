@@ -410,8 +410,14 @@ describe("what the profiles declare and the renderers resolve (TODO 5.1c)", () =
       expect([...slot.keys], t).toEqual(["w", "u", "b", "r", "g", "m", "a"]);
       expect(slot.keyMap, t).toEqual({ c: "a" });
     }
+    // …and the modal walker bodies (TODO 5.13c): the plain modal bodies' OWN
+    // slots — their masters carry the strip 1:1 (mdfc-walker-masters.test.ts).
+    const WALKERS: Record<string, FrameOverlaySlot> = { m15pwmdfcfront: MDFC_STRIP_RIDER_FRONT, m15pwmdfcback: MDFC_STRIP_RIDER_BACK };
+    for (const [t, slot] of Object.entries(WALKERS)) {
+      expect(getFrameProfile(t as never).overlays!.find((o) => o.anatomy === "mdfcStrip"), t).toBe(slot);
+    }
     for (const t of FRAME_TEMPLATE_VALUES) {
-      if ((STRIP_TEMPLATES as readonly string[]).includes(t) || BORDERLESS.includes(t)) continue;
+      if ((STRIP_TEMPLATES as readonly string[]).includes(t) || BORDERLESS.includes(t) || t in WALKERS) continue;
       expect(getFrameProfile(t).overlays?.some((o) => o.anatomy === "mdfcStrip") ?? false, t).toBe(false);
     }
     expect(MDFC_FLIPSIDE_FRONT.keepOut).toEqual({ leftPct: 3.0, topPct: 88.67, widthPct: 43.8, heightPct: 4.43 });

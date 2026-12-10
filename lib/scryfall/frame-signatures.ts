@@ -5319,8 +5319,11 @@ function gapDrawnOnOwnFrame(rule: Rule, key: GapKey, on: FrameTemplate, border: 
  *  every edge-to-edge frame, it is never an import's landing (Scryfall's art
  *  crop is the window, 1.18): a maker's pick only. (The double-faced saga
  *  BACK, TODO 5.5 (b) PR 2, is a back body like the others: a Saga back's
- *  printing resolves to its front.) */
-export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback"];
+ *  printing resolves to its front.) (The modal walker bodies, TODO 5.13c:
+ *  the back is a back body like the others, and the FRONT stays here until
+ *  the import keeps a walker face — 5.13e, which gives the walker-faced modal
+ *  printings their rule.) */
+export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback", "m15pwmdfcfront", "m15pwmdfcback"];
 
 /** Signatures whose edge-to-edge frame is ANOTHER design than the
  *  printing's own (2026-11-30): the borderless textless basics, nearest the
