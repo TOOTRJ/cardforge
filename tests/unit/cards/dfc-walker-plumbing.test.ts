@@ -371,18 +371,21 @@ describe("the gates (5.13b: a walker face on its bodies, where verified)", () =>
 });
 
 describe("the walker box's two heights, keyed by template (owner Q5)", () => {
-  it("one pair today — the borderless walker's (4.33) — the planeswalker kind's, as ROW_DRESSES was", () => {
-    expect(WALKER_ROW_TWINS).toEqual({ m15borderlesspw: "m15borderlesspwtall" });
+  it("two pairs today — the bordered walker's (TODO 4.7's tall walker) and the borderless walker's (4.33) — the planeswalker kind's, as ROW_DRESSES was", () => {
+    expect(WALKER_ROW_TWINS).toEqual({ m15pw: "m15pwtall", m15borderlesspw: "m15borderlesspwtall" });
     expect(walkerRowTwinsOf("m15borderlesspw")).toEqual({ regular: "m15borderlesspw", tall: "m15borderlesspwtall" });
     expect(walkerRowTwinsOf("m15borderlesspwtall")).toEqual({ regular: "m15borderlesspw", tall: "m15borderlesspwtall" });
-    expect(walkerRowTwinsOf("m15pw")).toBeNull();
+    expect(walkerRowTwinsOf("m15pw")).toEqual({ regular: "m15pw", tall: "m15pwtall" });
+    expect(walkerRowTwinsOf("m15pwtall")).toEqual({ regular: "m15pw", tall: "m15pwtall" });
+    expect(walkerRowTwinsOf("mh2sketchpw")).toBeNull();
     expect(walkerRowTwinBase("m15borderlesspwtall")).toBe("m15borderlesspw");
     expect(walkerRowTwinBase("m15dfcback")).toBe("m15dfcback");
     for (let rows = 0; rows <= 7; rows += 1) {
       const pick = rows >= TALL_WALKER_MIN_ROWS ? "m15borderlesspwtall" : "m15borderlesspw";
       expect(walkerRowsTwinFor("m15borderlesspw", rows), String(rows)).toBe(pick);
       expect(walkerRowsTwinFor("m15borderlesspwtall", rows), String(rows)).toBe(pick);
-      expect(walkerRowsTwinFor("m15pw", rows)).toBe("m15pw");
+      expect(walkerRowsTwinFor("m15pw", rows)).toBe(rows >= TALL_WALKER_MIN_ROWS ? "m15pwtall" : "m15pw");
+      expect(walkerRowsTwinFor("mh2sketchpw", rows)).toBe("mh2sketchpw");
       // The kind-keyed creator rule reads the same pair, for its kind only.
       expect(walkerRowsFrameFor("planeswalker", "m15borderlesspw", rows)).toBe(pick);
       expect(walkerRowsFrameFor("creature", "m15borderlesspw", rows)).toBe("m15borderlesspw");

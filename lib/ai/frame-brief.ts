@@ -33,8 +33,11 @@ import {
   subtypeFrameFor,
   subtypesSay,
   templateIsBasicOnly,
+  TALL_WALKER_MIN_ROWS,
+  walkerRowsFrameFor,
   templateRefusesKind,
 } from "@/lib/creator/card-kinds";
+import { walkerRowTwinsOf } from "@/lib/cards/walker-row-twins";
 import { eraForTemplate } from "@/lib/creator/frame-picker";
 import { frameChoicesForType, resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
@@ -192,11 +195,16 @@ export function frameBrief(
     );
   }
 
-  // Walker rows (the borderless planeswalker's two boxes).
+  // Walker rows (the planeswalker's two boxes: the borderless walker's,
+  // 4.33, and the bordered one's, TODO 4.7's tall walker). The regular box
+  // asks for two or three only where its tall twin could take a fourth row
+  // off it — published in a colour the design may have (movesTo); until
+  // then it takes four, as before.
   if (kind === "planeswalker") {
     if (isRowDress(kind, template)) parts.push("It has FOUR or more loyalty abilities, one per line.");
-    else if (hasRowDress(kind, template)) parts.push("It has two or three loyalty abilities, one per line.");
-    else parts.push("It has two to four loyalty abilities, one per line.");
+    else if (hasRowDress(kind, template) && movesTo(walkerRowsFrameFor(kind, template, TALL_WALKER_MIN_ROWS))) {
+      parts.push("It has two or three loyalty abilities, one per line.");
+    } else parts.push("It has two to four loyalty abilities, one per line.");
   }
 
   // The card's colour, when it is free: one the frame is published in.
@@ -318,8 +326,10 @@ export function frameMoveNotice(input: {
         ? `Its text needs the tall text box, ${where}`
         : `Its text needs the text box, ${where}`;
   }
-  if (landed === "m15borderlesspwtall") return `It has four or more loyalty abilities, ${where}`;
-  if (picked === "m15borderlesspwtall") return `It has fewer than four loyalty abilities, ${where}`;
+  // A walker's two boxes (walkerRowTwinsOf: the borderless pair, 4.33; the
+  // bordered pair, TODO 4.7's tall walker).
+  if (walkerRowTwinsOf(landed)?.tall === landed) return `It has four or more loyalty abilities, ${where}`;
+  if (walkerRowTwinsOf(picked)?.tall === picked) return `It has fewer than four loyalty abilities, ${where}`;
   if (getFrameProfile(picked).textless && !getFrameProfile(landed).textless) return `It has rules text, ${where}`;
   return `Its words call for another frame, ${where}`;
 }

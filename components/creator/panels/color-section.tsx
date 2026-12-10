@@ -51,6 +51,7 @@ export function ColorSection({
   otherFaceFor,
   colorlessDisabledReason = null,
   plainLandMaster,
+  pairsOn,
   autoClose = true,
   testId,
 }: {
@@ -85,6 +86,10 @@ export function ColorSection({
    *  Multicolor chip is gated in — and its tile paints — that master `c`,
    *  as the card does (frameGateColors). */
   plainLandMaster?: true;
+  /** The "Two colours" row shows though `template` draws no pairs: a walker
+   *  on a tall box whose regular twin does (a pair picked there takes the
+   *  card back onto it — TODO 4.7's tall walker). */
+  pairsOn?: true;
   autoClose?: boolean;
   testId?: string;
 }) {
@@ -92,7 +97,7 @@ export function ColorSection({
   // multicolour card picks its PAIR in the "Two colours" row, pre-filled
   // from the cost (owner decision 2026-09-29, useTwoColorPairFollow).
   // Nowhere else the row shows.
-  const drawsPairs = frameAnatomyOf(template).twoColor.length > 0;
+  const drawsPairs = pairsOn === true || frameAnatomyOf(template).twoColor.length > 0;
   const pair = twoColorPairOf(selection);
   // The master a colour paints on a frame — its own key, but a two-colour
   // Expedition's plain land master `c` (TODO 4.11): the chip is gated in it

@@ -3535,6 +3535,47 @@ const M15BORDERLESSPWTALL: FrameProfile = {
   loyaltyRows: M15BORDERLESSPWTALL_WALKER.loyaltyRows,
   loyalty: M15BORDERLESSPWTALL_WALKER.loyalty,
 };
+// The BORDERED planeswalker's tall twin (TODO 4.7's tall walker, the
+// prerequisite of 5.13f): Card Conjurer's 'Tall' planeswalker pack
+// (packPlaneswalkerTall.js) — m15pw's drawing with the type bar and the
+// ability window's top TALL_WALKER_SHIFT_PCT higher, for four printed
+// ability rows or more, as the prints set them (Teferi, Master of Time M21
+// #75; Liliana, Dreadhorde General WAR #97; The Wandering Emperor NEO #42).
+// The title bar, the barrel window's top, the rail, the shield, the foot
+// and the bottom bar are m15pw's rows; the type slot, the set symbol and the
+// rules box's top move up with the bar (the tall borderless walker's
+// rule), and its walker anatomy is m15pw's — the cream stripes and
+// backdrop, the shield cut from its own masters. The rows pick it
+// (lib/cards/walker-row-twins.ts WALKER_ROW_TWINS), never a pick.
+const M15PWTALL_WALKER = walkerAnatomy({
+  shield: ccWalkerShield("/frames/m15pwtall/loyalty/{color}.png"),
+  stripes: { a: "rgba(244,238,226,0.78)", b: "rgba(229,221,202,0.78)" },
+  badgeTextHex: WALKER_BADGE_TEXT_HEX,
+  maxSizePct: WALKER_MAX_SIZE_PCT,
+  rulesBackdropHex: "rgba(244,238,226,0.72)",
+});
+const M15PWTALL: FrameProfile = {
+  ...M15PW,
+  label: "M15 Planeswalker, tall",
+  // The art fills the window from m15pw's top to under the box (m15pw's
+  // slot). Its centre (1066 px) falls on the type bar the tall walker moved
+  // up to 1022–1176 px, so the art-window check is told where the window
+  // is — the middle of the barrel window (616 px), as on the sketch walker.
+  artWindowSeed: { leftPct: 50, topPct: (616 / 2100) * 100 },
+  type: { ...M15PW.type, rect: { ...M15PW.type.rect, topPct: M15PW.type.rect.topPct - TALL_WALKER_SHIFT_PCT } },
+  symbolRect: { ...M15PW.symbolRect!, topPct: M15PW.symbolRect!.topPct - TALL_WALKER_SHIFT_PCT },
+  rules: {
+    ...M15PW.rules,
+    ...M15PWTALL_WALKER.rulesPatch,
+    rect: {
+      ...M15PW.rules.rect,
+      topPct: M15PW.rules.rect.topPct - TALL_WALKER_SHIFT_PCT,
+      heightPct: M15PW.rules.rect.heightPct + TALL_WALKER_SHIFT_PCT,
+    },
+  },
+  loyaltyRows: M15PWTALL_WALKER.loyaltyRows,
+  loyalty: M15PWTALL_WALKER.loyalty,
+};
 
 // Alpha Land — the 1993 frame's land variant ({color}lcard from
 // magic-agclassic.mse-style, re-cut by the same build-alpha-frames.mjs):
@@ -9883,6 +9924,18 @@ export const M15PW_HOLO_STAMP: FrameOverlaySlot = {
   stamp: { shape: "oval", oval: M15PW_HOLO_STAMP_OVAL, keepOut: M15PW_HOLO_STAMP_KEEP_OUT },
 };
 
+/** The tall planeswalker's notch (TODO 4.7's tall walker): M15PW_HOLO_STAMP
+ *  through its own pieces, the same recipe over the tall masters' bars —
+ *  m15pw's bytes on w u b r g m (the pack's bar is m15pw's there), the
+ *  colourless walker's cooler silver on c. */
+export const M15PWTALL_HOLO_STAMP: FrameOverlaySlot = {
+  ...M15PW_HOLO_STAMP,
+  assetPathTemplate: "/frames/m15pwtallholostamp/{key}.png",
+  // The colour keys alone: the tall box draws no pair masters yet (its
+  // pairs are a later step), so no pair notch is published.
+  keys: ["w", "u", "b", "r", "g", "m", "c"],
+};
+
 /** The planeswalker's collector slot: M15's, with the © slot ALWAYS on line
  *  2. Every walker master draws the loyalty shield's outline itself (x
  *  1202–1427, y 1847–1984 px on all seven colour keys), so a walker saved
@@ -11610,6 +11663,17 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     collector: M15PW_COLLECTOR,
     twoColorMasters: ["split", "hybrid"],
     pairPlates: true,
+  },
+  // Its tall twin (TODO 4.7's tall walker): the same see-through colourless
+  // master (the pack's artifact frame, α ≈ 166) under one picture, the
+  // collector line on m15pw's rows, and its own stamp notch — the bar under
+  // it is m15pw's on every colour but the colourless walker's cooler silver
+  // (M15PWTALL_HOLO_STAMP). Additions, opt-in per card.
+  m15pwtall: {
+    ...M15PWTALL,
+    underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: UNDER_FRAME_RECT },
+    overlays: [M15PWTALL_HOLO_STAMP],
+    collector: M15PW_COLLECTOR,
   },
   // The white border (TODO 4.30b; `whiteBorder`, opt-in per card —
   // FrameStyle.border): Unlimited's, on these two PROFILES entries only

@@ -5,7 +5,7 @@ import snapshot from "./fixtures/prod-verified-frames-2026-11-22.json";
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
-import { FRAME_COLOR_KEYS, isPickOnlyFrame } from "@/lib/creator/card-kinds";
+import { FRAME_COLOR_KEYS, TALL_WALKER_MIN_ROWS, isPickOnlyFrame, walkerRowCount } from "@/lib/creator/card-kinds";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
 import { importFramePlan, type ImportFramePlan } from "@/lib/creator/import-frame-choice";
 import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
@@ -127,6 +127,12 @@ function record(): { rows: Record<string, string>; named: Set<string>; newFrame:
       // MKM #1 prints after the recording — the colourless Case's rows are
       // tests/unit/scryfall/class-case-imports.test.ts's.
       if (match?.signature === "case/2015" && card.layout === "case" && (card.colors ?? []).length === 0) newFrame.add(key);
+      // …and the bordered tall walker (TODO 4.7's tall walker): a walker
+      // with four printed rows or more, whatever rule names its frame, is
+      // preselected onto its tall box where that is ticked (the chooser
+      // judges the rows, walkerRowsFrameFitsWhere) —
+      // tests/unit/scryfall/walker-tall-imports.test.ts pins those rows.
+      if (patch.kind === "planeswalker" && walkerRowCount({ rulesText: patch.rules_text }) >= TALL_WALKER_MIN_ROWS) newFrame.add(key);
       if (["gold", "silver"].includes((card.border_color ?? "").toLowerCase())) coloured.set(key, patch.frame_template ?? "");
       // …and an UNLIMITED printing on the 1993 frame (TODO 4.30b): the pair
       // draws its white now — the 2ED rows alone; Revised's and every later
@@ -171,7 +177,7 @@ const REPRINT = new Set<string>(["retroreprint", "retrolandreprint"]);
  *  Universes Beyond Vehicle, a 4.25 follow-up — its 44 printings land on it
  *  once it is verified, main's Vehicle frame until then:
  *  tests/unit/scryfall/ub-vehicle-imports.test.ts). */
-const NEW_FRAMES = new Set<string>(["fuse", "m15mutate", "classnyx", "casenyx", "m15ubvehicle"]);
+const NEW_FRAMES = new Set<string>(["fuse", "m15mutate", "classnyx", "casenyx", "m15ubvehicle", "m15pwtall"]);
 /** The futureshifted printings TODO 4.15b drew after the recording (Ghostfire,
  *  Dryad Arbor and the duals, FUT and The List). */
 const FUTURE_FOLLOW_UP_LOOKS = new Set<string>(["fut-115", "fut-174", "fut-175", "fut-176", "fut-177", "fut-178", "fut-179", "plst-FUT-174"]);

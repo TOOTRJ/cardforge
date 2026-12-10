@@ -354,7 +354,10 @@ function sampleFrameStyle(template: FrameTemplate): { template: FrameTemplate; c
 export function sampleFramePreview(template: FrameTemplate, colorKey: FrameColorKey) {
   const isLand = template.endsWith("land");
   const isToken = template.includes("token");
-  const isPw = template === "m15pw";
+  // (…and its tall twin, TODO 4.7's tall walker: four rows, so the walk
+  // stays on the box it verifies — the rows pick it.)
+  const isPwTall = template === "m15pwtall";
+  const isPw = template === "m15pw" || isPwTall;
   const isBattle = template === "battle";
   // Split/aftermath halves are spells — a 3/3 creature front would hide the
   // very geometry (no P/T, spell type line) the frame is verified for.
@@ -508,7 +511,9 @@ export function sampleFramePreview(template: FrameTemplate, colorKey: FrameColor
     subtypes: isLand || isPw || isSpellHalf ? [] : ["Sample"],
     rarity: "rare",
     colorIdentity: SAMPLE_COLOR_IDENTITY[colorKey],
-    rulesText: isPw
+    rulesText: isPwTall
+      ? "Sample static ability for the first row.\n+1: Draw a card.\n-2: Sample text for the middle row.\n-7: A longer emblem line to fill the last row."
+      : isPw
       ? "+1: Draw a card.\n-2: Sample text for the middle row.\n-7: A longer emblem line to fill the last row."
       : isFuse
         ? `Sample ability text sized to fill the rules box.\n${FUSE_LINE_TEXT}`

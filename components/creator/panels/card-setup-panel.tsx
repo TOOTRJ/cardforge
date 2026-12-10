@@ -80,7 +80,10 @@ import {
   toggleTokenWord,
   tokenFrameFor,
   walkerRowCount,
+  walkerRowsFrameWhere,
+  walkerTallStandIn,
   walkerRowsFrameFor,
+  TALL_WALKER_MIN_ROWS,
   tokenPickerWordsOf,
   typeLineHasWord,
   typeWordBaseFor,
@@ -95,6 +98,7 @@ import {
 import { KIND_PICKER_KINDS, kindPickerChip } from "@/lib/creator/card-kinds";
 import { EmblemChoice } from "@/components/creator/panels/emblem-choice";
 import { isFrameComboAvailable, verifiedKeysForType } from "@/lib/cards/frame-availability";
+import { walkerTallAvailable } from "@/lib/creator/walker-tall";
 import {
   COMING_SOON_ERAS,
   DEFAULT_FRAME_TEMPLATE,
@@ -522,8 +526,17 @@ export function CardSetupPanel({
           // the full-art design, its height too (TODO 4.48): say so beside
           // the chips, and that picking one keeps it.
           const textBoxFollows = variationChoices.some((c) => isTextBoxDress(kind, c.template));
-          // …and the borderless walker's tall box follows the rows (4.33).
-          const rowsFollow = variationChoices.some((c) => hasRowDress(kind, c.template));
+          // …and the walker's tall box follows the rows (4.33: the
+          // borderless walker; TODO 4.7's tall walker: the bordered one,
+          // whose Standard chip is the base itself).
+          // Said only where a tall box is published in the card's colour
+          // (the #896 check, N6): short of it the regular box takes every
+          // row, as before the tall one existed.
+          const rowsFollow = [base, ...variationChoices.map((c) => c.template)].some((template) => {
+            if (!hasRowDress(kind, template)) return false;
+            const tall = walkerRowsFrameFor(kind, template, TALL_WALKER_MIN_ROWS);
+            return isFrameComboAvailable(tall, gateKeyFor(tall), verifiedKeys);
+          });
           const heightFollows = variationChoices.some((c) => isTokenHeightDress(kind, c.template));
 
           const frameSummary =
@@ -594,10 +607,26 @@ export function CardSetupPanel({
                     toughness: getValues("toughness"),
                   }),
                 );
-            const next = walkerRowsFrameFor(
+            // …and while the tall box isn't published in the card's colour
+            // its regular twin stands in (TODO 4.7's tall walker: the #896
+            // check, B1 — a four-row walker picking Planeswalker keeps its
+            // colour and is told nothing, as on main).
+            const next = walkerRowsFrameWhere(
               kind,
               dressed,
               walkerRowCount({ editorRows: getValues("loyalty_abilities"), rulesText: getValues("rules_text") }),
+              // (…nor where the card wears the two-colour dress the tall box
+              // doesn't draw yet: the walker pairs are m15pw's.)
+              // (…and a Multicolor card whose cost names the pair it will
+              // wear there: walkerPairOf.)
+              (template) =>
+                walkerTallAvailable(template, {
+                  colorKey: gateKeyFor(template),
+                  verifiedKeys,
+                  colors: colorIdentity,
+                  twoColor: twoColorOn === true,
+                  cost: getValues("cost"),
+                }),
             );
             // The arch's tall box (TODO 4.55) not published in the colour:
             // its regular text box stands in (archTallStandIn).
@@ -874,8 +903,8 @@ export function CardSetupPanel({
                         ) : null}
                         {rowsFollow ? (
                           <p className="text-[11px] leading-4 text-subtle">
-                            The borderless planeswalker takes its tall box at four abilities or
-                            more, as the printed ones do.
+                            A planeswalker takes its tall box at four abilities or more, as the
+                            printed ones do.
                           </p>
                         ) : null}
                       </div>
@@ -900,6 +929,12 @@ export function CardSetupPanel({
           <ColorSection
             summary={colorSummary}
             template={normalizeFrameTemplate(watchedTemplate)}
+            // A walker on a tall box that draws no pairs while its regular
+            // twin does (TODO 4.7's tall walker, the #896 re-check R4): the
+            // "Two colours" row shows there too, and a pair picked takes the
+            // card back to the regular box's pair dress (the row follow) —
+            // the same card whatever the order it was built in.
+            pairsOn={walkerPairsOn(kind, normalizeFrameTemplate(watchedTemplate))}
             // A double-faced front may be colourless only with "Artifact"
             // on its type line (design D2: the body's `c` is the artifact
             // stand-in; the modal front's see-through `c` once ticked, TODO
@@ -1064,4 +1099,14 @@ export function TokenBackTypeSection() {
       }}
     />
   );
+}
+
+/** True when the "Two colours" row shows for a walker on `template`: the
+ *  frame draws pairs, or it is a TALL walker box (no pairs yet) whose
+ *  regular twin does — a pair picked there moves the card back onto that
+ *  twin (TODO 4.7's tall walker). Undefined: ColorSection's own rule. */
+function walkerPairsOn(kind: CardKind, template: FrameTemplate): true | undefined {
+  if (kind !== "planeswalker") return undefined;
+  const regular = walkerTallStandIn(template);
+  return regular && frameAnatomyOf(regular).twoColor.length > 0 ? true : undefined;
 }
