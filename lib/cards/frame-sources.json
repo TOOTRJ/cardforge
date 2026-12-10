@@ -4936,6 +4936,172 @@
       "no plates of its own: a land creature draws m15ub's (the profile's plateAssetPathTemplate; c = the grey 'Colorless' plate, the colourless land's)"
     ]
   },
+  "extendedartubvehicle": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packUBExtendedArt.js 'Universes Beyond (Extended art)' (Card Conjurer's Universes Beyond group): 1500 × 2100 native, the regular M15 pack's masks, the extended art window and black type bar; its 'Vehicle Frame' (m15/ub/extended/v.png — creator-23.js cardFrameProperties draws a Vehicle this way)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "colors": {
+      "w": [
+        "img/frames/m15/ub/extended/v.png",
+        "img/frames/m15/ub/extended/w.png replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/w.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/w.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "img/frames/m15/ub/extended/w.png replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "u": [
+        "img/frames/m15/ub/extended/v.png",
+        "img/frames/m15/ub/extended/u.png replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/u.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/u.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "img/frames/m15/ub/extended/u.png replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "b": [
+        "img/frames/m15/ub/extended/v.png",
+        "img/frames/m15/ub/extended/b.png replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/b.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/b.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "img/frames/m15/ub/extended/b.png replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "r": [
+        "img/frames/m15/ub/extended/v.png",
+        "img/frames/m15/ub/extended/r.png replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/r.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/r.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "img/frames/m15/ub/extended/r.png replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "g": [
+        "img/frames/m15/ub/extended/v.png",
+        "img/frames/m15/ub/extended/g.png replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/g.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/g.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "img/frames/m15/ub/extended/g.png replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "c": [
+        "img/frames/m15/ub/extended/v.png",
+        "img/frames/m15/ub/extended/a.png replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/a.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/a.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "img/frames/m15/ub/extended/a.png replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "m": [
+        "img/frames/m15/ub/extended/v.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "wu": [
+        "img/frames/m15/ub/extended/v.png",
+        "(img/frames/m15/ub/extended/w.png | img/frames/m15/ub/extended/u.png across procedural:ramp(45→57 %W)) replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "(img/frames/m15/ub/extended/w.png | img/frames/m15/ub/extended/u.png across procedural:ramp(40→60 %W)) replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "wb": [
+        "img/frames/m15/ub/extended/v.png",
+        "(img/frames/m15/ub/extended/w.png | img/frames/m15/ub/extended/b.png across procedural:ramp(45→57 %W)) replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "(img/frames/m15/ub/extended/w.png | img/frames/m15/ub/extended/b.png across procedural:ramp(40→60 %W)) replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "ub": [
+        "img/frames/m15/ub/extended/v.png",
+        "(img/frames/m15/ub/extended/u.png | img/frames/m15/ub/extended/b.png across procedural:ramp(45→57 %W)) replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "(img/frames/m15/ub/extended/u.png | img/frames/m15/ub/extended/b.png across procedural:ramp(40→60 %W)) replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "ur": [
+        "img/frames/m15/ub/extended/v.png",
+        "(img/frames/m15/ub/extended/u.png | img/frames/m15/ub/extended/r.png across procedural:ramp(45→57 %W)) replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "(img/frames/m15/ub/extended/u.png | img/frames/m15/ub/extended/r.png across procedural:ramp(40→60 %W)) replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "br": [
+        "img/frames/m15/ub/extended/v.png",
+        "(img/frames/m15/ub/extended/b.png | img/frames/m15/ub/extended/r.png across procedural:ramp(45→57 %W)) replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "(img/frames/m15/ub/extended/b.png | img/frames/m15/ub/extended/r.png across procedural:ramp(40→60 %W)) replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "bg": [
+        "img/frames/m15/ub/extended/v.png",
+        "(img/frames/m15/ub/extended/b.png | img/frames/m15/ub/extended/g.png across procedural:ramp(45→57 %W)) replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "(img/frames/m15/ub/extended/b.png | img/frames/m15/ub/extended/g.png across procedural:ramp(40→60 %W)) replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "rg": [
+        "img/frames/m15/ub/extended/v.png",
+        "(img/frames/m15/ub/extended/r.png | img/frames/m15/ub/extended/g.png across procedural:ramp(45→57 %W)) replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "(img/frames/m15/ub/extended/r.png | img/frames/m15/ub/extended/g.png across procedural:ramp(40→60 %W)) replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "rw": [
+        "img/frames/m15/ub/extended/v.png",
+        "(img/frames/m15/ub/extended/r.png | img/frames/m15/ub/extended/w.png across procedural:ramp(45→57 %W)) replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "(img/frames/m15/ub/extended/r.png | img/frames/m15/ub/extended/w.png across procedural:ramp(40→60 %W)) replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "gw": [
+        "img/frames/m15/ub/extended/v.png",
+        "(img/frames/m15/ub/extended/g.png | img/frames/m15/ub/extended/w.png across procedural:ramp(45→57 %W)) replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "(img/frames/m15/ub/extended/g.png | img/frames/m15/ub/extended/w.png across procedural:ramp(40→60 %W)) replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ],
+      "gu": [
+        "img/frames/m15/ub/extended/v.png",
+        "(img/frames/m15/ub/extended/g.png | img/frames/m15/ub/extended/u.png across procedural:ramp(45→57 %W)) replacing through img/frames/m15/regular/m15MaskRules.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskTitle.png",
+        "img/frames/m15/ub/extended/m.png replacing through img/frames/m15/regular/m15MaskType.png",
+        "(img/frames/m15/ub/extended/g.png | img/frames/m15/ub/extended/u.png across procedural:ramp(40→60 %W)) replacing through img/frames/m15/regular/m15MaskPinlineSuper.png"
+      ]
+    },
+    "sourceTones": {
+      "img/frames/m15/ub/extended/g.png": {
+        "table": "UB_EXTENDED_PRINT_TONES.g",
+        "title": "through img/frames/m15/regular/m15MaskTitle.png: × 1.087 / 1.000 / 1.085 (173, 211, 165 → 188, 211, 179), fading to × 1.021 on every channel at white"
+      },
+      "img/frames/m15/ub/extended/m.png": {
+        "table": "UB_EXTENDED_PRINT_TONES.m",
+        "title": "through img/frames/m15/regular/m15MaskTitle.png: × 0.992 / 0.969 / 0.860 (241, 227, 157 → 239, 220, 135), fading to × 0.969 on every channel at white",
+        "rules": "through img/frames/m15/regular/m15MaskRules.png: × 0.980 / 0.967 / 0.925 (249, 242, 213 → 244, 234, 197), fading to × 0.967 on every channel at white"
+      },
+      "img/frames/m15/ub/extended/u.png": {
+        "table": "UB_EXTENDED_PRINT_TONES.u",
+        "title": "through img/frames/m15/regular/m15MaskTitle.png: × 1.084 / 1.010 / 0.996 (166, 208, 239 → 180, 210, 238), fading to × 1.022 on every channel at white"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/m15/regular/m15MaskPinlineSuper.png",
+      "img/frames/m15/regular/m15MaskRules.png",
+      "img/frames/m15/regular/m15MaskTitle.png",
+      "img/frames/m15/regular/m15MaskType.png",
+      "img/frames/m15/ub/extended/a.png",
+      "img/frames/m15/ub/extended/b.png",
+      "img/frames/m15/ub/extended/g.png",
+      "img/frames/m15/ub/extended/m.png",
+      "img/frames/m15/ub/extended/r.png",
+      "img/frames/m15/ub/extended/u.png",
+      "img/frames/m15/ub/extended/v.png",
+      "img/frames/m15/ub/extended/w.png"
+    ],
+    "notes": [
+      "every key = the pack's bronze 'Vehicle Frame' (m15/ub/extended/v.png) WHOLE, then the colour's rules box, title bar, type bar and pinline REPLACING it through the pack's Rules, Title, Type and Pinline masks (UB_EXTENDED_MASK: the regular M15 pack's, its 'Super' Pinline) — colourless: the pack's artifact frame (a.png), as extendedartub's c; m15ubvehicle's recipe over the extended files, native 1500x2100",
+      "the frame drawn WHOLE, not through the Border and Frame masks as Card Conjurer draws it: their union leaves out the REGULAR art window, into which the extended files paint the title bar's and the type bar's shade over the art (rows 176–240 and 1150–1318) — through the masks that shade was lost and the masks' meeting edges left ≈18,000 pixels part-transparent; and the colour's regions REPLACE the frame's (replacing), since the extended type bar is see-through black (α 118–212) that doubled when drawn over the frame's own — so each master is extendedartub's of the same key everywhere but the bronze frame field",
+      "toned onto the prints (UB_EXTENDED_PRINT_TONES through UB_EXTENDED_SOURCE_TONES, recorded under sourceTones): the pack's paint is the accurate Universes Beyond pack's value for value, so the bordered family's tone pass carries over — the green title bar (g.png, gl.png), the gold title bar and text box (m.png, ml.png) and the land-grey title bar and text box (l.png) — plus the blue title bar (u.png, ul.png: 14 lighter in red on the prints), each multiplied by its gain through the pack's own Title and Rules masks as the FILE is loaded; the black type bar, the frame field, the pinline, the border and every other colour as Card Conjurer drew them",
+      "the pack's seams sealed (sealUbExtendedSeams): ~790 hairline pixels at α 98–254 where its layers don't quite meet — the title bar's caps and the text box's side rims, the same pixels on every file — made opaque outside the art slot's rows 176–1318, their colour kept, so no #101015 hairline shows (no print has one) and the caps' seam no longer runs into the window's shade above the art slot (7.6); the window and the type bar's shade as drawn",
+      "two-colour pair masters (TODO 4.25): 4.6b's recipe (twoColorRecipe; the untilted ramps of scripts/lib/pair-ramp.mjs) over the pack's own files through its own masks (UB_EXTENDED_MASK: the regular M15 pack's six, its 'Super' Pinline). <pair> = the bronze Vehicle frame + border, GOLD title and type bars (m.png), the split text box and pinline — m15ubvehicle's pair recipe over the extended files (ACR #167 Jackdaw); no hybrid dress",
+      "no plates of its own: the profile draws m15ubvehicle's toned brown plate (/frames/m15ubvehicle/pt, the same m15/ub/pt/v.png under every key) with white digits"
+    ]
+  },
   "extendedcrown": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",
