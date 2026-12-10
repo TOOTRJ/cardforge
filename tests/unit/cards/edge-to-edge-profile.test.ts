@@ -233,7 +233,7 @@ describe("the set symbol's keyline on a dark type bar (4.32, owner evidence 2026
   // …and the borderless textless frame (TODO 4.37), on m15borderless's bars.
   // …and the Room (TODO 4.27): its shared type bar is a translucent dark
   // face over the art (DSK #43's uncommon symbol, keylined on print).
-  const BORDERLESS = ["fullart", "m15borderless", "m15borderlessartifact", "m15borderlessland", "extendedart", "extendedartland", "extendedartstation", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartnyx", "extendedartsnow", "m15borderlessstation", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback", "m15borderlesstextless", "room"];
+  const BORDERLESS = ["fullart", "m15borderless", "m15borderlessartifact", "m15borderlessland", "extendedart", "extendedartland", "extendedartstation", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartnyx", "extendedartsnow", "m15borderlessstation", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback", "m15borderlesstextless", "room"];
 
   // The Ixalan parchment land back (TODO 5.8) rings its symbol in BLACK —
   // the same eight layers — over the parchment and the art's torn edge.

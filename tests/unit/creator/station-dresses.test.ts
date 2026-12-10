@@ -67,7 +67,8 @@ describe("the gate: a Spacecraft only", () => {
     // Vehicle, TODO 4.25 follow-up: a pick-only Vehicle dress —
     // tests/unit/creator/ub-vehicle-frame.test.ts.)
     expect(FRAME_TEMPLATE_VALUES.filter(isPickOnlyDress)).toEqual(
-      ["m15ubvehicle", "m15borderlessstation", "classnyx", "casenyx", "extendedartstation"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)),
+      // (…and its extended-art dress, a 4.25 follow-up: a pick too.)
+      ["m15ubvehicle", "extendedartubvehicle", "m15borderlessstation", "classnyx", "casenyx", "extendedartstation"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)),
     );
     expect(isPickOnlyDress("m15station")).toBe(false);
     expect(isPickOnlyDress("m15vehicle")).toBe(false);

@@ -123,8 +123,9 @@ describe("bake path = preview path", () => {
     // and the hybrid split).
     // …and the Universes Beyond Vehicle's 10 (a 4.25 follow-up: m15ubartifact's split).
     // …and the 2015 planeswalker's 20 (the walker pairs: the rim split, gold and hybrid).
+    // …and the extended-art Universes Beyond Vehicle's 10 (a 4.25 follow-up: the split).
     // …and the double-faced walker bodies' 60 (TODO 5.13g: the split on each of the six).
-    expect(pairKeys).toBe(770);
+    expect(pairKeys).toBe(780);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's
@@ -203,8 +204,9 @@ describe("bake path = preview path", () => {
                 : template === "m15pwtall"
                 ? // …and its tall twin's (TODO 4.7's tall walker).
                   "m15pwtallholostamp"
-                : template === "extendedartub" || template === "extendedartubland"
-                ? // The Universes Beyond extended-art dress's own piece (4.25).
+                : template === "extendedartub" || template === "extendedartubland" || template === "extendedartubvehicle"
+                ? // The Universes Beyond extended-art dress's own piece (4.25; and its
+                  // Vehicle's, a 4.25 follow-up).
                   "extendedartubholostamp"
                 : ub
                   ? "m15ubholostamp"
@@ -302,8 +304,9 @@ describe("bake path = preview path", () => {
                   "fullartcrown"
                 : template === "extendedart" || template === "extendedartland" || template === "extendedartstation" || template === "extendedartprepare"
                 ? "extendedcrown"
-                : template === "extendedartub" || template === "extendedartubland"
-                ? // The Universes Beyond extended-art floating crown (4.25).
+                : template === "extendedartub" || template === "extendedartubland" || template === "extendedartubvehicle"
+                ? // The Universes Beyond extended-art floating crown (4.25; and its
+                  // Vehicle's, a 4.25 follow-up).
                   "extendedartubcrown"
                 : template === "extendedartnyx"
                 ? // Extended art's Nyx crown: the band with the starfield strip (4.72).
@@ -467,7 +470,9 @@ describe("bake path = preview path", () => {
     // …and the transform planeswalker front's (TODO 5.13b): m15pw's piece
     // under its own six colour keys — no `c` (no colourless walker face) —
     // and m15pw's ten pair notches since 5.13g.
-    expect(notches).toBe(7 + 6 + 10 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
+    // …and the extended-art Universes Beyond Vehicle's (a 4.25 follow-up):
+    // extendedartub's slot whole, its 8 bar keys + 10 pairs.
+    expect(notches).toBe(7 + 6 + 10 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10) + (8 + 10));
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

@@ -190,6 +190,15 @@ const isClassCaseCard = (card: ScryfallCard) => card.layout === "class" || card.
  *  frame isn't verified — and by mutate-imports.test.ts. */
 const isMutateFramePrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).onceVerified === "m15mutate";
 
+/** An extended-art Universes Beyond Vehicle (the 4.25 follow-up's
+ *  extended-art leftover, 2026-12-10): its own rule (`ub/extendedart/vehicle`)
+ *  names the extended-art Universes Beyond Vehicle frame — its ANSWER moves
+ *  on every list and, where that frame is verified, its landing. Those
+ *  printings are held to main by tests/unit/scryfall/ub-extended-vehicle
+ *  -imports.test.ts instead: with the rule taken out every fixture printing
+ *  lands as with it wherever the frame isn't verified. */
+const isUbExtendedVehiclePrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).signature === "ub/extendedart/vehicle";
+
 /** A fuse printing's outcome as origin/main made it, on this tree (TODO
  *  4.7's fuse, its AI PR — owner Q14 (a): a printing's remix lands where its
  *  import lands; main read the verified combos WITHOUT the fuse dress on
@@ -254,6 +263,8 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const fuseMoves: string[] = [];
     /** Mutate printings of the 2020 design (isMutateFramePrinting). */
     const mutateMoves: string[] = [];
+    /** Extended-art Universes Beyond Vehicles (isUbExtendedVehiclePrinting). */
+    const ubExtendedVehicleMoves: string[] = [];
     const strangers: string[] = [];
     const wrong: string[] = [];
     let list = 0;
@@ -268,6 +279,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         if (asMain === main.outcomes[key]) classCaseMoves.push(key);
         else if (asMainFuse === main.outcomes[key]) fuseMoves.push(key);
         else if (isMutateFramePrinting(card)) mutateMoves.push(key);
+        else if (isUbExtendedVehiclePrinting(card)) ubExtendedVehicleMoves.push(key);
         else moved.push(key);
       }
       const keys = listKeysIn(outcome);
@@ -343,6 +355,12 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // list-stamp-printings.json and 19 in cards/fixtures/
     // reference-printings.json — every one carried main's record.)
     expect(mutateMoves.length).toBe(106);
+    // (Every fixture copy of the 14 extended-art Universes Beyond Vehicles:
+    // ub-vehicle-printings.json's 14, the frame's eight references in
+    // reference-printings.json and PIP #964 / WHO #1046 in the extended-art
+    // fixture — every one's answer moved, its landing nowhere but on the
+    // new frame.)
+    expect(ubExtendedVehicleMoves.length).toBe(24);
     expect(strangers).toEqual([]);
     expect(wrong).toEqual([]);
     // Every List printing the fixtures hold (fixtures/list-stamp-printings.json

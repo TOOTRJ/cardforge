@@ -289,6 +289,10 @@ const DOCUMENTED_NULLS = new Set([
   // (Scryfall 2026-11-25) are two-colour, colourless or a white, blue or
   // black land — no land that makes red or green mana alone.
   "extendedartubland/r", "extendedartubland/g",
+  // …and its Vehicle's extended-art dress (a 4.25 follow-up): its 14
+  // printings (Scryfall 2026-12-10) are colourless, white, black, red or
+  // u|r — no blue or green extended-art Universes Beyond Vehicle.
+  "extendedartubvehicle/u", "extendedartubvehicle/g",
   // The Universes Beyond Vehicle (TODO 4.25 follow-up): its 44 printings
   // (Scryfall 2026-12-06) are colourless, white, blue, black, red or u|r —
   // no green Universes Beyond Vehicle was printed.

@@ -148,7 +148,8 @@
   { "template": "m15pwdfcback", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows"], "reason": "TODO 5.13b: a NEW template — the 2022+ transform PLANESWALKER back body (dark bars, the ▼ at the right): m15pw's loyalty shield and ability rows; never a card's own template. An addition." },
   { "template": "m15pwmdfcfront", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows", "dfcFront"], "reason": "TODO 5.13c (research 2026-12-05, owner answers Q1–Q11 as recommended): a NEW template — the MODAL walker FRONT body (PipGlyph's own masters: the published m15pw masters with the published m15mdfcfront housing and flipside strip grafted in): m15pw's walker anatomy (the shield and the ability rows, which end at the strip's top — owner Q6) on a modal front. Declared with no row in lib/cards/dfc.ts's tables until the editor's walker faces (5.13d): nothing is offered. An addition: no stored card sits on it." },
   { "template": "m15pwmdfcback", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows"], "reason": "TODO 5.13c: a NEW template — the MODAL walker BACK body (the published m15pw masters, their bars darkened as the modal back darkens its own, with the published m15mdfcback housing and light strip grafted in): m15pw's walker anatomy on a modal back; never a card's own template. An addition: no stored card sits on it." },
-  { "template": "m15pwtall", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows"], "reason": "TODO 4.7's tall walker (4.7-tall of the double-faced walker plan, owner 2026-12-09): a NEW template — the bordered planeswalker's TALL box (Card Conjurer 'Tall', frames bucket only): m15pw's profile with the type bar and the box's top 138 px higher — the walker's capabilities. The Planeswalker kind's alone; m15pw's row twin (WALKER_ROW_TWINS: the rows pick it, never a pick of its own). An addition: no stored card sits on it." }
+  { "template": "m15pwtall", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows"], "reason": "TODO 4.7's tall walker (4.7-tall of the double-faced walker plan, owner 2026-12-09): a NEW template — the bordered planeswalker's TALL box (Card Conjurer 'Tall', frames bucket only): m15pw's profile with the type bar and the box's top 138 px higher — the walker's capabilities. The Planeswalker kind's alone; m15pw's row twin (WALKER_ROW_TWINS: the rows pick it, never a pick of its own). An addition: no stored card sits on it." },
+  { "template": "extendedartubvehicle", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.25 follow-up (2026-12-10): a NEW template — the extended-art Universes Beyond Vehicle (Card Conjurer's Universes Beyond extended pack's 'Vehicle Frame' under extendedartub's bars, m15ubvehicle's brown P/T plate with white digits): extendedartub's slots, so it draws a P/T. An addition: no stored card sits on it; a card wears it only by its maker's pick or an import." }
  ],
  "capabilities": {
   "m15": ["pt"],
@@ -228,6 +229,7 @@
   "extendedartprepare": ["pt", "adventure"],
   "extendedartub": ["pt"],
   "extendedartubland": ["pt"],
+  "extendedartubvehicle": ["pt"],
   "extendedartnyx": ["pt"],
   "extendedartsnow": ["pt"],
   "flip": ["pt", "secondFace"],

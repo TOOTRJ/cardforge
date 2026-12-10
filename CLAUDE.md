@@ -1925,10 +1925,19 @@ Rules and gotchas:
   finalize pass reads as an exact match downgraded. The rows the 44 logged
   before (`vehicle/2015+universes-beyond`) are answered once the frame is
   verified in every printed colour (`TAKEN_OVER`,
-  `lib/frames/frame-requests.ts`). The extended-art, borderless, etched and
-  double-faced UB Vehicles keep their rules (the extended-art ones
-  `m15vehicle` as their stand-in); `docs/FRAMES.md` "The Universes Beyond
-  Vehicle".
+  `lib/frames/frame-requests.ts`). Its EXTENDED-ART dress
+  (`extendedartubvehicle`, a 4.25 follow-up, 2026-12-10) is the extended
+  pack's bronze `v.png` drawn WHOLE with the colour's interior REPLACING it
+  through `UB_EXTENDED_MASK` (never Card Conjurer's Border / Frame masks:
+  they drop the extended files' shade over the art, and a see-through type
+  bar drawn over another doubles), the split pairs, NO plates of its own
+  (`m15ubvehicle`'s), extendedartub's floating crown (c → a) and notch, a
+  pick-only Vehicle dress (base `extendedartub`); its import
+  `ub/extendedart/vehicle` (14 printings) is exact once verified and main's
+  landing until then — the extended-art frame, the `vehicleStandIn` where
+  that isn't verified. The borderless, etched and double-faced UB Vehicles
+  keep their rules; `docs/FRAMES.md` "The Universes Beyond Vehicle" and
+  "The extended-art Universes Beyond Vehicle".
 - The source-material frame (`sourcematerial`; TODO 4.36 part A): every
   `promo_types: sourcematerial` printing's look (MAR, TLE, FCA, PZA) — the
   name, cost, type line, rules and P/T on edge-to-edge art in white with a

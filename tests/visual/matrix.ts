@@ -1133,6 +1133,10 @@ const CROWN_CASES: readonly [FrameTemplate, readonly VisualColour[]][] = [
   // colour, its land grey (c → l) and gold.
   ["extendedartub", ["w", "u", "b", "r", "g", "c", "wu", "wub"]],
   ["extendedartubland", ["u", "c", "wub"]],
+  // …and its Vehicle's extended-art dress (a 4.25 follow-up): the floating
+  // crown, the artifact silver on a colourless Vehicle (WHO #455 Bessie), its
+  // colour on a coloured one (WHO #389), gold on three colours.
+  ["extendedartubvehicle", ["c", "r", "wub"]],
   // TODO 4.6f (wave 2c): the STANDARD band over the snow frames — the
   // crowned snow prints' keys (u: J22 #12, g: PH19 #5, the gold pair wears
   // gold with its two-colour switch off: KHM #224) and the keys no print
@@ -1751,6 +1755,9 @@ const KIND_ANATOMY_CASES: readonly [FrameTemplate, CardKind, VisualColour, strin
   // TODO 4.25 follow-up: the Universes Beyond Vehicle's toned plate, its
   // white digits at their widest.
   ["m15ubvehicle", "artifact", "c", "@wide", { power: "12", toughness: "12" }],
+  // …and its extended-art dress's (a 4.25 follow-up): the same plate under
+  // the extended frame's bronze field.
+  ["extendedartubvehicle", "artifact", "c", "@wide", { power: "12", toughness: "12" }],
   // TODO 4.7: the Nyx dress as the cards that wear it — an Enchantment
   // Creature with its plate at its widest, a legendary Enchantment Artifact
   // (the colour's starfield, never an artifact frame: LCC #146) and a
@@ -2792,6 +2799,9 @@ export function visualCases(): VisualCase[] {
   // …and the Universes Beyond Vehicle's (TODO 4.25 follow-up): a common's
   // matte triangle in its notch (FIN #252 Adventurer's Airship).
   add("m15ubvehicle", "artifact", "c", "short", { suffix: "@stamp-auto-common", row: stampRow("m15ubvehicle", "auto", { rarity: "common" }) });
+  // …and its extended-art dress's (a 4.25 follow-up): a rare's silver
+  // triangle on extendedartub's piece (every printing is a rare).
+  add("extendedartubvehicle", "artifact", "c", "short", { suffix: "@stamp", row: stampRow("extendedartubvehicle", "auto", { rarity: "rare" }) });
   add("m15ub", "creature", "r", "long", { suffix: "@stamp-matte-hd", preset: "hd", row: stampRow("m15ub", "auto", { rarity: "common" }) });
   // TODO 4.25 / 4.39: the Universes Beyond full-art basic (a new template,
   // no stored card: new cases, no bump) — a basic's common on "auto" (the
@@ -3615,8 +3625,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.25: the Universes Beyond frames' TRIANGLE stamp (and the
   // Vehicle's, its follow-up: m15ubartifact's notch over the bronze frame).
   "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle",
-  // …and their extended-art dress's (the pack's own piece).
-  "extendedartub", "extendedartubland",
+  // …and their extended-art dress's (the pack's own piece; and its
+  // Vehicle's, a 4.25 follow-up).
+  "extendedartub", "extendedartubland", "extendedartubvehicle",
   // TODO 4.9d: the borderless frames' arch (our own lifted pinline).
   "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15borderlessstation",
   // …and the borderless light box's (TODO 4.37: its own light bevel lifted).
@@ -3706,8 +3717,9 @@ export const STAMP_PAIR_TEMPLATES: readonly FrameTemplate[] = [
   "m15mutate",
   "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle",
   // TODO 4.25: the Universes Beyond extended-art pairs (one piece per pair,
-  // the same bar on the spell, hybrid and land pair masters).
-  "extendedartub", "extendedartubland",
+  // the same bar on the spell, hybrid and land pair masters; and the
+  // Vehicle's, a 4.25 follow-up).
+  "extendedartub", "extendedartubland", "extendedartubvehicle",
   // TODO 4.9d: the borderless pairs (the split pinline; the land's own).
   "m15borderless", "m15borderlessartifact", "m15borderlessland",
   // TODO 4.11 wave 2: the MKM dossier — its pair masters under the pack's
@@ -4353,8 +4365,9 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // Round 63): m15's two dresses over the extended pack, the land's split.
   "extendedart", "extendedartland",
   // …and their Universes Beyond dress (TODO 4.25): the same dresses over
-  // the Universes Beyond extended pack.
-  "extendedartub", "extendedartubland",
+  // the Universes Beyond extended pack (the Vehicle's, a 4.25 follow-up:
+  // the split over the bronze frame).
+  "extendedartub", "extendedartubland", "extendedartubvehicle",
   // …and its Nyx dress (TODO 4.72): the gold-split pair over the gold
   // starfield (no hybrid dress).
   "extendedartnyx",

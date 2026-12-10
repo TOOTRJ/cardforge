@@ -373,6 +373,10 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   extendedartnyx: EXTENDED_ART_EDGES,
   extendedartsnow: EXTENDED_ART_EDGES,
   extendedartubland: UB_EXTENDED_ART_EDGES,
+  // …and its Vehicle (the 4.25 follow-up's extended-art leftover): the
+  // pack's 'Vehicle Frame' through its Border and Frame masks — the same
+  // edges.
+  extendedartubvehicle: UB_EXTENDED_ART_EDGES,
   // The black-bordered textless promos (TODO 4.35 / 4.42, CC 'Magic Fest
   // Promos', frames bucket): the black ring on every edge, as SCH / PF print
   // it. (The borderless textless spells and nonbasic lands are one-off

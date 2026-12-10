@@ -63,7 +63,7 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   },
   {
     brief: "A wide composition that runs to both side edges of the card, the subject centred.",
-    templates: ["extendedart", "extendedartland", "extendedartub", "extendedartubland", "extendedartnyx", "extendedartsnow"],
+    templates: ["extendedart", "extendedartland", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartnyx", "extendedartsnow"],
   },
   {
     brief: BASIC_LANDSCAPE,
