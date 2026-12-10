@@ -4929,8 +4929,9 @@ export function CardCreatorForm({
     }
     if (filledFrame) settleTokenTextFollow();
     // A fill that wrote the rules text never moves the card onto or off the
-    // mutate frame by itself (TODO 4.7's mutate, PR 1: the AI is kept off
-    // it): the follow's key is taken as the fill left it — and nothing else
+    // mutate frame by itself (TODO 4.7's mutate: a fill of the rules text
+    // writes the box under the card's own Mutate line — a whole-card fill
+    // names its frame, settled above): the follow's key is taken as the fill left it — and nothing else
     // (#862 round 3): a card the follow put on the frame stays the follow's,
     // so a Mutate line the maker deletes later still takes it back to M15.
     else if (fill.rules_text !== undefined) {

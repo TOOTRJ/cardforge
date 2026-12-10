@@ -41,7 +41,6 @@ import {
   type FrameTemplate,
 } from "@/types/card";
 import { classLookColourFits } from "@/lib/creator/class-frame-auto";
-import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
 
 /** The kinds PR 1 can generate, in the creator's chip order. Each is a
@@ -125,15 +124,15 @@ export function aiFrameOptions(
     // the Enchantment kind since TODO 4.5e PR 4 — owner Q2 (a), the
     // station's pattern: the designer writes print's grammar,
     // lib/ai/class-case-design.ts — in the colours print has, below.)
-    // The mutate frame is not offered until its AI PR teaches the designer the Mutate
-    // line (TODO 4.7's mutate: resolveGeneratedFrame never lands a design
-    // there — withoutMutateFrame — so a pick would be dropped).
-    .filter((choice) => !isMutateFrame(choice.template))
+    // (The mutate frame is offered for the Creature kind since its AI PR,
+    // TODO 4.7's mutate — owner Q8 (a): the designer writes the Mutate line
+    // first, lib/ai/mutate-design.ts. A two-colour card wears its gold-split
+    // pair, Q16 (a).)
     // (The Prototype frame is offered for the Prototype kind since its AI
     // PR, TODO 4.7: the designer writes the Prototype line —
     // lib/ai/prototype-design.ts.)
-    // …nor the split frame's fuse dress until its AI PR (TODO 4.7's fuse):
-    // the designer doesn't write the fuse bar's one line yet.
+    // The split frame's fuse dress is not offered until its AI PR (TODO
+    // 4.7's fuse): the designer doesn't write the fuse bar's one line yet.
     .filter((choice) => !isFuseFrame(choice.template))
     // A Class / Case look in the colours print has (owner Q16 (a)): a Case
     // never gold, a textured look one colour only — resolveGeneratedFrame's

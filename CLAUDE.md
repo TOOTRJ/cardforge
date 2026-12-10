@@ -1545,15 +1545,21 @@ Rules and gotchas:
   (`MutateControl`). Print typography by PART on an edit
   (`mutatePartsTypeset` against the OPENED text, `mapMutateParts` on the
   server, "the same part" by `sameStoredText` in both). Import `mutate/2015`: nearest on M15, exact once verified; every
-  other mutate printing keeps main's. The AI is kept OFF it until its own
-  PR, the Class / Case way: `withoutMutateFrame` on the verified combos
-  `resolveGeneratedFrame` and `remixFrameFor` read, never in
-  `aiFrameOptions`, every remix of a printing lands as main
-  (`mutateMainPatch` over `printed_mutate_main`,
-  `mutate-fallback-main.test.ts`), an own-card remix keeps no mutate frame,
-  a rules fill keeps the card's Mutate line — merged on the SERVER
-  (`locked.mutate_text`, `mergeMutateFill`) so its receipt is the text the
-  creator claims. The box's
+  other mutate printing keeps main's. The AI (its PR, owner Q8 / Q9 / Q14
+  2026-12-09; `lib/ai/mutate-design.ts`): "Mutate" a Creature frame in the
+  dialog, its brief alone tells the shape (`DesignSlot.mutateFrame`:
+  `repairMutateText` — respell / move, never a cost made up — the frame's
+  needs as lint ERRORS, print's habits as WARNINGS the judge reads); a
+  generated card lands there only in the grammar (`generatedMutateFrameFits`,
+  every AI path — never a design out of it); a frame NAMED sticks (M15
+  picked = M15, no other brief names Mutate), a Surprise-me / deck design
+  with its line follows from M15 where verified (`mutateDressFor`); every
+  remix of a printing lands where its import lands (no `mutateMainPatch` /
+  `printed_mutate_main` any more), an own card keeps the frame with its
+  line, the renaming never touches it (`REMIX_MUTATE_SHAPE_LOST`). A rules
+  fill keeps the card's Mutate line — merged on the SERVER
+  (`locked.mutate_text`, `mergeMutateFill`, told nothing of the shape) so
+  its receipt is the text the creator claims. The box's
   corner is the leveler's rule (from the top, else round the plate and the
   arch, before a size step). An
   ADDITION: no bump, no sweep. `docs/FRAMES.md` "The mutate frame (4.7's

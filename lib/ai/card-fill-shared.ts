@@ -165,7 +165,8 @@ export type CardFillLocked = {
    *  that line character for character and writes the box under it
    *  (lib/cards/mutate.ts mergeMutateFill), so the receipt of the fill is
    *  the text the creator receives (AI provenance). The designer is told
-   *  nothing of it: PR 1 keeps the AI off the frame. */
+   *  nothing of it — unchanged by the frame's AI PR, which teaches the shape
+   *  to a design for the frame picked (lib/ai/mutate-design.ts). */
   mutate_text?: string;
   /** A two-part card's SECOND part as the maker keeps it (the AI dialog,
    *  PR 2): sent only while the open card is already of the kind asked for,

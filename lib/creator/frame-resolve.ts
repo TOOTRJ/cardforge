@@ -25,8 +25,8 @@ import {
   pickFrameColorKey,
 } from "@/components/cards/frame-layer";
 import type { FrameMatch } from "@/lib/scryfall/frame-signatures";
-import { isMutateFrame, withoutMutateFrame } from "@/lib/cards/mutate-frame";
-import type { MutateImportFallback, PrototypeImportFallback, ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
+import { isMutateFrame } from "@/lib/cards/mutate-frame";
+import type { PrototypeImportFallback, ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import {
   dfcImportLanding,
   isDfcImportPatch,
@@ -726,28 +726,6 @@ function textlessSagaLandLanding<P extends { frame_match?: FrameMatch; frame_tem
 }
 
 /**
- * A mutate printing as main's import wrote it (TODO 4.7's mutate): its
- * static match swapped for main's (`printed_mutate_main`: the `layout` gap
- * on the M15 frame) and the record dropped — the very same patch for
- * anything else. Every remix of a mutate printing reads it (remixFrameFor,
- * scryfallRemixMechanics: the deck remix, Bulk Customize, Re-art): the AI
- * doesn't write the Mutate line until the frame's own PR, so a remix lands
- * where main's import did whatever is verified — held to main's recorded
- * outcomes by tests/unit/scryfall/mutate-fallback-main.test.ts.
- */
-export function mutateMainPatch<P extends { frame_template?: FrameTemplate; frame_match?: FrameMatch; printed_mutate_main?: MutateImportFallback }>(
-  patch: P,
-): P {
-  const main = patch.printed_mutate_main;
-  if (!main) return patch;
-  const { printed_mutate_main: _main, frame_match: _match, frame_template: _template, ...rest } = patch;
-  void _main;
-  void _match;
-  void _template;
-  return { ...(rest as P), ...(main.frame_template ? { frame_template: main.frame_template } : {}), frame_match: main.frame_match };
-}
-
-/**
  * A fuse printing's match short of the fuse dress (TODO 4.7's fuse,
  * finalizeImportMatch): the landing it always had, the match saying what it
  * waits for — "not yet verified in <the halves' colours the dress lacks>"
@@ -963,7 +941,7 @@ export function finalizeImportMatch<
     frame_template?: FrameTemplate;
     color_identity?: readonly ColorIdentity[];
   } & Partial<
-    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main" | "printed_mutate_main" | "printed_prototype_main" | "printed_fuse_main">
+    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main" | "printed_prototype_main" | "printed_fuse_main">
   >,
 >(input: P, allVerifiedKeys: ReadonlySet<string>): P {
   // A fuse printing already finalized (TODO 4.7's fuse: its record, below —
@@ -1419,7 +1397,6 @@ export function remixFrameFor(
     | "printed_part_color"
     | "printed_plain_land_master"
     | "printed_leveler_main"
-    | "printed_mutate_main"
     | "printed_prototype_main"
   >,
   verifiedKeys: ReadonlySet<string>,
@@ -1433,10 +1410,10 @@ export function remixFrameFor(
   // where the finalize below keeps it — verified in the card's colour — its
   // Scryfall text in the frame's shape; else main's landing, as the
   // import's. PR 2.)
-  // A mutate printing (TODO 4.7's mutate) remixes as main imported it —
-  // on the M15 frame, never the mutate frame, whatever is verified: the AI
-  // doesn't write the Mutate line yet (the frame's own PR).
-  patch = mutateMainPatch(patch);
+  // (A mutate printing, TODO 4.7's mutate — its AI PR, owner Q14 (a) —
+  // lands where its import lands: `mutate/2015` exact on the mutate frame
+  // once verified in its colour, M15 short of it; the step holds the
+  // renamed text to its Mutate line, sameMutateShape.)
   // (A prototype printing, TODO 4.7: the Prototype kind on the Prototype
   // frame where the finalize below keeps it — verified in the band's colour
   // — its Scryfall text in the frame's shape; else main's landing, as the
@@ -1458,15 +1435,12 @@ export function remixFrameFor(
   // where its import lands: `class/2015` / `case/2015` and the textured
   // looks' rules once verified in its colour, M15 short of it; the step
   // holds the renamed text to its structure, sameClassCaseShape.)
-  // …and never onto the mutate frame until its AI PR (TODO 4.7's mutate,
-  // withoutMutateFrame; a mutate printing's remix lands as main's import,
-  // mutateMainPatch above) — nor onto the Prototype frames (TODO 4.7) —
-  // nor onto the fuse dress until its AI PR (TODO 4.7's fuse,
+  // …and never onto the fuse dress until its AI PR (TODO 4.7's fuse,
   // lib/cards/fuse-frame.ts): a fuse printing's remix — the deck remix, Bulk
   // Customize, Re-art — lands where main's did, the split frame, from the
   // static match (fuseMainPatch).
   patch = fuseMainPatch(patch);
-  verifiedKeys = withoutMutateFrame(withoutFuseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype })));
+  verifiedKeys = withoutFuseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype }));
   patch = finalizeImportMatch(patch, verifiedKeys);
   // A printing with no modelled card type (the mapper found neither) keeps
   // none; its frame resolves as a creature's, which is the default frame.

@@ -8,7 +8,6 @@
 // (template, color) combos are ever chosen, using the color key the
 // generated card will actually render with.
 
-import { withoutMutateFrame } from "@/lib/cards/mutate-frame";
 import { ERA_TYPE_FRAME, type CardType, type ColorIdentity, type FrameTemplate } from "@/types/card";
 import {
   artifactCreatureFrameFor,
@@ -58,6 +57,8 @@ import { frameHidesRulesBoxText } from "@/lib/creator/frame-resolve";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { isClassCaseFrame, isTexturedClassLook, plainClassLookOf, texturedClassLookOf } from "@/lib/cards/class-frame";
 import { generatedClassFrameFits } from "@/lib/ai/class-case-design";
+import { generatedMutateFrameFits, mutateDressFor } from "@/lib/ai/mutate-design";
+import { MUTATE_DRESS } from "@/lib/creator/mutate-follow";
 import { classLookColourFits } from "@/lib/creator/class-frame-auto";
 import { prototypeFrameFits } from "@/lib/cards/prototype-frame";
 import { withoutFuseFrames } from "@/lib/cards/fuse-frame";
@@ -184,18 +185,17 @@ export function resolveGeneratedFrame(input: {
   // review is ticked too — the save's gate (artifactMasterReviewKey).
   // (The Class and Case frames — TODO 4.5e PR 4 taught the designer their
   // shape — are in the list: a design lands on one only with a text in its
-  // grammar and in a colour print has, below.)
-  // …and never the mutate frame until its AI PR teaches the designer the Mutate
-  // line (TODO 4.7's mutate, withoutMutateFrame: never drawn at random,
-  // never landed on by name — the request falls back as for a frame that
-  // isn't published) — nor the fuse dress until its AI PR (TODO 4.7's fuse,
+  // grammar and in a colour print has, below. So is the mutate frame since
+  // its AI PR, TODO 4.7's mutate: a creature lands there only with its
+  // Mutate line first, generatedMutateFrameFits below.)
+  // …and never the fuse dress until its AI PR (TODO 4.7's fuse,
   // lib/cards/fuse-frame.ts). (The Prototype frame is the Prototype kind's
   // alone — no other kind's design lands on it — and lands one only with a
   // text in its shape, prototypeFrameFits below: the frame's AI PR.)
-  const verifiedKeys = withoutMutateFrame(withoutFuseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype })));
+  const verifiedKeys = withoutFuseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype }));
   // A land asked onto the extended-art frame means its land dress, as the
   // picker and the import put it there (TODO 4.7, owner Round 63).
-  const requested: FrameTemplate | "random" =
+  const requestedFrame: FrameTemplate | "random" =
     input.requested === "random" ? "random" : extendedArtDressFor(kindFromCard(cardType, undefined), input.requested);
 
   const colorKey = pickFrameColorKey(colorIdentity);
@@ -269,6 +269,12 @@ export function resolveGeneratedFrame(input: {
       // line it can draw — the band, its cost box and its plate (the kind
       // gate already keeps every design of another kind off it).
       prototypeFrameFits(choice.template, face?.rulesText) &&
+      // …and the mutate frame (TODO 4.7's mutate, its AI PR) only for a
+      // creature whose text opens with a Mutate line in the grammar — its
+      // band would print empty otherwise — and that is no Human
+      // (generatedMutateFrameFits: never a design out of the grammar, on any
+      // AI path).
+      generatedMutateFrameFits(choice.template, face?.rulesText, face?.subtypes) &&
       // An enchantment dress (TODO 4.7: the Nyx frame) is for a card whose
       // type words say Enchantment — and a NEW Enchantment Creature or
       // Enchantment Artifact wears it rather than its plain frame wherever
@@ -343,6 +349,11 @@ export function resolveGeneratedFrame(input: {
     if (isPickOnlyFrame(choice.template)) return false;
     const dress = subtypeFrameFor(choice.template, face?.subtypes);
     if (dress !== choice.template && hasLook(dress)) return false;
+    // …and M15 gives way to the mutate dress for a creature whose text opens
+    // with a Mutate line in the grammar, where the dress is in the pool (TODO
+    // 4.7's mutate, owner Q8 (a): a random / Surprise-me design follows as
+    // the creator's new card does, stepMutateFollow).
+    if (mutateDressFor(kind, choice.template, face, has, { follow: true }) !== choice.template) return false;
     const nyx = enchantmentFrameFor(kind, choice.template, type, colorKey);
     if (nyx !== choice.template && has(nyx)) return false;
     // …and so does the base of a snow dress for a card whose words say Snow
@@ -373,7 +384,13 @@ export function resolveGeneratedFrame(input: {
   const drawn = dressed.filter((choice) => !frameHidesRulesBoxText(choice.template, tokenFace));
   const pool = drawn.length > 0 ? drawn : dressed;
 
-  if (requested !== "random") {
+  if (requestedFrame !== "random") {
+    // A request for the mutate dress on a card it can't dress — no Mutate
+    // line in the grammar, a Human, a colour it isn't published in — means
+    // its base (TODO 4.7's mutate, the subtype dresses' rule): the creature
+    // on M15, the maker told why. A frame asked for BY NAME never follows
+    // ONTO the dress (owner Q8 (a): M15 picked = M15).
+    const requested = mutateDressFor(kind, requestedFrame, face, has, { follow: false });
     // The subtype's answer first — only a dress in the pool: a Spacecraft
     // asked for on the Vehicle frame lands on the Artifact frame while the
     // station frame is unpublished, as it did before that frame existed; a
@@ -453,7 +470,7 @@ export function deckCardFrameRequest(cardType: CardType): FrameRequest {
 /**
  * The frame an AI DECK card saves with: resolveGeneratedFrame asked for the
  * card type's M15 standard (deckCardFrameRequest, `fallback: "none"`), and
- * three looks a NEW deck card follows where they are VERIFIED in its colour
+ * the looks a NEW deck card follows where they are VERIFIED in its colour
  * (owner 2026-10-14, the #568 follow-up) — decks only; the single-card job
  * asks for the frame its maker named, or a random one:
  *
@@ -478,6 +495,10 @@ export function deckCardFrameRequest(cardType: CardType): FrameRequest {
  *     (defaultTokenFrameIn): the full-art design at the height its text asks
  *     for where that is verified in the card's colour, else the 2014–19 arch
  *     its words and text pick, as before.
+ *
+ *   - a MUTATE creature (TODO 4.7's mutate, its AI PR: its text opens with a
+ *     Mutate line in the grammar, no Human) → `m15mutate`, the creator's
+ *     new-card follow (stepMutateFollow).
  *
  * Where a look isn't verified, the standard's landing — as #568 saved it.
  */
@@ -534,6 +555,16 @@ export function resolveDeckCardFrame(
       verifiedKeys,
     );
     return resolve(start ?? deckCardFrameRequest(cardType));
+  }
+
+  // A creature whose text opens with a Mutate line in the grammar (TODO 4.7's
+  // mutate, its AI PR — owner Q8 (a): a design no maker picked a frame for
+  // follows as the creator's NEW creature does, stepMutateFollow) on the
+  // mutate dress where it is verified in the card's colour — else the
+  // standard's landing, as before.
+  if (cardType === "creature") {
+    const mutate = resolve(MUTATE_DRESS);
+    if (mutate === MUTATE_DRESS) return mutate;
   }
 
   // A snow card's look is the resolver's own (wordDressFor), as above.

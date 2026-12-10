@@ -146,6 +146,8 @@ import { StationGapUnfilledError, sameStationShape, stationSaveFields } from "@/
 import { LevelerTextUnfitError, isLevelerStructureLine, sameLevelerShape } from "@/lib/ai/leveler-design";
 import { PrototypeTextUnfitError, isPrototypeStructureLine, samePrototypeShape } from "@/lib/ai/prototype-design";
 import { ClassCaseTextUnfitError, classCaseTextProblems, isClassStructureLine, sameClassCaseShape } from "@/lib/ai/class-case-design";
+import { isMutateStructureLine, mutateDesignProblems, sameMutateShape } from "@/lib/ai/mutate-design";
+import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { designSymbolMeanings } from "@/lib/ai/own-symbols";
 import { classFrameSections } from "@/lib/cards/class-frame";
 import { printsPowerToughness, withSupertypeWord } from "@/lib/cards/card-display";
@@ -1344,6 +1346,8 @@ export async function createCardFillJob(
     : [];
   // A Class / Case frame picked (TODO 4.5e PR 4, owner Q2 (a)): its grammar.
   const pickedClassFrame = pickedFrame ? classFrameSections(pickedFrame) : null;
+  // …or the mutate frame (TODO 4.7's mutate, its AI PR — owner Q8 (a)).
+  const pickedMutateFrame = pickedFrame !== null && isMutateFrame(pickedFrame);
   const brief = pickedFrame
     ? frameBrief(
         pickedFrame,
@@ -1412,6 +1416,8 @@ export async function createCardFillJob(
           // A Class / Case frame picked (TODO 4.5e PR 4): the design is
           // linted and judged in print's grammar.
           ...(pickedClassFrame ? { classFrame: pickedClassFrame } : {}),
+          // …and the mutate frame's (TODO 4.7's mutate): its Mutate line.
+          ...(pickedMutateFrame ? { mutateFrame: true } : {}),
           ...(input.assembled ? { assembled: true } : {}),
           ...(ownSymbols.length > 0 ? { ownSymbols } : {}),
         });
@@ -1437,11 +1443,24 @@ export async function createCardFillJob(
                 // (fit.exact already holds the text to print's grammar —
                 // resolveGeneratedFrame's gate; the problems, read with the
                 // owner's symbols, are what the redo is told.)
-                const problems = pickedClassFrame ? classCaseTextProblems(faceOf(result.fields).rulesText, pickedClassFrame, designSymbolMeanings(ownSymbols)) : [];
+                // …and on the mutate frame (TODO 4.7's mutate, its AI PR)
+                // the frame's needs — the Mutate line first, its cost mana,
+                // a creature, never a Human (mutateDesignProblems) — never
+                // print's softer habits, which are the judge's warnings
+                // (owner Q9 (a)).
+                const face = faceOf(result.fields);
+                const problems = pickedClassFrame
+                  ? classCaseTextProblems(face.rulesText, pickedClassFrame, designSymbolMeanings(ownSymbols))
+                  : pickedMutateFrame
+                    ? mutateDesignProblems(
+                        { card_type: face.cardType ?? input.steer.card_type!, subtypes: face.subtypes, rules_text: face.rulesText },
+                        designSymbolMeanings(ownSymbols),
+                      ).map((problem) => problem.message)
+                    : [];
                 const exact = fit.exact && problems.length === 0;
                 if (!exact && designs === 1) {
                   redoNote = frameRedoNote(pickedFrame, fit.notice);
-                  if (problems.length > 0) redoNote = `${redoNote} Its rules text must be fixed: ${problems.join(" ")}`;
+                  if (problems.length > 0) redoNote = `${redoNote} ${pickedMutateFrame ? "It must be fixed" : "Its rules text must be fixed"}: ${problems.join(" ")}`;
                 }
                 return exact;
               },
@@ -2750,6 +2769,12 @@ export const REMIX_PROTOTYPE_SHAPE_LOST =
 export const REMIX_CLASS_CASE_SHAPE_LOST =
   "The new name changed this card's levels or sections — retry this card.";
 
+/** A mutate remix whose new name made, unmade or rewrote a Mutate line
+ *  (TODO 4.7's mutate, its AI PR — owner Q14 (a)): failed before the art,
+ *  refunded. */
+export const REMIX_MUTATE_SHAPE_LOST =
+  "The new name changed this card's Mutate line — retry this card.";
+
 async function runDeckRemixStep(
   userId: string,
   job: GenerationJobRow,
@@ -2975,7 +3000,8 @@ async function executeDeckRemixStep(
   // lines hold no name and are never renamed: isLevelerStructureLine — nor,
   // on the Prototype frame, TODO 4.7, the Prototype line:
   // isPrototypeStructureLine — nor, on a Class frame, TODO 4.5e PR 4, the
-  // reminder and the level lines: isClassStructureLine.)
+  // reminder and the level lines: isClassStructureLine — nor, on the mutate
+  // frame, TODO 4.7's mutate, the Mutate line: isMutateStructureLine.)
   const remixClassSections = classFrameSections(mechanics.frame_template);
   const named = applyRemixNames(
     mechanics,
@@ -2986,7 +3012,9 @@ async function executeDeckRemixStep(
         ? { keepLine: isPrototypeStructureLine }
         : remixClassSections === "levels"
           ? { keepLine: isClassStructureLine }
-          : {},
+          : isMutateFrame(mechanics.frame_template)
+            ? { keepLine: isMutateStructureLine }
+            : {},
   );
   if (!named.ok) {
     return { ...step, status: "failed", error: named.error };
@@ -3044,6 +3072,12 @@ async function executeDeckRemixStep(
   const savedClassSections = classFrameSections(mechanics.frame_template);
   if (savedClassSections && !sameClassCaseShape(mechanics.rules_text, named.rules_text, savedClassSections)) {
     return { ...step, status: "failed", error: REMIX_CLASS_CASE_SHAPE_LOST };
+  }
+  // …and one on the MUTATE frame (TODO 4.7's mutate, its AI PR — owner Q14
+  // (a)): its Mutate line, first and byte for byte, which the renaming
+  // leaves alone; a new name that made, unmade or moved one fails here.
+  if (isMutateFrame(mechanics.frame_template) && !sameMutateShape(mechanics.rules_text, named.rules_text)) {
+    return { ...step, status: "failed", error: REMIX_MUTATE_SHAPE_LOST };
   }
 
   // ---- The frames the card SAVES on, decided BEFORE any art (owner Round

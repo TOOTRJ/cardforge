@@ -6448,8 +6448,9 @@ own line end (CRLF kept).
 **The import**: the 2020 bordered design is `mutate/2015` — NEAREST on M15
 until the mutate frame is verified in the card's colour, then EXACT on it,
 the crown and the pair drawn there (`onceVerified`, `exactOnceVerified`).
-Short of the tick the landing is main's, and the patch keeps main's record
-(`printed_mutate_main`). Every other printing keeps main's match. Once
+Short of the tick the landing is main's (the patch's record of it,
+`printed_mutate_main`, went with the AI PR: every remix lands where the
+import lands). Every other printing keeps main's match. Once
 `m15mutate` is ticked in a colour, the import chooser's "More frames"
 (`importFramePlan`) lists it for EVERY creature printing in that colour, as
 it lists any creature Variations skin (`KIND_SKIN_VARIANTS.creature`) — the
@@ -6457,21 +6458,42 @@ maker's pick, never a landing: a printing without a Mutate line lands where
 it did, and picking the frame there leaves its band empty (answer 4). No
 code holds it to mutate printings (#862's check, as designed).
 
-**The AI** (its own PR): until then no AI card lands on the frame — never
-the random pool, a frame asked for by name or a stand-in; EVERY remix of a
-mutate printing (the deck remix, Bulk Customize, Re-art) lands where main's
-import did, whatever is verified (`mutateMainPatch`, held to main's
-recorded outcomes by tests/unit/scryfall/mutate-fallback-main.test.ts); a
-remix of an own card keeps no mutate frame (`keptOwnFrame`); and a fill of
+**The AI** (the frame's AI PR, 2026-12-09; the owner's answers Q8 / Q9 /
+Q14 / Q15 / Q16 of `design-backup/layout-ai/fuse-mutate-class-case.md`):
+the dialog offers **Mutate** as a frame of the Creature kind
+(`aiFrameOptions`); its brief alone tells the shape — a creature, never a
+Human, the Mutate line first with print's reminder, a mutate cost in the
+card's colours within 2 of its mana value, one or two abilities under about
+210 characters, usually a "mutates" trigger (`lib/ai/mutate-design.ts`
+`MUTATE_SHAPE_RULES`). A slot on the frame (`DesignSlot.mutateFrame`) is
+respelt before the lint (`repairMutateText`: a near line respelt and moved
+first, the cost braced, print's reminder — never a cost made up), linted
+(ERRORS the frame's needs: the line first, its cost mana — the owner's own
+symbols read — one line, a creature, never a Human; WARNINGS print's habits,
+which the judge reads and nothing refuses — Q9) and judged with
+`MUTATE_JUDGE_RULE`. A GENERATED card lands on the frame only in that
+grammar (`generatedMutateFrameFits` in `resolveGeneratedFrame`: the card job,
+the deck AI, a fill, the frame-first fit); the frame picked whose design
+misses it is redone once, then kept on M15 with the real reason
+(`mutateMoveReason`). A frame named sticks — M15 picked = M15, and no other
+frame's brief names Mutate — while a Surprise-me design or an AI deck card
+with its Mutate line follows from M15 onto the frame where verified
+(`mutateDressFor`, the creator's follow — Q8). A two-colour card wears the
+gold-split pair (Q16). Every remix of a mutate printing — the deck remix,
+Bulk Customize, Re-art — lands where its IMPORT lands (`withoutMutateFrame`,
+`mutateMainPatch` and the mapper's `printed_mutate_main` are gone — Q14); a
+remix of an own card keeps the frame where the save's gates pass and its
+text opens with a Mutate line (`keptOwnFrame`); the deck remix's renaming
+never touches a Mutate line (`isMutateStructureLine`) and a new name that
+made, unmade or moved one fails the step before the art, refunded
+(`sameMutateShape` → `REMIX_MUTATE_SHAPE_LOST`). Unchanged (Q15): a fill of
 the rules text keeps the card's own Mutate line and writes the box — merged
 on the SERVER (`locked.mutate_text`, `mergeMutateFill` in lib/ai/
-card-fill.ts, as the station's and the leveler's), so the fill's receipt is
-the text the creator receives and the save's `ai_fields` claim holds; the
-creator converts the box alone, and a fill never moves the card onto or off
-the frame. The pattern the Class and Case frames followed until their AI
-PR: the AI dialog never offers it (`aiFrameOptions`), and
-`resolveGeneratedFrame` and `remixFrameFor` read the verified combos
-without it (`withoutMutateFrame`).
+card-fill.ts), told nothing of the shape, so the fill's receipt is the text
+the creator receives and the save's `ai_fields` claim holds; a fill never
+moves the card onto or off the frame; a Card Idea's text follows as typed.
+`tests/unit/ai/mutate-ai.test.ts` holds every AI landing to main's
+(`fixtures/mutate-ai-main.json`) but for those moves.
 
 **Fuse** is its own build after this one (answer 10); until it ships the
 2015 fuse printings land nearest on split under the `fuse` gap (#860), and
