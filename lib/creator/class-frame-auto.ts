@@ -53,7 +53,8 @@ export function texturedClassLookFits(colorKey: string): boolean {
  *  the frame brief read it. */
 export function classLookColourFits(template: string | null | undefined, colorKey: string): boolean {
   if (plainClassLookOf(template)) return texturedClassLookFits(colorKey);
-  return !(classFrameSections(template) === "solve" && colorKey === "m");
+  // (The colour first: this runs per frame of every AI landing.)
+  return colorKey !== "m" || classFrameSections(template) !== "solve";
 }
 
 /** The plain Class / Case frame of a Class / Case look (`classnyx` →
