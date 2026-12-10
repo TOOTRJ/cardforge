@@ -115,8 +115,9 @@ describe("frame registry references vs the signature registry (TODO 1.4 (c))", (
     // tables names them and the signature registry doesn't either until the
     // editor and the import take walker faces (5.13d / 5.13e) — so their
     // references are held to what they are: a modal printing whose face
-    // under test is a planeswalker.
-    if (dfcBodyOf(row.template)?.walker) {
+    // under test is a planeswalker. (The TRANSFORM walker bodies, 5.13b, are
+    // held below: their printings are transform cards.)
+    if (dfcBodyOf(row.template)?.walker && dfcBodyOf(row.template)?.layout === "modal") {
       expect(card.layout, row.combo).toBe("modal_dfc");
       expect(parseTypeLine(card.card_faces?.[row.ref.face ?? 0]?.type_line).card_type, row.combo).toBe("planeswalker");
       return;
