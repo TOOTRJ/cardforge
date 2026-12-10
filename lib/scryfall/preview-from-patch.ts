@@ -3,6 +3,8 @@ import type { CardPreviewData } from "@/components/cards/card-preview";
 import type { CardBackFace, FrameTemplate } from "@/types/card";
 import { drawsPartColor } from "@/lib/cards/part-color";
 import { frameAnatomyOf } from "@/lib/cards/anatomy";
+import { getFrameProfile } from "@/lib/cards/template-layout";
+import { importedWhiteDrawn } from "@/lib/cards/white-border";
 
 // ---------------------------------------------------------------------------
 // Reshape a Scryfall import patch (the mapper's output) into CardPreviewData
@@ -86,8 +88,11 @@ export function previewFromImportPatch(
       ...(patch.printed_stamp && patch.printed_stamp !== "none" ? { stamp: patch.printed_stamp } : {}),
       // …and its border (TODO 4.30, 4.69): a white- or gold-bordered
       // reference is compared with its border drawn, where the frame draws
-      // one.
-      ...(patch.printed_border ? { border: patch.printed_border } : {}),
+      // one — never on a frame whose white isn't this printing's (4.30b:
+      // the 1993 pair draws Unlimited's alone).
+      ...(patch.printed_border && (patch.printed_border !== "white" || importedWhiteDrawn(getFrameProfile(template).whiteBorder, patch))
+        ? { border: patch.printed_border }
+        : {}),
       // …and each part in its own colour (TODO 4.26), as every two-part
       // printing prints it, where the frame draws it.
       ...(drawsPartColor(template) ? { partColor: true } : {}),

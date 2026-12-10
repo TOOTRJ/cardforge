@@ -227,8 +227,10 @@ export const KNOWN_DIFFERENCES: readonly KnownDifference[] = [
     // short battle — TODO 5.5 (a)'s case, the one short battle the matrix
     // has — draws it TURNED down the left border. The arch's tall box, TODO
     // 4.55, draws m15tokentext's footer too: +3 / 0 at 750 on both its cases,
-    // darwin 2026-10-18.)
-    cases: /^(agclassic|m15tokentext|m15tokentall|m15tokenartifacttall)\/|^m15token\/c\/token-long@small-caps$|^m15tokenartifact\/u\/token-long@small-caps-lower$|^battle\/w\/battle-short@back$/,
+    // darwin 2026-10-18. The 1993 LAND frame prints the same `Illus.` line
+    // as agclassic — TODO 4.30b's alphaland/g/land-short@white, its first
+    // parity case: +3 / −1 at 750 on CI's runner, 2026-12-09.)
+    cases: /^(agclassic|alphaland|m15tokentext|m15tokentall|m15tokenartifacttall)\/|^m15token\/c\/token-long@small-caps$|^m15tokenartifact\/u\/token-long@small-caps-lower$|^battle\/w\/battle-short@back$/,
     regions: ["footer"],
     metric: "dx",
     min: 3,

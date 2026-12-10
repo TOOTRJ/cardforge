@@ -48,16 +48,17 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 // ---------------------------------------------------------------------------
 
 const SCOPE = ["retro", "retroland", "modern", "modernland"];
+/** …and the 1993 pair since TODO 4.30b (Unlimited's white border, its line
+ *  outside the frame, the frame 6 px lower: white-border-1993.test.ts). */
+const ALPHA = ["agclassic", "alphaland"];
 
 describe("where the white border is declared", () => {
-  it("on exactly the 1997 and 2003 frames' four PROFILES entries", () => {
+  it("on exactly the 1997 and 2003 frames' four PROFILES entries — and the 1993 pair's", () => {
     // (A border row shows on the 2015 frame's three since the silver
-    // border, TODO 4.78 — silver-border.test.ts; white is these four's.)
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).border && SCOPE.includes(t))).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => SCOPE.includes(t)));
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).whiteBorder)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => SCOPE.includes(t)));
-    // The 1993 pair is not in this step (its white-bordered prints are other
-    // drawings on another box — era-e8 proof).
-    for (const t of ["agclassic", "alphaland", "m15", "m15land"]) expect(getFrameProfile(t).whiteBorder, t).toBeUndefined();
+    // border, TODO 4.78 — silver-border.test.ts; white is these six's.)
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).border && [...SCOPE, ...ALPHA].includes(t))).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => [...SCOPE, ...ALPHA].includes(t)));
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).whiteBorder)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => [...SCOPE, ...ALPHA].includes(t)));
+    for (const t of ["m15", "m15land", "alphatoken", "retroreprint", "retrolandreprint"]) expect(getFrameProfile(t).whiteBorder, t).toBeUndefined();
   });
 
   it("with each master's black border as the box, and the prints' keyline", () => {
@@ -67,9 +68,14 @@ describe("where the white border is declared", () => {
     for (const t of ["modern", "modernland"]) {
       expect(getFrameProfile(t).whiteBorder, t).toEqual({ insetPx: { top: 70, right: 70, bottom: 70, left: 70 }, keylinePx: 4 });
     }
+    // The 1993 pair (TODO 4.30b): the white to the line, the line outside
+    // the frame in Unlimited's grey, the frame 6 px down.
+    for (const t of ALPHA) {
+      expect(getFrameProfile(t).whiteBorder, t).toEqual({ insetPx: { top: 86, right: 70, bottom: 85, left: 71 }, keylinePx: 7, keylineHex: "#272320", frameDyPx: 6, importedOnlyFrom: "unlimited" });
+    }
   });
 
-  it("only beside a © slot INSIDE the frame box: no mark, credit or footer text is ever set on the white", () => {
+  it("on the 1997 and 2003 frames only beside a © slot INSIDE the frame box: no mark, credit or footer text is ever set on the white", () => {
     for (const t of SCOPE) {
       const profile = getFrameProfile(t);
       const { insetPx, keylinePx } = profile.whiteBorder!;
@@ -89,6 +95,28 @@ describe("where the white border is declared", () => {
       // the border (copyrightSlotLayout answers for a display render).
       for (const key of ["w", "u", "b", "r", "g", "c", "m"]) {
         expect(copyrightSlotLayout(profile, key, { kind: "display" }), `${t}/${key}`).not.toBeNull();
+      }
+    }
+  });
+});
+
+describe("the rule for every frame that declares it", () => {
+  it("its © slot is inside the frame box — or, ON the border (the 1993 pair, TODO 4.30b), declares the ONE flat ink it takes on the white", () => {
+    const declaring = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).whiteBorder);
+    expect(declaring.length).toBe(6);
+    for (const t of declaring) {
+      const profile = getFrameProfile(t);
+      const { insetPx, keylinePx, frameDyPx = 0 } = profile.whiteBorder!;
+      const slot = profile.copyrightSlot;
+      expect(slot, t).toBeDefined();
+      const baselinePx = (slot!.baselinePct / 100) * 2100 + frameDyPx;
+      const inside = baselinePx < 2100 - insetPx.bottom - keylinePx - 8;
+      // Inside: the 1997 / 2003 four (no white ink needed). On the border:
+      // the white ink, and a slot that ends where the border mark did.
+      expect(inside ? SCOPE : ALPHA, t).toContain(t);
+      if (!inside) {
+        expect(slot!.whiteBorderInkHex, t).toBeDefined();
+        expect(slot!.endPct, t).toBeDefined();
       }
     }
   });
@@ -139,7 +167,8 @@ describe("the drawing", () => {
       expect(resolveWhiteBorder(modern, style as never), JSON.stringify(style)).toBeNull();
       expect(wantsWhiteBorder(style as never)).toBe(false);
     }
-    for (const t of ["m15", "agclassic", "m15borderless", "split"]) expect(resolveWhiteBorder(getFrameProfile(t), { border: "white" }), t).toBeNull();
+    for (const t of ["m15", "alphatoken", "m15borderless", "split"]) expect(resolveWhiteBorder(getFrameProfile(t), { border: "white" }), t).toBeNull();
+    expect(resolveWhiteBorder(getFrameProfile("agclassic"), { border: "white" })).toBe(getFrameProfile("agclassic").whiteBorder);
   });
 });
 
@@ -158,11 +187,11 @@ describe("the switch", () => {
   });
 
   it("is stored as \"white\" or not at all, and only where the frame draws it", () => {
-    for (const t of SCOPE) {
-      expect(normalizeAnatomy({ border: "white" }, t, "creature")).toEqual({ border: "white" });
-      expect(normalizeAnatomy({ border: "black" }, t, "creature")).toEqual({});
+    for (const [t, kind] of [...SCOPE.map((t) => [t, "creature"] as const), ["agclassic", "creature"] as const, ["alphaland", "land"] as const]) {
+      expect(normalizeAnatomy({ border: "white" }, t, kind)).toEqual({ border: "white" });
+      expect(normalizeAnatomy({ border: "black" }, t, kind)).toEqual({});
     }
-    for (const t of FRAME_TEMPLATE_VALUES.filter((v) => !SCOPE.includes(v))) {
+    for (const t of FRAME_TEMPLATE_VALUES.filter((v) => ![...SCOPE, ...ALPHA].includes(v))) {
       expect(normalizeAnatomy({ border: "white" }, t, "creature"), t).toEqual({});
     }
     expect(storedAnatomyOf({ border: "white" })).toEqual({ border: "white" });

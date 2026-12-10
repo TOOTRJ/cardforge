@@ -2274,9 +2274,17 @@ Rules and gotchas:
   the form and an edit's patch also say `"black"`, never stored) — a card's
   own choice on the frames whose `PROFILES` entry declares the colour
   (`whiteBorder` / `goldBorder`: `retro`, `retroland`, `modern`,
-  `modernland`; `silverBorder`: those four and `m15`, `m15artifact`,
-  `m15land`; never the 1993 pair — other drawings on another box, 4.30b's
-  ask-first — nor the reprint look). ONE door, `lib/cards/card-border.ts`
+  `modernland`; `whiteBorder` also on the 1993 pair, UNLIMITED's (TODO
+  4.30b, owner 2026-12-09 — never Revised / Fourth Edition / Chronicles,
+  other drawings: their imports keep landing nearest and black there, gap
+  `later-white-1993`, read by SET — `ALPHA_WHITE_BORDER_SETS`; the white is
+  judged PER LANDING: the import marks an Unlimited printing alone
+  `printed_border_unlimited`, the pair's slot draws an imported white only
+  from one (`importedOnlyFrom`, `importedWhiteDrawn` — `importedAnatomy` and
+  the compare preview), so every other printing's white stays on the 1997 /
+  2003 frames as before);
+  `silverBorder`: the four and `m15`, `m15artifact`, `m15land`; never the
+  reprint look). ONE door, `lib/cards/card-border.ts`
   (`resolveCardBorder`, `cardBorderDataUrl`, `cardBorderRgb`,
   `cardBorderCorners`, `cardBorderBackdropClass`, `profileDrawsBorder`,
   `CARD_BORDER_COLORS`): both renderers, both finish masks, the corner
@@ -2303,7 +2311,18 @@ Rules and gotchas:
   the rasterised paths over all 61 masters of m15 / m15artifact / m15land,
   plain and under each one's crown key: no frame pixel touched, the 4 px
   line kept, the border silver to the card's edge, the foot black — it
-  refuses to write otherwise. Square corners fill the border's colour
+  refuses to write otherwise. The 1993 frame's white is its own recipe
+  (`ALPHA_WHITE_BORDER`): the white to 7 px short of the frame and a GREY
+  line (`#272320`, `keylineHex`) OUTSIDE it, and the frame with EVERYTHING
+  on it — art, text, finishes — 6 px DOWN (`frameDyPx`;
+  `cardBorderFrameDyPx` is the one answer): the bake draws the face in ONE
+  wrapper that far down (`shiftedFace`: every other card's tree never
+  passes through it), the preview translates the face's root, and the
+  border (its image and its finish-mask rect, `cardBorderRectIn`) is drawn
+  that far back up; its © slot is ON the border, so on the white the mark
+  and a clean download's text take ONE flat dark ink
+  (`CopyrightSlot.whiteBorderInkHex`, `copyrightSlotLayout`'s `border`).
+  Square corners fill the border's colour
   where it reaches (`squareCornerFillsOf`, `cardBorderCorners`: every
   corner but the 2015 silver's bottom two), a bleed copies it out, and a
   tile backs the picture with it (`cardBorderBackdropClass`:
@@ -2334,13 +2353,16 @@ Rules and gotchas:
   border gap naming the colour's own item (`gapItemFor`: white 4.30, gold
   4.69, silver 4.78); the AI paths that save a real printing (Re-art's
   `border: "keep"`, the deck remix's mechanics) follow it as the import
-  does. No ink sits on the old frames' borders: a profile may declare
-  white or gold only beside a © slot inside the frame (a test holds it;
-  their silver is the white's own ring); on the 2015 frame the mark and
+  does. No ink sits on the 1997 / 2003 frames' borders: a profile may
+  declare white or gold only beside a © slot inside the frame (a test
+  holds it; their silver is the white's own ring) — or, the 1993 pair, a
+  slot on the border that declares its white ink (held by
+  `white-border-1993.test.ts`); on the 2015 frame the mark and
   the collector line sit in the bottom border, which the silver leaves
   black. The player's signature on a World Championship card's art is the
   picture's, never drawn. Never a sweep or a bump; `docs/FRAMES.md` "The
-  white border", "The gold border (4.69)" and "The silver border (4.78)".
+  white border", "The white border on the 1993 frame (4.30b)", "The gold
+  border (4.69)" and "The silver border (4.78)".
 - The List's stamp (TODO 4.76): `frame_style.listStamp` (`true` or absent; an
   edit's patch also says `false`) — the white planeswalker symbol The List
   (`set:plst`) prints in the bottom-left corner of its reprints, on the 1997 /

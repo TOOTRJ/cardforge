@@ -177,9 +177,11 @@ describe("createCardAction — a new card starts black, and stores \"white\" onl
   });
 
   it("a frame without the piece stores no key, whatever the payload says", async () => {
-    for (const template of ["m15", "agclassic"]) {
+    // (agclassic draws Unlimited's white border since TODO 4.30b:
+    // white-border-1993.test.ts; a gold one it doesn't.)
+    for (const [template, border] of [["m15", "white"], ["agclassic", "gold"]] as const) {
       const stub = db();
-      const result = await createCardAction(payload({ frame_style: { template, border: "white" } }));
+      const result = await createCardAction(payload({ frame_style: { template, border } }));
       expect(result.ok, `${template}: ${JSON.stringify(result)}`).toBe(true);
       expect("border" in styleOf(stub, "insert")!, template).toBe(false);
     }

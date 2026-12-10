@@ -63,6 +63,7 @@ import { isTreatmentBody } from "@/lib/creator/frame-picker";
 import { qualifiesForCrown, twoColorDressOf, twoColorPairOf, type TwoColorPair } from "@/lib/cards/anatomy";
 import { supertypeHasWord } from "@/lib/cards/card-display";
 import {
+  ALPHA_WHITE_BORDER_SETS,
   FULL_ART_BASIC_2022_SETS,
   FUTURE_REDRAWN_FROM,
   isM20DesignPrinting,
@@ -351,6 +352,10 @@ export type ScryfallImportPatch = {
    *  border follows the printing. The save keeps it only where the landed
    *  frame draws that border (the 1997 and 2003 frames). */
   printed_border?: "white" | "gold" | "silver";
+  /** `true` for an UNLIMITED printing's white (TODO 4.30b; printedBorderOf):
+   *  the 1993 pair draws an imported white only from such a printing
+   *  (WhiteBorderSlot.importedOnlyFrom). Absent everywhere else. */
+  printed_border_unlimited?: true;
   /** `true` for a printing on The List (TODO 4.76; Scryfall's set `plst`,
    *  listStampOfPrinting), else absent: the card's List-stamp switch
    *  follows the printing. The save keeps it only where the landed frame
@@ -1525,10 +1530,20 @@ export function starOfPrinting(card: Pick<ScryfallCard, "finishes">): true | und
 /** The border a printing prints, as the import names it (TODO 4.30 white,
  *  4.69 gold, 4.78 silver): the key only for those three colours — black,
  *  borderless and yellow name none (the black border is absent; yellow is
- *  drawn nowhere yet, the registry's `border` gap). */
-export function printedBorderOf(card: Pick<ScryfallCard, "border_color">): { printed_border?: "white" | "gold" | "silver" } {
+ *  drawn nowhere yet, the registry's `border` gap). An UNLIMITED printing's
+ *  white is also marked `printed_border_unlimited` (TODO 4.30b, owner
+ *  2026-12-09): the 1993 frame's white is Unlimited's, so the 1993 pair draws
+ *  an imported white only from such a printing (WhiteBorderSlot
+ *  .importedOnlyFrom) — a Revised, Summer Magic, Fourth Edition, Chronicles or
+ *  1997 / 2003 core-set printing lands there black, and keeps its white on
+ *  every other frame that draws one, exactly as before. */
+export function printedBorderOf(
+  card: Pick<ScryfallCard, "border_color" | "set">,
+): { printed_border?: "white" | "gold" | "silver"; printed_border_unlimited?: true } {
   const border = (card.border_color ?? "").trim().toLowerCase();
-  return border === "white" || border === "gold" || border === "silver" ? { printed_border: border } : {};
+  if (border !== "white" && border !== "gold" && border !== "silver") return {};
+  const unlimited = border === "white" && ALPHA_WHITE_BORDER_SETS.includes((card.set ?? "").trim().toLowerCase());
+  return unlimited ? { printed_border: border, printed_border_unlimited: true } : { printed_border: border };
 }
 
 /**
