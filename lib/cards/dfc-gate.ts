@@ -8,9 +8,11 @@
 //     BODY (a legacy back — the 8 imported DFCs, every inline layout's
 //     second panel — is untouched; lib/cards/dfc.ts backBodyError);
 //   • a card on a DFC front body NEEDS its back face, typed one of the
-//     face types that HAS a back body for the layout (DFC_FACE_TYPES with a
-//     body, dfcFaceTypeHasBody — wave 1's six; a planeswalker face once the
-//     walker bodies exist, TODO 5.13a: until then it is refused as before);
+//     face types a SAVE takes for the layout (DFC_FACE_TYPES with a body,
+//     dfcFaceTypeSavable — wave 1's six; a planeswalker face only once walker
+//     faces are savable, lib/cards/walker-faces.ts, TODO 5.13d: the walker
+//     bodies exist since 5.13b and draw, but until the creator can open a
+//     walker face the save refuses it as before);
 //   • its body is `bodyFor(layout, "back", back type, family)` — on a
 //     create filled in when the payload names none and refused when it
 //     names another; the stored template is always the derived one;
@@ -52,8 +54,9 @@
 //     before 5.5 stored it); a back that names a body (or whose stored back
 //     has one) is a back of its own and meets every rule above, on the
 //     ▼ back (the battle wears no family: always the default). A
-//     PLANESWALKER back is refused there too while no walker body exists
-//     (TODO 5.13a) — named body or none — but where the battle already holds
+//     PLANESWALKER back is refused there too while walker faces aren't
+//     savable (TODO 5.13a / 5.13d) — named body or none — and one that names
+//     no body always (never a new legacy back), but where the battle already holds
 //     one as a legacy back (its stored back on an edit, its parent's in a
 //     remix: an import from before the walker-face drop), which it keeps;
 //   • the double-faced SAGA front (TODO 5.5 (b), DfcProfile.saga) is a
@@ -84,7 +87,7 @@ import {
   dfcBodyFaceKind,
   dfcBodyOf,
   dfcFaceKindOf,
-  dfcFaceTypeHasBody,
+  dfcFaceTypeSavable,
   dfcFamilyFitsBack,
   dfcLookOf,
   isBattleFront,
@@ -219,9 +222,9 @@ export const DFC_SPARK_NEEDS_WALKER_BACK =
 
 /**
  * The FRONT face's type rule (TODO 5.2): a card on a DFC front body is one
- * of the face types with a FRONT body for its layout (DFC_FACE_TYPES with a
- * body, dfcFaceTypeHasBody — the Card step's face-type chips offer nothing
- * else; a planeswalker only once a walker front exists, TODO 5.13a), and on
+ * of the face types a save takes for its layout (DFC_FACE_TYPES with a
+ * body, dfcFaceTypeSavable — the Card step's face-type chips offer nothing
+ * else; a planeswalker only once walker faces are savable, TODO 5.13d), and on
  * the body its type derives (the land front dresses lands only, a walker
  * front planeswalkers only, the spell front everything else:
  * dfcFrontDressesKind's rule, dfcFaceKindOf). The kind gate can't judge
@@ -245,9 +248,11 @@ export function dfcFrontTypeError(
   // …and the double-faced saga front (TODO 5.5 (b)) a saga — the Saga
   // kind's card type (LAYOUT_KIND_CARD_TYPES.saga: an enchantment).
   if (body.saga) return cardType === "enchantment" ? null : DFC_SAGA_FRONT_TYPE_REFUSED;
-  // (A face type with no front body for the layout — a planeswalker until
-  // the walker bodies, TODO 5.13a — is refused as a type, as it always was.)
-  if (!isDfcFaceType(cardType) || !dfcFaceTypeHasBody(body.layout, "front", cardType)) return DFC_FRONT_TYPE_REFUSED;
+  // (A face type the save doesn't take for the layout — a planeswalker
+  // until walker faces are savable, TODO 5.13d (dfcFaceTypeSavable; the
+  // bodies exist since 5.13b and draw) — is refused as a type, as it always
+  // was.)
+  if (!isDfcFaceType(cardType) || !dfcFaceTypeSavable(body.layout, "front", cardType)) return DFC_FRONT_TYPE_REFUSED;
   const faceKind = dfcFaceKindOf(cardType);
   const bodyKind = dfcBodyFaceKind(front);
   if (faceKind !== bodyKind) {
@@ -369,9 +374,10 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
   }
   if (!back) return { ok: false, field: "back_face.frame_style", message: DFC_NEEDS_BACK_FACE };
   const backType = back.card_type ?? null;
-  // (A face type with no back body for the layout — a planeswalker until
-  // the walker bodies, TODO 5.13a — is refused as a type, as it always was.)
-  if (!isDfcFaceType(backType) || !dfcFaceTypeHasBody(layout, "back", backType)) {
+  // (A face type the save doesn't take for the layout — a planeswalker
+  // until walker faces are savable, TODO 5.13d (dfcFaceTypeSavable) — is
+  // refused as a type, as it always was.)
+  if (!isDfcFaceType(backType) || !dfcFaceTypeSavable(layout, "back", backType)) {
     return { ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED };
   }
 

@@ -259,10 +259,12 @@ export type CardBackFace = {
  *  derived (`bodyFor`); the MDFC housing has no family. */
 export const DFC_ICON_FAMILY_VALUES = ["arrows", "sunmoon", "moon", "compass", "fan", "spark"] as const;
 export type DfcIconFamily = (typeof DFC_ICON_FAMILY_VALUES)[number];
-/** The families a SAVE accepts (lib/validation/card.ts `dfcIcon`): every
- *  family some transform back body exists for — the spark since the walker
- *  backs (TODO 5.13b: m15pwdfcbackspark; owner Q3: the spark's back is a
- *  planeswalker's alone). tests/unit/cards/dfc-walker-plumbing.test.ts holds
+/** Every family some transform back body exists for — the spark since the
+ *  walker backs (TODO 5.13b: m15pwdfcbackspark; owner Q3: the spark's back
+ *  is a planeswalker's alone): what a face DRAWS (lib/cards/faces.ts
+ *  dfcIconOf). What a SAVE takes is lib/cards/walker-faces.ts
+ *  SAVED_DFC_ICON_FAMILY_VALUES — the spark only once walker faces are
+ *  savable (TODO 5.13d). tests/unit/cards/dfc-walker-plumbing.test.ts holds
  *  the list to lib/cards/dfc.ts bodyFor. */
 export const SAVABLE_DFC_ICON_FAMILY_VALUES = ["arrows", "sunmoon", "moon", "compass", "fan", "spark"] as const satisfies readonly DfcIconFamily[];
 

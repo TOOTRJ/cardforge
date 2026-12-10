@@ -154,11 +154,12 @@ export function DfcIconFamilySection({
    *  arrows only, so the other pairs are off there. */
   look?: DfcLook;
   /** The back face's type: the spark / planeswalker pair is a walker back's
-   *  alone (TODO 5.13a, owner Q3) — no chip without one (the save takes the
-   *  spark since its back body exists, 5.13b; 5.13d passes the type). */
+   *  alone (TODO 5.13a, owner Q3) — no chip without one, and none at all
+   *  until the save takes the spark (walker faces savable, 5.13d —
+   *  isDfcIconFamily; its back body exists since 5.13b). */
   backFaceType?: string | null;
 }) {
-  // (A family the save takes: SAVABLE_DFC_ICON_FAMILY_VALUES.)
+  // (A family the save takes: lib/cards/walker-faces.ts SAVED_DFC_ICON_FAMILY_VALUES.)
   const current: DfcIconFamily = isDfcIconFamily(family) ? family : "arrows";
   // The spark: over a planeswalker back — or where the card already holds
   // it (the gate's rule: its back is a walker's), so its chip is picked.

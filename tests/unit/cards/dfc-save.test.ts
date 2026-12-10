@@ -8,8 +8,9 @@ import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/
 //   • createCardAction / updateCardAction drop `dfcIcon` at the save on
 //     every template (normalizeAnatomy: nothing draws it), whether it comes
 //     in frame_style or in an edit's frame_anatomy; a value outside the
-//     families a save takes (six since 5.13b's spark) is refused outright
-//     by the schema;
+//     five families is refused outright by the schema (the spark too: its
+//     walker back exists since 5.13b, but walker faces aren't savable until
+//     5.13d — lib/cards/walker-faces.ts);
 //   • backFaceSchema takes the back's own body and colour (strict: an extra
 //     key is refused) — and the actions refuse ANY body today, since no
 //     front has a back face (lib/cards/dfc.ts backBodyError), on create and
@@ -164,9 +165,7 @@ describe("the schema: a back face's own body and colour", () => {
   it("the front's frame_style and the edit's frame_anatomy take a family, and nothing but a family", () => {
     expect(createCardSchema.safeParse(payload({ frame_style: { template: "m15", dfcIcon: "sunmoon" } })).success).toBe(true);
     expect(updateCardSchema.safeParse({ frame_anatomy: { dfcIcon: "compass" } }).success).toBe(true);
-    // (The spark is a family a save takes since 5.13b — its walker back exists.)
-    expect(createCardSchema.safeParse(payload({ frame_style: { template: "m15", dfcIcon: "spark" } })).success).toBe(true);
-    for (const bad of ["meld", "Arrows", "", true, 1, null, ["arrows"], { family: "arrows" }]) {
+    for (const bad of ["spark", "Arrows", "", true, 1, null, ["arrows"], { family: "arrows" }]) {
       expect(createCardSchema.safeParse(payload({ frame_style: { template: "m15", dfcIcon: bad } })).success, String(bad)).toBe(false);
       expect(updateCardSchema.safeParse({ frame_anatomy: { dfcIcon: bad } }).success, String(bad)).toBe(false);
     }
@@ -194,9 +193,9 @@ describe("createCardAction", () => {
     expect(written(stub, "insert")?.frame_style).not.toHaveProperty("dfcIcon");
   });
 
-  it("refuses a family outside the six and writes nothing", async () => {
+  it("refuses a family outside the five and writes nothing", async () => {
     const stub = db();
-    const result = await createCardAction(payload({ frame_style: { template: "m15", dfcIcon: "meld" } }));
+    const result = await createCardAction(payload({ frame_style: { template: "m15", dfcIcon: "spark" } }));
     expect(result.ok).toBe(false);
     expect(result.ok ? null : result.fieldErrors).toHaveProperty("frame_style");
     expect(written(stub, "insert")).toBeUndefined();
@@ -246,10 +245,10 @@ describe("updateCardAction", () => {
     expect(written(stub, "update")?.frame_style).toEqual({ template: "m15borderless", finish: "regular" });
   });
 
-  it("refuses a crafted frame_anatomy family outside the six, and writes nothing", async () => {
+  it("refuses a crafted frame_anatomy family outside the five, and writes nothing", async () => {
     state.existing = stored();
     const stub = db();
-    const result = await updateCardAction(CARD, { frame_anatomy: { dfcIcon: "meld" } });
+    const result = await updateCardAction(CARD, { frame_anatomy: { dfcIcon: "spark" } });
     expect(result.ok).toBe(false);
     expect(written(stub, "update")).toBeUndefined();
   });

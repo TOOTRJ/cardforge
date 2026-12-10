@@ -3,11 +3,11 @@ import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/
 
 // ---------------------------------------------------------------------------
 // TODO 5.13a, the independent check of #876 (M1), through the REAL
-// createCardAction: a NEW battle whose back is a planeswalker and names no
-// body is refused — "A back face can be a creature, …" on
-// back_face.card_type. Since 5.13b a back that NAMES a body is judged as
-// every back is (the walker bodies exist): the spell's ▼ body is refused as
-// the wrong body, the walker's ▼ body saves where it is verified. A battle REMIX that keeps its parent's legacy planeswalker back
+// createCardAction: a NEW battle whose back is a planeswalker is refused —
+// "A back face can be a creature, …" on back_face.card_type — whether the
+// back names a body (as the creator's payload did before 5.13a, when bodyFor
+// read a planeswalker as a spell) or none (as it does since: no walker body
+// exists). A battle REMIX that keeps its parent's legacy planeswalker back
 // (an import from before the walker-face drop) saves as before, and so does
 // a battle's legacy back of any other type. The real form's half is
 // tests/unit/components/creator-battle-walker-back.test.tsx.
@@ -51,7 +51,7 @@ vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 import { createCardAction } from "@/lib/cards/actions";
-import { DFC_BACK_BODY_MISMATCH, DFC_BACK_TYPE_REFUSED } from "@/lib/cards/dfc-gate";
+import { DFC_BACK_TYPE_REFUSED } from "@/lib/cards/dfc-gate";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 
@@ -100,34 +100,16 @@ function run(payload: Record<string, unknown>, existing: unknown = null) {
   return createCardAction(payload as never).then((result) => ({ result, row: written(stub) }));
 }
 
-describe("a new battle's planeswalker back", () => {
-  it("is refused with no body named, in the words it always had; a body named takes every back's path (TODO 5.13b)", async () => {
-    {
-      const { result, row } = await run(battle(WALKER_BACK));
-      expect(result).toEqual({ ok: false, fieldErrors: { "back_face.card_type": DFC_BACK_TYPE_REFUSED } });
+describe("a new battle's planeswalker back (no walker body yet)", () => {
+  it("is refused, with a body named or none, in the words it always had", async () => {
+    for (const back of [WALKER_BACK, { ...WALKER_BACK, frame_style: { template: "m15dfcback" } }] as Record<string, unknown>[]) {
+      const { result, row } = await run(battle(back));
+      expect(result, JSON.stringify(back.frame_style ?? null)).toEqual({ ok: false, fieldErrors: { "back_face.card_type": DFC_BACK_TYPE_REFUSED } });
       expect(row).toBeUndefined();
     }
-    // 5.13b: a walker back body exists, so a back that NAMES a body is
-    // judged as every back is — the spell's ▼ body is the wrong one for a
-    // walker face…
-    {
-      const { result, row } = await run(battle({ ...WALKER_BACK, frame_style: { template: "m15dfcback" } }));
-      expect(result).toEqual({ ok: false, fieldErrors: { "back_face.frame_style": DFC_BACK_BODY_MISMATCH } });
-      expect(row).toBeUndefined();
-    }
-    // …and the walker's ▼ body (MOM's shape), verified, saves.
-    {
-      const { result, row } = await run(battle({ ...WALKER_BACK, frame_style: { template: "m15pwdfcback" } }));
-      expect(result).toMatchObject({ ok: true });
-      expect(row?.back_face).toMatchObject({ card_type: "planeswalker", frame_style: { template: "m15pwdfcback" } });
-    }
-    // A transform front's back always takes the body its type derives
-    // (TODO 5.2): since 5.13b a walker back has one — the ▼ walker back
-    // under the default family (MH3's creature-front walkers) — so it saves
-    // where that body is verified, as every transform back does.
+    // …and on a transform front, as it always was.
     const transform = await run({ ...battle(WALKER_BACK), card_type: "creature", power: "2", toughness: "2", defense: undefined, subtypes: [], frame_style: { template: "m15dfcfront" } });
-    expect(transform.result).toMatchObject({ ok: true });
-    expect(transform.row?.back_face).toMatchObject({ card_type: "planeswalker", frame_style: { template: "m15pwdfcback" } });
+    expect(transform.result).toEqual({ ok: false, fieldErrors: { "back_face.card_type": DFC_BACK_TYPE_REFUSED } });
   });
 
   it("a battle's legacy back of another type saves as it always did", async () => {

@@ -201,10 +201,7 @@ describe("createCardAction on a transform front", () => {
 
   it.each([
     ["no back face", { back_face: null }, "back_face.frame_style", DFC_NEEDS_BACK_FACE],
-    // (Since 5.13b a walker back takes the walker's ▼ body — refused in its
-    // colour until that combo is verified.)
-    ["a walker back on an unverified walker body", { back_face: { ...BACK, card_type: "planeswalker" } }, "back_face.color_identity", "That frame isn't available in blue yet — pick another frame or colour."],
-    ["a token back", { back_face: { ...BACK, card_type: "token" } }, "back_face.card_type", DFC_BACK_TYPE_REFUSED],
+    ["a walker back", { back_face: { ...BACK, card_type: "planeswalker" } }, "back_face.card_type", DFC_BACK_TYPE_REFUSED],
     ["a crafted other body", { back_face: { ...BACK, frame_style: { template: "m15dfcbackleft" } } }, "back_face.frame_style", DFC_BACK_BODY_MISMATCH],
     ["a colourless Eldrazi back", { back_face: { ...BACK, color_identity: ["colorless"] } }, "back_face.color_identity", DFC_COLORLESS_NEEDS_ARTIFACT],
   ])("refuses %s and writes nothing", async (_label, over, field, message) => {

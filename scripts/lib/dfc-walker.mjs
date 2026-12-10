@@ -208,16 +208,19 @@ export const SPARK_RIDER_KEYS = Object.keys(SPARK_DISC_TINTS);
  *  wells' ring starts at r 55.5 — the black line kept, the tint to 52. */
 export const SPARK_TINT_RADIUS = 52;
 
-/** Where a glyph's ink goes, drawn px: its box (Card Conjurer's glyph at
- *  half coverage, resized to it) and its centre from the disc's. Set so the
- *  drawn rider MEASURES as print does — the ink box at luma > 170 and its
- *  centre, re-measured for 5.13b on the research scans: the spark the
- *  medians of ORI #23 / #60 / #106 / #135 / #189 and M19 #218 (67–70 × 61–63
- *  at (0.25, 6) — Card Conjurer's measures 83 × 75), drawn 67 × 62 at (0.5,
- *  6); the planeswalker glyph the medians of ORI's five backs (63 × 73–78 at
- *  (1, 4.5) — Card Conjurer's 74 × 93; M19's tall back, 63 × 68, is the tall
- *  twin's), drawn 64 × 75 at (1, 4.5): its thin spikes lose their tips at
- *  the threshold, so its box is set 6 px taller than the ink they measure. */
+/** Where a glyph's ink goes, drawn px: its box `w` × `h` (Card Conjurer's
+ *  glyph at half coverage, resized to it) and its centre's offset (`dx`,
+ *  `dy`) from the disc's. Set so the drawn rider MEASURES as print does —
+ *  the ink box at luma > 170 and its centre, re-measured for 5.13b on the
+ *  research scans:
+ *  - the spark: the medians of ORI #23 / #60 / #106 / #135 / #189 and M19
+ *    #218 are 67–70 × 61–63 at (0.25, 6) (Card Conjurer's measures 83 × 75);
+ *    its box is that ink, 67.5 × 62 at (0.25, 6);
+ *  - the planeswalker glyph: the medians of ORI's five backs are 63 × 73–78
+ *    at (1, 4.5) (Card Conjurer's 74 × 93; M19's tall back, 63 × 68, is the
+ *    tall twin's). Its thin spikes lose their tips at the threshold, so its
+ *    box is 64 × 80 at (1, 2.5) and the drawn ink MEASURES 64 × 75 at
+ *    (1, 4.5) — print's. */
 export const SPARK_GLYPH = Object.freeze({ w: 67.5, h: 62, dx: 0.25, dy: 6 });
 export const PLANESWALKER_GLYPH = Object.freeze({ w: 64, h: 80, dx: 1, dy: 2.5 });
 

@@ -321,14 +321,20 @@ Rules and gotchas:
   dresses — `DfcProfile.land` / `.walker`, `dfcBodyFaceKind`), and `bodyFor`
   keys its tables by the kind — never read every non-land type as a spell
   (a planeswalker face derived the spell body by accident before 5.13a).
-  `DFC_FACE_TYPES` holds the planeswalker; what a gate admits is the subset
-  with a body (`dfcFaceTypeHasBody`, any look or family) — the TRANSFORM
-  walker bodies exist since 5.13b (`m15pwdfcfront`; the backs by family,
+  `DFC_FACE_TYPES` holds the planeswalker; what a gate admits is
+  `dfcFaceTypeSavable` — a body (`dfcFaceTypeHasBody`, any look or family)
+  AND, for a walker face, `WALKER_FACES_SAVABLE` (`lib/cards/walker-faces.ts`:
+  OFF until the walker editor, 5.13d, turns it on with the creator's
+  `WALKER_FACES_IN_CREATOR` — never one without the other: a walker face the
+  server took that the creator can't open is un-editable). The TRANSFORM
+  walker bodies exist and DRAW since 5.13b (`m15pwdfcfront`; the backs by family,
   owner Q2: `m15pwdfcbackspark` the spark's LIGHT bars, `m15pwdfcbackleft`
   the other left families' dark bars, `m15pwdfcback` the ▼; PipGlyph's own
   masters, `scripts/build-dfc-walker-frames.mjs`, w u b r g m only — a
   walker face is never colourless, `DFC_COLORLESS_WALKER`), the modal ones
-  are 5.13c's: a modal walker face is refused as a TYPE in the old words —
+  are 5.13c's: until the flag, every walker face is refused as a TYPE in
+  the old words on every save path (`dfc-walker-closed.test.ts`; the open
+  admissions, flag mocked on, `dfc-walker-open.test.ts`) —
   and what a CHIP offers is `dfcFaceTypeOffered`: no planeswalker chip on
   either face until its editor (`WALKER_FACES_IN_CREATOR`, 5.13d). A walker
   body dresses a planeswalker face only (`dfcFrontTypeError`,
@@ -342,11 +348,15 @@ Rules and gotchas:
   back's ALONE (owner Q3, `dfcFamilyFitsBack`): no spell or land back for it
   in `bodyFor`, the gate refuses it over another back
   (`DFC_SPARK_NEEDS_WALKER_BACK`), the creator's icon row offers it only with
-  a planeswalker back, the save takes only `SAVABLE_DFC_ICON_FAMILY_VALUES`
-  (the families a back body exists for — a test holds it to `bodyFor`) and
-  the AI jobs never (`DFC_NON_WALKER_ICON_FAMILIES`); every reader of the
-  key goes through `isDfcIconFamily` (the savable list — the spark joined it
-  with its back, 5.13b). Its glyphs draw RE-CUT onto print (owner Q7): the
+  a planeswalker back, the save takes only `SAVED_DFC_ICON_FAMILY_VALUES`
+  (`lib/cards/walker-faces.ts`: the five until the flag) and the AI jobs
+  never (`DFC_NON_WALKER_ICON_FAMILIES`); every SAVE-side reader of the key
+  goes through `isDfcIconFamily` (that list: the gate's `dfcFamilyOf`, the
+  anatomy normalizer, the creator's `savedDfcIconOf`), so a stored "spark"
+  (a direct write) edits and remixes as `arrows`; what a face DRAWS reads
+  `isDrawnDfcIconFamily` (`SAVABLE_DFC_ICON_FAMILY_VALUES`, every family a
+  back body exists for — a test holds it to `bodyFor`; `faces.ts
+  dfcIconOf`): that row draws the spark. Its glyphs draw RE-CUT onto print (owner Q7): the
   spark on a disc toned per colour key (`dfcicon/spark/<key>`, a pair's
   first colour, an artifact's `a`) and the walker back's planeswalker glyph
   at print's size (`dfcicon/planeswalker/print`) — the rider slot's

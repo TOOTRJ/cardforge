@@ -16270,8 +16270,9 @@ recommended"; the review sheet `design-backup/dfc-walkers/5.13b/`). The
 walker faces of a TRANSFORM card — four bodies (`dfc.walker` on their
 `PROFILES` entries; `bodyFor`'s `transform/*/walker` rows). Additions under
 the owner rule: no stored card changes, no bump, no sweep, no badge; nothing
-is offered until the owner ticks each colour, and the creator offers no
-walker face until its editor (5.13d, `WALKER_FACES_IN_CREATOR`).
+is offered until the owner ticks each colour, and no walker face is offered
+or SAVED until its editor (5.13d: `WALKER_FACES_IN_CREATOR` and the save's
+`WALKER_FACES_SAVABLE`, below) — the bodies draw.
 
 | template | print | masters |
 |---|---|---|
@@ -16360,24 +16361,43 @@ The box and the rows are the walker's on
 every face; the back's rows are parsed from its rules text (owner Q4: no
 `face_content` on a back).
 
-**The gates.** `bodyFor` names a walker body for a planeswalker face on a
-bordered transform card (front: `m15pwdfcfront`; back by family:
-`arrows` → `m15pwdfcback`, `spark` → `m15pwdfcbackspark`, the other left
-families → `m15pwdfcbackleft`), so the server admits one where its body is
-verified in its colour; a modal walker face (5.13c) and a borderless one
-(owner Q9: later) are refused as before. The spark family is savable now
-(`SAVABLE_DFC_ICON_FAMILY_VALUES`: a back body exists for it), so a stored
-"spark" reads as the spark and owner Q3's refusal is live
-(`DFC_SPARK_NEEDS_WALKER_BACK` over a creature or land back). A battle's
-body-less planeswalker back is still refused (never a new legacy back); one
-that names its body takes the path every back does. A transform front's
-back always takes the body its type derives, so a walker back under a
-creature front (ORI's spark, MH3's ▼) saves where that body is verified. No
-import moves: every fixture printing — the eight walker references
-included — lands as on main (`list-stamp-landings-main.test.ts`). The creator's face-type
-chips read `dfcFaceTypeOffered` (`WALKER_FACES_IN_CREATOR` is off until
-5.13d), so no Planeswalker chip shows on either face and the spark chip
-(offered only with a walker back) with it.
+**The gates — closed until the editor.** `bodyFor` names a walker body for
+a planeswalker face on a bordered transform card (front: `m15pwdfcfront`;
+back by family: `arrows` → `m15pwdfcback`, `spark` → `m15pwdfcbackspark`,
+the other left families → `m15pwdfcbackleft`), so the bodies DRAW — the
+admin compare page, the frame preview, the review sheets. But a SAVE takes
+no walker face until its editor (5.13d) can open one: a card the server
+admitted would be un-editable and un-remixable in the creator (#895's
+check, R2 / R3 / R5). ONE flag, `WALKER_FACES_SAVABLE`
+(`lib/cards/walker-faces.ts`), off — the server's twin of the creator's
+`WALKER_FACES_IN_CREATOR`; 5.13d turns both on together. With it off the
+gates read `dfcFaceTypeSavable` (a body AND the flag, or no walker), so
+create, update, the one-click move and the own-card remix's frame refuse a
+walker face on every body exactly as main did before 5.13b, in its words
+(`DFC_FRONT_TYPE_REFUSED`, `DFC_BACK_TYPE_REFUSED`; a battle's walker back
+too, body named or none), and the SAVE side reads the spark as none
+(`SAVED_DFC_ICON_FAMILY_VALUES`: the five — the schema refuses "spark" in a
+payload, the gate's `dfcFamilyOf`, the anatomy normalizer, the creator's
+`savedDfcIconOf` and the AI read a stored "spark" as `arrows`), so an edit
+of such a row (only a direct API write makes one) behaves as main — no new
+refusal. What a face DRAWS reads every family a body exists for
+(`isDrawnDfcIconFamily`, `faces.ts dfcIconOf`): such a row's RENDER changes
+— the spark on its front, the planeswalker glyph on a 2016–22 back — where
+it drew the ▲ / ▼. `tests/unit/cards/dfc-walker-closed.test.ts` holds every
+crafted save of the check to main's refusal; `dfc-walker-open.test.ts`
+(the flag mocked on) the admissions 5.13d will open — a walker back on the
+body its family derives, a walker front on its body, the spark over a
+walker back, an own card's remix keeping its walker back — with the gate's
+own refusals (the spark over a creature back, owner Q3; a walker on the
+spell front). Before it turns the flag on, 5.13d closes the never-printed
+combos the open gate would take (a walker front over a creature back; a
+walker back under the double-faced saga front; the spark on the land front
+— colourless, drawing `spark/a`). A modal walker face (5.13c) and a
+borderless one (owner Q9: later) are refused regardless. No import moves:
+every fixture printing — the eight walker references included — lands as
+on main (`list-stamp-landings-main.test.ts`). The creator's face-type chips
+read `dfcFaceTypeOffered`, so no Planeswalker chip shows on either face and
+no spark chip.
 
 **The admin tools.** A walker back body pins its printing's walker back
 (`frame-reference-validation.ts`: the walker-face drop no longer refuses a

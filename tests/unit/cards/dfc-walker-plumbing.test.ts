@@ -1,4 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// The gates as they will be once walker faces are SAVABLE (TODO 5.13d turns
+// lib/cards/walker-faces.ts on with the editor): this file holds the
+// plumbing to that state. The state today — the flag off, every walker face
+// refused as on main — is tests/unit/cards/dfc-walker-closed.test.ts.
+vi.mock("@/lib/cards/walker-faces", async () => {
+  const { SAVABLE_DFC_ICON_FAMILY_VALUES } = await import("@/types/card");
+  return { WALKER_FACES_SAVABLE: true, SAVED_DFC_ICON_FAMILY_VALUES: SAVABLE_DFC_ICON_FAMILY_VALUES };
+});
+
 import {
   DEFAULT_DFC_ICON,
   DFC_FACE_TYPES,
@@ -66,9 +76,11 @@ import { FRAME_TEMPLATE_VALUES, SAVABLE_DFC_ICON_FAMILY_VALUES, type FrameTempla
 // and the rows' bottom. 5.13a declared no walker body; since TODO 5.13b the
 // TRANSFORM walker bodies exist (m15pwdfcfront and the three backs — the
 // modal ones are 5.13c's), so a planeswalker face has a body on a bordered
-// transform card, the spark family a back, and the gates admit a walker face
-// where its body is verified — while the creator still offers no walker
-// face (WALKER_FACES_IN_CREATOR, the editor's own item, 5.13d).
+// transform card and the spark family a back. Walker faces become SAVABLE
+// with their editor (5.13d: WALKER_FACES_SAVABLE and WALKER_FACES_IN_CREATOR
+// together): this file runs with the save's flag ON (mocked above) — the
+// gates admit a walker face where its body is verified — while the creator's
+// flag stays off (no walker chip).
 // ---------------------------------------------------------------------------
 
 const WALKER_BACKS = { arrows: "m15pwdfcback", sunmoon: "m15pwdfcbackleft", moon: "m15pwdfcbackleft", compass: "m15pwdfcbackleft", fan: "m15pwdfcbackleft", spark: "m15pwdfcbackspark" } as const;

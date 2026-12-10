@@ -28,7 +28,7 @@ import {
   isDfcBackBody,
   templateHasBackFace,
 } from "@/lib/cards/dfc";
-import { backBodyOf, backPreviewData, dfcIconOf, facesOf, frontPreviewData } from "@/lib/cards/faces";
+import { backBodyOf, backPreviewData, dfcIconOf, facesOf, frontPreviewData, savedDfcIconOf } from "@/lib/cards/faces";
 import type { CardPreviewData } from "@/components/cards/card-preview";
 
 // ---------------------------------------------------------------------------
@@ -145,9 +145,9 @@ describe("the `dfcIcon` key (lib/cards/anatomy.ts)", () => {
     expect(anatomyOn({ dfcIcon: "fan" }, "dfcIcon")).toBe(true);
     expect(anatomyOn({}, "dfcIcon")).toBe(false);
     expect(anatomyOn(null, "dfcIcon")).toBe(false);
-    // (The spark since its walker back exists, TODO 5.13b; a word that is no
-    // family never.)
-    expect(anatomyOn({ dfcIcon: "spark" }, "dfcIcon")).toBe(true);
+    // (The spark is no SAVED family until walker faces are savable, TODO
+    // 5.13d — lib/cards/walker-faces.ts; a word that is no family never.)
+    expect(anatomyOn({ dfcIcon: "spark" }, "dfcIcon")).toBe(false);
     expect(anatomyOn({ dfcIcon: "comet" as never }, "dfcIcon")).toBe(false);
     expect(anatomyOn({ dfcIcon: true as never }, "dfcIcon")).toBe(false);
     expect("dfcIcon" in NEW_CARD_ANATOMY).toBe(false);
@@ -191,7 +191,11 @@ describe("faces.ts with a body (the twins)", () => {
   it("the family: the stored key, else arrows", () => {
     expect(dfcIconOf(card())).toBe("sunmoon");
     expect(dfcIconOf(card({ frameStyle: { template: "m15" } }))).toBe("arrows");
+    // (A stored "spark" — a direct write — DRAWS the spark since its riders
+    // exist, TODO 5.13b; a save still reads it as arrows until 5.13d.)
     expect(dfcIconOf(card({ frameStyle: { template: "m15", dfcIcon: "spark" } }))).toBe("spark");
+    expect(savedDfcIconOf(card({ frameStyle: { template: "m15", dfcIcon: "spark" } }))).toBe("arrows");
+    expect(savedDfcIconOf(card())).toBe("sunmoon");
     expect(dfcIconOf(card({ frameStyle: { template: "m15", dfcIcon: "comet" as never } }))).toBe("arrows");
   });
 

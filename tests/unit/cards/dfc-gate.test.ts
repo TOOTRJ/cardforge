@@ -44,8 +44,6 @@ const VERIFIED = new Set([
   frameComboKey("m15dfcbackleft", "g"),
   frameComboKey("m15dfclandback", "c"),
   frameComboKey("m15dfcback", "c"),
-  // (The ▼ walker back, TODO 5.13b.)
-  frameComboKey("m15pwdfcback", "u"),
 ]);
 
 describe("resolveDfcBackFace — create", () => {
@@ -62,16 +60,16 @@ describe("resolveDfcBackFace — create", () => {
     expect(colour.ok && colour.back).toEqual({ ...BACK, color_identity: ["red"] });
   });
 
-  it("a transform front NEEDS its back face, typed one of the face types with a back body (wave 1's six; the planeswalker since the walker bodies, TODO 5.13b)", () => {
+  it("a transform front NEEDS its back face, typed one of the face types with a back body (wave 1's six; a planeswalker only once a walker body exists, TODO 5.13a)", () => {
     expect(resolveDfcBackFace({ frontTemplate: "m15dfcfront", back: null, family: "arrows", frontColorIdentity: ["blue"], verifiedKeys: VERIFIED })).toEqual({ ok: false, field: "back_face.frame_style", message: DFC_NEEDS_BACK_FACE });
-    for (const type of ["battle", "token", "emblem", "spell", undefined, null]) {
+    for (const type of ["planeswalker", "battle", "token", "emblem", "spell", undefined, null]) {
       const result = resolveDfcBackFace({ frontTemplate: "m15dfcfront", back: { ...BACK, card_type: type as string }, family: "arrows", frontColorIdentity: ["blue"], verifiedKeys: VERIFIED });
       expect(result, String(type)).toEqual({ ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED });
     }
     // The planeswalker is a face type since TODO 5.13a — of its own kind,
-    // on a walker body (5.13b): the ▼ walker back here.
-    const walker = resolveDfcBackFace({ frontTemplate: "m15dfcfront", back: { ...BACK, card_type: "planeswalker", power: null, toughness: null, loyalty: "4" } as never, family: "arrows", frontColorIdentity: ["blue"], verifiedKeys: VERIFIED });
-    expect(walker.ok && walker.back?.frame_style).toEqual({ template: "m15pwdfcback" });
+    // on a walker body: the bodies exist since 5.13b, but walker faces
+    // aren't savable until their editor (5.13d, lib/cards/walker-faces.ts):
+    // refused above as a type, with the words it always had.
     expect(DFC_FACE_TYPES).toEqual(["creature", "artifact", "enchantment", "land", "instant", "sorcery", "planeswalker"]);
     for (const type of DFC_FACE_TYPES) expect(isDfcFaceType(type)).toBe(true);
     expect(isDfcFaceType("battle")).toBe(false);
@@ -96,9 +94,10 @@ describe("resolveDfcBackFace — create", () => {
     // The family absent reads as arrows (dfcFamilyOf).
     expect(dfcFamilyOf(undefined)).toBe("arrows");
     expect(dfcFamilyOf("fan")).toBe("fan");
-    // (The spark is in the vocabulary since TODO 5.13a, and a family the
-    // save takes since its walker back, 5.13b.)
-    expect(dfcFamilyOf("spark")).toBe("spark");
+    // (The spark is in the vocabulary since TODO 5.13a, but a stored or sent
+    // "spark" reads as arrows on the save side until walker faces are
+    // savable, 5.13d — its back body exists since 5.13b.)
+    expect(dfcFamilyOf("spark")).toBe("arrows");
   });
 
   it("refuses a body that isn't the derived one (a crafted payload): another back body by name, a non-back template as such", () => {

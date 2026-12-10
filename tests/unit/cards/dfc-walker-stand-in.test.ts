@@ -6,8 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 //   • `m15pw` declared as a transform walker FRONT body and
 //     `m15borderlesspw` as a transform walker BACK body (the body tables'
 //     walker rows are 5.13b's REAL bodies, which no stand-in replaces);
-//   • the spark in SAVABLE_DFC_ICON_FAMILY_VALUES (since 5.13b the real
-//     list holds it too).
+//   • walker faces savable (WALKER_FACES_SAVABLE, TODO 5.13d — off in the
+//     real module until then), so the spark is a family the save reads.
 // The real-profile half is dfc-walker-plumbing.test.ts.
 // ---------------------------------------------------------------------------
 
@@ -26,9 +26,11 @@ vi.mock("@/lib/cards/template-layout", async (importOriginal) => {
     },
   };
 });
-vi.mock("@/types/card", async (importOriginal) => {
-  const real = await importOriginal<typeof import("@/types/card")>();
-  return { ...real, SAVABLE_DFC_ICON_FAMILY_VALUES: [...real.SAVABLE_DFC_ICON_FAMILY_VALUES, "spark"] };
+// …and walker faces savable (TODO 5.13d's flag, lib/cards/walker-faces.ts,
+// on here): the spark a family the save reads.
+vi.mock("@/lib/cards/walker-faces", async () => {
+  const { SAVABLE_DFC_ICON_FAMILY_VALUES } = await import("@/types/card");
+  return { WALKER_FACES_SAVABLE: true, SAVED_DFC_ICON_FAMILY_VALUES: SAVABLE_DFC_ICON_FAMILY_VALUES };
 });
 
 import { dfcBodyFaceKind, dfcIconFamilyForBackBody, frontBodyFor, isDfcIconFamily } from "@/lib/cards/dfc";
