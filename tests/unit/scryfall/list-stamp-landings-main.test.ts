@@ -12,6 +12,7 @@ import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
 import { FRAME_TEMPLATE_VALUES, type FrameStyle } from "@/types/card";
 import { frameAnatomyOf, newCardFrameStyle } from "@/lib/cards/anatomy";
 import { allFixturePrintings } from "./fixture-printings";
+import { TALL_WALKER_MIN_ROWS, walkerRowCount } from "@/lib/cards/walker-row-twins";
 import { isClassCaseFrame } from "@/lib/cards/class-frame";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import { LIST_STAMP_KEYS, withoutListStampKeys } from "./list-stamp-keys";
@@ -39,7 +40,10 @@ import { LIST_STAMP_KEYS, withoutListStampKeys } from "./list-stamp-keys";
 // on a branch, if main moves a fixture printing's outcome). A PR stacked on
 // this one records it on the stack WITHOUT The List's stamp (the base the
 // stamp's PR was merged onto, with the stacked PR merged in — its fixture
-// files included) and names the commits in `base`.
+// files included) and names the commits in `base`. A PR that only edits a
+// fixture printing (TODO 4.7's tall walker: the walker references gained
+// their oracle text) re-hashes those printings on main's code (without the
+// stamp's keys — none is a plst printing) and says so in `base`.
 // ---------------------------------------------------------------------------
 
 const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
@@ -299,7 +303,28 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         }
       });
     }
-    expect(moved).toEqual([]);
+    // The ONE other change allowed (TODO 4.7's tall walker): a planeswalker
+    // on the 2015 frame with four printed rows or more lands on the
+    // bordered tall box where it is verified (the `all` list) — the plain
+    // ones through the registry's `planeswalker/tall/2015`, the borderless,
+    // showcase and Double Feature ones because their bordered landing takes
+    // its row twin (finalizeImportMatch) — on every path. Where it isn't
+    // (`prod`, `none`) every landing is main's; the plain ones' match then
+    // differs only in its signature (main: `era/2015`, the same label,
+    // status and frame). A walker that prints the two-colour frame keeps
+    // m15pw's pair dress everywhere. 20 plain + 24 others;
+    // tests/unit/scryfall/walker-tall-imports.test.ts pins the landings.
+    const tall = moved.filter((key) => {
+      const card = printings.get(key)!;
+      const face = card.card_faces?.[0];
+      return (
+        card.frame === "2015" &&
+        /\bPlaneswalker\b/.test(face?.type_line ?? card.type_line ?? "") &&
+        walkerRowCount({ rulesText: face?.oracle_text ?? card.oracle_text ?? "" }) >= TALL_WALKER_MIN_ROWS
+      );
+    });
+    expect(tall.length).toBe(44);
+    expect(moved.filter((key) => !tall.includes(key))).toEqual([]);
     // (Every Class / Case printing the fixtures hold whose remix, Bulk
     // Customize or Re-art landing reaches a Class / Case frame on one of the
     // three lists: 127 — and nothing else of theirs moved.)

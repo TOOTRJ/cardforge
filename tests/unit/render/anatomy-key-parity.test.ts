@@ -200,6 +200,9 @@ describe("bake path = preview path", () => {
                 : template === "m15pw" || template === "m15pwdfcfront"
                 ? // (…and the transform planeswalker front's, TODO 5.13b: m15pw's slot.)
                   "m15pwholostamp"
+                : template === "m15pwtall"
+                ? // …and its tall twin's (TODO 4.7's tall walker).
+                  "m15pwtallholostamp"
                 : template === "extendedartub" || template === "extendedartubland"
                 ? // The Universes Beyond extended-art dress's own piece (4.25).
                   "extendedartubholostamp"
@@ -459,10 +462,12 @@ describe("bake path = preview path", () => {
     // their textured looks' (PR 3): the same one key each.
     // …and the Universes Beyond Vehicle's (a 4.25 follow-up): the Universes
     // Beyond slot whole, its 9 bar keys + 10 pairs.
+    // …and the bordered tall walker's (TODO 4.7's tall walker): the
+    // walker's 7 keys, its own pieces.
     // …and the transform planeswalker front's (TODO 5.13b): m15pw's piece
     // under its own six colour keys — no `c` (no colourless walker face) —
     // and m15pw's ten pair notches since 5.13g.
-    expect(notches).toBe(6 + 10 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
+    expect(notches).toBe(7 + 6 + 10 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

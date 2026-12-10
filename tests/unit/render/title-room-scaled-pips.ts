@@ -28,7 +28,7 @@ export const TITLE_ROOM_BAKE_PARTS = 4;
  *  …and the transform planeswalker front, TODO 5.13b: m15pw's box after a
  *  name that starts past the icon well; and the modal walker bodies, TODO
  *  5.13c: m15pw's box, the name from the housing's inset). */
-export const TITLE_ROOM_TEMPLATES = ["modern", "m15pw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "m15pwdfcfront", "m15pwmdfcfront", "m15pwmdfcback"] as const;
+export const TITLE_ROOM_TEMPLATES = ["modern", "m15pw", "m15pwtall", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "m15pwdfcfront", "m15pwmdfcfront", "m15pwmdfcback"] as const;
 const HD_W = 1500;
 /** Long enough to be cut at the floor before any cost. */
 const LONG = "Elesh Norn, Grand Cenobite of the Machine Orthodoxy and Its Praetors";

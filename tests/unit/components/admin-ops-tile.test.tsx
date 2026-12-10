@@ -88,7 +88,9 @@ describe("AdminOpsTile", () => {
     render(<AdminOpsTile summary={summary()} />);
     const section = screen.getByTestId("admin-ops-frames");
     const combos = FRAME_TEMPLATE_VALUES.length * 7;
-    expect(section.textContent).toContain(`4/${combos}`);
+    // (The tile groups its digits, as the checklist header does: 143
+    // templates × 7 colours = "1,001" since the bordered tall walker.)
+    expect(section.textContent).toContain(`4/${combos.toLocaleString("en-US")}`);
     expect(screen.getByTestId("admin-ops-frames-current").textContent).toBe("2 verified and current");
     expect(screen.getByTestId("admin-ops-frames-stale").textContent).toBe("2 need re-verification");
     expect(screen.getByTestId("admin-ops-frames-unverified").textContent).toBe(`${combos - 4} unverified`);

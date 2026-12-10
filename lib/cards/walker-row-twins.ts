@@ -8,7 +8,8 @@
 // bar and the window's top moved up). The two heights of one frame are
 // TWINS: never a choice of their own — the rows pick (walkerRowsTwinFor):
 //
-//   • m15borderlesspw ↔ m15borderlesspwtall (4.33): the planeswalker kind's
+//   • m15pw ↔ m15pwtall (TODO 4.7's tall walker) and
+//     m15borderlesspw ↔ m15borderlesspwtall (4.33): the planeswalker kind's
 //     front — the creator, the import, the import chooser and the AI's frame
 //     pick follow the rows (lib/creator/card-kinds.ts ROW_DRESSES, which
 //     reads this table for the kind that wears each regular template);
@@ -32,6 +33,12 @@ export const TALL_WALKER_MIN_ROWS = 4;
 
 /** Regular → tall, every walker frame with two heights. */
 export const WALKER_ROW_TWINS: Readonly<Partial<Record<FrameTemplate, FrameTemplate>>> = {
+  // The bordered walker's tall box (TODO 4.7's tall walker, the
+  // prerequisite of 5.13f): an addition — a NEW walker follows its rows
+  // onto it where it is verified in the card's colour; a stored one keeps
+  // its frame (lib/creator/edit-frame-follow.ts: a stored frame its stored
+  // rows don't pick is a pick).
+  m15pw: "m15pwtall",
   m15borderlesspw: "m15borderlesspwtall",
 };
 

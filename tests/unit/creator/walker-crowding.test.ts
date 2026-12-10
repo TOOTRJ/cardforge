@@ -23,6 +23,9 @@ describe("the row count where one-line abilities' badges touch", () => {
     ["m15pw", 6],
     ["m15borderlesspw", 6],
     ["m15borderlesspwtall", 7],
+    // TODO 4.7's tall walker: the bordered twin's box is as tall (the tall
+    // masters shift the type bar 138 px up, 594 + 138 = 732 px).
+    ["m15pwtall", 7],
     // The modal walker bodies (TODO 5.13c): their rows end at the strip's
     // top (owner Q6, loyaltyRowsRect) — a 537 px box, so 5 one-line rows
     // (107 px each) already meet.

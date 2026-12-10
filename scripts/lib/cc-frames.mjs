@@ -63,6 +63,9 @@ const REG = "img/frames/m15/regular";
 const SNOW = "img/frames/m15/new/snow";
 const DEVOID = "img/frames/m15/devoid";
 const PW = "img/frames/planeswalker/regular";
+/** CC's 'Tall' planeswalker pack (TODO 4.7's tall walker): m15pwtall. */
+const PW_TALL = "img/frames/planeswalker/tall";
+const PW_TALL_PACK = "packPlaneswalkerTall.js 'Tall' (groupPlaneswalker.js:5)";
 const TOKEN = "img/frames/token/m15/textless";
 /** CC 'Regular (Bordered M15)' — the 2014–19 arch token with a text box
  *  (packTokenRegularM15.js; TODO 4.49 (b)). */
@@ -10220,6 +10223,26 @@ export const CC_TEMPLATES = {
       WALKER_PAIR_NOTE,
     ],
   },
+  // TODO 4.7's tall walker (4.7-tall; the prerequisite of 5.13f): Card
+  // Conjurer's 'Tall' planeswalker pack — m15pw's drawing with the type bar
+  // and the ability window's top 138 px higher, for four printed ability
+  // rows or more (TALL_WALKER_SHIFT_PCT). The regular box's twin: the rows
+  // pick it (lib/cards/walker-row-twins.ts WALKER_ROW_TWINS), never a pick.
+  m15pwtall: {
+    colors: perColor((k) => [layer(`${PW_TALL}/planeswalkerTall${k === "c" ? "A" : k.toUpperCase()}.png`)]),
+    // As on m15pw: CC draws the ability stripes before the frame, so each
+    // master's shield is cut out and drawn again above them.
+    shield: { mask: "img/frames/planeswalker/maskLoyalty.png", box: SHIELD_BOX },
+    pack: PW_TALL_PACK,
+    transforms: "native 1500x2100, pixels copied 1:1 (no resample), corners rounded to the importer radius; the loyalty shield cut out through maskLoyalty.png",
+    notes: [
+      "the bordered tall planeswalker (four printed ability rows or more): the pack's frames whole, as m15pw's are the 'Regular' pack's — on w u b r g m the title bar (rows 0–231, within 4 levels), the shield (within 9 levels on 0.06 % of its box) and the foot and bottom bar (from row 1928, within 2) are the regular pack's; the type bar and the ability window's top 138 px higher, the side field between them re-drawn",
+      "measured on 26 mono / colourless / three-colour tall prints (2014–2026, Scryfall PNGs at 1500x2100, the type-bar band's edge profile cross-correlated with the master's): the type bar sits −4 … +3 px from print (median −1), the same rows on every colour",
+      "colourless planeswalker = CC's artifact planeswalker frame (planeswalkerTallA.png), see-through like m15pw's c (body α ≈ 166, the type bar α ≈ 191): the art runs under the whole frame for c, as on m15pw. It is a cooler silver than the regular pack's (the bottom bar 181/187/199 against 182/182/182; the title bar up to 59 levels apart) — the pack's own, kept (TDM #1 and DFT #231 print the cooler bars)",
+      "the pack's 'Land Frame' (planeswalkerTallL.png) is not listed by the pack and not imported: no land walker prints on it",
+      "the loyalty shield is the master's own pixels cut out through CC's maskLoyalty.png (loyalty/<colour>.png), drawn above the ability stripes, as on m15pw",
+    ],
+  },
   m15token: {
     colors: {
       ...perColor((k) => [layer(`${TOKEN}/${k}.png`)], WUBRGM),
@@ -14175,6 +14198,29 @@ export const HOLO_STAMP_NOTCHES = {
       "the ten two-colour PAIR keys (the walker pairs, the prerequisite of TODO 5.13g, 2026-12-09): the same geometry with the rim tinted PER COLUMN to the pair master's own bottom rim — the two colour masters lerped across the untilted 44.5→56.25 %W ramp (PAIR_RAMPS.walkerRim), which the notch's 659–841 px straddle — read off m15pw/<pair>.png at rows 1932–1935 for every column of the piece's bounds, so the arch runs through the split as the rim does (Teferi, Hero of Dominaria DOM #207 and Ral, Storm Conduit WAR #211 print it so); one piece per pair serves m15pw/<pair>-h too (its bottom rim is the same lerp), checked against the sample at every column",
     ],
   },
+  // The tall planeswalker's notch (TODO 4.7's tall walker): m15pwholostamp's
+  // recipe over the tall masters' bars. The 'Tall' pack's bar under the
+  // notch is the 'Regular' pack's on w u b r g m (the same bytes come out),
+  // and a cooler silver on its colourless (artifact) frame.
+  m15pwtallholostamp: {
+    pack: "Planeswalker 'Holo Stamps' (packPlaneswalkerHoloStamps.js)",
+    shape: {
+      src: "img/frames/planeswalker/holo/u.png",
+      size: { width: 182, height: 107 },
+      bounds: { leftPct: 43.94, topPct: 90.15, widthPct: 12.14, heightPct: 5.1 },
+      arc: [0, 117, 190],
+    },
+    keys: ["w", "u", "b", "r", "g", "m", "c"],
+    barOf: { w: "m15pwtall/w", u: "m15pwtall/u", b: "m15pwtall/b", r: "m15pwtall/r", g: "m15pwtall/g", m: "m15pwtall/m", c: "m15pwtall/c" },
+    barSample: M15PW_BAR_SAMPLE,
+    oval: { leftPct: 45.54, topPct: 91.72 - (7 / 2100) * 100, widthPct: 8.94, heightPct: 3.2 },
+    cutMarginPx: 2,
+    notes: [
+      "the tall planeswalker's notch (TODO 4.7's tall walker): m15pwholostamp's arch, bounds, oval and cut over the tall masters' bars (x 750, rows 1932–1935)",
+      "the 'Tall' pack's bottom bar is the 'Regular' pack's on w u b r g m, so those pieces are m15pwholostamp's; its colourless (artifact) frame's bar is a cooler silver (181/187/199 against 182/182/182), sampled like the rest",
+      "the oval (45.54/91.39/8.94×3.2 %, 7 px higher than M15's) cut to transparent plus 2 px like m15pwholostamp's: CC's piece holds a capture of WotC's hologram there, which is never published; our own oval bitmap (lib/cards/holo-stamp-art.ts) covers the cut",
+    ],
+  },
 };
 
 /** The flat bar colour of a master (8-bit RGBA, W × H) at the sample: the
@@ -14432,6 +14478,7 @@ export const NOTCH_FOOT = Object.freeze({
   // pack's 1:1 piece at row 1944, 638 + 20…42 and 638 + 183…204 at HD.
   extendedartubholostamp: Object.freeze({ y: 1944 - UB_EXTENDED_NOTCH_BOX.y, runs: Object.freeze([Object.freeze([20, 42]), Object.freeze([183, 204])]) }),
   m15pwholostamp: Object.freeze({ y: 36, runs: Object.freeze([Object.freeze([2, 12]), Object.freeze([170, 181])]) }),
+  m15pwtallholostamp: Object.freeze({ y: 36, runs: Object.freeze([Object.freeze([2, 12]), Object.freeze([170, 181])]) }),
 });
 
 /** Every Card Conjurer file a notch folder reads. */

@@ -2414,11 +2414,6 @@
           "name": "Kasmina, Enigmatic Mentor",
           "set": "war",
           "scryfallId": "c77d9454-a78c-4063-ad66-46b2f5a030aa"
-        },
-        {
-          "name": "Tezzeret, Betrayer of Flesh",
-          "set": "neo",
-          "scryfallId": "2174d16e-4a78-4d27-b220-1086c40db83e"
         }
       ],
       "b": [
@@ -2432,11 +2427,6 @@
           "name": "Ob Nixilis, the Hate-Twisted",
           "set": "war",
           "scryfallId": "14916e2d-73af-4747-a927-d2d4cb3e32db"
-        },
-        {
-          "name": "Ashiok, Wicked Manipulator",
-          "set": "woe",
-          "scryfallId": "6c4d0db1-74a5-42c0-ac95-e696585d8022"
         }
       ],
       "r": [
@@ -2468,11 +2458,6 @@
           "name": "Jiang Yanggu, Wildcrafter",
           "set": "war",
           "scryfallId": "10e0d47d-b13c-4d48-881f-8aaa347ef209"
-        },
-        {
-          "name": "Wrenn and Seven",
-          "set": "mid",
-          "scryfallId": "a7757e99-8d51-4b92-b346-6961845def24"
         }
       ],
       "c": [
@@ -2486,11 +2471,6 @@
           "name": "Ugin, the Spirit Dragon",
           "set": "m21",
           "scryfallId": "9c017fa9-7021-417a-9c2e-3df409644fcf"
-        },
-        {
-          "name": "Tezzeret, Cruel Captain",
-          "set": "eoe",
-          "scryfallId": "02e8e540-8aa3-4e6a-9a11-c3949cab5f0f"
         }
       ],
       "m": [
@@ -2509,6 +2489,125 @@
           "name": "Teferi, Who Slows the Sunset",
           "set": "mid",
           "scryfallId": "ad2e18d4-986c-4a44-8f26-1b8689339cfb"
+        }
+      ]
+    }
+  },
+  "m15pwtall": {
+    "note": "The bordered tall planeswalker (TODO 4.7's tall walker): four printed ability rows or more (a run of statics shares a row: The Wandering Emperor NEO #42 prints Flash and its static in one), the type bar and the box's top 138 px above m15pw's. Each print's box checked on Scryfall's scans 2026-12-09 (all 999 black-bordered one-faced 2015-frame walker printings: the type bar's top outline at the tall or the regular height). Tezzeret NEO #84, Ashiok WOE #78, Wrenn and Seven MID #208 and Tezzeret EOE #2 moved here from m15pw (they print the tall box); m15pw keeps Chandra, Torch of Defiance KLD #110 as its verified default r (allowlisted) and it leads r here. c: the colourless walkers print the pack's see-through artifact bars over the art (EOE #2, TDM #1). m = three colours (two-colour walkers print the split frame, 4.6's walker pairs).",
+    "colors": {
+      "w": [
+        {
+          "name": "Elspeth, Sun's Nemesis",
+          "set": "thb",
+          "scryfallId": "81aec42f-abb7-42f9-96f5-f1ee2f94db52"
+        },
+        {
+          "name": "The Wandering Emperor",
+          "set": "neo",
+          "scryfallId": "fab2d8a9-ab4c-4225-a570-22636293c17d"
+        },
+        {
+          "name": "The Eternal Wanderer",
+          "set": "one",
+          "scryfallId": "905f0dd4-0197-45f8-8e7f-396d6dcef600"
+        }
+      ],
+      "u": [
+        {
+          "name": "Teferi, Master of Time",
+          "set": "m21",
+          "scryfallId": "9c0c61e3-9f3d-4e7f-9046-0ea336dd8a2d"
+        },
+        {
+          "name": "Tezzeret, Betrayer of Flesh",
+          "set": "neo",
+          "scryfallId": "2174d16e-4a78-4d27-b220-1086c40db83e"
+        },
+        {
+          "name": "Teferi, Temporal Pilgrim",
+          "set": "bro",
+          "scryfallId": "23a4f1ec-eadf-4f1e-8821-f22293ad2580"
+        }
+      ],
+      "b": [
+        {
+          "name": "Liliana, Dreadhorde General",
+          "set": "war",
+          "scryfallId": "d75ebba8-34ca-47a0-bf13-8318ad73b343"
+        },
+        {
+          "name": "Ashiok, Wicked Manipulator",
+          "set": "woe",
+          "scryfallId": "6c4d0db1-74a5-42c0-ac95-e696585d8022"
+        },
+        {
+          "name": "Lolth, Spider Queen",
+          "set": "afr",
+          "scryfallId": "420a5689-d73e-4dda-82fd-8b8897ff5b55"
+        }
+      ],
+      "r": [
+        {
+          "name": "Chandra, Torch of Defiance",
+          "set": "kld",
+          "scryfallId": "ff8086cd-b868-4f4e-823e-2635ad7ebc07"
+        },
+        {
+          "name": "Chandra, Awakened Inferno",
+          "set": "m20",
+          "scryfallId": "49d2a680-4f3b-4bfa-b77b-d2dfaced9f23"
+        },
+        {
+          "name": "Jaya, Fiery Negotiator",
+          "set": "dmu",
+          "scryfallId": "3b9f54f0-4368-4d28-aa21-3f1e7be1b23a"
+        }
+      ],
+      "g": [
+        {
+          "name": "Wrenn and Seven",
+          "set": "mid",
+          "scryfallId": "a7757e99-8d51-4b92-b346-6961845def24"
+        },
+        {
+          "name": "Tyvar Kell",
+          "set": "khm",
+          "scryfallId": "8d18008f-10d2-4cdf-b4b5-7675782a8b0d"
+        },
+        {
+          "name": "Wrenn and Realmbreaker",
+          "set": "mom",
+          "scryfallId": "6f807d91-b157-44e8-a431-49782184f876"
+        }
+      ],
+      "c": [
+        {
+          "name": "Tezzeret, Cruel Captain",
+          "set": "eoe",
+          "scryfallId": "02e8e540-8aa3-4e6a-9a11-c3949cab5f0f"
+        },
+        {
+          "name": "Ugin, Eye of the Storms",
+          "set": "tdm",
+          "scryfallId": "64a5d494-efa1-446b-bebe-2ad36e154376"
+        }
+      ],
+      "m": [
+        {
+          "name": "Nicol Bolas, Dragon-God",
+          "set": "war",
+          "scryfallId": "98b68dea-a7be-4f99-8a50-4c8cf0e0f7a9"
+        },
+        {
+          "name": "Nicol Bolas, God-Pharaoh",
+          "set": "hou",
+          "scryfallId": "985e92f4-3904-41df-91f7-42eedbe3ccd2"
+        },
+        {
+          "name": "Lord Windgrace",
+          "set": "c18",
+          "scryfallId": "213d6fb8-5624-4804-b263-51f339482754"
         }
       ]
     }

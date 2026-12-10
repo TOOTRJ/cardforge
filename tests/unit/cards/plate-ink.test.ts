@@ -84,6 +84,8 @@ const MEASURED_ON: Readonly<Record<string, Readonly<Record<string, string>>>> = 
     gw: "a95f28345a89",
     gu: "1472539cbc1d",
   },
+  // (TODO 4.7's tall walker: its own shields, the same ink as m15pw's.)
+  "/frames/m15pwtall/loyalty/{color}.png": { w: "a6d02ebe8c6a", u: "6e8122665d5e", b: "35a534ff3393", r: "002971fc460e", g: "3647f1c6a5ab", c: "959c3bfe6b98", m: "c61c8f42db58" },
   "/frames/m15snow/pt/{color}.png": { w: "f6527bf8c103", u: "c4d44c844b2c", b: "910d573e16d2", r: "a96b70906276", g: "9baafb7090e6", c: "82954026d022", m: "21f2e51b2eac" },
   "/frames/lotrscroll/pt/{color}.png": { w: "4d2d3edcab52", u: "236d2520a799", b: "54a0df4bc069", r: "91ba752c750a", g: "c23988767a3f", c: "80697d8f4c64", m: "b3d74100eb8a" },
   "/frames/stainedglass/pt/{color}.png": { w: "8cb4a468afbb", u: "82034454a454", b: "c7dfe2c2c874", r: "4c06c8ad2598", g: "85806da14a6a", c: "608d3342e323", m: "608d3342e323" },

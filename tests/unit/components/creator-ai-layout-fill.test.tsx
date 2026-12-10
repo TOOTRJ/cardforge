@@ -2,9 +2,10 @@
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { GameSystem } from "@/types/card";
+import type { ColorIdentity, GameSystem } from "@/types/card";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { createCardSchema } from "@/lib/validation/card";
+import { frameGateError, partColorGateError } from "@/lib/cards/frame-availability";
 import { sagaReminder } from "@/lib/ai/layout-design";
 import { fitArtToWindow } from "@/lib/cards/art-fit";
 
@@ -428,9 +429,17 @@ describe("a two-part card from the AI dialog: its second part in back_face, as t
 
   // TODO 4.27b: a card on the extended-art Prepare dress (a Variations
   // skin of `prepare`) keeps it through a fill — the plan is asked to keep
-  // it (layout_skin), and a fill that comes back on `prepare` (the plan's
-  // fallback, an older server) is put back on the dress where the dress is
-  // verified in the fill's colour; short of it, `prepare`, and it says so.
+  // it (layout_skin) and judges the filled card there, each part's colour
+  // included (layoutFrameFitOf, lib/ai/layout-design.ts). The PLAN'S frame
+  // is the answer: a fill it kept on the dress stays there, and a fill it
+  // moved to `prepare` stays on `prepare` — said in a toast where the dress
+  // lacks one of the card's colours. (Until the skin-verdict fix the
+  // creator re-tried the dress in the fill's FIRST part's colour and put a
+  // fill the plan had moved back on it: a {R} creature // {W} spell on a
+  // dress verified in red only, which the save's second-part gate —
+  // partColorGateError — then refused.) The dress is re-tried only for a
+  // fill the plan never judged on it (one offered back after the tab was
+  // closed), and only where the save's gates take both parts' colours.
   const PREPARE_FILL = {
     title: "Lantern Scholar",
     cost: "{2}{W}",
@@ -445,22 +454,39 @@ describe("a two-part card from the AI dialog: its second part in back_face, as t
     back_face: { card_type: "sorcery", supertype: null, subtypes: [], title: "Gentle Recall", cost: "{W}", rules_text: "You gain 3 life.", color_identity: ["white"] },
     part_color: true,
   };
-  const onTheDress = async () => {
-    // A first fill lands the card on the dress (the plan kept it there).
+  /** A first fill lands the card on the dress (the plan kept it there);
+   *  the second comes back on `planFrame`, the plan's answer for it. */
+  const onTheDress = (planFrame: string) => async () => {
     jobs.fill = { ...jobs.fill, frame_template: "extendedartprepare" };
     await click(screen.getByTestId("run-fill"));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
     expect(jobs.posted[0]).not.toHaveProperty("layout_skin");
     toast.success.mockClear();
-    jobs.fill = { ...jobs.fill, frame_template: "prepare", title: "Lantern Sage" };
+    jobs.fill = { ...jobs.fill, frame_template: planFrame, title: "Lantern Sage" };
   };
   const DRESS = (keys: string[]) => keys.map((k) => frameComboKey("extendedartprepare", k));
 
-  it("prepare on the extended-art dress — a fill keeps the dress where it is verified in the fill's colour", async () => {
+  it("prepare on the extended-art dress — a fill the plan kept on the dress stays there", async () => {
     const verified = [...VERIFIED, ...DRESS(COLOURS)];
-    const sent = await fillAndSave("prepare", { ...PREPARE_FILL, frame_template: "extendedartprepare" }, verified, onTheDress);
+    const sent = await fillAndSave("prepare", { ...PREPARE_FILL, frame_template: "extendedartprepare" }, verified, onTheDress("extendedartprepare"));
     expect(jobs.posted[1]).toMatchObject({ design_kind: "prepare", layout_skin: "extendedartprepare" });
     expect(sent).toMatchObject({ title: "Lantern Sage", frame_style: expect.objectContaining({ template: "extendedartprepare" }) });
+    expect(toast.info).not.toHaveBeenCalledWith(expect.stringContaining("isn't available"));
+  });
+
+  it("prepare on the extended-art dress — a fill the plan moved to the Prepare frame stays there, never put back on the dress", async () => {
+    // A DELIBERATE change (the skin-verdict fix): main pinned a re-try here
+    // — the plan's `prepare` read as an older server's fallback and the card
+    // put back on the dress wherever it was verified in the fill's colour.
+    // The plan judged this card on the dress (layout_skin) with every gate
+    // the save runs, and moved it: that answer stands — the creator can't
+    // see each reason the plan had, and its one-colour re-try put cards the
+    // save refuses on the dress (the {R} // {W} case below).
+    const verified = [...VERIFIED, ...DRESS(COLOURS)];
+    const sent = await fillAndSave("prepare", { ...PREPARE_FILL, frame_template: "extendedartprepare" }, verified, onTheDress("prepare"));
+    expect(jobs.posted[1]).toMatchObject({ design_kind: "prepare", layout_skin: "extendedartprepare" });
+    expect(sent).toMatchObject({ title: "Lantern Sage", frame_style: expect.objectContaining({ template: "prepare" }) });
+    // (The dress lacks none of the card's colours: no colour to name.)
     expect(toast.info).not.toHaveBeenCalledWith(expect.stringContaining("isn't available"));
   });
 
@@ -469,12 +495,112 @@ describe("a two-part card from the AI dialog: its second part in back_face, as t
     // fill comes back blue, where only `prepare` is.
     const verified = [...VERIFIED, ...DRESS(["w"])];
     const blue = async () => {
-      await onTheDress();
+      await onTheDress("prepare")();
       jobs.fill = { ...jobs.fill, color_identity: ["blue"], cost: "{2}{U}", back_face: { ...PREPARE_FILL.back_face, cost: "{U}", color_identity: ["blue"] } };
     };
     const sent = await fillAndSave("prepare", { ...PREPARE_FILL, frame_template: "extendedartprepare" }, verified, blue);
     expect(sent).toMatchObject({ color_identity: ["blue"], frame_style: expect.objectContaining({ template: "prepare" }) });
     expect(toast.info).toHaveBeenCalledWith(expect.stringMatching(/isn't available in blue yet — using /));
+  });
+
+  // The {R} creature // {W} spell: the dress verified in red only, `prepare`
+  // (its pages too) in every colour. The plan judged the card on the dress,
+  // found no white page there and answered `prepare` with each part in its
+  // own colour — main's creator put it back on the dress (red, the FIRST
+  // part's colour, is verified there) and the save refused the white page.
+  const RED_CREATURE = { ...PREPARE_FILL, cost: "{2}{R}", color_identity: ["red"], back_face: { ...PREPARE_FILL.back_face, cost: "{R}", color_identity: ["red"] } };
+  const WHITE_SPELL = { ...PREPARE_FILL.back_face, cost: "{W}", color_identity: ["white"] };
+  /** What the save's own gates say of a payload (lib/cards/actions.ts):
+   *  the card's frame in its colour, the second part's in its own. */
+  const saveGates = (sent: Record<string, unknown>, verified: string[]) => {
+    const template = (sent.frame_style as { template: string }).template;
+    const published = new Set(verified);
+    return [
+      frameGateError(template, sent.color_identity as ColorIdentity[], published),
+      partColorGateError(template, (sent.back_face as { color_identity: ColorIdentity[] }).color_identity, published),
+    ];
+  };
+
+  it("a {R} creature // {W} spell Prepare fill on a dress verified in red only saves on the Prepare frame, each part in its own colour", async () => {
+    const verified = [...VERIFIED, ...DRESS(["r"])];
+    const whiteSpell = async () => {
+      await onTheDress("prepare")();
+      jobs.fill = { ...jobs.fill, part_color: true, back_face: WHITE_SPELL };
+    };
+    const sent = await fillAndSave("prepare", { ...RED_CREATURE, frame_template: "extendedartprepare" }, verified, whiteSpell);
+    expect(jobs.posted[1]).toMatchObject({ design_kind: "prepare", layout_skin: "extendedartprepare" });
+    expect(sent).toMatchObject({
+      title: "Lantern Sage",
+      color_identity: ["red"],
+      frame_style: expect.objectContaining({ template: "prepare", partColor: true }),
+      back_face: expect.objectContaining({ title: "Gentle Recall", cost: "{W}", color_identity: ["white"] }),
+    });
+    // The save's gates take it — where the dress (main's landing) refused
+    // the white page.
+    expect(saveGates(sent, verified)).toEqual([null, null]);
+    expect(partColorGateError("extendedartprepare", ["white"], new Set(verified))).not.toBeNull();
+    // …and the maker is told why the card left the dress.
+    expect(toast.info).toHaveBeenCalledWith(expect.stringMatching(/isn't available in white yet — using /));
+  });
+
+  // A fill offered back after the tab was closed ("finished while you were
+  // away"): no request on this page, so nothing says the plan judged the
+  // card on the dress — the dress the maker has it on is re-tried, but only
+  // where the save's gates take BOTH parts' colours there.
+  const AWAY = "An AI generation finished while you were away.";
+  async function applyAwayFill(verified: string[]) {
+    const away = { ...RED_CREATURE, title: "Lantern Sage", back_face: WHITE_SPELL, part_color: true, frame_template: "prepare" };
+    const live = globalThis.fetch as unknown as (url: string, init?: { body?: string }) => Promise<Response>;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: { body?: string }) =>
+        String(url).startsWith("/api/ai/card-fill?")
+          ? new Response(JSON.stringify({ ok: true, fill: { jobId: "job-away", result: away, createdAt: "2026-12-09T00:00:00.000Z" } }), { status: 200 })
+          : live(url, init),
+      ),
+    );
+    dialog.kind = "prepare";
+    jobs.fill = { art_url: ART, artist_credit: "Tester", deck_id: null, rarity: "uncommon", ...RED_CREATURE, frame_template: "extendedartprepare" };
+    render(<CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={verified} />);
+    await waitFor(() => expect(toast.info).toHaveBeenCalledWith(AWAY, expect.anything()));
+    // The maker's own fill puts the card on the dress (the plan kept it there)…
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    const save = () => screen.getByRole("button", { name: /^Save$/ }) as HTMLButtonElement;
+    // …then the offered fill is applied.
+    const offer = toast.info.mock.calls.find(([message]) => message === AWAY)![1] as { action: { onClick: () => void } };
+    await act(async () => offer.action.onClick());
+    await waitFor(() => expect(save().disabled).toBe(false));
+    await click(save());
+    await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
+    const payload = JSON.parse(JSON.stringify(actions.createCardAction.mock.calls[0]![0])) as Record<string, unknown>;
+    expect(createCardSchema.safeParse(payload).success).toBe(true);
+    return payload;
+  }
+
+  it("a fill offered back after the tab was closed is put back on the dress where the dress takes both parts' colours", async () => {
+    const verified = [...VERIFIED, ...DRESS(["r", "w"])];
+    const sent = await applyAwayFill(verified);
+    expect(sent).toMatchObject({
+      title: "Lantern Sage",
+      color_identity: ["red"],
+      frame_style: expect.objectContaining({ template: "extendedartprepare", partColor: true }),
+      back_face: expect.objectContaining({ color_identity: ["white"] }),
+    });
+    expect(saveGates(sent, verified)).toEqual([null, null]);
+    expect(toast.info).not.toHaveBeenCalledWith(expect.stringContaining("isn't available"));
+  });
+
+  it("…and stays on the Prepare frame where the dress lacks the spell's colour, said in a toast", async () => {
+    const verified = [...VERIFIED, ...DRESS(["r"])];
+    const sent = await applyAwayFill(verified);
+    expect(sent).toMatchObject({
+      color_identity: ["red"],
+      frame_style: expect.objectContaining({ template: "prepare", partColor: true }),
+      back_face: expect.objectContaining({ color_identity: ["white"] }),
+    });
+    expect(saveGates(sent, verified)).toEqual([null, null]);
+    expect(toast.info).toHaveBeenCalledWith(expect.stringMatching(/isn't available in white yet — using /));
   });
 
   it("flip — the flipped side with its own power / toughness and no cost", async () => {
