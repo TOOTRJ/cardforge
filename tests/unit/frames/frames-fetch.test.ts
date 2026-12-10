@@ -90,9 +90,9 @@ describe("scripts/frames-fetch.mjs", () => {
   };
 
   /** The script as CI runs it (no shared store), unless `env` says otherwise. */
-  function run(args: string[], env: Record<string, string> = { PIPGLYPH_FRAMES_CACHE: "off" }): Promise<{ code: number | null; out: string }> {
+  function run(args: string[], env: Record<string, string> = { PIPGLYPH_FRAMES_CACHE: "off" }, cwd = tmp): Promise<{ code: number | null; out: string }> {
     return new Promise((resolve) => {
-      const child = spawn(process.execPath, ["--no-warnings", SCRIPT, ...args], { cwd: tmp, env: { ...process.env, ...env } });
+      const child = spawn(process.execPath, ["--no-warnings", SCRIPT, ...args], { cwd, env: { ...process.env, ...env } });
       let out = "";
       child.stdout.on("data", (d) => (out += d));
       child.stderr.on("data", (d) => (out += d));
@@ -235,6 +235,42 @@ describe("scripts/frames-fetch.mjs", () => {
       expect(r.out).not.toContain("shared store");
       expect(existsSync(store)).toBe(false);
     });
+  });
+
+  it("fetches the WebPs of FETCHED_WEBP_TEMPLATES beside the PNGs (a test reads them — TODO 5.13c), no other WebP, and drops a stale one", async () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "frames-fetch-webp-"));
+    try {
+      mkdirSync(path.join(root, "lib", "frames"), { recursive: true });
+      const own: Record<string, Buffer> = {
+        "m15pwmdfcfront/w.png": Buffer.from("walker front master"),
+        "m15pwmdfcfront/w.webp": Buffer.from("walker front webp"),
+      };
+      const entry = (bytes: Buffer) => ({ hash: sha256(bytes).slice(0, 12), sha256: sha256(bytes), bytes: bytes.length });
+      writeFileSync(
+        path.join(root, "lib", "frames", "frame-manifest.json"),
+        JSON.stringify({
+          version: 1,
+          bucket: "frames",
+          files: { ...Object.fromEntries(Object.entries(own).map(([k, b]) => [k, entry(b)])), "m15/w.webp": { hash: "000000000000", sha256: "0".repeat(64), bytes: 1 } },
+        }),
+      );
+      for (const [key, bytes] of Object.entries(own)) {
+        const hash = sha256(bytes).slice(0, 12);
+        originObjects.set(key.replace(/\.(png|webp)$/, `.${hash}.$1`), bytes);
+      }
+      const out = path.join(root, "cache");
+      mkdirSync(path.join(out, "m15pwmdfcback"), { recursive: true });
+      writeFileSync(path.join(out, ".frames-fetch"), "marker");
+      writeFileSync(path.join(out, "m15pwmdfcback", "w.webp"), "a WebP the manifest no longer lists");
+      const r = await run(["--out", out, "--origin", originUrl], { PIPGLYPH_FRAMES_CACHE: "off" }, root);
+      expect(r.code, r.out).toBe(0);
+      expect(r.out).toMatch(/✓ 1 frame PNGs and 1 WebPs in /);
+      for (const [key, bytes] of Object.entries(own)) expect(readFileSync(path.join(out, key)).equals(bytes), key).toBe(true);
+      expect(existsSync(path.join(out, "m15", "w.webp"))).toBe(false);
+      expect(existsSync(path.join(out, "m15pwmdfcback", "w.webp"))).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("refuses a plain-http origin that isn't this machine", async () => {

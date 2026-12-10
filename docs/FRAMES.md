@@ -16299,7 +16299,7 @@ master with, in order,
 |---|---|---|
 | back's bars | m15pw's title and type bars (CC's walker Title / Type masks) × the MODAL back's own dark ratio per channel (CC's modal back over its front — a per-channel multiply of one texture, interquartile ≤ 0.023 but `m`'s blue 0.05) × `MDFC_BACK_TONES`' bar gain | `MODAL_DARK_RATIO`, `BACK_BAR_RAMP_LO` (the gain fades from 10 luma above each key's bar face to none at 255, so the bevel's light top line keeps part of its light, as CC's back does) |
 | housing | the published `m15mdfcfront/<key>` (front) or `m15mdfcback/<key>` (back) drop moved (+2, −27): its disc to the rim band's outer edge (centre 139.5, 160.5 in the modal master, r 72), its tip (the band's measured left edge row by row), and on the bar's rows its outline and concave shade to r 86, faded over 8 px into the walker's bar; the drop's LOWER band flat in its own colour (the modal master paints the M15 window's corner there) | `HOUSING` |
-| rim bend | the walker's left rim leaves the DROP on print, not the bar's end: rows 176–231, from x 60, the master's own frame 70 rows lower — its silver as it is, its straight rim moved sideways onto print's outline (the median of six faces, 20 px right of the master's at row 200, on it again from ~230) — faded into the master over 6 rows; rows 150–175 left of the drop the border's black (print's drop meets the border there) | `RIM_BEND` |
+| rim bend | the walker's left rim leaves the DROP on print, not the bar's end — painted BEFORE the housing (which covers its red with the drop's feathered edge): rows 158–231, from x 60, print's three parts row by row at its measured edges (`edges`: the silver's end `s` and the red's start `r`, the median of six faces at 1500 px with a light blur, held non-decreasing; above row 176 the fronts' red edge, the outline 12 px wide, so the silver enters as a wedge from row ~172 on print's diagonal) — the silver the master's own 70 rows lower (mirrored past x 96, where its own outline starts), its TIP shaded towards the outline over its first 7 rows within 8 px of the border (print: luma 60–100 at the tip, 120–140 four rows on), the outline's two antialias px, core and last two px and the red from the master's straight rim at row 234 — faded into the master over 6 rows (where print's edges and the master's meet: 106 / 115); rows 150–157 left of the drop the border's black | `RIM_BEND` |
 | strip | the same modal master's tab through CC's Flipside mask (`img/frames/modal/regular/reminder.svg`) on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar: the walker's rounded box corner dips 1–2 px below the strip there) | `FOOT` |
 
 Every pixel outside the graft rects (`GRAFT_RECTS`) is m15pw's byte for byte
@@ -16340,9 +16340,25 @@ renderers draw it as the rows' FOOT (`loyaltyRowsFootRect`, the slot below
 the rows' box, in `lastLoyaltyStripeHex`) UNDER the frame, right after the
 art, so the master's strip and rims clip it to the window — never above the
 strip (a stripe over the strip would wash it). Every other frame has no rows
-bottom and draws exactly as before. Parity cases `m15pwmdfcfront/r/
-planeswalker-long` and `m15pwmdfcback/r/mdfc-short@strip`; the foot carries
-no foil sheen of its own (the full-card sheen covers it, as the art).
+bottom and draws exactly as before. The STRIPES start at the window's inner
+edge, 180 px (`loyaltyRows.stripeLeftPct` = `MDFC_WALKER_STRIPE_LEFT_PCT`,
+read through `loyaltyStripeRect`): the rows' box from there, its left
+corners square on the window's outline, and the rail shortened by the inset
+so the text and the badges stay where m15pw's slot puts them — m15pw's own
+stripes still start at 127.5 px, over its rim, untouched. The foot spans the
+stripes' columns. On foil the foot carries its own stripe sheen
+(`FoilStripeSheen`, card-space, so the last stripe's runs on into it) in
+both renderers. Parity cases `m15pwmdfcfront/r/planeswalker-long` and
+`m15pwmdfcback/r/mdfc-short@strip-w`. `tests/unit/frames/mdfc-walker-assets
+.test.ts` holds every master (PNG and WebP), plate, badge and rider a
+render of the bodies can name to the manifest or `public/` (no pairs, crown
+or stamp declared — m15pw's ENTRY has the pairs since #892, the bodies
+spread its profile only), `tests/unit/creator/mdfc-walker-not-offered
+.test.ts` holds every offer path (galleries, skins, the DFC gate, the AI's
+random / requested frames and dialog, every fixture printing's import and
+remix, an own card's remix) to offering neither before 5.13d, and
+frames-fetch fetches their WebPs beside the PNGs (`FETCHED_WEBP_TEMPLATES`,
+`scripts/lib/frame-objects.mjs`) so the WebP-alpha check runs on CI.
 
 **References** (`frame-references.json`): front `r` STX #156 a Rowan (+ its
 prerelease), back `r` STX #153 b Lukka (+ prerelease, The List); every other

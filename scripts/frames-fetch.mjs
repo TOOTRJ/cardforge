@@ -3,7 +3,9 @@
 // frames-fetch.mjs — give a machine without a local importer build the frames
 // that live in the bucket, not git (TODO 7.6): every PNG in
 // lib/frames/frame-manifest.json (the template × colour masters, plus the
-// P/T plates, symbol discs and loyalty shields beside them) is downloaded
+// P/T plates, symbol discs and loyalty shields beside them) — and the WebPs
+// of the templates a test reads them for (FETCHED_WEBP_TEMPLATES,
+// scripts/lib/frame-objects.mjs) — is downloaded
 // from a PUBLIC frames bucket into a directory laid out like the importer's
 // build (<out>/<template>/<key>.png). Point
 // FRAMES_BUILD_DIR at it and the unit tests that read bucket masters (the
@@ -52,7 +54,7 @@ import {
   sharedFrameCacheDir,
   sweepStaleParts,
 } from "./lib/frame-cache.mjs";
-import { MANIFEST_KEY, frameObjectKey, listFrameFiles, mapLimit, parseFlags, readManifest } from "./lib/frame-objects.mjs";
+import { MANIFEST_KEY, frameObjectKey, isFetchedFrameKey, listFrameFiles, mapLimit, parseFlags, readManifest } from "./lib/frame-objects.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -76,7 +78,8 @@ for (const base of [origin, fallback]) {
 }
 
 const manifest = readManifest();
-const entries = Object.entries(manifest.files).filter(([key]) => key.endsWith(".png"));
+// Every PNG, and the WebPs a test reads (FETCHED_WEBP_TEMPLATES).
+const entries = Object.entries(manifest.files).filter(([key]) => isFetchedFrameKey(key));
 // A key is a relative path under <out>: lowercase segments, no traversal.
 const badKey = entries.find(([key]) => !MANIFEST_KEY.test(key));
 if (badKey) {
@@ -120,10 +123,11 @@ if (store) {
 // A sync that died left its temp files: sweep the hour-old ones.
 sweepStaleParts(out);
 
-// A cache restored from an older manifest: drop the PNGs it no longer lists.
+// A cache restored from an older manifest: drop the PNGs (and fetched
+// WebPs) it no longer lists.
 let removed = 0;
 for (const key of listFrameFiles(out)) {
-  if (key.endsWith(".png") && !listed.has(key)) {
+  if (isFetchedFrameKey(key) && !listed.has(key)) {
     fs.rmSync(path.join(out, key));
     removed += 1;
   }
@@ -143,8 +147,9 @@ const shown = (dir) => {
   const rel = path.relative(process.cwd(), dir);
   return rel && !rel.startsWith("..") ? rel : dir;
 };
+const webps = entries.filter(([key]) => key.endsWith(".webp")).length;
 const summary =
-  `${entries.length} frame PNGs in ${shown(out)}: ${counts.kept} kept, ` +
+  `${entries.length - webps} frame PNGs${webps ? ` and ${webps} WebPs` : ""} in ${shown(out)}: ${counts.kept} kept, ` +
   (store ? `${counts.shared} from the shared store ${store}, ` : "") +
   `${counts.origin} fetched from ${origin}` +
   (fallback ? `, ${counts.fallback} from the fallback ${fallback}` : "") +

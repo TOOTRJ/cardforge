@@ -52,6 +52,20 @@ export function parseFlags(argv, valueFlags) {
 }
 
 /** "m15/w.png" + "3fa9c2d1e0ab" → "m15/w.3fa9c2d1e0ab.png". */
+/** Templates whose WebP masters frames-fetch fetches BESIDE every PNG: a
+ *  unit test holds each WebP's alpha to its PNG's, and on CI the bucket
+ *  copy is all there is (TODO 5.13c: the modal walker bodies,
+ *  tests/unit/frames/mdfc-walker-masters.test.ts). A test that reads a
+ *  template's WebPs names the template here — it fails, never skips, on a
+ *  build dir without them. */
+export const FETCHED_WEBP_TEMPLATES = Object.freeze(["m15pwmdfcfront", "m15pwmdfcback"]);
+
+/** A manifest key frames-fetch downloads: every PNG, and the WebPs of
+ *  FETCHED_WEBP_TEMPLATES. */
+export function isFetchedFrameKey(key) {
+  return key.endsWith(".png") || (key.endsWith(".webp") && FETCHED_WEBP_TEMPLATES.includes(key.split("/")[0]));
+}
+
 export function frameObjectKey(key, hash) {
   const dot = key.lastIndexOf(".");
   return dot < 0 ? `${key}.${hash}` : `${key.slice(0, dot)}.${hash}${key.slice(dot)}`;
