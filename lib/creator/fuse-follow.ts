@@ -23,9 +23,9 @@
 //     step at a time (fuseFollowStep, the token text box's rule,
 //     followTokenTextBox): it moves only a frame it would itself have chosen
 //     for the inputs before the edit, so a frame an import, an idea or an AI
-//     fill settled on (the AI never lands a card on the dress —
-//     lib/cards/fuse-frame.ts withoutFuseFrames — and an import lands where
-//     the import lands it) stands until the maker's own edits change the
+//     fill settled on (an AI fill where its plan landed it — the dress or,
+//     short of it, split: lib/ai/fuse-design.ts — and an import where the
+//     import lands it) stands until the maker's own edits change the
 //     answer to it, and an edit undone (the inputs back to the settled ones)
 //     never moves anything. A Variations pick sticks; an edit or a remix
 //     never moves (stored cards keep their frame); and while the maker types

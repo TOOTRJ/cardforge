@@ -17,7 +17,7 @@ import { stationFillNote } from "@/lib/ai/station-design";
 import { levelerFillNote } from "@/lib/ai/leveler-design";
 import { prototypeFillNote } from "@/lib/ai/prototype-design";
 import { classCaseFillNote } from "@/lib/ai/class-case-design";
-import { isFuseFrame } from "@/lib/cards/fuse-frame";
+import { fuseFillNote } from "@/lib/ai/fuse-design";
 import type { FillSecondPart, LockedSecondPart } from "@/lib/ai/layout-design";
 
 export const CARD_FILL_FIELDS = [
@@ -52,21 +52,15 @@ export const EMBLEM_UNFILLED_FIELDS: readonly CardFillField[] = [
   "stats",
 ];
 
-/** The field no fill writes on the split frame's fuse dress until its AI PR
- *  (TODO 4.7's fuse): the designer doesn't write the Fuse line the bar
- *  prints (lib/cards/fuse.ts), so a fill's free rules text would empty the
- *  bar. Every other field's fill stays. */
-export const FUSE_UNFILLED_FIELDS: readonly CardFillField[] = ["rules_text"];
-
 /** The fields the fill dialog leaves out for a card of `kind` on
- *  `template`: an emblem's (EMBLEM_UNFILLED_FIELDS), a fuse card's
- *  (FUSE_UNFILLED_FIELDS); none for any other card. (The Prototype frame's
- *  rules text is filled in its shape since the frame's AI PR, TODO 4.7:
- *  `prototype_text` — and a Class's or a Case's since TODO 4.5e PR 4, owner
- *  Q6 (a): `class_text` / `case_text`.) */
+ *  `template`: an emblem's (EMBLEM_UNFILLED_FIELDS); none for any other
+ *  card. (The Prototype frame's rules text is filled in its shape since the
+ *  frame's AI PR, TODO 4.7: `prototype_text` — a Class's or a Case's since
+ *  TODO 4.5e PR 4, owner Q6 (a): `class_text` / `case_text` — and the fuse
+ *  dress's since its AI PR, TODO 4.7's fuse: `fuse_text`.) */
 export function fillHiddenFieldsFor(kind: string | null | undefined, template: string | null | undefined): readonly CardFillField[] | undefined {
+  void template;
   if (kind === "emblem") return EMBLEM_UNFILLED_FIELDS;
-  if (isFuseFrame(template)) return FUSE_UNFILLED_FIELDS;
   return undefined;
 }
 
@@ -167,6 +161,15 @@ export type CardFillLocked = {
    *  the text the creator receives (AI provenance). The designer is told
    *  nothing of it: PR 1 keeps the AI off the frame. */
   mutate_text?: string;
+  /** The card's CURRENT rules text (its left half's) when the rules text is
+   *  being generated for a card on the split frame's FUSE dress with its
+   *  kind kept (TODO 4.7's fuse, its AI PR) — never set otherwise. The
+   *  designer is told the half's shape (fuseFillNote); the SERVER keeps the
+   *  half's own Fuse line byte for byte and writes the effect above it —
+   *  print's line where it has none (lib/ai/fuse-design.ts mergeFuseFill),
+   *  so the bar never empties and the receipt is the text the creator
+   *  receives. */
+  fuse_text?: string;
   /** A two-part card's SECOND part as the maker keeps it (the AI dialog,
    *  PR 2): sent only while the open card is already of the kind asked for,
    *  with the fields the fill is NOT writing. Absent on every other fill. */
@@ -342,6 +345,9 @@ export function fillPromptNote(
   // card's own structure to keep.
   if (has("rules_text") && locked.class_text !== undefined) lines.push(classCaseFillNote(locked.class_text, "levels"));
   else if (has("rules_text") && locked.case_text !== undefined) lines.push(classCaseFillNote(locked.case_text, "solve"));
+  // A card on the fuse dress (TODO 4.7's fuse): the half's shape — its Fuse
+  // line kept by the server.
+  if (has("rules_text") && locked.fuse_text !== undefined) lines.push(fuseFillNote(locked.fuse_text));
   if (generate.length > 0) {
     lines.push(
       `Design only: ${generate.join(", ")} — make them fit the kept parts naturally.`,

@@ -428,7 +428,7 @@ import {
   importedFormAnatomy,
   stampForTemplate,
 } from "@/lib/cards/anatomy";
-import { drawsPartColor } from "@/lib/cards/part-color";
+import { drawsPartColor, frameGateColors } from "@/lib/cards/part-color";
 import { fitArtToWindow } from "@/lib/cards/art-fit";
 import { artPositionerWindows } from "@/lib/cards/art-positioner-window";
 import {
@@ -4676,6 +4676,14 @@ export function CardCreatorForm({
       ...(mutateFillSends(values, has)
         ? { mutate_text: values.rules_text }
         : {}),
+      // …and a card on the split frame's fuse dress keeping its kind (TODO
+      // 4.7's fuse, its AI PR): the designer is told the half's shape and the
+      // server keeps its Fuse line, writing the effect above it — print's
+      // line where it has none (lib/ai/fuse-design.ts mergeFuseFill), so the
+      // bar never empties. Absent on every other card.
+      ...(has("rules_text") && !has("card_type") && isFuseFrame(values.frame_style?.template)
+        ? { fuse_text: values.rules_text }
+        : {}),
       flavor_text: has("flavor_text") ? undefined : str(values.flavor_text),
       power: has("stats") || !statVis.pt ? undefined : str(values.power),
       toughness: has("stats") || !statVis.pt ? undefined : str(values.toughness),
@@ -4745,10 +4753,17 @@ export function CardCreatorForm({
     // Prepare dress, TODO 4.27b) keeps the skin where it is verified in the
     // fill's colour — read before the kind change below moves the frame.
     // Never a two-faced fill's (TODO 4.5d: the textured saga dresses the
-    // one-faced saga frame; a double-faced saga lands on its own front).
+    // one-faced saga frame; a double-faced saga lands on its own front) —
+    // nor a skin that paints its halves across a SEAM, each in its own
+    // colour (the fuse dress, the MH2 sketch aftermath: TODO 4.7's fuse, the
+    // #899 check F1): the server judged it part by part — and the fuse
+    // dress for its Fuse lines — and named it where the card fits there; a
+    // fill it landed on the base frame stays there (owner Q12 (a)), never
+    // re-tried here in one colour and refused by the save's second-part gate.
+    const wornSkin = getValues("frame_style.template");
     const skinBeforeFill =
-      fillKind && isAiLayoutKind(fillKind) && !twoFacedFill && fill.frame_template && fill.frame_template !== getValues("frame_style.template")
-        ? layoutSkinOf(fillKind, getValues("frame_style.template"))
+      fillKind && isAiLayoutKind(fillKind) && !twoFacedFill && fill.frame_template && fill.frame_template !== wornSkin && getFrameProfile(normalizeFrameTemplate(wornSkin)).partColorSeam === undefined
+        ? layoutSkinOf(fillKind, wornSkin)
         : null;
     if (fill.card_type && fillKind && !isRevise) {
       // A saga / two-part fill's kind change is judged in the colour the
@@ -4764,9 +4779,17 @@ export function CardCreatorForm({
         // resolved for a red card was checked against the previous card's
         // colour, which landed the same design on different frames and
         // toasted a "not available in …" for a colour the card wasn't.
-        const colorKey = pickFrameColorKey(
-          fill.color_identity && !isRevise ? fill.color_identity : getValues("color_identity"),
-        ) as FrameColorKey;
+        const fillColors = fill.color_identity && !isRevise ? fill.color_identity : getValues("color_identity");
+        const colorKey = pickFrameColorKey(fillColors) as FrameColorKey;
+        // Each part in its own colour (TODO 4.26), as the plan judged it: a
+        // seam frame with the look on is gated — and verified — in its FIRST
+        // part's own colour (frameGateColors, the save's gate), never the
+        // card's whole gold (TODO 4.7's fuse: the dress's gold master is
+        // no 2015 fuse card's, and the fill landed on it without it).
+        const partKey = (template: FrameTemplate): FrameColorKey =>
+          fill.part_color === true && !isRevise
+            ? (pickFrameColorKey(frameGateColors(template, { partColor: true, firstPartColor: fill.first_part_color }, fillColors) ?? []) as FrameColorKey)
+            : colorKey;
         const resolution = resolvePublishedFrame({
           kind: fillKind,
           // (The skin first, the fill's frame behind it: short of the skin
@@ -4775,6 +4798,7 @@ export function CardCreatorForm({
             ? [skinBeforeFill, fill.frame_template as FrameTemplate]
             : [fill.frame_template as FrameTemplate],
           colorKey,
+          colorKeyFor: partKey,
           // (For the type the fill writes, as the save's gate reads it: an
           // artifact needs a frame's artifact-master review too, TODO 5.9.)
           verifiedKeys: verifiedKeysForType(new Set(verifiedFrameKeys), {
@@ -4793,7 +4817,7 @@ export function CardCreatorForm({
           filledFrame = true;
           if (resolution.status === "frame-switched") {
             toast.info(
-              `${describeFrame(resolution.fromTemplate)} isn't available in ${colorWord(colorKey)} yet — using ${describeFrame(resolution.template)}.`,
+              `${describeFrame(resolution.fromTemplate)} isn't available in ${colorWord(partKey(resolution.fromTemplate))} yet — using ${describeFrame(resolution.template)}.`,
             );
           }
         }
@@ -6918,7 +6942,9 @@ export function CardCreatorForm({
                   // PR, TODO 4.7: a fill keeps the card's own Prototype line
                   // and writes the box under it — `prototype_text` — and a
                   // Class's or a Case's since TODO 4.5e PR 4: its structure
-                  // kept, its parts written — `class_text` / `case_text`.)
+                  // kept, its parts written — `class_text` / `case_text` —
+                  // and a fuse card's since its AI PR, TODO 4.7's fuse: the
+                  // half's Fuse line kept, its effect written — `fuse_text`.)
                   <div className="flex flex-col gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 py-3">
                     <p className="text-xs leading-5 text-muted">
                       Stuck on the words? The AI writes the rules

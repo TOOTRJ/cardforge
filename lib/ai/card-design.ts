@@ -26,6 +26,7 @@ import {
 import { LEVELER_JUDGE_RULE } from "@/lib/ai/leveler-design";
 import { PROTOTYPE_JUDGE_RULE } from "@/lib/ai/prototype-design";
 import { CLASS_CASE_JUDGE_RULE, lintClassCaseDesign, repairClassCaseText, type ClassCaseSections } from "@/lib/ai/class-case-design";
+import { FUSE_JUDGE_RULE } from "@/lib/ai/fuse-design";
 import { repairStructuredText, structuredCall } from "@/lib/ai/structured-output";
 import { varietyPromptLines, type DesignVariety } from "@/lib/ai/design-variety";
 import { designSymbolMeanings, ownSymbolPromptLines, withoutUnknownSymbols, type DesignOwnSymbol } from "@/lib/ai/own-symbols";
@@ -308,6 +309,13 @@ export type DesignSlot = {
    *  note carries the shape (frameBrief / classCaseFillNote). Absent on
    *  every other slot — whose prompts, lint and judge are what they were. */
   classFrame?: ClassCaseSections;
+  /** A split design for the FUSE frame (TODO 4.7's fuse, owner Q10 (a): the
+   *  frame picked in the AI dialog, or the dress a fill keeps): each half's
+   *  Fuse line respelt before the lint, linted (lintFuseDesign), appended by
+   *  the autofix, and the judge is told to keep them. The slot's note
+   *  carries the shape (layoutFrameBrief's FUSE_SHAPE_RULES). Read with
+   *  `layout: "split"` alone; absent on every other slot. */
+  fuse?: boolean;
 };
 
 /** The lint of one design: the one-faced rules, and its layout's — or its
@@ -318,6 +326,7 @@ function lintDesign(
   dfcFrame?: DfcDesignFrame,
   symbolMeanings?: SymbolMeanings | null,
   classFrame?: ClassCaseSections,
+  fuse?: boolean,
 ) {
   const lint = symbolMeanings ? lintCardDesign(card, { symbolMeanings }) : lintCardDesign(card);
   if (classFrame) {
@@ -327,20 +336,22 @@ function lintDesign(
   if (!layout) return lint;
   const own = isAiDfcKind(layout)
     ? lintDfcDesign(card, layout, dfcFrame)
-    : lintLayoutDesign(card, layout, symbolMeanings ? { symbolMeanings } : {});
+    : lintLayoutDesign(card, layout, { ...(symbolMeanings ? { symbolMeanings } : {}), ...(fuse ? { fuse } : {}) });
   return { errors: [...lint.errors, ...own.errors], warnings: [...lint.warnings, ...own.warnings] };
 }
 
 /** Always, before the lint: a saga's rows into its text, a back face's
  *  printed shape — and a Class's / Case's text in print's spelling and
  *  order (repairClassCaseText: never a level, a cost or a section made up). */
-function normalizeDesign(card: DesignedCard, layout: DesignLayout | undefined, classFrame?: ClassCaseSections): DesignedCard {
+function normalizeDesign(card: DesignedCard, layout: DesignLayout | undefined, classFrame?: ClassCaseSections, fuse?: boolean): DesignedCard {
   if (classFrame) {
     const rules_text = repairClassCaseText(card.rules_text, classFrame);
     return rules_text === card.rules_text ? card : { ...card, rules_text };
   }
   if (layout && isAiDfcKind(layout)) return normalizeDfcDesign(card, layout);
-  return normalizeLayoutDesign(card, layout);
+  // (A fuse card's halves: their Fuse lines in print's words, last — TODO
+  // 4.7's fuse.)
+  return fuse ? normalizeLayoutDesign(card, layout, { fuse }) : normalizeLayoutDesign(card, layout);
 }
 
 /** The last-resort repair of one design, its layout's fields included. */
@@ -350,6 +361,7 @@ function autofixDesign(
   dfcFrame?: DfcDesignFrame,
   symbolMeanings?: SymbolMeanings | null,
   classFrame?: ClassCaseSections,
+  fuse?: boolean,
 ): DesignedCard {
   const fixFront = (front: DesignedCard) => (symbolMeanings ? autofixCard(front, { symbolMeanings }) : autofixCard(front));
   // (A Class / Case: the one-faced repair, then print's spelling again —
@@ -357,6 +369,8 @@ function autofixDesign(
   if (classFrame) return normalizeDesign(fixFront(card), undefined, classFrame);
   if (!layout) return fixFront(card);
   if (isAiDfcKind(layout)) return autofixDfcParts(fixFront(autofixDfcFront(card, layout)), layout, dfcFrame);
+  // (A fuse card's halves end with print's Fuse line — TODO 4.7's fuse.)
+  if (fuse) return autofixLayoutParts(fixFront(autofixLayoutFront(card, layout)), layout, symbolMeanings, { fuse });
   return autofixLayoutParts(fixFront(autofixLayoutFront(card, layout)), layout, symbolMeanings);
 }
 
@@ -467,6 +481,9 @@ async function judgeRepair(
   /** A Class / Case frame's design is among them (TODO 4.5e PR 4): the
    *  judge is told to keep its shape. Absent: the system prompt is main's. */
   classFrame?: boolean,
+  /** A fuse card's design is among them (TODO 4.7's fuse): the judge is told
+   *  to keep each half's Fuse line. Absent: the system prompt is main's. */
+  fuse?: boolean,
 ): Promise<DesignedCard[] | null> {
   const prompt = [
     ...ownSymbolPromptLines(ownSymbols),
@@ -492,7 +509,7 @@ async function judgeRepair(
           ...textModelOptions(judgeModel(), 0.2),
           schema: designedCardsSchema(allowEmblem, layout),
           system: layout
-            ? `${JUDGE_SYSTEM} ${isAiDfcKind(layout) ? DFC_JUDGE_RULE : layout === "leveler" ? LEVELER_JUDGE_RULE : layout === "prototype" ? PROTOTYPE_JUDGE_RULE : LAYOUT_JUDGE_RULE}`
+            ? `${JUDGE_SYSTEM} ${isAiDfcKind(layout) ? DFC_JUDGE_RULE : layout === "leveler" ? LEVELER_JUDGE_RULE : layout === "prototype" ? PROTOTYPE_JUDGE_RULE : LAYOUT_JUDGE_RULE}${fuse ? ` ${FUSE_JUDGE_RULE}` : ""}`
             : classFrame
               ? `${JUDGE_SYSTEM} ${CLASS_CASE_JUDGE_RULE}`
               : JUDGE_SYSTEM,
@@ -592,6 +609,9 @@ async function designChunk(input: DesignBatchInput): Promise<DesignBatchResult> 
   // A Class / Case frame's design (TODO 4.5e PR 4): its own spelling, lint
   // and judge rule. Every other slot: none.
   const classFrameOf = (index: number) => input.slots[index]?.classFrame;
+  // A fuse card's design (TODO 4.7's fuse): its Fuse lines' spelling, lint,
+  // repair and judge rule. Every other slot: none.
+  const fuseOf = (index: number) => (input.slots[index]?.layout === "split" && input.slots[index]?.fuse) || undefined;
   // An answer outside the schema is repaired where a machine can, else the
   // design is asked for once more (lib/ai/structured-output.ts); a second
   // miss throws AiOutputError, whose message is the client's.
@@ -609,11 +629,11 @@ async function designChunk(input: DesignBatchInput): Promise<DesignBatchResult> 
   // (A saga's rules text is its rows: written from them before the lint.)
   let cards = (object.cards as DesignedCard[])
     .slice(0, input.slots.length)
-    .map((card, index) => normalizeDesign(card, layoutOf(index), classFrameOf(index)));
+    .map((card, index) => normalizeDesign(card, layoutOf(index), classFrameOf(index), fuseOf(index)));
 
   // The maker's own symbols (new pips PR 6): none = main's lint.
   const meanings = designSymbolMeanings(input.ownSymbols);
-  const lintAt = (card: DesignedCard, index: number) => lintDesign(card, layoutOf(index), dfcFrameOf(index), meanings, classFrameOf(index));
+  const lintAt = (card: DesignedCard, index: number) => lintDesign(card, layoutOf(index), dfcFrameOf(index), meanings, classFrameOf(index), fuseOf(index));
 
   // ---- Lint ----
   let lints = cards.map(lintAt);
@@ -634,11 +654,12 @@ async function designChunk(input: DesignBatchInput): Promise<DesignBatchResult> 
       layout,
       input.ownSymbols,
       flawedIndexes.some((index) => classFrameOf(index)) || undefined,
+      flawedIndexes.some((index) => fuseOf(index)) || undefined,
     );
     if (repaired) {
       cards = cards.map((card, index) => {
         const repairIndex = flawedIndexes.indexOf(index);
-        return repairIndex === -1 ? card : normalizeDesign(repaired[repairIndex]!, layoutOf(index), classFrameOf(index));
+        return repairIndex === -1 ? card : normalizeDesign(repaired[repairIndex]!, layoutOf(index), classFrameOf(index), fuseOf(index));
       });
       lints = cards.map(lintAt);
     }
@@ -658,7 +679,7 @@ async function designChunk(input: DesignBatchInput): Promise<DesignBatchResult> 
   cards = cards.map((card, index) => {
     if (lints[index].errors.length === 0) return card;
     autofixed.push(index);
-    return autofixDesign(card, layoutOf(index), dfcFrameOf(index), meanings, classFrameOf(index));
+    return autofixDesign(card, layoutOf(index), dfcFrameOf(index), meanings, classFrameOf(index), fuseOf(index));
   });
 
   const finalLints = cards.map(lintAt);
