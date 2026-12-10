@@ -279,6 +279,7 @@ import { saveNeedsOf, saveNeedsSentence, type SaveNeed } from "@/lib/creator/sav
 import { secondPartWordsFor, secondPartWordsOfCard } from "@/lib/creator/second-part";
 import { describeSecondPartLoss, type SecondPartLoss } from "@/lib/creator/second-part-loss";
 import { useAutoTagsFollow } from "@/components/creator/use-auto-tags";
+import { useImportedBorderFollow } from "@/components/creator/use-imported-border";
 import { useLandBackColourFollow, useOffParchmentColour } from "@/components/creator/use-land-back-colour";
 import { useGuestDraft, type GuestCardKept, type GuestDraftRole, type GuestPictureUploads } from "@/components/creator/use-guest-draft";
 import { GuestGateProvider, GuestPicturesProvider } from "@/components/creator/guest-pictures";
@@ -1427,6 +1428,10 @@ export function CardCreatorForm({
     () => ({ mode, draftStore: prototypeDraftStore, colorPicked: prototypeFollow.picked, verifiedKeys: partColorVerifiedKeys }),
     [mode, prototypeDraftStore, prototypeFollow, partColorVerifiedKeys],
   );
+  // An imported NEW card's border follows its printing onto a frame picked
+  // later (TODO 4.30d) until a Border pick or another card; never an edit
+  // or a remix.
+  const importedBorder = useImportedBorderFollow(methods, mode === "create");
   // A new card on a borderless frame starts with the nickname plate on
   // (TODO 6.3a) — a stored card's edit never switches it.
   useNicknamePlateFollow({ control, setValue }, mode !== "edit");
@@ -1895,6 +1900,10 @@ export function CardCreatorForm({
     prototypeDraftStore.set(null);
     prototypeFollow.reset();
   }, [forgetBorrowedWords, resetKey, prototypeDraftStore, prototypeFollow]);
+  // (…and the imported printing's border, TODO 4.30d: another card.)
+  useEffect(() => {
+    importedBorder.forget();
+  }, [importedBorder, resetKey]);
 
   // The Types field (TODO 3b.16): a text the maker typed follows the other
   // controls that write a face's type words — a token's toggles, a borrowed
@@ -3946,6 +3955,8 @@ export function CardCreatorForm({
       setValue("nickname", "", { shouldDirty: true });
       remixNicknameClearedRef.current = true;
     }
+    // …and so is the imported printing's border (TODO 4.30d): another card.
+    if (patch.title !== undefined) importedBorder.forget();
     setIfPresent("cost", patch.cost);
     // An idea's type words print in the built order (TODO 1.20); a typed
     // Types text gives way to them (TODO 3b.16). Locked while revising.
@@ -4332,6 +4343,9 @@ export function CardCreatorForm({
       setValue("frame_style.plainLandMaster", switches.plainLandMaster === true ? true : undefined, { shouldDirty: true });
       // The import's colour is the printing's: the cost no longer re-fills it.
       markPairTouched();
+      // …and its border follows the printing onto a frame picked later
+      // (TODO 4.30d): the landing above is the import's own.
+      importedBorder.noteImport(patch);
     }
 
     if (importedArtUrl) {
@@ -4773,6 +4787,8 @@ export function CardCreatorForm({
       setValue("nickname", "", { shouldDirty: true });
       remixNicknameClearedRef.current = true;
     }
+    // …and so is the imported printing's border (TODO 4.30d): another card.
+    if (fill.title !== undefined) importedBorder.forget();
     // The job picked the frame for the text it wrote (resolveGeneratedFrame:
     // a token's text box included) — that frame stands, below.
     let filledFrame = false;
@@ -5360,6 +5376,8 @@ export function CardCreatorForm({
     // round 3): another card — the follow on again, no half-typed row.
     prototypeDraftStore.set(null);
     prototypeFollow.reset();
+    // …and the imported printing's border (TODO 4.30d).
+    importedBorder.forget();
     setRemixSource(null);
     openImportBaseline(null);
     setFrameSubstitution(null);
@@ -6738,7 +6756,12 @@ export function CardCreatorForm({
                 border's (4.30), under the colour — each shown only where the
                 frame draws it. */}
             {stepKey === "card" ? (
-              <AnatomyPanel which={["twoColor", "border"]} pairRow={false} onPairTouched={markPairTouched} />
+              <AnatomyPanel
+                which={["twoColor", "border"]}
+                pairRow={false}
+                onPairTouched={markPairTouched}
+                onBorderPicked={importedBorder.forget}
+              />
             ) : null}
 
             {/* ----- Identity (name + artwork). The inline-layout frames
