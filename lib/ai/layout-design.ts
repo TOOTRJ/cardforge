@@ -1087,7 +1087,8 @@ export function layoutFitOf(
     // (a): layoutFrameFitOf), the maker told which colour it waits for.
     if (fuseDress && !verdict.ok) {
       const missing = partColourKeysMissing(template, whole, first, second, verifiedKeys);
-      return no(`The Fuse frame isn't published in ${missing.map(colorWord).join(" and ")} yet`);
+      const keys = missing.length > 0 ? missing : [pickFrameColorKey(whole)];
+      return no(`The Fuse frame isn't published in ${keys.map(colorWord).join(" and ")} yet`);
     }
   }
   const gateColours = frameGateColors(template, { partColor: partColour.on, firstPartColor: partColour.first }, whole);
