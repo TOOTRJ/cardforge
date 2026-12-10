@@ -84,6 +84,26 @@ export const PAIR_RAMPS = Object.freeze({
   // pill, the rims, the box, the strip), as the borderless pinline's and
   // the floating crown's.
   m20Token: Object.freeze([40, 60]),
+  // --- the 2015 planeswalker (the walker pairs, the prerequisite of TODO
+  // 5.13g; measured 2026-12-09 on Scryfall's PNGs at 1500 × 2100 — 84 of
+  // the 110 two-colour designs on the black-bordered 2015 walker, every pair,
+  // KTK 2014 → MBC 2026, the gold and the hybrid dress alike): its RIM — the
+  // coloured band round the title bar, down the window's sides, round the
+  // type bar and under the ability box — splits STEEPER than the M15
+  // pinline. Each print pixel de-shaded between the pair's two single-colour
+  // MASTERS at the same pixel, each column's median over the band's rows,
+  // the profile's own ends (20–35 and 65–80 %W) taken as 0 and 1 and a
+  // clamped ramp fitted by least squares: the rim's rows above the title bar,
+  // above and below the type bar (219 clean fits, rms < 0.06) cross 10 / 50 /
+  // 90 % at 45.7 / 50.4 / 55.1 %W (interquartile 45.0–46.5 / 49.6–51.1 /
+  // 54.3–55.8; the ten WAR hybrids alone 45.6 / 50.8 / 55.8; the bottom rim
+  // under the box, read on the uncommons — no stamp over it — 45.7 / 50.8 /
+  // 55.7), the fitted ends a median 44.5 → 56.25 — where M15's 40→60 would
+  // read 42 / 50 / 58. ONE ramp for every part the split crosses: the rim,
+  // and the hybrid dress's frame field (its stone runs down the card's two
+  // sides only, so the ramp never reaches it). scripts/lib/cc-frames.mjs
+  // walkerPairLayers; design-backup/walker-pairs/ holds the readings.
+  walkerRim: Object.freeze([44.5, 56.25]),
   // --- the old frames (TODO 4.6h; measured 2026-10-08 on Scryfall's scans,
   // each print pixel's share between OUR two single-colour masters of the
   // frame, the profile's own ends taken as 0 and 1, a ramp fitted by least

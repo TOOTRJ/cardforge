@@ -431,7 +431,8 @@ function keptOwnFrame(
   if (frameKindGateError(template, cardFieldsFace(source)) !== null) return {};
   // A Class or a Case (TODO 4.5e) keeps its frame only with a text in the
   // frame's grammar (the kind gate above refused a Creature word): the
-  // remix keeps the source's text, renamed — else the default landing.
+  // remix keeps the source's text, renamed — else the default landing. (The
+  // step holds the renamed text to its structure, sameClassCaseShape: PR 4.)
   if (!classFrameFits(template, source.rules_text)) return {};
   // …and a prototype (TODO 4.7, the frame's AI PR) only with a Prototype
   // line the frame draws as print does — a colour its cost names, inside

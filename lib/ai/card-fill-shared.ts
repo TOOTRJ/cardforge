@@ -16,7 +16,7 @@ import { buildTypeLine } from "@/lib/cards/card-display";
 import { stationFillNote } from "@/lib/ai/station-design";
 import { levelerFillNote } from "@/lib/ai/leveler-design";
 import { prototypeFillNote } from "@/lib/ai/prototype-design";
-import { isClassCaseFrame } from "@/lib/cards/class-frame";
+import { classCaseFillNote } from "@/lib/ai/class-case-design";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import type { FillSecondPart, LockedSecondPart } from "@/lib/ai/layout-design";
 
@@ -52,11 +52,6 @@ export const EMBLEM_UNFILLED_FIELDS: readonly CardFillField[] = [
   "stats",
 ];
 
-/** The field no fill writes on a Class or Case frame until TODO 4.5e PR 4
- *  teaches the designer their shape (the #858 check): a fill's free rules
- *  text showed as level 1 alone. Every other field's fill stays. */
-export const CLASS_CASE_UNFILLED_FIELDS: readonly CardFillField[] = ["rules_text"];
-
 /** The field no fill writes on the split frame's fuse dress until its AI PR
  *  (TODO 4.7's fuse): the designer doesn't write the Fuse line the bar
  *  prints (lib/cards/fuse.ts), so a fill's free rules text would empty the
@@ -64,13 +59,13 @@ export const CLASS_CASE_UNFILLED_FIELDS: readonly CardFillField[] = ["rules_text
 export const FUSE_UNFILLED_FIELDS: readonly CardFillField[] = ["rules_text"];
 
 /** The fields the fill dialog leaves out for a card of `kind` on
- *  `template`: an emblem's (EMBLEM_UNFILLED_FIELDS), a Class's or a Case's
- *  (CLASS_CASE_UNFILLED_FIELDS), a fuse card's (FUSE_UNFILLED_FIELDS); none
- *  for any other card. (The Prototype frame's rules text is filled in its
- *  shape since the frame's AI PR, TODO 4.7: `prototype_text`.) */
+ *  `template`: an emblem's (EMBLEM_UNFILLED_FIELDS), a fuse card's
+ *  (FUSE_UNFILLED_FIELDS); none for any other card. (The Prototype frame's
+ *  rules text is filled in its shape since the frame's AI PR, TODO 4.7:
+ *  `prototype_text` — and a Class's or a Case's since TODO 4.5e PR 4, owner
+ *  Q6 (a): `class_text` / `case_text`.) */
 export function fillHiddenFieldsFor(kind: string | null | undefined, template: string | null | undefined): readonly CardFillField[] | undefined {
   if (kind === "emblem") return EMBLEM_UNFILLED_FIELDS;
-  if (isClassCaseFrame(template)) return CLASS_CASE_UNFILLED_FIELDS;
   if (isFuseFrame(template)) return FUSE_UNFILLED_FIELDS;
   return undefined;
 }
@@ -154,6 +149,16 @@ export type CardFillLocked = {
    *  byte for byte (or, with none yet, a whole prototype's text is written —
    *  lib/ai/prototype-design.ts prototypeFillText). */
   prototype_text?: string;
+  /** The card's CURRENT rules text when the rules text is being generated
+   *  for a card on a CLASS frame (`class_text`) or a CASE frame
+   *  (`case_text`) with its kind kept (TODO 4.5e PR 4, owner Q6 (a)) —
+   *  never set otherwise. The designer is told print's shape and the card's
+   *  own structure; the structure (a Class's reminder and level lines, a
+   *  Case's section words) is kept byte for byte and only its parts are
+   *  written (lib/ai/class-case-design.ts classCaseFillText), or the fill
+   *  is refused at plan time. */
+  class_text?: string;
+  case_text?: string;
   /** The card's CURRENT rules text when the rules text is being generated
    *  for a card on the mutate frame with its kind kept whose text opens with
    *  a Mutate line (TODO 4.7's mutate) — never set otherwise. The fill keeps
@@ -333,6 +338,10 @@ export function fillPromptNote(
   // A card on the Prototype frame (TODO 4.7): the prototype's shape, and the
   // card's own Prototype line to keep.
   if (has("rules_text") && locked.prototype_text !== undefined) lines.push(prototypeFillNote(locked.prototype_text));
+  // A card on a Class / Case frame (TODO 4.5e PR 4): print's shape, and the
+  // card's own structure to keep.
+  if (has("rules_text") && locked.class_text !== undefined) lines.push(classCaseFillNote(locked.class_text, "levels"));
+  else if (has("rules_text") && locked.case_text !== undefined) lines.push(classCaseFillNote(locked.case_text, "solve"));
   if (generate.length > 0) {
     lines.push(
       `Design only: ${generate.join(", ")} — make them fit the kept parts naturally.`,

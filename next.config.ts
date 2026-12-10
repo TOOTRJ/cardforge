@@ -121,13 +121,13 @@ const nextConfig: NextConfig = {
     return [{ source: "/(.*)", headers: SECURITY_HEADERS }];
   },
   // Server-action body limit (default 1 MB) — the upload actions that still
-  // take a FormData file (profile media, deck covers, watermarks, pips) need
-  // more. Card ART no longer rides a server action at all: it goes to a
-  // private staging bucket through a signed URL (TODO 6.10,
-  // lib/cards/upload-art-server.ts), because on Vercel a Function's request
-  // body is capped at 4.5 MB whatever this says (413
-  // FUNCTION_PAYLOAD_TOO_LARGE) — raising it would change nothing there and
-  // only let every server action accept a bigger unauthenticated body.
+  // take a FormData file (watermarks, pips, custom symbols, the Set Symbol
+  // Studio: caps ≤ 4 MB) need more. Card art, profile pictures and covers no
+  // longer ride a server action at all: they go to a private staging bucket
+  // through a signed URL (TODO 6.10, lib/media/staged-upload.ts), because on
+  // Vercel a Function's request body is capped at 4.5 MB whatever this says
+  // (413 FUNCTION_PAYLOAD_TOO_LARGE) — raising it would change nothing there
+  // and only let every server action accept a bigger unauthenticated body.
   experimental: {
     serverActions: {
       bodySizeLimit: "10mb",

@@ -9,6 +9,7 @@ import {
   deleteCustomPipAction,
   saveCustomPipAction,
 } from "@/lib/pips/actions";
+import { PIP_UPLOAD_FAILED_MESSAGE, pipFileProblem } from "@/lib/pips/pip-upload-limits";
 import {
   CUSTOM_PIP_SYMBOLS,
   CUSTOM_PIP_SYMBOL_LABELS,
@@ -89,13 +90,26 @@ function PipSlot({
 
   const onFilePicked = (file: File | undefined) => {
     if (!file) return;
+    // The action's own rule first (lib/pips/pip-upload-limits.ts): a file it
+    // would refuse never leaves the browser — and a body past a Vercel
+    // Function's 4.5 MB would be refused before the action ran, as a throw.
+    const problem = pipFileProblem(file);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
     const formData = new FormData();
     formData.set("symbol", symbol);
     formData.set("file", file);
     setOptimistic({ url: URL.createObjectURL(file), supersedes: overrideUrl });
     startTransition(async () => {
-      const result = await saveCustomPipAction(formData);
-      if (result.ok) {
+      // A throw (a dropped connection) is a message and the old icon back —
+      // never the error boundary a transition would hand it to.
+      const result = await saveCustomPipAction(formData).catch(() => null);
+      if (!result) {
+        setOptimistic(null);
+        toast.error(PIP_UPLOAD_FAILED_MESSAGE);
+      } else if (result.ok) {
         toast.success(`Custom ${label.toLowerCase()} pip saved.`);
         router.refresh();
       } else {
@@ -107,7 +121,12 @@ function PipSlot({
 
   const onRemove = () => {
     startTransition(async () => {
-      const result = await deleteCustomPipAction(symbol);
+      // A thrown action (a dropped connection) is a message, never the
+      // error boundary.
+      const result = await deleteCustomPipAction(symbol).catch(() => ({
+        ok: false as const,
+        error: "The pip couldn't be reset — check your connection and try again.",
+      }));
       if (result.ok) {
         setOptimistic(null);
         toast.success(`${label} pip reset to standard.`);

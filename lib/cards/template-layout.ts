@@ -9856,7 +9856,11 @@ export const M15PW_HOLO_STAMP: FrameOverlaySlot = {
   anatomy: "holoStamp",
   rect: { leftPct: 43.94, topPct: 90.15, widthPct: 12.14, heightPct: 5.1 },
   assetPathTemplate: "/frames/m15pwholostamp/{key}.png",
-  keys: ["w", "u", "b", "r", "g", "m", "c"],
+  // HOLO_STAMP_NOTCHES.m15pwholostamp.keys in scripts/lib/cc-frames.mjs: the
+  // colour keys and (the walker pairs, 2026-12-09) the ten pairs in printed
+  // order — a card drawn as its pair master (either dress) takes the pair's
+  // notch, its rim tinted per column across the walker's split.
+  keys: ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
   stamp: { shape: "oval", oval: M15PW_HOLO_STAMP_OVAL, keepOut: M15PW_HOLO_STAMP_KEEP_OUT },
 };
 
@@ -11350,11 +11354,25 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // and is part of the master, so the © slot is always on line 2:
   // M15PW_COLLECTOR).
   // …and the stamp's notch through its own piece (M15PW_HOLO_STAMP, 4.9c).
+  // …and the two-colour pair masters (the walker pairs, the prerequisite of
+  // TODO 5.13g; 2026-12-09), both of print's dresses on the 316 two-colour
+  // 2015-frame walker printings: gold-split `<pair>` — the gold master with
+  // its RIM (the band round the bars, down the window and the ability box)
+  // in the pair's two colours, the first on the left — and hybrid
+  // `<pair>-h` (WAR #227–236: every coloured pip hybrid) — the frame field
+  // split too and GREY bars. The rim splits steeper than M15's pinline
+  // (PAIR_RAMPS.walkerRim, 44.5 → 56.25 %W). Each pair paints its OWN
+  // shield (`pairPlates`: loyalty/<pair>.png, cut out of the pair master —
+  // its edge holds the second colour's rim), and a rare's stamp notch rides
+  // the split (m15pwholostamp/<pair>). Opt-in per card (FrameStyle.twoColor):
+  // declaring it changes no stored card; a pair rides the `m` tick.
   m15pw: {
     ...M15PW,
     underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: UNDER_FRAME_RECT },
     overlays: [M15PW_HOLO_STAMP],
     collector: M15PW_COLLECTOR,
+    twoColorMasters: ["split", "hybrid"],
+    pairPlates: true,
   },
   // Its tall twin (TODO 4.7's tall walker): the same see-through colourless
   // master (the pack's artifact frame, α ≈ 166) under one picture, the

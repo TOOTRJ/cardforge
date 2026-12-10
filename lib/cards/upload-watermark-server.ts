@@ -52,7 +52,7 @@ export async function uploadWatermarkServerAction(
   if (!user) {
     return { ok: false, error: "Sign in to upload a watermark." };
   }
-  // 30 a minute / 300 a day per user (lib/media/upload-rate-limit.ts).
+  // The per-user upload limit (lib/media/upload-rate-limit.ts).
   const limit = await checkUploadRateLimit(user.id);
   if (!limit.ok) return uploadRateLimitFailure(limit);
 

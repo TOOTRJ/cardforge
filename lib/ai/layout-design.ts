@@ -43,6 +43,16 @@
 // only. The card is ONE painting (one credit): split and aftermath show it
 // in BOTH halves' windows (owner 2026-10-28, secondHalfSharesPicture); an
 // adventure's or Prepare's page and a flip side have no window of their own.
+//
+// THE COLOURS. Split, aftermath and flip: the WHOLE card's colour covers
+// both parts (owner decision M2 — Fire // Ice is red and blue). The PAGE
+// kinds — adventure, Prepare, Omen (LAYOUT_PAGE_KINDS) — as their imports
+// keep them (owner 2026-12-06, #878's Q1): the card is its CREATURE's
+// colour, and the spell on its page is printed in its own, its mana cost's
+// (4.26's part colour, `back_face.color_identity`) — TDM #178 Disruptive
+// Stormbrood, a green creature with a black Omen, is green with a black
+// page. The fit puts the page in its own colour where both are verified,
+// else the look off and the spell held to the creature's colour.
 // ---------------------------------------------------------------------------
 
 import type { SymbolMeanings } from "@/lib/symbols/symbol-token";
@@ -141,6 +151,18 @@ export function layoutSteerType(kind: AiLayoutKind): CardType | undefined {
 
 export function layoutHasSecondPart(kind: AiLayoutKind): boolean {
   return LAYOUT_SECOND_TYPES[kind] !== undefined;
+}
+
+/** The PAGE kinds: a creature and the spell on its page, the page printed in
+ *  the spell's own colour (a `partPage` overlay — never a seam). Their card
+ *  is the CREATURE's colour, as their imports keep it (owner 2026-12-06,
+ *  #878's Q1); split and aftermath keep M2, the whole card's colour. */
+export const LAYOUT_PAGE_KINDS = ["adventure", "prepare", "omen"] as const satisfies readonly AiLayoutKind[];
+
+/** True for a page kind (LAYOUT_PAGE_KINDS): the card in its creature's
+ *  colour, the spell's page in its own. */
+export function layoutColoursEachPart(kind: AiLayoutKind): boolean {
+  return (LAYOUT_PAGE_KINDS as readonly AiLayoutKind[]).includes(kind);
 }
 
 /** True when the second part prints a mana cost (a flip side has none). */
@@ -457,26 +479,39 @@ export function layoutShapeRules(kind: AiLayoutKind): string {
   }
 }
 
+/** The page kinds' colour rule, as the designer is told it (it replaces
+ *  M2's "covers BOTH parts" on those kinds). */
+export const PAGE_KIND_COLOR_RULE =
+  "color_identity is the CREATURE's color: the mana symbols of the first part's own cost and rules text, never the spell's. The spell on its page is printed in its own color — its mana cost's — whether or not that is the creature's.";
+
 /**
  * The frame brief for a layout kind (the frame-first brief of
  * lib/ai/frame-brief.ts, for the one frame the kind is made on).
  * `colorKeys`: the colours the frame is published in when the card's colour
  * is FREE — every part is held to them; omit when the colour is pinned.
+ * `pageColorKeys`: a page kind's (LAYOUT_PAGE_KINDS) — the colours its page
+ * is published in, told for the SPELL where the card's colour is pinned (a
+ * free colour's line above holds every part already).
  */
-export function layoutFrameBrief(kind: AiLayoutKind, colorKeys?: readonly string[]): string {
+export function layoutFrameBrief(kind: AiLayoutKind, colorKeys?: readonly string[], pageColorKeys?: readonly string[]): string {
   const template = LAYOUT_TEMPLATE[kind];
   const parts = [
     `FRAME (the maker picked it — design the card FOR it): "${FRAME_TEMPLATE_LABELS[template]}", the modern frame (2015 on).`,
     layoutShapeRules(kind),
   ];
-  if (colorKeys && colorKeys.length > 0 && !FRAME_COLOR_KEYS.every((key) => colorKeys.includes(key))) {
+  const someKeys = (keys: readonly string[] | undefined): keys is readonly string[] =>
+    Boolean(keys && keys.length > 0 && !FRAME_COLOR_KEYS.every((key) => keys.includes(key)));
+  if (someKeys(colorKeys)) {
     parts.push(
       !layoutHasSecondPart(kind)
         ? `Its color must be ${colorKeys.map(colorWord).join(" or ")} — the frame is published in no other.`
         : `Each part's color must be ${colorKeys.map(colorWord).join(" or ")} — the frame is published in no other.`,
     );
+  } else if (layoutColoursEachPart(kind) && !colorKeys && someKeys(pageColorKeys)) {
+    parts.push(`The spell's color (its mana cost's) must be ${pageColorKeys.map(colorWord).join(" or ")}, or the creature's — its page is published in no other.`);
   }
-  if (layoutHasSecondPart(kind)) {
+  if (layoutColoursEachPart(kind)) parts.push(PAGE_KIND_COLOR_RULE);
+  else if (layoutHasSecondPart(kind)) {
     parts.push("color_identity covers BOTH parts' mana symbols (the whole card).");
   }
   return parts.join(" ");
@@ -562,12 +597,60 @@ export function sagaRowProblems(saga: { chapters: readonly { numerals: readonly 
 
 const issue = (field: LintIssue["field"], message: string): LintIssue => ({ field, message });
 
+/** Colour letters as words ("black and green"; none → "colorless"). */
+function lettersInWords(letters: readonly ColorLetter[]): string {
+  return letters.length === 0 ? "colorless" : letters.map((letter) => colorWordsFromLetters([letter])[0]!).join(" and ");
+}
+
+/**
+ * True when a card's colour covers `letters`: its colour words name every
+ * one — or it is the creator's bare gold, `["multicolor"]` with no colour of
+ * its own (a two-colour card kept in the single-select model), which covers
+ * any (M2's rule).
+ */
+function colourCovers(colors: readonly ColorIdentity[], letters: readonly ColorLetter[]): boolean {
+  const declared = colorLettersFromWords([...colors]);
+  if (declared.length === 0 && colors.includes("multicolor")) return true;
+  return letters.every((letter) => declared.includes(letter));
+}
+
+/**
+ * A page kind's card colour against its creature (LAYOUT_PAGE_KINDS — the
+ * card is its creature's colour, the spell's page its own): the error when
+ * the card's colour names a colour ONLY the spell's symbols name (M2's whole
+ * card, which these kinds no longer are) — a colour letter of the spell's
+ * the creature lacks, or gold where the creature names fewer than two. Null
+ * when the card is its creature's colour. `meanings`: the maker's own
+ * symbols, which the creature's cost may name (a second part never does).
+ */
+export function pageKindColourProblem(card: LayoutDesignCard, kind: AiLayoutKind, meanings?: SymbolMeanings | null): string | null {
+  const second = card.second_part;
+  if (!layoutColoursEachPart(kind) || !second) return null;
+  const creature = deriveColorLetters(card.cost, card.rules_text, meanings ?? null);
+  const spellOnly = deriveColorLetters(second.cost, second.rules_text).filter((letter) => !creature.includes(letter));
+  if (spellOnly.length === 0) return null;
+  const declared = colorLettersFromWords(card.color_identity);
+  const goldFromSpell = card.color_identity.includes("multicolor") && creature.length < 2;
+  if (!goldFromSpell && !spellOnly.some((letter) => declared.includes(letter))) return null;
+  const label = KIND_DEFS[kind].label;
+  return `${/^[aeiou]/i.test(label) ? "An" : "A"} ${label} card is its creature's color (${lettersInWords(creature)}): the spell on its page is printed in its own color, its mana cost's — so color_identity names the creature's mana symbols only, never the spell's ${lettersInWords(spellOnly)}.`;
+}
+
 /**
  * The layout's own errors and warnings for a design (on top of
- * lintCardDesign, which reads the first part). The whole card's colours
- * must cover BOTH parts' symbols.
+ * lintCardDesign, which reads the first part). Split, aftermath and flip:
+ * the whole card's colours must cover BOTH parts' symbols (M2). A page kind
+ * (adventure, Prepare, Omen): the card is its creature's colour, never the
+ * spell's (pageKindColourProblem) — `creatureColour: false` leaves that out
+ * (the plan's fit, whose colour may be the maker's own: layoutFitOf).
+ * `symbolMeanings`: the maker's own symbols (new pips PR 6), which the
+ * first part may name.
  */
-export function lintLayoutDesign(card: LayoutDesignCard, kind: AiLayoutKind): { errors: LintIssue[]; warnings: LintIssue[] } {
+export function lintLayoutDesign(
+  card: LayoutDesignCard,
+  kind: AiLayoutKind,
+  options: { symbolMeanings?: SymbolMeanings | null; creatureColour?: boolean } = {},
+): { errors: LintIssue[]; warnings: LintIssue[] } {
   const errors: LintIssue[] = [];
   const warnings: LintIssue[] = [];
   if (!LAYOUT_FRONT_TYPES[kind].includes(card.card_type)) {
@@ -656,6 +739,13 @@ export function lintLayoutDesign(card: LayoutDesignCard, kind: AiLayoutKind): { 
   if (kind === "aftermath" && !/^aftermath\b/i.test(second.rules_text.trim())) {
     errors.push(issue("rules_text", `The aftermath half's rules begin with "${AFTERMATH_LINE}".`));
   }
+  // A page kind (owner 2026-12-06, #878's Q1): the card is its creature's
+  // colour, the spell's page its own — never M2's whole card.
+  if (layoutColoursEachPart(kind)) {
+    const problem = options.creatureColour === false ? null : pageKindColourProblem(card, kind, options.symbolMeanings);
+    if (problem) errors.push(issue("color_identity", problem));
+    return { errors, warnings };
+  }
   // The whole card's colour covers both parts (owner decision M2). The
   // creator holds a card of two or more colours as gold ("multicolor", its
   // single-select model — a Fire // Ice import too): gold covers any
@@ -712,9 +802,10 @@ export function autofixLayoutFront<T extends LayoutDesignCard>(card: T, kind: Ai
 }
 
 /** Repair of the layout fields after the one-faced autofix: the saga's rows
- *  (and its text from them), the second part's shape, and the whole card's
- *  colours from both parts. */
-/** `symbolMeanings` = the maker's own symbols (new pips PR 6): the FRONT's
+ *  (and its text from them), the second part's shape, and the card's
+ *  colours — the whole card's from both parts (M2: split, aftermath, flip),
+ *  a page kind's from its creature alone.
+ *  `symbolMeanings` = the maker's own symbols (new pips PR 6): the FRONT's
  *  colours count them (a second part never names one). */
 export function autofixLayoutParts<T extends LayoutDesignCard>(card: T, kind: AiLayoutKind, symbolMeanings?: SymbolMeanings | null): T {
   const fixed = { ...card };
@@ -765,6 +856,14 @@ export function autofixLayoutParts<T extends LayoutDesignCard>(card: T, kind: Ai
     part.rules_text = withOmenReminder(part.rules_text);
   }
   fixed.second_part = part;
+  // A page kind's card is its CREATURE's colour (owner 2026-12-06, #878's
+  // Q1) — the first part's own symbols, the maker's own included, as the
+  // one-faced autofix reads them (none: colourless); the spell's page is
+  // its own colour, read from its cost by the fit (partColorFromCost).
+  if (layoutColoursEachPart(kind)) {
+    fixed.color_identity = colorWordsFromLetters(deriveColorLetters(fixed.cost, fixed.rules_text, symbolMeanings ?? null));
+    return fixed;
+  }
   // The whole card's colours: both parts' symbols (M2).
   const letters = new Set<ColorLetter>([
     ...deriveColorLetters(fixed.cost, fixed.rules_text, symbolMeanings ?? null),
@@ -791,13 +890,19 @@ export type LayoutFace = {
   power: string | null | undefined;
   toughness: string | null | undefined;
   second_part?: SecondPartDesign | null;
+  /** The second part's cost is the MAKER's (a fill with Cost unticked on a
+   *  card that holds one: secondPartCostKept) — no design can change it. */
+  second_part_cost_kept?: boolean;
+  /** The card's colour is the MAKER's (a fill with Colors unticked). */
+  color_kept?: boolean;
 };
 
 export type LayoutPartColour = {
   /** frame_style.partColor: on where the frame draws each part in its own
    *  colour and both are verified; false where it draws it and they are
-   *  not (the look off — the card's whole colour, never a refused save);
-   *  absent where the frame draws no part colour. */
+   *  not (the look off — the card's colour, never a refused save; a page
+   *  kind's spell is held to it, layoutFitOf); absent where the frame draws
+   *  no part colour. */
   on?: boolean;
   /** frame_style.firstPartColor (a split / aftermath half's own). */
   first?: ColorIdentity[];
@@ -810,6 +915,13 @@ export type LayoutFit = {
   /** Why not, for the log. */
   reason: string | null;
   partColour: LayoutPartColour;
+  /** The card's colour the fit settled on where it is not the face's: a
+   *  page kind whose KEPT spell cost can't print on its own page — main's
+   *  answer (M2), the card's colour covering both parts, the look off. */
+  colors?: ColorIdentity[];
+  /** No design can mend the refusal: it is the maker's kept spell cost
+   *  (its words name it — what the plan tells the maker). */
+  keptCost?: true;
 };
 
 /** A split / aftermath half's own colour where it is not the whole card's
@@ -827,6 +939,16 @@ function firstPartColorOf(template: FrameTemplate, cost: string | null | undefin
  * both are verified, else off) and the published-frame gate in the colour
  * the frame is verified in. Pure: the plan reads it before any credit is
  * reserved, so nothing can fail after the art.
+ *
+ * A page kind (adventure, Prepare, Omen — owner 2026-12-06, #878's Q1) is
+ * judged as its import lands: the card in its own (the creature's) colour,
+ * the page in the spell's own (its cost's) where both are verified — else
+ * the look is OFF and the page prints in the card's colour, so the spell is
+ * HELD to it: a spell whose cost names a colour the card's doesn't cover
+ * (the maker's bare gold covers any, M2's rule) is no fit, and the redo is
+ * told why. The card's colour is not judged against the spell's here (it
+ * may be the maker's own; a designed one passed pageKindColourProblem in
+ * the design's lint, with the maker's own symbols).
  */
 export function layoutFitOf(
   kind: AiLayoutKind,
@@ -853,6 +975,7 @@ export function layoutFitOf(
       second_part: face.second_part ?? null,
     },
     kind,
+    { creatureColour: false },
   );
   if (lint.errors.length > 0) return no(lint.errors.map((e) => e.message).join(" "));
   const kindError = frameKindGateError(
@@ -861,6 +984,7 @@ export function layoutFitOf(
   );
   if (kindError) return no(kindError);
   const whole = [...face.color_identity];
+  const pageKind = layoutColoursEachPart(kind);
   let partColour: LayoutPartColour = {};
   if (drawsPartColor(template)) {
     const second = partColorFromCost(face.second_part?.cost);
@@ -871,6 +995,40 @@ export function layoutFitOf(
   const gateColours = frameGateColors(template, { partColor: partColour.on, firstPartColor: partColour.first }, whole);
   const gate = frameGateError(template, gateColours, verifiedKeys);
   if (gate) return no(gate);
+  // The look OFF on a page kind: the page prints in the card's colour, so
+  // the spell is held to it.
+  if (pageKind && partColour.on === false) {
+    const spell = deriveColorLetters(face.second_part?.cost, null);
+    if (!colourCovers(whole, spell)) {
+      const own = colorWord(pickFrameColorKey(partColorFromCost(face.second_part?.cost)));
+      const label = KIND_DEFS[kind].label;
+      if (!face.second_part_cost_kept) {
+        return no(
+          `The spell's own color (${own}) isn't published on the ${label} frame's page yet, so the spell would be printed in the creature's color (${colorWord(pickFrameColorKey(whole))}): give the spell a mana cost of the creature's color.`,
+        );
+      }
+      // The spell's cost is the MAKER's, so no design can give it the
+      // creature's colour: main's answer (M2) where its frame is verified —
+      // the card's colour covering both parts, the look off.
+      const cost = face.second_part?.cost ?? "";
+      const keptNo = (reason: string): LayoutFit => ({ ok: false, reason, partColour: {}, keptCost: true });
+      if (face.color_kept) {
+        return keptNo(
+          `The spell's mana cost you kept (${cost}) is ${own}: the ${label} frame's page isn't published in ${own} yet, and the card's color you kept (${colorWord(pickFrameColorKey(whole))}) doesn't cover it.`,
+        );
+      }
+      const second = face.second_part!;
+      const both = colorWordsFromLetters(
+        [...new Set([...colorLettersFromWords(whole), ...deriveColorLetters(second.cost, second.rules_text)])].sort(),
+      );
+      if (frameGateError(template, both, verifiedKeys) === null) {
+        return { ok: true, reason: null, partColour: { on: false, second: [] }, colors: both };
+      }
+      return keptNo(
+        `The spell's mana cost you kept (${cost}) is ${own}: the ${label} frame's page isn't published in ${own} yet, and the frame isn't published in both parts' colors (${colorWord(pickFrameColorKey(both))}) either.`,
+      );
+    }
+  }
   return { ok: true, reason: null, partColour };
 }
 
@@ -951,6 +1109,13 @@ function keptUnit(unit: SecondPartUnit, want: readonly string[], locked: LockedS
   if (want.includes(UNIT_FIELD[unit])) return false;
   if (unit === "stats") return Boolean(locked?.power?.trim() || locked?.toughness?.trim());
   return Boolean(locked?.[unit]?.trim());
+}
+
+/** True when a fill keeps the maker's second-part cost (Cost unticked on a
+ *  card that holds one, a frame that draws it) — the fit's
+ *  `second_part_cost_kept`. */
+export function secondPartCostKept(kind: AiLayoutKind, want: readonly string[], locked: LockedSecondPart | undefined): boolean {
+  return secondPartDrawsCost(kind) && keptUnit("cost", want, locked);
 }
 
 /** Whether the frame draws the unit on the second part. */

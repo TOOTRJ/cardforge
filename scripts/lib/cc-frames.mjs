@@ -3968,6 +3968,102 @@ const SAGA_PAIR_NOTE =
   "two-colour pair masters (TODO 4.6f, owner 2026-11-25): Card Conjurer has no two-colour saga recipe, so 4.6b's (twoColorRecipe) carried onto the pack's own masks (sagaPairLayers) — gold-split <pair> = sagaFrameM.png whole, the text box's paper split across 15→43 %W (SAGA_PAIR_TEXT_RAMP, measured on 17 KHM / WOE / CMM / CLB / LCC prints), the ribbon's first colour through Banner and its second through Banner (Right) with the pack's pinstripe (sagaMidStripe.png at its bounds) on the seam, and the pinline across 40→60 %W; no hybrid dress (none printed)";
 
 // ---------------------------------------------------------------------------
+// The planeswalker's two-colour pair masters (the walker pairs — the
+// prerequisite of TODO 5.13g; owner 2026-12-09, under the 2026-12-05 rule
+// that walker frames are built without asking first): `m15pw/<pair>`
+// (gold-split) and `m15pw/<pair>-h` (hybrid). Card Conjurer has no
+// two-colour walker recipe (cardFrameProperties knows no planeswalker
+// pack; a user stacks the masks by hand), so this is 4.6b's recipe carried
+// onto the walker pack's OWN masks (packPlaneswalkerRegular.js: Pinline,
+// Title, Type, Frame, Border) over the same pack files as the seven
+// one-colour masters.
+//
+// What print does (Scryfall 2026-12-09: `t:planeswalker frame:2015
+// border:black -is:dfc -is:digital c=2 -is:showcase -is:extendedart`, 316
+// printings of 110 designs; one printing of each read at 1500 × 2100 against
+// the published masters, the data in design-backup/walker-pairs/research/):
+//   • the pack's Pinline region is the walker's coloured RIM — the band round
+//     the title bar, down both sides of the window, round the type bar, down
+//     the ability box's left rail and under it — and it SPLITS on every
+//     two-colour print: the first colour on the left (the rail, the left
+//     side), the second on the right (the rim's median colour beside the
+//     window nearest the first colour's master on the left and the second's
+//     on the right on 93 of the 100 designs read — the rest ONE's compleated
+//     walkers and scans whose 22 px band the registration missed);
+//   • the split is steeper than M15's pinline: PAIR_RAMPS.walkerRim, 44.5 →
+//     56.25 %W (10 / 50 / 90 % at 45.7 / 50.4 / 55.1 on 219 clean fits of
+//     84 designs — the bottom rim under the box too, read on the uncommons
+//     with no stamp over it);
+//   • a GOLD two-colour walker (90 designs, KTK 2014 → MBC 2026) prints the
+//     gold master everywhere else: the frame field (its stone, beside the
+//     window) gold on both sides (nearer the gold master than the side's own
+//     colour, pixel for pixel, on both sides of 79 of the 90; the rest ties
+//     within 4 levels on red's brown stone, or NEO / ONE's compleated
+//     walkers, whose stone is darker), both bars gold (median 218,197,135
+//     against the gold master's 210,186,123; WAR's one-colour walkers print
+//     their own bars 1–8 % light), the shield's surround gold — `<pair>` =
+//     the gold master whole with the rim split through Pinline. One look before it: the M15
+//     set itself (M15 #210 Garruk, Apex Predator, 2014) prints pale bars —
+//     the first set of the frame, not followed (KTK #202 on are gold);
+//   • a HYBRID walker (the ten WAR uncommons #227–236, every pair once: every
+//     coloured pip a two-colour hybrid) splits the frame field too — its
+//     stone the first colour's on the left and the second's on the right
+//     (nearer that colour's master than the gold one, pixel for pixel, on
+//     both sides of all ten) —
+//     with GREY bars: 194,189,192 on the title bar and 193,188,191 on the
+//     type bar (all ten within 6 levels), a smooth neutral grey. The pack's
+//     only grey is the colourless walker's (the artifact frame, A), which is
+//     translucent (α 191 on the bars) and cool (206,211,214), so the bars are
+//     A's through Title and Type with their alpha LIFTED to opaque (×255/191,
+//     clamped) and their colour toned per channel onto print
+//     (WALKER_HYBRID_BAR_TONE: × 0.913 / 0.886 / 0.858 → 188,187,184 — the
+//     prints' grey read in master terms through WAR's three one-colour black
+//     walkers, whose bars print × 1.032 / 1.011 / 1.045 their master's);
+//     `<pair>-h` = the two colour masters lerped WHOLE across the ramp, those
+//     bars over it. (PH17 #2 Inzerva, whose {2/U}{2/R} pips are one-colour
+//     hybrid, prints the gold dress, as twoColorDressOf reads it.)
+//   • the loyalty shield is the same drawing on every key; its edge pixels
+//     hold what is under it (the rim and stone at 80–96 %W — the SECOND
+//     colour's rim on a pair), so each pair master's shield is cut out of
+//     that master like the monos' (loyalty/<pair>.png, FrameProfile.
+//     pairPlates), never the gold one's.
+// No crown (no 2015-frame walker prints one). The stamp notch over the
+// bottom rim is m15pwholostamp/<pair> (HOLO_STAMP_NOTCHES: the rim tinted
+// per column, read off the pair master). Verification: a pair rides the
+// template's `m` tick (4.6b's V-A), the owner signs the pair sheet off.
+// ---------------------------------------------------------------------------
+
+/** The walker pack's masks the pair masters draw through. */
+export const WALKER_PAIR_MASK = Object.freeze({
+  pinline: `${PW}/planeswalkerMaskPinline.png`,
+  title: `${PW}/planeswalkerMaskTitle.png`,
+  type: `${PW}/planeswalkerMaskType.png`,
+});
+/** A walker recipe letter → its pack file (the colourless key is the pack's
+ *  artifact walker, A — the m15pw `c` master). */
+export const walkerFrameFile = (k) => `${PW}/planeswalkerFrame${k === "c" ? "A" : k.toUpperCase()}.png`;
+/** The hybrid dress's grey bars (see above): the artifact walker's bars,
+ *  their alpha lifted to opaque and their colour toned onto print. */
+export const WALKER_HYBRID_BAR_TONE = Object.freeze({ lift: 255 / 191, rgbGain: Object.freeze([0.913, 0.886, 0.858]) });
+
+/** The layers of one walker pair master (see above): `dress` "split" (the
+ *  gold master, the rim split) or "hybrid" (the two colour masters split
+ *  whole, the grey bars over them). `fileOf` resolves a letter to a pack
+ *  file (the walker pack's by default — a walker body with the same masks
+ *  passes its own). */
+export function walkerPairLayers(pair, dress, fileOf = walkerFrameFile) {
+  const [a, b] = pairSides(pair);
+  const split = (mask) => ({ src: fileOf(a), right: fileOf(b), ramp: [...PAIR_RAMPS.walkerRim], ...(mask ? { mask } : {}) });
+  if (dress === "split") return [layer(fileOf("m")), split(WALKER_PAIR_MASK.pinline)];
+  if (dress !== "hybrid") throw new Error(`walkerPairLayers: no ${dress} dress`);
+  const bar = (mask) => ({ src: fileOf("c"), mask, gain: WALKER_HYBRID_BAR_TONE.lift, rgbGain: [...WALKER_HYBRID_BAR_TONE.rgbGain] });
+  return [split(), bar(WALKER_PAIR_MASK.title), bar(WALKER_PAIR_MASK.type)];
+}
+
+const WALKER_PAIR_NOTE =
+  "two-colour pair masters (the walker pairs, the prerequisite of TODO 5.13g, 2026-12-09): Card Conjurer has no two-colour walker recipe, so 4.6b's carried onto the walker pack's own masks (walkerPairLayers), the rim split across 44.5→56.25 %W (PAIR_RAMPS.walkerRim: 10 / 50 / 90 % at 45.7 / 50.4 / 55.1 on 84 two-colour 2015-frame walker designs, KTK 2014 → MBC 2026) — gold-split <pair> = planeswalkerFrameM.png whole with the rim (Pinline) split, as the 90 gold two-colour designs print; hybrid <pair>-h = the two colour frames lerped whole across the same ramp (the stone and the rim split, as WAR #227–236 print) with GREY bars: the artifact walker's (planeswalkerFrameA.png) through Title and Type, its alpha lifted to opaque (× 255/191) and its colour toned onto the prints' neutral grey (× 0.913 / 0.886 / 0.858: 188,187,184); the loyalty shield cut out of each pair master (loyalty/<pair>.png, loyalty/<pair>-h.png); first canonical colour on the left";
+
+// ---------------------------------------------------------------------------
 // The Ixalan parchment land back (TODO 5.8; owner 2026-12-05): Card
 // Conjurer's 'Ixalan Maps' pack (packIxalan.js, groupShowcase-5.js — our gap
 // audit had filed it under 4.70 as "not mapped to a printing"; it IS the
@@ -10100,16 +10196,23 @@ export const CC_TEMPLATES = {
     ],
   },
   m15pw: {
-    colors: perColor((k) => [layer(`${PW}/planeswalkerFrame${k === "c" ? "A" : k.toUpperCase()}.png`)]),
+    colors: {
+      ...perColor((k) => [layer(`${PW}/planeswalkerFrame${k === "c" ? "A" : k.toUpperCase()}.png`)]),
+      // The walker pairs (the prerequisite of TODO 5.13g): the gold-split
+      // and hybrid dresses over the pack's own masks (walkerPairLayers).
+      ...pairMasters("m15pw", ["split", "hybrid"], (pair, dress) => walkerPairLayers(pair, dress)),
+    },
     // CC draws the ability stripes BEFORE the frame, so the shield its
     // masters paint sits on top of them. Ours are an overlay above the frame
     // and washed the shield out (owner review 2026-09-25), so each master's
     // shield is cut out through CC's loyalty mask and drawn again as the
-    // loyalty plate, above the stripes.
+    // loyalty plate, above the stripes — the pair masters' too (their own
+    // rim under its edge: FrameProfile.pairPlates).
     shield: { mask: "img/frames/planeswalker/maskLoyalty.png", box: SHIELD_BOX },
     notes: [
       "colourless planeswalker = CC's artifact planeswalker frame",
       "the loyalty shield is the master's own pixels cut out through CC's maskLoyalty.png (loyalty/<colour>.png), drawn above the ability stripes",
+      WALKER_PAIR_NOTE,
     ],
   },
   // TODO 4.7's tall walker (4.7-tall; the prerequisite of 5.13f): Card
@@ -11615,6 +11718,21 @@ export function flatPixelAt(buf, width, height, { x, y }) {
  * the pixel's channel mean (a neutral structure's channels agree); alpha is
  * kept. Returns a new buffer.
  */
+/** A layer's colour multiplied per channel as it loads (a layer's
+ *  `rgbGain`: the walker pairs' hybrid bars toned onto print —
+ *  WALKER_HYBRID_BAR_TONE), alpha untouched; clamped at 255. Returns a new
+ *  8-bit RGBA buffer. */
+export function scaleRgbRgba8(buf, gain) {
+  if (!Array.isArray(gain) || gain.length !== 3 || !gain.every((g) => Number.isFinite(g) && g >= 0)) {
+    throw new Error(`scaleRgbRgba8: bad gain ${JSON.stringify(gain)}`);
+  }
+  const out = Buffer.from(buf);
+  for (let o = 0; o < out.length; o += 4) {
+    for (let c = 0; c < 3; c += 1) out[o + c] = Math.min(255, Math.round(buf[o + c] * gain[c]));
+  }
+  return out;
+}
+
 export function retintStructure(buf, from, to) {
   const out = Buffer.from(buf);
   const f = (from[0] + from[1] + from[2]) / 3;
@@ -12175,6 +12293,9 @@ export function describeLayer(l) {
   const masks = Array.isArray(l.mask) ? l.mask.join(" ∩ ") : l.mask;
   const mask = masks ? ` ${l.replace ? "replacing through" : l.invert ? "outside" : "through"} ${masks}${l.maskBarRecut ? " (the mask's bar and medallion moved as the frame's: barRecut)" : ""}${l.maskDilateRows ? ` (dilated ${l.maskDilateRows} rows up and down: maskDilateRows)` : ""}` : "";
   const gain = l.gain !== undefined ? ` with its alpha ×${l.gain.toFixed(4)} (clamped at 1)` : "";
+  // A layer's colour toned per channel as it loads (the walker pairs'
+  // hybrid bars, scaleRgbRgba8).
+  const rgb = l.rgbGain ? ` with its colour × ${l.rgbGain.join(" / ")}` : "";
   // A pair layer (pairLayer, TODO 4.6b): two files blended across a ramp.
   const src = l.right ? `(${l.src} | ${l.right} across ${rampName(l.ramp)})` : l.src;
   // A layer at CC's bounds (4.6f's floating crown pieces), and CC's erase.
@@ -12188,7 +12309,7 @@ export function describeLayer(l) {
   }
   // A layer kept to a rectangle (TODO 4.5e: the leveler pack's pinline).
   const within = l.within ? ` within ${l.within.x},${l.within.y} ${l.within.width}×${l.within.height} px` : "";
-  return `${src}${at}${moved}${tint}${mask}${within}${l.opacity !== undefined ? ` at ${Math.round(l.opacity * 100)}%` : ""}${gain}`;
+  return `${src}${at}${moved}${tint}${rgb}${mask}${within}${l.opacity !== undefined ? ` at ${Math.round(l.opacity * 100)}%` : ""}${gain}`;
 }
 
 /** One `finish` composite as provenance prints it. */
@@ -14038,8 +14159,27 @@ export const HOLO_STAMP_NOTCHES = {
       bounds: { leftPct: 43.94, topPct: 90.15, widthPct: 12.14, heightPct: 5.1 },
       arc: [0, 117, 190],
     },
-    keys: ["w", "u", "b", "r", "g", "m", "c"],
-    barOf: { w: "m15pw/w", u: "m15pw/u", b: "m15pw/b", r: "m15pw/r", g: "m15pw/g", m: "m15pw/m", c: "m15pw/c" },
+    keys: ["w", "u", "b", "r", "g", "m", "c", ...TWO_COLOR_PAIRS],
+    barOf: {
+      w: "m15pw/w",
+      u: "m15pw/u",
+      b: "m15pw/b",
+      r: "m15pw/r",
+      g: "m15pw/g",
+      m: "m15pw/m",
+      c: "m15pw/c",
+      // The walker pairs (the prerequisite of TODO 5.13g): a pair's rim is
+      // read off m15pw's gold-split pair master, per column.
+      ...Object.fromEntries(TWO_COLOR_PAIRS.map((pair) => [pair, `m15pw/${pair}`])),
+    },
+    rampKeys: [...TWO_COLOR_PAIRS],
+    // The bar's ramp provenance names (the walker's rim splits on its own
+    // ramp, not the M15 pinline's).
+    barRamp: { name: "walker rim", ramp: [...PAIR_RAMPS.walkerRim] },
+    // The hybrid dress's bottom rim is the same lerp of the two colour
+    // masters (the split dress lays it through Pinline over the gold, the
+    // hybrid lerps the masters whole): checked at every column.
+    barSharedBy: Object.fromEntries(TWO_COLOR_PAIRS.map((pair) => [pair, [`m15pw/${pair}-h`]])),
     barSample: M15PW_BAR_SAMPLE,
     oval: { leftPct: 45.54, topPct: 91.72 - (7 / 2100) * 100, widthPct: 8.94, heightPct: 3.2 },
     cutMarginPx: 2,
@@ -14047,6 +14187,7 @@ export const HOLO_STAMP_NOTCHES = {
       "the planeswalker's notch (TODO 4.9c): CC's walker arch — a flat rim under a black line, no bevel, as the walker's box prints — at CC's bounds 43.94/90.15/12.14×5.1 % (659–841 × 1893–2000 px, 1:1 at HD)",
       "the same recipe as m15holostamp over the walker masters' bars (x 750, rows 1928–1935): CC's own walker rims match them exactly, so w u b r g m reproduce CC's pieces outside the cut; c — the colourless walker's grey (181,181,181), which CC has no piece for — is sampled like the rest",
       "the oval sits 7 px higher than M15's (45.54/91.39/8.94×3.2 %: 683–817 × 1919–1986), where CC's walker piece holds its hologram; cut to transparent plus 2 px like M15's",
+      "the ten two-colour PAIR keys (the walker pairs, the prerequisite of TODO 5.13g, 2026-12-09): the same geometry with the rim tinted PER COLUMN to the pair master's own bottom rim — the two colour masters lerped across the untilted 44.5→56.25 %W ramp (PAIR_RAMPS.walkerRim), which the notch's 659–841 px straddle — read off m15pw/<pair>.png at rows 1932–1935 for every column of the piece's bounds, so the arch runs through the split as the rim does (Teferi, Hero of Dominaria DOM #207 and Ral, Storm Conduit WAR #211 print it so); one piece per pair serves m15pw/<pair>-h too (its bottom rim is the same lerp), checked against the sample at every column",
     ],
   },
   // The tall planeswalker's notch (TODO 4.7's tall walker): m15pwholostamp's
@@ -14371,7 +14512,7 @@ export function describeNotch(def, key, tint) {
   const origin = rectPx(def.shape.bounds, OUT_W, OUT_H);
   const rows = `rows ${def.barSample.rows[0]}–${def.barSample.rows[1]}`;
   const rim = isColumnTint(tint)
-    ? `rim tinted per column to ${def.barOf[key]}.png's bar across x ${origin.x}–${origin.x + def.shape.size.width - 1} (${rows}; ${describeColumnTint(def, tint)} — the pinline's ${rampName(PAIR_RAMPS.pinline)}), the same bar on ${(def.barSharedBy?.[key] ?? []).map((rel) => `${rel}.png`).join(", ")}`
+    ? `rim tinted per column to ${def.barOf[key]}.png's bar across x ${origin.x}–${origin.x + def.shape.size.width - 1} (${rows}; ${describeColumnTint(def, tint)} — the ${def.barRamp?.name ?? "pinline"}'s ${rampName(def.barRamp?.ramp ?? PAIR_RAMPS.pinline)}), the same bar on ${(def.barSharedBy?.[key] ?? []).map((rel) => `${rel}.png`).join(", ")}`
     : `rim tinted to ${def.barOf[key]}.png's bar (${tint.join(",")}) sampled at x ${def.barSample.x}, ${rows}`;
   return [
     `${def.shape.src} (the arch's geometry: bevel, rim and black) at ${def.shape.bounds.leftPct}/${def.shape.bounds.topPct}/${def.shape.bounds.widthPct}×${def.shape.bounds.heightPct} %`,

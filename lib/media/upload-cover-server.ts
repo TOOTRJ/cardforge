@@ -10,6 +10,22 @@ import { prepareUploadBytes } from "@/lib/media/upload-bytes";
 import { normalizeDeckCover } from "@/lib/decks/cover-normalize";
 import { isUserStorageConfigured, userFolder } from "@/lib/media/user-storage";
 import {
+  startStagedUpload,
+  takeStagedUpload,
+  type StagedUploadTicket,
+} from "@/lib/media/staged-upload";
+import {
+  CARD_ART_EMPTY_MESSAGE,
+  CARD_ART_TYPE_MESSAGE,
+} from "@/lib/cards/art-upload-limits";
+import {
+  COVER_MAX_BYTES,
+  COVER_TOO_LARGE_MESSAGE,
+  coverFileProblem,
+  coverUploadPurposeOf,
+  type CoverUploadPurpose,
+} from "@/lib/media/cover-upload-limits";
+import {
   checkUploadRateLimit,
   uploadRateLimitFailure,
   type UploadLimitFields,
@@ -18,16 +34,30 @@ import {
 // ---------------------------------------------------------------------------
 // Moderated upload for the `set-covers` bucket — deck covers, custom card
 // set icons, the composer's article images and Re-art deck's reference
-// pictures (the bucket keeps its
-// historical name; the sets feature itself was removed 2026-09-22). Mirrors lib/cards/upload-art-server.ts: the bytes are
-// validated with Sharp (never the client-declared MIME), stored under the
-// caller's own folder (service-role write, folder forced from the session —
-// lib/media/user-storage.ts), then run through the same NSFW scan as card
-// art. Until 2026-09-21 these went browser → storage with no scan at all — a
-// deck cover is public the moment the deck is.
+// pictures (the bucket keeps its historical name; the sets feature itself
+// was removed 2026-09-22). The bytes are validated with Sharp (never the
+// client-declared MIME), stored under the caller's own folder (service-role
+// write, folder forced from the session — lib/media/user-storage.ts), then
+// run through the same NSFW scan as card art. Until 2026-09-21 these went
+// browser → storage with no scan at all — a deck cover is public the moment
+// the deck is.
+//
+// The bytes don't ride an action: the cap (5 MB,
+// lib/media/cover-upload-limits.ts) is more than a Vercel Function's 4.5 MB
+// request body, so an upload is three calls, like card art's
+// (lib/media/staged-upload.ts; the browser half is lib/media/upload-cover.ts):
+//
+//   1. startCoverUploadAction({ size, type }) — auth, the upload rate limit
+//      (counted HERE, once), the declared size and type, then a signed URL
+//      for ONE `{uuid}.cover.upload` object in the caller's folder of the
+//      PRIVATE staging bucket;
+//   2. the browser PUTs the file there;
+//   3. finishCoverUploadAction(name, purpose) — auth, then the staged bytes
+//      (a cover name only, claimed once, consumed) through what the FormData
+//      action ran: the real size, the Sharp sniff, the format whitelist,
+//      prepareUploadBytes, the purpose's re-encode, the store and the scan.
 // ---------------------------------------------------------------------------
 
-const MAX_BYTES = 5 * 1024 * 1024; // matches the bucket's file_size_limit
 const ALLOWED_FORMATS = new Set(["png", "jpeg", "webp", "gif"]);
 const EXTENSION_BY_FORMAT: Record<string, string> = {
   png: "png",
@@ -62,25 +92,75 @@ export type UploadCoverServerResult =
     }
   | ({ ok: false; error: string } & UploadLimitFields);
 
-export async function uploadCoverServerAction(
-  formData: FormData,
-): Promise<UploadCoverServerResult> {
+export type StartCoverUploadResult =
+  | ({ ok: true } & StagedUploadTicket)
+  | ({ ok: false; error: string } & UploadLimitFields);
+
+type Ready = { ok: true; userId: string } | { ok: false; error: string };
+
+async function uploader(): Promise<Ready> {
   if (!isSupabaseConfigured() || !isUserStorageConfigured()) {
     return { ok: false, error: "Uploads aren't configured." };
   }
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "Sign in to upload an image." };
-  // 30 a minute / 300 a day per user (lib/media/upload-rate-limit.ts).
-  const limit = await checkUploadRateLimit(user.id);
+  return { ok: true, userId: user.id };
+}
+
+/**
+ * Step 1 of a cover upload: a signed URL to put the file into the caller's
+ * staging folder. Counts the upload against the rate limit.
+ */
+export async function startCoverUploadAction(input: {
+  size: number;
+  type: string;
+}): Promise<StartCoverUploadResult> {
+  const ready = await uploader();
+  if (!ready.ok) return ready;
+  // The per-user upload limit (lib/media/upload-rate-limit.ts),
+  // before any work — this is the one call per upload that counts.
+  const limit = await checkUploadRateLimit(ready.userId);
   if (!limit.ok) return uploadRateLimitFailure(limit);
 
-  const file = formData.get("file");
-  if (!(file instanceof File)) return { ok: false, error: "No file received." };
-  if (file.size > MAX_BYTES) {
-    return { ok: false, error: "Image must be 5 MB or smaller." };
+  // The declared size and type are hints (the finish checks the bytes), but
+  // an obviously wrong file is refused before any storage call.
+  const problem = coverFileProblem({
+    size: typeof input?.size === "number" && Number.isFinite(input.size) ? input.size : 0,
+    type: typeof input?.type === "string" ? input.type : "",
+  });
+  if (problem) return { ok: false, error: problem };
+
+  return startStagedUpload(ready.userId, "cover");
+}
+
+/**
+ * Step 3 of a cover upload: take the staged file, check it, store it as its
+ * purpose says (none = a set icon, as uploaded) and scan it. Once read, the
+ * staged object is consumed (a tombstone).
+ */
+export async function finishCoverUploadAction(
+  stagedName: string,
+  purpose?: CoverUploadPurpose | null,
+): Promise<UploadCoverServerResult> {
+  const ready = await uploader();
+  if (!ready.ok) return ready;
+  const staged = await takeStagedUpload(ready.userId, "cover", stagedName);
+  if (!staged.ok) return staged;
+  return storeCover(ready.userId, staged.bytes, coverUploadPurposeOf(purpose));
+}
+
+/** The checks every cover passes before it is stored, its purpose's
+ *  re-encode, the store and the scan — what the FormData action ran. */
+async function storeCover(
+  userId: string,
+  buffer: Buffer,
+  purpose: CoverUploadPurpose | null,
+): Promise<UploadCoverServerResult> {
+  if (buffer.byteLength === 0) return { ok: false, error: CARD_ART_EMPTY_MESSAGE };
+  if (buffer.byteLength > COVER_MAX_BYTES) {
+    return { ok: false, error: COVER_TOO_LARGE_MESSAGE };
   }
 
-  const buffer = Buffer.from(await file.arrayBuffer());
   let metadata: sharp.Metadata;
   try {
     metadata = await sharp(buffer).metadata();
@@ -89,7 +169,7 @@ export async function uploadCoverServerAction(
   }
   const format = metadata.format;
   if (!format || !ALLOWED_FORMATS.has(format)) {
-    return { ok: false, error: "Only PNG, JPEG, WebP, and GIF images are allowed." };
+    return { ok: false, error: CARD_ART_TYPE_MESSAGE };
   }
 
   // Upright pixels, no EXIF orientation tag (lib/media/orientation.ts): the
@@ -98,7 +178,7 @@ export async function uploadCoverServerAction(
   // deck's cover is public (lib/media/upload-bytes.ts, TODO 3.14a).
   let stored: Buffer;
   try {
-    stored = await prepareUploadBytes(buffer, metadata, { maxBytes: MAX_BYTES });
+    stored = await prepareUploadBytes(buffer, metadata, { maxBytes: COVER_MAX_BYTES });
   } catch {
     return { ok: false, error: "That doesn't look like an image." };
   }
@@ -110,7 +190,7 @@ export async function uploadCoverServerAction(
   // own). A card's set icon keeps its own shape and format.
   let extension = EXTENSION_BY_FORMAT[format];
   let contentType = CONTENT_TYPE_BY_FORMAT[format];
-  if (formData.get("purpose") === "deck-cover") {
+  if (purpose === "deck-cover") {
     try {
       const normalized = await normalizeDeckCover(stored);
       stored = Buffer.from(normalized.bytes);
@@ -123,7 +203,7 @@ export async function uploadCoverServerAction(
 
   // An ARTICLE image (the composer, /admin/articles): no larger than the
   // page draws it, as WebP — the same upright, metadata-free bytes.
-  if (formData.get("purpose") === "article-image") {
+  if (purpose === "article-image") {
     try {
       stored = await sharp(stored)
         .resize({ width: ARTICLE_IMAGE_MAX_PX, height: ARTICLE_IMAGE_MAX_PX, fit: "inside", withoutEnlargement: true })
@@ -140,7 +220,7 @@ export async function uploadCoverServerAction(
   // paint of the deck is handed with its prompt — no larger than a model is
   // given, as WebP, from the same upright, metadata-free bytes. Scanned
   // like every other upload, below.
-  if (formData.get("purpose") === "reart-reference") {
+  if (purpose === "reart-reference") {
     try {
       stored = await sharp(stored)
         .resize({ width: REART_REFERENCE_MAX_PX, height: REART_REFERENCE_MAX_PX, fit: "inside", withoutEnlargement: true })
@@ -164,7 +244,7 @@ export async function uploadCoverServerAction(
   }
 
   const name = `${crypto.randomUUID()}.${extension}`;
-  const covers = userFolder("set-covers", user.id);
+  const covers = userFolder("set-covers", userId);
   const { error } = await covers.upload(name, stored, {
     cacheControl: "3600",
     contentType,

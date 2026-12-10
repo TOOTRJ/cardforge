@@ -221,7 +221,10 @@ Rules and gotchas:
   migration, every other database's own registered by the app
   (`lib/media/storage-origin.ts`; never list another host or a wildcard) —
   draw one only through `isAllowedMediaUrl()` / `profileMediaSrc()`
-  (`lib/media/media-urls.ts`).
+  (`lib/media/media-urls.ts`). A cap a Function's 4.5 MB body can't carry
+  goes through the staging bucket (`lib/media/staged-upload.ts`: start →
+  PUT → finish, purpose-bound names; counted at the start); a FormData
+  upload action only for a cap ≤ 4 MB, the same check on the client first.
 - Viewer-independent server reads use `createPublicClient()` (cookie-free,
   keeps routes ISR-eligible); cookie-bound reads via `createClient()` make
   a route dynamic. The CARD PAGE (`/card/<user>/<slug>`, TODO CP2a) is
@@ -1641,18 +1644,28 @@ Rules and gotchas:
   verified, the plain Class / Case meanwhile where THAT is (nearest, the
   starfield its gap: `FrameMatch.onceVerifiedFallback`), else main's M15; the
   colourless Case (MKM #1) exact on the see-through `case/c` once verified
-  (`case/2015`). The AI is taught
-  NEITHER frame until PR 4 and no AI path LANDS a card on one: never
-  offered (`aiFrameOptions`), never named in another frame's brief
-  (`CLASS_CASE_WORDS` out of `frameBrief`: every brief is main's), no
-  per-field fill of their rules text (`CLASS_CASE_UNFILLED_FIELDS`), and
-  `resolveGeneratedFrame` / `remixFrameFor` read the verified combos without
-  them (`withoutClassCaseFrames`: every landing is main's,
-  `tests/unit/ai/fixtures/class-case-ai-main.json`); a remix of the maker's
-  OWN Class / Case keeps it only through the save's gates and the grammar
-  (`ownCardRemixFrame`), and a Card Idea with free text moves a new card to
-  the base frame — never free text as level 1. The guard `classFrameFits`
-  stays for PR 4. No bump, no sweep, no badge. PR 2 (additions each card
+  (`case/2015`). The AI (PR 4, owner Q1–Q16 2026-12-09,
+  `lib/ai/class-case-design.ts`): the four frames are the Enchantment kind's
+  FRAMES in the dialog, in print's colours (`classLookColourFits`: no gold
+  Case, a textured look one colour); print's grammar is told in THEIR brief
+  alone, and a slot on one (`DesignSlot.classFrame`) is spelt
+  (`repairClassCaseText` — never a level, cost or section made up), linted
+  and judged in it — every other slot's prompt is main's; another frame's
+  brief names Class / Case only where the word would really move the card
+  (an enchantment on M15 / Nyx, the dress published in a colour it may
+  have). `resolveGeneratedFrame` / `remixFrameFor` read them like any frame
+  (a GENERATED text only in print's grammar — `generatedClassFrameFits`,
+  no lint error, stricter than the creator's `classFrameFits` — no Creature
+  word, print's colours; the frame-first fill redoes a text out of it with
+  its problems, then keeps it off the frame with the reason; a new card on the
+  textured look where verified, a plain look asked for by name sticks;
+  a printing's remix where its import lands); the rules fill keeps the
+  structure byte for byte (`class_text` / `case_text`, an odd one refused at
+  plan time: `CLASS_CASE_TEXT_UNFIT`), the remix's renaming never touches it
+  (`REMIX_CLASS_CASE_SHAPE_LOST`). A Card Idea with free text still moves a
+  new card to the base frame — never free text as level 1. Every AI landing
+  that moved from main's is held to a move onto a Class / Case look
+  (`tests/unit/ai/class-case-ai.test.ts`). No bump, no sweep, no badge. PR 2 (additions each card
   opts into, decision 10a): the Class's ten gold-split pairs
   (`class/<pair>`, `twoColorMasters: ["split"]` on the class entry alone;
   `classPairLayers` in `scripts/lib/cc-frames.mjs`: the gold master, the
@@ -1689,7 +1702,12 @@ Rules and gotchas:
   (`defaultClassFrameIn`). The follow is an EFFECT on `color_identity`,
   whoever writes it — never the colour chips' handler alone: the cost prompt's
   "Switch" (`pips-panel.tsx`) writes the colour itself. The saga and token
-  switches still follow the chips alone (TODO 3b.39). A Class retyped as a
+  switches follow it the same way (TODO 3b.39), and that "Switch" reads the
+  chips' rule (`colorChoiceOf`, `lib/creator/color-choice.ts`): a colour the
+  frame the card wears (or the switch's frame there, or a two-faced saga's
+  back that takes the front's colour) isn't published in is aria-disabled
+  with its reason, naming the frame that colour needs — a picked frame stays
+  the maker's, never a recolour the save refuses. A Class retyped as a
   Case (and back) keeps its look (`classLookFor`): the textured look while the
   switch holds or the card wore it, the plain look where the maker picked
   that, and never a look the save refuses. A hand pick (the plain frame in
@@ -1719,10 +1737,9 @@ Rules and gotchas:
   gate, import landing or AI reads `case/c` until it is ticked again. The
   template sign-off judges a SCORE the same way (`signOffStatus` passes the
   colour), so Publish never re-ticks a replaced master on the old one's score.
-  v79 is verification-neutral for every other Case colour. The AI is taught
-  none of the three new looks until PR 4. They are Class / Case frames by
-  profile (`classText`), so `aiFrameOptions`, `withoutClassCaseFrames` and the
-  fill guard cover them. The AI designer and lint are PR 4. `docs/FRAMES.md`
+  v79 is verification-neutral for every other Case colour. They are Class /
+  Case frames by profile (`classText`), so the AI reads them with the plain
+  ones (PR 4, above). `docs/FRAMES.md`
   "The Class and
   Case frames (4.5e)".
 - The Ixalan parchment land back (`ixalanlandback`; TODO 5.8, owner
@@ -2448,7 +2465,11 @@ Rules and gotchas:
   `frame_style.firstPartColor` (frame data, never read for behaviour; the
   gate reads `frameGateColors`). Imports and AI remixes take the look on
   only where both parts are verified (`partColourVerdict`, M1) — else off,
-  never a refused save after the art.
+  never a refused save after the art. The AI dialog's PAGE kinds
+  (adventure, Prepare, Omen — `LAYOUT_PAGE_KINDS`, owner 2026-12-06) are
+  never M2: the card is its CREATURE's colour, the spell's page its own, as
+  an import keeps them (`pageKindColourProblem`; the fit holds the spell to
+  the card's colour where its page isn't verified).
   Split / aftermath draw the second part's master past a hard seam in the
   masters' black gutter (`partColorSeam`, `cardFrameSplit` — the
   twoColorSplit machinery on an axis, both renderers, both finish masks,

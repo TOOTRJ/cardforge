@@ -5488,8 +5488,8 @@ shuffle this card.)" when the effect already shuffles). The lint holds the
 spell to it as ERRORS ("Omen" its subtype, never "Adventure"; ONE shuffle
 reminder in print's wording, ending the text, and no other parenthetical or
 sentence about shuffling this card — `omenReminderProblem`), on top of every
-two-part rule (its own name and cost, no P/T, the whole card's colours
-covering both parts — M2); the autofix sets "Omen" as its subtype (an
+two-part rule (its own name and cost, no P/T; its colours are the page
+kinds', below); the autofix sets "Omen" as its subtype (an
 "Adventure" taken off) and repairs the reminder (`withOmenReminder`). Every
 parenthetical that is a shuffle reminder — print's, or a near miss about
 this card / the Omen / the spell, or "it" into its owner's library,
@@ -5509,12 +5509,13 @@ every probed near miss and a 6,000-text fuzz in
 two-part rule, so every other kind's prompts are main's. The plan's fit is
 the Prepare page's (`layoutFitOf`: the kind gate, the page in its own colour
 where both are verified, else off, the frame gated in the card's colour),
-refused at plan time otherwise. As every two-part kind, the WHOLE card's
-colour covers both parts (M2): a Stormbrood-shaped design (a green creature,
-a black spell) is gold and lands only where `omen/m` is verified — an import
-of a Stormbrood stays in its creature's colour, its page in the spell's
-(owner 2026-12-06: kept in this PR; the page kinds keeping each part's
-colour as imports do is a follow-up, TODO 4.27). A
+refused at plan time otherwise. Its colours are the page kinds' (owner
+2026-12-06, from #878's Q1 — built as its own PR, "Each part in its own
+colour (4.26)" → "The AI's page kinds"): the card is its CREATURE's colour
+and the spell's page its own, as an import keeps them — a Stormbrood-shaped
+design (a green creature, a black spell) is green with a black page on
+`omen/g`, where the first cut made it gold (M2) and refused it with `omen/m`
+unticked. A
 remix of an Omen printing lands where its import lands (it did since #856);
 a remix of an own Omen keeps the frame and the spell on its page where the
 save's gates pass (keptOwnFrame).
@@ -6066,22 +6067,65 @@ which `case/c` is since PR 3: `case/2015` names it exact once `case/c` is
 verified (the `case/colourless` hold of PR 1 is gone). The borderless
 one-offs stay `borderless/layout` (4.38).
 
-**The AI** is taught neither frame until PR 4 (owner decision 6 as ruled
-after the #858 check): the dialog never offers them (`aiFrameOptions`), no
-other frame's brief names Class or Case (`CLASS_CASE_WORDS`, left out of
-`frameBrief`'s subtype list: every brief is main's), and no per-field fill
-writes a Class's or a Case's rules text (`CLASS_CASE_UNFILLED_FIELDS` —
-the Text step offers the flavor alone there). No AI path LANDS a card on either
-frame in PR 1 (the #858 check, round 3): `resolveGeneratedFrame` (the card
-job, the deck AI, fills) and `remixFrameFor` (a remix of a printing) read
-the verified combos without them (`withoutClassCaseFrames`), so a design
-that says Class lands where main's did — held to main's answers by
-`tests/unit/ai/fixtures/class-case-ai-main.json`. A remix of the maker's OWN
-Class or Case keeps its frame only through the save's gates and the grammar
-(`ownCardRemixFrame`: `classFrameFits` on its text), else the default
-landing. A Card Idea whose text is outside the grammar moves a new card off
-the frame to its base (an edit or a remix keeps its own text). The guard
-stays for PR 4: `classFrameFits` keeps a text outside the grammar off them.
+**The AI** (PR 4, `lib/ai/class-case-design.ts`; the owner's sixteen
+answers of 2026-12-09, all as recommended): the AI dialog lists `class`,
+`case` and their textured looks as the Enchantment kind's FRAMES (Q2, the
+station's pattern — no kind chip), in print's colours only
+(`classLookColourFits`: a Case one colour or colourless, never gold; a
+textured look one colour). The grammar is told in those frames' briefs
+alone (`CLASS_SHAPE_RULES` / `CASE_SHAPE_RULES` in `frameBrief`): a Class's
+reminder, exactly print's three levels (Q4) with their costs in the card's
+colours, rising; a Case's own ability, To solve with its reminder, Solved.
+The model answers the one `rules_text` (Q7, no structured field). A slot
+on one of the frames (`DesignSlot.classFrame`) is spelt before the lint —
+`repairClassCaseText`: level lines respelt "{cost}: Level N" and numbered
+by place, the reminder put first, a Case's words respelt, its sections in
+print's order, the solve reminder added; never a level, a cost or a section
+made up — then linted (errors: no / not two level lines, a level line with
+no cost, a level with no ability, the numbers, a Creature word, the
+subtype, a Case without both sections or with two colours; warnings: the
+reminders, a level cost off the card's colours, a level 3 no dearer) and
+judged with `CLASS_CASE_JUDGE_RULE`. Every other slot's prompt, lint and
+judge are main's. `withoutClassCaseFrames` is gone: `resolveGeneratedFrame`
+lands a design on a Class / Case frame only with a text in PRINT's grammar
+(`generatedClassFrameFits`: no error of the lint — stricter than the
+creator's and the import's `classFrameFits`; the #893 check: a fourth
+level, a level line with no cost or an empty To solve stays off the
+frame, and the frame-first fill redoes it once with the problems, then
+keeps it on its base with the reason — `frameMoveNotice` names the card
+type, the colour or the text, whichever kept it off, an empty To solve or
+Solved its own; a level cost may name the maker's own `{*CODE}` symbol: the
+lint and the fill read it with the owner's meanings, the landing gate as a
+valid token), no Creature word and
+print's colours, and a NEW card on
+its TEXTURED look where verified in its one colour (Q5, the creator's
+switch) — a plain look asked for by name sticks. Another frame's brief
+names Class / Case only where the word would really move the card (Q3: an
+enchantment on M15 or the Nyx dress, the dress or its textured look
+published in a colour the design may have). The per-field rules fill is
+offered on the frames (Q6): the creator sends `class_text` / `case_text`,
+the structure (a Class's reminder and two level lines, a Case's words, order
+and solve reminder) is kept byte for byte and the parts are written — a
+level line with no cost yet takes the designed one — and a card with one
+level line, three or more, or one Case section of the two, or an answer out
+of shape after the judge — or one with no own ability for a Case whose
+stored text has one — is refused at PLAN time (`CLASS_CASE_TEXT_UNFIT`,
+nothing charged); a written condition sits one space before the kept solve
+reminder, read with its spacing folded (`splitSolveReminder`), and a
+section's words with no space after them gain one before the text; the
+form sets print typography on the parts alone (`mapClassCaseParts`). A remix of a printing lands where its import lands
+(Q14, `remixFrameFor`); the renaming never touches a Class's reminder or
+level lines (`isClassStructureLine`) and a renamed text whose structure
+moved — a Case's section words included — fails the step before the art,
+refunded (`sameClassCaseShape` → `REMIX_CLASS_CASE_SHAPE_LOST`). A remix of
+the maker's OWN Class or Case keeps its frame only through the save's gates
+and the grammar (`ownCardRemixFrame`). Card Ideas keep PR 1's rules (Q15):
+an idea outside the grammar moves a new card off the frame to its base (an
+edit or a remix keeps its own text). Held by
+`tests/unit/ai/class-case-ai.test.ts` (every AI landing of the PR 1 matrix
+against main's `fixtures/class-case-ai-main.json`: each move onto a
+Class / Case look, of a design in the grammar), `class-case-design*.test.ts`
+and `class-case-jobs.test.ts`.
 
 **The two-colour Class** (PR 2, owner decision 10a — an addition each card
 opts into, `frame_style.twoColor`): `class/<pair>`, the ten gold-split pair
@@ -6211,10 +6255,10 @@ any of the four templates' new pieces (the textured looks are new
 templates, needing no bump; `case/c`'s bump, v79, re-bakes a colourless
 Case alone and its stand-in tick publishes nothing), and the pairs and the stamp are new switches
 each card opts into (a new card starts with them on, an import follows its
-printing). The AI is taught none of them until PR 4 (the designer and its
-lint): `classnyx` / `casenyx` are Class / Case frames by their profile
-(`classText`), so `aiFrameOptions`, `withoutClassCaseFrames` and the
-per-field fill leave them out as they do the plain ones.
+printing). The AI is taught them with the plain frames (PR 4, above):
+`classnyx` / `casenyx` are Class / Case frames by their profile
+(`classText`), offered in one colour each, and a new AI Class / Case starts
+on them where verified.
 
 ### The mutate frame (4.7's mutate)
 
@@ -6439,9 +6483,10 @@ on the SERVER (`locked.mutate_text`, `mergeMutateFill` in lib/ai/
 card-fill.ts, as the station's and the leveler's), so the fill's receipt is
 the text the creator receives and the save's `ai_fields` claim holds; the
 creator converts the box alone, and a fill never moves the card onto or off
-the frame. The Class and Case frames' pattern: the AI dialog
-never offers it (`aiFrameOptions`), and `resolveGeneratedFrame` and
-`remixFrameFor` read the verified combos without it (`withoutMutateFrame`).
+the frame. The pattern the Class and Case frames followed until their AI
+PR: the AI dialog never offers it (`aiFrameOptions`), and
+`resolveGeneratedFrame` and `remixFrameFor` read the verified combos
+without it (`withoutMutateFrame`).
 
 **Fuse** is its own build after this one (answer 10); until it ships the
 2015 fuse printings land nearest on split under the `fuse` gap (#860), and
@@ -6768,11 +6813,42 @@ colours are verified on the frame (the first half's master, the second's —
 a Prepare page's colour, a pair's gold key) and the landing is then verified
 in the first part's colour; short of it the card lands with the look OFF
 (`printed_part_color: false`, an own remix's `part_color_off`) in its whole
-colour — main's landing. The creator's "Second part's colour" row offers a
+colour — main's landing. The AI dialog's layout fill judges its plan the
+same way (`layoutFitOf`, before any credit is reserved). The creator's "Second part's colour" row offers a
 colour only where the frame is verified in it (aria-disabled with its
 reason), the cost never fills an unverified one, a colour the cost filled
 never crosses onto a double-faced body (nor a back's onto the part tab, L3),
 and a refused save's message shows at the row.
+
+**The AI's page kinds** (owner 2026-12-06, from #878's Q1;
+`lib/ai/layout-design.ts`, `LAYOUT_PAGE_KINDS`): an adventure, Prepare or
+Omen design keeps EACH PART's colour as its import does — the card in its
+CREATURE's colour (the first part's own cost and rules symbols, the maker's
+own symbols counted), the spell's page in its own (`back_face.color_identity`
+= `partColorFromCost` of its cost). The designer is told so in place of
+M2's "covers BOTH parts" (`PAGE_KIND_COLOR_RULE`; with the card's colour
+kept, also the colours the page is published in); the lint's ERROR is a
+card colour that names a colour only the spell names — M2's whole card, gold
+for a green creature and a black spell (`pageKindColourProblem`); the
+autofix gives the card its creature's colour (none: colourless, as the
+one-faced autofix). The plan's fit (`layoutFitOf`) puts the page in its own
+colour where both are verified; short of the spell's, the look goes OFF and
+the page prints in the card's colour, so the spell is HELD to it — a spell
+whose cost names a colour the card's doesn't cover (the maker's bare gold
+covers any, M2's rule) is no fit, redone once with why, then refused before
+any credit is reserved. A spell cost the MAKER keeps (a fill with Cost
+unticked: `second_part_cost_kept`) no design can recolour, so there the plan
+takes main's answer instead — the card's colour covering both parts (M2),
+the look off — where that is verified (#891's check: a kept `{1}{B}` beside
+a `{2}{G}` creature with `omen/b` unticked is gold, as main made it), and
+refuses before any charge, naming the kept cost, only where it isn't (or
+where the card's colour is kept too). The card's colour is not judged
+against the spell there (it may be the maker's own). Split, aftermath and
+flip keep M2.
+`tests/unit/ai/page-kind-part-colour-imports.test.ts` runs every captured
+adventure, Prepare and Omen printing (151) through the engine as M2 had
+designed it: the card's colour becomes the import's, the page the import's
+`back_face.color_identity`.
 
 **References part by part** (owner 2026-12-05, the #864 answers): a frame
 drawn in each part's colour past a seam — split, aftermath, the Room and
@@ -11817,6 +11893,73 @@ m15land (the land frame and bars, the split in the two land tints; MKM
   W|B, B|G and R|G split crowns (FDN #120 / #125 / #117: FDN printed no
   crowned card in those pairs).
 
+#### The planeswalker's pairs (the walker pairs)
+
+The 2015 planeswalker (`m15pw`) draws both of print's two-colour dresses
+since 2026-12-09 — the prerequisite of TODO 5.13g (the double-faced walker
+bodies' pairs), built under the owner's 2026-12-05 rule that walker frames
+are built without asking first. 20 pair masters, 20 pair shields and 10
+pair notches in the frames bucket; `twoColorMasters: ["split", "hybrid"]`
+and `pairPlates` on the `m15pw` `PROFILES` entry only (the borderless,
+sketch and double-faced walker bodies keep theirs; `m15pwtall` has none
+yet).
+
+- **What print does** (Scryfall 2026-12-09: the 316 two-colour
+  black-bordered 2015-frame walker printings, 110 designs; one printing of
+  each read at 1500 × 2100 against the published masters — the readings
+  in `design-backup/walker-pairs/research/`, never in git):
+  - the walker's coloured RIM — Card Conjurer's Pinline region: the band
+    round the title bar, down both sides of the window, round the type
+    bar, down the ability box's left rail and under the box — SPLITS, the
+    first colour on the left (the rail too), the second on the right;
+  - it splits steeper than M15's pinline: 10 / 50 / 90 % at 45.7 / 50.4 /
+    55.1 %W (219 least-squares fits on 84 designs, each pixel de-shaded
+    between the pair's two single-colour masters; the ten hybrids alone
+    45.6 / 50.8 / 55.8, the bottom rim on the unstamped uncommons 45.7 /
+    50.8 / 55.7) — `PAIR_RAMPS.walkerRim`, 44.5 → 56.25 %W;
+  - a GOLD two-colour walker (90 designs, KTK 2014 → MBC 2026) is the gold
+    master everywhere else — the frame field beside the window, both bars,
+    the shield's surround (M15 #210 Garruk, Apex Predator, the frame's
+    first set, prints pale bars once; not followed);
+  - a HYBRID walker (WAR #227–236, every pair once) splits the frame field
+    too and prints GREY bars, a smooth neutral grey (194,189,192 on all
+    ten within 6 levels).
+- **Built by the Card Conjurer importer** (`walkerPairLayers` in
+  `scripts/lib/cc-frames.mjs`): gold-split `<pair>` = the gold master with
+  the rim split through the pack's Pinline mask; hybrid `<pair>-h` = the
+  two colour masters lerped WHOLE across the same ramp, with the bars of
+  the pack's only grey — the artifact walker's (the `c` master's), which is
+  translucent (α 191) and cool — lifted opaque and toned per channel onto
+  print (`WALKER_HYBRID_BAR_TONE`, × 0.913 / 0.886 / 0.858 → 188,187,184:
+  the prints' grey read in master terms through WAR's one-colour black
+  walkers; a layer's `rgbGain`, `scaleRgbRgba8`). The same run rebuilds the
+  seven one-colour masters byte-identical.
+- **The shield:** the loyalty shield is the same drawing on every key, but
+  its anti-aliased edge holds what is under it — on a pair the SECOND
+  colour's rim — so each pair master's shield is cut out of that master
+  (`loyalty/<pair>.png`, `loyalty/<pair>-h.png`; `FrameProfile.pairPlates`
+  keys the plate by the pair). A gold-split pair's shield is new (the gold
+  stone beside the second colour's rim); a hybrid's is byte for byte its
+  second colour's (the shield sits wholly right of the ramp). Same shape,
+  so `plate-ink.ts`'s walker entry is unchanged (its `MEASURED_ON` lists
+  the pairs).
+- **The stamp:** a rare drawn as its pair master takes
+  `m15pwholostamp/<pair>` — the walker notch with its rim tinted per column
+  off the gold-split pair master's bottom rim, which the notch straddles
+  (DOM #207, WAR #211 print the arch through the split); one piece per
+  pair serves the hybrid dress too (its bottom rim is the same lerp — the
+  importer checks every column).
+- **No crown** (no 2015-frame walker prints one).
+- **Rollout:** an addition — `frame_style.twoColor` opt-in per card: a new
+  two-colour walker starts on, a stored one keeps its gold look until its
+  owner switches it on, an import follows its printing
+  (`printsTwoColorFrame`: every 2015-frame two-colour printing). The
+  `two-colour` / `two-colour-hybrid` gaps drop on `m15pw` by themselves
+  (`gapDrawnBy`). No bump, no sweep, no badge.
+- **Verification (V-A):** a pair rides the template's `m` tick; the owner
+  signs the pair sheet off (`design-backup/walker-pairs/`: each pair and
+  dress beside real printings at the same scale).
+
 #### The borderless crown and pair pinline (4.6f, wave 2a)
 
 m15borderless and m15borderlessartifact draw both pieces from their own
@@ -15834,8 +15977,10 @@ frame.
   legendary textured saga is printed; the saga frame draws the crown) or a
   colourless one (the textured `c` is the artifact frame standing in — a
   maker may still pick it). While it wears the switch's pick, a colour
-  picked after the type, or the Legendary word coming or going, moves it
-  between the looks (`defaultSagaFrameIn`; the word puts it on the saga
+  picked after the type — a chip, the cost prompt's "Switch", an idea or an
+  AI fill that names no frame (TODO 3b.39: an effect on the colour) — or the
+  Legendary word coming or going, moves it between the looks
+  (`defaultSagaFrameIn`; the word puts it on the saga
   frame with its crown on, as the Legendary chip would — an owner decision
   that may change at sign-off; the chip itself is judged on the saga frame
   there and does what typing the word does — `LegendaryFrameContext` —
@@ -18476,7 +18621,8 @@ frames bucket — never git:
   changes until the owner verifies them. The Card step asks type, frame,
   colour in that order and a new card starts colourless, so while the token
   wears the switch's pick a colour picked AFTER the type moves it the same
-  way (`defaultTokenFrameIn`, the form's `handleColorIdentityChange`): onto
+  way (`defaultTokenFrameIn`; since TODO 3b.39 an effect on the colour,
+  whoever writes it — a chip, an idea, an AI fill that names no frame): onto
   the full-art design where it is verified in that colour, back to the arch
   (with a toast) where it isn't, and its colour tiles offer every colour
   one of them is verified in. Before this, a token started colourless

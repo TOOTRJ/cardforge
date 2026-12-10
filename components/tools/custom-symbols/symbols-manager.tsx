@@ -32,6 +32,10 @@ import {
   type CustomSymbol,
   type SymbolBaseColor,
 } from "@/lib/symbols/symbols";
+import {
+  SYMBOL_PICTURE_UPLOAD_FAILED_MESSAGE,
+  symbolPictureProblem,
+} from "@/lib/symbols/picture-upload-limits";
 
 // ---------------------------------------------------------------------------
 // The New mana symbols manager (beta tool `custom-symbols`, 0193): make up to
@@ -298,6 +302,13 @@ function NewSymbolForm({
       fail({ ok: false, field: "file", error: "Choose a picture for the symbol." });
       return;
     }
+    // The action's own rule first (lib/symbols/picture-upload-limits.ts): a
+    // picture it would refuse never leaves the browser.
+    const pictureProblem = pictureFrom === "upload" ? symbolPictureProblem(data.get("file") as File) : null;
+    if (pictureProblem) {
+      fail({ ok: false, field: "file", error: pictureProblem.error });
+      return;
+    }
     setErrors({});
     setFormError(null);
     startTransition(async () => {
@@ -312,7 +323,11 @@ function NewSymbolForm({
             }).catch(() => null)
           : await createSymbolAction(data).catch(() => null);
       if (!result) {
-        fail({ ok: false, error: "The symbol couldn't be saved. Try again." });
+        // A throw: the connection, most likely — an upload says so.
+        fail({
+          ok: false,
+          error: pictureFrom === "upload" ? SYMBOL_PICTURE_UPLOAD_FAILED_MESSAGE : "The symbol couldn't be saved. Try again.",
+        });
         return;
       }
       if (!result.ok) {
@@ -562,12 +577,18 @@ function SymbolRow({
 
   const replace = (file: File | undefined) => {
     if (!file) return;
+    // The action's own rule first (lib/symbols/picture-upload-limits.ts).
+    const problem = symbolPictureProblem(file);
+    if (problem) {
+      onError(problem.error);
+      return;
+    }
     const data = new FormData();
     data.set("id", symbol.id);
     data.set("file", file);
     startTransition(async () => {
       const result = await replaceSymbolPictureAction(data).catch(() => null);
-      if (!result) onError("The picture couldn't be saved. Try again.");
+      if (!result) onError(SYMBOL_PICTURE_UPLOAD_FAILED_MESSAGE);
       else if (!result.ok) onError(result.error);
       else onChanged(result.symbol, `${token} has its new picture.`);
     });

@@ -86,6 +86,8 @@ describe("the untilted ramp", () => {
       land2003: [42, 59],
       land1997: [40, 60],
       m20Token: [40, 60],
+      // The 2015 planeswalker's rim (the walker pairs, 2026-12-09).
+      walkerRim: [44.5, 56.25],
     });
     expect(rampName([45, 57])).toBe("procedural:ramp(45→57 %W)");
     expect(() => rampMask(10, 1, [50, 50])).toThrow();
@@ -355,6 +357,13 @@ describe("pairMasterLayers — the pair masters, over the verified masters' file
       // masks (tests/unit/frames/mystical-archive-importer.test.ts).
       if (template === "mysticalarchive") {
         expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["a", "w", "u", "b", "r", "g", "c", "m", ...pairs]);
+        continue;
+      }
+      // …and the 2015 planeswalker's twenty (the walker pairs, 2026-12-09):
+      // the gold-split and hybrid dresses on the walker pack's own masks
+      // (tests/unit/frames/walker-pair-masters.test.ts).
+      if (template === "m15pw") {
+        expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs, ...pairs.map((pair) => `${pair}-h`)]);
         continue;
       }
       if (template === "extendedartland") {
