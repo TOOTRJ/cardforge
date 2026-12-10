@@ -13,8 +13,8 @@ export function isMutateFrame(template: string | null | undefined): boolean {
 
 /** The verified combos with the mutate frame left out — what an AI path
  *  lands a card by until the frame's AI PR teaches the designer the Mutate
- *  line (TODO 4.7's mutate, PR 1; the Class and Case frames'
- *  withoutClassCaseFrames pattern): no generated card (the card job, the
+ *  line (TODO 4.7's mutate, PR 1; the pattern the Class and Case frames
+ *  followed until their AI PR, TODO 4.5e PR 4): no generated card (the card job, the
  *  deck AI, a fill's frame) is drawn onto it at random or by name, and a
  *  remix never lands there — a mutate printing's remix lands where main's
  *  import did (mutateMainPatch, lib/creator/frame-resolve.ts).

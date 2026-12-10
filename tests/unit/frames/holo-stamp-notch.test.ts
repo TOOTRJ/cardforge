@@ -151,7 +151,12 @@ describe("the recipe is the profile's slot", () => {
       }
     }
     for (const key of PW.keys) expect((PW.barOf as Record<string, string>)[key], key).toBe(`m15pw/${key}`);
-    expect(PW.rampKeys).toBeUndefined();
+    // …and the walker's ten pairs (the walker pairs, 2026-12-09): each rim
+    // tinted per column off m15pw's gold-split pair master, shared with its
+    // hybrid one (tests/unit/frames/walker-pair-masters.test.ts).
+    expect([...PW.keys]).toEqual(["w", "u", "b", "r", "g", "m", "c", ...TWO_COLOR_PAIRS]);
+    expect([...(PW.rampKeys ?? [])]).toEqual([...TWO_COLOR_PAIRS]);
+    for (const pair of TWO_COLOR_PAIRS) expect(PW.barSharedBy?.[pair], pair).toEqual([`m15pw/${pair}-h`]);
     // Every template with pair masters AND the notch draws its pairs on
     // this slot's keys — a template whose pair bar is not m15's would need
     // its own key (the shared-bar check below and in the importer).
@@ -356,8 +361,9 @@ describe("published to the frames bucket", () => {
         }
       }
     }
-    // 9 bar keys + 10 pair keys, and the walker's 7, PNG and WebP: 52 objects.
-    expect(Object.keys(files).filter((k) => /^m15(pw)?holostamp\//.test(k))).toHaveLength(52);
+    // 9 bar keys + 10 pair keys, and the walker's 7 + its 10 pairs (the
+    // walker pairs, 2026-12-09), PNG and WebP: 72 objects.
+    expect(Object.keys(files).filter((k) => /^m15(pw)?holostamp\//.test(k))).toHaveLength(72);
     // The Universes Beyond triangle's (TODO 4.25): 9 bar keys (c since the
     // see-through colourless master) + 10 pairs.
     expect(Object.keys(files).filter((k) => /^m15ubholostamp\//.test(k))).toHaveLength(38);
@@ -381,13 +387,17 @@ describe("published to the frames bucket", () => {
           // bar: M15's 654–845 px, the Universes Beyond piece's 638–860, its
           // extended-art piece's 638–861 (TODO 4.25: 224 px, the bar at rows
           // 1939–1947).
+          // …and the walker's (the walker pairs): its piece's 659–840 px, the
+          // bottom rim's rows 1932–1935, its own ramp.
           const [x0, xMid, x1, shared, rows] =
-            folder === "m15ubholostamp"
+            folder === "m15pwholostamp"
+              ? [659, 750, 840, `m15pw/${key}-h\\.png`, "1932–1935"]
+              : folder === "m15ubholostamp"
               ? [638, 749, 860, `m15ub/${key}-h\\.png, m15ubartifact/${key}\\.png, m15ubland/${key}\\.png`, "1940–1947"]
               : folder === "extendedartubholostamp"
                 ? [638, 750, 861, `extendedartub/${key}-h\\.png, extendedartubland/${key}\\.png`, "1939–1947"]
                 : [654, 750, 845, `m15/${key}-h\\.png, m15artifact/${key}\\.png, m15vehicle/${key}\\.png, m15nyx/${key}\\.png, m15nyx/${key}-h\\.png, m15mutate/${key}\\.png, m15land/${key}\\.png, m15snow/${key}\\.png, m15snowland/${key}\\.png`, "1940–1947"];
-          expect(p.colors[key][1], `${folder}/${key}`).toMatch(new RegExp(`^rim tinted per column to ${barOf}\\.png's bar across x ${x0}–${x1} \\(rows ${rows}; \\d+,\\d+,\\d+ at x ${x0} → \\d+,\\d+,\\d+ at x ${xMid} → \\d+,\\d+,\\d+ at x ${x1} — the pinline's procedural:ramp\\(40→60 %W\\)\\), the same bar on ${shared}$`));
+          expect(p.colors[key][1], `${folder}/${key}`).toMatch(new RegExp(`^rim tinted per column to ${barOf}\\.png's bar across x ${x0}–${x1} \\(rows ${rows}; \\d+,\\d+,\\d+ at x ${x0} → \\d+,\\d+,\\d+ at x ${xMid} → \\d+,\\d+,\\d+ at x ${x1} — ${folder === "m15pwholostamp" ? "the walker rim's procedural:ramp\\(44\\.5→56\\.25 %W\\)" : "the pinline's procedural:ramp\\(40→60 %W\\)"}\\), the same bar on ${shared}$`));
         } else {
           expect(p.colors[key][1], `${folder}/${key}`).toMatch(new RegExp(`rim tinted to ${barOf}\\.png's bar \\(\\d+,\\d+,\\d+\\)`));
         }

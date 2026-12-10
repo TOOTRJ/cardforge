@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AI_DIALOG_KINDS, aiFrameOptions, aiKindOffReason } from "@/lib/ai/frame-choices";
 import { frameBrief } from "@/lib/ai/frame-brief";
-import { CLASS_CASE_UNFILLED_FIELDS, EMBLEM_UNFILLED_FIELDS, fillHiddenFieldsFor } from "@/lib/ai/card-fill-shared";
+import { EMBLEM_UNFILLED_FIELDS, fillHiddenFieldsFor } from "@/lib/ai/card-fill-shared";
 import { LAYOUT_TEMPLATE } from "@/lib/ai/layout-design";
 import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { ownCardRemixFrame } from "@/lib/ai/remix-mechanics";
@@ -66,7 +66,8 @@ describe("the AI dialog and the fill on the Prototype frame", () => {
     expect(fillHiddenFieldsFor("prototype", "prototype")).toBeUndefined();
     expect(fillHiddenFieldsFor("creature", "m15artifact")).toBeUndefined();
     expect(fillHiddenFieldsFor("creature", "m15")).toBeUndefined();
-    expect(fillHiddenFieldsFor("enchantment", "class")).toBe(CLASS_CASE_UNFILLED_FIELDS);
+    // (…and the Class / Case frames' since their AI PR, TODO 4.5e PR 4.)
+    expect(fillHiddenFieldsFor("enchantment", "class")).toBeUndefined();
     expect(fillHiddenFieldsFor("emblem", "emblem")).toBe(EMBLEM_UNFILLED_FIELDS);
   });
 

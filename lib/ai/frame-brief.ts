@@ -17,7 +17,7 @@
 // Pure: no I/O.
 // ---------------------------------------------------------------------------
 
-import { colorWord } from "@/components/cards/frame-layer";
+import { colorWord, pickFrameColorKey } from "@/components/cards/frame-layer";
 import {
   FRAME_COLOR_KEYS,
   SUBTYPE_DRESS_WORDS,
@@ -31,13 +31,18 @@ import {
   snowFrameFor,
   subtypeDressOf,
   subtypeFrameFor,
+  subtypesSay,
   templateIsBasicOnly,
+  templateRefusesKind,
 } from "@/lib/creator/card-kinds";
 import { eraForTemplate } from "@/lib/creator/frame-picker";
 import { frameChoicesForType, resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { isStationFrame } from "@/lib/cards/station-frame";
-import { CLASS_CASE_WORDS } from "@/lib/cards/class-frame";
+import { CLASS_CASE_WORDS, classFrameSections } from "@/lib/cards/class-frame";
+import { caseSectionsMissing, caseTextFits, classTextFits } from "@/lib/cards/class-case";
+import { classLookAvailable, classLookColourFits } from "@/lib/creator/class-frame-auto";
+import { classCaseShapeRules, classCaseTextProblems } from "@/lib/ai/class-case-design";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { tokenHeightOf } from "@/lib/cards/token-height";
 import { FRAME_ERA_LABELS, FRAME_TEMPLATE_LABELS, type CardType, type FrameEra, type FrameTemplate } from "@/types/card";
@@ -126,14 +131,23 @@ export function frameBrief(
     parts.push(`Its subtypes must include "${dressWord}".`);
     if (dressWord === "Vehicle") parts.push("It prints a power and toughness and has Crew N.");
   }
-  // (The Class and Case words are left out until TODO 4.5e PR 4: the AI is
-  // taught neither frame yet, so every other frame's brief is main's — the
-  // #858 check: 308 of 5,110 briefs gained "must NOT include Class or Case",
-  // published nowhere, on every card type of M15 and Nyx.)
-  const forbidden = SUBTYPE_DRESS_WORDS.filter(
-    (word) => !CLASS_CASE_WORDS.includes(word) && word !== dressWord && subtypeFrameFor(template, [word]) !== template,
-  );
+  // (The Class and Case words — TODO 4.5e PR 4, owner Q3 (a), the rule
+  // every subtype dress follows — only where saying one would REALLY move
+  // the card: a kind the dress dresses (the Enchantment kind), its frame or
+  // its textured look published in a colour the design may have, print's
+  // colours (classCaseWordMoves). The #858 check: "must NOT include Class or
+  // Case" on every card type of M15 and Nyx, published nowhere, was noise.)
+  const forbidden = SUBTYPE_DRESS_WORDS.filter((word) => {
+    if (word === dressWord) return false;
+    const dress = subtypeFrameFor(template, [word]);
+    if (dress === template) return false;
+    return !CLASS_CASE_WORDS.includes(word) || classCaseWordMoves(kind, dress, published);
+  });
   if (forbidden.length > 0) parts.push(`Its subtypes must NOT include ${forbidden.map((word) => `"${word}"`).join(" or ")}.`);
+  // A Class / Case frame (TODO 4.5e PR 4): print's grammar, told here alone
+  // (lib/ai/class-case-design.ts).
+  const classSections = classFrameSections(template);
+  if (classSections) parts.push(classCaseShapeRules(classSections));
   if (isStationFrame(template)) {
     parts.push(
       "Follow the Station rules: the Station line as the last line of the top text, then one to three tier lines (\"N+ | text\", rising numbers), the power and toughness printed on a tier.",
@@ -186,6 +200,21 @@ export function frameBrief(
   return parts.join(" ");
 }
 
+/** True when the Class / Case `dress` would really take a card of `kind`
+ *  off the frame picked: a Class / Case frame, a kind it dresses, and — where the brief
+ *  knows the published combos — the dress or its textured look published in
+ *  a colour the design may have and print has (classLookAvailable,
+ *  classLookColourFits: the follow's own test). Without them, wherever it
+ *  could. */
+function classCaseWordMoves(kind: ReturnType<typeof kindFromCard>, dress: FrameTemplate, published: FrameBriefPublished | undefined): boolean {
+  // (Only a move ONTO a Class / Case frame: off another subtype dress the
+  // word moves the card back to that dress's base for the missing word —
+  // which the brief already says — never for this one.)
+  if (!classFrameSections(dress) || templateRefusesKind(dress, kind)) return false;
+  if (!published) return true;
+  return published.colorKeys.some((key) => classLookColourFits(dress, key) && classLookAvailable(dress, key, published.verifiedKeys));
+}
+
 /** The dress words a frame stands for — what a pick of it asks the card to
  *  say: a subtype's frame (Vehicle, Spacecraft, Planet), the enchantment
  *  dress, a snow dress (the word the follow reads, owner 2026-12-01), a
@@ -217,11 +246,20 @@ export function frameMoveNotice(input: {
   picked: FrameTemplate;
   landed: FrameTemplate;
   cardType: CardType;
+  /** The designed card's type words and text, and its frame colour key —
+   *  read only when a Class / Case frame was picked (TODO 4.5e PR 4): the
+   *  reason may be its card type, the colour or the text's grammar, never
+   *  the subtype the card does say. The sentence is the redo's note too, so
+   *  it names what the model must fix. */
+  face?: { supertype?: string | null; subtypes?: readonly string[] | null; rulesText?: string | null };
+  colorKey?: string;
 }): string | null {
   const { picked, landed, cardType } = input;
   if (picked === landed) return null;
   const kind = kindFromCard(cardType, undefined);
   const where = `so it's on ${FRAME_TEMPLATE_LABELS[landed]}.`;
+  const classReason = classCaseMoveReason(input, where);
+  if (classReason) return classReason;
   const kindWord = kind === "token" ? "token" : (cardType[0]!.toUpperCase() + cardType.slice(1));
   const pickedWords = dressWordsOf(kind, picked);
   const landedWords = dressWordsOf(kind, landed);
@@ -254,6 +292,35 @@ export function frameMoveNotice(input: {
   if (picked === "m15borderlesspwtall") return `It has fewer than four loyalty abilities, ${where}`;
   if (getFrameProfile(picked).textless && !getFrameProfile(landed).textless) return `It has rules text, ${where}`;
   return `Its words call for another frame, ${where}`;
+}
+
+/** Why a design for a Class / Case frame picked was kept elsewhere — each
+ *  in its own words (TODO 4.5e PR 4; the #893 check), in the order the
+ *  gates read them: its card type (an enchantment, never a creature), its
+ *  colour (no gold Case; a textured look one colour), then its text's
+ *  grammar (classCaseTextProblems, the AI's landing gate). Null for any
+ *  other pick, or a card that doesn't say the frame's word (the generic
+ *  notice: "Designed without the Class subtype"). */
+function classCaseMoveReason(input: Parameters<typeof frameMoveNotice>[0], where: string): string | null {
+  const { picked, landed, cardType, face, colorKey } = input;
+  const sections = classFrameSections(picked);
+  const word = subtypeDressOf(picked);
+  if (!sections || !word || !face) return null;
+  if (cardType !== "enchantment") return `A ${word} is an enchantment, ${where}`;
+  if (/(^|\s)creature(\s|$)/i.test(face.supertype ?? "")) return `A ${word} is never a creature, ${where}`;
+  if (!subtypesSay(face.subtypes, word)) return null;
+  if (colorKey && !classLookColourFits(picked, colorKey)) {
+    return sections === "solve" && colorKey === "m" ? `A Case is one color or colorless, ${where}` : `The textured look is printed in one color only, ${where}`;
+  }
+  if (classFrameSections(landed) || classCaseTextProblems(face.rulesText, sections).length === 0) return null;
+  if (sections === "levels") return classTextFits(face.rulesText) ? `Its levels aren't print's three, each with its cost and ability, ${where}` : `Its text has no level lines, ${where}`;
+  if (!caseTextFits(face.rulesText)) return `Its text has no To solve and Solved, ${where}`;
+  // An EMPTY section has its own words; the last reason left is a section
+  // written twice (the #893 re-check).
+  const missing = caseSectionsMissing(face.rulesText);
+  if (missing.includes("toSolve")) return `Its To solve has no condition, ${where}`;
+  if (missing.includes("solved")) return `Its Solved has no payoff, ${where}`;
+  return `Its To solve and Solved aren't each written once, ${where}`;
 }
 
 /** Why the last design missed the frame, for the redo's stronger brief. */
@@ -298,7 +365,15 @@ export function frameFitOf(input: {
   return {
     frame,
     exact: frame === input.template,
-    notice: frameMoveNotice({ picked: input.template, landed: frame, cardType: input.cardType }),
+    notice: frameMoveNotice({
+      picked: input.template,
+      landed: frame,
+      cardType: input.cardType,
+      // (Read only for a Class / Case picked: TODO 4.5e PR 4.)
+      ...(classFrameSections(input.template)
+        ? { face: { supertype: input.face?.supertype, subtypes: input.face?.subtypes, rulesText: input.face?.rulesText }, colorKey: pickFrameColorKey(input.colorIdentity) }
+        : {}),
+    }),
   };
 }
 
@@ -309,5 +384,9 @@ export function frameColorKeysOf(
   template: FrameTemplate,
   verifiedKeys: ReadonlySet<string>,
 ): string[] {
-  return [...(frameChoicesForType(cardType, verifiedKeys).find((choice) => choice.template === template)?.availableColorKeys ?? [])];
+  // (A Class / Case look in print's colours only — classLookColourFits,
+  // resolveGeneratedFrame's rule: TODO 4.5e PR 4.)
+  return [...(frameChoicesForType(cardType, verifiedKeys).find((choice) => choice.template === template)?.availableColorKeys ?? [])].filter((key) =>
+    classLookColourFits(template, key),
+  );
 }

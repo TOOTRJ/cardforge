@@ -2122,6 +2122,15 @@ export function visualCases(): VisualCase[] {
   // …and its rim pair on a dark second colour (MB2 #253 Xantcha, black →
   // red: the box's right tube and the plate's rim in the second colour).
   add("futurereprint", "creature", "wu", "short", { suffix: "@pair-br", row: { ...pairStyle("futurereprint"), color_identity: ["black", "red"], cost: "{1}{B}{R}" } });
+  // The walker pairs (the prerequisite of TODO 5.13g): the 2015 walker's
+  // hybrid dress (WAR #227–236: the frame field split, grey bars, the shield
+  // cut out of the pair master), the gold-split pair on its long card at the
+  // stored bake's size and on foil (the finish masks read the pair master),
+  // and the hybrid on two dark colours (WAR #236 Vraska, Swarm's Eminence b|g).
+  add("m15pw", "planeswalker", "wu", "short", { suffix: "@pair-hybrid", row: { ...pairStyle("m15pw"), cost: "{2}{W/U}" } });
+  add("m15pw", "planeswalker", "wu", "long", { suffix: "@pair-hd", preset: "hd", row: pairStyle("m15pw") });
+  add("m15pw", "planeswalker", "wu", "short", { suffix: "@pair-foil", finish: "foil", row: pairStyle("m15pw", "foil") });
+  add("m15pw", "planeswalker", "wu", "short", { suffix: "@pair-hybrid-bg", row: { ...pairStyle("m15pw"), color_identity: ["black", "green"], cost: "{2}{B/G}{B/G}" } });
   // TODO 4.6f: the adventure's hybrid dress (ELD #212 Oakhame Ranger: the two
   // frames split, grey bars and a grey spell page, the grey plate), its
   // legend's split crown over it (HOB #166 Thranduil), and the gold-split
@@ -3528,6 +3537,9 @@ export const STAMP_PAIR_TEMPLATES: readonly FrameTemplate[] = [
   "mh2sketch", "mh2sketchartifact",
   // …and its walker's pairs (a 4.67 follow-up: each pair master's own foot).
   "mh2sketchpw",
+  // The 2015 planeswalker's pairs (the walker pairs): its notch's rim tinted
+  // per column across the walker's split (one piece per pair, both dresses).
+  "m15pw",
   // TODO 4.27b: the Prepare pairs (a piece per pair master, either dress)
   // and the extended-art dress's.
   "prepare", "extendedartprepare",
@@ -4130,6 +4142,10 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // The futureshifted frame's 2024 redrawing (TODO 4.15d): the gold card with
   // its rim in the two colours (its hybrid split below).
   "futurereprint",
+  // The 2015 planeswalker (the walker pairs, the prerequisite of TODO 5.13g):
+  // the gold card with its rim split, and the hybrid dress (the frame field
+  // split too, grey bars) below.
+  "m15pw",
 ];
 
 /** The collector line's fields on its cases (TODO 4.9b): a real printing's

@@ -3,6 +3,7 @@
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { MUTATE_DRESS, mutatePartsTypeset, stepMutateFollow } from "@/lib/creator/mutate-follow";
 import { mapMutateBox, saysMutateKeyword, splitMutateText } from "@/lib/cards/mutate";
+import { mapClassCaseParts } from "@/lib/cards/class-case";
 import { OwnSymbolsProvider, type OwnSymbolChoice } from "@/components/cards/own-symbols";
 import { aiFieldClaims, fillWrittenParts, recordAiOrigins, type AiFieldOrigins } from "@/lib/cards/ai-provenance";
 import {
@@ -3907,9 +3908,9 @@ export function CardCreatorForm({
     setIfPresent("supertype", patch.supertype);
     setIfPresent("subtypes_text", patch.subtypes_text);
     setIfPresent("rarity", patch.rarity);
-    // A Class or a Case (TODO 4.5e; the #858 check — the AI is taught
-    // neither frame until PR 4): an idea's text outside the frame's grammar
-    // never sits on it as level 1. A new card goes back to the standard
+    // A Class or a Case (TODO 4.5e; ideas keep these rules after PR 4 taught
+    // the AI the frames — owner Q15 (b)): an idea's text outside the frame's
+    // grammar never sits on it as level 1. A new card goes back to the standard
     // frame (the dress's base), as an idea without the subtype already does
     // through the subtype follow; a card whose frame is locked (an edit, a
     // remix) keeps its own text.
@@ -4657,6 +4658,16 @@ export function CardCreatorForm({
       ...(has("rules_text") && !has("card_type") && isPrototypeFrame(values.frame_style?.template)
         ? { prototype_text: values.rules_text }
         : {}),
+      // …and a card on a Class / Case frame keeping its kind (TODO 4.5e PR
+      // 4): the designer is told print's shape and the card's own structure,
+      // which a fill of the rules text keeps byte for byte, writing its parts
+      // (lib/ai/class-case-design.ts). Absent on every other card.
+      ...(has("rules_text") && !has("card_type") && classFrameSections(values.frame_style?.template) === "levels"
+        ? { class_text: values.rules_text }
+        : {}),
+      ...(has("rules_text") && !has("card_type") && classFrameSections(values.frame_style?.template) === "solve"
+        ? { case_text: values.rules_text }
+        : {}),
       // A card on the mutate frame keeping its kind whose text opens with a
       // Mutate line (TODO 4.7's mutate): the server keeps that line and
       // writes the box under it (mergeMutateFill, lib/ai/card-fill.ts), so
@@ -4818,9 +4829,16 @@ export function CardCreatorForm({
       // lib/ai/card-fill.ts) — the receipt is that text, so the claim holds.
       // Print typography converts the box alone: the line is the maker's,
       // as they left it.
+      // …and on a Class / Case frame (TODO 4.5e PR 4) the server kept the
+      // card's structure — its reminder and level lines, its To solve /
+      // Solved words — and wrote the parts: print typography converts the
+      // parts alone (mapClassCaseParts), the structure as the server kept it.
+      const classSections = !fill.card_type ? classFrameSections(getValues("frame_style.template")) : null;
       const filledRules = mutateTextSent
         ? mapMutateBox(fill.rules_text, (box) => printTypography(box, "rules"))
-        : printTypography(fill.rules_text, "rules");
+        : classSections
+          ? mapClassCaseParts(fill.rules_text, classSections, (part) => printTypography(part, "rules"))
+          : printTypography(fill.rules_text, "rules");
       // The maker's "power / toughness on this tier" follows its tier by
       // number into the filled text (TODO 4.27a, PR 3: a fill used to reset
       // it); a fill that also changed the card's type starts afresh.
@@ -6895,25 +6913,12 @@ export function CardCreatorForm({
                 <AbilitiesPanel statVis={statVis} />
                 {/* AI last — below the stats. Hidden on basic lands: the
                     step is icon-only there. */}
-                {!landBasicKey && isClassCaseFrame(watched.frame_style?.template) ? (
-                  // A Class or a Case (TODO 4.5e): the AI doesn't write its
-                  // rules text until PR 4 (the #858 check) — the flavor only.
-                  <div className="flex flex-col gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 py-3">
-                    <p className="text-xs leading-5 text-muted">
-                      The AI writes the flavor to fit the rest of the card. It
-                      doesn&rsquo;t write a {classFrameSections(watched.frame_style?.template) === "levels" ? "Class" : "Case"}&rsquo;s
-                      rules text yet — that stays yours.
-                    </p>
-                    <AiFillButton
-                      label="Generate flavor with AI"
-                      disabled={(!userId && !guestEditing) || !aiConfigured || fillPhase !== null}
-                      onClick={() => openFill(FILL_PRESETS.textStep.filter((f) => f !== "stats" && f !== "rules_text"))}
-                    />
-                  </div>
-                ) : !landBasicKey ? (
+                {!landBasicKey ? (
                   // (The Prototype frame's rules text too since the frame's AI
                   // PR, TODO 4.7: a fill keeps the card's own Prototype line
-                  // and writes the box under it — `prototype_text`.)
+                  // and writes the box under it — `prototype_text` — and a
+                  // Class's or a Case's since TODO 4.5e PR 4: its structure
+                  // kept, its parts written — `class_text` / `case_text`.)
                   <div className="flex flex-col gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 py-3">
                     <p className="text-xs leading-5 text-muted">
                       Stuck on the words? The AI writes the rules

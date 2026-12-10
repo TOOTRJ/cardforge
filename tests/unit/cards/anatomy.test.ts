@@ -439,6 +439,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // The Modern Horizons 2 sketch walker (a 4.67 follow-up): its pairs
       // (the hybrid drawing), and no crown (no sketch walker prints one).
       t === "mh2sketchpw" ||
+      // The 2015 planeswalker (the walker pairs, 2026-12-09): both pair
+      // dresses, and no crown (no 2015-frame walker prints one).
+      t === "m15pw" ||
       // The Class (TODO 4.5e PR 2): its gold-split pairs, and no crown (no
       // legendary Class is printed).
       t === "class" ||
@@ -495,6 +498,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       m15vehicle: ["split"],
       // The Nyx dress (4.7): m15's two dresses over the starfield masters.
       m15nyx: ["split", "hybrid"],
+      // The 2015 planeswalker (the walker pairs, 2026-12-09): its rim split,
+      // gold and hybrid (tests/unit/frames/walker-pair-masters.test.ts).
+      m15pw: ["split", "hybrid"],
       // The mutate frame (4.7's mutate): m15's split under its see-through
       // bars (no hybrid mutate card is printed).
       m15mutate: ["split"],

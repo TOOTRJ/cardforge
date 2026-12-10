@@ -128,6 +128,9 @@ describe("declared and published", () => {
       // …and the Universes Beyond Vehicle (a 4.25 follow-up).
       "m15ubvehicle",
       "m15snow", "m15snowland",
+      // …and the 2015 planeswalker since the walker pairs (2026-12-09: its
+      // rim split, gold and hybrid).
+      "m15pw",
       // …and the full-art tokens since 4.48's central split.
       "m20token", "m20tokentext", "m20tokentall", "m20tokenartifact", "m20tokenartifacttext", "m20tokenartifacttall",
       "m15borderless", "m15borderlessartifact", "m15borderlessland",

@@ -40,7 +40,7 @@ import {
   type FrameEra,
   type FrameTemplate,
 } from "@/types/card";
-import { isClassCaseFrame } from "@/lib/cards/class-frame";
+import { classLookColourFits } from "@/lib/creator/class-frame-auto";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
 
@@ -121,11 +121,11 @@ export function aiFrameOptions(
     // A layout kind is made on its one frame (the double-faced saga front
     // is PR 3's).
     .filter((choice) => !isAiLayoutKind(kind) || choice.template === LAYOUT_TEMPLATE[kind])
-    // The Class and Case frames are not offered until TODO 4.5e PR 4 teaches
-    // the designer their shape (the #858 check: a design asked for one would
-    // miss it, be redone, then land on M15).
-    .filter((choice) => !isClassCaseFrame(choice.template))
-    // …nor the mutate frame until its AI PR teaches the designer the Mutate
+    // (The Class and Case frames and their textured looks are offered for
+    // the Enchantment kind since TODO 4.5e PR 4 — owner Q2 (a), the
+    // station's pattern: the designer writes print's grammar,
+    // lib/ai/class-case-design.ts — in the colours print has, below.)
+    // The mutate frame is not offered until its AI PR teaches the designer the Mutate
     // line (TODO 4.7's mutate: resolveGeneratedFrame never lands a design
     // there — withoutMutateFrame — so a pick would be dropped).
     .filter((choice) => !isMutateFrame(choice.template))
@@ -135,6 +135,11 @@ export function aiFrameOptions(
     // …nor the split frame's fuse dress until its AI PR (TODO 4.7's fuse):
     // the designer doesn't write the fuse bar's one line yet.
     .filter((choice) => !isFuseFrame(choice.template))
+    // A Class / Case look in the colours print has (owner Q16 (a)): a Case
+    // never gold, a textured look one colour only — resolveGeneratedFrame's
+    // rule (classLookColourFits), so a colour the plan would refuse is no
+    // pick here. Every other frame: its published colours.
+    .map((choice) => ({ ...choice, availableColorKeys: choice.availableColorKeys.filter((key) => classLookColourFits(choice.template, key)) }))
     .filter((choice) => choice.availableColorKeys.length > 0)
     .map((choice) => ({
       template: choice.template,
