@@ -6478,8 +6478,14 @@ misses it is redone once, then kept on M15 with the real reason
 (`mutateMoveReason`). A frame named sticks — M15 picked = M15, and no other
 frame's brief names Mutate — while a Surprise-me design or an AI deck card
 with its Mutate line follows from M15 onto the frame where verified
-(`mutateDressFor`, the creator's follow — Q8). A two-colour card wears the
-gold-split pair (Q16). Every remix of a mutate printing — the deck remix,
+(`mutateDressFor`, the creator's follow — Q8; a deck card only when its
+standard landing IS M15: an Artifact, Enchantment or Snow creature keeps its
+dress), its line respelt as print's on the way (`repairMutateText`). A
+two-colour card wears the gold-split pair (Q16). The frame's `c` is the
+artifact frame, so a colourless creature with no Artifact word never wears
+it — in the creator (chip, follow, the save's kind gate) and on every AI
+path (`COLORLESS_ARTIFACT_FRAMES`, owner 2026-12-09; the brief says so where
+the design may be colourless, the lint names it, the notice too). Every remix of a mutate printing — the deck remix,
 Bulk Customize, Re-art — lands where its IMPORT lands (`withoutMutateFrame`,
 `mutateMainPatch` and the mapper's `printed_mutate_main` are gone — Q14); a
 remix of an own card keeps the frame where the save's gates pass and its

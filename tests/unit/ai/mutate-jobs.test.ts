@@ -128,7 +128,7 @@ vi.mock("@/lib/cards/actions", () => ({
   updateCardAction: async () => ({ ok: true }),
 }));
 
-import { REMIX_MUTATE_SHAPE_LOST, createCardFillJob, runNextJobStep } from "@/lib/ai/generation-jobs";
+import { REMIX_MUTATE_SHAPE_LOST, createCardFillJob, createCardGenerationJob, runNextJobStep } from "@/lib/ai/generation-jobs";
 import { MUTATE_JUDGE_RULE, MUTATE_SHAPE_RULES } from "@/lib/ai/mutate-design";
 import { MUTATE_REMINDER } from "@/lib/cards/mutate";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
@@ -277,6 +277,46 @@ describe("the AI dialog's Mutate frame picked (owner Q8 (a))", () => {
     s.answers = [[design()]];
     expect((await pick("random")).ok).toBe(true);
     expect(plan()!.frame_template).toBe("m15");
+  });
+
+  it("…and a design that follows keeps print's spelling of its line (as the frame picked does); one that doesn't follow keeps its text", async () => {
+    const own = `mutate {1}{g}{g} (Put it on a creature you own.)\n${BOX}`;
+    s.verified = M15_AND_MUTATE;
+    s.answers = [[design({ rules_text: own })]];
+    expect((await pick("random")).ok).toBe(true);
+    expect(plan()!.frame_template).toBe("m15mutate");
+    expect(plan()!.fields.rules_text).toBe(GEMRAZER);
+    // (The receipt is the plan's text: the same object the plan stores.)
+    s.verified = M15_AND_MUTATE.filter((key) => !key.startsWith("m15mutate/"));
+    s.answers = [[design({ rules_text: own })]];
+    expect((await pick("random")).ok).toBe(true);
+    expect(plan()!.frame_template).toBe("m15");
+    expect(plan()!.fields.rules_text).toBe(own);
+  });
+
+  it("the card job: a design that lands on the frame is respelt the same way", async () => {
+    s.verified = M15_AND_MUTATE;
+    s.answers = [[design({ rules_text: `mutate {1}{g}{g}\n${BOX}` })]];
+    const out = await createCardGenerationJob({ cardType: "creature", frame: "random" } as never);
+    expect(out.ok).toBe(true);
+    const stored = s.inserted.at(-1)!.plan as { card: { rules_text: string }; frame_template: string };
+    expect(stored.frame_template).toBe("m15mutate");
+    expect(stored.card.rules_text).toBe(GEMRAZER);
+  });
+
+  it("a colourless creature with no Artifact word is redone, then kept on Standard with the reason (owner 2026-12-09) — an Artifact Creature lands", async () => {
+    const colourless = design({ cost: "{4}", color_identity: ["colorless"], rules_text: `Mutate {3} ${MUTATE_REMINDER}\n${BOX}` });
+    s.answers = Array.from({ length: 8 }, () => [structuredClone(colourless)]);
+    expect((await pick("m15mutate")).ok).toBe(true);
+    expect(designCalls()[1]!.prompt).toContain("A colorless mutate creature is an Artifact Creature");
+    expect(plan()!.frame_template).toBe("m15");
+    expect(plan()!.frame_notice).toBe("A colorless mutate creature is an Artifact Creature, so it's on Standard.");
+    s.inserted = [];
+    s.calls = [];
+    s.answers = [[{ ...colourless, supertype: "Artifact" }]];
+    expect((await pick("m15mutate")).ok).toBe(true);
+    expect(plan()!.frame_template).toBe("m15mutate");
+    expect(s.spend).not.toHaveBeenCalled();
   });
 });
 

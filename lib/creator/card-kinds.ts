@@ -1607,11 +1607,15 @@ export function classCaseFrameReason(template: FrameTemplate): string | null {
 // printed). Its land is no such case: the plain land IS the colourless land.
 // Its 2024 REDRAWING (TODO 4.15d) is one: its `c` is the 2024 artifact frame
 // (blue-silver), no lilac frame — every colourless 2024 printing is an
-// artifact.
+// artifact. The MUTATE frame (TODO 4.7's mutate, owner answer 8; its AI PR,
+// owner 2026-12-09): its `c` is the silver artifact frame — no colourless
+// mutate card is printed, an artifact creature would wear it — so a
+// colourless creature with no Artifact word stays off it, in the creator,
+// the save and every AI path.
 // ---------------------------------------------------------------------------
 
 /** The templates whose colourless `c` is an artifact frame only. */
-const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch", "futuretextless", "futurereprint"];
+const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch", "futuretextless", "futurereprint", "m15mutate"];
 
 /** True when the template's colourless `c` dresses artifacts only. */
 export function colorlessIsArtifactFrame(template: FrameTemplate): boolean {

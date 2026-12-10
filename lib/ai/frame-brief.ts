@@ -44,7 +44,7 @@ import { caseSectionsMissing, caseTextFits, classTextFits } from "@/lib/cards/cl
 import { classLookAvailable, classLookColourFits } from "@/lib/creator/class-frame-auto";
 import { classCaseShapeRules, classCaseTextProblems } from "@/lib/ai/class-case-design";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
-import { MUTATE_SHAPE_RULES, mutateMoveReason } from "@/lib/ai/mutate-design";
+import { MUTATE_COLORLESS_RULE, MUTATE_SHAPE_RULES, mutateMoveReason } from "@/lib/ai/mutate-design";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { tokenHeightOf } from "@/lib/cards/token-height";
 import { FRAME_ERA_LABELS, FRAME_TEMPLATE_LABELS, type CardType, type FrameEra, type FrameTemplate } from "@/types/card";
@@ -155,6 +155,10 @@ export function frameBrief(
   // other creature frame's brief is what it was (M15 picked = M15).
   const mutate = isMutateFrame(template);
   if (mutate) parts.push(MUTATE_SHAPE_RULES);
+  // …and where the design may be colourless, that it is then an Artifact
+  // Creature: the frame's `c` is the artifact frame (owner 2026-12-09,
+  // COLORLESS_ARTIFACT_FRAMES).
+  if (mutate && (published?.colorKeys ?? colorKeys ?? ["c"]).includes("c")) parts.push(MUTATE_COLORLESS_RULE);
   if (isStationFrame(template)) {
     parts.push(
       "Follow the Station rules: the Station line as the last line of the top text, then one to three tier lines (\"N+ | text\", rising numbers), the power and toughness printed on a tier.",
@@ -277,6 +281,8 @@ export function frameMoveNotice(input: {
   if (isMutateFrame(picked) && input.face) {
     const reason = mutateMoveReason({
       cardType,
+      supertype: input.face.supertype,
+      colorKey: input.colorKey,
       subtypes: input.face.subtypes,
       rulesText: input.face.rulesText,
       unpublishedColour: input.framePublished === false && input.colorKey ? colorWord(input.colorKey) : null,

@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { frameBrief, frameFitOf } from "@/lib/ai/frame-brief";
 import { AI_DIALOG_KINDS, aiFrameOptions } from "@/lib/ai/frame-choices";
 import { fillHiddenFieldsFor } from "@/lib/ai/card-fill-shared";
-import { MUTATE_SHAPE_RULES } from "@/lib/ai/mutate-design";
+import { MUTATE_COLORLESS_RULE, MUTATE_SHAPE_RULES } from "@/lib/ai/mutate-design";
 import { ownCardRemixFrame } from "@/lib/ai/remix-mechanics";
 import { MUTATE_REMINDER } from "@/lib/cards/mutate";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
-import { colorHintsForFrame, resolveGeneratedFrame } from "@/lib/creator/frame-random";
+import { colorHintsForFrame, resolveDeckCardFrame, resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { finalizeImportMatch, remixFrameFor } from "@/lib/creator/frame-resolve";
 import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import type { ScryfallCard } from "@/lib/scryfall/client";
@@ -63,6 +63,14 @@ describe("the dialog and the briefs (owner Q8 (a))", () => {
     const brief = frameBrief("m15mutate", "creature", undefined, { verifiedKeys: ALL, colorKeys: ["g"] });
     expect(brief).toContain(MUTATE_SHAPE_RULES);
     expect(brief).not.toContain("under about 300 characters");
+    // (A green card is never colourless: no colourless rule.)
+    expect(brief).not.toContain(MUTATE_COLORLESS_RULE);
+  });
+
+  it("where the design may be colourless, the brief says it is then an Artifact Creature (owner 2026-12-09: the frame's `c` is the artifact frame)", () => {
+    expect(frameBrief("m15mutate", "creature", KEYS, { verifiedKeys: ALL, colorKeys: KEYS })).toContain(MUTATE_COLORLESS_RULE);
+    expect(frameBrief("m15mutate", "creature", undefined, { verifiedKeys: ALL, colorKeys: ["c"] })).toContain(MUTATE_COLORLESS_RULE);
+    expect(frameBrief("m15mutate", "creature", ["w", "g"], { verifiedKeys: ALL, colorKeys: ["w", "g"] })).not.toContain(MUTATE_COLORLESS_RULE);
   });
 
   it("names Mutate in NO other frame's brief: every other brief is what it was (no 'must NOT open with Mutate')", () => {
@@ -126,13 +134,38 @@ describe("the AI landings move only on purpose (main's: fixtures/mutate-ai-main.
       if (requested === "m15mutate") {
         // Main dropped the frame: the request fell back (null, or a random
         // draw). Now: the frame where the card wears it, else M15.
-        expect(now, key).toBe(design === "mutate-line" && verifiedIn(state!, colour!) ? "m15mutate" : "m15");
+        // (A colourless creature with no Artifact word never wears it: the
+        // frame's `c` is the artifact frame — owner 2026-12-09.)
+        expect(now, key).toBe(design === "mutate-line" && verifiedIn(state!, colour!) && colour !== "colorless" ? "m15mutate" : "m15");
         continue;
       }
       // The random draw (or the fallback of a frame not published): M15
       // gave way to the dress for a design with its Mutate line.
       expect([design, was, now], key).toEqual(["mutate-line", "m15", "m15mutate"]);
+      expect(colour, key).not.toBe("colorless");
     }
+  });
+
+  it("a colourless design with no Artifact word never lands on the frame — on any path (owner 2026-12-09)", () => {
+    for (const [key, frame] of Object.entries(branch)) {
+      if (!key.includes("|colorless|")) continue;
+      const landed = key.startsWith("fit|") ? frame!.split("|")[0] : frame;
+      expect(landed, key).not.toBe("m15mutate");
+    }
+    // The six landings the first cut of this PR moved onto the frame are
+    // main's again, and a request for it by name means M15.
+    for (const key of [
+      "deck|all|mutate-line|colorless",
+      "deck|m15-mutate|mutate-line|colorless",
+      "resolve|m15-mutate|mutate-line|colorless|random|random",
+      "resolve|m15-mutate|mutate-line|colorless|random|none",
+      "resolve|m15-mutate|mutate-line|colorless|extendedart|random",
+      "resolve|m15-mutate|mutate-line|colorless|m15mutate|random",
+    ]) {
+      expect(branch[key], key).toBe(main[key]);
+      expect(branch[key], key).toBe("m15");
+    }
+    expect(branch["resolve|all|mutate-line|colorless|m15mutate|none"]).toBe("m15");
   });
 
   it("M15 picked = M15 (owner Q8 (a)): the frame-first fit and a request by name stay exact there", () => {
@@ -157,6 +190,11 @@ describe("the frame-first fit (the dialog's Mutate picked)", () => {
   const face = (over: Record<string, unknown> = {}) => ({ cardType: "creature" as const, subtypes: ["Beast"], supertype: null, title: "Gemrazer", rulesText: GEMRAZER, power: "4", toughness: "4", ...over });
   const fit = (over: Record<string, unknown> = {}, colorIdentity: string[] = ["green"], verifiedKeys: ReadonlySet<string> = ALL) =>
     frameFitOf({ template: "m15mutate", cardType: "creature", colorIdentity: colorIdentity as never, verifiedKeys, face: face(over) });
+
+  it("a colourless one only as an Artifact Creature — else on Standard with the reason", () => {
+    expect(fit({ supertype: "Artifact" }, ["colorless"])).toEqual({ frame: "m15mutate", exact: true, notice: null });
+    expect(fit({}, ["colorless"])).toEqual({ frame: "m15", exact: false, notice: "A colorless mutate creature is an Artifact Creature, so it's on Standard." });
+  });
 
   it("exact for a design in the grammar — a two-colour one on the gold-split pair's frame too (owner Q16 (a))", () => {
     expect(fit()).toEqual({ frame: "m15mutate", exact: true, notice: null });
@@ -210,5 +248,34 @@ describe("a remix of the maker's OWN mutate card", () => {
 describe("the designs the landings read", () => {
   it("are what they say", () => {
     expect(Object.keys(MUTATE_AI_DESIGNS).sort()).toEqual(["mutate-bare", "mutate-human", "mutate-later", "mutate-line", "plain"]);
+  });
+});
+
+describe("the deck follow (owner Q2 2026-12-09: kept; only FROM M15)", () => {
+  const deck = (over: Record<string, unknown> = {}, colorIdentity: string[] = ["green"]) =>
+    resolveDeckCardFrame({
+      cardType: "creature",
+      colorIdentity: colorIdentity as never,
+      verifiedKeys: ALL,
+      face: { cardType: "creature", subtypes: ["Beast"], supertype: null, title: "Gemrazer", rulesText: GEMRAZER, power: "4", toughness: "4", ...over },
+    });
+
+  it("a plain creature with its Mutate line: M15 → the mutate frame", () => {
+    expect(deck()).toBe("m15mutate");
+    expect(deck({ rulesText: "Reach" })).toBe("m15");
+  });
+
+  it("an Artifact, an Enchantment or a Snow creature keeps the dress its words chose — as main", () => {
+    expect(deck({ supertype: "Artifact" })).toBe("m15artifact");
+    expect(deck({ supertype: "Enchantment" })).toBe("m15nyx");
+    expect(deck({ supertype: "Snow" })).toBe("m15snow");
+    // …as the same words without a Mutate line land.
+    expect(deck({ supertype: "Artifact", rulesText: "Reach" })).toBe("m15artifact");
+    expect(deck({ supertype: "Enchantment", rulesText: "Reach" })).toBe("m15nyx");
+    expect(deck({ supertype: "Snow", rulesText: "Reach" })).toBe("m15snow");
+  });
+
+  it("a colourless creature with no Artifact word stays on M15", () => {
+    expect(deck({}, ["colorless"])).toBe("m15");
   });
 });

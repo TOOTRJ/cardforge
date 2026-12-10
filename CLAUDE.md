@@ -1553,7 +1553,10 @@ Rules and gotchas:
   generated card lands there only in the grammar (`generatedMutateFrameFits`,
   every AI path — never a design out of it); a frame NAMED sticks (M15
   picked = M15, no other brief names Mutate), a Surprise-me / deck design
-  with its line follows from M15 where verified (`mutateDressFor`); every
+  with its line follows from M15 — only from M15 — where verified
+  (`mutateDressFor`), respelt as print's; its `c` is the artifact frame, so
+  a colourless non-artifact creature never wears it
+  (`COLORLESS_ARTIFACT_FRAMES`: creator, save, AI); every
   remix of a printing lands where its import lands (no `mutateMainPatch` /
   `printed_mutate_main` any more), an own card keeps the frame with its
   line, the renaming never touches it (`REMIX_MUTATE_SHAPE_LOST`). A rules

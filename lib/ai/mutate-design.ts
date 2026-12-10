@@ -46,7 +46,8 @@ import { MUTATE_BASE, MUTATE_DRESS } from "@/lib/creator/mutate-follow";
 import { parseManaCost, type LintIssue, type ParsedManaCost } from "@/lib/ai/mtg-rules";
 import { customSymbolCodeOfInner, type SymbolMeanings } from "@/lib/symbols/symbol-token";
 import type { CardKind } from "@/lib/creator/card-kinds";
-import type { CardType, FrameTemplate } from "@/types/card";
+import { pickFrameColorKey } from "@/components/cards/frame-layer";
+import type { CardType, ColorIdentity, FrameTemplate } from "@/types/card";
 
 // ---------------------------------------------------------------------------
 // What the designer is told
@@ -66,6 +67,14 @@ export const MUTATE_SHAPE_RULES = [
   `The abilities under the Mutate line must fit the box under it: under about ${MUTATE_BOX_BUDGET} characters in all. The card calls itself "this creature".`,
 ].join(" ");
 
+/** Told on the mutate frame when the design may be colourless (frameBrief):
+ *  the frame's `c` is the silver artifact frame (owner answer 8 — no
+ *  colourless mutate card is printed), so a colourless one is an Artifact
+ *  Creature, or it stays off the frame (COLORLESS_ARTIFACT_FRAMES, owner
+ *  2026-12-09). */
+export const MUTATE_COLORLESS_RULE =
+  'A colorless one is an Artifact Creature: its supertype must include "Artifact" (the frame\'s colorless look is the artifact frame).';
+
 /** What the judge is told on the mutate frame: the Mutate line is not its to
  *  restyle. */
 export const MUTATE_JUDGE_RULE =
@@ -81,12 +90,20 @@ export type MutateLintInput = {
   card_type: CardType | string;
   supertype?: string | null;
   subtypes?: readonly string[] | null;
+  color_identity?: readonly ColorIdentity[] | null;
   rules_text: string | null | undefined;
 };
 
 const issue = (field: LintIssue["field"], message: string): LintIssue => ({ field, message });
 
 const lines = (text: string | null | undefined) => (text ?? "").split(/\r\n|\r|\n/);
+
+/** True when a card of these colours and type words is colourless with no
+ *  Artifact word — the card the frame's artifact-only `c` never dresses
+ *  (colorlessFrameFits, COLORLESS_ARTIFACT_FRAMES). */
+export function colourlessNonArtifact(colours: readonly ColorIdentity[] | null | undefined, supertype: string | null | undefined, cardType?: string | null): boolean {
+  return pickFrameColorKey([...(colours ?? [])]) === "c" && cardType !== "artifact" && !/(^|\s)artifact(\s|$)/i.test(supertype ?? "");
+}
 
 /** True when the subtypes say Human, whatever its case. */
 export function saysHuman(subtypes: readonly string[] | null | undefined): boolean {
@@ -153,6 +170,11 @@ export function mutateDesignProblems(card: MutateLintInput, meanings?: SymbolMea
   if (card.card_type !== "creature") out.push(issue("supertype", `A mutate card is card_type "creature" — never ${card.card_type}.`));
   if (saysHuman(card.subtypes)) {
     out.push(issue("supertype", 'A mutate creature is never a Human (it mutates onto non-Human creatures): its subtypes must NOT include "Human".'));
+  }
+  // (Only where the design says its colours: a colourless one is an Artifact
+  // Creature — the frame's `c` is the artifact frame.)
+  if (card.color_identity && colourlessNonArtifact(card.color_identity, card.supertype, card.card_type)) {
+    out.push(issue("supertype", 'A colorless mutate creature is an Artifact Creature (the frame\'s colorless look is the artifact frame): put "Artifact" in its supertype, or give it a color.'));
   }
   return out;
 }
@@ -237,9 +259,13 @@ function nearMutateCost(line: string): string | null {
  * that reads as a Mutate line — strictly or near it ("mutate: 1GG", "Mutate
  * {2}{u} (Put it on a creature.)") — written as print sets it ("Mutate", the
  * cost in braces and capitals, print's reminder word for word) and moved to
- * the top, every other line as it was. Never a Mutate line invented, a cost
- * made up or a line dropped: a text with none stays as it is, and then never
- * lands on the frame. Idempotent.
+ * the top, every other line's text as it was. Never a Mutate line invented,
+ * a cost made up or a line dropped: a text with none stays as it is, and then
+ * never lands on the frame. Idempotent. A text it REWRITES comes back with
+ * "\n" line ends throughout (a "\r\n" or lone "\r" becomes "\n": an AI
+ * design's own text, never a maker's); one whose first line is print's
+ * already comes back byte for byte. A bare cost is read in CAPITALS only
+ * ("Mutate 1GG"): "mutate 1gg" is no cost, by design (never "Mutate bug").
  */
 export function repairMutateText(rulesText: string): string {
   const all = lines(rulesText);
@@ -301,13 +327,17 @@ export function mutateDressFor(
 }
 
 /** Why a design for the mutate frame picked was kept elsewhere — in its own
- *  words, in the order the gates read them: its card type, a Human, its
- *  text's grammar, then the frame's colours. Null when none applies (the
+ *  words, in the order the gates read them: its card type, a Human, a
+ *  colourless card with no Artifact word (the frame's `c` is the artifact
+ *  frame), its text's grammar, then the frame's colours. Null when none applies (the
  *  generic notice). The sentence is the redo's note too. */
 export function mutateMoveReason(input: {
   cardType: CardType | string;
+  supertype?: string | null;
   subtypes?: readonly string[] | null;
   rulesText?: string | null;
+  /** The card's frame colour key (pickFrameColorKey). */
+  colorKey?: string | null;
   /** The frame isn't published in the card's colour: its word ("green"). */
   unpublishedColour?: string | null;
   where: string;
@@ -315,6 +345,7 @@ export function mutateMoveReason(input: {
   const { where } = input;
   if (input.cardType !== "creature") return `A mutate card is a creature, ${where}`;
   if (saysHuman(input.subtypes)) return `A mutate creature is never a Human, ${where}`;
+  if (input.colorKey === "c" && !/(^|\s)artifact(\s|$)/i.test(input.supertype ?? "")) return `A colorless mutate creature is an Artifact Creature, ${where}`;
   const split = splitMutateText(input.rulesText);
   if (!split.mutate) {
     return mutateLinesOf(input.rulesText).length > 0 ? `Its Mutate line isn't its first line, ${where}` : `Its text doesn't open with a Mutate line, ${where}`;

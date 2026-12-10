@@ -71,6 +71,13 @@ describe("the lint", () => {
     expect(mutateTextProblems(`${LINE}\n${LINE}`)).toEqual(["A mutate card has ONE Mutate line, the first."]);
     expect(mutateDesignProblems(card({ card_type: "artifact" })).map((i) => i.message)).toEqual(['A mutate card is card_type "creature" — never artifact.']);
     expect(mutateDesignProblems(card({ subtypes: ["Human", "Wizard"] }))[0]!.message).toMatch(/never a Human/);
+    // A colourless one is an Artifact Creature (the frame's `c` is the
+    // artifact frame — owner 2026-12-09); a design that says no colours is
+    // not judged on them.
+    expect(mutateDesignProblems(card({ color_identity: ["colorless"] }))[0]!.message).toMatch(/^A colorless mutate creature is an Artifact Creature/);
+    expect(mutateDesignProblems(card({ color_identity: ["colorless"], supertype: "Artifact" }))).toEqual([]);
+    expect(mutateDesignProblems(card({ color_identity: ["green"] }))).toEqual([]);
+    expect(mutateDesignProblems(card())).toEqual([]);
   });
 
   it("WARNINGS only (owner Q9 (a)): the reminder, the cost's colours and mana value, no \"mutates\" trigger, the box's budget — nothing refused", () => {
@@ -117,6 +124,10 @@ describe("the machine fix: spelling and place, never a cost made up", () => {
     expect(repairMutateText(GEMRAZER)).toBe(GEMRAZER);
     const crlf = GEMRAZER.replace(/\n/g, "\r\n");
     expect(repairMutateText(crlf)).toBe(crlf);
+    // A text it REWRITES comes back with "\n" line ends (its comment says so).
+    expect(repairMutateText("Reach\r\nMutate 1GG")).toBe(`${LINE}\nReach`);
+    // A bare cost in lower case is no cost, by design.
+    expect(repairMutateText("mutate 1gg\nReach")).toBe("mutate 1gg\nReach");
     const once = repairMutateText("Reach\nmutate 2u");
     expect(repairMutateText(once)).toBe(once);
   });
@@ -150,6 +161,8 @@ describe("the landing gate and the follow (owner Q8 (a))", () => {
     const reason = (over: Partial<Parameters<typeof mutateMoveReason>[0]>) => mutateMoveReason({ cardType: "creature", subtypes: ["Beast"], rulesText: GEMRAZER, where, ...over });
     expect(reason({ cardType: "artifact" })).toBe("A mutate card is a creature, so it's on Standard.");
     expect(reason({ subtypes: ["Human"] })).toBe("A mutate creature is never a Human, so it's on Standard.");
+    expect(reason({ colorKey: "c" })).toBe("A colorless mutate creature is an Artifact Creature, so it's on Standard.");
+    expect(reason({ colorKey: "c", supertype: "Artifact" })).toBeNull();
     expect(reason({ rulesText: "Flying" })).toBe("Its text doesn't open with a Mutate line, so it's on Standard.");
     expect(reason({ rulesText: `Reach\n${LINE}` })).toBe("Its Mutate line isn't its first line, so it's on Standard.");
     expect(reason({ rulesText: `Mutate {T} ${MUTATE_REMINDER}` })).toBe("Its mutate cost isn't mana, so it's on Standard.");

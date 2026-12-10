@@ -146,7 +146,7 @@ import { StationGapUnfilledError, sameStationShape, stationSaveFields } from "@/
 import { LevelerTextUnfitError, isLevelerStructureLine, sameLevelerShape } from "@/lib/ai/leveler-design";
 import { PrototypeTextUnfitError, isPrototypeStructureLine, samePrototypeShape } from "@/lib/ai/prototype-design";
 import { ClassCaseTextUnfitError, classCaseTextProblems, isClassStructureLine, sameClassCaseShape } from "@/lib/ai/class-case-design";
-import { isMutateStructureLine, mutateDesignProblems, sameMutateShape } from "@/lib/ai/mutate-design";
+import { isMutateStructureLine, mutateDesignProblems, repairMutateText, sameMutateShape } from "@/lib/ai/mutate-design";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { designSymbolMeanings } from "@/lib/ai/own-symbols";
 import { classFrameSections } from "@/lib/cards/class-frame";
@@ -1167,6 +1167,16 @@ export async function createCardGenerationJob(
     verifiedKeys,
     face: designedFace(card),
   });
+  // A design that landed on the mutate frame (TODO 4.7's mutate, its AI PR:
+  // by name, or by the follow of a random one — owner Q8 (a)) keeps print's
+  // spelling of its Mutate line, as a design for the frame picked in the
+  // dialog does (repairMutateText: the line is already first — only its
+  // word, its cost's capitals and print's reminder). Before the plan and its
+  // receipt, so the text saved is the text recorded.
+  if (frameTemplate && isMutateFrame(frameTemplate)) {
+    const rules_text = repairMutateText(card.rules_text);
+    if (rules_text !== card.rules_text) card = { ...card, rules_text };
+  }
 
   const plan: CardJobPlan = {
     card,
@@ -1453,7 +1463,13 @@ export async function createCardFillJob(
                   ? classCaseTextProblems(face.rulesText, pickedClassFrame, designSymbolMeanings(ownSymbols))
                   : pickedMutateFrame
                     ? mutateDesignProblems(
-                        { card_type: face.cardType ?? input.steer.card_type!, subtypes: face.subtypes, rules_text: face.rulesText },
+                        {
+                          card_type: face.cardType ?? input.steer.card_type!,
+                          supertype: face.supertype,
+                          subtypes: face.subtypes,
+                          color_identity: result.fields.color_identity ?? input.locked.color_identity ?? [],
+                          rules_text: face.rulesText,
+                        },
                         designSymbolMeanings(ownSymbols),
                       ).map((problem) => problem.message)
                     : [];
@@ -1530,10 +1546,20 @@ export async function createCardFillJob(
           },
         })
       : null;
+  // A random / Surprise-me design that followed onto the mutate frame (TODO
+  // 4.7's mutate, its AI PR — owner Q8 (a)) keeps print's spelling of its
+  // Mutate line, as a design for the frame picked does (repairMutateText:
+  // the line is already first — only its word, its cost's capitals and
+  // print's reminder). A designed text only (a kept one is the maker's), and
+  // before the plan and its receipt: the text applied is the text recorded.
+  const fields =
+    !pickedFit && frameTemplate && isMutateFrame(frameTemplate) && designed.fields.rules_text !== undefined
+      ? { ...designed.fields, rules_text: repairMutateText(designed.fields.rules_text) }
+      : designed.fields;
 
   const plan: CardFillJobPlan = {
     want: input.want,
-    fields: designed.fields,
+    fields,
     art_prompt: designed.art_prompt,
     style: (input.assembled ? input.assembled.artStyle : input.style)?.trim() || null,
     frame_template: frameTemplate ?? null,

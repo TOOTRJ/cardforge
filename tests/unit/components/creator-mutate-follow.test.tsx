@@ -353,6 +353,15 @@ describe("the follow, and a hand pick that ends it (owner answer 2)", () => {
     expect(await savedTemplate()).toBe("m15mutate");
   });
 
+  it("a colourless creature with no Artifact word: the Mutate line moves nothing — the frame's `c` is the artifact frame (owner 2026-12-09); the save's gate agrees", async () => {
+    renderForm();
+    await chip("Color identity", /^colorless/i);
+    await type("title", "Gemrazer");
+    await setArt();
+    await typeRules(`Mutate {3} ${MUTATE_REMINDER}\nReach`);
+    expect(await savedTemplate()).toBe("m15");
+  });
+
   it("Mutate picked by hand, a line added and cleared: the pick sticks", async () => {
     await newGreenCreature();
     await variation(/^Mutate/);

@@ -369,6 +369,7 @@ import { dfcAdoptionOffer } from "@/lib/cards/dfc-adopt";
 // The emblem kind (TODO 6.23): its entry values and the hidden rarity chips.
 import {
   EMBLEM_ENTRY_VALUES,
+  colorlessFrameFits,
   frameColorKeyForKind,
   isPlainSagaLook,
   kindHidesRarity,
@@ -2053,7 +2054,12 @@ export function CardCreatorForm({
     const current = normalizeFrameTemplate(getValues("frame_style.template"));
     const colorKey = pickFrameColorKey(getValues("color_identity"));
     const published = new Set(verifiedFrameKeys);
-    const available = (template: FrameTemplate) => isFrameComboAvailable(template, colorKey, published);
+    // …and only where the save's kind gate takes the card: the frame's `c`
+    // is the artifact frame, so a colourless creature with no Artifact word
+    // stays on M15 (COLORLESS_ARTIFACT_FRAMES — the frame's AI PR, owner
+    // 2026-12-09).
+    const words = { cardType: getValues("card_type"), supertype: getValues("supertype") };
+    const available = (template: FrameTemplate) => isFrameComboAvailable(template, colorKey, published) && colorlessFrameFits(template, colorKey, words);
     const step = stepMutateFollow({
       kind,
       template: current,

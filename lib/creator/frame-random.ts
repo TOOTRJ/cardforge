@@ -497,8 +497,9 @@ export function deckCardFrameRequest(cardType: CardType): FrameRequest {
  *     its words and text pick, as before.
  *
  *   - a MUTATE creature (TODO 4.7's mutate, its AI PR: its text opens with a
- *     Mutate line in the grammar, no Human) → `m15mutate`, the creator's
- *     new-card follow (stepMutateFollow).
+ *     Mutate line in the grammar, no Human, not a colourless non-artifact)
+ *     whose standard landing is M15 → `m15mutate`, the creator's new-card
+ *     follow (stepMutateFollow) — never off another dress the words chose.
  *
  * Where a look isn't verified, the standard's landing — as #568 saved it.
  */
@@ -557,18 +558,20 @@ export function resolveDeckCardFrame(
     return resolve(start ?? deckCardFrameRequest(cardType));
   }
 
+  // A snow card's look is the resolver's own (wordDressFor), as above.
+  const standard = resolve(deckCardFrameRequest(cardType));
   // A creature whose text opens with a Mutate line in the grammar (TODO 4.7's
   // mutate, its AI PR — owner Q8 (a): a design no maker picked a frame for
-  // follows as the creator's NEW creature does, stepMutateFollow) on the
-  // mutate dress where it is verified in the card's colour — else the
-  // standard's landing, as before.
-  if (cardType === "creature") {
+  // follows as the creator's NEW creature does, stepMutateFollow) moves on
+  // to the mutate dress where it is verified in the card's colour — but only
+  // FROM M15, as the random draw and the creator's follow do: an Artifact
+  // Creature's artifact frame, an Enchantment Creature's Nyx dress and a
+  // Snow creature's snow dress keep the standard's landing.
+  if (cardType === "creature" && standard === "m15") {
     const mutate = resolve(MUTATE_DRESS);
     if (mutate === MUTATE_DRESS) return mutate;
   }
-
-  // A snow card's look is the resolver's own (wordDressFor), as above.
-  return resolve(deckCardFrameRequest(cardType));
+  return standard;
 }
 
 /** True when a GENERATED card may land on `template` as far as the station
