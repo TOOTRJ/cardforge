@@ -145,6 +145,9 @@ import { withCreditedStep } from "@/lib/ai/credited-step";
 import { StationGapUnfilledError, sameStationShape, stationSaveFields } from "@/lib/ai/station-design";
 import { LevelerTextUnfitError, isLevelerStructureLine, sameLevelerShape } from "@/lib/ai/leveler-design";
 import { PrototypeTextUnfitError, isPrototypeStructureLine, samePrototypeShape } from "@/lib/ai/prototype-design";
+import { ClassCaseTextUnfitError, classCaseTextProblems, isClassStructureLine, sameClassCaseShape } from "@/lib/ai/class-case-design";
+import { designSymbolMeanings } from "@/lib/ai/own-symbols";
+import { classFrameSections } from "@/lib/cards/class-frame";
 import { printsPowerToughness, withSupertypeWord } from "@/lib/cards/card-display";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { isLevelerFrame } from "@/lib/cards/leveler-frame";
@@ -1009,7 +1012,7 @@ export type CreateCardJobResult =
    *  nothing charged), or the kind of a plan-time design failure
    *  (lib/ai/failure.ts) — nothing is reserved at plan time, so its message
    *  always says no credits were used. */
-  | { ok: false; error: string; code?: "STATION_TIER_UNFILLED" | "LEVELER_TEXT_UNFIT" | "PROTOTYPE_TEXT_UNFIT" | AiFailureKind };
+  | { ok: false; error: string; code?: "STATION_TIER_UNFILLED" | "LEVELER_TEXT_UNFIT" | "PROTOTYPE_TEXT_UNFIT" | "CLASS_CASE_TEXT_UNFIT" | AiFailureKind };
 
 /** A card or fill plan refused because the verified frame list couldn't be
  *  read (lib/cards/frame-list-unavailable.ts): before any AI call, nothing
@@ -1259,13 +1262,19 @@ export type CreateCardFillJobInput = {
 /**
  * A fill's text that came back out of the shape its frame draws — a station
  * card's empty tier left empty (STATION_TIER_UNFILLED), a leveler's levels
- * (LEVELER_TEXT_UNFIT), a prototype's Prototype line (PROTOTYPE_TEXT_UNFIT)
- * — as the plan's refusal: no job row, no step, so no credit is reserved,
+ * (LEVELER_TEXT_UNFIT), a prototype's Prototype line (PROTOTYPE_TEXT_UNFIT),
+ * a Class's levels or a Case's sections (CLASS_CASE_TEXT_UNFIT, TODO 4.5e
+ * PR 4) — as the plan's refusal: no job row, no step, so no credit is reserved,
  * settled or refunded, and the form is left as it was (the route answers
  * 422). Null for any other error.
  */
 function textShapeRefusal(error: unknown): CreateCardJobResult | null {
-  if (error instanceof StationGapUnfilledError || error instanceof LevelerTextUnfitError || error instanceof PrototypeTextUnfitError) {
+  if (
+    error instanceof StationGapUnfilledError ||
+    error instanceof LevelerTextUnfitError ||
+    error instanceof PrototypeTextUnfitError ||
+    error instanceof ClassCaseTextUnfitError
+  ) {
     return { ok: false, error: error.message, code: error.code };
   }
   return null;
@@ -1333,6 +1342,8 @@ export async function createCardFillJob(
       ? frameColorKeysOf(input.steer.card_type!, pickedFrame, verifiedKeys)
       : [pickFrameColorKey(input.locked.color_identity ?? [])]
     : [];
+  // A Class / Case frame picked (TODO 4.5e PR 4, owner Q2 (a)): its grammar.
+  const pickedClassFrame = pickedFrame ? classFrameSections(pickedFrame) : null;
   const brief = pickedFrame
     ? frameBrief(
         pickedFrame,
@@ -1398,6 +1409,9 @@ export async function createCardFillJob(
           variety,
           avoidTypes,
           ...(briefNow ? { frameBrief: briefNow } : {}),
+          // A Class / Case frame picked (TODO 4.5e PR 4): the design is
+          // linted and judged in print's grammar.
+          ...(pickedClassFrame ? { classFrame: pickedClassFrame } : {}),
           ...(input.assembled ? { assembled: true } : {}),
           ...(ownSymbols.length > 0 ? { ownSymbols } : {}),
         });
@@ -1412,10 +1426,24 @@ export async function createCardFillJob(
               // give it (Nyx for an Enchantment Creature, the text box for a
               // token with text) and the maker is told (frame_notice); one
               // no frame can dress is refused. All before any charge.
+              // …and on a Class / Case frame (TODO 4.5e PR 4, the #893
+              // check) only a text in PRINT's grammar — no error of the
+              // lint (classCaseTextProblems; the landing gate reads the
+              // same, generatedClassFrameFits): the redo is told the
+              // problems, and a design still out of it is kept off the frame
+              // with the reason, or refused — at plan time, before any charge.
               acceptable: (result: DesignedFill) => {
                 const fit = fitOf(result.fields);
-                if (!fit.exact && designs === 1) redoNote = frameRedoNote(pickedFrame, fit.notice);
-                return fit.exact;
+                // (fit.exact already holds the text to print's grammar —
+                // resolveGeneratedFrame's gate; the problems, read with the
+                // owner's symbols, are what the redo is told.)
+                const problems = pickedClassFrame ? classCaseTextProblems(faceOf(result.fields).rulesText, pickedClassFrame, designSymbolMeanings(ownSymbols)) : [];
+                const exact = fit.exact && problems.length === 0;
+                if (!exact && designs === 1) {
+                  redoNote = frameRedoNote(pickedFrame, fit.notice);
+                  if (problems.length > 0) redoNote = `${redoNote} Its rules text must be fixed: ${problems.join(" ")}`;
+                }
+                return exact;
               },
               fallbackAcceptable: (result: DesignedFill) => fitOf(result.fields).frame !== null,
             }
@@ -2716,6 +2744,12 @@ export const REMIX_LEVELER_SHAPE_LOST =
 export const REMIX_PROTOTYPE_SHAPE_LOST =
   "The new name changed this card's Prototype line — retry this card.";
 
+/** A Class / Case remix whose new name made, unmade or rewrote a level line,
+ *  the Class reminder or a Case's To solve / Solved words (TODO 4.5e PR 4,
+ *  owner Q14 (a)): failed before the art, refunded. */
+export const REMIX_CLASS_CASE_SHAPE_LOST =
+  "The new name changed this card's levels or sections — retry this card.";
+
 async function runDeckRemixStep(
   userId: string,
   job: GenerationJobRow,
@@ -2940,7 +2974,9 @@ async function executeDeckRemixStep(
   // (On the leveler frame, TODO 4.5e PR 2, the LEVEL, P/T and Level up
   // lines hold no name and are never renamed: isLevelerStructureLine — nor,
   // on the Prototype frame, TODO 4.7, the Prototype line:
-  // isPrototypeStructureLine.)
+  // isPrototypeStructureLine — nor, on a Class frame, TODO 4.5e PR 4, the
+  // reminder and the level lines: isClassStructureLine.)
+  const remixClassSections = classFrameSections(mechanics.frame_template);
   const named = applyRemixNames(
     mechanics,
     identity,
@@ -2948,7 +2984,9 @@ async function executeDeckRemixStep(
       ? { keepLine: isLevelerStructureLine }
       : isPrototypeFrame(mechanics.frame_template)
         ? { keepLine: isPrototypeStructureLine }
-        : {},
+        : remixClassSections === "levels"
+          ? { keepLine: isClassStructureLine }
+          : {},
   );
   if (!named.ok) {
     return { ...step, status: "failed", error: named.error };
@@ -2999,6 +3037,13 @@ async function executeDeckRemixStep(
   // one of another line fails here.
   if (isPrototypeFrame(mechanics.frame_template) && !samePrototypeShape(mechanics.rules_text, named.rules_text)) {
     return { ...step, status: "failed", error: REMIX_PROTOTYPE_SHAPE_LOST };
+  }
+  // …and one on a CLASS or CASE frame (TODO 4.5e PR 4, owner Q14 (a)): its
+  // reminder and level lines, or its To solve / Solved words, byte for byte
+  // — a new name that made, unmade or rewrote one fails here.
+  const savedClassSections = classFrameSections(mechanics.frame_template);
+  if (savedClassSections && !sameClassCaseShape(mechanics.rules_text, named.rules_text, savedClassSections)) {
+    return { ...step, status: "failed", error: REMIX_CLASS_CASE_SHAPE_LOST };
   }
 
   // ---- The frames the card SAVES on, decided BEFORE any art (owner Round

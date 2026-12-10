@@ -6052,22 +6052,65 @@ which `case/c` is since PR 3: `case/2015` names it exact once `case/c` is
 verified (the `case/colourless` hold of PR 1 is gone). The borderless
 one-offs stay `borderless/layout` (4.38).
 
-**The AI** is taught neither frame until PR 4 (owner decision 6 as ruled
-after the #858 check): the dialog never offers them (`aiFrameOptions`), no
-other frame's brief names Class or Case (`CLASS_CASE_WORDS`, left out of
-`frameBrief`'s subtype list: every brief is main's), and no per-field fill
-writes a Class's or a Case's rules text (`CLASS_CASE_UNFILLED_FIELDS` —
-the Text step offers the flavor alone there). No AI path LANDS a card on either
-frame in PR 1 (the #858 check, round 3): `resolveGeneratedFrame` (the card
-job, the deck AI, fills) and `remixFrameFor` (a remix of a printing) read
-the verified combos without them (`withoutClassCaseFrames`), so a design
-that says Class lands where main's did — held to main's answers by
-`tests/unit/ai/fixtures/class-case-ai-main.json`. A remix of the maker's OWN
-Class or Case keeps its frame only through the save's gates and the grammar
-(`ownCardRemixFrame`: `classFrameFits` on its text), else the default
-landing. A Card Idea whose text is outside the grammar moves a new card off
-the frame to its base (an edit or a remix keeps its own text). The guard
-stays for PR 4: `classFrameFits` keeps a text outside the grammar off them.
+**The AI** (PR 4, `lib/ai/class-case-design.ts`; the owner's sixteen
+answers of 2026-12-09, all as recommended): the AI dialog lists `class`,
+`case` and their textured looks as the Enchantment kind's FRAMES (Q2, the
+station's pattern — no kind chip), in print's colours only
+(`classLookColourFits`: a Case one colour or colourless, never gold; a
+textured look one colour). The grammar is told in those frames' briefs
+alone (`CLASS_SHAPE_RULES` / `CASE_SHAPE_RULES` in `frameBrief`): a Class's
+reminder, exactly print's three levels (Q4) with their costs in the card's
+colours, rising; a Case's own ability, To solve with its reminder, Solved.
+The model answers the one `rules_text` (Q7, no structured field). A slot
+on one of the frames (`DesignSlot.classFrame`) is spelt before the lint —
+`repairClassCaseText`: level lines respelt "{cost}: Level N" and numbered
+by place, the reminder put first, a Case's words respelt, its sections in
+print's order, the solve reminder added; never a level, a cost or a section
+made up — then linted (errors: no / not two level lines, a level line with
+no cost, a level with no ability, the numbers, a Creature word, the
+subtype, a Case without both sections or with two colours; warnings: the
+reminders, a level cost off the card's colours, a level 3 no dearer) and
+judged with `CLASS_CASE_JUDGE_RULE`. Every other slot's prompt, lint and
+judge are main's. `withoutClassCaseFrames` is gone: `resolveGeneratedFrame`
+lands a design on a Class / Case frame only with a text in PRINT's grammar
+(`generatedClassFrameFits`: no error of the lint — stricter than the
+creator's and the import's `classFrameFits`; the #893 check: a fourth
+level, a level line with no cost or an empty To solve stays off the
+frame, and the frame-first fill redoes it once with the problems, then
+keeps it on its base with the reason — `frameMoveNotice` names the card
+type, the colour or the text, whichever kept it off, an empty To solve or
+Solved its own; a level cost may name the maker's own `{*CODE}` symbol: the
+lint and the fill read it with the owner's meanings, the landing gate as a
+valid token), no Creature word and
+print's colours, and a NEW card on
+its TEXTURED look where verified in its one colour (Q5, the creator's
+switch) — a plain look asked for by name sticks. Another frame's brief
+names Class / Case only where the word would really move the card (Q3: an
+enchantment on M15 or the Nyx dress, the dress or its textured look
+published in a colour the design may have). The per-field rules fill is
+offered on the frames (Q6): the creator sends `class_text` / `case_text`,
+the structure (a Class's reminder and two level lines, a Case's words, order
+and solve reminder) is kept byte for byte and the parts are written — a
+level line with no cost yet takes the designed one — and a card with one
+level line, three or more, or one Case section of the two, or an answer out
+of shape after the judge — or one with no own ability for a Case whose
+stored text has one — is refused at PLAN time (`CLASS_CASE_TEXT_UNFIT`,
+nothing charged); a written condition sits one space before the kept solve
+reminder, read with its spacing folded (`splitSolveReminder`), and a
+section's words with no space after them gain one before the text; the
+form sets print typography on the parts alone (`mapClassCaseParts`). A remix of a printing lands where its import lands
+(Q14, `remixFrameFor`); the renaming never touches a Class's reminder or
+level lines (`isClassStructureLine`) and a renamed text whose structure
+moved — a Case's section words included — fails the step before the art,
+refunded (`sameClassCaseShape` → `REMIX_CLASS_CASE_SHAPE_LOST`). A remix of
+the maker's OWN Class or Case keeps its frame only through the save's gates
+and the grammar (`ownCardRemixFrame`). Card Ideas keep PR 1's rules (Q15):
+an idea outside the grammar moves a new card off the frame to its base (an
+edit or a remix keeps its own text). Held by
+`tests/unit/ai/class-case-ai.test.ts` (every AI landing of the PR 1 matrix
+against main's `fixtures/class-case-ai-main.json`: each move onto a
+Class / Case look, of a design in the grammar), `class-case-design*.test.ts`
+and `class-case-jobs.test.ts`.
 
 **The two-colour Class** (PR 2, owner decision 10a — an addition each card
 opts into, `frame_style.twoColor`): `class/<pair>`, the ten gold-split pair
@@ -6197,10 +6240,10 @@ any of the four templates' new pieces (the textured looks are new
 templates, needing no bump; `case/c`'s bump, v79, re-bakes a colourless
 Case alone and its stand-in tick publishes nothing), and the pairs and the stamp are new switches
 each card opts into (a new card starts with them on, an import follows its
-printing). The AI is taught none of them until PR 4 (the designer and its
-lint): `classnyx` / `casenyx` are Class / Case frames by their profile
-(`classText`), so `aiFrameOptions`, `withoutClassCaseFrames` and the
-per-field fill leave them out as they do the plain ones.
+printing). The AI is taught them with the plain frames (PR 4, above):
+`classnyx` / `casenyx` are Class / Case frames by their profile
+(`classText`), offered in one colour each, and a new AI Class / Case starts
+on them where verified.
 
 ### The mutate frame (4.7's mutate)
 
@@ -6425,9 +6468,10 @@ on the SERVER (`locked.mutate_text`, `mergeMutateFill` in lib/ai/
 card-fill.ts, as the station's and the leveler's), so the fill's receipt is
 the text the creator receives and the save's `ai_fields` claim holds; the
 creator converts the box alone, and a fill never moves the card onto or off
-the frame. The Class and Case frames' pattern: the AI dialog
-never offers it (`aiFrameOptions`), and `resolveGeneratedFrame` and
-`remixFrameFor` read the verified combos without it (`withoutMutateFrame`).
+the frame. The pattern the Class and Case frames followed until their AI
+PR: the AI dialog never offers it (`aiFrameOptions`), and
+`resolveGeneratedFrame` and `remixFrameFor` read the verified combos
+without it (`withoutMutateFrame`).
 
 **Fuse** is its own build after this one (answer 10); until it ships the
 2015 fuse printings land nearest on split under the `fuse` gap (#860), and
