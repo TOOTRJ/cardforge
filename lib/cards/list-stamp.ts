@@ -174,7 +174,6 @@ export const LIST_STAMP_M15_TEMPLATES: readonly FrameTemplate[] = [
   "extendedartprepare",
   "extendedartub",
   "extendedartubland",
-  "extendedartubvehicle",
   "extendedartnyx",
   "extendedartsnow",
   "m15fullartland",
@@ -201,6 +200,9 @@ export const LIST_STAMP_M15_TEMPLATES: readonly FrameTemplate[] = [
   // under the stamp (the pack's bottom rows are the regular pack's) — after the
   // transform walker front, last for the same reason.
   "m15pwtall",
+  // The extended-art Universes Beyond Vehicle (a 4.25 follow-up):
+  // extendedartub's foot, black under the stamp — last for the same reason.
+  "extendedartubvehicle",
 ];
 
 /** The older frames' looks (the tab), declared on these PROFILES entries:

@@ -240,7 +240,8 @@ describe("imports follow the printing (the registry's ub/extendedart rule)", () 
       expect(match.onceVerified, key).toBe("extendedartubvehicle");
       const patch = mapScryfallToFormPatch(printing(key));
       expect(finalizeImportMatch(patch, EVERY).frame_template, key).toBe("extendedartubvehicle");
-      expect(finalizeImportMatch(patch, NO_UBX).frame_template, key).not.toMatch(/^extendedartub/);
+      const noVehicleDress = new Set([...NO_UBX].filter((k) => !k.startsWith("extendedartubvehicle/")));
+      expect(finalizeImportMatch(patch, noVehicleDress).frame_template, key).not.toMatch(/^extendedartub/);
     }
     // A layout or a double-faced card keeps its own body.
     for (const key of ["fin-513", "fic-173"]) {

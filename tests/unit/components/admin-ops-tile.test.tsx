@@ -93,7 +93,7 @@ describe("AdminOpsTile", () => {
     expect(section.textContent).toContain(`4/${combos.toLocaleString("en-US")}`);
     expect(screen.getByTestId("admin-ops-frames-current").textContent).toBe("2 verified and current");
     expect(screen.getByTestId("admin-ops-frames-stale").textContent).toBe("2 need re-verification");
-    expect(screen.getByTestId("admin-ops-frames-unverified").textContent).toBe(`${combos - 4} unverified`);
+    expect(screen.getByTestId("admin-ops-frames-unverified").textContent).toBe(`${(combos - 4).toLocaleString("en-US")} unverified`);
     expect(within(section).getByRole("link", { name: /Checklist/ }).getAttribute("href")).toBe("/admin/frame-compare");
     const chips = within(screen.getByTestId("admin-ops-reverify")).getAllByRole("link");
     expect(chips.map((a) => a.getAttribute("href")).sort()).toEqual([

@@ -245,10 +245,10 @@ describe("the rule moves the extended-art Universes Beyond Vehicles' landing and
       }
     }
     expect(changed).toEqual([]);
-    // The fixture's 14, the reference fixture's six references and PIP #964
-    // / WHO #1046 in 4.25's extended-art fixture — and every one of them
-    // moves once the frame is verified.
-    expect(taken).toBe(22);
+    // The fixture's 14, the reference fixture's eight references and PIP
+    // #964 / WHO #1046 in 4.25's extended-art fixture — and every one of
+    // them moves once the frame is verified.
+    expect(taken).toBe(24);
     expect(moved.size).toBe(taken);
   }, 1_800_000);
 });
