@@ -230,9 +230,10 @@ describe("framesForKind", () => {
       "m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall",
       "extendedart", "m15textless",
     ]);
-    // 4.33's borderless planeswalkers; the tall one is a row dress (the
-    // pickers hide it, isRowDress).
-    expect(skinsFor("planeswalker")).toEqual(["m15borderlesspw", "m15borderlesspwtall"]);
+    // The bordered walker's tall box (TODO 4.7's tall walker) and 4.33's
+    // borderless planeswalkers; each tall one is a row dress (the pickers
+    // hide it, isRowDress).
+    expect(skinsFor("planeswalker")).toEqual(["m15pwtall", "m15borderlesspw", "m15borderlesspwtall"]);
     // A standard with its own geometry and no skin set stays bare.
     expect(skinsFor("battle")).toEqual([]);
   });

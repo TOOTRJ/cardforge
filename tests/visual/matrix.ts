@@ -1182,6 +1182,8 @@ const NO_ART_CASES: readonly [FrameTemplate, VisualColour][] = [
   ["m15token", "c"],
   ["m15tokentext", "c"],
   ["m15pw", "c"],
+  // (…and its tall twin's see-through c, TODO 4.7's tall walker.)
+  ["m15pwtall", "c"],
   ["nyx", "w"],
   ["fullart", "g"],
   // The see-through flip/c (layout v38, TODO 4.21a): no under-frame layer
@@ -2993,6 +2995,14 @@ export function visualCases(): VisualCase[] {
   add("m15borderlesspw", "planeswalker", "b", "short", { suffix: "@stamp-always", row: stampRow("m15borderlesspw", "oval", { rarity: "uncommon" }) });
   add("m15borderlesspw", "planeswalker", "u", "long", { suffix: "@stamp-arch", row: stampRow("m15borderlesspw", "auto", { rarity: "mythic", rules_text: WALKER_STAMP_ARCH_ROWS, face_content: null }) });
   add("m15borderlesspwtall", "planeswalker", "g", "long", { suffix: "@stamp-arch", row: stampRow("m15borderlesspwtall", "auto", { rarity: "mythic", rules_text: WALKER_STAMP_ARCH_ROWS_TALL, face_content: null }) });
+  // The bordered tall walker (TODO 4.7's tall walker): the loops above bake it
+  // with the sample's three rows; these are the rows it exists for — four
+  // (a static line and three abilities, as plain text and as rows), five,
+  // and four under the stamp's arch.
+  add("m15pwtall", "planeswalker", "u", "long", { suffix: "@tall-rows", row: { rules_text: WALKER_STAMP_ARCH_ROWS_TALL, face_content: null } });
+  add("m15pwtall", "planeswalker", "r", "long", { suffix: "@tall-rows-hd", preset: "hd", row: { rules_text: WALKER_TALL_ROWS, face_content: WALKER_TALL_FACE } });
+  add("m15pwtall", "planeswalker", "b", "long", { suffix: "@tall-rows-five", row: { rules_text: WALKER_TALL_ROWS_FIVE, face_content: null } });
+  add("m15pwtall", "planeswalker", "g", "long", { suffix: "@stamp-arch", row: stampRow("m15pwtall", "auto", { rarity: "mythic", rules_text: WALKER_STAMP_ARCH_ROWS_TALL, face_content: null }) });
   add("m15borderlesspw", "planeswalker", "u", "short", { suffix: "@stamp-triangle", row: stampRow("m15borderlesspw", "triangle", { rarity: "mythic" }) });
   add("m15borderlesspw", "planeswalker", "r", "long", {
     suffix: "@stamp-collector-hd",
@@ -3569,6 +3579,8 @@ export function visualCases(): VisualCase[] {
 // …and the station frame (TODO 4.27a): the parents' notch over the cut masters.
 export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "m15snow", "m15devoid", "m15pw",
+  // TODO 4.7's tall walker: m15pw's notch over the tall masters' bars.
+  "m15pwtall",
   // TODO 4.27a step 2: the Spacecraft's extended-art dress (M15's bottom border).
   "extendedartstation",
   // TODO 4.5e: the leveler frame (M15's notch over its last band).
@@ -3720,6 +3732,24 @@ export const WALKER_STAMP_ARCH_ROWS =
 /** …and on the tall frame (four rows). */
 export const WALKER_STAMP_ARCH_ROWS_TALL =
   "Creatures you control have ward 1.\n+1: Scry 2.\n−3: Return target creature card from your graveyard to your hand.\n−8: You get an emblem with \"Whenever you cast a spell, copy it. You may choose new targets for the copy, and creatures you control get +2/+2 and gain flying, vigilance and trample.\"";
+/** Four abilities on the bordered tall walker (m15pwtall), as the text and as
+ *  the structured rows a save writes beside it. */
+const WALKER_TALL_ROWS =
+  "+1: Create a 1/1 red Elemental creature token with haste.\n+1: Exile the top card of your library. You may play it this turn.\n−3: Deal 3 damage to any target.\n−7: You get an emblem with \"Whenever you cast an instant or sorcery spell, this emblem deals 2 damage to any target.\"";
+const WALKER_TALL_FACE: CardRowForBake["face_content"] = {
+  v: 1,
+  loyalty: {
+    abilities: [
+      { cost: "+1", text: "Create a 1/1 red Elemental creature token with haste." },
+      { cost: "+1", text: "Exile the top card of your library. You may play it this turn." },
+      { cost: "-3", text: "Deal 3 damage to any target." },
+      { cost: "-7", text: "You get an emblem with \"Whenever you cast an instant or sorcery spell, this emblem deals 2 damage to any target.\"" },
+    ],
+  },
+};
+/** Five rows: a static line and four abilities. */
+const WALKER_TALL_ROWS_FIVE =
+  "Spells you cast cost {1} less to cast.\n+2: Draw a card.\n+1: Tap target creature.\n−2: Return target nonland permanent to its owner's hand.\n−9: Take an extra turn after this one.";
 
 export const STAMP_ARCH_RULES =
   "Flying, vigilance, deathtouch, lifelink, haste\nWhenever Kesh attacks, each opponent loses 2 life and you gain 2 life. Then if an opponent has 10 or less life, exile the top card of their library and you may play it this turn.\nWhenever a creature you control dies, draw a card, then discard a card unless you control a Phyrexian.\n{2}{B}: Kesh gets +2/+2 until end of turn. Activate only once each turn. The ancient ward endures beyond the last ember of the forge and every";

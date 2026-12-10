@@ -308,6 +308,7 @@ import {
   followTokenName,
   followTokenTextBox,
   followWalkerRows,
+  walkerRowsFrameWhere,
   walkerRowCount,
   TALL_WALKER_MIN_ROWS,
   supertypeEnteringToken,
@@ -385,6 +386,8 @@ import {
 } from "@/lib/creator/token-frame-auto";
 import { defaultSagaFrameIn, isSagaLookFrame, isSagaLookToReturnTo, newSagaFrame, sagaLookToReturnTo } from "@/lib/creator/saga-frame-auto";
 import { colorChoiceOf } from "@/lib/creator/color-choice";
+import { walkerPairOf, walkerTallAvailable } from "@/lib/creator/walker-tall";
+import { walkerRowTwinsOf } from "@/lib/cards/walker-row-twins";
 import { classLookAvailable, classLookBase, classLookFor, defaultClassFrameIn, newClassFrame } from "@/lib/creator/class-frame-auto";
 import { editFrameFollow } from "@/lib/creator/edit-frame-follow";
 import { archTallStandIn, m20TokenHeightOf, m20TokenTwinWithoutNyx, tokenHeightOf, tokenTemplate } from "@/lib/cards/token-height";
@@ -2760,28 +2763,40 @@ export function CardCreatorForm({
   const walkerTall =
     walkerRowCount({ editorRows: watched.loyalty_abilities, rulesText: watched.rules_text }) >=
     TALL_WALKER_MIN_ROWS;
-  const lastWalkerTallRef = useRef(walkerTall);
+  // …and the colour (TODO 4.7's tall walker, the #896 check R2): the tall
+  // box is taken only where it is verified in the card's colour key, and a
+  // colour picked where it isn't brings the card back to the regular box —
+  // which STANDS IN for it there, silently (walkerRowsFrameWhere: no toast,
+  // the card keeps its frame and its colour, as before the tall box).
+  // …and the pair the card wears or will wear (walkerPairOf: its colours'
+  // pair, or a Multicolor card's cost pair with the switch on — the #896
+  // re-check R4): a two-colour walker wears m15pw's pair dress whatever the
+  // order it was built in, the tall box drawing none yet.
+  const walkerColorKey = pickFrameColorKey(watched.color_identity);
+  const walkerFollowKey = walkerFollowKeyOf(walkerTall, watched.color_identity, watched.frame_style?.twoColor === true, watched.cost);
+  const lastWalkerTallRef = useRef(walkerFollowKey);
   const walkerRowsPinnedRef = useRef(false);
   useEffect(() => {
-    if (lastWalkerTallRef.current === walkerTall) return;
-    lastWalkerTallRef.current = walkerTall;
+    if (lastWalkerTallRef.current === walkerFollowKey) return;
+    lastWalkerTallRef.current = walkerFollowKey;
     if (isEdit || !isDirty || kind !== "planeswalker" || tokenFramePinned || walkerRowsPinnedRef.current) return;
     const current = normalizeFrameTemplate(getValues("frame_style.template"));
     const next = followWalkerRows({
       kind,
       template: current,
       rows: walkerRowCount({ editorRows: getValues("loyalty_abilities"), rulesText: getValues("rules_text") }),
+      available: (template) =>
+        walkerTallAvailable(template, {
+          colorKey: pickFrameColorKey(getValues("color_identity")),
+          verifiedKeys: new Set(verifiedFrameKeys),
+          colors: getValues("color_identity"),
+          twoColor: getValues("frame_style.twoColor") === true,
+          cost: getValues("cost"),
+        }),
     });
     if (!next) return;
-    const colorKey = pickFrameColorKey(getValues("color_identity"));
-    if (!isFrameComboAvailable(next, colorKey, new Set(verifiedFrameKeys))) {
-      toast.info(
-        `${describeFrame(next)} isn't verified in ${colorWord(colorKey)} yet — keeping ${describeFrame(current)}.`,
-      );
-      return;
-    }
     setValue("frame_style.template", next, { shouldDirty: true });
-  }, [kind, walkerTall, isEdit, isDirty, tokenFramePinned, getValues, setValue, verifiedFrameKeys]);
+  }, [kind, walkerFollowKey, isEdit, isDirty, tokenFramePinned, getValues, setValue, verifiedFrameKeys]);
   /** An import or an AI fill that wrote the card's frame AND its text:
    *  that frame stands — the follow starts again from here, automatic (or,
    *  for the admin walk-through's combo under test, `manual`). The same for
@@ -2830,9 +2845,12 @@ export function CardCreatorForm({
     // on or off the token's Nyx dress (TODO 4.51).
     tokenNyxFollowedRef.current = false;
     lastTokenColorKeyRef.current = pickFrameColorKey(getValues("color_identity"));
-    lastWalkerTallRef.current =
-      walkerRowCount({ editorRows: getValues("loyalty_abilities"), rulesText: getValues("rules_text") }) >=
-      TALL_WALKER_MIN_ROWS;
+    lastWalkerTallRef.current = walkerFollowKeyOf(
+      walkerRowCount({ editorRows: getValues("loyalty_abilities"), rulesText: getValues("rules_text") }) >= TALL_WALKER_MIN_ROWS,
+      getValues("color_identity"),
+      getValues("frame_style.twoColor") === true,
+      getValues("cost"),
+    );
     walkerRowsPinnedRef.current = manual;
     // …and the fuse dress's follow (TODO 4.7's fuse): the card's frame
     // stands for the halves it came with.
@@ -3676,7 +3694,31 @@ export function CardCreatorForm({
                 : normalizeFrameTemplate(currentTemplate);
               return frame && isFrameComboAvailable(frame, colorKey, verifiedFrameSet) ? frame : null;
             }
-          : undefined;
+          : kind === "planeswalker" && !isRevise && walkerRowTwinsOf(normalizeFrameTemplate(currentTemplate)) !== null
+            ? (colorKey) =>
+                // A walker on a box with two heights (TODO 4.7's tall walker,
+                // the #896 check R2 — and the borderless pair, 4.33): the
+                // height its rows pick in that colour, the regular box
+                // standing in where the tall one isn't verified there — so
+                // the tall box never locks a colour the regular box is
+                // verified in (the follow moves the card there).
+                walkerRowsFrameWhere(
+                  kind,
+                  normalizeFrameTemplate(currentTemplate),
+                  walkerRowCount({ editorRows: watched.loyalty_abilities, rulesText: watched.rules_text }),
+                  (template) =>
+                    walkerTallAvailable(template, {
+                      colorKey,
+                      verifiedKeys: verifiedFrameSet,
+                      // (The card's own colours in its own key — a pair stays
+                      // a pair — else that chip's; and the cost, whose pair a
+                      // Multicolor walker will wear: walkerPairOf.)
+                      colors: colorKey === walkerColorKey ? watched.color_identity : [colorIdentityForKey(colorKey)],
+                      twoColor: watched.frame_style?.twoColor === true,
+                      cost: watched.cost,
+                    }),
+                )
+            : undefined;
   /** Where colorPickFrameFor has none in a colour, the frame that colour
    *  would need — the one the switch lands on once it is verified there —
    *  for the words that say why (#890's check, R4): never the frame the
@@ -6101,6 +6143,7 @@ export function CardCreatorForm({
     parseSubtypes(watched.subtypes_text),
     watched.supertype,
   );
+  const editTwoColor = watched.frame_style?.twoColor === true;
   const editFollowNext = useStableValue(
     isEdit && card
       ? {
@@ -6126,9 +6169,12 @@ export function CardCreatorForm({
             colorIdentity: card.color_identity,
             verifiedKeys: publishedFrameSet,
             framePreview: card.frame_preview === true,
+            // (The two-colour switch as the edit leaves it, as the save reads
+            // it: a walker on m15pw's pair dress keeps it.)
+            twoColor: editTwoColor,
           })
         : null,
-    [editFollowNext, card, publishedFrameSet],
+    [editFollowNext, card, publishedFrameSet, editTwoColor],
   );
   const lastEditUnverifiedRef = useRef<FrameTemplate | null>(null);
   useEffect(() => {
@@ -7855,4 +7901,17 @@ function CardGeneratingOverlay({
       </span>
     </div>
   );
+}
+
+/** The walker row follow's key (TODO 4.7's tall walker): it runs again when
+ *  the rows cross four, the colour key changes, or the pair the card wears
+ *  or will wear does (walkerPairOf — a pair picked, the switch, a cost pair
+ *  on a Multicolor card). */
+function walkerFollowKeyOf(
+  tall: boolean,
+  colors: readonly ColorIdentity[] | null | undefined,
+  twoColor: boolean,
+  cost: string | null | undefined,
+): string {
+  return `${tall}|${pickFrameColorKey(colors ?? [])}|${walkerPairOf({ colors, twoColor, cost }) ?? "-"}`;
 }

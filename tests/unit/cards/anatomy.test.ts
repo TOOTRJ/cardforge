@@ -654,7 +654,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
   // …and the station frame's two entries (TODO 4.27a): the parents' notch; the Universes Beyond three (4.25): the triangle's.
   // …and the borderless family (4.9d): its own lifted arch, its walkers too (owner Round 70).
   // …and the Lord of the Rings scroll (4.11): the pack's own triangle piece.
-  const STAMP_TEMPLATES = ["m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "extendedartstation", "m15borderlessstation", "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15borderlesspw", "m15borderlesspwtall", "m15snow", "m15devoid", "m15pw", "lotrscroll",
+  const STAMP_TEMPLATES = ["m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "extendedartstation", "m15borderlessstation", "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15borderlesspw", "m15borderlesspwtall", "m15snow", "m15devoid", "m15pw", "m15pwtall", "lotrscroll",
     // …and the Zendikar Rising hedron showcase (TODO 4.11): the notch split off its own masters.
     "fullart",
     // …and the saga creature (TODO 4.5d): the Universes Beyond triangle's piece.

@@ -40,8 +40,9 @@ import {
   typeWordFrameFits,
   typeWordFrameFor,
   walkerRowCount,
-  walkerRowsFrameFits,
+  walkerRowsFrameFitsWhere,
   walkerRowsFrameFor,
+  rowDressBaseFor,
   isPickOnlyFrame,
   type FrameChoice,
   type TokenFrameFace,
@@ -65,6 +66,7 @@ import { withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import { parseStationText } from "@/lib/cards/station";
 import type { BasicLandFace } from "@/lib/cards/watermark";
 import { verifiedKeysForType } from "@/lib/cards/frame-availability";
+import { walkerTallDropsPair } from "@/lib/creator/walker-tall";
 
 export type FrameRequest = FrameTemplate | "random" | undefined;
 
@@ -233,6 +235,8 @@ export function resolveGeneratedFrame(input: {
     }),
   };
   const rows = walkerRowCount({ rulesText: face?.rulesText });
+  // (The design's colours as a pair, the switch as the save stamps it.)
+  const walkerPair = { colors: colorIdentity, twoColor: true };
   const typed = choices.filter(
     (choice) =>
       choice.availableColorKeys.includes(colorKey as never) &&
@@ -286,8 +290,25 @@ export function resolveGeneratedFrame(input: {
       // card that isn't an artifact — asked for by name or at random.
       colorlessFrameFits(choice.template, colorKey, type) &&
       // The borderless planeswalker's tall box is for four rows or more,
-      // the regular one for fewer (4.33): a gate, like the type words.
-      walkerRowsFrameFits(kind, choice.template, rows),
+      // the regular one for fewer (4.33): a gate, like the type words. The
+      // regular box still dresses four rows while its tall twin isn't
+      // published in the card's colour (TODO 4.7's tall walker: m15pw,
+      // until m15pwtall is ticked — what every walker wore before it).
+      // …and never onto a tall box that would drop the pair dress the save
+      // stamps on the regular one (TODO 4.7's tall walker, the #896
+      // re-check R1: a new card's two-colour switch starts on, and
+      // newCardFrameStyle keeps it where the frame draws pairs — m15pw's
+      // walker pairs; the tall box's are a later step): a two-colour walker
+      // stays on m15pw, its rows set shorter, as on main.
+      !walkerTallDropsPair(choice.template, walkerPair) &&
+      walkerRowsFrameFitsWhere(
+        kind,
+        choice.template,
+        rows,
+        (template) =>
+          choices.some((c) => c.template === template && c.availableColorKeys.includes(colorKey as never)) &&
+          !walkerTallDropsPair(template, walkerPair),
+      ),
   );
   const has = (template: FrameTemplate) => typed.some((choice) => choice.template === template);
   // A plain Class / Case frame stands for its textured look too (TODO 4.5e
@@ -427,6 +448,9 @@ export function resolveGeneratedFrame(input: {
     // would hide it (the textless height) or leave an empty box — the pool
     // below picks a published frame the text fits.
     const standIn = archTallStandIn(wanted);
+    // …and a walker's tall box not published in the colour: its regular
+    // twin stands in (walkerRowsFrameFitsWhere, TODO 4.7's tall walker).
+    const walkerStandIn = rowDressBaseFor(kind, wanted);
     // A Class / Case lands on its textured look where it is published
     // (owner Q5 (a)) — but a PLAIN Class / Case asked for by name sticks,
     // and so does the look it wore when the words move it to the other one.
@@ -434,6 +458,7 @@ export function resolveGeneratedFrame(input: {
     const match =
       typed.find((choice) => choice.template === look) ??
       (standIn ? typed.find((choice) => choice.template === standIn) : undefined) ??
+      (walkerStandIn !== wanted ? typed.find((choice) => choice.template === walkerStandIn) : undefined) ??
       (isM20TokenTemplate(asked) ? undefined : typed.find((choice) => choice.template === asked));
     // A frame that prints no text (a `textless` profile — the textless promo
     // pair since layout v58) is asked for by name only while the designed
