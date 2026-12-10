@@ -29,7 +29,9 @@ export type ColorChoice = {
   reachable: boolean;
   /** What refuses the pick (null: open) — the frame the colour would need
    *  and the key it is checked in, for the words that say why. */
-  refusedOn: { frame: FrameTemplate; key: string } | null;
+  /** `otherFace`: refused by a two-faced saga's BACK (the frame named is
+   *  the back's body), which another front frame can't clear. */
+  refusedOn: { frame: FrameTemplate; key: string; otherFace?: true } | null;
 };
 
 export function colorChoiceOf(input: {
@@ -70,7 +72,7 @@ export function colorChoiceOf(input: {
     refusedOn = { frame, key: drawnKey };
   } else if (!own) {
     const other = input.otherFaceFor?.(input.colors) ?? null;
-    if (other !== null && !isFrameComboAvailable(other, key, input.verifiedKeys)) refusedOn = { frame: other, key };
+    if (other !== null && !isFrameComboAvailable(other, key, input.verifiedKeys)) refusedOn = { frame: other, key, otherFace: true };
   }
   return { frame, drawnKey, reachable: refusedOn === null, refusedOn };
 }

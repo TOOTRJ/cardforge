@@ -424,7 +424,7 @@ describe("a two-faced saga is judged on BOTH faces — its back wears the front'
     const button = switchButton()!;
     expect(button.getAttribute("aria-disabled")).toBe("true");
     expect(document.getElementById(button.getAttribute("aria-describedby")!)?.textContent).toBe(
-      `${describeFrame("m15dfcback")} isn't verified in blue yet — pick another frame on the Card step to switch.`,
+      `The back face's ${describeFrame("m15dfcback")} isn't verified in blue yet — give the back face its own colour, or make the saga one face, to switch.`,
     );
     await click(button);
     expect(colours()).toEqual(["white"]);

@@ -3735,7 +3735,12 @@ export function CardCreatorForm({
       plainLandMaster: watched.frame_style?.plainLandMaster === true ? true : undefined,
     });
     if (!choice.refusedOn) return null;
-    return `${describeFrame(choice.refusedOn.frame)} isn't verified in ${colorWord(choice.refusedOn.key)} yet — pick another frame on the Card step to switch.`;
+    const { frame, key, otherFace } = choice.refusedOn;
+    // A two-faced saga's back wears the front's colour: another front frame
+    // can't clear it — the back's own colour or one face can.
+    return otherFace
+      ? `The back face's ${describeFrame(frame)} isn't verified in ${colorWord(key)} yet — give the back face its own colour, or make the saga one face, to switch.`
+      : `${describeFrame(frame)} isn't verified in ${colorWord(key)} yet — pick another frame on the Card step to switch.`;
   };
 
   /** Programmatic kind application (import/AI): never blocks on a dialog —
