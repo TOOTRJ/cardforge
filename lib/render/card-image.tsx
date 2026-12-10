@@ -199,6 +199,7 @@ import {
   loyaltyRowsDrawing,
   loyaltyRowsFootRect,
   loyaltyRowsRect,
+  stripeRectOf,
   type LoyaltyRowsLayout,
 } from "@/lib/cards/loyalty-rows";
 import {
@@ -1183,7 +1184,23 @@ function CardImage({
           stripe below a rows box that ends above the slot — after the art,
           before the frame, so the master's strip clips it to the window;
           the preview's twin. Nothing on any other frame. */}
-      {rowsFoot ? <div style={{ ...slotBox(rowsFoot.rect), display: "flex", background: rowsFoot.hex }} /> : null}
+      {rowsFoot ? (
+        <div style={{ ...slotBox(rowsFoot.rect), display: "flex", background: rowsFoot.hex }}>
+          {/* Foil: the foot's sheen, as each stripe carries its own (the
+              last stripe's runs on into it; card-space, so they meet). */}
+          {plateFoil ? (
+            <FoilStripeSheen
+              id="foil-rows-foot"
+              region={rowsFoot.rect}
+              fill={rowsFoot.hex}
+              landscape={plateFoil.landscape}
+              width={Math.round((rowsFoot.rect.widthPct / 100) * width)}
+              height={Math.round((rowsFoot.rect.heightPct / 100) * height)}
+              style={{ width: "100%", height: "100%" }}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Frame PNG — above the art. A two-colour split frame draws its two
           halves as FrameSlice boxes instead (the preview's FrameLayer clips
@@ -3732,15 +3749,22 @@ function LoyaltyRowsBake({
   const rowHeight = (i: number) => edges[i + 1] - edges[i];
   const last = abilities.length - 1;
   const stripe = (i: number) => (i % 2 === 0 ? rows.stripeAHex : rows.stripeBHex);
-  const stripeRects = foil ? loyaltyStripeRects(slot.rect, rowsLayout.rowFractions) : null;
+  // The box the stripes fill (stripeRectOf: from the window's edge where a
+  // frame starts them there — TODO 5.13c's modal walker bodies — else the
+  // slot itself): its left corners square, and the rail shortened by the
+  // inset so the text stays where the slot puts it. The preview's twin.
+  const box = stripeRectOf(slot.rect, rows.stripeLeftPct);
+  const inset = ((box.leftPct - slot.rect.leftPct) / 100) * cardWidth;
+  const stripeRects = foil ? loyaltyStripeRects(box, rowsLayout.rowFractions) : null;
   const radius = Math.round(cardWidth * 0.012);
   // Satori clips an image (the sheen SVG) to its own shape and only to the
   // bounding rectangle of the box's rounded overflow, so the outer rows'
   // sheens round their own outer corners to the box's radius (the browser
   // already clips the preview's).
+  const leftRadius = inset > 0 ? 0 : radius;
   const sheenCorners = (i: number) => ({
-    ...(i === 0 ? { borderTopLeftRadius: radius, borderTopRightRadius: radius } : {}),
-    ...(i === last ? { borderBottomLeftRadius: radius, borderBottomRightRadius: footed ? 0 : radius } : {}),
+    ...(i === 0 ? { borderTopLeftRadius: leftRadius, borderTopRightRadius: radius } : {}),
+    ...(i === last ? { borderBottomLeftRadius: leftRadius, borderBottomRightRadius: footed ? 0 : radius } : {}),
   });
   // The printed badges and colons (layout v75): card-absolute, in a layer
   // of their own after the rows — they straddle the frame's edge, outside
@@ -3751,7 +3775,7 @@ function LoyaltyRowsBake({
     <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", display: "flex", zIndex: 20 }}>
     <div
       style={{
-        ...slotBox(slot.rect),
+        ...slotBox(box),
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
@@ -3760,6 +3784,7 @@ function LoyaltyRowsBake({
         zIndex: 20,
         borderRadius: radius,
         ...(footed ? { borderBottomRightRadius: 0 } : {}),
+        ...(inset > 0 ? { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 } : {}),
       }}
     >
       {abilities.map((ab, i) => (
@@ -3791,7 +3816,7 @@ function LoyaltyRowsBake({
           {/* The rail: the text column starts where it ends — the column
               the ability's lines were broken for (a static ability's
               starts further left, layout v75). The badge is drawn below. */}
-          <div style={{ display: "flex", flexShrink: 0, width: draw.rails[i] - a.padX, height: 1 }} />
+          <div style={{ display: "flex", flexShrink: 0, width: draw.rails[i] - a.padX - inset, height: 1 }} />
           {/* The ability's lines, in the column they were broken for — the
               last one short of the loyalty shield when its text would reach
               it (lastRowInsetPct) — centred in the row, with the ink

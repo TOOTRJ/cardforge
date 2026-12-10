@@ -59,6 +59,7 @@ import {
   loyaltyRowsDrawing,
   loyaltyRowsFootRect,
   loyaltyRowsRect,
+  stripeRectOf,
   type LoyaltyRowsLayout,
 } from "@/lib/cards/loyalty-rows";
 import { gapBefore, hangIndentPx, pipTopOf, wordWidthPx, type RulesBlock, type RulesLayout, type RulesMetrics } from "@/lib/cards/rules-layout";
@@ -1539,7 +1540,21 @@ function CardFace({
           so the master's strip clips it to the window; the bake's twin.
           Nothing on any other frame. */}
       {rowsFoot ? (
-        <div aria-hidden data-rows-foot="" style={{ ...rectStyle(rowsFoot.rect), zIndex: 0, background: rowsFoot.hex }} />
+        <div aria-hidden data-rows-foot="" style={{ ...rectStyle(rowsFoot.rect), zIndex: 0, background: rowsFoot.hex }}>
+          {/* Foil: the foot's sheen, as each stripe carries its own (the
+              last stripe's runs on into it; card-space, so they meet). */}
+          {plateFoil ? (
+            <FoilStripeSheen
+              id={`${foilId}-rows-foot`}
+              region={rowsFoot.rect}
+              fill={rowsFoot.hex}
+              landscape={plateFoil.landscape}
+              width="100%"
+              height="100%"
+              style={{ pointerEvents: "none" }}
+            />
+          ) : null}
+        </div>
       ) : null}
 
       {/* Frame PNG — above the art so its painted slot border is on top. */}
@@ -4157,7 +4172,13 @@ function LoyaltyRows({
   const draw = loyaltyRowsDrawing(rowsLayout, "hd");
   const a = draw.row;
   const stripe = (i: number) => (i % 2 === 0 ? rows.stripeAHex : rows.stripeBHex);
-  const stripeRects = foil ? loyaltyStripeRects(slot.rect, rowsLayout.rowFractions) : null;
+  // The box the stripes fill (stripeRectOf: from the window's edge where a
+  // frame starts them there — TODO 5.13c's modal walker bodies — else the
+  // slot itself): its left corners square, and the rail shortened by the
+  // inset so the text stays where the slot puts it. The bake's twin.
+  const box = stripeRectOf(slot.rect, rows.stripeLeftPct);
+  const insetHd = ((box.leftPct - slot.rect.leftPct) / 100) * RULES_HD_WIDTH.portrait;
+  const stripeRects = foil ? loyaltyStripeRects(box, rowsLayout.rowFractions) : null;
   // Foil: rows contain their sheen, and the badge + text after it are
   // positioned so they paint on top (the bake's document order).
   const onTop = foil ? { position: "relative" as const } : {};
@@ -4168,7 +4189,7 @@ function LoyaltyRows({
     <>
     <div
       style={{
-        ...rectStyle(slot.rect),
+        ...rectStyle(box),
         zIndex: 20,
         display: "flex",
         flexDirection: "column",
@@ -4177,6 +4198,7 @@ function LoyaltyRows({
         color: slot.colorHex,
         borderRadius: "1.2cqw",
         ...(footed ? { borderBottomRightRadius: 0 } : {}),
+        ...(insetHd > 0 ? { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 } : {}),
       }}
     >
       {abilities.map((ab, i) => (
@@ -4212,7 +4234,7 @@ function LoyaltyRows({
           {/* The rail: the text column starts where it ends — the column
               the ability's lines were broken for (a static ability's
               starts further left, layout v75). The badge is drawn below. */}
-          <div style={{ flexShrink: 0, width: hdCqw(draw.rails[i] - a.padX) }} />
+          <div style={{ flexShrink: 0, width: hdCqw(draw.rails[i] - a.padX - insetHd) }} />
           {/* The ability's lines, in the column they were broken for — the
               last one short of the loyalty shield when its text would reach
               it (lastRowInsetPct) — centred in the row, with the ink

@@ -2,8 +2,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CardPreview } from "@/components/cards/card-preview";
-import { loyaltyRowsFootRect, loyaltyRowsRect } from "@/lib/cards/loyalty-rows";
-import { MDFC_FLIPSIDE_FRONT, getFrameProfile } from "@/lib/cards/template-layout";
+import { layoutProfileLoyaltyRows, loyaltyRowsDrawing, loyaltyRowsFootRect, loyaltyRowsRect, loyaltyStripeRect } from "@/lib/cards/loyalty-rows";
+import { resolveLoyaltyRows } from "@/lib/cards/face-content";
+import { MDFC_FLIPSIDE_FRONT, MDFC_WALKER_STRIPE_LEFT_PCT, getFrameProfile } from "@/lib/cards/template-layout";
 import type { CardBackFace, FrameStyle } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -69,6 +70,28 @@ describe("CardPreview — the modal walker rows (TODO 5.13c)", () => {
     expect(pct(style, "top")).toBeCloseTo(rows.topPct, 6);
     expect(pct(style, "height")).toBeCloseTo(rows.heightPct, 6);
     expect(style).toContain("border-bottom-right-radius:0");
+    // The stripes start at the window's inner edge (180 px), never over the
+    // red rim: the box from there to the slot's right, its left corners
+    // square on the window's outline.
+    const stripes = loyaltyStripeRect(profile);
+    expect(stripes.leftPct).toBeCloseTo(MDFC_WALKER_STRIPE_LEFT_PCT, 9);
+    expect((stripes.leftPct / 100) * 1500).toBeCloseTo(180, 9);
+    expect(stripes.leftPct + stripes.widthPct).toBeCloseTo(rows.leftPct + rows.widthPct, 9);
+    expect(pct(style, "left")).toBeCloseTo(stripes.leftPct, 6);
+    expect(pct(style, "width")).toBeCloseTo(stripes.widthPct, 6);
+    expect(style).toContain("border-top-left-radius:0");
+    expect(style).toContain("border-bottom-left-radius:0");
+    // The text stays where m15pw's slot puts it: each row's rail is
+    // shortened by the inset (the first spacer's width + the box's left =
+    // the slot's left + the rail).
+    const abilities = resolveLoyaltyRows(null, ROWAN);
+    const draw = loyaltyRowsDrawing(layoutProfileLoyaltyRows(profile, abilities, 7 / 5), "hd");
+    Array.from(box.children).forEach((row, i) => {
+      const spacer = Array.from(row.children).find((c) => /^flex-shrink:0;width:[\d.]+cqw$/.test((c.getAttribute("style") ?? "").trim()))!;
+      const cqw = Number(/width:([\d.]+)cqw/.exec(spacer.getAttribute("style")!)![1]);
+      const textLeftHd = (stripes.leftPct / 100) * 1500 + draw.row.padX + (cqw / 100) * 1500;
+      expect(textLeftHd, `row ${i}`).toBeCloseTo((rows.leftPct / 100) * 1500 + draw.rails[i], 1);
+    });
     // Three abilities: the last row is the first stripe's colour.
     expect(box.children).toHaveLength(3);
     const foot = front.querySelector<HTMLElement>("[data-rows-foot]")!;
@@ -77,6 +100,9 @@ describe("CardPreview — the modal walker rows (TODO 5.13c)", () => {
     const fs = foot.getAttribute("style")!;
     expect(pct(fs, "top")).toBeCloseTo(footRect.topPct, 6);
     expect(pct(fs, "height")).toBeCloseTo(footRect.heightPct, 6);
+    // The foot spans the stripes' columns.
+    expect(pct(fs, "left")).toBeCloseTo(stripes.leftPct, 6);
+    expect(pct(fs, "width")).toBeCloseTo(stripes.widthPct, 6);
     expect(footRect.topPct + footRect.heightPct).toBeCloseTo(profile.rules.rect.topPct + profile.rules.rect.heightPct, 9);
     expect(fs).toContain(`background:${profile.loyaltyRows!.stripeAHex}`);
     expect(fs).toContain("z-index:0");
@@ -105,6 +131,18 @@ describe("CardPreview — the modal walker rows (TODO 5.13c)", () => {
     expect(pct(style, "top")).toBeCloseTo(profile.rules.rect.topPct, 6);
     expect(pct(style, "height")).toBeCloseTo(profile.rules.rect.heightPct, 6);
     expect(style).not.toContain("border-bottom-right-radius");
+    expect(style).not.toContain("border-top-left-radius");
+    // m15pw's stripes still start at its slot's left (127.5 px), untouched.
+    expect(loyaltyStripeRect(profile)).toBe(loyaltyRowsRect(profile));
+    expect(pct(style, "left")).toBeCloseTo(profile.rules.rect.leftPct, 6);
     expect(front.querySelector("[data-rows-foot]")).toBeNull();
+  });
+
+  it("on foil the foot carries its own stripe sheen (the last stripe's runs on into it); never off foil", () => {
+    const foil = preview({ template: "m15pwmdfcfront", finish: "foil" }).front;
+    const foot = foil.querySelector<HTMLElement>("[data-rows-foot]")!;
+    expect(foot.querySelector("svg mask")).not.toBeNull();
+    const plain = preview({ template: "m15pwmdfcfront" }).front.querySelector<HTMLElement>("[data-rows-foot]")!;
+    expect(plain.querySelector("svg")).toBeNull();
   });
 });

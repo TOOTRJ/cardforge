@@ -1219,6 +1219,16 @@ export type FrameProfile = {
      *  and the crowding note; the rows' foot (loyaltyRowsFootRect) fills the
      *  slot below it. */
     rowsBottomPct?: number;
+    /** Where the STRIPES start, card % from the left, when the window opens
+     *  right of the rules slot's left (TODO 5.13c, the modal walker bodies:
+     *  the window's inner edge at 180 px — MDFC_WALKER_STRIPE_LEFT_PCT — so
+     *  no stripe tints the red rim, and the box's left corners are square on
+     *  the window's outline). Only the stripes (and the foot) move: the
+     *  layout, the text and the badges stay where the slot puts them. Unset
+     *  = the slot's left, every other walker frame (m15pw's stripes start at
+     *  127.5 px, over its rim — left as printed by it). Read through
+     *  loyaltyStripeRect (lib/cards/loyalty-rows.ts). */
+    stripeLeftPct?: number;
     /** The body's own loyalty-cost badges (TODO 4.5b b3): the three shapes'
      *  art, the M15 set's geometry (LOYALTY_BADGE_ART). Unset = MSE's M15
      *  set, every walker's but the MH2 sketch walker's (its print's white
@@ -10549,7 +10559,9 @@ const M15MDFCLANDBACK: FrameProfile = {
 //     creator's crowding note read (lib/cards/loyalty-rows.ts
 //     loyaltyRowsRect); the last row's stripe still runs on to the window's
 //     bottom right of the strip, as print's does (the renderers' rows foot,
-//     loyaltyRowsFootRect);
+//     loyaltyRowsFootRect), and the stripes start at the window's inner edge
+//     (180 px), never over the rim (`loyaltyRows.stripeLeftPct`,
+//     loyaltyStripeRect — the text and badges where m15pw puts them);
 //   • the strip's two texts as on the plain modal bodies (MDFC_FLIPSIDE_*:
 //     white on the front's dark strip, dark on the back's light one) and the
 //     strip RIDER in the other face's colour — the plain modal bodies' own
@@ -10571,6 +10583,11 @@ const M15MDFCLANDBACK: FrameProfile = {
  *  air for the lines' descenders (MDFC_STRIP_KEEP_OUT). */
 export const MDFC_WALKER_ROWS_BOTTOM_PCT = MDFC_STRIP_KEEP_OUT.topPct;
 
+/** Where the modal walker bodies' STRIPES start, %W: the window's inner edge
+ *  (180 px at HD, 90 at 750 — the m15pw masters' outline is 176–179 px on
+ *  every key), so the rows tint the art and never the red rim beside it. */
+export const MDFC_WALKER_STRIPE_LEFT_PCT = (180 / 1500) * 100;
+
 const M15PWMDFCFRONT: FrameProfile = {
   ...M15PW,
   label: "Modal walker front",
@@ -10583,7 +10600,7 @@ const M15PWMDFCFRONT: FrameProfile = {
       widthPct: M15PW.title.rect.leftPct + M15PW.title.rect.widthPct - DFC_ICON_FACE_TITLE_LEFT_PCT,
     },
   },
-  loyaltyRows: { ...M15PW.loyaltyRows!, rowsBottomPct: MDFC_WALKER_ROWS_BOTTOM_PCT },
+  loyaltyRows: { ...M15PW.loyaltyRows!, rowsBottomPct: MDFC_WALKER_ROWS_BOTTOM_PCT, stripeLeftPct: MDFC_WALKER_STRIPE_LEFT_PCT },
   flipside: MDFC_FLIPSIDE_FRONT,
 };
 

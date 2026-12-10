@@ -366,7 +366,31 @@ export function loyaltyRowsFootRect(layout: Pick<FrameProfile, "rules" | "loyalt
   const rowsBottom = rows.topPct + rows.heightPct;
   const slotBottom = slot.topPct + slot.heightPct;
   if (!(rowsBottom < slotBottom)) return null;
-  return { ...slot, topPct: rowsBottom, heightPct: slotBottom - rowsBottom };
+  // Across the stripes' columns (loyaltyStripeRect: from the window's edge
+  // where the frame starts them there).
+  const stripes = loyaltyStripeRect(layout);
+  return { ...slot, leftPct: stripes.leftPct, widthPct: stripes.widthPct, topPct: rowsBottom, heightPct: slotBottom - rowsBottom };
+}
+
+/**
+ * The box the STRIPES fill: the rows' box (loyaltyRowsRect) from
+ * `loyaltyRows.stripeLeftPct` where a frame starts its stripes right of the
+ * slot's left (TODO 5.13c, the modal walker bodies: the window's inner
+ * edge) — its right, top and bottom the rows' own. The very same object
+ * where it doesn't (every other walker frame draws as before). Both
+ * renderers draw the rows' box here, its left corners square, and keep the
+ * text where the rows' box puts it (the rail shortened by the inset).
+ */
+export function loyaltyStripeRect(layout: Pick<FrameProfile, "rules" | "loyaltyRows">): Rect {
+  const rows = loyaltyRowsRect(layout);
+  return stripeRectOf(rows, layout.loyaltyRows?.stripeLeftPct);
+}
+
+/** `rect` from `stripeLeftPct` where that is right of its left — else the
+ *  same object. */
+export function stripeRectOf(rect: Rect, stripeLeftPct: number | null | undefined): Rect {
+  if (stripeLeftPct === null || stripeLeftPct === undefined || !(stripeLeftPct > rect.leftPct)) return rect;
+  return { ...rect, leftPct: stripeLeftPct, widthPct: rect.leftPct + rect.widthPct - stripeLeftPct };
 }
 
 /** The stripe colour of the last of `count` ability rows (rows alternate

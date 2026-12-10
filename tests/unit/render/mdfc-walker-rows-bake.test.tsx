@@ -192,6 +192,33 @@ describe("the modal walker bodies' rows in the bake (TODO 5.13c)", () => {
       // washed by a stripe — read where the strip's texts are not.
       const tab = px(b, 560 * s, 1880 * s);
       expect(tab[2], `${tab}`).toBeGreaterThan(tab[0] + 60);
+      // The stripes start at the window's inner edge (180 px): on the first
+      // row (a static ability: no badge) the red rim at 150 px is the
+      // master's own red, untinted, and the window from 184 px is striped.
+      const rim = px(b, 150 * s, 1345 * s);
+      expect(close(rim, [239, 56, 39], 6), `${rim}`).toBe(true);
+      expect(close(px(b, 186 * s, 1345 * s), over(stripes.stripeAHex)), `${px(b, 186 * s, 1345 * s)}`).toBe(true);
+    }, 120_000);
+
+    run(`foil (${preset}): the foot below the rows carries the stripe's sheen, as the stripe above it`, async () => {
+      const plain = await bake(frontPreviewData(await rowanWill()), preset, "rowan-front");
+      const card = await rowanWill();
+      const foil = await bake(frontPreviewData({ ...card, frameStyle: { ...card.frameStyle!, finish: "foil" } } as CardPreviewData), preset, "rowan-front-foil");
+      const s = foil.w / 1500;
+      // Right of the chevron, the foot's colour moves off the flat stripe at
+      // least as far as the stripe's just above it (its own sheen runs on
+      // into it — without it the foot moved half as far: only the card-wide
+      // sheen over the art).
+      const moved = (x: number, y: number) => {
+        const a = px(plain, x * s, y * s);
+        const f = px(foil, x * s, y * s);
+        return Math.abs(a[0] - f[0]) + Math.abs(a[1] - f[1]) + Math.abs(a[2] - f[2]);
+      };
+      const cols = [900, 1000, 1100, 1200];
+      const stripe = cols.reduce((sum, x) => sum + moved(x, 1858), 0);
+      const foot = cols.reduce((sum, x) => sum + moved(x, 1870), 0);
+      expect(stripe).toBeGreaterThan(20);
+      expect(foot, `foot ${foot} vs stripe ${stripe}`).toBeGreaterThanOrEqual(0.8 * stripe);
     }, 120_000);
 
     run(`a white Mila over a red Lukka, the back (${preset}): the dark bars' white name, the foot, the white rider`, async () => {
