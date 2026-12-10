@@ -57,6 +57,8 @@ import { DFC_FACE_TYPES, bodyFor, dfcBackTypeRefusal, dfcBodyOf, dfcFaceTypeOffe
 import { dfcBackTypeRefusalMessage, dfcColorlessRefusal, dfcFamilyOf } from "@/lib/cards/dfc-gate";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { BackWalkerRowsEditor } from "@/components/creator/panels/back-walker-rows-editor";
+// (…and on a borderless card: no borderless walker face yet, owner Q9.)
+import { BORDERLESS_NO_WALKER_FACE } from "@/components/creator/panels/dfc-setup-sections";
 import type { FrameProfile } from "@/lib/cards/template-layout";
 import {
   EMPTY_BACK_FACE,
@@ -135,8 +137,6 @@ export function BackFaceFrameError() {
  *  published in any colour (TODO 5.13d: nothing is offered before the
  *  owner's ticks). */
 export const BACK_WALKER_AWAITING = "Frames awaiting verification";
-/** …and on a borderless card: no borderless walker face yet (owner Q9). */
-export const BORDERLESS_NO_WALKER_FACE = "The borderless frame has no planeswalker face yet";
 
 /** The back's TYPE: the body follows it (a land back wears the land back,
  *  a planeswalker back the walker back — TODO 5.13d). */

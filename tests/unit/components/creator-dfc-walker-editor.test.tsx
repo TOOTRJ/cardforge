@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Card, GameSystem } from "@/types/card";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 
@@ -60,7 +60,7 @@ vi.mock("@/components/creator/card-ideas-dialog", () => ({ CardIdeasDialog: () =
 vi.mock("@/components/cards/card-preview", () => ({
   CardPreview: (props: {
     cardType?: string | null;
-    frameStyle?: { template?: string; dfcIcon?: string };
+    frameStyle?: { template?: string; dfcIcon?: string; twoColor?: boolean };
     colorIdentity?: string[];
     faceContent?: unknown;
     rulesText?: string | null;
@@ -71,6 +71,7 @@ vi.mock("@/components/cards/card-preview", () => ({
       data-card-type={props.cardType ?? ""}
       data-template={props.frameStyle?.template ?? ""}
       data-family={props.frameStyle?.dfcIcon ?? ""}
+      data-two-color={String(props.frameStyle?.twoColor ?? "")}
       data-face-content={JSON.stringify(props.faceContent ?? null)}
       data-back-face={JSON.stringify(props.backFace ?? null)}
     />
@@ -194,6 +195,7 @@ function preview() {
     cardType: el.dataset.cardType,
     template: el.dataset.template,
     family: el.dataset.family,
+    twoColor: el.dataset.twoColor,
     faceContent: JSON.parse(el.dataset.faceContent ?? "null") as Record<string, unknown> | null,
     backFace: JSON.parse(el.dataset.backFace ?? "null") as Record<string, unknown> | null,
   };
@@ -416,5 +418,100 @@ describe("editing a stored walker-faced transform card (TODO 5.13d)", () => {
     await waitFor(() => expect(actions.updateCardAction).toHaveBeenCalledTimes(1));
     const edited = actions.updateCardAction.mock.calls[0]![1] as Record<string, unknown>;
     expect((edited.back_face as { rules_text?: string }).rules_text).toBe("+2: Untap target creature.\n−2: Hit.\n−8: You get an emblem.");
+  });
+});
+
+/** A stored row a direct API write gave the spark over a CREATURE back
+ *  (#895's R1) — no app path writes it. */
+function storedSparkOverCreature(): Card {
+  return {
+    ...savedWalkerCard(),
+    title: "Delver of Secrets",
+    slug: "delver-of-secrets",
+    cost: "{U}",
+    color_identity: ["blue"],
+    supertype: null,
+    card_type: "creature",
+    subtypes: ["Human", "Wizard"],
+    rarity: "common",
+    rules_text: "Flying",
+    power: "1",
+    toughness: "1",
+    loyalty: null,
+    face_content: null,
+    frame_style: { finish: "regular", template: "m15dfcfront", dfcIcon: "spark", collector: "off" },
+    back_face: {
+      title: "Insectile Aberration",
+      card_type: "creature",
+      subtypes: ["Human", "Insect"],
+      power: "3",
+      toughness: "2",
+      rules_text: "Flying",
+      art_url: "https://example.com/back.png",
+      frame_style: { template: "m15dfcback" },
+      color_identity: ["blue"],
+    },
+  } as unknown as Card;
+}
+
+describe("a stored spark over a creature back (#895's R1; #904 check, F4)", () => {
+  it("an EDIT previews and sends the back body the save keeps — the stored key left as it is", async () => {
+    renderForm({ mode: "edit", card: storedSparkOverCreature() });
+    expect(preview().backFace).toMatchObject({ frame_style: { template: "m15dfcback" } });
+    // (An edit opens on Identity: it has no Card step.)
+    await setNamed("title", "Delver of Secrets!");
+    await act(async () => {
+      fireEvent.click(saveButton());
+    });
+    await waitFor(() => expect(actions.updateCardAction).toHaveBeenCalledTimes(1));
+    const payload = actions.updateCardAction.mock.calls[0]![1] as Record<string, unknown>;
+    // (No family change sent: the gate's pin keeps the stored key.)
+    expect(payload.frame_anatomy).toBeUndefined();
+    expect(payload.back_face).toMatchObject({ frame_style: { template: "m15dfcback" } });
+  });
+
+  it("a REMIX (a create on the server) goes back to the arrows — previewed and saved on the ▼ back", async () => {
+    renderForm({ mode: "remix", card: storedSparkOverCreature() });
+    await waitFor(() => expect(preview().family).toBe("arrows"));
+    expect(preview().backFace).toMatchObject({ frame_style: { template: "m15dfcback" } });
+    await setNamed("title", "Delver Remixed");
+    await saveDraft();
+    await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
+    const payload = actions.createCardAction.mock.calls[0]![0] as Record<string, unknown>;
+    expect((payload.frame_style as { dfcIcon?: string }).dfcIcon).toBe("arrows");
+    expect(payload.back_face).toMatchObject({ card_type: "creature", frame_style: { template: "m15dfcback" } });
+  });
+});
+
+describe("the two-colour switch on a mono front over a two-colour back (#905's check, F1)", () => {
+  it("is offered — it dresses the BACK, and says so — and off, the back draws its mono master", async () => {
+    renderForm();
+    await clickChip("Card type", /^Transform/);
+    await clickChip("Color identity", /^blue/i);
+    // A mono front: no switch for it.
+    expect(screen.queryByRole("switch", { name: "Two-colour frame" })).toBeNull();
+    await faceTab(/^Back face/);
+    await clickChip("Back face color", /^multicolor/i);
+    // (The "Two colours" row is a multi-select group of toggle buttons.)
+    const pairChip = (name: RegExp) => within(screen.getByRole("group", { name: "Two colours" })).getByRole("button", { name });
+    await act(async () => {
+      fireEvent.click(pairChip(/^blue/i));
+    });
+    await act(async () => {
+      fireEvent.click(pairChip(/^black/i));
+    });
+    expect(preview().backFace).toMatchObject({ color_identity: ["blue", "black"], frame_style: { template: "m15dfcback" } });
+    // A new card starts with the switch on: the back draws its pair…
+    const toggle = screen.getByRole("switch", { name: "Two-colour frame" });
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    expect(preview().twoColor).toBe("true");
+    expect(screen.getByTestId("anatomy-note-twoColor-back").textContent).toMatch(/Only the back face is two colours/);
+    // …and the switch takes it off: the back is its mono master.
+    await act(async () => {
+      fireEvent.click(toggle);
+    });
+    expect(preview().twoColor).toBe("false");
+    // (No "Two colours" row for the front here: the back's colour chips name its pair.)
+    expect(screen.getAllByRole("group", { name: "Two colours" })).toHaveLength(1);
   });
 });

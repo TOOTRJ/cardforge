@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { FormProvider, useForm } from "react-hook-form";
-import { DfcFaceTypeSection, DfcIconFamilySection } from "@/components/creator/panels/dfc-setup-sections";
+import { BORDERLESS_NO_FACE, BORDERLESS_NO_WALKER_FACE, DfcFaceTypeSection, DfcIconFamilySection } from "@/components/creator/panels/dfc-setup-sections";
 import { BACK_WALKER_AWAITING, BackFaceLockedRows, BackFaceTypeSection } from "@/components/creator/panels/back-face-panels";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { DFC_SAGA_FRONT_NO_WALKER_BACK, DFC_WALKER_FRONT_NEEDS_WALKER_BACK } from "@/lib/cards/dfc-gate";
@@ -68,6 +68,14 @@ describe("the Card step's double-faced rows offer the walker faces (TODO 5.13d)"
       expect(chip("Front face type", /^Planeswalker/).textContent, kind).toMatch(/Frames awaiting verification/);
       cleanup();
     }
+  });
+
+  it("a borderless card: the Front face's Planeswalker chip is off in the walker's own words, never the land's (#904 check, F3)", () => {
+    const verified = new Set(["m15borderlessdfcfront", "m15pwdfcfront"].map((t) => frameComboKey(t as never, "g")));
+    render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="g" verifiedKeys={verified} look="borderless" />);
+    expect(chipOff(chip("Front face type", /^Planeswalker/))).toBe(true);
+    expect(chip("Front face type", /^Planeswalker/).textContent).toContain(BORDERLESS_NO_WALKER_FACE);
+    expect(chip("Front face type", /^Land/).textContent).toContain(BORDERLESS_NO_FACE);
   });
 
   it("the Back face row: the seven; a back typed Planeswalker picks its chip", () => {

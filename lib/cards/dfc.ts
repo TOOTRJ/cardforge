@@ -149,6 +149,21 @@ export function dfcFamilyFitsFront(family: DfcIconFamily, frontTemplate: FrameTe
   return family !== WALKER_BACK_DFC_ICON || dfcBodyFaceKind(frontTemplate) !== "land";
 }
 
+/** The family a transform card's BACK body is derived from: its own where
+ *  it fits both faces (dfcFamilyFitsBack, dfcFamilyFitsFront), else the
+ *  default — how the server's gate reads a stored spark an edit leaves
+ *  alone (a direct API write over a creature back, #895's R1: the legacy
+ *  pin, TODO 5.13d), so the creator's preview and payload derive the body
+ *  the save keeps. What the face DRAWS in its well stays the stored key
+ *  (lib/cards/faces.ts dfcIconOf). */
+export function wornDfcFamily(
+  family: DfcIconFamily,
+  backFaceType: string | null | undefined,
+  frontTemplate: FrameTemplate | string | null | undefined,
+): DfcIconFamily {
+  return dfcFamilyFitsBack(family, backFaceType) && dfcFamilyFitsFront(family, frontTemplate) ? family : DEFAULT_DFC_ICON;
+}
+
 /** Why a back face of `backFaceType` can't sit under a front on
  *  `frontTemplate`, or null (TODO 5.13d — the combos print never made,
  *  refused before the walker faces opened, #895's note):

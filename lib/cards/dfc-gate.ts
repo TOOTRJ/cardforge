@@ -168,6 +168,11 @@ export type DfcBackGateInput = {
   stored?: {
     back: DfcBackFacePayload | null | undefined;
     familyChanged: boolean;
+    /** The card's FRONT template as stored (TODO 5.13d): the legacy pin of a
+     *  stored spark holds only while the front stays where it is — an edit
+     *  that moves the front (onto the land front) is judged. Absent: the
+     *  front is taken as unchanged. */
+    frontTemplate?: FrameTemplate | string | null;
   };
   /** A CREATE that remixes a card (its `parent_card_id`): the parent's
    *  template and back as stored — its back's text through the save's
@@ -410,11 +415,16 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
   // never on the land front (TODO 5.13d). A STORED spark an edit leaves
   // where it is — a row a direct API write gave it over another back, or on
   // the land front, before 5.13d — reads as the default family, as it did
-  // then (the legacy pin: an edit that doesn't touch the family is never
-  // newly refused; its face still DRAWS the spark, 5.13b). A create, or an
-  // edit that sets the family, is refused.
+  // then (the legacy pin: an edit that touches neither the family nor the
+  // front is never newly refused; its face still DRAWS the spark, 5.13b). A
+  // create, an edit that sets the family, and an edit that MOVES the front
+  // (a crafted frame_style patch onto the land front, keeping the spark)
+  // are judged.
+  const frontStays =
+    input.stored !== undefined &&
+    (input.stored.frontTemplate === undefined || normalizeFrameTemplate(input.stored.frontTemplate) === front);
   if (layout === "transform" && (!dfcFamilyFitsBack(family, backType) || !dfcFamilyFitsFront(family, front))) {
-    if (input.stored && !input.stored.familyChanged) {
+    if (input.stored && !input.stored.familyChanged && frontStays) {
       family = DEFAULT_DFC_ICON;
     } else if (!dfcFamilyFitsBack(family, backType)) {
       return { ok: false, field: "back_face.frame_style", message: DFC_SPARK_NEEDS_WALKER_BACK };

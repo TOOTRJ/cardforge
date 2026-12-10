@@ -1326,7 +1326,9 @@ async function updateCard(
       back: nextBackFace,
       family: nextFrameStyle.dfcIcon,
       frontColorIdentity: update.color_identity ?? existing.color_identity,
-      stored: { back: storedBackFace, familyChanged },
+      // (The front as stored: a stored spark's legacy pin holds only while
+      // the front stays — TODO 5.13d.)
+      stored: { back: storedBackFace, familyChanged, frontTemplate: (existing.frame_style as { template?: string } | null)?.template ?? null },
     };
     // The editor resends the back on every token and double-faced edit, but
     // the gate checks only a changed body or colour (the legacy pin): the

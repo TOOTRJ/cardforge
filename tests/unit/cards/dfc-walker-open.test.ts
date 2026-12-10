@@ -229,6 +229,80 @@ describe("walker faces are savable (TODO 5.13d)", () => {
     expect(backOf(moved, "update")?.frame_style).toEqual({ template: "m15dfcbackleft" });
   });
 
+  it("the legacy pin holds only while the FRONT stays: an edit that moves the front onto the land front keeping a stored spark is judged (#904 check, F1)", async () => {
+    // A stored spark over a WALKER back (a 5.13d card), moved by a crafted
+    // patch onto the land front with the spark kept: the combo is refused.
+    state.existing = {
+      ...storedSparkRow(),
+      back_face: { ...WALKER_BACK, frame_style: { template: "m15pwdfcbackspark" }, color_identity: ["blue"] },
+    };
+    const moved = db();
+    expect(
+      await updateCardAction(CARD, {
+        card_type: "land",
+        cost: null,
+        power: null,
+        toughness: null,
+        color_identity: ["colorless"],
+        frame_style: { template: "m15dfclandfront", finish: "regular", dfcIcon: "spark" },
+      } as never),
+    ).toEqual(refused("frame_style", DFC_SPARK_NOT_ON_LAND_FRONT));
+    expect(written(moved, "update")).toBeUndefined();
+    // The R1 row (a stored spark over a CREATURE back) moved onto the land
+    // front with a land back: refused too — never pinned.
+    state.existing = storedSparkRow();
+    const r1 = db();
+    const result = await updateCardAction(CARD, {
+      card_type: "land",
+      cost: null,
+      power: null,
+      toughness: null,
+      color_identity: ["colorless"],
+      frame_style: { template: "m15dfclandfront", finish: "regular", dfcIcon: "spark" },
+      back_face: { title: "Field", card_type: "land", rules_text: "{T}: Add {C}.", art_url: "https://example.com/b.png", color_identity: ["colorless"] },
+    } as never);
+    expect(result.ok).toBe(false);
+    expect(written(r1, "update")).toBeUndefined();
+    // A row a direct write stored ON the land front with the spark (before
+    // 5.13d) edits untouched — the front stays, the pin holds: no new refusal.
+    state.existing = {
+      ...storedSparkRow(),
+      card_type: "land",
+      cost: null,
+      power: null,
+      toughness: null,
+      color_identity: ["colorless"],
+      frame_style: { template: "m15dfclandfront", finish: "regular", dfcIcon: "spark" },
+      back_face: { title: "Field", card_type: "land", rules_text: "{T}: Add {C}.", art_url: "https://example.com/b.png", frame_style: { template: "m15dfclandback" }, color_identity: ["colorless"] },
+    };
+    const kept = db();
+    const retitle = await updateCardAction(CARD, {
+      title: "Retitled",
+      back_face: { title: "Field", card_type: "land", rules_text: "{T}: Add {C}.", art_url: "https://example.com/b.png", color_identity: ["colorless"] },
+    } as never);
+    expect(retitle, JSON.stringify(retitle)).toMatchObject({ ok: true });
+    expect(backOf(kept, "update")?.frame_style).toEqual({ template: "m15dfclandback" });
+  });
+
+  it("a walker back's edit converts only the lines it changes — every other line kept byte for byte (#904 check, F2)", async () => {
+    const storedText = `+1: Draw a card.\n-- it's "hot" - really.\nStatic "quoted" line.`;
+    state.existing = {
+      ...storedSparkRow(),
+      frame_style: { template: "m15dfcfront", finish: "regular", dfcIcon: "arrows" },
+      back_face: { ...WALKER_BACK, rules_text: storedText, frame_style: { template: "m15pwdfcback" }, color_identity: ["blue"] },
+    };
+    const stub = db();
+    const sent = `+1: Draw two cards - then "discard" one.\n-- it's "hot" - really.\nStatic "quoted" line.`;
+    expect(await updateCardAction(CARD, { back_face: { ...WALKER_BACK, rules_text: sent, color_identity: ["blue"] } } as never)).toMatchObject({ ok: true });
+    const lines = (backOf(stub, "update")?.rules_text as string).split("\n");
+    expect(lines[0]).toBe("+1: Draw two cards — then “discard” one.");
+    expect(lines.slice(1)).toEqual([`-- it's "hot" - really.`, `Static "quoted" line.`]);
+    // (A NEW card's walker back is converted whole, as before.)
+    const created = db();
+    expect(await createCardAction(transformPayload({}, { ...WALKER_BACK, rules_text: sent }) as never)).toMatchObject({ ok: true });
+    expect((backOf(created)?.rules_text as string).split("\n")[2]).toBe("Static “quoted” line.");
+  });
+
   it("an own card's remix with a walker face keeps its front alone — the default landing, one face (owner Q10)", () => {
     expect(ownCardRemixFrame(OWN_WALKER_BACK_CARD as never, new Set(EVERY_COMBO))).toEqual({});
     const walkerFront = {

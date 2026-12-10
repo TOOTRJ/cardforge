@@ -102,7 +102,10 @@ export function DfcFaceTypeSection({
       ...option,
       description: !available
         ? body === null && look === "borderless"
-          ? BORDERLESS_NO_FACE
+          ? // (No borderless walker face yet either — owner Q9, TODO 5.13d.)
+            option.value === "planeswalker"
+            ? BORDERLESS_NO_WALKER_FACE
+            : BORDERLESS_NO_FACE
           : "Frames awaiting verification"
         : body && !inColour && option.value !== current
           ? `${FRAME_TEMPLATE_LABELS[body]} isn't verified in this colour yet — picking it switches the colour`
@@ -135,6 +138,9 @@ export function DfcFaceTypeSection({
 
 /** Why a face is off on a borderless double-faced card (TODO 5.7). */
 export const BORDERLESS_NO_FACE = "The borderless frame has no land face yet";
+/** …and a planeswalker face (owner Q9: the borderless walker faces come
+ *  later — TODO 5.13d says so on both faces' chips). */
+export const BORDERLESS_NO_WALKER_FACE = "The borderless frame has no planeswalker face yet";
 export const BORDERLESS_ARROWS_ONLY = "The borderless frame prints the arrows only";
 
 export function DfcIconFamilySection({

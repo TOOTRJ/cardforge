@@ -16860,8 +16860,13 @@ admin's `?previewFrames=` lights them for a check).
   it would draw `dfcicon/spark/a`). The spark over a non-walker back stays
   Q3's refusal. A STORED spark an edit leaves alone (a direct API write over
   a creature back, R1) reads as the default family at the gate — no new
-  refusal; an edit that sets the family is judged
-  (`dfc-walker-stored-main.test.ts` lists the outcomes that moved).
+  refusal — but only while the FRONT stays where it is (`stored.frontTemplate`:
+  a crafted move onto the land front keeping the spark is judged); an edit
+  that sets the family is judged (`dfc-walker-stored-main.test.ts` lists the
+  outcomes that moved). The creator derives the back's body from the same
+  reading (`wornDfcFamily`): an edit of such a row previews and sends the
+  body the save keeps, and a remix — a create, where no pin holds — goes
+  back to the arrows.
 - **The kinds.** A card on a walker FRONT body is its double-faced kind
   (`TEMPLATE_KIND`, card-kinds.ts — the walker fronts by their profile's
   layout) but NOT one of the kinds' layout templates: no gallery tile, never
@@ -16889,8 +16894,11 @@ admin's `?previewFrames=` lights them for a check).
   from the text, every change written back; nothing written on open; a
   changed row rewrites its own line alone (a stored "−2:" elsewhere keeps
   its sign); an empty row an empty line the renderers skip; print
-  typography per row on blur, never a row still as it opened. A walker back
-  shows no flavour field unless it holds one.
+  typography per row on blur, never a row still as it opened — and the
+  server's pass on an EDIT converts only the lines it changes, keeping every
+  line the stored back holds byte for byte (`walkerBackLines`,
+  `lib/validation/print-typography.ts`; a new card's back is converted
+  whole). A walker back shows no flavour field unless it holds one.
 - **The spark chip** (`DfcIconFamilySection` `backFaceType` / `frontTemplate`,
   on the Card step and an edit's Identity step): only over a planeswalker
   back and never on the land front (Q3); a NEW card whose back leaves the
@@ -16898,6 +16906,15 @@ admin's `?previewFrames=` lights them for a check).
 - **The crowding note on both faces** (`walkerBadgesCollide` on the face's
   own profile): the modal walker bodies' rows end at the strip (Q6), so the
   note comes at 5 one-line rows there, 6 on the transform bodies.
+- **The two-colour switch on either face** (#905's check, F1;
+  `twoColorSwitchFaces`, lib/cards/anatomy.ts): the ONE `frame_style.twoColor`
+  dresses both faces, so the anatomy panel offers it where EITHER face draws
+  a pair — the back where its colour is a pair on the body the form derives
+  (`DerivedBackBodyContext`), while the FRONT's frame keeps the switch at the
+  save. A mono front over a two-colour back (MH3 #237 …, KHM #114: the
+  commonest walker DFC; pre-existing on the spell backs since 5.1d) starts on
+  and can now be turned off, the note saying it dresses the back. The walker
+  bodies' pairs are #905 (5.13g): they join the rule the day they exist.
 - **The AI stays out (Q10):** it designs no walker face (as before); an own
   card's remix with a walker face — front or back, a battle's included —
   keeps its FRONT alone (`ownCardRemixFrame`: the default landing, one face,
