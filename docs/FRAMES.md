@@ -198,7 +198,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 97 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 98 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the split frame's fuse dress (4.7's fuse, an addition): fuse — the 'Fuse'
@@ -385,6 +385,12 @@ into `.frames-build/` — 97 templates today (`CC_TEMPLATES` in
   (`m15/ub/pt/v.png`, toned onto print: `UB_VEHICLE_PLATE_TONE`), drawn with
   m15ubartifact's crown band and notch
   ([The Universes Beyond Vehicle](#the-universes-beyond-vehicle-425-2026-12-07));
+- its extended-art dress (a 4.25 follow-up, an addition):
+  extendedartubvehicle — the extended pack's bronze 'Vehicle Frame'
+  (`m15/ub/extended/v.png`) drawn whole, the colour's interior replacing it
+  through the pack's masks, the ten split pairs; m15ubvehicle's plate,
+  extendedartub's crown band and notch
+  ([The extended-art Universes Beyond Vehicle](#the-extended-art-universes-beyond-vehicle-425-follow-up-2026-12-10));
 - extended art in the Nyx and snow dresses (4.72, additions):
   extendedartnyx and extendedartsnow — extendedart's master of each letter
   RECOLOURED in the dress's regions (its alpha and type bar kept): the older
@@ -8079,9 +8085,123 @@ tone), `tests/unit/scryfall/ub-vehicle-imports.test.ts` (the 44, their
 landings on each list, and — with the rule taken out of the registry —
 every fixture printing's landing unchanged but theirs).
 
-*Not built* (follow-ups, in 4.25): the extended-art Universes Beyond
-Vehicles (14) on a frame of their own — today `m15vehicle` stands in once
-verified, as for every extended-art Vehicle.
+*Its extended-art dress* is the next section (built 2026-12-10).
+
+#### The extended-art Universes Beyond Vehicle (4.25 follow-up, 2026-12-10)
+
+The last leftover of the Universes Beyond Vehicle above: the 14 extended-art
+Universes Beyond Vehicles on a frame of their own, `extendedartubvehicle` —
+the Universes Beyond Vehicle's bronze frame and brown plate in the
+Universes Beyond EXTENDED dress (`extendedartub`'s, below).
+
+**What the prints show** (Scryfall 2026-12-10: `t:vehicle
+frame:extendedart stamp:triangle`, 14 printings): WHO #389 RMS Titanic,
+#455 Bessie, #458 Cybership and their surge foils #980 / #1046 / #1049; PIP
+#370 The Prydwen, #431 Brotherhood Vertibird, #436 Recon Craft Theta and
+#898 / #959 / #964; ACR #167 Jackdaw; FIC #116 The Falcon — every one a
+rare. Colourless 8, white 2, red 2, black 1, the u|r pair 1 (no blue, green
+or gold); 5 legends, each with the FLOATING Universes Beyond crown in its
+colour (Bessie's the artifact silver, Jackdaw's split u|r over the gold
+bar). Every one wears the extended pack's bronze riveted 'Vehicle Frame'
+(the side rims beside the box, the corners beside the title bar), the
+colour's streaked bars and box, the extended frame's black type bar and
+the shade over the art, and the brown plate with white digits; the
+triangle stamp. (The 2026 Marvel, Hobbit and TMNT extended-art Vehicles —
+MSC, MSH, HOB, TMT — carry the OVAL stamp and the regular dress: not this
+frame.)
+
+Measured at 1500 × 2100 (Scryfall's PNGs resampled; median |ΔRGB| over the
+master's opaque, non-black pixels with the plate drawn, best offset within
+±3 px): **5.0–17.0** over the whole card against the frames the import can
+land on today — `extendedart` 13.7–35.3, `m15vehicle` 15.3–36.0 — closer on
+all 14; on the bronze rims alone 4.3–7.0 against `m15vehicle`'s 17.7–22.0
+and `extendedart`'s / `extendedartub`'s silver 34.5–127. (FIC #116 is the
+17.0: its black prints darker throughout.) The plate: `m15ubvehicle`'s toned
+face reads 89 / 59 / 35, the 14 prints' median 87 / 61 / 38 (84–100,
+56–64, 30–45) — the same plate fits; no new tone.
+
+**The masters** (`CC_TEMPLATES.extendedartubvehicle`, `scripts/lib/cc-frames
+.mjs`): the extended pack's `m15/ub/extended/v.png` drawn WHOLE, then the
+colour's file (colourless: the pack's artifact frame `a.png`) REPLACING it
+through the pack's Rules, Title, Type and Pinline masks (`UB_EXTENDED_MASK`,
+`replacing`), and the ten split pairs (4.6b's artifact recipe over the
+extended files, the frame drawn whole, the regions replacing it: gold bars,
+the split box and pinline; no hybrid dress). Two departures from Card
+Conjurer's own Vehicle recipe, both measured: the regular M15 Border and
+Frame masks leave out the REGULAR art window, into which the extended files
+paint the title bar's and the type bar's shade over the art (rows 176–240 and
+1150–1318) — through those masks ≈19,000 shade pixels were lost and ≈18,000
+along the masks' meeting edges left part-transparent; and the extended type
+bar is see-through black (α 118–212), which doubled (α 181–248) when the
+colour's was drawn over the frame's own. Drawn whole and replaced, each
+master is `extendedartub`'s of the same key everywhere but the bronze frame
+field — byte for byte under the triangle notch (x 630–870, y 1880–2000) and
+in the art window. The pack's tones and seams are `extendedartub`'s
+(`UB_EXTENDED_SOURCE_TONES`; `sealUbExtendedSeams`, 1,149 seam pixels on
+this frame). 17 masters, each PNG + WebP (34 objects); **no plates of its
+own**: the profile draws `m15ubvehicle`'s (the pack's same `m15/ub/pt/v.png`,
+toned the same), so the extended frame's objects promote with
+`m15ubvehicle`'s.
+
+**The profile** is `extendedartub`'s with `m15ubvehicle`'s plate and white
+digits — the same slots, the floating crown band (`EXTENDED_ART_UB_CROWN`,
+keyMap c → a: the artifact silver crown) and the triangle notch
+(`EXTENDED_ART_UB_HOLO_STAMP`: the masters are `extendedartub`'s under it,
+so its keys serve as they are) — `twoColorMasters: ["split"]`, and no
+`colorlessPlateKey` (a colourless Vehicle paints the brown plate, never the
+spell frame's silver artifact plate). The M15-era family, The List's stamp
+(`LIST_STAMP_M15_TEMPLATES`) and `UB_EXTENDED_ART_EDGES`, as `extendedartub`.
+
+**A pick, never followed** (`SUBTYPE_DRESSES`: subtype Vehicle, base
+`extendedartub`, `follow: false`): an extended-art treatment (`FRAME_TEMPLATE_SET`
+"extended", as the extended-art Spacecraft) the Vehicle's gate keeps to a
+card whose subtypes say Vehicle; no new card, random, stand-in or AI draw
+lands on it; asked for by name it is taken; a card whose subtypes stop
+saying Vehicle goes back to `extendedartub`. Its colourless key is the
+artifact frame (`colorlessFrameFits`: a Vehicle is an artifact).
+
+**Imports** (`ub/extendedart/vehicle`, `UB_EXTENDED_VEHICLE_DRAWS`, before
+`ub/extendedart` and the extended-art rule): a brown-plate Vehicle in the
+Universes Beyond dress on the extended frame, layout `normal`, no etched or
+inverted dress — the 14. Once `extendedartubvehicle` is verified in the
+card's colour it names it and is EXACT (the crown, the split and the stamp
+are drawn there; `gapsOnceVerified` crown / two-colour / two-colour-hybrid).
+Until then it lands exactly where main landed it — the extended-art frame,
+nearest (as `ub/extendedart` does), and where THAT isn't verified in the
+colour the bordered Vehicle frame once it is (`landOnOnceVerified:
+vehicleStandIn("extended art")`, the extended-art Vehicles' stand-in, kept)
+— its answer "PipGlyph's Universes Beyond extended-art Vehicle frame isn't
+verified yet", `unverified` in the request log ("Not yet verified"). The
+rows these printings logged before (`extendedart+universes-beyond`) are
+shared with the Universes Beyond extended-art printings no frame draws
+(coloured artifacts, the see-through colourless cards, the Nyx field): they
+stay open (no `TAKEN_OVER`).
+
+Measured against the branch with the rule taken out, on every printing the
+unit fixtures hold, through the import, the deck remix, Bulk Customize and
+Re-art: no landing moves while `extendedartubvehicle` is unverified
+(production's list, none); with it ticked the 22 copies of the 14 move onto
+it — `ub-vehicle-printings.json`'s 14, the six references and PIP #964 /
+WHO #1046 in the extended-art fixture — and nothing else. Their ANSWER moves
+on every list (the new signature).
+
+*Reference printings* (`lib/cards/frame-references.json`): w PIP #370; b FIC
+#116; r WHO #389; c WHO #458, PIP #431; m ACR #167 (u|r: the pair masters
+ride the gold tick); no blue or green one was printed (documented nulls).
+`CROWN_REFERENCES.extendedartubvehicle`: w PIP #370, b FIC #116, r WHO #389,
+c WHO #455 Bessie, u|r ACR #167.
+
+*Rollout*: an ADDITION — no stored card sits on a new template: no bump, no
+sweep, no badge. The owner signs off the sheets
+(`design-backup/ub-vehicle-extended/sheets/`), promotes the 34 objects
+(`design-backup/ub-vehicle-extended/promote-list.json`, with
+`m15ubvehicle`'s plates if those aren't promoted yet) and ticks w b r c m.
+
+*Tests*: `tests/unit/creator/ub-extended-vehicle-frame.test.ts` (the profile,
+the pick-only dress, the gate, the AI, references, the recipe),
+`tests/unit/scryfall/ub-extended-vehicle-imports.test.ts` (the 14, their
+landings on each list, and — with the rule taken out of the registry —
+every fixture printing's landing unchanged but theirs).
 
 ### The borderless light box (4.37)
 
@@ -18081,12 +18201,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 126 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 127 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies and 5.8's Ixalan parchment land back, 5.1b's four modal
-bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle (a 4.25 follow-up), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, new templates that joined without a bump, and the battle, which
+bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle and its extended-art dress (4.25 follow-ups), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of
