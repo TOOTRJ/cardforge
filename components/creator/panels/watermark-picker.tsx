@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { ChipGroup, type ChipOption } from "@/components/ui/chip-group";
 import { FieldGroup } from "@/components/creator/field-group";
 import { uploadWatermarkServerAction } from "@/lib/cards/upload-watermark-server";
+import { WATERMARK_UPLOAD_FAILED_MESSAGE, watermarkFileProblem } from "@/lib/cards/watermark-upload-limits";
 import { StudioWatermarkPicker } from "@/components/tools/set-symbol-studio/studio-symbol-picker";
 import { GUEST_PICTURE_KEPT_MESSAGE, useGuestPictures } from "@/components/creator/guest-pictures";
 import {
@@ -64,6 +65,14 @@ export function WatermarkPicker({ userId }: WatermarkPickerProps) {
       toast.success(GUEST_PICTURE_KEPT_MESSAGE);
       return;
     }
+    // The action's own rule first (lib/cards/watermark-upload-limits.ts):
+    // a file it would refuse never leaves the browser.
+    const problem = watermarkFileProblem(file);
+    if (problem) {
+      toast.error(problem);
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
     setUploading(true);
     try {
       const formData = new FormData();
@@ -85,6 +94,8 @@ export function WatermarkPicker({ userId }: WatermarkPickerProps) {
         { shouldDirty: true },
       );
       toast.success("Watermark uploaded.");
+    } catch {
+      toast.error(WATERMARK_UPLOAD_FAILED_MESSAGE);
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";

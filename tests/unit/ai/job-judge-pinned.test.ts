@@ -20,7 +20,14 @@ import { z } from "zod";
 // `fixtures/job-judge-main.json`, RECORDED by this same file on
 // origin/main 87ded9070's lib/ (after #858; byte for byte what 7c4ea8b47
 // recorded) — `JOB_JUDGE_UPDATE=1` rewrites it, only with the reason in the
-// PR: a changed prompt is a changed product.
+// PR: a changed prompt is a changed product. Re-recorded once on purpose
+// (feat/ai-part-colour, owner 2026-12-06 from #878's Q1): the six
+// "layout fill · adventure / prepare · clean / judged / repaired" records'
+// DESIGN prompt says the card is its creature's colour and the spell's page
+// its own (PAGE_KIND_COLOR_RULE) where it said M2's "covers BOTH parts" —
+// that one sentence, nothing else (no system prompt, schema, judge prompt
+// or plan field moved; split / aftermath / flip / saga and every other
+// record byte for byte main's).
 //
 // Texts (system prompts, schemas) are stored once, by a short hash, in the
 // fixture's `texts`. The Leveler kind is NOT here: it is new (PR 2), and

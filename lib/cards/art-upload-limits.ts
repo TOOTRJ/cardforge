@@ -23,6 +23,9 @@
 // The browser now PUTs the file straight to Supabase Storage through a
 // signed URL the server mints for ONE path in a PRIVATE bucket; the finish
 // action reads it back and runs the same sniff / strip / scan as before.
+// Profile pictures (8 MB) and covers (5 MB) are past that body too and use
+// the same bucket and flow (lib/media/staged-upload.ts, purpose-bound
+// names); the bucket's constants below are theirs as well.
 // ---------------------------------------------------------------------------
 
 /** The largest card-art file (bytes): both buckets' `file_size_limit`. */

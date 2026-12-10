@@ -221,7 +221,10 @@ Rules and gotchas:
   migration, every other database's own registered by the app
   (`lib/media/storage-origin.ts`; never list another host or a wildcard) —
   draw one only through `isAllowedMediaUrl()` / `profileMediaSrc()`
-  (`lib/media/media-urls.ts`).
+  (`lib/media/media-urls.ts`). A cap a Function's 4.5 MB body can't carry
+  goes through the staging bucket (`lib/media/staged-upload.ts`: start →
+  PUT → finish, purpose-bound names; counted at the start); a FormData
+  upload action only for a cap ≤ 4 MB, the same check on the client first.
 - Viewer-independent server reads use `createPublicClient()` (cookie-free,
   keeps routes ISR-eligible); cookie-bound reads via `createClient()` make
   a route dynamic. The CARD PAGE (`/card/<user>/<slug>`, TODO CP2a) is
@@ -1689,7 +1692,12 @@ Rules and gotchas:
   (`defaultClassFrameIn`). The follow is an EFFECT on `color_identity`,
   whoever writes it — never the colour chips' handler alone: the cost prompt's
   "Switch" (`pips-panel.tsx`) writes the colour itself. The saga and token
-  switches still follow the chips alone (TODO 3b.39). A Class retyped as a
+  switches follow it the same way (TODO 3b.39), and that "Switch" reads the
+  chips' rule (`colorChoiceOf`, `lib/creator/color-choice.ts`): a colour the
+  frame the card wears (or the switch's frame there, or a two-faced saga's
+  back that takes the front's colour) isn't published in is aria-disabled
+  with its reason, naming the frame that colour needs — a picked frame stays
+  the maker's, never a recolour the save refuses. A Class retyped as a
   Case (and back) keeps its look (`classLookFor`): the textured look while the
   switch holds or the card wore it, the plain look where the maker picked
   that, and never a look the save refuses. A hand pick (the plain frame in
@@ -2448,7 +2456,11 @@ Rules and gotchas:
   `frame_style.firstPartColor` (frame data, never read for behaviour; the
   gate reads `frameGateColors`). Imports and AI remixes take the look on
   only where both parts are verified (`partColourVerdict`, M1) — else off,
-  never a refused save after the art.
+  never a refused save after the art. The AI dialog's PAGE kinds
+  (adventure, Prepare, Omen — `LAYOUT_PAGE_KINDS`, owner 2026-12-06) are
+  never M2: the card is its CREATURE's colour, the spell's page its own, as
+  an import keeps them (`pageKindColourProblem`; the fit holds the spell to
+  the card's colour where its page isn't verified).
   Split / aftermath draw the second part's master past a hard seam in the
   masters' black gutter (`partColorSeam`, `cardFrameSplit` — the
   twoColorSplit machinery on an axis, both renderers, both finish masks,

@@ -105,6 +105,22 @@ describe("a designed Omen card", () => {
   });
 });
 
+describe("a designed page kind's colour reads the maker's own symbols (card-design.ts's lintDesign)", () => {
+  it("a creature costing {3}{*NIGHT} (a black symbol of the maker's) beside a black Omen is black — no lint error, no judge call", async () => {
+    const own = structuredClone(OMEN);
+    own.cost = "{3}{*NIGHT}";
+    own.color_identity = ["black"];
+    own.second_part = { ...own.second_part!, cost: "{1}{B}", rules_text: `Destroy target creature with mana value 3 or less. ${OMEN_REMINDER}` };
+    s.answers = [[own]];
+    const { cards } = await designCards({
+      slots: [{ cardType: "creature", layout: "omen", note: layoutFrameBrief("omen") }],
+      ownSymbols: [{ code: "NIGHT", name: "Night Mark", manaValue: 2, baseColor: "B" }],
+    });
+    expect(judgeCalls()).toHaveLength(0);
+    expect(cards[0]).toMatchObject({ cost: "{3}{*NIGHT}", color_identity: ["black"] });
+  });
+});
+
 describe("the per-field fill of a prototype's rules text", () => {
   const fillRules = (current: string, answer: string, want: string[] = ["rules_text"]) => {
     s.answers = [[prototype({ rules_text: answer })], [prototype({ rules_text: answer })]];
