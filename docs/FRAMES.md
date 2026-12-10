@@ -14231,6 +14231,62 @@ badge.
   printing's import, AI remix, Bulk Customize and Re-art outcome is
   `origin/main`'s once the List-stamp keys are taken out
   (`tests/unit/scryfall/list-stamp-landings-main.test.ts`).
+- **The collector line** (the 4.76 follow-up, 2026-12-10). A List printing
+  is its SOURCE card reprinted with the stamp, and the line under the stamp
+  is the SOURCE's, character for character — Scryfall numbers it
+  `<source code>-<source number>` (`KHM-174`), and the card prints
+  `174/285 C` over `KHM • EN` in the 2015 style (KHM is 2021), never
+  `PLST`, the List number or its List date's style (read on Scryfall's
+  scans — 50 List printings beside their sources and 4.76's 155-scan
+  corner sample: tokens `001/019 T` over
+  `AFR` for TAFR-1, an emblem `008/009 E` over `STX`, pre-ZNC commander
+  decks `043/342`, oversize numbers alone `264 U`, a 2023+ source `U 0013`
+  over `MOM • EN` on a 2024 List card). So the import writes what the
+  import of the SOURCE printing writes (`lib/scryfall/import-mapper.ts`:
+  `listSourceOf`, `collectorFieldsFromPrinting`,
+  `collectorStyleOfPrinting`): its set code, its number in its era's form
+  and its style, read from the SOURCE SET — `collectorSetCodeOf` names it,
+  the one set the creator's import (`/api/scryfall/named`) and Bulk
+  Customize (`importPatchOf`) fetch, cached a day as before. Before, the
+  import wrote `PLST` and `KHM-174` and the style of the List date: 1,457
+  of the 3,853 2015-frame List printings (List dates from 2023-03-26 on that
+  reprint an older card) drew the 2023 line they don't print.
+  - Measured on all 5,742 (`set:plst`): 5,737 sources are on Scryfall; the
+    List printing's fields and style equal the source import's on 5,735 of
+    them. The two others are judged on their SET's release date where the
+    source CARD is dated later — SLX-18 (a 2023-09-08 card in a set of
+    2022-03-03: prints `M 0018`, imports the 2015 style) and ALA-250 (a
+    2022 card in a 2008 set: prints `250`, imports `250/249`).
+  - The language stays the List printing's own (five aren't English), and
+    so does the ★ (`starOfPrinting` on the List printing's finishes): on 44
+    scans whose finishes differ from the source's, the List's own call was
+    right on 29, the source's on 15 — Wizards re-set the separator both
+    ways (DDS-1 prints `•` where its source prints `★`, BLC-6 keeps `★`).
+  - Without the source's set (Scryfall didn't answer; the AI deck remix
+    and the reference preview fetch none) the import fills no collector
+    fields, and names a style only where the List printing's own date
+    settles it — a List printing released before the first 2023-style
+    product (`COLLECTOR_2023_STYLE_EARLY_FROM`) reprints a 2015-style line;
+    the old frames stay "off"; anything later names none (the save's
+    new-card default). Main named the List date's style there.
+  - What a List printing's line inherits from the source import is 4.9a's
+    — the gaps too: a set Scryfall holds no printed size for stores the
+    number alone (ELD, THB, KHM, CMR print `021/269`…), the duel decks,
+    Guild Kits, Game Nights, Planechase, Archenemy, Spellbook and From the
+    Vault sets print `N/size` that 4.9a stores alone (`003/080` for DDP),
+    and a token set's size is its `card_count` where it prints its
+    `printed_size` (TAFR-1 prints `001/019`, imports `1/22`). A direct
+    import of those printings stores the same; a correction of 4.9a's
+    table is its own item.
+  - Bulk Customize's "printing" set symbol reads the printed set code
+    (`printingSetSymbolCode`): a List card now wears its source's symbol,
+    as it prints (there is no Keyrune glyph for `plst`, so it had none).
+  - Tests: `tests/unit/scryfall/list-collector-line.test.ts` (the source,
+    the line on the fixture printings read off their scans, without the
+    set), the route's and `importPatchOf`'s set fetch. The tests that hold
+    every fixture printing's outcome to a recording made on origin/main map
+    through `tests/unit/scryfall/list-line-main.ts`, which puts a List
+    printing's two collector keys back to main's — so nothing else moves.
 - **Not built** (owner questions): the Mystery Booster List's own look
   (1,788 printings dated 2019-11-07 and 2020-03-13 print a symbol 20 %
   larger and 17 px further left, and on the old frames a narrow tab of
