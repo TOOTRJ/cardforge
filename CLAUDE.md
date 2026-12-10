@@ -300,7 +300,10 @@ Rules and gotchas:
   stored, never a render name; the same read, tag, purge and busy rules) —
   and on a CDN miss only while the card is public or
   unlisted under that owner (one read before storage: Supabase's CDN keeps
-  a removed object up to 60 s, which could refill ours after the purge).
+  a removed object up to 60 s, which could refill ours after the purge;
+  and one more after storage answers, before the picture goes out: a hide
+  committed meanwhile purges before that answer reaches the CDN — the
+  picture still streams, a refused body is read out, never cancelled).
   Storage that is BUSY is not storage that lacks the bake: a 429, a 5xx or
   a timeout is tried once more, then answered 503 `no-store` with one log
   line — never the short-cached 404 — and `RenderImageRetry` (root layout,
