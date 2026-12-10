@@ -108,6 +108,11 @@ describe("the switch values", () => {
       "m15dfcbackleft",
       "m15dfclandfront",
       "m15dfclandback",
+      // …and the transform walker bodies (TODO 5.13b), through m15pw's slot.
+      "m15pwdfcfront",
+      "m15pwdfcbackspark",
+      "m15pwdfcbackleft",
+      "m15pwdfcback",
       // …and the modal bodies (5.1b).
       "m15mdfcfront",
       "m15mdfcback",

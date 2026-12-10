@@ -259,13 +259,14 @@ export type CardBackFace = {
  *  derived (`bodyFor`); the MDFC housing has no family. */
 export const DFC_ICON_FAMILY_VALUES = ["arrows", "sunmoon", "moon", "compass", "fan", "spark"] as const;
 export type DfcIconFamily = (typeof DFC_ICON_FAMILY_VALUES)[number];
-/** The families a SAVE accepts (lib/validation/card.ts `dfcIcon`): every
- *  family some transform back body exists for — all but the spark until the
- *  walker backs (TODO 5.13b; owner Q3: the spark's back is a planeswalker's
- *  alone). tests/unit/cards/dfc-walker-plumbing.test.ts holds the list to
- *  lib/cards/dfc.ts bodyFor, so it fails the day a spark back exists until
- *  the spark joins. */
-export const SAVABLE_DFC_ICON_FAMILY_VALUES = ["arrows", "sunmoon", "moon", "compass", "fan"] as const satisfies readonly DfcIconFamily[];
+/** Every family some transform back body exists for — the spark since the
+ *  walker backs (TODO 5.13b: m15pwdfcbackspark; owner Q3: the spark's back
+ *  is a planeswalker's alone): what a face DRAWS (lib/cards/faces.ts
+ *  dfcIconOf). What a SAVE takes is lib/cards/walker-faces.ts
+ *  SAVED_DFC_ICON_FAMILY_VALUES — the spark only once walker faces are
+ *  savable (TODO 5.13d). tests/unit/cards/dfc-walker-plumbing.test.ts holds
+ *  the list to lib/cards/dfc.ts bodyFor. */
+export const SAVABLE_DFC_ICON_FAMILY_VALUES = ["arrows", "sunmoon", "moon", "compass", "fan", "spark"] as const satisfies readonly DfcIconFamily[];
 
 // ---------------------------------------------------------------------------
 // Structured FRONT-face content (cards.face_content, migration 0050).
@@ -515,6 +516,20 @@ export const FRAME_TEMPLATE_VALUES = [
   "m15dfcbackleft",
   "m15dfclandfront",
   "m15dfclandback",
+  // The transform PLANESWALKER bodies (TODO 5.13b; research 2026-12-05,
+  // design-backup/dfc-walkers): a walker face of a transform card — the
+  // published m15pw frame with Card Conjurer's walker 'Transform (Front)'
+  // well (and, on the front, its rim notch), the back's bars by its icon
+  // family (owner Q2): `m15pwdfcbackspark` the spark family's LIGHT bars
+  // (ORI, M19's Bolas), `m15pwdfcbackleft` the 2016–22 dark bars with the
+  // icon at the left (SOI / MID Arlinn, V17 Garruk), `m15pwdfcback` the dark
+  // bars with the ▼ at the right (MH3, INR, MOM, ECL). PipGlyph's own
+  // masters (scripts/build-dfc-walker-frames.mjs), w u b r g m only.
+  // Additions: no stored card changes; nothing is offered until ticked.
+  "m15pwdfcfront",
+  "m15pwdfcbackspark",
+  "m15pwdfcbackleft",
+  "m15pwdfcback",
   // The Ixalan parchment land back (TODO 5.8, Card Conjurer 'Ixalan Maps'):
   // the transform LAND back Ixalan and Rivals of Ixalan print behind every
   // compass-family card (XLN / RIX 2017–18) — a parchment map with the land
@@ -952,6 +967,11 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   m15dfcbackleft: "Transform back (2016–2022)",
   m15dfclandfront: "Transform land front",
   m15dfclandback: "Transform land back",
+  // The transform planeswalker bodies (TODO 5.13b).
+  m15pwdfcfront: "Transform planeswalker front",
+  m15pwdfcbackspark: "Transform planeswalker back (2015–2018 spark)",
+  m15pwdfcbackleft: "Transform planeswalker back (2016–2022)",
+  m15pwdfcback: "Transform planeswalker back (2022–)",
   ixalanlandback: "Transform land back (Ixalan)",
   // The modal bodies (TODO 5.1b).
   m15mdfcfront: "Modal front",
@@ -1193,6 +1213,10 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   m15dfcbackleft: "m15",
   m15dfclandfront: "m15",
   m15dfclandback: "m15",
+  m15pwdfcfront: "m15",
+  m15pwdfcbackspark: "m15",
+  m15pwdfcbackleft: "m15",
+  m15pwdfcback: "m15",
   ixalanlandback: "m15",
   m15mdfcfront: "m15",
   m15mdfcback: "m15",

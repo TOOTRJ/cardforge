@@ -51,7 +51,6 @@ export function parseFlags(argv, valueFlags) {
   return { get: (name) => values.get(name) ?? null, has: (name) => bare.has(name) };
 }
 
-/** "m15/w.png" + "3fa9c2d1e0ab" → "m15/w.3fa9c2d1e0ab.png". */
 /** Templates whose WebP masters frames-fetch fetches BESIDE every PNG: a
  *  unit test holds each WebP's alpha to its PNG's, and on CI the bucket
  *  copy is all there is (TODO 5.13c: the modal walker bodies,
@@ -66,6 +65,7 @@ export function isFetchedFrameKey(key) {
   return key.endsWith(".png") || (key.endsWith(".webp") && FETCHED_WEBP_TEMPLATES.includes(key.split("/")[0]));
 }
 
+/** "m15/w.png" + "3fa9c2d1e0ab" → "m15/w.3fa9c2d1e0ab.png". */
 export function frameObjectKey(key, hash) {
   const dot = key.lastIndexOf(".");
   return dot < 0 ? `${key}.${hash}` : `${key.slice(0, dot)}.${hash}${key.slice(dot)}`;

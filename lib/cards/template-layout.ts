@@ -79,6 +79,7 @@ import {
 import { baseMasterKey } from "@/lib/cards/master-key";
 import { ROOM_REMINDER_TEXT } from "@/lib/cards/room";
 import { LEVELER } from "@/lib/cards/leveler";
+import { DFC_ICON_PRINT_GLYPH_KEYS, DFC_ICON_PRINT_KEYS } from "@/lib/cards/dfc-icons";
 import { MUTATE } from "@/lib/cards/mutate";
 import { PROTOTYPE } from "@/lib/cards/prototype";
 import type { NicknameSlot } from "@/lib/cards/nickname";
@@ -141,7 +142,7 @@ import {
 import { walkerAnatomy } from "@/lib/cards/kind-anatomy";
 import type { SymbolStyle } from "@/lib/cards/symbol-style";
 import type { TextOutline } from "@/lib/cards/text-outline";
-import type { WhiteBorderSlot } from "@/lib/cards/white-border";
+import { WHITE_BORDER_1993_LINE_HEX, type WhiteBorderSlot } from "@/lib/cards/white-border";
 import type { GoldBorderSlot } from "@/lib/cards/gold-border";
 import { LIST_STAMP_M15_TEMPLATES, LIST_STAMP_TAB_TEMPLATES, type ListStampSlot } from "@/lib/cards/list-stamp";
 import type { SilverBorderSlot } from "@/lib/cards/silver-border";
@@ -634,7 +635,19 @@ export type FrameOverlaySlot =
        *  the two-colour look is drawn (resolveTwoColor). */
       pairCrownOnGold?: true;
     })
-  | (FrameOverlaySlotBase & { anatomy: "dfcIcon" })
+  | (FrameOverlaySlotBase & {
+      anatomy: "dfcIcon";
+      /** Glyphs re-cut onto print under keys of their own (TODO 5.13b, owner
+       *  Q7): the glyph → its key, where `{color}` is the face's colour key
+       *  (lib/cards/anatomy.ts dfcIconRiderColorKey) — the spark front's
+       *  disc is the frame's colour darkened on print, one rider per colour
+       *  (`spark/{color}`); the walker back's planeswalker glyph is print's
+       *  size (`planeswalker/print`). A glyph not named keys by its name. */
+      glyphKeys?: Readonly<Record<string, string>>;
+      /** The colour key → the rider's colour where they differ (`c` → `a`:
+       *  a colourless face on these bodies is the artifact stand-in's). */
+      glyphColorKeyMap?: Readonly<Record<string, string>>;
+    })
   /** The modal flipside strip rider (TODO 5.1c): the OTHER face's colour's
    *  tab over the one the master paints, keyed by `dfc.otherFace.stripKey`
    *  (lib/cards/faces.ts) and drawn only when that key is not the master's
@@ -755,10 +768,11 @@ export type DfcProfile = {
    *  dresses a land (lib/cards/dfc.ts dfcFaceKindOf / dfcBodyFaceKind): a
    *  planeswalker face never draws on a spell or land body, and no other
    *  face on a walker body (the gate refuses both, lib/cards/dfc-gate.ts).
-   *  The modal walker bodies (5.13c: m15pwmdfcfront / m15pwmdfcback)
-   *  declare it — with no row of lib/cards/dfc.ts's body tables until the
-   *  editor's walker faces (5.13d), so a planeswalker face still has no
-   *  body; the transform walker bodies are 5.13b's. */
+   *  The transform walker bodies are 5.13b's (m15pwdfcfront and the three
+   *  backs, in lib/cards/dfc.ts's body tables); the modal ones 5.13c's
+   *  (m15pwmdfcfront / m15pwmdfcback) declare it with no row of those
+   *  tables until the editor's walker faces (5.13d), so a planeswalker face
+   *  of a modal card still has no body. */
   walker?: true;
 };
 
@@ -1585,6 +1599,13 @@ export type CopyrightSlot = {
    *  clean download's footer text takes the collector line's © size).
    *  Unset: the mark is scaled to `sizePct`, the printed line's em. */
   markSizePct?: number;
+  /** A slot that sits ON the border (the 1993 frame's, `endPct`): the ONE
+   *  flat ink its mark and a clean download's footer text take on a WHITE
+   *  border (TODO 4.30b — the brand's single-ink treatment: the light mark
+   *  and the strip's silver would not read on the white), whatever the
+   *  master. Unset: the slot's ink is the master's, border or none — every
+   *  slot inside the frame (lib/cards/copyright-slot.ts). */
+  whiteBorderInkHex?: string;
 };
 
 /** Default placement: inside the M15 black border (≈73 px of black above the
@@ -2218,6 +2239,9 @@ const ALPHA_COPYRIGHT: CopyrightSlot = {
   // A clean download's footer text: the strip's silver, on black.
   colorHex: ALPHA_SILVER_MID,
   maxWidthPct: 0.62,
+  // On Unlimited's white border (TODO 4.30b): the mark and that text in the
+  // dark ink, flat — the brand's single-ink treatment.
+  whiteBorderInkHex: INK_DARK,
 };
 const AGCLASSIC: FrameProfile = {
   flavorDivider: false,
@@ -3956,6 +3980,29 @@ const RETRO_WHITE_BORDER: WhiteBorderSlot = { insetPx: { top: 82, right: 73, bot
  *  four (12 prints; the 8ED scans sit up to 8 px off-centre). Keyline:
  *  3.9 px on 9ED, 4.3 on 8ED. */
 const MODERN_WHITE_BORDER: WhiteBorderSlot = { insetPx: { top: 70, right: 70, bottom: 70, left: 70 }, keylinePx: 4 };
+/** The 1993 frame's white border (TODO 4.30b; owner 2026-12-09: UNLIMITED,
+ *  the Alpha drawing with a white border — never Revised, Fourth Edition or
+ *  Chronicles, other drawings). Measured on 49 2ED scans (scripts/lib/
+ *  white-border-1993.mjs): the white ends 86.7 px in on top, 84.6 below,
+ *  71.2 on the left and 70.3 on the right; a dark grey line ≈ 7 px wide
+ *  runs OUTSIDE the frame; and the frame — the Alpha drawing, at its size —
+ *  sits ≈ 5 px LOWER on the card than on the Alpha / Beta prints the
+ *  masters are cut to (its own top edge 93.5 px from the card's against
+ *  88.4, its bottom 94 px from the bottom against 99.4).
+ *  So on a white-bordered card the frame moves 6 px DOWN (`frameDyPx`,
+ *  even: 3 px at 750), and the masters' black border — 87 / 77 / 98 / 78 px
+ *  (top / right / bottom / left) on all fifteen — is then 93 / 77 / 92 /
+ *  78: the white runs to 7 px short of it (86 / 70 / 85 / 71) and the line
+ *  is those 7 px, in Unlimited's grey. */
+const ALPHA_WHITE_BORDER: WhiteBorderSlot = {
+  insetPx: { top: 86, right: 70, bottom: 85, left: 71 },
+  keylinePx: 7,
+  keylineHex: WHITE_BORDER_1993_LINE_HEX,
+  frameDyPx: 6,
+  // An import draws it only from an Unlimited printing (printed_border_
+  // unlimited): every other white printing lands here black, as before.
+  importedOnlyFrom: "unlimited",
+};
 /** The 1997 frame's GOLD border (TODO 4.69): the World Championship decks of
  *  1997–2002 print no keyline — the gold meets the frame's edge as the black
  *  does — so the gold covers the masters' black border with its
@@ -9914,7 +9961,15 @@ export const DFC_ICON_RIDER: FrameOverlaySlot = {
   anatomy: "dfcIcon",
   rect: { leftPct: 5.94, topPct: 5.05, widthPct: 7.34, heightPct: 5.24 },
   assetPathTemplate: "/frames/dfcicon/{key}.png",
-  keys: ["default", "downarrow", "sun", "moon", "fullmoon", "emrakul", "compass", "land", "spark", "planeswalker", "fanclosed", "fanopen"],
+  keys: [
+    "default", "downarrow", "sun", "moon", "fullmoon", "emrakul", "compass", "land", "spark", "planeswalker", "fanclosed", "fanopen",
+    // The spark family's glyphs re-cut onto print (TODO 5.13b, owner Q7):
+    // the spark on a disc toned per colour key, the planeswalker glyph at
+    // print's size (lib/cards/dfc-icons.ts DFC_ICON_PRINT_KEYS).
+    ...DFC_ICON_PRINT_KEYS,
+  ],
+  glyphKeys: DFC_ICON_PRINT_GLYPH_KEYS,
+  glyphColorKeyMap: { c: "a" },
 };
 
 /** The front's reverse P/T: CC's 'Reverse PT' text box (8.6 / 84.2 / 83.8 ×
@@ -10046,6 +10101,122 @@ const M15DFCLANDBACK: FrameProfile = {
   hideCost: true,
   artifactMasterKeys: undefined,
   title: { ...M15.title, rect: M15DFCBACK.title.rect },
+};
+
+// ---------------------------------------------------------------------------
+// The transform PLANESWALKER bodies (TODO 5.13b; research 2026-12-05,
+// design-backup/dfc-walkers; the owner's answers Q1–Q11 as recommended,
+// 2026-12-06). A walker face of a transform card: the m15pw frame — its
+// slots, rows, stripes, shield, plates and type band whole (M15PW) — with
+// the double-faced pieces in PipGlyph's own masters (scripts/build-dfc-
+// walker-frames.mjs; Card Conjurer's walker 'Transform (Front)' well, rim
+// notch and title mask), measured on the scans at 1500 × 2100:
+//   • the FRONT (`m15pwdfcfront`; INR #197 / V17 #9 Garruk, ECL #61 Oko): the
+//     icon well at the title bar's left end and the rim notch on the box's
+//     right edge — EMPTY on every print (no reverse loyalty), the box's wash
+//     run into its point and the art slot past it; the name from
+//     the icon face's inset (print's ink 246–254, median 249: the 5.1a
+//     band's 16.45 %W); the icon rider DFC_WALKER_ICON_RIDER; the cost, the
+//     holofoil stamp's notch and M15PW's collector line;
+//   • the BACKS — no cost (a transform back prints none), the colour
+//     indicator (the 5.1a module as it is: owner Q8 — print centres it 3–9
+//     px right of ours on these backs, and the 2015–21 backs set the type
+//     ink 10 px left of the 2022+ ones'; kept), the collector line, no
+//     stamp (a back's, as on every double-faced body):
+//       `m15pwdfcbackspark` the spark family's (ORI ×5): the LIGHT bars of
+//         the colour's walker (owner Q2) with DARK ink, the planeswalker
+//         glyph in the left well;
+//       `m15pwdfcbackleft` every other left family's (SOI / MID Arlinn, V17
+//         Garruk's moon): DARK bars with WHITE name and type ink;
+//       `m15pwdfcback` the ▼ family's (MH3, INR, MOM, ECL since 2022): DARK
+//         bars, white ink, the ▼ at the right (in the master), the name
+//         band M15's 8.5 %W start (print 130–132 px) to the well (82.0 %W).
+// The box is the walker's on every face (a dark back darkens its bars only:
+// INR #230 / #197's two faces read the same box), so the rows, their ink and
+// the shield are M15PW's. Keys w u b r g m only (no colourless or artifact
+// walker double-faced card was printed); pairs are 5.13g, the tall twins
+// 5.13f. Additions (the owner rule): no stored card sits on them, no bump;
+// nothing is offered until each colour is ticked.
+// ---------------------------------------------------------------------------
+
+/** The icon rider on a WALKER body: DFC_ICON_RIDER 27.6 px up — the walker's
+ *  title bar sits 26–27 px above M15's, and Card Conjurer's walker well's
+ *  disc centres at (143.5, 133.5) where the rider's centre (144.15,
+ *  161.07) less 27.6 px lands. */
+export const DFC_WALKER_ICON_RIDER: FrameOverlaySlot = {
+  ...DFC_ICON_RIDER,
+  rect: { ...DFC_ICON_RIDER.rect, topPct: DFC_ICON_RIDER.rect.topPct - 27.6 / 21 },
+};
+
+/** The FRONT's holofoil stamp notch: m15pw's piece (the walker frame's foot
+ *  is the same pixels) under the body's own colour keys alone — no `c` (no
+ *  colourless walker face) and none of m15pw's pair notches (the walker DFC
+ *  pairs are TODO 5.13g's). */
+export const DFC_WALKER_HOLO_STAMP: FrameOverlaySlot = {
+  ...M15PW_HOLO_STAMP,
+  keys: ["w", "u", "b", "r", "g", "m"],
+};
+
+/** The FRONT's own loyalty shield — cut out of its masters as m15pw's: it
+ *  carries the rim notch's black beside the shield. A back's cut is m15pw's
+ *  to the byte (the build checks it), so a back draws m15pw's. */
+function walkerDfcLoyalty(template: string): StatSlot {
+  return { ...M15PW.loyalty!, plateAssetPathTemplate: `/frames/${template}/loyalty/{color}.png` };
+}
+
+/** The walker's name band from the left icon face's inset (the 5.1a band:
+ *  print's ink at 246–254 px, median 249) to M15PW's right edge. */
+const DFC_WALKER_LEFT_WELL_TITLE: Rect = {
+  ...M15PW.title.rect,
+  leftPct: DFC_ICON_FACE_TITLE_LEFT_PCT,
+  widthPct: M15PW.title.rect.leftPct + M15PW.title.rect.widthPct - DFC_ICON_FACE_TITLE_LEFT_PCT,
+};
+
+/** The front's art slot: M15PW's, run to the right past the rim notch —
+ *  Card Conjurer's walker front cuts the box's see-through window into the
+ *  notch (to x 1429 with its edge), which the masters fill with the box's
+ *  wash over the art (scripts/lib/dfc-walker.mjs NOTCH_WASH), so the art
+ *  reaches 1431 px (layout v35's 0.05 % to spare, lib/frames/art-window.ts). */
+const M15PWDFCFRONT_ART_SLOT: Rect = { ...M15PW.artSlot, widthPct: 95.4 - M15PW.artSlot.leftPct };
+
+const M15PWDFCFRONT: FrameProfile = {
+  ...M15PW,
+  label: "Transform planeswalker front",
+  dfc: { layout: "transform", role: "front", well: "left", walker: true },
+  artSlot: M15PWDFCFRONT_ART_SLOT,
+  title: { ...M15PW.title, rect: DFC_WALKER_LEFT_WELL_TITLE },
+  loyalty: walkerDfcLoyalty("m15pwdfcfront"),
+};
+
+/** The spark family's back: the colour's LIGHT walker bars (owner Q2), so
+ *  M15PW's dark name and type ink. */
+const M15PWDFCBACKSPARK: FrameProfile = {
+  ...M15PW,
+  label: "Transform planeswalker back (2015–2018 spark)",
+  dfc: { layout: "transform", role: "back", well: "left", walker: true },
+  hideCost: true,
+  title: { ...M15PW.title, rect: DFC_WALKER_LEFT_WELL_TITLE },
+  indicator: "coloured",
+};
+
+/** The 2016–22 back: DARK bars, white name and type ink. */
+const M15PWDFCBACKLEFT: FrameProfile = {
+  ...M15PWDFCBACKSPARK,
+  label: "Transform planeswalker back (2016–2022)",
+  title: { ...M15PWDFCBACKSPARK.title, colorHex: DFC_BACK_INK },
+  type: { ...M15PW.type, colorHex: DFC_BACK_INK },
+};
+
+/** The ▼ back (2022–): DARK bars, white ink, the ▼ well at the right — the
+ *  name band M15PW's start to the well. */
+const M15PWDFCBACK: FrameProfile = {
+  ...M15PWDFCBACKLEFT,
+  label: "Transform planeswalker back (2022–)",
+  dfc: { layout: "transform", role: "back", well: "right", walker: true },
+  title: {
+    ...M15PWDFCBACKLEFT.title,
+    rect: { ...M15PW.title.rect, widthPct: DFC_RIGHT_WELL_TITLE_RIGHT_PCT - M15PW.title.rect.leftPct },
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -11308,6 +11479,16 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   m15dfcbackleft: { ...M15DFCBACKLEFT, collector: M15_COLLECTOR, overlays: [{ ...DFC_CROWN_LEFT, keyMap: { c: "a" } }, DFC_ICON_RIDER], twoColorMasters: ["split"] },
   m15dfclandfront: { ...M15DFCLANDFRONT, collector: M15_COLLECTOR, overlays: [{ ...DFC_CROWN_LEFT, keyMap: { c: "l" } }, DFC_ICON_RIDER] },
   m15dfclandback: { ...M15DFCLANDBACK, collector: M15_COLLECTOR },
+  // The transform planeswalker bodies (TODO 5.13b): M15PW's collector line
+  // (opt-in) on every face, the holofoil stamp's notch on the FRONT (INR
+  // #197 and ECL #61 print it; a back never does), the icon rider in the
+  // left well (none on the ▼ back: the ▼ is the master's). No crown (the
+  // walker frame has none yet), no pairs (5.13g): they spread M15PW, never
+  // the m15pw entry's `twoColorMasters` / `pairPlates` (the walker pairs).
+  m15pwdfcfront: { ...M15PWDFCFRONT, overlays: [DFC_WALKER_ICON_RIDER, DFC_WALKER_HOLO_STAMP], collector: M15PW_COLLECTOR },
+  m15pwdfcbackspark: { ...M15PWDFCBACKSPARK, overlays: [DFC_WALKER_ICON_RIDER], collector: M15PW_COLLECTOR },
+  m15pwdfcbackleft: { ...M15PWDFCBACKLEFT, overlays: [DFC_WALKER_ICON_RIDER], collector: M15PW_COLLECTOR },
+  m15pwdfcback: { ...M15PWDFCBACK, collector: M15PW_COLLECTOR },
   // The Ixalan parchment land back (TODO 5.8): M15's collector line; no crown
   // (no legendary parchment back prints one), no pairs (a two-colour card's
   // land taps for any colour and prints gold), no stamp (never on a back).
@@ -11432,8 +11613,14 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     twoColorMasters: ["split", "hybrid"],
     pairPlates: true,
   },
-  agclassic: AGCLASSIC,
-  alphaland: ALPHALAND,
+  // The white border (TODO 4.30b; `whiteBorder`, opt-in per card —
+  // FrameStyle.border): Unlimited's, on these two PROFILES entries only
+  // (never the AGCLASSIC base ALPHALAND spreads). Its line is outside the
+  // frame and the frame moves 6 px down on a white card (ALPHA_WHITE_BORDER);
+  // the © slot is on the border, so it takes the dark ink there
+  // (ALPHA_COPYRIGHT.whiteBorderInkHex).
+  agclassic: { ...AGCLASSIC, whiteBorder: ALPHA_WHITE_BORDER },
+  alphaland: { ...ALPHALAND, whiteBorder: ALPHA_WHITE_BORDER },
   // CC's colourless battle frame is see-through (layout v43, TODO 4.21b;
   // owner decision 2026-09-29; MOM #1 Invasion of Ravnica): its name pill,
   // type bar and text box are translucent (α 190–250) from the border down

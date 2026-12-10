@@ -61,7 +61,7 @@ describe("CardPreview — the white border", () => {
   });
 
   it("nothing for a black-bordered card, an unknown value, or a frame that declares no white border", () => {
-    for (const style of [{ template: "modern" }, { template: "modern", border: "black" }, { template: "modern", border: "silver" }, { template: "m15", border: "white" }, { template: "agclassic", border: "white" }]) {
+    for (const style of [{ template: "modern" }, { template: "modern", border: "black" }, { template: "modern", border: "silver" }, { template: "m15", border: "white" }, { template: "alphatoken", border: "white" }]) {
       expect(preview(style).querySelector("[data-white-border]"), JSON.stringify(style)).toBeNull();
       cleanup();
     }
@@ -156,7 +156,9 @@ describe("the creator's border row", () => {
     expect(screen.queryByTestId("anatomy-hint-border")).toBeNull();
   });
 
-  it.each(["agclassic", "alphaland", "m15borderless", "split"])("%s: not shown — the frame draws no white border", (template) => {
+  // (The 1993 pair offers Black | White since TODO 4.30b:
+  // white-border-1993-preview.test.tsx.)
+  it.each(["alphatoken", "m15borderless", "split"])("%s: not shown — the frame draws no white border", (template) => {
     render(<Harness template={template} />);
     expect(borderRow()).toBeNull();
   });

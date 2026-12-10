@@ -175,9 +175,8 @@ function withPrintedFamily(stored: CardPreviewData, card: ScryfallCard): CardPre
   const family = dfcIconFamilyFromEffects(card.frame_effects);
   if (family === DEFAULT_DFC_ICON) return stored;
   // The spark (TODO 5.13a, owner Q3) is a walker back's family: it rides only
-  // where that back has its body — none until 5.13b publishes the walker
-  // backs (with the glyphs re-cut onto print, owner Q7), so ORI's fronts keep
-  // the plain ▲ here meanwhile.
+  // where that back has its body — the walker backs since 5.13b (the glyphs
+  // re-cut onto print, owner Q7), so ORI's fronts show their spark.
   if (family === WALKER_BACK_DFC_ICON && !transformBackBodyFor(family, stored.backFace?.card_type ?? null)) return stored;
   return { ...stored, frameStyle: { ...stored.frameStyle, dfcIcon: family } };
 }

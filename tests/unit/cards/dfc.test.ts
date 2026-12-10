@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DFC_ICON_GLYPH_KEYS, DFC_ICON_GLYPHS, dfcIconGlyph } from "@/lib/cards/dfc-icons";
+import { DFC_ICON_GLYPH_KEYS, DFC_ICON_GLYPHS, DFC_ICON_PRINT_KEYS, dfcIconGlyph } from "@/lib/cards/dfc-icons";
 import {
   dfcIconFamilyForBackBody,
   DEFAULT_DFC_ICON,
@@ -15,6 +15,7 @@ import {
   frontBodyFor,
   isDfcBackBody,
   isDfcIconFamily,
+  isDrawnDfcIconFamily,
   templateHasBackFace,
   transformBackBodyFor,
 } from "@/lib/cards/dfc";
@@ -22,6 +23,7 @@ import { CARD_FACE_VALUES, isCardFace, parseCardFace, scryfallFaceIndex } from "
 import { frameProfileOverrideSchema } from "@/lib/cards/profile-override";
 import { DFC_ICON_RIDER, getFrameProfile } from "@/lib/cards/template-layout";
 import { FRAME_TEMPLATE_VALUES, SAVABLE_DFC_ICON_FAMILY_VALUES } from "@/types/card";
+import { SAVED_DFC_ICON_FAMILY_VALUES, WALKER_FACES_SAVABLE } from "@/lib/cards/walker-faces";
 
 // ---------------------------------------------------------------------------
 // TODO 5.0a / 5.1a — lib/cards/dfc.ts on the REAL profiles: the five
@@ -33,20 +35,30 @@ import { FRAME_TEMPLATE_VALUES, SAVABLE_DFC_ICON_FAMILY_VALUES } from "@/types/c
 // ---------------------------------------------------------------------------
 
 describe("the vocabulary", () => {
-  it("five families a value reads as, arrows the default (owner decision Q5); the spark is in the vocabulary (TODO 5.13a) but reads as none until a walker back exists", () => {
+  it("six families a face draws, five a save reads, arrows the default (owner decision Q5); the spark (TODO 5.13a) draws since its walker back exists (5.13b) and saves once walker faces do (5.13d)", () => {
     expect([...DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan", "spark"]);
-    expect([...SAVABLE_DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan"]);
+    expect([...SAVABLE_DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan", "spark"]);
+    expect([...SAVED_DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan"]);
+    expect(WALKER_FACES_SAVABLE).toBe(false);
     expect(DEFAULT_DFC_ICON).toBe("arrows");
-    for (const family of SAVABLE_DFC_ICON_FAMILY_VALUES) expect(isDfcIconFamily(family), family).toBe(true);
-    for (const bad of ["spark", "Arrows", "", null, undefined, 1, true, {}, ["arrows"]]) expect(isDfcIconFamily(bad), String(bad)).toBe(false);
+    for (const family of SAVABLE_DFC_ICON_FAMILY_VALUES) expect(isDrawnDfcIconFamily(family), family).toBe(true);
+    for (const family of SAVED_DFC_ICON_FAMILY_VALUES) expect(isDfcIconFamily(family), family).toBe(true);
+    expect(isDfcIconFamily("spark")).toBe(false);
+    for (const bad of ["Spark", "Arrows", "", null, undefined, 1, true, {}, ["arrows"]]) {
+      expect(isDfcIconFamily(bad), String(bad)).toBe(false);
+      expect(isDrawnDfcIconFamily(bad), String(bad)).toBe(false);
+    }
   });
 });
 
-const TRANSFORM_FRONTS = ["m15dfcfront", "m15dfclandfront", "m15borderlessdfcfront"] as const;
+// (…and the transform planeswalker bodies, TODO 5.13b.)
+const TRANSFORM_FRONTS = ["m15dfcfront", "m15dfclandfront", "m15borderlessdfcfront", "m15pwdfcfront"] as const;
 // (…and the double-faced saga back, TODO 5.5 (b) PR 2: a Saga back face;
 // the saga creature back, TODO 4.5d part B: a saga CREATURE back face; the
-// Ixalan parchment land back, TODO 5.8: a compass-family LAND back.)
-const TRANSFORM_BACKS = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15borderlessdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback"] as const;
+// Ixalan parchment land back, TODO 5.8: a compass-family LAND back; the
+// transform planeswalker backs, TODO 5.13b.)
+const WALKER_BACKS = ["m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback"] as const;
+const TRANSFORM_BACKS = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15borderlessdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback", ...WALKER_BACKS] as const;
 // The modal bodies (TODO 5.1b), and the modal WALKER bodies (TODO 5.13c:
 // declared, in no body table yet — dfc-walker-plumbing.test.ts).
 const MODAL_FRONTS = ["m15mdfcfront", "m15mdfclandfront", "m15borderlessmdfcfront", "m15pwmdfcfront"] as const;
@@ -154,8 +166,10 @@ describe("the transform bodies (5.1a), the modal bodies (5.1b) and every other t
     expect(dfcIconGlyph("moon", "back")).toBe("emrakul");
     expect(dfcIconGlyph("compass", "back")).toBe("land");
     expect(dfcIconGlyph("fan", "front")).toBe("fanclosed");
-    // The riders' keys are the profile's slot keys (lib/cards/template-layout.ts DFC_ICON_RIDER) — lowercase, the bucket's.
-    expect([...DFC_ICON_RIDER.keys]).toEqual([...DFC_ICON_GLYPH_KEYS]);
+    // The riders' keys are the profile's slot keys (lib/cards/template-layout.ts DFC_ICON_RIDER) — lowercase, the bucket's —
+    // and, since TODO 5.13b, the spark family's glyphs re-cut onto print (owner Q7).
+    expect([...DFC_ICON_RIDER.keys]).toEqual([...DFC_ICON_GLYPH_KEYS, ...DFC_ICON_PRINT_KEYS]);
+    for (const key of DFC_ICON_PRINT_KEYS) expect(key).toBe(key.toLowerCase());
     for (const key of DFC_ICON_GLYPH_KEYS) expect(key).toBe(key.toLowerCase());
     // The ▼ back carries no rider slot; the front and the 2016–22 back one.
     // Since 5.1d the crown (cut round the well) draws BEFORE the rider on
@@ -250,6 +264,8 @@ describe("the face under test (TODO 5.0b) on the real profiles: a back body is a
       expect(frontBodyFor(back), back).toBe("m15dfcfront");
       expect(frontBodyFor(back, "creature"), back).toBe("m15dfcfront");
       expect(frontBodyFor(back, "land"), back).toBe("m15dfclandfront");
+      // …and a planeswalker front the walker front (TODO 5.13b).
+      expect(frontBodyFor(back, "planeswalker"), back).toBe("m15pwdfcfront");
     }
     // …and a modal back with the modal fronts (5.1b).
     for (const back of MODAL_BACKS.filter((b) => dfcLookOf(b) === "bordered")) {

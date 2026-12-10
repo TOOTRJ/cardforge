@@ -53,7 +53,7 @@ import { statVisibility } from "@/lib/creator/steps";
 import { PtNotDrawnNote, usePtNotDrawnNoteId } from "@/components/creator/pt-not-drawn-note";
 import { SECOND_FACE_NAME_HINT } from "@/lib/cards/second-face-name";
 import type { ArtWindow } from "@/lib/cards/art-positioner-window";
-import { DFC_FACE_TYPES, dfcFaceTypeHasBody, dfcLookOf, type DfcLayout } from "@/lib/cards/dfc";
+import { DFC_FACE_TYPES, dfcFaceTypeOffered, dfcLookOf, type DfcLayout } from "@/lib/cards/dfc";
 import { dfcColorlessRefusal } from "@/lib/cards/dfc-gate";
 import {
   EMPTY_BACK_FACE,
@@ -72,13 +72,14 @@ export const MODAL_LAND_BACK_COST_HINT =
 export const TRANSFORM_BACK_NO_COST_NOTE =
   "A transform card's back face has no mana cost — the card is cast as its front.";
 
-/** The back face types with a back body on either layout (TODO 5.13a:
- *  the planeswalker only once a walker back exists) — the chips' and the
- *  locked rows' words; a back typed otherwise reads "Creature", as before. */
+/** The back face types the creator offers on either layout
+ *  (dfcFaceTypeOffered: a back body exists — and the planeswalker only once
+ *  its editor does, TODO 5.13d) — the chips' and the locked rows' words; a
+ *  back typed otherwise reads "Creature", as before. */
 const BACK_TYPE_OPTIONS: ChipOption<CardType>[] = CARD_TYPE_OPTIONS.filter(
   (option) =>
     (DFC_FACE_TYPES as readonly string[]).includes(option.value) &&
-    (dfcFaceTypeHasBody("transform", "back", option.value) || dfcFaceTypeHasBody("modal", "back", option.value)),
+    (dfcFaceTypeOffered("transform", "back", option.value) || dfcFaceTypeOffered("modal", "back", option.value)),
 );
 
 /** The back's layout: a double-faced card's, or `token` for a double-sided
@@ -133,11 +134,12 @@ export function BackFaceTypeSection({ layout, backBody }: { layout: DfcLayout; b
   const backType = useWatch({ control, name: "back_face.card_type" });
   const frontTemplate = useWatch({ control, name: "frame_style.template" });
   const typeLabel = BACK_TYPE_OPTIONS.find((option) => option.value === backType)?.label ?? "Creature";
-  // A face type with no back body for the layout on any look (the
-  // planeswalker until the walker bodies, TODO 5.13) isn't a chip at all —
+  // A face type with no back body for the layout on any look — or the
+  // planeswalker, whose bodies exist (5.13b) but whose editor waits (TODO
+  // 5.13d, WALKER_FACES_IN_CREATOR) — isn't a chip at all —
   // not even while the back holds it (a split's right half carried onto
   // the kind): no chip is picked then, as before.
-  const typeOptions = BACK_TYPE_OPTIONS.filter((option) => dfcFaceTypeHasBody(layout, "back", option.value));
+  const typeOptions = BACK_TYPE_OPTIONS.filter((option) => dfcFaceTypeOffered(layout, "back", option.value));
   // A borderless card (TODO 5.7) has no borderless land back yet.
   const borderless = dfcLookOf(frontTemplate) === "borderless";
   const options = borderless

@@ -13,10 +13,12 @@
 // the m15 / m15artifact / m15land PROFILES entries: the crown (4.6a) and the
 // two-colour pair masters (4.6b).
 //
-// The border (TODO 4.30 white, 4.69 gold) is the third: the printed border
-// of the core sets up to Ninth Edition, or of the World Championship decks,
-// on the frames whose profile declares it (the 1997 and 2003 frames). Not a
-// switch but a Black | White | Gold chip row (BorderRow: one tab stop, the
+// The border (TODO 4.30 white, 4.69 gold, 4.78 silver) is the third: the
+// printed border of the core sets up to Ninth Edition, of the World
+// Championship decks or of the Un-sets, on the frames whose profile declares
+// it (the 1997 and 2003 frames; the 1993 frame's white — Unlimited's, TODO
+// 4.30b; silver on the 2015 frame too). Not a switch but a chip row of the
+// colours the frame draws — Black | White on the 1993 frame (BorderRow: one tab stop, the
 // arrows move the focus, Space / Enter picks — ChipGroup's single-select
 // keyboard), only the colours the frame draws. It is the one row here that
 // starts on BLACK for a new card — a coloured border is a printing choice,

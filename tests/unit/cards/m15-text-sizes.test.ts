@@ -131,8 +131,10 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 4.67's sketch walker (a new template: no bump).
     // …and TODO 4.5e PR 3's textured Class and Case (new templates: no bump).
     // …and TODO 4.25's Universes Beyond Vehicle (a new template: no bump).
+    // …and TODO 5.13b's four transform planeswalker bodies (new templates:
+    // no bump).
     // …and TODO 5.13c's modal walker bodies (new templates: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(122);
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(126);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -263,6 +265,8 @@ describe("one M15-era display size (layout v32)", () => {
         t === "mh2sketchsaga" ||
         // …and its walker (a 4.67 follow-up): the walker's 70 px disc.
         t === "mh2sketchpw" ||
+        // …and the transform planeswalker front (TODO 5.13b): the same.
+        t === "m15pwdfcfront" ||
         // …and the modal walker bodies (TODO 5.13c): the same.
         t === "m15pwmdfcfront" ||
         t === "m15pwmdfcback" ||
@@ -339,6 +343,11 @@ describe("one M15-era display size (layout v32)", () => {
       mh2sketchsaga: SET_SYMBOL_BOX_PCT_THIN_BAR,
       // …and its walker: the walker's box, on the tall type bar.
       mh2sketchpw: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      // …and the transform planeswalker bodies (TODO 5.13b): m15pw's box.
+      m15pwdfcfront: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      m15pwdfcbackspark: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      m15pwdfcbackleft: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      m15pwdfcback: SET_SYMBOL_BOX_PCT_THIN_BAR,
       // …and the modal walker bodies (TODO 5.13c): m15pw's box.
       m15pwmdfcfront: SET_SYMBOL_BOX_PCT_THIN_BAR,
       m15pwmdfcback: SET_SYMBOL_BOX_PCT_THIN_BAR,
@@ -451,6 +460,12 @@ describe("baselines (TextSlot.dy)", () => {
     ["m15borderlesspwtall", -4 / 1500, cc],
     // …and the MH2 sketch walker (a 4.67 follow-up): the tall walker's.
     ["mh2sketchpw", -4 / 1500, cc],
+    // …and the transform planeswalker bodies (TODO 5.13b): m15pw's slots
+    // (the well's inset and the ▼ back's width move no baseline).
+    ["m15pwdfcfront", -4 / 1500, cc],
+    ["m15pwdfcbackspark", -4 / 1500, cc],
+    ["m15pwdfcbackleft", -4 / 1500, cc],
+    ["m15pwdfcback", -4 / 1500, cc],
     // …and the modal walker bodies (TODO 5.13c): m15pw's.
     ["m15pwmdfcfront", -4 / 1500, cc],
     ["m15pwmdfcback", -4 / 1500, cc],
@@ -807,6 +822,8 @@ describe("baselines (TextSlot.dy)", () => {
       "m15borderlesspw", "m15borderlesspwtall",
       // …and the MH2 sketch walker (a 4.67 follow-up): m15pw's slot.
       "mh2sketchpw",
+      // …and the transform planeswalker bodies (TODO 5.13b): m15pw's slot.
+      "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback",
       // …and the modal walker bodies (TODO 5.13c): m15pw's slot.
       "m15pwmdfcfront", "m15pwmdfcback",
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",

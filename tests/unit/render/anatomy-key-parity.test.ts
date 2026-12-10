@@ -196,8 +196,9 @@ describe("bake path = preview path", () => {
                 // off its own masters, beside them.
                 template === "fullart"
                 ? "fullart/holostamp"
-                : template === "m15pw"
-                ? "m15pwholostamp"
+                : template === "m15pw" || template === "m15pwdfcfront"
+                ? // (…and the transform planeswalker front's, TODO 5.13b: m15pw's slot.)
+                  "m15pwholostamp"
                 : template === "extendedartub" || template === "extendedartubland"
                 ? // The Universes Beyond extended-art dress's own piece (4.25).
                   "extendedartubholostamp"
@@ -385,7 +386,11 @@ describe("bake path = preview path", () => {
     // The four rider slots × 12 glyphs (m15dfcfront, m15dfclandfront,
     // m15dfcbackleft, and the borderless front's, TODO 5.7) — and the double-
     // faced saga front's (5.5 (b)): five.
-    expect(riders).toBe(60);
+    // …and since 5.13b the walker rider on three walker bodies (the front,
+    // the spark back, the left-icon back), every slot with the 8 re-cut
+    // print keys beside the 12 glyphs (spark/<w u b r g m a>,
+    // planeswalker/print): eight slots × 20.
+    expect(riders).toBe(8 * (12 + 8));
     // The four modal strip slots (5.1c): 9 keys on each spell body (w u b r
     // g m a + l, and the see-through `c` since TODO 5.11a), 7 on each land
     // body (w u b r g m c).
@@ -453,7 +458,10 @@ describe("bake path = preview path", () => {
     // their textured looks' (PR 3): the same one key each.
     // …and the Universes Beyond Vehicle's (a 4.25 follow-up): the Universes
     // Beyond slot whole, its 9 bar keys + 10 pairs.
-    expect(notches).toBe((9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
+    // …and the transform planeswalker front's (TODO 5.13b): m15pw's piece
+    // under its own six colour keys — no `c` (no colourless walker face) and
+    // no pair (the walker DFC pairs are 5.13g's).
+    expect(notches).toBe(6 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

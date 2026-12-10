@@ -427,6 +427,15 @@ const PICKS: readonly Pick[] = [
   // keyline over the art's torn edge, the type line centred on the banner.
   { from: "ixalanlandback/u/transform-short", why: "Ixalan parchment land back (5.8): the centred small-caps name, the set symbol centred under it with a black keyline, the centred banner type line, through the flip" },
   { from: "ixalanlandback/wub/transform-long", why: "Ixalan parchment land back (5.8): the gold rims of an any-colour land, a long legendary name, dense rules and a flavour line" },
+  // The transform planeswalker bodies (TODO 5.13b): the walker rider 27.6 px
+  // above the M15 one, the left icon face's name band, the rows from plain
+  // text on every face, a back's indicator, white or dark band ink by its
+  // bars — and the spark family's glyphs re-cut onto print (owner Q7).
+  { from: "m15pwdfcfront/g/transform-long", why: "transform walker front (5.13b): the walker rider, the inset name, four rows and the shield, the box's wash into the rim notch" },
+  { from: "m15pwdfcbackspark/w/transform-short", why: "spark walker back (5.13b): the light bars' dark ink, the planeswalker glyph at print's size, the indicator, the rows from the back's text, through the flip" },
+  { from: "m15pwdfcbackleft/g/transform-long", why: "2016–22 walker back (5.13b): white ink on the dark bars, the moon in the left well, a long name from the inset" },
+  { from: "m15pwdfcback/wu/transform-short", why: "▼ walker back (5.13b): the name band to the well, the two-colour indicator, white ink on the dark gold bars" },
+  { from: "m15dfcfront/r/transform-short@spark", why: "the spark re-cut onto print (5.13b, owner Q7): its disc toned per colour on ORI's creature front" },
   { from: "m15mdfcfront/w/mdfc-long@strip-u", why: "modal front: the flipside strip in the other face's colour" },
   { from: "m15mdfcback/g/mdfc-long", why: "modal back: the strip on a back, through the flip" },
   // The colourless modal card (TODO 5.11a, STX #6 Wandering Archaic): the
@@ -642,6 +651,9 @@ const PICKS: readonly Pick[] = [
   // --- the gold border (TODO 4.69): one inline SVG ring in both renderers
   { from: "retro/w/creature-short@gold", why: "1997 gold border: the gold ring over the black border and its edge pixel, no keyline, the frame's bevel right inside it" },
   { from: "modern/c/creature-short@gold", why: "2003 gold border: the gold ring to 72 px, straight into the frame" },
+  // --- the white border on the 1993 frame (TODO 4.30b): one ring, and the face moved 6 px down under it
+  { from: "agclassic/r/creature-short@white", why: "1993 white border (Unlimited): the white to 7 px short of the frame, the grey line, and the frame with the art and every line of text 6 px lower in both renderers (the preview's translate, the bake's wrapper); the mark in the dark ink on the white" },
+  { from: "alphaland/g/land-short@white", why: "1993 white border on the land frame: the same ring over its coloured line, the land's lines 6 px lower" },
   // --- the silver border (TODO 4.78): the white border's ring in silver; the 2015 frame's traced shape
   { from: "retro/b/creature-short@silver", why: "1997 silver border: the white border's ring and keyline in silver" },
   { from: "m15/g/creature-long@crown-silver", why: "2015 silver border: the traced shape round a legendary crown, the bottom foot left black" },

@@ -110,6 +110,13 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   "m15dfcbackleft",
   "m15dfclandfront",
   "m15dfclandback",
+  // The transform planeswalker bodies (TODO 5.13b, m15pw with Card
+  // Conjurer's walker transform pieces): new templates, no stored card —
+  // m15pw's family sizes — so no bump.
+  "m15pwdfcfront",
+  "m15pwdfcbackspark",
+  "m15pwdfcbackleft",
+  "m15pwdfcback",
   // The Ixalan parchment land back (TODO 5.8, CC's 'Ixalan Maps'): a new
   // template, no stored card — the family's name, type and set-symbol sizes,
   // the name in small caps — no bump.

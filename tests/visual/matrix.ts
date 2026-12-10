@@ -7,7 +7,7 @@ import { BASIC_LAND_NAME_BY_KEY } from "@/lib/cards/watermark";
 import { CARD_KIND_VALUES, KIND_DEFS, framesForKind, subtypeDressOf, type CardKind } from "@/lib/creator/card-kinds";
 import { FRAME_TEMPLATE_VALUES, type ColorIdentity, type DfcIconFamily, type FrameTemplate } from "@/types/card";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
-import { isDfcBackBody } from "@/lib/cards/dfc";
+import { dfcBodyOf, isDfcBackBody } from "@/lib/cards/dfc";
 import { MUTATE_REMINDER } from "@/lib/cards/mutate";
 import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
 import { LIST_STAMP_M15_TEMPLATES, LIST_STAMP_TAB_TEMPLATES } from "@/lib/cards/list-stamp";
@@ -325,6 +325,8 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
   }
   switch (kind) {
     case "transform":
+      // (The walker front, TODO 5.13b: a walker over a walker, the ▼ back.)
+      if (template && dfcBodyOf(template)?.walker) return walkerTransformContent(shape, colour, "m15pwdfcback").fields;
       // (The borderless front's back is the borderless back, TODO 5.7.)
       return transformContent(shape, colour, template === "m15dfclandfront", template === "m15borderlessdfcfront" ? "m15borderlessdfcback" : "m15dfcback");
     case "mdfc":
@@ -723,6 +725,90 @@ function transformContent(shape: VisualShape, colour: VisualColour, land: boolea
   };
 }
 
+/** The transform PLANESWALKER bodies' content (TODO 5.13b): a walker face
+ *  whose rows are its rules text (the back's always — owner Q4: no
+ *  face_content on a back), over a walker back on `backBody` — the front a
+ *  walker on the walker front (Garruk Relentless's shape), or, for the spark
+ *  family's back, a creature on the spell front (ORI's). The long shape: a
+ *  long name, four rows, a static line. */
+function walkerTransformContent(
+  shape: VisualShape,
+  colour: VisualColour,
+  backBody: FrameTemplate,
+  family: DfcIconFamily = backBody === "m15pwdfcbackspark" ? "spark" : backBody === "m15pwdfcbackleft" ? "sunmoon" : "arrows",
+): { front: FrameTemplate; family: DfcIconFamily; fields: Fields } {
+  const long = shape === "long";
+  const back = {
+    title: long ? "Garruk, the Veil-Cursed Hunter of the Ancient Woods" : "Garruk, the Veil-Cursed",
+    cost: "",
+    card_type: "planeswalker" as const,
+    supertype: "Legendary",
+    subtypes: ["Garruk"],
+    loyalty: long ? "5" : "3",
+    rules_text: long
+      ? "Creatures you control have trample.\n+1: Create a 1/1 black Wolf creature token with deathtouch.\n−1: Sacrifice a creature. If you do, search your library for a creature card, reveal it, put it into your hand, then shuffle.\n−3: Creatures you control gain trample and get +X/+X until end of turn, where X is the number of creature cards in your graveyard.\n−8: You get an emblem with “Creatures you control have deathtouch.”"
+      : "+1: Create a 1/1 black Wolf creature token with deathtouch.\n−1: Sacrifice a creature. If you do, search your library for a creature card, reveal it, put it into your hand, then shuffle.\n−3: Creatures you control gain trample and get +X/+X until end of turn, where X is the number of creature cards in your graveyard.",
+    frame_style: { template: backBody },
+    color_identity: IDENTITY[colour],
+    art_url: "ART2",
+    artist_credit: "Visual Regression",
+  };
+  if (backBody === "m15pwdfcbackspark") {
+    return {
+      front: "m15dfcfront",
+      family,
+      fields: {
+        title: long ? "Kytheon, Hero of Akros and the Iroan Games" : "Kytheon, Hero of Akros",
+        card_type: "creature",
+        supertype: "Legendary",
+        subtypes: ["Human", "Soldier"],
+        cost: pips(colour, 0, 1),
+        rules_text: "At end of combat, if Kytheon and at least two other creatures attacked this combat, exile Kytheon, then return him to the battlefield transformed under his owner's control.\n{2}{W}: Kytheon gains indestructible until end of turn.",
+        flavor_text: null,
+        power: "2",
+        toughness: "1",
+        back_face: back,
+      },
+    };
+  }
+  return {
+    front: "m15pwdfcfront",
+    family,
+    fields: {
+      title: long ? "Garruk Relentless, Hunter of the Ancient Woods" : "Garruk Relentless",
+      card_type: "planeswalker",
+      supertype: "Legendary",
+      subtypes: ["Garruk"],
+      cost: pips(colour, 3, 1),
+      loyalty: long ? "4" : "3",
+      rules_text: long
+        ? "When Garruk Relentless has two or fewer loyalty counters on him, transform him.\n0: Garruk Relentless deals 3 damage to target creature. That creature deals damage equal to its power to him.\n0: Create a 2/2 green Wolf creature token.\n−6: You get an emblem with “Wolves you control get +2/+2.”"
+        : "When Garruk Relentless has two or fewer loyalty counters on him, transform him.\n0: Garruk Relentless deals 3 damage to target creature. That creature deals damage equal to its power to him.\n0: Create a 2/2 green Wolf creature token.",
+      flavor_text: null,
+      power: null,
+      toughness: null,
+      back_face: back,
+    },
+  };
+}
+
+/** The row fields that put a transform walker row's back on `body` in
+ *  `colour` (TODO 5.13b): the family that derives it, the front it pairs
+ *  with, the walker back's content. */
+function walkerBodyRow(body: FrameTemplate, colour: VisualColour, shape: VisualShape = "short", finish: VisualCase["finish"] = "regular", family?: DfcIconFamily): Partial<CardRowForBake> {
+  const { front, family: fam, fields } = walkerTransformContent(shape, colour, body, family);
+  return {
+    ...fields,
+    frame_style: fam === "arrows" ? { template: front, finish } : { template: front, finish, dfcIcon: fam },
+  } as Partial<CardRowForBake>;
+}
+
+/** The transform walker BACK bodies (TODO 5.13b). */
+export const WALKER_BACK_BODIES: readonly FrameTemplate[] = ["m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback"];
+/** The colours a walker body publishes a master for (no `c`: no colourless
+ *  walker double-faced card was printed; a pair and three colours draw gold). */
+const WALKER_VISUAL_COLOURS: readonly VisualColour[] = VISUAL_COLOURS.filter((c) => c !== "c");
+
 /** A modal double-faced card's content (TODO 5.1b): a spell front // land
  *  back (MH3 #241 Sink into Stupor // Soporific Springs's shape — the
  *  front's strip prints "Land · {T}: Add {U}.", the back's "Instant · {2}{U}")
@@ -911,6 +997,13 @@ export function kindsByTemplate(): Map<FrameTemplate, CardKind[]> {
       if (!list.includes(kind)) list.push(kind);
       out.set(choice.template, list);
     }
+  }
+  // The transform walker front (TODO 5.13b): no kind lists it until the
+  // walker face's editor (5.13d) — its cases are the Transform kind's (a
+  // walker over a walker back: walkerTransformContent).
+  for (const template of FRAME_TEMPLATE_VALUES) {
+    const body = dfcBodyOf(template);
+    if (body?.walker && body.role === "front" && !out.has(template)) out.set(template, ["transform"]);
   }
   return out;
 }
@@ -1903,9 +1996,11 @@ export function visualCases(): VisualCase[] {
     // The modal walker bodies (TODO 5.13c) dress planeswalker faces only:
     // their own block below.
     if (MDFC_WALKER_BODIES.includes(template)) continue;
+    // (The transform walker front, TODO 5.13b: no `c` master.)
+    const walkerBody = Boolean(dfcBodyOf(template)?.walker);
     const kinds = hosted.get(template) ?? ["creature"];
     const [primary, ...others] = kinds;
-    for (const colour of VISUAL_COLOURS) {
+    for (const colour of walkerBody ? WALKER_VISUAL_COLOURS : VISUAL_COLOURS) {
       add(template, primary, colour, "short");
       add(template, primary, colour, "long");
     }
@@ -2460,14 +2555,21 @@ export function visualCases(): VisualCase[] {
     // A transform BACK body (TODO 5.1a) prints the card's one line on its
     // back face: its collector cases bake the back of a transform row.
     if (isDfcBackBody(template)) {
-      const front: FrameTemplate = template === "m15dfclandback" ? "m15dfclandfront" : "m15dfcfront";
+      // (A transform WALKER back, TODO 5.13b: a walker back's own row, on
+      // the front its family pairs it with.)
+      const walkerBack = Boolean(dfcBodyOf(template)?.walker);
+      const front: FrameTemplate = walkerBack
+        ? walkerTransformContent("short", "g", template).front
+        : template === "m15dfclandback" ? "m15dfclandfront" : "m15dfcfront";
       const back = { frontTemplate: front };
       // (The saga creature's back, TODO 4.5d part B: its own back face — a
       // saga creature, the only back the gate puts on it.)
       // (…and the Ixalan parchment land back, TODO 5.8: a compass-family
       // card's land back.)
       const bodyRow = (colour: VisualColour, shape: VisualShape) =>
-        template === "sagacreaturedfcback"
+        walkerBack
+          ? walkerBodyRow(template, colour, shape)
+          : template === "sagacreaturedfcback"
           ? sagaCreatureBackRow(colour, shape)
           : template === "ixalanlandback"
             ? ixalanLandBackRow(colour, shape)
@@ -2939,6 +3041,23 @@ export function visualCases(): VisualCase[] {
   add("m15dfcfront", "transform", "r", "short", { finish: "foil", suffix: "@foil", row: dfcBodyRow("m15dfcback", "r", "short", "foil") });
   add("m15dfcback", "transform", "r", "short", { finish: "foil", suffix: "@foil", back: { frontTemplate: "m15dfcfront" }, row: dfcBodyRow("m15dfcback", "r", "short", "foil") });
   add("m15dfcfront", "transform", "b", "short", { corners: "square", suffix: "@square" });
+  // TODO 5.13b: the transform planeswalker bodies — NEW cases (new
+  // templates, no stored card: no bump). The walker front comes out of the
+  // per-template loop (a walker over the ▼ walker back). Here: each walker
+  // back × colour (no `c`), short and long, and the stored bake's size; the
+  // front with the sun / moon family's rider (its holofoil notch's case is
+  // STAMP_TEMPLATES');
+  // the spark family's rider per colour (owner Q7) on ORI's creature front.
+  for (const body of WALKER_BACK_BODIES) {
+    const front = walkerTransformContent("short", "g", body).front;
+    for (const colour of WALKER_VISUAL_COLOURS) {
+      add(body, "transform", colour, "short", { back: { frontTemplate: front }, row: walkerBodyRow(body, colour) });
+      add(body, "transform", colour, "long", { back: { frontTemplate: front }, row: walkerBodyRow(body, colour, "long") });
+    }
+    add(body, "transform", "g", "long", { preset: "hd", suffix: "@hd", back: { frontTemplate: front }, row: walkerBodyRow(body, "g", "long") });
+  }
+  add("m15pwdfcfront", "transform", "g", "short", { suffix: "@sunmoon", row: walkerBodyRow("m15pwdfcbackleft", "g") });
+  for (const colour of WALKER_VISUAL_COLOURS) add("m15dfcfront", "transform", colour, "short", { suffix: "@spark", row: walkerBodyRow("m15pwdfcbackspark", colour) });
   // TODO 5.7: the borderless double-faced bodies — NEW cases (new
   // templates, no stored card: no bump). The fronts come out of the
   // per-template loop (their rows carry the borderless back). Here: the
@@ -3327,6 +3446,20 @@ export function visualCases(): VisualCase[] {
     add(land, "land", "wu", "short", { suffix: "@white-pair", row: { ...whiteStyle(land, "regular", { twoColor: true }), color_identity: ["white", "blue"] } });
   }
   add("modern", "creature", "wu", "short", { suffix: "@white-pair", row: { ...whiteStyle("modern", "regular", { twoColor: true }), color_identity: ["white", "blue"], cost: "{1}{W}{U}" } });
+  // TODO 4.30b: the white border on the 1993 frame — Unlimited's (an
+  // ADDITION, opt-in per card; NEW cases, every case above byte-identical):
+  // the white to 7 px short of the frame, the grey line, the frame and
+  // everything on it 6 px lower, the mark on the white in the dark ink —
+  // the light, the dark, the red and the artifact masters, the gold one, the
+  // land, the stored bake's size, both finishes and the squared print.
+  for (const colour of ["w", "b", "r", "c", "wub"] as const) add("agclassic", "creature", colour, "short", { suffix: "@white", row: whiteStyle("agclassic") });
+  add("agclassic", "artifact", "c", "short", { suffix: "@white", row: whiteStyle("agclassic") });
+  add("agclassic", "creature", "u", "long", { suffix: "@white-hd", preset: "hd", row: whiteStyle("agclassic") });
+  add("agclassic", "creature", "g", "short", { suffix: "@white-foil", finish: "foil", row: whiteStyle("agclassic", "foil") });
+  add("agclassic", "creature", "r", "short", { suffix: "@white-etched", finish: "etched", row: whiteStyle("agclassic", "etched") });
+  add("agclassic", "creature", "w", "short", { suffix: "@white-square", corners: "square", row: whiteStyle("agclassic") });
+  add("alphaland", "land", "g", "short", { suffix: "@white", row: whiteStyle("alphaland") });
+  add("alphaland", "land", "u", "long", { suffix: "@white-hd", preset: "hd", row: whiteStyle("alphaland") });
   // TODO 4.69: the gold border (frame_style.border "gold" — an ADDITION,
   // opt-in per card; no stored card has the value, so these are NEW cases
   // and every case above stays byte-identical): the World Championship
@@ -3361,7 +3494,12 @@ export function visualCases(): VisualCase[] {
   // or silver — draws none: the bake test holds it byte-identical.)
   const LIST = { listStamp: true };
   const listTemplates = [...LIST_STAMP_M15_TEMPLATES, ...(Object.keys(LIST_STAMP_TAB_TEMPLATES) as FrameTemplate[])];
-  const listColour = (template: FrameTemplate) => VISUAL_COLOURS[listTemplates.indexOf(template) % VISUAL_COLOURS.length]!;
+  // (A walker double-faced body is never colourless — TODO 5.13b: its turn
+  // on `c` takes green.)
+  const listColour = (template: FrameTemplate) => {
+    const colour = VISUAL_COLOURS[listTemplates.indexOf(template) % VISUAL_COLOURS.length]!;
+    return colour === "c" && dfcBodyOf(template)?.walker ? "g" : colour;
+  };
   for (const template of listTemplates) {
     const primary = (hosted.get(template) ?? ["creature"])[0];
     add(template, primary, listColour(template), "short", { suffix: "@list", style: LIST });
@@ -3460,6 +3598,8 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // …and the MH2 sketch walker's (a TODO 4.67 follow-up: its foot lifted
   // along the walkers' arch).
   "mh2sketchpw",
+  // …and the transform walker front's (TODO 5.13b: m15pw's notch).
+  "m15pwdfcfront",
   // TODO 4.11: the Lord of the Rings scroll's triangle notch (the pack's own
   // piece per key).
   "lotrscroll",

@@ -178,6 +178,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       "mh2sketchsaga",
       // …and its walker (a 4.67 follow-up): the walker's rows.
       "mh2sketchpw",
+      // The transform planeswalker bodies (TODO 5.13b): the walker's rows.
+      "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback",
       // The Prototype frame (TODO 4.7, owner decision 9): no centred text.
       "prototype",
       // The futureshifted textless body (TODO 4.15c): no rules box.

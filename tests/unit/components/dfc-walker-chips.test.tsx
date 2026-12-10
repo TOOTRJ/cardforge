@@ -14,7 +14,10 @@ import type { DfcLayout } from "@/lib/cards/dfc";
 // shows neither, exactly as before — no Planeswalker chip on the Front face
 // or Back face rows (not even while the back HOLDS that type: a split's right
 // half carried onto Battle / Transform, where no chip is picked and the row
-// reads "Creature"), no Spark chip on the Transform icons row.
+// reads "Creature"), no Spark chip on the Transform icons row. Since TODO
+// 5.13b the transform walker bodies exist and draw, but both wait for the
+// walker face's editor (5.13d: WALKER_FACES_IN_CREATOR, and the save's
+// WALKER_FACES_SAVABLE in lib/cards/walker-faces.ts).
 // ---------------------------------------------------------------------------
 
 afterEach(cleanup);
@@ -75,7 +78,7 @@ describe("the Card step's double-faced rows offer no walker piece", () => {
     }
   });
 
-  it("the Transform icons row: the five pairs — never the spark until a spark back body exists, whatever the back or the stored key", () => {
+  it("the Transform icons row: the five pairs — never the spark until walker faces are savable (5.13d), whatever the back or the stored key", () => {
     const onChange = vi.fn();
     for (const backFaceType of [undefined, "creature", "planeswalker"]) {
       for (const family of ["arrows", "spark"]) {

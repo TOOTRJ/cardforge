@@ -58,10 +58,12 @@ const RETRO_GOLD = { insetPx: { top: 82, right: 74, bottom: 81, left: 74 } };
 const MODERN_GOLD = { insetPx: { top: 72, right: 72, bottom: 72, left: 72 } };
 
 describe("where the gold border is declared", () => {
-  it("on exactly the four PROFILES entries that draw the white border", () => {
+  it("on exactly the four PROFILES entries that draw the white border on the 1997 and 2003 frames", () => {
     const gold = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).goldBorder);
     expect(gold).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => SCOPE.includes(t)));
-    expect(gold).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).whiteBorder));
+    // (The 1993 pair draws the white border too since TODO 4.30b — Unlimited's
+    // — but no gold: the Pro Tour Collector Set's is 4.69's, not built.)
+    expect(gold).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).whiteBorder && !["agclassic", "alphaland"].includes(t)));
     for (const t of ["agclassic", "alphaland", "retroreprint", "retrolandreprint", "m15", "m15land", "split"]) {
       expect(getFrameProfile(t).goldBorder, t).toBeUndefined();
       expect(frameBorderColorsOf(t), t).not.toContain("gold");

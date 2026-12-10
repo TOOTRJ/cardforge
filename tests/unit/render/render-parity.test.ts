@@ -534,8 +534,10 @@ describe("landscape renders", () => {
 describe("a centred footer's © slot (TODO 4.10a)", () => {
   it("is laid out by ONE shared function in both renderers, and takes the border mark's place", () => {
     // The same call but for each renderer's name of the footer text.
-    expect(BAKE).toContain('copyrightSlotLayout(layout, masterKey, brandMark ? { kind: "display" } : { kind: "download", footerText: watermarkText })');
-    expect(PREVIEW).toContain('copyrightSlotLayout(layout, masterKey, brandMark ? { kind: "display" } : { kind: "download", footerText: footerWatermark })');
+    // …and the border each draws (TODO 4.30b: a slot on the border takes
+    // its white ink on a white one).
+    expect(BAKE).toContain('copyrightSlotLayout(layout, masterKey, brandMark ? { kind: "display" } : { kind: "download", footerText: watermarkText }, cardBorder)');
+    expect(PREVIEW).toContain('copyrightSlotLayout(layout, masterKey, brandMark ? { kind: "display" } : { kind: "download", footerText: footerWatermark }, cardBorder)');
     for (const src of [BAKE, PREVIEW]) {
       // Never beside a collector line; the border mark only without a slot.
       expect(src).toMatch(/const copyright = collector\s+\? null\s+: copyrightSlotLayout\(/);

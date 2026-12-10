@@ -90,8 +90,8 @@ import {
   type Rect,
   type TwoColorDress,
 } from "@/lib/cards/template-layout";
+import { SAVED_DFC_ICON_FAMILY_VALUES } from "@/lib/cards/walker-faces";
 import {
-  SAVABLE_DFC_ICON_FAMILY_VALUES,
   RULES_ALIGN_VALUES,
   type ColorIdentity,
   type DfcIconFamily,
@@ -103,6 +103,7 @@ import {
 import { dfcIconGlyph, type DfcIconRole } from "@/lib/cards/dfc-icons";
 import { isCardBorderColor, profileBorderColors, profileDrawsBorder, type CardBorderColor } from "@/lib/cards/card-border";
 import { wantsListStamp } from "@/lib/cards/list-stamp";
+import { importedWhiteDrawn } from "@/lib/cards/white-border";
 
 /** The transform family a card wears when it names none (lib/cards/dfc.ts
  *  DEFAULT_DFC_ICON — repeated here, not imported: dfc.ts reads
@@ -273,10 +274,11 @@ export function isRulesAlign(value: unknown): value is RulesAlign {
 }
 
 /** lib/cards/dfc.ts isDfcIconFamily (this module sits below it): a family
- *  the save takes — a stored "spark" reads as none until a spark back body
- *  exists (TODO 5.13a). */
+ *  the save takes (lib/cards/walker-faces.ts SAVED_DFC_ICON_FAMILY_VALUES) —
+ *  a stored "spark" reads as none until walker faces are savable (TODO
+ *  5.13d), as it did before 5.13a. */
 function isDfcIconFamily(value: unknown): value is DfcIconFamily {
-  return typeof value === "string" && (SAVABLE_DFC_ICON_FAMILY_VALUES as readonly string[]).includes(value);
+  return typeof value === "string" && (SAVED_DFC_ICON_FAMILY_VALUES as readonly string[]).includes(value);
 }
 
 export function frameAnatomyOfProfile(profile: AnatomyProfile): FrameAnatomy {
@@ -900,6 +902,26 @@ export type HoloStampFacts = Pick<AnatomyFacts, "cardType"> & {
 };
 
 /**
+ * The colour key of a colour-keyed icon rider (TODO 5.13b: the spark
+ * front's disc, the frame's colour darkened on print): the face's frame
+ * colour key — a pair master's FIRST colour (the rim round the well is
+ * the first colour's on the pair masters), an artifact dressed as the
+ * template's artifact master (`artifactMasterKeys`: `c` → `a`) — remapped
+ * by the slot's `glyphColorKeyMap`.
+ */
+export function dfcIconRiderColorKey(
+  profile: AnatomyProfile,
+  slot: Extract<FrameOverlaySlot, { anatomy: "dfcIcon" }>,
+  style: FrameAnatomyStyle | null | undefined,
+  facts: AnatomyFacts & { colorKey: string },
+): string {
+  const look = resolveTwoColor(profile, style, facts);
+  const dressed = profile.artifactMasterKeys?.[facts.colorKey as FrameColorKey];
+  const base = look ? look.pair.slice(0, 1) : dressed && isArtifactFrameType(facts) ? dressed : facts.colorKey;
+  return slot.glyphColorKeyMap?.[base] ?? base;
+}
+
+/**
  * The overlays one card face draws over its frame master, in order — the ONE
  * rule the preview (FrameOverlayLayer), the bake, both finish masks and the
  * bake's preload (frameAssetPathsFor) share. Per anatomy (the slot's
@@ -947,6 +969,10 @@ export function resolveFrameOverlays(
       const role = profile.dfc?.role ?? facts.dfc?.role;
       if (!family || !role) continue;
       key = dfcIconGlyph(family, role);
+      // A glyph re-cut onto print under a key of its own (TODO 5.13b, owner
+      // Q7): the spark's toned disc per colour, the planeswalker's size.
+      const pattern = slot.glyphKeys?.[key];
+      if (pattern) key = pattern.replace("{color}", dfcIconRiderColorKey(profile, slot, style, facts));
     } else if (slot.anatomy === "partPage") {
       const page = drawnPartPageKey(profile, slot, style, facts);
       if (page === null) continue;
@@ -1359,6 +1385,11 @@ export type ImportedAnatomyFacts = {
    *  never "black". The save drops it on a frame that draws no such
    *  border. */
   printed_border?: "white" | "gold" | "silver";
+  /** `true` for an UNLIMITED printing's white (TODO 4.30b): the 1993 pair
+   *  draws an imported white only from such a printing
+   *  (WhiteBorderSlot.importedOnlyFrom) — every other white printing lands
+   *  there black, and keeps its white on every other frame that draws one. */
+  printed_border_unlimited?: true;
   /** The FIRST part's own frame colour (TODO 4.26, M2): a split or
    *  aftermath printing's first half, from its own cost — where it is not
    *  the card's whole colour (`color_identity`, which stays both halves').
@@ -1425,8 +1456,15 @@ export function importedAnatomy(
   // body; dropped at the save anywhere else.
   if (patch.printed_dfc_icon !== undefined) style.dfcIcon = patch.printed_dfc_icon;
   // …and the border (4.30, 4.69, 4.78): white, gold or silver as printed; dropped at the
-  // save on a frame that draws none.
-  if (isCardBorderColor(patch.printed_border)) style.border = patch.printed_border;
+  // save on a frame that draws none — and left off a frame that draws the
+  // colour but not as this printing printed it (4.30b: the 1993 pair's white
+  // is Unlimited's alone — importedWhiteDrawn).
+  if (
+    isCardBorderColor(patch.printed_border) &&
+    (patch.printed_border !== "white" || importedWhiteDrawn(getFrameProfile(String(landedTemplate ?? "")).whiteBorder, patch))
+  ) {
+    style.border = patch.printed_border;
+  }
   // …and each part in its own colour (4.26): the first part's own colour
   // where it is not the card's, and the look OFF where a part's colour is
   // not verified on the frame (the default — on — otherwise).

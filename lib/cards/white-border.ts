@@ -19,6 +19,17 @@
 //     the frame's first light pixel on the same px, 3–4 px inside the white
 //     (era-e8 proof, 2026-10-12: 36 prints on the 1997 frame, 18 on 2003).
 //
+// THE 1993 FRAME (TODO 4.30b, owner 2026-12-09: Unlimited — the Alpha
+// drawing with a white border — and no later drawing) prints its line the
+// other way round: a dark GREY line, 7 px wide, OUTSIDE the frame's box
+// (WHITE_BORDER_1993_LINE_HEX, `keylineHex`), and the frame sits 6 px LOWER
+// on the card than on the Alpha / Beta prints the masters are cut to
+// (`frameDyPx`: both renderers move the frame and everything drawn on it —
+// art, text, finishes — and leave the border where it is). The same two
+// rings draw it: the white from the card's edge to the line, the line from
+// there to the moved frame's edge. 2ED proof (2026-12-09, 49 scans):
+// scripts/lib/white-border-1993.mjs.
+//
 // The white's colour is ONE value for every frame, #ececea: Scryfall's
 // scans do not carry the print's white — every white-bordered scan has the
 // same regenerated border (two templates, #ededef and #edecea, identical to
@@ -58,14 +69,46 @@ export function whiteBorderRgb(medium: WhiteBorderMedium = "screen"): readonly [
 /** The keyline between the white and the frame. */
 export const WHITE_BORDER_KEYLINE_HEX = "#000000";
 
+/** The 1993 frame's line (TODO 4.30b): Unlimited's dark grey, the mean of
+ *  its core on 35 light-framed 2ED scans (39, 35, 32; σ ≈ 7 across cards,
+ *  luma 23–53) — ink, so one value on screen and in print. */
+export const WHITE_BORDER_1993_LINE_HEX = "#272320";
+
 /** A template's white border (FrameProfile.whiteBorder), in the px of its
  *  1500 × 2100 master (2100 × 1500 on a landscape one). */
 export type WhiteBorderSlot = {
-  /** The master's black border on each edge: the white covers exactly it. */
+  /** Where the white ends on each edge, from the card's edge — on the 1997
+   *  and 2003 frames the master's black border (the white covers exactly
+   *  it), on the 1993 frame the outer edge of its line. */
   insetPx: { top: number; right: number; bottom: number; left: number };
-  /** The keyline's width, drawn inside the white over the frame's edge. */
+  /** The keyline's width, drawn just inside the white — over the frame's
+   *  edge on the 1997 / 2003 frames, over the rest of the black border
+   *  (outside the frame's box) on the 1993 frame. */
   keylinePx: number;
+  /** The keyline's ink; absent = black (WHITE_BORDER_KEYLINE_HEX, the 1997
+   *  and 2003 frames). The 1993 frame's is WHITE_BORDER_1993_LINE_HEX. */
+  keylineHex?: string;
+  /** HD px the frame and everything drawn on it move DOWN on a
+   *  white-bordered card (the 1993 frame: 6 — Unlimited's frame sits that
+   *  much lower on the card than Alpha's). EVEN, so it is whole px at
+   *  750. Absent = 0: nothing moves (the 1997 / 2003 frames). */
+  frameDyPx?: number;
+  /** An import draws this white only from the one printing it is (TODO
+   *  4.30b: the 1993 frame's is Unlimited's — `"unlimited"`): a white
+   *  printing of any other set lands here black (its patch carries no
+   *  `printed_border_unlimited`), and keeps its white on every other frame
+   *  that draws one. Absent: every white printing's white (the 1997 / 2003
+   *  frames). Import-only — no renderer reads it. */
+  importedOnlyFrom?: "unlimited";
 };
+
+/** True when an import's printed white is drawn on a frame with this white
+ *  border slot (TODO 4.30b): always, but where the slot is one printing's
+ *  own (`importedOnlyFrom`) and the printing isn't it. Read by
+ *  lib/cards/anatomy.ts importedAnatomy and the frame-compare preview. */
+export function importedWhiteDrawn(slot: WhiteBorderSlot | undefined, printing: { printed_border_unlimited?: true }): boolean {
+  return slot?.importedOnlyFrom !== "unlimited" || printing.printed_border_unlimited === true;
+}
 
 /** True when a frame style asks for the white border (the ONE render rule:
  *  exactly "white" — absent, "black" and anything else are the black one). */
@@ -114,7 +157,7 @@ export function whiteBorderSvg(slot: WhiteBorderSlot, landscape = false, medium:
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none">` +
     `<path fill="${whiteBorderHex(medium)}" fill-rule="evenodd" d="${ring([0, 0, w, h], box)}"/>` +
-    `<path fill="${WHITE_BORDER_KEYLINE_HEX}" fill-rule="evenodd" d="${ring(box, inner)}"/>` +
+    `<path fill="${slot.keylineHex ?? WHITE_BORDER_KEYLINE_HEX}" fill-rule="evenodd" d="${ring(box, inner)}"/>` +
     `</svg>`
   );
 }
@@ -135,3 +178,10 @@ export function whiteBorderDataUrl(slot: WhiteBorderSlot, landscape = false, med
 
 /** The full-card rect the border image is stretched over. */
 export const WHITE_BORDER_RECT = { topPct: 0, leftPct: 0, widthPct: 100, heightPct: 100 } as const;
+
+/** How far DOWN a white-bordered card on this slot draws its frame and
+ *  everything on it, in HD px (FrameProfile.whiteBorder.frameDyPx; 0 on
+ *  every slot that declares none). */
+export function whiteBorderFrameDyPx(slot: WhiteBorderSlot): number {
+  return slot.frameDyPx ?? 0;
+}

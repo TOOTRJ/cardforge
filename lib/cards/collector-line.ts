@@ -139,6 +139,12 @@ export const COLLECTOR_TEMPLATES = [
   "m15dfcbackleft",
   "m15dfclandfront",
   "m15dfclandback",
+  // …and the transform planeswalker bodies (TODO 5.13b), through m15pw's
+  // slot (M15PW_COLLECTOR: the mark off the shield's line).
+  "m15pwdfcfront",
+  "m15pwdfcbackspark",
+  "m15pwdfcbackleft",
+  "m15pwdfcback",
   // …and the modal bodies (5.1b), the same way.
   "m15mdfcfront",
   "m15mdfcback",

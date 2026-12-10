@@ -16,6 +16,7 @@
 
 import { pngImageResponse } from "@/lib/render/satori-png";
 import type { SatoriNode } from "satori";
+import { cloneElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { cardCornerRadiusPx, type CardCornerFills } from "@/lib/cards/card-corner";
 import { squareCornerFills } from "@/lib/frames/square-corners";
 import type { CardCorners } from "@/lib/cards/output-corners";
@@ -233,7 +234,7 @@ import {
 } from "@/lib/cards/copyright-slot";
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import type { WhiteBorderMedium } from "@/lib/cards/white-border";
-import { CARD_BORDER_RECT, cardBorderCorners, cardBorderDataUrl, cardBorderRgb, resolveCardBorder } from "@/lib/cards/card-border";
+import { cardBorderCorners, cardBorderDataUrl, cardBorderFrameDyPx, cardBorderRectIn, cardBorderRgb, resolveCardBorder } from "@/lib/cards/card-border";
 import { listStampDataUrl, resolveListStamp } from "@/lib/cards/list-stamp";
 import type { CardPreviewData } from "@/components/cards/card-preview";
 import type { CardBackFace, ColorIdentity, Rarity } from "@/types/card";
@@ -604,7 +605,14 @@ function CardImage({
   // (The 2015 frame's silver follows a legendary crown's outline, TODO 4.78.)
   const crownDrawn = allOverlays.some((overlay) => overlay.anatomy === "crown");
   const borderHref = cardBorder ? cardBorderDataUrl(cardBorder, layout.orientation === "landscape", whiteBorderMedium, crownDrawn) : null;
-  const borderMaskOverlays = borderHref ? [{ href: borderHref, rect: CARD_BORDER_RECT }] : [];
+  // The 1993 frame's white border moves the frame — and everything drawn on
+  // it — DOWN (TODO 4.30b, cardBorderFrameDyPx: Unlimited's frame sits
+  // lower on the card than Alpha's), in whole px of this render (6 at HD, 3
+  // at 750): the face is drawn in one wrapper that far down (shiftedFace),
+  // and the border, inside it, that far back up — so it stays on the card's
+  // edge. 0 on every other card, whose tree is untouched.
+  const frameDy = Math.round((cardBorderFrameDyPx(cardBorder) * width) / (layout.orientation === "landscape" ? 2100 : 1500));
+  const borderMaskOverlays = borderHref ? [{ href: borderHref, rect: cardBorderRectIn((frameDy / height) * 100) }] : [];
   // The List's stamp (TODO 4.76): one inline SVG — the symbol, over its
   // black tab on the old frames — drawn with the holofoil oval, above both
   // sheens; the preview's twin, the same bytes (lib/cards/list-stamp.ts).
@@ -786,7 +794,7 @@ function CardImage({
   // never beside a collector line, which has its own.
   const copyright = collector
     ? null
-    : copyrightSlotLayout(layout, masterKey, brandMark ? { kind: "display" } : { kind: "download", footerText: watermarkText });
+    : copyrightSlotLayout(layout, masterKey, brandMark ? { kind: "display" } : { kind: "download", footerText: watermarkText }, cardBorder);
 
   const focalX = clamp(card.artPosition?.focalX ?? 0.5, 0, 1) * 100;
   const focalY = clamp(card.artPosition?.focalY ?? 0.5, 0, 1) * 100;
@@ -1056,7 +1064,7 @@ function CardImage({
     <span style={{ display: "flex" }} />
   );
   const typeCopies = bandTextCopies(typeSlot, width);
-  return (
+  const face = (
     <div
       style={{
         display: "flex",
@@ -1275,7 +1283,7 @@ function CardImage({
           alt=""
           width={width}
           height={height}
-          style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", objectFit: "fill", zIndex: 5 }}
+          style={{ position: "absolute", top: frameDy ? -frameDy : 0, left: 0, width: "100%", height: "100%", objectFit: "fill", zIndex: 5 }}
         />
       ) : null}
 
@@ -2067,6 +2075,24 @@ function CardImage({
         </div>
       ) : null}
     </div>
+  );
+  return frameDy ? shiftedFace(face, frameDy) : face;
+}
+
+/**
+ * The card's face drawn `dy` px further DOWN (TODO 4.30b: the 1993 frame's
+ * white border — Unlimited's frame sits lower on the card than Alpha's): the
+ * root keeps its box and its background, and its children — the art, the
+ * frame, the finishes, every text — ride ONE wrapper of the card's own size
+ * that far down. A wrapper, never a Fragment (Satori lays a Fragment out as
+ * a zero-width flex item); the border image inside it is drawn `dy` back up,
+ * on the card's edge. Every other card's tree never passes through here.
+ */
+function shiftedFace(face: ReactElement<{ style?: CSSProperties; children?: ReactNode }>, dy: number): ReactElement {
+  return cloneElement(
+    face,
+    undefined,
+    <div style={{ display: "flex", position: "absolute", left: 0, top: dy, width: "100%", height: "100%" }}>{face.props.children}</div>,
   );
 }
 

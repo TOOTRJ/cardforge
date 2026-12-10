@@ -57,7 +57,9 @@ describe("the Transform kind (TODO 5.1a)", () => {
     // (and the modal walker front, TODO 5.13c, the same).
     for (const t of FRAME_TEMPLATE_VALUES) {
       if ((FRONTS as readonly string[]).includes(t)) continue;
-      if (t === "m15mdfcfront" || t === "m15mdfclandfront" || t === "m15borderlessmdfcfront" || t === "m15pwmdfcfront") {
+      // (…and the transform planeswalker front, TODO 5.13b: a double-faced
+      // front no gallery lists until the editor, 5.13d.)
+      if (t === "m15mdfcfront" || t === "m15mdfclandfront" || t === "m15borderlessmdfcfront" || t === "m15pwdfcfront" || t === "m15pwmdfcfront") {
         expect(capabilitiesOf(getFrameProfile(t)), t).toContain("dfcFront");
         expect(profileDrawsKind(getFrameProfile(t), "transform"), t).toBe(true);
         expect(templateSupportsKind(t, "transform"), t).toBe(false);

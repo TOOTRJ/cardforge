@@ -142,11 +142,12 @@ describe("walkthroughKindFor", () => {
         expect(templateSupportsKind(template, kind), template).toBe(false);
         continue;
       }
-      // The modal walker front (TODO 5.13c) walks as the Modal kind, which
-      // offers it only once the editor's walker faces add its table row
-      // (5.13d) — until then the walk-through shows it, nothing offers it.
+      // The walker FRONTS walk as their layout's kind — the transform
+      // planeswalker front (TODO 5.13b) as a Transform card, the modal walker
+      // front (5.13c) as a Modal one — and no kind's gallery lists either
+      // until the editor's walker faces (5.13d).
       if (dfcBodyOf(template)?.walker) {
-        expect(kind, template).toBe("mdfc");
+        expect(kind, template).toBe(dfcBodyOf(template)!.layout === "transform" ? "transform" : "mdfc");
         expect(templateSupportsKind(template, kind), template).toBe(false);
         continue;
       }

@@ -136,7 +136,7 @@ import {
   type CopyrightSlotLayout,
 } from "@/lib/cards/copyright-slot";
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
-import { CARD_BORDER_RECT, cardBorderDataUrl, resolveCardBorder } from "@/lib/cards/card-border";
+import { cardBorderDataUrl, cardBorderFrameDyPx, cardBorderRectIn, resolveCardBorder } from "@/lib/cards/card-border";
 import { listStampDataUrl, resolveListStamp, withoutListStamp } from "@/lib/cards/list-stamp";
 import { cardStationLayout, stationDrawing, type StationDrawing, type StationPiece } from "@/lib/cards/station-layout";
 import { cardClassCase } from "@/lib/cards/class-layout";
@@ -1025,7 +1025,16 @@ function CardFace({
   let crownDrawn = false;
   for (const overlay of allOverlays) if (overlay.anatomy === "crown") crownDrawn = true;
   const borderHref = cardBorder ? cardBorderDataUrl(cardBorder, layout.orientation === "landscape", "screen", crownDrawn) : null;
-  const borderMaskOverlays = borderHref ? [{ href: borderHref, rect: CARD_BORDER_RECT }] : [];
+  // The 1993 frame's white border moves the frame — and everything drawn on
+  // it — DOWN (TODO 4.30b, cardBorderFrameDyPx), the bake's twin: the face's
+  // root is translated that far (a fraction of the card's width), and the
+  // border image and its mask rect inside it that far back up. 0 on every
+  // other card (no style at all).
+  const frameDyPx = cardBorderFrameDyPx(cardBorder);
+  const frameDyFraction = frameDyPx / (layout.orientation === "landscape" ? 2100 : 1500);
+  const borderMaskOverlays = borderHref
+    ? [{ href: borderHref, rect: cardBorderRectIn((frameDyPx / (layout.orientation === "landscape" ? 1500 : 2100)) * 100) }]
+    : [];
   // The List's stamp (TODO 4.76): one inline SVG over the sheens, the same
   // bytes the bake draws (lib/cards/list-stamp.ts) — null on every card
   // whose switch is off, whose frame declares none, or that is drawn with
@@ -1131,7 +1140,7 @@ function CardFace({
   // never beside a collector line, which has its own.
   const copyright = collector
     ? null
-    : copyrightSlotLayout(layout, masterKey, brandMark ? { kind: "display" } : { kind: "download", footerText: footerWatermark });
+    : copyrightSlotLayout(layout, masterKey, brandMark ? { kind: "display" } : { kind: "download", footerText: footerWatermark }, cardBorder);
 
   const isFoil = finish === "foil";
   const isEtched = finish === "etched";
@@ -1461,7 +1470,7 @@ function CardFace({
 
   return (
     <SymbolStyleContext.Provider value={symbols}>
-    <div className="absolute inset-0">
+    <div className="absolute inset-0" style={frameDyFraction ? { transform: `translateY(${cqw(frameDyFraction)})` } : undefined}>
       {underArtRect && face.artUrl ? (
         <div
           aria-hidden
@@ -1589,7 +1598,7 @@ function CardFace({
           {...{ [`data-${cardBorder.color}-border`]: "" }}
           src={borderHref}
           className="pointer-events-none absolute inset-0 h-full w-full"
-          style={{ zIndex: 5 }}
+          style={frameDyFraction ? { zIndex: 5, transform: `translateY(-${cqw(frameDyFraction)})` } : { zIndex: 5 }}
         />
       ) : null}
       {/* The saga rail's bitmaps (TODO 4.21c): dividers and chapter badges

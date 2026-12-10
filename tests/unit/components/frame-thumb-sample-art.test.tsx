@@ -251,9 +251,11 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   their tall column, no sample).
     // + the Universes Beyond Vehicle (a 4.25 follow-up: m15ubartifact's opaque
     //   window with the bronze frame, no sample).
+    // + the transform planeswalker bodies (TODO 5.13b: m15pw's opaque
+    //   masters round their window, no sample).
     // + the modal walker bodies (TODO 5.13c: m15pw's opaque masters with the
     //   modal housing and strip, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(138);
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(142);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

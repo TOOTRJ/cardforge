@@ -8,7 +8,9 @@ import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/
 //   • createCardAction / updateCardAction drop `dfcIcon` at the save on
 //     every template (normalizeAnatomy: nothing draws it), whether it comes
 //     in frame_style or in an edit's frame_anatomy; a value outside the
-//     five families is refused outright by the schema;
+//     five families is refused outright by the schema (the spark too: its
+//     walker back exists since 5.13b, but walker faces aren't savable until
+//     5.13d — lib/cards/walker-faces.ts);
 //   • backFaceSchema takes the back's own body and colour (strict: an extra
 //     key is refused) — and the actions refuse ANY body today, since no
 //     front has a back face (lib/cards/dfc.ts backBodyError), on create and
@@ -350,7 +352,8 @@ describe("every template today", () => {
     const { normalizeAnatomy } = await import("@/lib/cards/anatomy");
     for (const template of FRAME_TEMPLATE_VALUES) {
       // (…and the double-faced saga front, TODO 5.5 (b): NEO's fans.)
-      const front = template === "m15dfcfront" || template === "m15dfclandfront" || template === "m15borderlessdfcfront" || template === "sagadfcfront";
+      // (…and the transform planeswalker front, TODO 5.13b.)
+      const front = template === "m15dfcfront" || template === "m15dfclandfront" || template === "m15borderlessdfcfront" || template === "sagadfcfront" || template === "m15pwdfcfront";
       expect(normalizeAnatomy({ template, dfcIcon: "arrows" }, template, "creature"), template).toEqual(front ? { template, dfcIcon: "arrows" } : { template });
     }
     // …and since 5.1d the crown and the two-colour switch survive where the

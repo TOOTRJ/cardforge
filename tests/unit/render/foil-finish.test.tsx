@@ -525,6 +525,12 @@ describe("foil backdrops — which frames have one", () => {
       "m15tokenartifact",
       "m15borderlesspw",
       "m15borderlesspwtall",
+      // …and the transform planeswalker bodies (TODO 5.13b): NEW templates
+      // on m15pw's box.
+      "m15pwdfcfront",
+      "m15pwdfcbackspark",
+      "m15pwdfcbackleft",
+      "m15pwdfcback",
       // …and the modal walker bodies (TODO 5.13c): NEW templates with
       // m15pw's box.
       "m15pwmdfcfront",

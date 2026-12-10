@@ -269,6 +269,11 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   m15dfcfront: ALL_BORDER,
   m15dfcback: ALL_BORDER,
   m15dfcbackleft: ALL_BORDER,
+  // The transform planeswalker bodies (TODO 5.13b): m15pw's edges.
+  m15pwdfcfront: ALL_BORDER,
+  m15pwdfcbackspark: ALL_BORDER,
+  m15pwdfcbackleft: ALL_BORDER,
+  m15pwdfcback: ALL_BORDER,
   m15dfclandfront: ALL_BORDER,
   m15dfclandback: ALL_BORDER,
   // The Ixalan parchment land back (TODO 5.8, CC's 'Ixalan Maps'): the
