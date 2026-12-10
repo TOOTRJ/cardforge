@@ -46,6 +46,8 @@ import { CLASS_CASE_WORDS, classFrameSections } from "@/lib/cards/class-frame";
 import { caseSectionsMissing, caseTextFits, classTextFits } from "@/lib/cards/class-case";
 import { classLookAvailable, classLookColourFits } from "@/lib/creator/class-frame-auto";
 import { classCaseShapeRules, classCaseTextProblems } from "@/lib/ai/class-case-design";
+import { isMutateFrame } from "@/lib/cards/mutate-frame";
+import { MUTATE_COLORLESS_RULE, MUTATE_SHAPE_RULES, mutateMoveReason } from "@/lib/ai/mutate-design";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { tokenHeightOf } from "@/lib/cards/token-height";
 import { FRAME_ERA_LABELS, FRAME_TEMPLATE_LABELS, type CardType, type FrameEra, type FrameTemplate } from "@/types/card";
@@ -151,6 +153,15 @@ export function frameBrief(
   // (lib/ai/class-case-design.ts).
   const classSections = classFrameSections(template);
   if (classSections) parts.push(classCaseShapeRules(classSections));
+  // The mutate frame (TODO 4.7's mutate, its AI PR — owner Q8 (a)): the
+  // Mutate line first, told here alone (lib/ai/mutate-design.ts). Every
+  // other creature frame's brief is what it was (M15 picked = M15).
+  const mutate = isMutateFrame(template);
+  if (mutate) parts.push(MUTATE_SHAPE_RULES);
+  // …and where the design may be colourless, that it is then an Artifact
+  // Creature: the frame's `c` is the artifact frame (owner 2026-12-09,
+  // COLORLESS_ARTIFACT_FRAMES).
+  if (mutate && (published?.colorKeys ?? colorKeys ?? ["c"]).includes("c")) parts.push(MUTATE_COLORLESS_RULE);
   if (isStationFrame(template)) {
     parts.push(
       "Follow the Station rules: the Station line as the last line of the top text, then one to three tier lines (\"N+ | text\", rising numbers), the power and toughness printed on a tier.",
@@ -201,7 +212,9 @@ export function frameBrief(
     parts.push(`Its color must be ${colorKeys.map(colorWord).join(" or ")} — the frame is published in no other.`);
   }
 
-  const budget = rulesBudget(template);
+  // (The mutate frame's box budget is in its shape rules: the band holds
+  // the Mutate line and its long reminder, the box the abilities.)
+  const budget = mutate ? 0 : rulesBudget(template);
   if (budget > 0) {
     parts.push(`All its text must fit the frame's text box at a readable size: keep the rules text under about ${budget} characters.`);
   }
@@ -261,6 +274,10 @@ export function frameMoveNotice(input: {
    *  it names what the model must fix. */
   face?: { supertype?: string | null; subtypes?: readonly string[] | null; rulesText?: string | null };
   colorKey?: string;
+  /** False when the frame picked isn't published in the card's colour —
+   *  read only when the mutate frame was picked (TODO 4.7's mutate), whose
+   *  reasons are the card type, a Human, the Mutate line, then this. */
+  framePublished?: boolean;
 }): string | null {
   const { picked, landed, cardType } = input;
   if (picked === landed) return null;
@@ -268,6 +285,19 @@ export function frameMoveNotice(input: {
   const where = `so it's on ${FRAME_TEMPLATE_LABELS[landed]}.`;
   const classReason = classCaseMoveReason(input, where);
   if (classReason) return classReason;
+  // The mutate frame picked (TODO 4.7's mutate, its AI PR): its own words.
+  if (isMutateFrame(picked) && input.face) {
+    const reason = mutateMoveReason({
+      cardType,
+      supertype: input.face.supertype,
+      colorKey: input.colorKey,
+      subtypes: input.face.subtypes,
+      rulesText: input.face.rulesText,
+      unpublishedColour: input.framePublished === false && input.colorKey ? colorWord(input.colorKey) : null,
+      where,
+    });
+    if (reason) return reason;
+  }
   const kindWord = kind === "token" ? "token" : (cardType[0]!.toUpperCase() + cardType.slice(1));
   const pickedWords = dressWordsOf(kind, picked);
   const landedWords = dressWordsOf(kind, landed);
@@ -379,9 +409,13 @@ export function frameFitOf(input: {
       picked: input.template,
       landed: frame,
       cardType: input.cardType,
-      // (Read only for a Class / Case picked: TODO 4.5e PR 4.)
-      ...(classFrameSections(input.template)
+      // (Read only for a Class / Case picked: TODO 4.5e PR 4 — or the
+      // mutate frame: TODO 4.7's mutate, its AI PR.)
+      ...(classFrameSections(input.template) || isMutateFrame(input.template)
         ? { face: { supertype: input.face?.supertype, subtypes: input.face?.subtypes, rulesText: input.face?.rulesText }, colorKey: pickFrameColorKey(input.colorIdentity) }
+        : {}),
+      ...(isMutateFrame(input.template)
+        ? { framePublished: isFrameComboAvailable(input.template, pickFrameColorKey(input.colorIdentity), input.verifiedKeys) }
         : {}),
     }),
   };

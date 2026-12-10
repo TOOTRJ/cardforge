@@ -137,8 +137,8 @@ export function withMutateReminder(rulesText: string | null | undefined, on: boo
 }
 
 /**
- * An AI fill's rules text on the mutate frame (TODO 4.7's mutate, PR 1: the
- * AI is kept off the frame): the card's own Mutate line stays as it is —
+ * An AI fill's rules text on the mutate frame (TODO 4.7's mutate; unchanged
+ * by the frame's AI PR): the card's own Mutate line stays as it is —
  * the fill writes the box below it, any Mutate line of its own dropped, on
  * the card's own line end. A card with no Mutate line takes the fill as it
  * comes. Run by the SERVER (lib/ai/card-fill.ts, `locked.mutate_text`), so

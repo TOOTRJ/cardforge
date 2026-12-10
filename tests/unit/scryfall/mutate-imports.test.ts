@@ -55,10 +55,10 @@ describe("mutate printings (TODO 4.7's mutate)", () => {
       expect(match, key).toMatchObject({ status: "nearest", template: "m15", onceVerified: "m15mutate" });
       expect(match.signature, key).toMatch(/^mutate\/2015(\+crown|\+two-colour)?$/);
       expect(match.reason, key).toMatch(/^PipGlyph's mutate frame isn't verified yet/);
-      // …and main's record of it for every remix: the layout gap on M15.
-      const patch = mapScryfallToFormPatch(card);
-      expect(patch.printed_mutate_main?.frame_match, key).toMatchObject({ signature: "era/2015+layout", template: "m15" });
-      expect(patch.printed_mutate_main?.frame_template, key).toBe("m15");
+      // (Main's record of it for every remix — `printed_mutate_main`, the
+      // layout gap on M15 — is gone with the frame's AI PR: a remix lands
+      // where the import lands, owner Q14 (a).)
+      expect(mapScryfallToFormPatch(card), key).not.toHaveProperty("printed_mutate_main");
     }
   });
 
@@ -81,7 +81,7 @@ describe("mutate printings (TODO 4.7's mutate)", () => {
     expect(frameMatchFromScryfall(PRINTINGS["iko-378"]!).signature).not.toMatch(/^mutate\//);
     expect(frameMatchFromScryfall(PRINTINGS["pip-351"]!).signature).not.toMatch(/^mutate\//);
     expect(frameMatchFromScryfall(PRINTINGS["prm-80961"]!).signature).toBe("era/2015+layout");
-    expect(mapScryfallToFormPatch(PRINTINGS["iko-280"]!).printed_mutate_main).toBeUndefined();
+    expect(mapScryfallToFormPatch(PRINTINGS["iko-280"]!)).not.toHaveProperty("printed_mutate_main");
   });
 
   it("the request list names the frame", () => {

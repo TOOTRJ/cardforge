@@ -14,7 +14,8 @@ import { getFrameProfile } from "@/lib/cards/template-layout";
 // a half holds its Fuse line (keptOwnFrame).
 // What stays: no ONE-FACED design is a split card, so the generated landing
 // (resolveGeneratedFrame, the random pool) never reads the dress —
-// withoutFuseFrames, beside withoutMutateFrame.
+// withoutFuseFrames (the mutate frame's withoutMutateFrame, beside it until
+// the mutate AI PR, is gone).
 // ---------------------------------------------------------------------------
 
 /** True on a frame whose profile has `fuseBar` (the split frame's fuse
@@ -26,7 +27,7 @@ export function isFuseFrame(template: string | null | undefined): boolean {
 
 /** The verified combos with the fuse dress left out — what a ONE-FACED
  *  generated landing reads (resolveGeneratedFrame, the random pool): no
- *  one-faced design is a split card. Hot, as withoutMutateFrame: the
+ *  one-faced design is a split card. Hot (every generated frame reads it): the
  *  templates are known once, a key is tested by its prefix, a list holding
  *  none comes back as it is, and one that does is filtered once per list. */
 export function withoutFuseFrames(verifiedKeys: ReadonlySet<string>): ReadonlySet<string> {

@@ -7,15 +7,15 @@ import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { templateRefusesKind } from "@/lib/creator/card-kinds";
 import { withPrintTypographyUpdate } from "@/lib/validation/print-typography";
 import { aiFrameOptions } from "@/lib/ai/frame-choices";
-import { withoutMutateFrame } from "@/lib/cards/mutate-frame";
 
 // ---------------------------------------------------------------------------
 // TODO 4.7's mutate — the creator's and the server's halves of the frame:
 //   • the follow (owner answer 2): a NEW creature whose text opens with a
 //     Mutate line takes the frame where it is verified, and leaves it when
 //     the line goes; other kinds and frames never move;
-//   • the AI kept off it (PR 1): never drawn or landed on by a generated
-//     card; a fill writes the box under the card's own Mutate line;
+//   • the AI (its own PR, owner Q8 (a)): a generated creature with its
+//     Mutate line follows onto it as the creator's new card does, a frame
+//     named stays; a fill writes the box under the card's own Mutate line;
 //   • print typography by PART (an edit never changes a part its maker
 //     didn't touch): the Mutate line and the box, client and server.
 // ---------------------------------------------------------------------------
@@ -71,42 +71,35 @@ describe("the follow", () => {
   });
 });
 
-describe("the AI is kept off the frame (PR 1)", () => {
+describe("the AI follows as the creator does (the frame's AI PR, owner Q8 (a) — PR 1 kept it off)", () => {
   const verified = new Set(["w", "u", "b", "r", "g", "c", "m"].flatMap((k) => [frameComboKey("m15", k), frameComboKey("m15mutate", k)]));
 
-  it("never lands a generated creature on it — at random or asked for by name", () => {
-    for (let i = 0; i < 40; i++) {
-      const random = resolveGeneratedFrame({
+  it("a random design with its Mutate line follows onto the frame where it is verified; a frame named stays", () => {
+    const resolve = (requested: string, rulesText: string, keys: ReadonlySet<string> = verified) =>
+      resolveGeneratedFrame({
         cardType: "creature",
-        requested: "random",
+        requested: requested as never,
         colorIdentity: ["green"],
-        verifiedKeys: verified,
-        face: { cardType: "creature", rulesText: GEMRAZER },
-        random: () => i / 40,
+        verifiedKeys: keys,
+        face: { cardType: "creature", subtypes: ["Beast"], rulesText },
+        random: () => 0,
+        fallback: "none",
       });
-      expect(random).not.toBe("m15mutate");
-    }
-    const named = resolveGeneratedFrame({
-      cardType: "creature",
-      requested: "m15mutate" as never,
-      colorIdentity: ["green"],
-      verifiedKeys: verified,
-      face: { cardType: "creature", rulesText: GEMRAZER },
-      fallback: "none",
-    });
-    expect(named).not.toBe("m15mutate");
+    // (Only M15 and the frame verified: the random draw is the frame, M15 gave way.)
+    expect(resolve("random", GEMRAZER)).toBe("m15mutate");
+    expect(resolve("m15mutate", GEMRAZER)).toBe("m15mutate");
+    // M15 picked = M15 (owner Q8 (a)).
+    expect(resolve("m15", GEMRAZER)).toBe("m15");
+    // No Mutate line: never the frame — a request for it means M15.
+    expect(resolve("random", "Flying")).toBe("m15");
+    expect(resolve("m15mutate", "Flying")).toBe("m15");
+    // The frame not verified in the colour: M15.
+    expect(resolve("random", GEMRAZER, new Set([frameComboKey("m15", "g")]))).toBe("m15");
   });
 
-  it("…and is never offered by the AI dialog, and the verified combos the AI reads leave it out (the Class / Case pattern)", () => {
-    const options = aiFrameOptions("creature", verified, null).map((o) => o.template);
-    expect(options).toContain("m15");
-    expect(options).not.toContain("m15mutate");
-    const kept = withoutMutateFrame(verified);
-    expect([...kept].some((key) => key.startsWith("m15mutate/"))).toBe(false);
-    expect(kept.has(frameComboKey("m15", "g"))).toBe(true);
-    // A list without the frame comes back as it is.
-    const plain = new Set([frameComboKey("m15", "g")]);
-    expect(withoutMutateFrame(plain)).toBe(plain);
+  it("…and is offered by the AI dialog for the Creature kind alone", () => {
+    expect(aiFrameOptions("creature", verified, null).map((o) => o.template)).toEqual(expect.arrayContaining(["m15", "m15mutate"]));
+    expect(aiFrameOptions("instant", verified, null).map((o) => o.template)).not.toContain("m15mutate");
   });
 
   it("a fill of the rules text keeps the card's own Mutate line and writes the box (the server's merge)", () => {

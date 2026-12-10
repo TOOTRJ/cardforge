@@ -148,6 +148,8 @@ import { StationGapUnfilledError, sameStationShape, stationSaveFields } from "@/
 import { LevelerTextUnfitError, isLevelerStructureLine, sameLevelerShape } from "@/lib/ai/leveler-design";
 import { PrototypeTextUnfitError, isPrototypeStructureLine, samePrototypeShape } from "@/lib/ai/prototype-design";
 import { ClassCaseTextUnfitError, classCaseTextProblems, isClassStructureLine, sameClassCaseShape } from "@/lib/ai/class-case-design";
+import { isMutateStructureLine, mutateDesignProblems, repairMutateText, sameMutateShape } from "@/lib/ai/mutate-design";
+import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { isFuseStructureLine, sameFuseShape } from "@/lib/ai/fuse-design";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import { designSymbolMeanings } from "@/lib/ai/own-symbols";
@@ -1169,6 +1171,16 @@ export async function createCardGenerationJob(
     verifiedKeys,
     face: designedFace(card),
   });
+  // A design that landed on the mutate frame (TODO 4.7's mutate, its AI PR:
+  // by name, or by the follow of a random one — owner Q8 (a)) keeps print's
+  // spelling of its Mutate line, as a design for the frame picked in the
+  // dialog does (repairMutateText: the line is already first — only its
+  // word, its cost's capitals and print's reminder). Before the plan and its
+  // receipt, so the text saved is the text recorded.
+  if (frameTemplate && isMutateFrame(frameTemplate)) {
+    const rules_text = repairMutateText(card.rules_text);
+    if (rules_text !== card.rules_text) card = { ...card, rules_text };
+  }
 
   const plan: CardJobPlan = {
     card,
@@ -1348,6 +1360,8 @@ export async function createCardFillJob(
     : [];
   // A Class / Case frame picked (TODO 4.5e PR 4, owner Q2 (a)): its grammar.
   const pickedClassFrame = pickedFrame ? classFrameSections(pickedFrame) : null;
+  // …or the mutate frame (TODO 4.7's mutate, its AI PR — owner Q8 (a)).
+  const pickedMutateFrame = pickedFrame !== null && isMutateFrame(pickedFrame);
   const brief = pickedFrame
     ? frameBrief(
         pickedFrame,
@@ -1416,6 +1430,8 @@ export async function createCardFillJob(
           // A Class / Case frame picked (TODO 4.5e PR 4): the design is
           // linted and judged in print's grammar.
           ...(pickedClassFrame ? { classFrame: pickedClassFrame } : {}),
+          // …and the mutate frame's (TODO 4.7's mutate): its Mutate line.
+          ...(pickedMutateFrame ? { mutateFrame: true } : {}),
           ...(input.assembled ? { assembled: true } : {}),
           ...(ownSymbols.length > 0 ? { ownSymbols } : {}),
         });
@@ -1441,11 +1457,30 @@ export async function createCardFillJob(
                 // (fit.exact already holds the text to print's grammar —
                 // resolveGeneratedFrame's gate; the problems, read with the
                 // owner's symbols, are what the redo is told.)
-                const problems = pickedClassFrame ? classCaseTextProblems(faceOf(result.fields).rulesText, pickedClassFrame, designSymbolMeanings(ownSymbols)) : [];
+                // …and on the mutate frame (TODO 4.7's mutate, its AI PR)
+                // the frame's needs — the Mutate line first, its cost mana,
+                // a creature, never a Human (mutateDesignProblems) — never
+                // print's softer habits, which are the judge's warnings
+                // (owner Q9 (a)).
+                const face = faceOf(result.fields);
+                const problems = pickedClassFrame
+                  ? classCaseTextProblems(face.rulesText, pickedClassFrame, designSymbolMeanings(ownSymbols))
+                  : pickedMutateFrame
+                    ? mutateDesignProblems(
+                        {
+                          card_type: face.cardType ?? input.steer.card_type!,
+                          supertype: face.supertype,
+                          subtypes: face.subtypes,
+                          color_identity: result.fields.color_identity ?? input.locked.color_identity ?? [],
+                          rules_text: face.rulesText,
+                        },
+                        designSymbolMeanings(ownSymbols),
+                      ).map((problem) => problem.message)
+                    : [];
                 const exact = fit.exact && problems.length === 0;
                 if (!exact && designs === 1) {
                   redoNote = frameRedoNote(pickedFrame, fit.notice);
-                  if (problems.length > 0) redoNote = `${redoNote} Its rules text must be fixed: ${problems.join(" ")}`;
+                  if (problems.length > 0) redoNote = `${redoNote} ${pickedMutateFrame ? "It must be fixed" : "Its rules text must be fixed"}: ${problems.join(" ")}`;
                 }
                 return exact;
               },
@@ -1515,10 +1550,20 @@ export async function createCardFillJob(
           },
         })
       : null;
+  // A random / Surprise-me design that followed onto the mutate frame (TODO
+  // 4.7's mutate, its AI PR — owner Q8 (a)) keeps print's spelling of its
+  // Mutate line, as a design for the frame picked does (repairMutateText:
+  // the line is already first — only its word, its cost's capitals and
+  // print's reminder). A designed text only (a kept one is the maker's), and
+  // before the plan and its receipt: the text applied is the text recorded.
+  const fields =
+    !pickedFit && frameTemplate && isMutateFrame(frameTemplate) && designed.fields.rules_text !== undefined
+      ? { ...designed.fields, rules_text: repairMutateText(designed.fields.rules_text) }
+      : designed.fields;
 
   const plan: CardFillJobPlan = {
     want: input.want,
-    fields: designed.fields,
+    fields,
     art_prompt: designed.art_prompt,
     style: (input.assembled ? input.assembled.artStyle : input.style)?.trim() || null,
     frame_template: frameTemplate ?? null,
@@ -2798,6 +2843,12 @@ export const REMIX_PROTOTYPE_SHAPE_LOST =
 export const REMIX_CLASS_CASE_SHAPE_LOST =
   "The new name changed this card's levels or sections — retry this card.";
 
+/** A mutate remix whose new name made, unmade or rewrote a Mutate line
+ *  (TODO 4.7's mutate, its AI PR — owner Q14 (a)): failed before the art,
+ *  refunded. */
+export const REMIX_MUTATE_SHAPE_LOST =
+  "The new name changed this card's Mutate line — retry this card.";
+
 /** A fuse remix whose new name made, unmade or rewrote a half's Fuse line
  *  (TODO 4.7's fuse, owner Q14 (a)): failed before the art, refunded. */
 export const REMIX_FUSE_SHAPE_LOST =
@@ -3028,8 +3079,10 @@ async function executeDeckRemixStep(
   // lines hold no name and are never renamed: isLevelerStructureLine — nor,
   // on the Prototype frame, TODO 4.7, the Prototype line:
   // isPrototypeStructureLine — nor, on a Class frame, TODO 4.5e PR 4, the
-  // reminder and the level lines: isClassStructureLine — nor, on the fuse
-  // dress, TODO 4.7's fuse, either half's Fuse line: isFuseStructureLine.)
+  // reminder and the level lines: isClassStructureLine — nor, on the mutate
+  // frame, TODO 4.7's mutate, the Mutate line: isMutateStructureLine — nor,
+  // on the fuse dress, TODO 4.7's fuse, either half's Fuse line:
+  // isFuseStructureLine.)
   const remixClassSections = classFrameSections(mechanics.frame_template);
   const remixOnFuse = isFuseFrame(mechanics.frame_template);
   const named = applyRemixNames(
@@ -3041,9 +3094,11 @@ async function executeDeckRemixStep(
         ? { keepLine: isPrototypeStructureLine }
         : remixClassSections === "levels"
           ? { keepLine: isClassStructureLine }
-          : remixOnFuse
-            ? { keepLine: isFuseStructureLine, keepBackLine: isFuseStructureLine }
-            : {},
+          : isMutateFrame(mechanics.frame_template)
+            ? { keepLine: isMutateStructureLine }
+            : remixOnFuse
+              ? { keepLine: isFuseStructureLine, keepBackLine: isFuseStructureLine }
+              : {},
   );
   if (!named.ok) {
     return { ...step, status: "failed", error: named.error };
@@ -3101,6 +3156,12 @@ async function executeDeckRemixStep(
   const savedClassSections = classFrameSections(mechanics.frame_template);
   if (savedClassSections && !sameClassCaseShape(mechanics.rules_text, named.rules_text, savedClassSections)) {
     return { ...step, status: "failed", error: REMIX_CLASS_CASE_SHAPE_LOST };
+  }
+  // …and one on the MUTATE frame (TODO 4.7's mutate, its AI PR — owner Q14
+  // (a)): its Mutate line, first and byte for byte, which the renaming
+  // leaves alone; a new name that made, unmade or moved one fails here.
+  if (isMutateFrame(mechanics.frame_template) && !sameMutateShape(mechanics.rules_text, named.rules_text)) {
+    return { ...step, status: "failed", error: REMIX_MUTATE_SHAPE_LOST };
   }
   // …and one on the FUSE dress (TODO 4.7's fuse, owner Q14 (a)): each half's
   // Fuse line, which the renaming leaves alone; a new name that made, unmade

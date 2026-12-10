@@ -325,12 +325,24 @@ describe("a card that arrives with a frame keeps it (owner answer 7)", () => {
     expect(await savedTemplate()).toBe("m15");
   });
 
-  it("an AI fill that names no frame and writes a Mutate line leaves the frame as it found it (the AI is kept off)", async () => {
+  it("an AI fill that names no frame and writes a Mutate line leaves the frame as it found it (a fill of the rules text moves nothing)", async () => {
     await newGreenCreature();
     filler.fill = { rules_text: `${LINE}\nReach` };
     await click(screen.getByTestId("run-fill"));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
     expect(await savedTemplate()).toBe("m15");
+  });
+
+  it("an AI fill that names the mutate frame (the frame's AI PR: Mutate picked, or a Surprise-me design's follow) lands there and keeps it — its Mutate line deleted later moves nothing", async () => {
+    await newGreenCreature();
+    filler.want = ["card_type", "rules_text"];
+    filler.fill = { card_type: "creature", subtypes: ["Beast"], frame_template: "m15mutate", rules_text: `${LINE}\nReach` };
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    // (A new green creature starts on M15, and "Reach" alone moves nothing
+    // onto the frame: the save on it is the fill's frame, kept.)
+    await typeRules("Reach");
+    expect(await savedTemplate()).toBe("m15mutate");
   });
 });
 
@@ -339,6 +351,15 @@ describe("the follow, and a hand pick that ends it (owner answer 2)", () => {
     await newGreenCreature();
     await typeRules(`${LINE}\nReach`);
     expect(await savedTemplate()).toBe("m15mutate");
+  });
+
+  it("a colourless creature with no Artifact word: the Mutate line moves nothing — the frame's `c` is the artifact frame (owner 2026-12-09); the save's gate agrees", async () => {
+    renderForm();
+    await chip("Color identity", /^colorless/i);
+    await type("title", "Gemrazer");
+    await setArt();
+    await typeRules(`Mutate {3} ${MUTATE_REMINDER}\nReach`);
+    expect(await savedTemplate()).toBe("m15");
   });
 
   it("Mutate picked by hand, a line added and cleared: the pick sticks", async () => {
