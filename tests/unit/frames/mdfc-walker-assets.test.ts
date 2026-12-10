@@ -17,7 +17,9 @@ import type { ColorIdentity, FrameStyle } from "@/types/card";
 // (#892 gave m15pw's PROFILES entry the two-colour PAIRS — `twoColorMasters`
 // and `pairPlates`, its own `<pair>` masters and shields; a body that
 // declared them without building them would bake a transparent pixel or
-// fail). So: the bodies declare no pairs, no crown and no stamp, and every
+// fail). So: the bodies declare their OWN split pairs (TODO 5.13g: built
+// and published — `<template>/<pair>`, the shield m15pw's pair shield), no
+// crown and no stamp, and every
 // path a render of them names — the masters both renderers draw (PNG and
 // the preview's WebP), what the bake preloads (frameAssetPathsFor: the
 // loyalty shield, the strip rider, the badges) — over every colour and pair
@@ -123,11 +125,11 @@ function walkerCard(template: string, colors: ColorIdentity[], style: Partial<Fr
 }
 
 describe("the modal walker bodies ask only for objects that exist (TODO 5.13c)", () => {
-  it("declare no pairs, no pair plates, no crown and no stamp — none built", () => {
+  it("declare the split pairs and their plates (TODO 5.13g), no crown and no stamp", () => {
     for (const t of WALKERS) {
       const p = getFrameProfile(t);
-      expect(p.twoColorMasters, t).toBeUndefined();
-      expect(p.pairPlates, t).toBeFalsy();
+      expect(p.twoColorMasters, t).toEqual(["split"]);
+      expect(p.pairPlates, t).toBe(true);
       expect(p.twoColorSplit, t).toBeUndefined();
       expect((p.overlays ?? []).map((o) => o.anatomy), t).toEqual(["mdfcStrip"]);
     }

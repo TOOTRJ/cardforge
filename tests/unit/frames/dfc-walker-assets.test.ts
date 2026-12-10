@@ -20,10 +20,11 @@ import type { ColorIdentity, DfcIconFamily } from "@/types/card";
 // switch a card can hold. A key no object answers fails the whole bake
 // (FrameAssetUnavailableError).
 //
-// The walker PAIRS (two-colour pair masters and pair shields, TODO 5.13g)
-// belong to the m15pw PROFILES entry alone (#892): the bodies spread the
-// M15PW profile, never that entry, so none of them declares a pair master,
-// a pair plate or a pair notch it has no object for.
+// The walker PAIRS: the bodies spread the M15PW profile, never the m15pw
+// PROFILES entry (#892's pairs), and declare their OWN since TODO 5.13g —
+// the split dress (`<template>/<pair>`), each pair's shield (the front's
+// own, a back's m15pw's) and the front's pair notches — so every pair a
+// two-colour walker face may wear is asked for below.
 // ---------------------------------------------------------------------------
 
 type Entry = { sha256: string };
@@ -46,10 +47,18 @@ const IDENTITIES: ColorIdentity[][] = [
   ["red"],
   ["green"],
   ["blue", "black", "red"],
-  // A pair: the gold master (no pair master on these bodies yet), whatever
-  // the switch says.
+  // Every pair (TODO 5.13g: the body's pair master and the pair's shield
+  // and notch with the switch on).
   ["white", "blue"],
+  ["white", "black"],
+  ["blue", "black"],
+  ["blue", "red"],
+  ["black", "red"],
   ["black", "green"],
+  ["red", "green"],
+  ["red", "white"],
+  ["green", "white"],
+  ["green", "blue"],
 ];
 
 /** A public frame path the bake may read: a manifest object, or a git file. */
@@ -121,14 +130,16 @@ function pathsOf(face: CardPreviewData): string[] {
 }
 
 describe("the transform planeswalker bodies ask the bucket only for objects it holds (TODO 5.13b)", () => {
-  it("declare no pair master, pair plate or pair notch (the walker pairs are the m15pw entry's; the bodies' are 5.13g)", () => {
+  it("declare the split pairs and their plates (TODO 5.13g) — never m15pw's hybrid dress; only the front's stamp has pair notches", () => {
     expect(getFrameProfile("m15pw").twoColorMasters).toEqual(["split", "hybrid"]);
     for (const template of BODIES) {
       const profile = getFrameProfile(template);
-      expect(profile.twoColorMasters, template).toBeUndefined();
-      expect(profile.pairPlates, template).toBeFalsy();
+      expect(profile.twoColorMasters, template).toEqual(["split"]);
+      expect(profile.pairPlates, template).toBe(true);
       for (const slot of profile.overlays ?? []) {
-        for (const key of slot.keys) expect(key, `${template} ${slot.anatomy}`).not.toMatch(/^(wu|wb|ub|ur|br|bg|rg|rw|gw|gu)(-h)?$/);
+        for (const key of slot.keys) expect(key, `${template} ${slot.anatomy}`).not.toMatch(/-h$/);
+        const pairs = slot.keys.filter((key) => /^(wu|wb|ub|ur|br|bg|rg|rw|gw|gu)$/.test(key));
+        expect(pairs, `${template} ${slot.anatomy}`).toEqual(slot.anatomy === "holoStamp" ? ["wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"] : []);
       }
     }
   });
@@ -173,6 +184,13 @@ describe("the transform planeswalker bodies ask the bucket only for objects it h
       for (const key of ["w", "u", "b", "r", "g", "m"]) expect(asked, `${template}/${key}`).toContain(`/frames/${template}/${key}.png`);
     }
     for (const key of ["w", "u", "b", "r", "g", "m"]) expect(asked).toContain(`/frames/m15pwdfcfront/loyalty/${key}.png`);
+    // …and every pair's master, shield and (on the front) notch (TODO 5.13g).
+    for (const pair of ["wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"]) {
+      for (const template of BODIES) expect(asked, `${template}/${pair}`).toContain(`/frames/${template}/${pair}.png`);
+      expect(asked).toContain(`/frames/m15pwdfcfront/loyalty/${pair}.png`);
+      expect(asked).toContain(`/frames/m15pw/loyalty/${pair}.png`);
+      expect(asked).toContain(`/frames/m15pwholostamp/${pair}.png`);
+    }
     expect([...asked].some((p) => p.startsWith("/frames/dfcicon/spark/"))).toBe(true);
     expect(asked).toContain("/frames/dfcicon/planeswalker/print.png");
     expect([...asked].some((p) => p.startsWith("/frames/m15pwholostamp/"))).toBe(true);

@@ -12,6 +12,7 @@ import {
   KEYS,
   MDFC_WALKER_TEMPLATES,
   MODAL_DARK_RATIO,
+  PAIR_KEYS,
   RIM_BEND,
   W,
   backBarGains,
@@ -91,17 +92,17 @@ describe("the recipe", () => {
     expect([HOUSING.dx, HOUSING.dy]).toEqual([2, -27]);
   });
 
-  it("every published master is in the manifest at 1500 × 2100, PNG and WebP; no pairs, no crowned twins", () => {
+  it("every published master is in the manifest at 1500 × 2100, PNG and WebP — the ten split pairs too (TODO 5.13g); no hybrid, no crowned twins", () => {
     for (const t of TEMPLATES) {
-      for (const key of KEYS) {
+      for (const key of [...KEYS, ...PAIR_KEYS]) {
         for (const ext of ["png", "webp"]) {
           const entry = files[`${t}/${key}.${ext}`];
           expect(entry, `${t}/${key}.${ext}`).toBeDefined();
           expect([entry.width, entry.height]).toEqual([W, H]);
         }
       }
-      expect(Object.keys(files).filter((k) => k.startsWith(`${t}/`))).toHaveLength(KEYS.length * 2);
-      expect(getFrameProfile(t).twoColorMasters, t).toBeUndefined();
+      expect(Object.keys(files).filter((k) => k.startsWith(`${t}/`))).toHaveLength((KEYS.length + PAIR_KEYS.length) * 2);
+      expect(getFrameProfile(t).twoColorMasters, t).toEqual(["split"]);
       expect(getFrameProfile(t).crownMasters, t).toBeUndefined();
     }
   });
@@ -471,7 +472,8 @@ describe("the published masters", () => {
     // FETCHED_WEBP_TEMPLATES — these two templates among them.
     for (const t of TEMPLATES) expect(FETCHED_WEBP_TEMPLATES, t).toContain(t);
     for (const t of TEMPLATES) {
-      for (const key of KEYS) {
+      // (…and the ten split pairs, TODO 5.13g.)
+      for (const key of [...KEYS, ...PAIR_KEYS]) {
         const png = local(`${t}/${key}.png`)!;
         const webp = local(`${t}/${key}.webp`);
         if (!webp) {
