@@ -2328,6 +2328,13 @@ describe("provenance and hygiene", () => {
         ...Object.keys(DFC_WALKER_TEMPLATES),
         "dfcicon/spark",
         "dfcicon/planeswalker",
+        // …and the modal walker bodies (TODO 5.13c): PipGlyph's own
+        // derivation (scripts/build-mdfc-walker-frames.mjs) of the published
+        // m15pw and m15mdfc masters through Card Conjurer's walker and
+        // Flipside masks at the pinned commit; its own test:
+        // tests/unit/frames/mdfc-walker-masters.test.ts.
+        "m15pwmdfcfront",
+        "m15pwmdfcback",
       ].sort(),
     );
     expect(provenance.classholostamp.source).toBe("pipglyph");

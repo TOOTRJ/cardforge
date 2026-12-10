@@ -110,8 +110,9 @@ describe("when the line is drawn", () => {
       const { markLine, ...geometry } = profile.collector;
       expect(geometry, template).toEqual(M15_COLLECTOR);
       // (…and the borderless walkers, TODO 4.9d: the same shield in the master.)
-      // (…and the transform planeswalker bodies, TODO 5.13b: M15PW's line.)
-      expect(markLine, template).toBe(["m15pw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback"].includes(template) ? 2 : undefined);
+      // (…and the transform planeswalker bodies, TODO 5.13b: M15PW's line;
+      // the modal walker bodies, TODO 5.13c, the same.)
+      expect(markLine, template).toBe(["m15pw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "m15pwmdfcfront", "m15pwmdfcback"].includes(template) ? 2 : undefined);
       // The card draws a stat plate here, so every template agrees.
       expect(collectorLayout(profile, dmu(), display), template).toEqual(reference);
     }

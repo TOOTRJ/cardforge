@@ -1993,6 +1993,9 @@ export function visualCases(): VisualCase[] {
     // A double-faced BACK body (TODO 5.1a) is never a card's own template:
     // its cases are the back face of a transform row (DFC_BACK_CASES).
     if (isDfcBackBody(template)) continue;
+    // The modal walker bodies (TODO 5.13c) dress planeswalker faces only:
+    // their own block below.
+    if (MDFC_WALKER_BODIES.includes(template)) continue;
     // (The transform walker front, TODO 5.13b: no `c` master.)
     const walkerBody = Boolean(dfcBodyOf(template)?.walker);
     const kinds = hosted.get(template) ?? ["creature"];
@@ -2535,6 +2538,20 @@ export function visualCases(): VisualCase[] {
   // token frames, a walker on m15pw, an emblem on emblem), and on m15 the
   // line's other shapes.
   for (const template of COLLECTOR_TEMPLATES) {
+    // The modal walker bodies (TODO 5.13c): a walker front over its walker
+    // back, and a walker back under a creature front — both faces print the
+    // card's one line.
+    if (template === "m15pwmdfcfront") {
+      add(template, "planeswalker", "g", "long", { suffix: "@collector", row: collectorRow(template, "2023", modalWalkerFrontRow("g", "long")) });
+      add(template, "planeswalker", "u", "short", { suffix: "@collector-2015", row: collectorRow(template, "2015", modalWalkerFrontRow("u", "short")) });
+      continue;
+    }
+    if (template === "m15pwmdfcback") {
+      const back = { frontTemplate: "m15mdfcfront" as FrameTemplate };
+      add(template, "mdfc", "g", "long", { suffix: "@collector", back, row: { ...modalWalkerBackRow("g", "long"), ...collectorRow("m15mdfcfront", "2023", modalWalkerBackRow("g", "long")) } });
+      add(template, "mdfc", "u", "short", { suffix: "@collector-2015", back, row: { ...modalWalkerBackRow("u", "short"), ...collectorRow("m15mdfcfront", "2015", modalWalkerBackRow("u", "short")) } });
+      continue;
+    }
     // A transform BACK body (TODO 5.1a) prints the card's one line on its
     // back face: its collector cases bake the back of a transform row.
     if (isDfcBackBody(template)) {
@@ -3101,6 +3118,25 @@ export function visualCases(): VisualCase[] {
   add("m15mdfcfront", "mdfc", "b", "short", { suffix: "@striptibalt", row: MDFC_TIBALT_BACK });
   add("m15mdfcfront", "mdfc", "r", "short", { finish: "foil", suffix: "@foil", row: dfcBodyRow("m15mdfcback", "r", "short", "foil") });
   add("m15mdfcback", "mdfc", "r", "short", { finish: "foil", suffix: "@foil", back: { frontTemplate: "m15mdfcfront" }, row: dfcBodyRow("m15mdfcback", "r", "short", "foil") });
+  // TODO 5.13c: the modal walker bodies — NEW cases (new templates, no
+  // stored card: no bump). The front: a planeswalker over a walker back of
+  // its own colour (STX #156 Rowan // Will's shape), every colour short and
+  // long, at HD; the back: a walker under a creature front (STX #153 Mila //
+  // Lukka's), every colour short and long, at HD. The rows end at the
+  // strip's top and the last stripe's foot runs on beside it; the strip
+  // rider in the other face's colour (a blue back under a red front, a white
+  // front over a red back) and a foil front.
+  for (const colour of VISUAL_COLOURS) {
+    add("m15pwmdfcfront", "planeswalker", colour, "short", { row: modalWalkerFrontRow(colour, "short") });
+    add("m15pwmdfcfront", "planeswalker", colour, "long", { row: modalWalkerFrontRow(colour, "long") });
+    add("m15pwmdfcback", "mdfc", colour, "short", { back: { frontTemplate: "m15mdfcfront" }, row: modalWalkerBackRow(colour, "short") });
+    add("m15pwmdfcback", "mdfc", colour, "long", { back: { frontTemplate: "m15mdfcfront" }, row: modalWalkerBackRow(colour, "long") });
+  }
+  add("m15pwmdfcfront", "planeswalker", "r", "long", { preset: "hd", suffix: "@hd", row: modalWalkerFrontRow("r", "long") });
+  add("m15pwmdfcback", "mdfc", "r", "long", { preset: "hd", suffix: "@hd", back: { frontTemplate: "m15mdfcfront" }, row: modalWalkerBackRow("r", "long") });
+  add("m15pwmdfcfront", "planeswalker", "r", "short", { suffix: "@strip-u", row: modalWalkerFrontRow("r", "short", "u") });
+  add("m15pwmdfcback", "mdfc", "r", "short", { suffix: "@strip-w", back: { frontTemplate: "m15mdfcfront" }, row: modalWalkerBackRow("r", "short", "w") });
+  add("m15pwmdfcfront", "planeswalker", "g", "short", { finish: "foil", suffix: "@foil", row: { ...modalWalkerFrontRow("g", "short"), frame_style: { template: "m15pwmdfcfront", finish: "foil" } } });
   add("m15mdfcfront", "mdfc", "u", "short", { corners: "square", suffix: "@square" });
   // TODO 5.1d: the crown and the two-colour frames on the double-faced
   // bodies — NEW cases (opt-in switches no stored card has: no bump). The
@@ -4074,6 +4110,62 @@ function stampRow(
 export const DFC_BACK_BODIES: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback"];
 /** The modal BACK bodies (TODO 5.1b). */
 export const MDFC_BACK_BODIES: readonly FrameTemplate[] = ["m15mdfcback", "m15mdfclandback", "m15borderlessmdfcback"];
+/** The modal walker bodies (TODO 5.13c): planeswalker faces only. */
+export const MDFC_WALKER_BODIES: readonly FrameTemplate[] = ["m15pwmdfcfront", "m15pwmdfcback"];
+
+/** A walker BACK on the modal walker back body (STX #156 Will's / STX #153
+ *  Lukka's shape): its rows from its rules text, as a back's always are. */
+function modalWalkerBack(colour: VisualColour, shape: VisualShape): NonNullable<CardRowForBake["back_face"]> {
+  const long = shape === "long";
+  return {
+    title: long ? "Lukka, Wayward Bonder of the Fox Clan" : "Will, Scholar of Frost",
+    cost: long ? `{2}${pips(colour, 0, 2)}` : `{4}${pips(colour, 0, 1)}`,
+    card_type: "planeswalker",
+    supertype: "Legendary",
+    subtypes: [long ? "Lukka" : "Will"],
+    loyalty: long ? "5" : "4",
+    rules_text: long
+      ? [
+          "+1: You may discard a card. If you do, draw a card. If a creature card was discarded this way, draw two cards instead.",
+          "−2: Return target creature card from your graveyard to the battlefield. It gains haste. Exile it at the beginning of your next upkeep.",
+          "−7: You get an emblem with \"Whenever a creature you control enters, it deals damage equal to its power to any target.\"",
+        ].join("\n")
+      : "+1: Up to one target creature has base power and toughness 0/2 until your next turn.\n−3: Draw two cards.",
+    frame_style: { template: "m15pwmdfcback" },
+    color_identity: IDENTITY[colour],
+    art_url: "ART2",
+    artist_credit: "Visual Regression",
+  } as NonNullable<CardRowForBake["back_face"]>;
+}
+
+/** The modal walker FRONT's row (the planeswalker kind's content on
+ *  m15pwmdfcfront, from rowFor) with its walker back on the walker back
+ *  body, in `backColour` (the case's own unless the rider is tested). */
+function modalWalkerFrontRow(colour: VisualColour, shape: VisualShape, backColour: VisualColour = colour): Partial<CardRowForBake> {
+  return { back_face: modalWalkerBack(backColour, shape) };
+}
+
+/** The modal walker BACK's row: a creature front on the plain modal front
+ *  (STX #153 Mila's shape) in `frontColour`, its walker back in the case's
+ *  colour on the walker back body. */
+function modalWalkerBackRow(colour: VisualColour, shape: VisualShape, frontColour: VisualColour = colour): Partial<CardRowForBake> {
+  const long = shape === "long";
+  return {
+    title: long ? "Mila, Crafty Companion of the Moonlit Den" : "Mila, Crafty Companion",
+    card_type: "creature",
+    supertype: "Legendary",
+    subtypes: ["Fox"],
+    cost: `{1}${pips(frontColour, 0, 2)}`,
+    color_identity: IDENTITY[frontColour],
+    rules_text: "Whenever an opponent attacks one or more planeswalkers you control, put a loyalty counter on each planeswalker you control.",
+    flavor_text: null,
+    power: "2",
+    toughness: "3",
+    loyalty: null,
+    face_content: null,
+    back_face: modalWalkerBack(colour, shape),
+  };
+}
 /** The borderless BACK bodies (TODO 5.7) and the front each pairs with. */
 export const BORDERLESS_DFC_BACK_BODIES: readonly FrameTemplate[] = ["m15borderlessdfcback", "m15borderlessmdfcback"];
 const TRANSFORM_FRONT_OF: Partial<Record<FrameTemplate, FrameTemplate>> = { m15borderlessdfcback: "m15borderlessdfcfront" };

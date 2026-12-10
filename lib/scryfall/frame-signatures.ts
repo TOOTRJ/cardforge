@@ -5343,8 +5343,9 @@ function gapDrawnOnOwnFrame(rule: Rule, key: GapKey, on: FrameTemplate, border: 
  *  5.13b): the three backs as every back body; the FRONT because the import
  *  still drops a printing's walker face (droppedFaceOf's `walker-face`) and
  *  lands a walker front where it always has, until the walker import, TODO
- *  5.13e, gives it its signature. */
-export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "m15pwdfcfront"];
+ *  5.13e, gives it its signature. (The modal walker bodies, TODO 5.13c, the
+ *  same: the back as every back body, the front until 5.13e.) */
+export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "m15pwdfcfront", "m15pwmdfcfront", "m15pwmdfcback"];
 
 /** Signatures whose edge-to-edge frame is ANOTHER design than the
  *  printing's own (2026-11-30): the borderless textless basics, nearest the

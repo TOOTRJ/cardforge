@@ -547,6 +547,15 @@ export const FRAME_TEMPLATE_VALUES = [
   "m15mdfcback",
   "m15mdfclandfront",
   "m15mdfclandback",
+  // The modal walker bodies (TODO 5.13c): a modal double-faced card's
+  // PLANESWALKER faces (STX #156 Rowan // Will, STX #153 Mila // Lukka, KHM
+  // #114 Valki // Tibalt) — the 2015 walker frame with the modal housing and
+  // flipside strip (PipGlyph's own derivation over the published m15pw and
+  // m15mdfc masters, scripts/lib/mdfc-walker.mjs). Declared walker bodies
+  // with no row in lib/cards/dfc.ts's tables until the editor's walker faces
+  // (5.13d): nothing offered. Additions: no stored card changes.
+  "m15pwmdfcfront",
+  "m15pwmdfcback",
   // The borderless double-faced bodies (TODO 5.7): the DARK (`inverted`)
   // borderless look of 98 of the 134 plain borderless transform / modal
   // printings — m15borderless's floating bars and dark box with the
@@ -969,6 +978,9 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   m15mdfcback: "Modal back",
   m15mdfclandfront: "Modal land front",
   m15mdfclandback: "Modal land back",
+  // The modal walker bodies (TODO 5.13c).
+  m15pwmdfcfront: "Modal walker front",
+  m15pwmdfcback: "Modal walker back",
   // The borderless double-faced bodies (TODO 5.7).
   m15borderlessdfcfront: "Borderless transform front",
   m15borderlessdfcback: "Borderless transform back",
@@ -1210,6 +1222,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   m15mdfcback: "m15",
   m15mdfclandfront: "m15",
   m15mdfclandback: "m15",
+  m15pwmdfcfront: "m15",
+  m15pwmdfcback: "m15",
   m15borderlessdfcfront: "m15",
   m15borderlessdfcback: "m15",
   m15borderlessmdfcfront: "m15",

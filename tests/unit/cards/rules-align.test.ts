@@ -184,6 +184,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       "prototype",
       // The futureshifted textless body (TODO 4.15c): no rules box.
       "futuretextless",
+      // The modal walker bodies (TODO 5.13c): the walker's rows.
+      "m15pwmdfcfront", "m15pwmdfcback",
     ].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
     // (…and 4.40 / 4.41's three older full-art basics offer it: a basic
     // prints no rules, but the switch is harmless on a frame that draws none.)

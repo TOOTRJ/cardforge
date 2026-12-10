@@ -38,6 +38,9 @@ const NO_PT_SLOT: FrameTemplate[] = [
   "ixalanlandback",
   "m15mdfclandfront",
   "m15mdfclandback",
+  // The modal walker bodies (TODO 5.13c): a walker face prints its loyalty.
+  "m15pwmdfcfront",
+  "m15pwmdfcback",
   "battle",
   "saga",
   // The textured saga (TODO 4.5d): the saga's body, no P/T.
@@ -143,8 +146,13 @@ describe("the second / back face, every template", () => {
     // double-faced saga back (TODO 5.5 (b) PR 2: a Saga back prints none; a
     // saga creature back is 4.5d's body).
     // …and the Ixalan parchment land back (TODO 5.8).
-    // …and the transform planeswalker backs (TODO 5.13b): a walker face.
-    expect(backs.filter((b) => !secondFaceDrawsPowerToughness(fronts[0], b))).toEqual(["m15dfclandback", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "ixalanlandback", "m15mdfclandback", "sagadfcback"]);
+    // …and the transform planeswalker backs (TODO 5.13b): a walker face;
+    // and the modal walker back (TODO 5.13c): its loyalty.
+    expect(backs.filter((b) => !secondFaceDrawsPowerToughness(fronts[0], b))).toEqual(
+      ["m15dfclandback", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "ixalanlandback", "m15mdfclandback", "m15pwmdfcback", "sagadfcback"].sort(
+        (a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never),
+      ),
+    );
   });
 
   it("a body is honoured only as backBodyOf honours it (a back body under a front body)", () => {

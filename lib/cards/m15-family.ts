@@ -128,6 +128,10 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   "m15mdfcback",
   "m15mdfclandfront",
   "m15mdfclandback",
+  // The modal walker bodies (TODO 5.13c): new templates, no stored card —
+  // m15pw's slots and sizes — no bump.
+  "m15pwmdfcfront",
+  "m15pwmdfcback",
   // The borderless double-faced bodies (TODO 5.7): new templates, no stored
   // card — m15borderless's slots and the family's sizes — no bump.
   "m15borderlessdfcfront",

@@ -111,6 +111,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   ixalanlandback: { front: [1383, 954] },
   m15mdfcfront: { front: DFC_WINDOW },
   m15mdfcback: { front: DFC_WINDOW },
+  // The modal walker bodies (TODO 5.13c): m15pw's slot and its see-through `c`.
+  m15pwmdfcfront: { front: [1296, 1716], masters: { c: [1389, 1959] } },
+  m15pwmdfcback: { front: [1296, 1716], masters: { c: [1389, 1959] } },
   m15borderlessdfcfront: { front: BORDERLESS },
   m15borderlessdfcback: { front: BORDERLESS },
   m15borderlessmdfcfront: { front: BORDERLESS },
@@ -390,7 +393,8 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // (+2: the textured Class and Case, TODO 4.5e PR 3 — the same column.)
     // (+4: the transform planeswalker bodies, TODO 5.13b — m15pw's window,
     // the front's 1331 × 1716.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(69);
+    // (+2: the modal walker bodies, TODO 5.13c — m15pw's slot, 1296 × 1716.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(71);
   });
 });
 

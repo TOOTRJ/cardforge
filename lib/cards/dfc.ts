@@ -254,9 +254,9 @@ export function frontBodyFor(
     const candidate = dfcBodyOf(template);
     return candidate?.layout === body.layout && candidate.role === "front" && !candidate.battle && !candidate.saga && dfcLookOf(template) === look;
   });
-  // (A walker front — TODO 5.13a, none declared yet — pairs only with a
-  // walker front face; any other face falls back to a non-walker front, as
-  // a planeswalker front did before the walker bodies: the spell front.)
+  // (A walker front — 5.13b's transform one through the table, 5.13c's
+  // modal one by its face kind — pairs only with a walker front face; any
+  // other face falls back to a non-walker front: the spell front.)
   const faceKind = dfcFaceKindOf(frontFaceType);
   const landFront = faceKind === "land";
   const notWalker = fronts.filter((template) => dfcBodyFaceKind(template) !== "walker");

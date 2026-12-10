@@ -332,7 +332,10 @@ Rules and gotchas:
   the other left families' dark bars, `m15pwdfcback` the ▼; PipGlyph's own
   masters, `scripts/build-dfc-walker-frames.mjs`, w u b r g m only — a
   walker face is never colourless, `DFC_COLORLESS_WALKER`), the modal ones
-  are 5.13c's: until the flag, every walker face is refused as a TYPE in
+  are 5.13c's (`m15pwmdfcfront` / `m15pwmdfcback`: DECLARED on their
+  profiles but in no row of `bodyFor`'s tables until 5.13d, so they offer
+  nothing and dress no saved face — `mdfc-walker-not-offered.test.ts`):
+  until the flag, every walker face is refused as a TYPE in
   the old words on every save path (`dfc-walker-closed.test.ts`; the open
   admissions, flag mocked on, `dfc-walker-open.test.ts`) —
   and what a CHIP offers is `dfcFaceTypeOffered`: no planeswalker chip on
@@ -2913,7 +2916,13 @@ Rules and gotchas:
   badges touch on its frame gets a note under its rows
   (`lib/creator/walker-crowding.ts`: read from `layoutProfileLoyaltyRows`,
   never a count compared — 9 one-line rows on `m15pw`, 11 on the tall
-  borderless box; nothing is blocked, no renderer reads it).
+  borderless box; nothing is blocked, no renderer reads it). A frame whose
+  rows END above its rules slot (`loyaltyRows.rowsBottomPct`: the modal
+  walker bodies, at the flipside strip's top — TODO 5.13c, owner Q6) is
+  laid out, drawn and judged in `loyaltyRowsRect` alone — both renderers'
+  row boxes and the note — and the last stripe runs on under the frame
+  beside the strip (`loyaltyRowsFootRect`); never size a row box from
+  `rules.rect` directly.
 - Creator fields and chips for a keyboard and a screen reader (TODO 3b.10 /
   3b.19 / 3b.24): a `FieldGroup` (`components/creator/field-group.tsx`) has
   ONE of three shapes, all the same look. `field` (default): one text input /

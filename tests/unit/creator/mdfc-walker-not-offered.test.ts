@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import { CARD_TYPE_VALUES, FRAME_TEMPLATE_VALUES, type CardType, type ColorIdentity, type FrameTemplate } from "@/types/card";
+import {
+  CARD_KIND_VALUES,
+  FRAME_COLOR_KEYS,
+  dfcFrontBodyFor,
+  framesForKind,
+  skinVariantsFor,
+  templateSupportsKind,
+} from "@/lib/creator/card-kinds";
+import { DFC_ICON_FAMILY_VALUES, bodyFor, type DfcLook } from "@/lib/cards/dfc";
+import { frameComboKey } from "@/lib/cards/frame-reference-registry";
+import { frameKindGateError } from "@/lib/cards/frame-kind-gate";
+import { dfcFrontTypeError } from "@/lib/cards/dfc-gate";
+import { frameChoicesForType, resolveGeneratedFrame } from "@/lib/creator/frame-random";
+import { finalizeImportMatch, importFrameCandidates, remixFrameFor } from "@/lib/creator/frame-resolve";
+import { importFramePlan } from "@/lib/creator/import-frame-choice";
+import { AI_DIALOG_KINDS, aiFrameOptions } from "@/lib/ai/frame-choices";
+import { ownCardRemixFrame } from "@/lib/ai/remix-mechanics";
+import { scryfallCardSchema } from "@/lib/scryfall/client";
+import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
+import { allFixturePrintings } from "../scryfall/fixture-printings";
+
+// ---------------------------------------------------------------------------
+// TODO 5.13c: the modal walker bodies are DECLARED and drawn, and offered by
+// NOTHING until the editor's walker faces (5.13d) add their rows to the body
+// tables — ticked or not. The frame-picker recording
+// (frame-picker-groups.test.ts) leaves every new template out of its
+// comparison, so this file asks each offer path directly, with EVERY combo
+// verified (the bodies' own included): the kinds' galleries and skins, the
+// save's double-faced gate, the double-faced front and back bodies, the random and
+// requested frames of the AI card job, the AI dialog's frames, every
+// fixture printing's import (match, chooser, landing) and remix, and the
+// remix of an own card. When 5.13d offers them, this file is where it says
+// so.
+// ---------------------------------------------------------------------------
+
+const WALKERS: readonly FrameTemplate[] = ["m15pwmdfcfront", "m15pwmdfcback"];
+const EVERY = new Set(FRAME_TEMPLATE_VALUES.flatMap((t) => FRAME_COLOR_KEYS.map((k) => frameComboKey(t, k))));
+const names = (value: unknown) => /m15pwmdfc(front|back)/.test(JSON.stringify(value) ?? "");
+const DFC_LOOK_VALUES: readonly DfcLook[] = ["bordered", "borderless"];
+const IDENTITIES: ColorIdentity[][] = [[], ["white"], ["blue"], ["black"], ["red"], ["green"], ["white", "blue"], ["black", "red", "green"]];
+
+describe("the modal walker bodies are offered by nothing before 5.13d", () => {
+  it("are real templates (the guard below is not vacuous)", () => {
+    for (const t of WALKERS) expect(FRAME_TEMPLATE_VALUES).toContain(t);
+    expect(names({ template: "m15pwmdfcfront" })).toBe(true);
+  });
+
+  it("no kind's gallery, skin or gate takes them; no body table names them", () => {
+    for (const kind of CARD_KIND_VALUES) {
+      expect(names(framesForKind(kind, EVERY)), kind).toBe(false);
+      for (const base of FRAME_TEMPLATE_VALUES) expect(skinVariantsFor(kind, base).filter((t) => WALKERS.includes(t)), `${kind}/${base}`).toEqual([]);
+      for (const t of WALKERS) expect(templateSupportsKind(t, kind), `${t}/${kind}`).toBe(false);
+      for (const type of [...CARD_TYPE_VALUES, null] as (CardType | null)[])
+        for (const look of DFC_LOOK_VALUES) expect(WALKERS, `${kind}/${type}/${look}`).not.toContain(dfcFrontBodyFor(kind, type, look));
+    }
+    for (const layout of ["transform", "modal"] as const)
+      for (const role of ["front", "back"] as const)
+        for (const type of [...CARD_TYPE_VALUES, null])
+          for (const family of DFC_ICON_FAMILY_VALUES)
+            for (const look of DFC_LOOK_VALUES) expect(WALKERS, `${layout}/${role}/${type}/${family}/${look}`).not.toContain(bodyFor(layout, role, type, family, look));
+    // The save's double-faced gate refuses every card type on the walker
+    // FRONT (no face type has the body until 5.13d's rows) — a planeswalker
+    // included, though the kind gate alone would let one through.
+    for (const type of [...CARD_TYPE_VALUES, null]) expect(dfcFrontTypeError("m15pwmdfcfront", type), String(type)).not.toBeNull();
+    expect(frameKindGateError("m15pwmdfcfront", { cardType: "planeswalker", supertype: "Legendary", subtypes: ["Rowan"], title: "Rowan", rulesText: "+1: A." })).toBeNull();
+  });
+
+  it("no card type's frame choices, no random or requested AI frame, no AI dialog frame", () => {
+    for (const cardType of CARD_TYPE_VALUES) {
+      for (const supertype of ["", "Legendary"]) expect(names(frameChoicesForType(cardType, EVERY, supertype)), `${cardType}/${supertype}`).toBe(false);
+      for (const colorIdentity of IDENTITIES) {
+        for (let seed = 0; seed < 24; seed += 1) {
+          const random = () => ((seed * 7919 + 17) % 100) / 100;
+          const picked = resolveGeneratedFrame({ cardType, requested: "random", colorIdentity, verifiedKeys: EVERY, random });
+          expect(WALKERS, `${cardType}/${colorIdentity.join("")}/${seed}`).not.toContain(picked);
+        }
+        // Asked for BY NAME, the generator still lands elsewhere (none).
+        for (const t of WALKERS) {
+          const asked = resolveGeneratedFrame({ cardType, requested: t, colorIdentity, verifiedKeys: EVERY, fallback: "none" });
+          expect(WALKERS, `${cardType}/${colorIdentity.join("")} asked ${t}`).not.toContain(asked);
+        }
+      }
+    }
+    for (const kind of AI_DIALOG_KINDS) for (const colorKey of [...FRAME_COLOR_KEYS, null]) expect(names(aiFrameOptions(kind, EVERY, colorKey)), `${kind}/${colorKey}`).toBe(false);
+  });
+
+  it("no import lands on them, no chooser lists them, no remix takes them — every fixture printing", () => {
+    let checked = 0;
+    for (const [key, card] of allFixturePrintings()) {
+      const parsed = scryfallCardSchema.safeParse(card);
+      if (!parsed.success) continue;
+      const patch = finalizeImportMatch(mapScryfallToFormPatch(parsed.data), EVERY);
+      expect(names({ frame_template: patch.frame_template, match: patch.frame_match, back: patch.back_face?.frame_style }), key).toBe(false);
+      const plan = importFramePlan(patch, EVERY, "m15");
+      expect(names(plan), key).toBe(false);
+      const remix = remixFrameFor(patch, EVERY);
+      expect(names(remix), key).toBe(false);
+      checked += 1;
+    }
+    expect(checked).toBeGreaterThan(4000);
+    // The import's candidate frames for a walker of every colour.
+    for (const cardType of ["planeswalker", "creature"] as const) {
+      expect(names(importFrameCandidates({ wanted: "m15pw", cardType, supertype: "Legendary", rulesText: "+1: A." } as never)), cardType).toBe(false);
+    }
+  }, 600_000);
+
+  it("an own card stored on a walker body remixes onto another frame (the default landing), never back onto it", () => {
+    for (const t of WALKERS) {
+      for (const colorKey of FRAME_COLOR_KEYS) {
+        const identity = IDENTITIES[Math.max(0, ["c", "w", "u", "b", "r", "g", "m"].indexOf(colorKey))] ?? [];
+        const remix = ownCardRemixFrame(
+          {
+            card_type: "planeswalker",
+            supertype: "Legendary",
+            subtypes: ["Rowan"],
+            title: "Rowan, Scholar of Sparks",
+            rules_text: "+1: A.",
+            frame_style: { template: t },
+            color_identity: identity,
+            back_face: null,
+          },
+          EVERY,
+        );
+        expect(WALKERS, `${t}/${colorKey}`).not.toContain(remix.frame_template);
+      }
+    }
+  });
+});

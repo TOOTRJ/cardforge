@@ -282,6 +282,10 @@ describe("frame reference registry", () => {
       // colourless Clues (the artifact dress) are all that printed it.
       ...["u", "g", "c", "m"].map((k) => `m15tokentall/${k}`),
       ...["w", "u", "b", "r", "g", "m"].map((k) => `m15tokenartifacttall/${k}`),
+      // The modal walker bodies (TODO 5.13c): red alone printed on each body
+      // (STX #156 a Rowan, STX #153 b Lukka); the other colours by eye on
+      // the review sheet, `c` a stand-in no walker printed.
+      ...["w", "u", "b", "g", "c", "m"].flatMap((k) => [`m15pwmdfcfront/${k}`, `m15pwmdfcback/${k}`]),
     ]);
     const m15Templates = FRAME_TEMPLATE_VALUES.filter(
       (t) => eraForTemplate(t) === "m15",
@@ -324,7 +328,8 @@ describe("frame reference registry", () => {
     // + 4.25's Universes Beyond Vehicle (a follow-up; no green print — the
     //   documented null).
     // + 5.13b's four transform planeswalker bodies (their nulls above).
-    expect(m15Templates.length).toBe(99);
+    // + 5.13c's modal walker bodies (red referenced on each).
+    expect(m15Templates.length).toBe(101);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

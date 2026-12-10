@@ -356,6 +356,9 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       // 5.1b's modal bodies: the same box, the flipside strip a keep-out
       // in its last lines.
       "m15mdfcfront/main", "m15mdfcback/main", "m15mdfclandfront/main", "m15mdfclandback/main",
+      // 5.13c's modal walker bodies: m15pw's box, the rows ending at the
+      // strip's top (shorter still).
+      "m15pwmdfcfront/main", "m15pwmdfcfront/walker", "m15pwmdfcback/main", "m15pwmdfcback/walker",
       // 4.5c's Vehicle frame: m15artifact's box, its own plate in the corner.
       "m15vehicle/main",
       // 4.7's Nyx dress: m15's box.

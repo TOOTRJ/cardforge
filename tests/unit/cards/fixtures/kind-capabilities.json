@@ -145,7 +145,9 @@
   { "template": "m15pwdfcfront", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows", "dfcFront"], "reason": "TODO 5.13b (research 2026-12-05, design-backup/dfc-walkers; the owner's answers Q1–Q11 as recommended): a NEW template — the transform PLANESWALKER front body (m15pw with Card Conjurer's walker 'Transform (Front)' well and rim notch, PipGlyph's own masters): m15pw's loyalty shield and ability rows and a double-faced front (FrameProfile.dfc role front, walker: true). No kind lists it until the walker face's editor (5.13d). An addition: no stored card sits on it." },
   { "template": "m15pwdfcbackspark", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows"], "reason": "TODO 5.13b: a NEW template — the spark family's transform PLANESWALKER back body (owner Q2: the colour's LIGHT walker bars, the planeswalker glyph in the left well): m15pw's loyalty shield and ability rows; never a card's own template (templateRefusesKind refuses every kind on a back body). An addition." },
   { "template": "m15pwdfcbackleft", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows"], "reason": "TODO 5.13b: a NEW template — the 2016–22 transform PLANESWALKER back body (dark bars, the family's back glyph in the left well): m15pw's loyalty shield and ability rows; never a card's own template. An addition." },
-  { "template": "m15pwdfcback", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows"], "reason": "TODO 5.13b: a NEW template — the 2022+ transform PLANESWALKER back body (dark bars, the ▼ at the right): m15pw's loyalty shield and ability rows; never a card's own template. An addition." }
+  { "template": "m15pwdfcback", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows"], "reason": "TODO 5.13b: a NEW template — the 2022+ transform PLANESWALKER back body (dark bars, the ▼ at the right): m15pw's loyalty shield and ability rows; never a card's own template. An addition." },
+  { "template": "m15pwmdfcfront", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows", "dfcFront"], "reason": "TODO 5.13c (research 2026-12-05, owner answers Q1–Q11 as recommended): a NEW template — the MODAL walker FRONT body (PipGlyph's own masters: the published m15pw masters with the published m15mdfcfront housing and flipside strip grafted in): m15pw's walker anatomy (the shield and the ability rows, which end at the strip's top — owner Q6) on a modal front. Declared with no row in lib/cards/dfc.ts's tables until the editor's walker faces (5.13d): nothing is offered. An addition: no stored card sits on it." },
+  { "template": "m15pwmdfcback", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows"], "reason": "TODO 5.13c: a NEW template — the MODAL walker BACK body (the published m15pw masters, their bars darkened as the modal back darkens its own, with the published m15mdfcback housing and light strip grafted in): m15pw's walker anatomy on a modal back; never a card's own template. An addition: no stored card sits on it." }
  ],
  "capabilities": {
   "m15": ["pt"],
@@ -207,6 +209,8 @@
   "m15mdfcback": ["pt"],
   "m15mdfclandfront": ["dfcFront"],
   "m15mdfclandback": [],
+  "m15pwmdfcfront": ["loyalty", "loyaltyRows", "dfcFront"],
+  "m15pwmdfcback": ["loyalty", "loyaltyRows"],
   "agclassic": ["pt"],
   "alphaland": ["pt"],
   "battle": ["defense", "landscape"],

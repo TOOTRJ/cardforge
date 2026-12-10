@@ -59,9 +59,10 @@ const TRANSFORM_FRONTS = ["m15dfcfront", "m15dfclandfront", "m15borderlessdfcfro
 // transform planeswalker backs, TODO 5.13b.)
 const WALKER_BACKS = ["m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback"] as const;
 const TRANSFORM_BACKS = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15borderlessdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback", ...WALKER_BACKS] as const;
-// The modal bodies (TODO 5.1b).
-const MODAL_FRONTS = ["m15mdfcfront", "m15mdfclandfront", "m15borderlessmdfcfront"] as const;
-const MODAL_BACKS = ["m15mdfcback", "m15mdfclandback", "m15borderlessmdfcback"] as const;
+// The modal bodies (TODO 5.1b), and the modal WALKER bodies (TODO 5.13c:
+// declared, in no body table yet — dfc-walker-plumbing.test.ts).
+const MODAL_FRONTS = ["m15mdfcfront", "m15mdfclandfront", "m15borderlessmdfcfront", "m15pwmdfcfront"] as const;
+const MODAL_BACKS = ["m15mdfcback", "m15mdfclandback", "m15borderlessmdfcback", "m15pwmdfcback"] as const;
 // The battle front (TODO 5.5): a transform front whose back is optional;
 // the double-faced saga front (5.5 (b)): the Saga kind's transform front.
 const DFC_FRONTS = [...TRANSFORM_FRONTS, ...MODAL_FRONTS, "battle", "sagadfcfront"] as const;
@@ -271,6 +272,8 @@ describe("the face under test (TODO 5.0b) on the real profiles: a back body is a
       expect(frontBodyFor(back), back).toBe("m15mdfcfront");
       expect(frontBodyFor(back, "creature"), back).toBe("m15mdfcfront");
       expect(frontBodyFor(back, "land"), back).toBe("m15mdfclandfront");
+      // A walker front face wears the modal walker front (TODO 5.13c).
+      expect(frontBodyFor(back, "planeswalker"), back).toBe("m15pwmdfcfront");
     }
     // A borderless back (TODO 5.7) pairs with the borderless front of its
     // layout — its look's one front, whatever the front's type (no

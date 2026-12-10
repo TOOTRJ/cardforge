@@ -199,6 +199,13 @@ const DOCUMENTED_NULLS = new Set([
   // see-through frame since TODO 5.11a: referenced, front and back.)
   "m15mdfclandfront/c", "m15mdfclandfront/m",
   "m15mdfclandback/c", "m15mdfclandback/m",
+  // The modal walker bodies (TODO 5.13c): one mono-colour modal walker
+  // front was printed (STX #156 Rowan, red) and one regular-box mono back
+  // (STX #153 Lukka, red) — STX #156's blue Will is the TALL box (5.13f) and
+  // KHM #114's Tibalt a B|R pair (5.13g). The rest are ticked by eye on the
+  // review sheet (owner Q11).
+  "m15pwmdfcfront/w", "m15pwmdfcfront/u", "m15pwmdfcfront/b", "m15pwmdfcfront/g", "m15pwmdfcfront/c", "m15pwmdfcfront/m",
+  "m15pwmdfcback/w", "m15pwmdfcback/u", "m15pwmdfcback/b", "m15pwmdfcback/g", "m15pwmdfcback/c", "m15pwmdfcback/m",
   // The station frame (TODO 4.27a): Edge of Eternities prints five Planets,
   // one per colour — no gold or colourless one. The two masters exist so no
   // colour of a land resolves to a missing master.

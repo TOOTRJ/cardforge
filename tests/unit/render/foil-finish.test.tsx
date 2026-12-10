@@ -472,7 +472,11 @@ describe("foil stripes — one component, both renderers", () => {
       const src = read(file);
       expect(src, file).toMatch(/import \{[^}]*FoilStripeSheen[^}]*loyaltyStripeRects[^}]*\} from "@\/lib\/cards\/foil-finish"/);
       const rows = rowsSource(src, fn);
-      expect(rows, file).toContain("loyaltyStripeRects(slot.rect, rowsLayout.rowFractions)");
+      // The stripes' box: the slot, or from the window's edge where the
+      // frame starts its stripes there (TODO 5.13c, stripeRectOf) — the
+      // sheens are cut on the box the stripes fill.
+      expect(rows, file).toContain("const box = stripeRectOf(slot.rect, rows.stripeLeftPct);");
+      expect(rows, file).toContain("loyaltyStripeRects(box, rowsLayout.rowFractions)");
       expect(rows, file).toContain("background: stripe(i),");
       expect(rows, file).toContain("fill={stripe(i)}");
       const sheen = rows.indexOf("<FoilStripeSheen");
@@ -527,6 +531,10 @@ describe("foil backdrops — which frames have one", () => {
       "m15pwdfcbackspark",
       "m15pwdfcbackleft",
       "m15pwdfcback",
+      // …and the modal walker bodies (TODO 5.13c): NEW templates with
+      // m15pw's box.
+      "m15pwmdfcfront",
+      "m15pwmdfcback",
       // …and the MH2 sketch walker (a 4.67 follow-up): a NEW template with
       // the walker's see-through box and its own wash.
       "mh2sketchpw",

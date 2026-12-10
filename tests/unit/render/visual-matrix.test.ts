@@ -47,8 +47,10 @@ describe("visual-regression matrix", () => {
       const mine = cases.filter((c) => c.template === template && c.preset === "default" && c.finish === "regular" && c.corners === "round");
       for (const colour of VISUAL_COLOURS) {
         // (A transform WALKER body, TODO 5.13b, has no `c` master: no
-        // colourless walker double-faced card was printed.)
-        if (colour === "c" && getFrameProfile(template).dfc?.walker) {
+        // colourless walker double-faced card was printed. The modal walker
+        // bodies, TODO 5.13c, build `c` as a never-ticked stand-in — owner Q2 —
+        // and bake it.)
+        if (colour === "c" && getFrameProfile(template).dfc?.walker && getFrameProfile(template).dfc?.layout === "transform") {
           expect(mine.filter((c) => c.colour === colour), `${template}/c`).toEqual([]);
           continue;
         }

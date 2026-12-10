@@ -69,6 +69,10 @@ function plateKeysOf(template: string): string[] {
   return [...keys];
 }
 
+/** The strip rider's folder: a modal body's own — the modal walker bodies
+ *  (TODO 5.13c) draw the plain modal bodies' pieces. */
+const stripFolderOf = (template: string) => template.replace(/^m15pwmdfc/, "m15mdfc");
+
 describe("bake path = preview path", () => {
   it("every frame master a profile can paint, pair masters and crowned twins included", () => {
     let pairKeys = 0;
@@ -181,7 +185,9 @@ describe("bake path = preview path", () => {
                 // extended-art dress draws the Prepare frame's (4.27b).
                 `${template === "extendedartprepare" ? "prepare" : template}/page`
             : slot.anatomy === "mdfcStrip"
-              ? `${template}/strip`
+              ? // (…the modal walker bodies, TODO 5.13c, draw the plain
+                // modal bodies' own pieces.)
+                `${stripFolderOf(template)}/strip`
             : slot.anatomy === "partBar"
               ? // The fuse bar's fade pieces (TODO 4.7's fuse), each side its own folder.
                 `${template}/barfade/${slot.side}`
@@ -369,7 +375,7 @@ describe("bake path = preview path", () => {
             riders += 1;
           }
           if (slot.anatomy === "mdfcStrip") {
-            expect(previewOverlayUrl(slot.assetPathTemplate.replace("{key}", key))).toContain(`${template}/strip/${key}.`);
+            expect(previewOverlayUrl(slot.assetPathTemplate.replace("{key}", key))).toContain(`${stripFolderOf(template)}/strip/${key}.`);
             strips += 1;
           }
         }
@@ -389,7 +395,8 @@ describe("bake path = preview path", () => {
     // g m a + l, and the see-through `c` since TODO 5.11a), 7 on each land
     // body (w u b r g m c).
     // …and the borderless modal pair's 7 each (TODO 5.7: no `l`).
-    expect(strips).toBe(9 + 9 + 7 + 7 + 7 + 7);
+    // …and the modal walker bodies' 9 each (TODO 5.13c: the spell bodies' slots).
+    expect(strips).toBe(9 + 9 + 7 + 7 + 7 + 7 + 9 + 9);
     // Not vacuous: 9 bar keys + the 10 pairs (the 4.9c follow-up) × the eight
     // M15-family entries (the Vehicle frame's since 4.5c, the Nyx dress's since 4.7) + the walker's 7 (+ its 10 pairs since the walker pairs, 2026-12-09) — and none on a DFC body, the
     // transform (5.1a) and modal (5.1b) bodies alike (no holoStamp on a back

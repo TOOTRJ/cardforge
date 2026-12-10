@@ -3987,6 +3987,60 @@
       "m": null
     }
   },
+  "m15pwmdfcfront": {
+    "note": "The modal walker FRONT body (TODO 5.13c): a modal double-faced card's planeswalker FRONT on the 2015 walker frame with the modal housing and strip. The one mono-colour modal walker front printed: r STX #156 Rowan, Scholar of Sparks (its strip blue for Will's back — the 5.1c rider), with its prerelease promo. w u b g m c: no printing (STX #153 Mila and KHM #114 Valki are creature fronts; no gold, colourless or other-colour walker front) — ticked by eye on the review sheet (owner Q11).",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": [
+        {
+          "name": "Rowan, Scholar of Sparks",
+          "set": "stx",
+          "scryfallId": "18c16872-3675-4a4d-962a-2e17ad6f3886"
+        },
+        {
+          "name": "Rowan, Scholar of Sparks",
+          "set": "pstx",
+          "scryfallId": "9bf78711-0e41-458d-9841-72b173f092d0"
+        }
+      ],
+      "g": null,
+      "c": null,
+      "m": null
+    }
+  },
+  "m15pwmdfcback": {
+    "note": "The modal walker BACK body (TODO 5.13c): every reference is the printing's BACK face (face 1). The one mono-colour REGULAR-box modal walker back printed: r STX #153 Lukka, Wayward Bonder (its strip white for Mila's front — the 5.1c rider), with its prerelease promo and The List's reprint. w u b g m c: no printing — STX #156 Will (u) prints the TALL box (5.13f's twin, owner Q5) and KHM #114 Tibalt is a B|R pair (5.13g) — ticked by eye on the review sheet (owner Q11).",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": [
+        {
+          "name": "Lukka, Wayward Bonder",
+          "set": "stx",
+          "scryfallId": "8e4e0f81-f92b-4a3a-bb29-adcc3de211b4",
+          "face": 1
+        },
+        {
+          "name": "Lukka, Wayward Bonder",
+          "set": "pstx",
+          "scryfallId": "633ce306-23a8-408d-95fd-fdeb995e6786",
+          "face": 1
+        },
+        {
+          "name": "Lukka, Wayward Bonder",
+          "set": "plst",
+          "scryfallId": "1845d858-07d0-4c74-a475-7950ad1c0d64",
+          "face": 1
+        }
+      ],
+      "g": null,
+      "c": null,
+      "m": null
+    }
+  },
   "battle": {
     "note": "Every printed battle is a transform DFC; the front face is the landscape siege.",
     "colors": {

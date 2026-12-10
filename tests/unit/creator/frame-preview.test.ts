@@ -12,7 +12,7 @@ import {
   withoutPreviewParams,
 } from "@/lib/creator/frame-preview";
 import { templateSupportsKind } from "@/lib/creator/card-kinds";
-import { isDfcBackBody } from "@/lib/cards/dfc";
+import { dfcBodyOf, isDfcBackBody } from "@/lib/cards/dfc";
 import { FRAME_COLOR_KEYS, frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 
@@ -142,10 +142,12 @@ describe("walkthroughKindFor", () => {
         expect(templateSupportsKind(template, kind), template).toBe(false);
         continue;
       }
-      // The transform planeswalker FRONT (TODO 5.13b) walks as a Transform
-      // card too — no kind's gallery lists it until the editor (5.13d).
-      if (template === "m15pwdfcfront") {
-        expect(kind, template).toBe("transform");
+      // The walker FRONTS walk as their layout's kind — the transform
+      // planeswalker front (TODO 5.13b) as a Transform card, the modal walker
+      // front (5.13c) as a Modal one — and no kind's gallery lists either
+      // until the editor's walker faces (5.13d).
+      if (dfcBodyOf(template)?.walker) {
+        expect(kind, template).toBe(dfcBodyOf(template)!.layout === "transform" ? "transform" : "mdfc");
         expect(templateSupportsKind(template, kind), template).toBe(false);
         continue;
       }

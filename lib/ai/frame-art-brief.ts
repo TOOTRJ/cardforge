@@ -179,11 +179,11 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   // face — each shows its own face's subject.
   {
     brief: "The FRONT face of a two-faced card: show this face's own subject as it is now — the back face has a picture of its own.",
-    templates: ["m15dfcfront", "m15dfclandfront", "m15mdfcfront", "m15mdfclandfront"],
+    templates: ["m15dfcfront", "m15dfclandfront", "m15mdfcfront", "m15mdfclandfront", "m15pwmdfcfront"],
   },
   {
     brief: "The BACK face of a two-faced card: show this face's own subject — what the front became, or the other side of the choice — never the front's picture again.",
-    templates: ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback"],
+    templates: ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15pwmdfcback"],
   },
   {
     brief: `${FULL_CARD} It is one face of a two-faced card: the other face has a picture of its own.`,

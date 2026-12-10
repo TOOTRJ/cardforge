@@ -23,6 +23,11 @@ describe("the row count where one-line abilities' badges touch", () => {
     ["m15pw", 6],
     ["m15borderlesspw", 6],
     ["m15borderlesspwtall", 7],
+    // The modal walker bodies (TODO 5.13c): their rows end at the strip's
+    // top (owner Q6, loyaltyRowsRect) — a 537 px box, so 5 one-line rows
+    // (107 px each) already meet.
+    ["m15pwmdfcfront", 5],
+    ["m15pwmdfcback", 5],
   ])("%s: %i rows", (template, count) => {
     const profile = getFrameProfile(template);
     expect(firstCollidingRowCount(profile, ASPECT)).toBe(count);

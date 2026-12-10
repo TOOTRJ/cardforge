@@ -118,6 +118,9 @@ describe("the switch values", () => {
       "m15mdfcback",
       "m15mdfclandfront",
       "m15mdfclandback",
+      // The modal walker bodies (TODO 5.13c): m15pw's slot.
+      "m15pwmdfcfront",
+      "m15pwmdfcback",
       // The saga creature (TODO 4.5d): M15's two lines in the black bar —
       // and its double-faced back's (part B).
       "sagacreature",

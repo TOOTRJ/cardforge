@@ -16439,9 +16439,123 @@ list, the seed list and everything ticked).
 - **The rows' bottom** (owner Q6): `FrameProfile.loyaltyRows.rowsBottomPct`
   ends the ability rows above the rules slot's bottom
   (`LoyaltyRowsInput.rowsBottomPct`, `loyaltyRowsRect`) — the modal walker
-  bodies' rows stop at the flipside strip's top. No frame declares it: 5.13c
-  declares it with both renderers' row boxes reading `loyaltyRowsRect` (a
-  test fails on a declaration until then).
+  bodies' rows stop at the flipside strip's top. The modal walker bodies
+  declare it (5.13c, below), with both renderers' row boxes reading
+  `loyaltyRowsRect` (a test holds every other frame to none).
+
+### The modal walker bodies (5.13c)
+
+TODO 5.13c, 2026-12-09 (`feat/dfc-walker-modal`; research 2026-12-05 in
+`design-backup/dfc-walkers`, the owner's answers Q1–Q11 all "as
+recommended"). Two templates for the PLANESWALKER faces of a modal
+double-faced card — `m15pwmdfcfront` and `m15pwmdfcback` — declared walker
+bodies (`dfc: { layout: "modal", role, well: "left", walker: true }`) with
+NO row in `lib/cards/dfc.ts`'s tables yet: the editor's walker faces (5.13d)
+bring the rows, the chips and the gates' admission together, so nothing is
+offered and nothing moves before them, ticked or not (0 px on every other
+card; no bump, no sweep, no badge). The compare page and the walk-through
+reach them already: a back body's paired front is found by the printing's
+front type (`frontBodyFor` — a walker front the walker front body), a walker
+back is compared with the printing's back scan although the import still
+drops that face (5.13e).
+
+**Print** (Scryfall PNGs at 745 × 1040 resized to 1500 × 2100; the research's
+measurements, their "modal" block): STX #156 Rowan // Will, STX #153 Mila // Lukka,
+KHM #114 Valki // Tibalt and their prerelease / List reprints are the 2015
+walker frame — m15pw's bars (title 77–192, type 1180–1295), its ability
+window, rows and shield — with the modal pieces where the M15 modal frame
+has them: the drop HOUSING at the title bar's left (m15mdfc's moved +1…+4,
+−27…−28), the flipside STRIP in the box's bottom-left corner on m15mdfc's
+rows (dy 0 ± 1, the chevron's tip ≈ 700), the window ending at 1866 over the
+strip and at 1920 right of it, the last row's badge (~1778–1823) and text
+(above ~1850) ending above the strip, and a BACK's bars dark with its box
+the front's (INR #230 / #197 read the same box on both faces).
+
+**The masters** are PipGlyph's own derivation
+(`scripts/build-mdfc-walker-frames.mjs`, every number in
+`scripts/lib/mdfc-walker.mjs`; bucket only): the published `m15pw/<key>`
+master with, in order,
+
+| step | what | numbers |
+|---|---|---|
+| back's bars | m15pw's title and type bars (CC's walker Title / Type masks) × the MODAL back's own dark ratio per channel (CC's modal back over its front — a per-channel multiply of one texture, interquartile ≤ 0.023 but `m`'s blue 0.05) × `MDFC_BACK_TONES`' bar gain | `MODAL_DARK_RATIO`, `BACK_BAR_RAMP_LO` (the gain fades from 10 luma above each key's bar face to none at 255, so the bevel's light top line keeps part of its light, as CC's back does) |
+| housing | the published `m15mdfcfront/<key>` (front) or `m15mdfcback/<key>` (back) drop moved (+2, −27): its disc to the rim band's outer edge (centre 139.5, 160.5 in the modal master, r 72), its tip (the band's measured left edge row by row), and on the bar's rows its outline and concave shade to r 86, faded over 8 px into the walker's bar; the drop's LOWER band flat in its own colour (the modal master paints the M15 window's corner there) | `HOUSING` |
+| rim bend | the walker's left rim leaves the DROP on print, not the bar's end — painted BEFORE the housing (which covers its red with the drop's feathered edge): rows 158–231, from x 60, print's three parts row by row at its measured edges (`edges`: the silver's end `s` and the red's start `r`, the median of six faces at 1500 px with a light blur, held non-decreasing; above row 176 the fronts' red edge, the outline 12 px wide, so the silver enters as a wedge from row ~172 on print's diagonal) — the silver the master's own 70 rows lower (mirrored past x 96, where its own outline starts), its TIP shaded towards the outline over its first 7 rows within 8 px of the border (print: luma 60–100 at the tip, 120–140 four rows on), the outline's two antialias px, core and last two px and the red from the master's straight rim at row 234 — faded into the master over 6 rows (where print's edges and the master's meet: 106 / 115); rows 150–157 left of the drop the border's black | `RIM_BEND` |
+| strip | the same modal master's tab through CC's Flipside mask (`img/frames/modal/regular/reminder.svg`) on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar: the walker's rounded box corner dips 1–2 px below the strip there) | `FOOT` |
+
+Every pixel outside the graft rects (`GRAFT_RECTS`) is m15pw's byte for byte
+but a back's bars (the run refuses anything else), and inside the 5.1c
+rider cut the strip is the modal master's own — so the published strip
+riders `m15mdfcfront/strip/<key>` and `m15mdfcback/strip/<key>` lie on these
+masters 1:1 and the profiles draw THOSE pieces (no new rider objects). The
+back's bars land on the published `m15mdfcback` bars within 1 per channel
+(r 193,75,45: STX #153 b Lukka reads 100–108 luma on its bars, ours 98 — the
+spell modal backs' tone). Keys w u b r g m from their own masters; `c` the
+see-through colourless walker (`m15pw/c`) with the see-through modal frame's
+pieces (`m15mdfc*/c`, 5.11a) — a stand-in, no colourless modal walker was
+printed (its band is the modal frame's opaque grey over the walker's
+translucent rim). No pairs (4.6's walker pairs, then 5.13g), no crown (a
+walker prints none). 28 objects (14 PNG + 14 WebP), each WebP's alpha its
+PNG's.
+
+**The profiles** (`lib/cards/template-layout.ts` `M15PWMDFCFRONT` /
+`M15PWMDFCBACK`): M15PW — its slots, sizes, shield (`m15pw/loyalty/<key>`,
+the master's own shield is untouched), stripes, the see-through `c` as ONE
+picture, `M15PW_COLLECTOR` — with the name from the housing's inset
+(`DFC_ICON_FACE_TITLE_LEFT_PCT`; prints 247–254 px) to m15pw's right edge,
+the strip's texts (`MDFC_FLIPSIDE_FRONT` / `_BACK`: white on the front's dark
+strip, dark on the back's light one), the strip riders, and on the back
+WHITE name and type ink on the dark bars, its cost printed (a modal back
+keeps it), no indicator (no modal back prints one).
+
+**The rows end at the strip's top** (owner Q6, `rect`):
+`loyaltyRows.rowsBottomPct` = `MDFC_STRIP_KEEP_OUT`'s top (88.67 %H — the
+strip's top outline at 1866 px less 4 px of air). The rows are laid out,
+drawn and judged in `loyaltyRowsRect` alone: both renderers' row boxes (its
+bottom-right corner square), the foil stripes' sheens, the badges
+(card-absolute, from the cut box) and the creator's crowding note (one-line
+rows meet at 5 here, 6 on m15pw — `tests/unit/creator/walker-crowding
+.test.ts`). Print's LAST stripe still runs on to the window's bottom beside
+the strip (the band right of the chevron reads the last row's colour): both
+renderers draw it as the rows' FOOT (`loyaltyRowsFootRect`, the slot below
+the rows' box, in `lastLoyaltyStripeHex`) UNDER the frame, right after the
+art, so the master's strip and rims clip it to the window — never above the
+strip (a stripe over the strip would wash it). Every other frame has no rows
+bottom and draws exactly as before. The STRIPES start at the window's inner
+edge, 180 px (`loyaltyRows.stripeLeftPct` = `MDFC_WALKER_STRIPE_LEFT_PCT`,
+read through `loyaltyStripeRect`): the rows' box from there, its left
+corners square on the window's outline, and the rail shortened by the inset
+so the text and the badges stay where m15pw's slot puts them — m15pw's own
+stripes still start at 127.5 px, over its rim, untouched. The foot spans the
+stripes' columns. On foil the foot carries its own stripe sheen
+(`FoilStripeSheen`, card-space, so the last stripe's runs on into it) in
+both renderers. Parity cases `m15pwmdfcfront/r/planeswalker-long` and
+`m15pwmdfcback/r/mdfc-short@strip-w`. `tests/unit/frames/mdfc-walker-assets
+.test.ts` holds every master (PNG and WebP), plate, badge and rider a
+render of the bodies can name to the manifest or `public/` (no pairs, crown
+or stamp declared — m15pw's ENTRY has the pairs since #892, the bodies
+spread its profile only), `tests/unit/creator/mdfc-walker-not-offered
+.test.ts` holds every offer path (galleries, skins, the DFC gate, the AI's
+random / requested frames and dialog, every fixture printing's import and
+remix, an own card's remix) to offering neither before 5.13d, and
+frames-fetch fetches their WebPs beside the PNGs (`FETCHED_WEBP_TEMPLATES`,
+`scripts/lib/frame-objects.mjs`) so the WebP-alpha check runs on CI.
+
+**References** (`frame-references.json`): front `r` STX #156 a Rowan (+ its
+prerelease), back `r` STX #153 b Lukka (+ prerelease, The List); every other
+combo null — STX #156 b Will (u) prints the TALL box (5.13f) and KHM #114 b
+Tibalt is a B|R pair (5.13g). The pin check takes a walker-face printing on a
+walker body (a planeswalker on the face under test; any other face is
+refused by name) and the signature test holds their references to that
+until the registry names the bodies (5.13e). The rest are ticked by eye on
+the review sheet (owner Q11; `design-backup/dfc-walkers/5.13c/`).
+
+**What waits:** the editor (5.13d: the table rows, the chips, the front's
+row editor keyed by the face type, the back's row editor as a view of its
+rules text — Q4), the import and registry (5.13e), the tall twins (5.13f),
+the pairs (5.13g), the holofoil stamp (m15pw's notch would paint over the
+strip's chevron: a notch cut from these masters is its own piece — an owner
+question), and the borderless faces (5.13x).
 
 ### The transform planeswalker bodies (5.13b)
 
@@ -17967,12 +18081,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 124 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 126 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies and 5.8's Ixalan parchment land back, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle (a 4.25 follow-up), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, new templates that joined without a bump, and the battle, which
+bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle (a 4.25 follow-up), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of
