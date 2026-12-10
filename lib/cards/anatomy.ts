@@ -103,6 +103,7 @@ import {
 import { dfcIconGlyph, type DfcIconRole } from "@/lib/cards/dfc-icons";
 import { isCardBorderColor, profileBorderColors, profileDrawsBorder, type CardBorderColor } from "@/lib/cards/card-border";
 import { wantsListStamp } from "@/lib/cards/list-stamp";
+import { importedWhiteDrawn } from "@/lib/cards/white-border";
 
 /** The transform family a card wears when it names none (lib/cards/dfc.ts
  *  DEFAULT_DFC_ICON — repeated here, not imported: dfc.ts reads
@@ -1384,6 +1385,11 @@ export type ImportedAnatomyFacts = {
    *  never "black". The save drops it on a frame that draws no such
    *  border. */
   printed_border?: "white" | "gold" | "silver";
+  /** `true` for an UNLIMITED printing's white (TODO 4.30b): the 1993 pair
+   *  draws an imported white only from such a printing
+   *  (WhiteBorderSlot.importedOnlyFrom) — every other white printing lands
+   *  there black, and keeps its white on every other frame that draws one. */
+  printed_border_unlimited?: true;
   /** The FIRST part's own frame colour (TODO 4.26, M2): a split or
    *  aftermath printing's first half, from its own cost — where it is not
    *  the card's whole colour (`color_identity`, which stays both halves').
@@ -1450,8 +1456,15 @@ export function importedAnatomy(
   // body; dropped at the save anywhere else.
   if (patch.printed_dfc_icon !== undefined) style.dfcIcon = patch.printed_dfc_icon;
   // …and the border (4.30, 4.69, 4.78): white, gold or silver as printed; dropped at the
-  // save on a frame that draws none.
-  if (isCardBorderColor(patch.printed_border)) style.border = patch.printed_border;
+  // save on a frame that draws none — and left off a frame that draws the
+  // colour but not as this printing printed it (4.30b: the 1993 pair's white
+  // is Unlimited's alone — importedWhiteDrawn).
+  if (
+    isCardBorderColor(patch.printed_border) &&
+    (patch.printed_border !== "white" || importedWhiteDrawn(getFrameProfile(String(landedTemplate ?? "")).whiteBorder, patch))
+  ) {
+    style.border = patch.printed_border;
+  }
   // …and each part in its own colour (4.26): the first part's own colour
   // where it is not the card's, and the look OFF where a part's colour is
   // not verified on the frame (the default — on — otherwise).

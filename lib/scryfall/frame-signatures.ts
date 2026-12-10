@@ -1513,6 +1513,7 @@ type GapKey =
   | "omen"
   | "etched"
   | "border"
+  | "later-white-1993"
   | "marks"
   | "colourshifted"
   | "timeshifted-frame"
@@ -1606,6 +1607,21 @@ export const FUTURE_REDRAWN_FROM = "2024-08-02";
  *  here would land every Fallen Empires printing as `exact`. The last set
  *  with the one-line credit, The Dark, is Scryfall's 1994-08-01. */
 export const ALPHA_TWO_LINE_FOOTER_FROM = "1994-11-01";
+
+/** The sets whose WHITE border on the 1993 frame PipGlyph draws (the
+ *  `later-white-1993` gap, TODO 4.30b): Unlimited alone. The 1993 frame's
+ *  white border is UNLIMITED's (owner 2026-12-09: the Alpha drawing with a
+ *  white border, 2ED, all 302 printings — the one drawing today's masters
+ *  are); every other white-bordered printing on the frame is a later one —
+ *  Revised and Summer Magic flat with no bevel, Fourth Edition, Chronicles,
+ *  the starter sets and the 1995 media promos a third on a larger box
+ *  (era-e8 proof, sheet 7; Scryfall 2026-12-09: 1,250 printings) — and keeps
+ *  landing NEAREST, black there as before (lib/scryfall/import-mapper.ts
+ *  printedBorderOf marks only an Unlimited printing `printed_border_unlimited`,
+ *  and the pair draws an imported white only from one; every other
+ *  printing's white stays on every other frame that draws one). By set, never by date:
+ *  a trimmed fixture or a future reprint carries no date to read. */
+export const ALPHA_WHITE_BORDER_SETS: readonly string[] = ["2ed"];
 
 const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = {
   // The legendary crown and the two-colour dresses (TODO 4.6a / 4.6b): a gap
@@ -1842,8 +1858,10 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   },
   // The border (TODO 4.30): white — and since TODO 4.69 gold — is drawn on
   // the 1997 and 2003 frames, silver (4.78) on those and m15 / m15artifact /
-  // m15land — no gap there (gapDrawnBy) — and nowhere else yet (the 1993
-  // frame's white and gold wait on 4.30b's ask-first); yellow is 4.15's.
+  // m15land, and since 4.30b white on the 1993 frame (Unlimited's: a later
+  // white drawing there keeps the `later-white-1993` gap) — no gap there
+  // (gapDrawnBy) — and nowhere else yet (the 1993 frame's gold, the Pro Tour
+  // Collector Set, is 4.69's); yellow is 4.15's.
   border: {
     match: { borders: Object.keys(BORDER_WORD) },
     reason: ({ border }) =>
@@ -1851,6 +1869,17 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
         ? `PipGlyph doesn't print a ${border} border on this frame yet`
         : `PipGlyph doesn't print a ${BORDER_WORD[border] ?? border} border yet`,
     blockedBy: "4.30",
+  },
+  // The 1993 frame's white border is Unlimited's (TODO 4.30b): drawn on
+  // agclassic / alphaland since then (the `border` gap drops there,
+  // gapDrawnBy), so a LATER white-bordered printing on the frame — Revised,
+  // Summer Magic, Fourth Edition, Chronicles, the starter sets — needs this
+  // gap of its own to stay where it landed: nearest, its own flatter
+  // drawing not built (the owner's call, 2026-12-09), and imported black.
+  "later-white-1993": {
+    match: { frames: ["1993"], borders: ["white"], notSets: ALPHA_WHITE_BORDER_SETS },
+    reason: "PipGlyph's white-bordered 1993 frame is Unlimited's; this printing is a later, flatter drawing of the frame (Revised, Fourth Edition, Chronicles), which isn't built",
+    blockedBy: "4.30c",
   },
   marks: {
     match: { effectsAny: MARK_EFFECTS },
@@ -4890,7 +4919,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       match: { frames: ["1993"] },
       outcome: { status: "exact", template: { family: "alpha" } },
     },
-    ["border", "marks", "two-line-footer"],
+    ["border", "later-white-1993", "marks", "two-line-footer"],
   ),
   {
     key: "era/1997/planeswalker",
@@ -5683,7 +5712,9 @@ function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): bool
   switch (gap) {
     // The border gap is ONE gap for white, silver, gold and yellow (TODO
     // 4.30): a WHITE (4.30) or GOLD (4.69) border is drawn, and only by a
-    // frame whose profile declares that colour (the 1997 and 2003 frames).
+    // frame whose profile declares that colour (the 1997 and 2003 frames;
+    // white on the 1993 frame too, 4.30b — Unlimited's, the later drawings
+    // held by their own gap, `later-white-1993`).
     // A caller that doesn't know the printing's border (signatureDrawnOn
     // without one: a logged "+border" row may be a silver-bordered Unglued
     // card) gets false; the admin page reads it off the row's set

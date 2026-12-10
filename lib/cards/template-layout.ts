@@ -142,7 +142,7 @@ import {
 import { walkerAnatomy } from "@/lib/cards/kind-anatomy";
 import type { SymbolStyle } from "@/lib/cards/symbol-style";
 import type { TextOutline } from "@/lib/cards/text-outline";
-import type { WhiteBorderSlot } from "@/lib/cards/white-border";
+import { WHITE_BORDER_1993_LINE_HEX, type WhiteBorderSlot } from "@/lib/cards/white-border";
 import type { GoldBorderSlot } from "@/lib/cards/gold-border";
 import { LIST_STAMP_M15_TEMPLATES, LIST_STAMP_TAB_TEMPLATES, type ListStampSlot } from "@/lib/cards/list-stamp";
 import type { SilverBorderSlot } from "@/lib/cards/silver-border";
@@ -1584,6 +1584,13 @@ export type CopyrightSlot = {
    *  clean download's footer text takes the collector line's © size).
    *  Unset: the mark is scaled to `sizePct`, the printed line's em. */
   markSizePct?: number;
+  /** A slot that sits ON the border (the 1993 frame's, `endPct`): the ONE
+   *  flat ink its mark and a clean download's footer text take on a WHITE
+   *  border (TODO 4.30b — the brand's single-ink treatment: the light mark
+   *  and the strip's silver would not read on the white), whatever the
+   *  master. Unset: the slot's ink is the master's, border or none — every
+   *  slot inside the frame (lib/cards/copyright-slot.ts). */
+  whiteBorderInkHex?: string;
 };
 
 /** Default placement: inside the M15 black border (≈73 px of black above the
@@ -2217,6 +2224,9 @@ const ALPHA_COPYRIGHT: CopyrightSlot = {
   // A clean download's footer text: the strip's silver, on black.
   colorHex: ALPHA_SILVER_MID,
   maxWidthPct: 0.62,
+  // On Unlimited's white border (TODO 4.30b): the mark and that text in the
+  // dark ink, flat — the brand's single-ink treatment.
+  whiteBorderInkHex: INK_DARK,
 };
 const AGCLASSIC: FrameProfile = {
   flavorDivider: false,
@@ -3955,6 +3965,29 @@ const RETRO_WHITE_BORDER: WhiteBorderSlot = { insetPx: { top: 82, right: 73, bot
  *  four (12 prints; the 8ED scans sit up to 8 px off-centre). Keyline:
  *  3.9 px on 9ED, 4.3 on 8ED. */
 const MODERN_WHITE_BORDER: WhiteBorderSlot = { insetPx: { top: 70, right: 70, bottom: 70, left: 70 }, keylinePx: 4 };
+/** The 1993 frame's white border (TODO 4.30b; owner 2026-12-09: UNLIMITED,
+ *  the Alpha drawing with a white border — never Revised, Fourth Edition or
+ *  Chronicles, other drawings). Measured on 49 2ED scans (scripts/lib/
+ *  white-border-1993.mjs): the white ends 86.7 px in on top, 84.6 below,
+ *  71.2 on the left and 70.3 on the right; a dark grey line ≈ 7 px wide
+ *  runs OUTSIDE the frame; and the frame — the Alpha drawing, at its size —
+ *  sits ≈ 5 px LOWER on the card than on the Alpha / Beta prints the
+ *  masters are cut to (its own top edge 93.5 px from the card's against
+ *  88.4, its bottom 94 px from the bottom against 99.4).
+ *  So on a white-bordered card the frame moves 6 px DOWN (`frameDyPx`,
+ *  even: 3 px at 750), and the masters' black border — 87 / 77 / 98 / 78 px
+ *  (top / right / bottom / left) on all fifteen — is then 93 / 77 / 92 /
+ *  78: the white runs to 7 px short of it (86 / 70 / 85 / 71) and the line
+ *  is those 7 px, in Unlimited's grey. */
+const ALPHA_WHITE_BORDER: WhiteBorderSlot = {
+  insetPx: { top: 86, right: 70, bottom: 85, left: 71 },
+  keylinePx: 7,
+  keylineHex: WHITE_BORDER_1993_LINE_HEX,
+  frameDyPx: 6,
+  // An import draws it only from an Unlimited printing (printed_border_
+  // unlimited): every other white printing lands here black, as before.
+  importedOnlyFrom: "unlimited",
+};
 /** The 1997 frame's GOLD border (TODO 4.69): the World Championship decks of
  *  1997–2002 print no keyline — the gold meets the frame's edge as the black
  *  does — so the gold covers the masters' black border with its
@@ -11471,8 +11504,14 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     twoColorMasters: ["split", "hybrid"],
     pairPlates: true,
   },
-  agclassic: AGCLASSIC,
-  alphaland: ALPHALAND,
+  // The white border (TODO 4.30b; `whiteBorder`, opt-in per card —
+  // FrameStyle.border): Unlimited's, on these two PROFILES entries only
+  // (never the AGCLASSIC base ALPHALAND spreads). Its line is outside the
+  // frame and the frame moves 6 px down on a white card (ALPHA_WHITE_BORDER);
+  // the © slot is on the border, so it takes the dark ink there
+  // (ALPHA_COPYRIGHT.whiteBorderInkHex).
+  agclassic: { ...AGCLASSIC, whiteBorder: ALPHA_WHITE_BORDER },
+  alphaland: { ...ALPHALAND, whiteBorder: ALPHA_WHITE_BORDER },
   // CC's colourless battle frame is see-through (layout v43, TODO 4.21b;
   // owner decision 2026-09-29; MOM #1 Invasion of Ravnica): its name pill,
   // type bar and text box are translucent (α 190–250) from the border down

@@ -3410,6 +3410,20 @@ export function visualCases(): VisualCase[] {
     add(land, "land", "wu", "short", { suffix: "@white-pair", row: { ...whiteStyle(land, "regular", { twoColor: true }), color_identity: ["white", "blue"] } });
   }
   add("modern", "creature", "wu", "short", { suffix: "@white-pair", row: { ...whiteStyle("modern", "regular", { twoColor: true }), color_identity: ["white", "blue"], cost: "{1}{W}{U}" } });
+  // TODO 4.30b: the white border on the 1993 frame — Unlimited's (an
+  // ADDITION, opt-in per card; NEW cases, every case above byte-identical):
+  // the white to 7 px short of the frame, the grey line, the frame and
+  // everything on it 6 px lower, the mark on the white in the dark ink —
+  // the light, the dark, the red and the artifact masters, the gold one, the
+  // land, the stored bake's size, both finishes and the squared print.
+  for (const colour of ["w", "b", "r", "c", "wub"] as const) add("agclassic", "creature", colour, "short", { suffix: "@white", row: whiteStyle("agclassic") });
+  add("agclassic", "artifact", "c", "short", { suffix: "@white", row: whiteStyle("agclassic") });
+  add("agclassic", "creature", "u", "long", { suffix: "@white-hd", preset: "hd", row: whiteStyle("agclassic") });
+  add("agclassic", "creature", "g", "short", { suffix: "@white-foil", finish: "foil", row: whiteStyle("agclassic", "foil") });
+  add("agclassic", "creature", "r", "short", { suffix: "@white-etched", finish: "etched", row: whiteStyle("agclassic", "etched") });
+  add("agclassic", "creature", "w", "short", { suffix: "@white-square", corners: "square", row: whiteStyle("agclassic") });
+  add("alphaland", "land", "g", "short", { suffix: "@white", row: whiteStyle("alphaland") });
+  add("alphaland", "land", "u", "long", { suffix: "@white-hd", preset: "hd", row: whiteStyle("alphaland") });
   // TODO 4.69: the gold border (frame_style.border "gold" — an ADDITION,
   // opt-in per card; no stored card has the value, so these are NEW cases
   // and every case above stays byte-identical): the World Championship
