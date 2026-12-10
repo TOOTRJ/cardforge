@@ -4708,8 +4708,12 @@ export function CardCreatorForm({
     };
   };
 
-  /** Pour a fill result into the form — only the keys present are touched. */
-  const applyFill = (fill: CardFillResult) => {
+  /** Pour a fill result into the form — only the keys present are touched.
+   *  `judgedSkin`: the Variations skin the request asked the plan to keep
+   *  (`layout_skin`, honoured by the server only with the card type ticked)
+   *  — the server judged the fill on it, so its frame is the answer. Null
+   *  when no request is known (the "finished while you were away" toast). */
+  const applyFill = (fill: CardFillResult, sent: { judgedSkin?: FrameTemplate | null } = {}) => {
     // The maker's fill (the dialog, or the "finished while you were away"
     // toast — outside the form), never an import's settling (TODO DK2.5).
     closeImportBaseline();
@@ -4749,9 +4753,9 @@ export function CardCreatorForm({
     // A double-faced fill (PR 3): a back of its own on a double-faced front
     // body or a token template — the kind its frame IS, as a layout fill's.
     const twoFacedFill = Boolean(fill.back_face) && templateTakesBackBody(fill.frame_template);
-    // A layout fill onto the frame the card WEARS A SKIN of (the extended-art
-    // Prepare dress, TODO 4.27b) keeps the skin where it is verified in the
-    // fill's colour — read before the kind change below moves the frame.
+    // A layout fill that came back on ANOTHER frame than the skin the card
+    // WEARS (the extended-art Prepare dress, TODO 4.27b; the textured and
+    // sketch sagas) — read before the kind change below moves the frame.
     // Never a two-faced fill's (TODO 4.5d: the textured saga dresses the
     // one-faced saga frame; a double-faced saga lands on its own front) —
     // nor a skin that paints its halves across a SEAM, each in its own
@@ -4761,10 +4765,17 @@ export function CardCreatorForm({
     // fill it landed on the base frame stays there (owner Q12 (a)), never
     // re-tried here in one colour and refused by the save's second-part gate.
     const wornSkin = getValues("frame_style.template");
-    const skinBeforeFill =
+    const skinLeft =
       fillKind && isAiLayoutKind(fillKind) && !twoFacedFill && fill.frame_template && fill.frame_template !== wornSkin && getFrameProfile(normalizeFrameTemplate(wornSkin)).partColorSeam === undefined
         ? layoutSkinOf(fillKind, wornSkin)
         : null;
+    // The server JUDGED that very skin when the request carried it
+    // (`layout_skin` → layoutFrameFitOf: every gate the save runs, each
+    // part's colour included) and moved the card off it: its answer stands,
+    // never re-tried here. (The re-try in the FIRST part's colour put a {R}
+    // creature // {W} spell Prepare fill back on a dress verified in red
+    // only, and the save's second-part gate refused the white page.)
+    const skinJudged = skinLeft !== null && sent.judgedSkin === skinLeft;
     if (fill.card_type && fillKind && !isRevise) {
       // A saga / two-part fill's kind change is judged in the colour the
       // card is about to take — the old one named a frame the card never
@@ -4790,21 +4801,40 @@ export function CardCreatorForm({
           fill.part_color === true && !isRevise
             ? (pickFrameColorKey(frameGateColors(template, { partColor: true, firstPartColor: fill.first_part_color }, fillColors) ?? []) as FrameColorKey)
             : colorKey;
+        // (For the type the fill writes, as the save's gate reads it: an
+        // artifact needs a frame's artifact-master review too, TODO 5.9.)
+        const verifiedKeys = verifiedKeysForType(new Set(verifiedFrameKeys), {
+          cardType: fill.card_type,
+          supertype: fill.supertype ?? "",
+        });
+        // The colours the skin the card leaves isn't published in, as the
+        // SAVE gates them: the card's gate colour (frameGateColors) and, with
+        // each part in its own colour, the second part's (partColorGateError
+        // — a Prepare spell's page in the spell's colour, TODO 4.26).
+        const skinMissing = skinLeft
+          ? [
+              ...new Set([
+                partKey(skinLeft),
+                ...(fill.part_color === true && !isRevise && drawsPartColor(skinLeft) && (fill.back_face?.color_identity?.length ?? 0) > 0
+                  ? [pickFrameColorKey(fill.back_face!.color_identity!) as FrameColorKey]
+                  : []),
+              ]),
+            ].filter((key) => !isFrameComboAvailable(skinLeft, key, verifiedKeys))
+          : [];
+        // A skin the server never judged (the card was put on it while the
+        // fill ran, or a fill offered back after the tab was closed) is
+        // re-tried first — only where the save's gates take it in every
+        // colour above, never a card on it the save then refuses.
+        const retrySkin = skinLeft !== null && !skinJudged && skinMissing.length === 0;
         const resolution = resolvePublishedFrame({
           kind: fillKind,
-          // (The skin first, the fill's frame behind it: short of the skin
-          // in this colour the card lands on the fill's frame and says so.)
-          candidates: skinBeforeFill
-            ? [skinBeforeFill, fill.frame_template as FrameTemplate]
+          // (The skin first, the fill's frame behind it.)
+          candidates: retrySkin
+            ? [skinLeft, fill.frame_template as FrameTemplate]
             : [fill.frame_template as FrameTemplate],
           colorKey,
           colorKeyFor: partKey,
-          // (For the type the fill writes, as the save's gate reads it: an
-          // artifact needs a frame's artifact-master review too, TODO 5.9.)
-          verifiedKeys: verifiedKeysForType(new Set(verifiedFrameKeys), {
-            cardType: fill.card_type,
-            supertype: fill.supertype ?? "",
-          }),
+          verifiedKeys,
           prefer: "frame",
         });
         if (
@@ -4818,6 +4848,12 @@ export function CardCreatorForm({
           if (resolution.status === "frame-switched") {
             toast.info(
               `${describeFrame(resolution.fromTemplate)} isn't available in ${colorWord(partKey(resolution.fromTemplate))} yet — using ${describeFrame(resolution.template)}.`,
+            );
+          } else if (skinLeft && resolution.template !== skinLeft && skinMissing.length > 0) {
+            // Off the skin for a colour it isn't published in — said, as a
+            // frame switch is (TODO 4.27b: never moved "without a word").
+            toast.info(
+              `${describeFrame(skinLeft)} isn't available in ${skinMissing.map((key) => colorWord(key)).join(" and ")} yet — using ${describeFrame(resolution.template)}.`,
             );
           }
         }
@@ -5015,6 +5051,13 @@ export function CardCreatorForm({
     // Once the job exists its one step may take a credit: a lost answer
     // after that point is worded with what happens to it (lib/ai/failure.ts).
     let jobStarted = false;
+    // A layout fill keeps the card's Variations skin of the kind's frame
+    // (the extended-art Prepare dress, TODO 4.27b) where it fits — sent only
+    // while the card wears one; the server judges it only for a fill that
+    // writes the card type (app/api/ai/jobs: the layout path), and then its
+    // frame is the answer (applyFill's `judgedSkin`).
+    const layoutSkin = isAiLayoutKind(options.design_kind) ? layoutSkinOf(options.design_kind, getValues("frame_style.template")) : null;
+    const judgedSkin = layoutSkin && options.want.includes("card_type") ? layoutSkin : null;
     try {
       const planResponse = await fetch("/api/ai/jobs", {
         method: "POST",
@@ -5038,12 +5081,7 @@ export function CardCreatorForm({
           // The art is painted in the shape of the frame the card is on
           // (TODO 4.48b) — the frame itself is never changed by it.
           art_frame: fillArtFrameOf(options.want, getValues("frame_style.template")),
-          // A layout fill keeps the card's Variations skin of the kind's frame
-          // (the extended-art Prepare dress, TODO 4.27b) where it fits —
-          // sent only while the card wears one.
-          ...(isAiLayoutKind(options.design_kind) && layoutSkinOf(options.design_kind, getValues("frame_style.template"))
-            ? { layout_skin: getValues("frame_style.template") }
-            : {}),
+          ...(layoutSkin ? { layout_skin: layoutSkin } : {}),
           deck_id: options.deck_id,
           scope: fillScope,
         }),
@@ -5158,7 +5196,7 @@ export function CardCreatorForm({
         }
       }
       try {
-        applyFill(filled);
+        applyFill(filled, { judgedSkin });
       } catch (error) {
         // The result is safe on the job: left unclaimed, it is offered back
         // on this page after a reload — never reported as a network error.
