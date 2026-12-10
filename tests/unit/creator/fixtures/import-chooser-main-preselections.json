@@ -4009,6 +4009,23 @@
     "printings/sld-2928": "m15vehicle",
     "printings/sld-2929": "m15vehicle"
    },
+   "white-border-1993-printings.json": {
+    "2ed-40": "agclassic",
+    "2ed-53": "agclassic",
+    "2ed-99": "agclassic",
+    "2ed-175": "agclassic",
+    "2ed-191": "agclassic",
+    "2ed-270": "agclassic",
+    "2ed-256": "agclassic",
+    "2ed-287": "alphaland",
+    "2ed-300": "alphaland",
+    "3ed-40": "agclassic",
+    "3ed-291": "alphaland",
+    "sum-40": "agclassic",
+    "4ed-50": "agclassic",
+    "chr-2": "agclassic",
+    "itp-65": "alphaland"
+   },
    "white-border-printings.json": {
     "5ed-239": "none",
     "6ed-304": "none",
@@ -8304,6 +8321,23 @@
     "printings/sld-2928": "m15vehicle",
     "printings/sld-2929": "m15vehicle"
    },
+   "white-border-1993-printings.json": {
+    "2ed-40": "agclassic",
+    "2ed-53": "agclassic",
+    "2ed-99": "agclassic",
+    "2ed-175": "agclassic",
+    "2ed-191": "agclassic",
+    "2ed-270": "agclassic",
+    "2ed-256": "agclassic",
+    "2ed-287": "alphaland",
+    "2ed-300": "alphaland",
+    "3ed-40": "agclassic",
+    "3ed-291": "alphaland",
+    "sum-40": "agclassic",
+    "4ed-50": "agclassic",
+    "chr-2": "agclassic",
+    "itp-65": "alphaland"
+   },
    "white-border-printings.json": {
     "5ed-239": "none",
     "6ed-304": "none",
@@ -12598,6 +12632,23 @@
     "printings/sld-2743": "m15vehicle",
     "printings/sld-2928": "m15vehicle",
     "printings/sld-2929": "m15vehicle"
+   },
+   "white-border-1993-printings.json": {
+    "2ed-40": "agclassic",
+    "2ed-53": "agclassic",
+    "2ed-99": "agclassic",
+    "2ed-175": "agclassic",
+    "2ed-191": "agclassic",
+    "2ed-270": "agclassic",
+    "2ed-256": "agclassic",
+    "2ed-287": "alphaland",
+    "2ed-300": "alphaland",
+    "3ed-40": "agclassic",
+    "3ed-291": "alphaland",
+    "sum-40": "agclassic",
+    "4ed-50": "agclassic",
+    "chr-2": "agclassic",
+    "itp-65": "alphaland"
    },
    "white-border-printings.json": {
     "5ed-239": "none",
