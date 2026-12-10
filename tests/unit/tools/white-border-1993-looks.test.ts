@@ -8,7 +8,8 @@ import { describe, expect, it, vi } from "vitest";
 // black on the 1993 frame, as on main; an Unlimited printing is white there.
 // Over every look Bulk Customize offers (keep / 1993 / 1997 / 2003), the
 // import's frame chooser (importedAnatomy per frame: the tile, and the frame
-// the pick lands on) and the deck remix, for an Unlimited (2ED), a Revised
+// the pick lands on) and the deck remix — not a hand frame switch after the
+// import lands (TODO 4.30d) — for an Unlimited (2ED), a Revised
 // (3ED), a Fourth Edition (4ED) and a Seventh Edition (7ED, the 1997 frame)
 // printing. (`main` below is what origin/main gave each, read 2026-12-09.)
 // ---------------------------------------------------------------------------
@@ -82,7 +83,7 @@ describe("Bulk Customize — every old-frame look, the printing's border kept", 
   // drew no border) — every 1997 / 2003 row white, every other 1993 row black.
 });
 
-describe("the import's frame chooser and a frame switch — importedAnatomy per frame", () => {
+describe("the import's frame chooser — importedAnatomy per frame (each option, and a pick moved from one option to another)", () => {
   it.each([
     ["Unlimited (2ED)", UNLIMITED, { agclassic: "white", retro: "white", modern: "white", m15: "black" }],
     ["Revised (3ED)", REVISED, { agclassic: "black", retro: "white", modern: "white", m15: "black" }],
@@ -90,8 +91,9 @@ describe("the import's frame chooser and a frame switch — importedAnatomy per 
     ["Seventh Edition (7ED)", SEVENTH, { agclassic: "black", retro: "white", modern: "white", m15: "black" }],
   ] as const)("%s", (_name, printing, byFrame) => {
     for (const [template, border] of Object.entries(byFrame)) expect(chosen(printing, template), template).toBe(border);
-    // Switched from one landing to another, the card follows the printing on
-    // the new frame (the chooser's pick re-reads it): 1993 ↔ 1997 both ways.
+    // A pick moved from one option to another follows the printing on the new
+    // frame (the chooser re-reads it): 1993 ↔ 1997 both ways. (A hand switch
+    // on the Frame step AFTER the import lands does not re-read it: TODO 4.30d.)
     expect([chosen(printing, "agclassic"), chosen(printing, "retro")]).toEqual([byFrame.agclassic, byFrame.retro]);
     // The import names the printing's white whatever the frame, as main; only
     // an Unlimited printing carries the mark the 1993 pair asks for.

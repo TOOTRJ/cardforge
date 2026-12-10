@@ -13924,10 +13924,13 @@ addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
   Customize's looks, Re-art, the deck remix) and the frame-compare preview
   (`importedWhiteDrawn`) leave any other printing's white off there, and keep
   it on the 1997 and 2003 frames exactly as main: a Revised card put on the 1997 frame is
-  white, a Seventh Edition card put on the 1993 frame is black. (A card the
-  creator landed on the 1993 frame black stays black if its frame is
-  switched afterwards on the Frame step: the form holds no white there,
-  where main held a white the frame didn't draw.) A logged `era/1993+border`
+  white, a Seventh Edition card put on the 1993 frame is black. (Not yet a hand switch on the Frame step AFTER the creator's import has
+  landed — TODO 4.30d: the creator keeps no copy of the printing, so the
+  form's border stays what the landing gave it. A Revised-era card landed
+  black on the 1993 frame stays black when switched to the 1997 / 2003
+  frames, where main kept a white it held; a 5ED–9ED white card switched
+  onto the 1993 frame shows and saves Unlimited's white there, where main
+  drew black.) A logged `era/1993+border`
   row from 2ED reads answered on the admin page; Revised's and later stay
   open. The 1993 frame's GOLD (the Pro Tour Collector Set) is 4.69's, not
   built.
