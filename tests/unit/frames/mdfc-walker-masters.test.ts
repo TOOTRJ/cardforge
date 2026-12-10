@@ -15,8 +15,11 @@ import {
   RIM_BEND,
   W,
   backBarGains,
-  bendOutlineAt,
+  bendEdgesAt,
   bendRim,
+  bendSilverTop,
+  bendSourceAt,
+  bendTipShade,
   borderLeftOfDrop,
   channelRatio,
   graftShifted,
@@ -32,6 +35,7 @@ import {
   withFlatLowerBand,
 } from "@/scripts/lib/mdfc-walker.mjs";
 import { MDFC_BACK_TONES } from "@/scripts/lib/cc-frames.mjs";
+import { FETCHED_WEBP_TEMPLATES } from "@/scripts/lib/frame-objects.mjs";
 import manifestJson from "@/lib/frames/frame-manifest.json";
 import { MDFC_STRIP_RIDER_BACK, MDFC_STRIP_RIDER_FRONT, getFrameProfile } from "@/lib/cards/template-layout";
 
@@ -119,24 +123,41 @@ describe("the recipe", () => {
     expect(BACK_BAR_RAMP_LO).toEqual({ w: 247, u: 215, b: 188, r: 220, g: 210, m: 197, c: 218 });
   });
 
-  it("the tip's left edge and the bend's outline are the measured rows, linear between them", () => {
+  it("the tip's left edge and the bend's edges are the measured rows, linear between them, never stepping back", () => {
     expect(tipLeftAt(100)).toBeNull();
     expect(tipLeftAt(161)).toBe(42);
     expect(tipLeftAt(162.5)).toBeCloseTo(43, 9);
     expect(tipLeftAt(300)).toBeNull();
-    expect(bendOutlineAt(176)).toBe(63.5);
-    expect(bendOutlineAt(201)).toBeCloseTo(92.75, 9);
-    expect(bendOutlineAt(500)).toBe(106);
-    // The bend's straight-rim source rows stay in the walker's straight left
-    // rim (rows 246–301), and on no row does it read past the rim's red
-    // (outline 106–114, red to 135; the window's outline from 136).
-    expect(RIM_BEND.rows[0] + RIM_BEND.sourceDy).toBeGreaterThanOrEqual(240);
-    expect(RIM_BEND.rows[1] + RIM_BEND.sourceDy).toBeLessThan(400);
+    expect(bendEdgesAt(176)).toEqual({ s: 65, r: 77 });
+    expect(bendEdgesAt(201)).toEqual({ s: 95, r: 108 });
+    expect(bendEdgesAt(500)).toEqual({ s: 106, r: 115 });
+    // The outline (r − s) is print's 8–14 px; neither edge steps back a px
+    // (a tooth), and at the zone's bottom they are the master's own (its
+    // straight rim: outline from 106, red from 115).
+    let last = { s: 0, r: 0 };
     for (let y = RIM_BEND.rows[0]; y < RIM_BEND.rows[1]; y++) {
-      const outline = bendOutlineAt(y);
-      const shift = Math.round(outline - RIM_BEND.sourceOutlineX);
-      const last = Math.min(RIM_BEND.maxX, Math.round(outline) + RIM_BEND.reach) - 1;
-      expect(last - shift, String(y)).toBeLessThanOrEqual(135);
+      const e = bendEdgesAt(y);
+      expect(e.r - e.s, String(y)).toBeGreaterThanOrEqual(7);
+      expect(e.r - e.s, String(y)).toBeLessThanOrEqual(15);
+      if (y >= 176) {
+        expect(e.s, String(y)).toBeGreaterThanOrEqual(last.s);
+        expect(e.r, String(y)).toBeGreaterThanOrEqual(last.r);
+      }
+      last = e;
+    }
+    expect(bendEdgesAt(RIM_BEND.rows[1] - 1)).toEqual({ s: 106, r: 115 });
+    // The silver is read from the master's own straight rim rows, never past
+    // its own outline (silverMaxX, mirrored), and the outline and red from
+    // the profile row.
+    expect(RIM_BEND.rows[0] + RIM_BEND.sourceDy).toBeGreaterThanOrEqual(228);
+    for (let y = RIM_BEND.rows[0]; y < RIM_BEND.rows[1]; y++) {
+      const edges = bendEdgesAt(y);
+      for (let x = RIM_BEND.x0; x < edges.s - 2; x++) {
+        const [sx, sy] = bendSourceAt(x, y, edges)!;
+        expect(sy, `${x},${y}`).toBe(y + RIM_BEND.sourceDy);
+        expect(sx, `${x},${y}`).toBeLessThanOrEqual(RIM_BEND.silverMaxX);
+        expect(sx, `${x},${y}`).toBeGreaterThanOrEqual(RIM_BEND.x0);
+      }
     }
   });
 });
@@ -205,29 +226,86 @@ describe("the pixel functions on synthetic canvases", () => {
     expect(at(flat, 139, 92)).toEqual([10, 20, 30, 255]);
   });
 
-  it("the bend copies the master's own frame from the rows below, moved sideways onto print's outline, inside its zone", () => {
+  it("the bend paints print's three parts — the silver from the rows below, the outline and the red from the master's straight rim — inside its zone", () => {
     const base = canvas([0, 0, 0, 255]);
-    // A marker on the source row of zone row 200 at the outline's column.
+    const py = RIM_BEND.profileRow;
+    const { profile } = RIM_BEND;
+    const mark = (x: number, y: number, rgb: [number, number, number]) => base.set([...rgb, 255], (y * W + x) * 4);
+    mark(profile.silverRamp[0], py, [101, 0, 0]);
+    mark(profile.silverRamp[1], py, [102, 0, 0]);
+    mark(profile.outlineIn[0], py, [103, 0, 0]);
+    mark(profile.outlineIn[1], py, [104, 0, 0]);
+    mark(profile.core, py, [40, 30, 20]);
+    mark(profile.outlineOut, py, [105, 0, 0]);
+    mark(profile.redIn, py, [106, 0, 0]);
+    mark(profile.red, py, [239, 56, 39]);
     const y = 200;
-    const shift = Math.round(bendOutlineAt(y) - RIM_BEND.sourceOutlineX);
-    const x = Math.round(bendOutlineAt(y)) + 2;
-    base.set([9, 99, 199, 255], ((y + RIM_BEND.sourceDy) * W + (x - shift)) * 4);
+    const { s: so, r } = bendEdgesAt(y);
+    mark(70, y + RIM_BEND.sourceDy, [9, 99, 199]);
     const out = canvas([50, 50, 50, 255]);
     bendRim(out, base);
-    expect(at(out, x, y)).toEqual([9, 99, 199, 255]);
-    // Outside the zone: untouched.
-    expect(at(out, 200, y)).toEqual([50, 50, 50, 255]);
+    expect(at(out, 70, y)).toEqual([9, 99, 199, 255]);
+    expect(at(out, so - 2, y)).toEqual([101, 0, 0, 255]);
+    expect(at(out, so - 1, y)).toEqual([102, 0, 0, 255]);
+    expect(at(out, so, y)).toEqual([103, 0, 0, 255]);
+    expect(at(out, so + 1, y)).toEqual([104, 0, 0, 255]);
+    expect(at(out, so + 4, y)).toEqual([40, 30, 20, 255]);
+    expect(at(out, r - 1, y)).toEqual([105, 0, 0, 255]);
+    expect(at(out, r, y)).toEqual([106, 0, 0, 255]);
+    expect(at(out, r + 5, y)).toEqual([239, 56, 39, 255]);
+    // Past the red's reach, and outside the zone: untouched.
+    expect(at(out, r + RIM_BEND.redReach, y)).toEqual([50, 50, 50, 255]);
     expect(at(out, 70, RIM_BEND.rows[1] + 1)).toEqual([50, 50, 50, 255]);
+    expect(at(out, 70, RIM_BEND.rows[0] - 1)).toEqual([50, 50, 50, 255]);
+    // Above the silver's tip the outline runs from x0 (no silver ramp
+    // beside the border).
+    expect(bendEdgesAt(166).s).toBeLessThan(RIM_BEND.x0);
+    for (let x = RIM_BEND.x0; x < bendEdgesAt(166).r - 1; x++) expect(at(out, x, 166), String(x)).toEqual([40, 30, 20, 255]);
+    // The last rows fade into what was there.
+    const fading = at(out, 70, RIM_BEND.rows[1] - 1);
+    expect(fading).not.toEqual([50, 50, 50, 255]);
+    expect(fading).not.toEqual(at(base, 70, RIM_BEND.rows[1] - 1 + RIM_BEND.sourceDy));
+  });
+
+  it("the silver's tip is in shadow: shaded towards the outline's core near the border over its first rows, nowhere else", () => {
+    const x = RIM_BEND.x0;
+    const top = bendSilverTop(x);
+    expect(top).toBeGreaterThanOrEqual(170);
+    expect(top).toBeLessThanOrEqual(176);
+    expect(bendTipShade(x, top)).toBeCloseTo(RIM_BEND.tipShade, 9);
+    expect(bendTipShade(x, top + RIM_BEND.tipRows)).toBe(0);
+    expect(bendTipShade(x + RIM_BEND.tipCols, top + 1)).toBe(0);
+    expect(bendTipShade(x, top - 1)).toBe(0);
+    expect(bendTipShade(x + 2, bendSilverTop(x + 2) + 1)).toBeLessThan(bendTipShade(x, top + 1));
+    // Shaded in the bend: a bright silver reads darker at the tip.
+    const base = canvas([200, 200, 200, 255]);
+    base.set([30, 20, 10, 255], (RIM_BEND.profileRow * W + RIM_BEND.profile.core) * 4);
+    const out = canvas([0, 0, 0, 255]);
+    bendRim(out, base);
+    expect(at(out, x, top)[0]).toBeLessThan(100);
+    expect(at(out, x, top + RIM_BEND.tipRows)[0]).toBe(200);
   });
 
   it("the border fill blacks out what lies left of the drop on its rows, up to the drop", () => {
     const out = canvas([180, 180, 180, 255]);
     borderLeftOfDrop(out);
-    const y = 160;
-    expect(at(out, 62, y)).toEqual([0, 0, 0, 255]);
-    // The drop itself (its disc, moved) is not touched.
-    expect(at(out, 141, y)).toEqual([180, 180, 180, 255]);
-    expect(at(out, 62, RIM_BEND.borderRows[0] - 1)).toEqual([180, 180, 180, 255]);
+    const [y0, y1] = RIM_BEND.borderRows;
+    // On its rows: every pixel from x0 the drop doesn't cover whole is pulled
+    // to black by (1 − the drop's weight); the drop itself is untouched.
+    for (let y = y0; y < y1; y++) {
+      for (let x = RIM_BEND.x0; x < GRAFT_RECTS.housing.x1; x++) {
+        const w = housingWeightAt(x - HOUSING.dx, y - HOUSING.dy);
+        if (w >= 1) {
+          expect(at(out, x, y), `${x},${y}`).toEqual([180, 180, 180, 255]);
+          break;
+        }
+        expect(at(out, x, y)[0], `${x},${y}`).toBe(Math.round(180 * w));
+      }
+    }
+    // Its rows end where the bend's start.
+    expect(y1).toBe(RIM_BEND.rows[0]);
+    expect(at(out, 62, y0 - 1)).toEqual([180, 180, 180, 255]);
+    expect(at(out, 62, y1)).toEqual([180, 180, 180, 255]);
   });
 
   it("outsideGrafts counts any change outside the rects (a back's bars excepted)", () => {
@@ -388,12 +466,17 @@ describe("the published masters", () => {
     }
   }, 300_000);
 
-  run("each WebP's alpha is its PNG's", async () => {
+  run("each WebP's alpha is its PNG's — every WebP on disk (frames-fetch fetches them: never a silent skip)", async () => {
+    // CI's build dir is frames-fetch's: PNGs, plus the WebPs of
+    // FETCHED_WEBP_TEMPLATES — these two templates among them.
+    for (const t of TEMPLATES) expect(FETCHED_WEBP_TEMPLATES, t).toContain(t);
     for (const t of TEMPLATES) {
       for (const key of KEYS) {
         const png = local(`${t}/${key}.png`)!;
         const webp = local(`${t}/${key}.webp`);
-        if (!webp) continue;
+        if (!webp) {
+          throw new Error(`${t}/${key}.webp is not on disk at the manifest's sha256 beside its PNG — run node scripts/frames-fetch.mjs (it fetches FETCHED_WEBP_TEMPLATES' WebPs) or rebuild the masters`);
+        }
         const a = await raw(png);
         const b = await raw(webp);
         let off = 0;

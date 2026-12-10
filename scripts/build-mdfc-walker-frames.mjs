@@ -189,8 +189,10 @@ for (const template of templates) {
       changes.bars = toned;
       sources.push(`cc:${CC_PW_TITLE_MASK}@${sha(titleMaskFile).slice(0, 12)} (mask)`, `cc:${CC_PW_TYPE_MASK}@${sha(typeMaskFile).slice(0, 12)} (mask)`, ...ratioSources[key].map((s) => `${s} (dark ratio)`));
     }
-    changes.housing = graftShifted(out, withFlatLowerBand(piece), GRAFT_RECTS.housing, HOUSING.dx, HOUSING.dy, housingWeightAt);
+    // The rim bent onto print first: the housing, grafted over it, covers
+    // its red with the drop's own feathered edge.
     changes.rimBend = bendRim(out, walker);
+    changes.housing = graftShifted(out, withFlatLowerBand(piece), GRAFT_RECTS.housing, HOUSING.dx, HOUSING.dy, housingWeightAt);
     changes.border = borderLeftOfDrop(out);
     changes.strip = graftShifted(out, piece, GRAFT_RECTS.strip, STRIP.dx, STRIP.dy, stripWeightAt(flipsideAlpha));
     sources.push(`cc:${CC_FLIPSIDE_MASK}@${sha(flipsideFile).slice(0, 12)} (mask)`);
@@ -227,7 +229,7 @@ for (const template of templates) {
       : null,
     `the ${def.modal} master's HOUSING moved (+${HOUSING.dx}, ${HOUSING.dy}) onto the walker's bar: the drop's disc (centre ${HOUSING.cx}, ${HOUSING.cy}, radius ${HOUSING.radius} — its rim band's outer edge), its tip (the band's measured left edge), and on the bar's rows its outline and concave shade to radius ${HOUSING.barRadius}, fading over ${HOUSING.barFeather} px; a premultiplied lerp`,
     `the lower band of the drop flat (its own colour, below row ${HOUSING.cy + HOUSING.flatBelowDy} within ${HOUSING.flatHalfWidth} px of the centre's column, r ${HOUSING.bandInner}–${HOUSING.radius}: the M15 frame's window corner sits there on the modal master)`,
-    `the walker's left rim under the housing bent onto print (RIM_BEND: rows ${RIM_BEND.rows[0]}–${RIM_BEND.rows[1] - 1}, the master's own frame ${RIM_BEND.sourceDy} rows lower — its silver as it is, its straight rim moved sideways onto the prints' outline — faded over the last ${RIM_BEND.fadeRows} rows), and on rows ${RIM_BEND.borderRows[0]}–${RIM_BEND.borderRows[1] - 1} the border's black left of the drop (the walker's silver and outline there, as print's drop meets the border)`,
+    `the walker's left rim under the housing bent onto print BEFORE the housing (RIM_BEND: rows ${RIM_BEND.rows[0]}–${RIM_BEND.rows[1] - 1}, print's three parts row by row at its measured edges — the master's own silver ${RIM_BEND.sourceDy} rows lower, its own outline and red from its straight rim at row ${RIM_BEND.profileRow} — faded into the master over the last ${RIM_BEND.fadeRows} rows), and on rows ${RIM_BEND.borderRows[0]}–${RIM_BEND.borderRows[1] - 1} the border's black left of the drop (print's drop meets the border there)`,
     `the same master's flipside STRIP through ${CC_FLIPSIDE_MASK} on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar)`,
   ]
     .filter(Boolean)

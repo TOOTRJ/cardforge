@@ -127,78 +127,142 @@ export const HOUSING = Object.freeze({
  * The walker's left rim under the housing, BENT onto print. The walker
  * master's rim leaves the title bar's left end at x 62–70 and curves out to
  * the box's left rim (x 106–114 from row 234 down); with the housing in
- * place of the bar's end, print's rim leaves the DROP instead — its outline
- * (silver | dark | rim) starts at `outline` row by row (the median of STX
- * #156 a, PSTX #156s a, STX #153 b, its List and promo reprints and STX
- * #156 b, at 1500 × 2100; KHM #114 b is a pair and was left out), 20 px
- * right of the master's at row 200 and on it again from row ~230. So for
- * rows `rows` the zone x ≥ `x0` (the silver's left edge: the border ends at
- * 59 on every key) up to `reach` px past the outline is the master's OWN
- * frame `sourceDy` rows lower — its silver as it is (no shear) up to
- * `shadePx` before the outline, and from there its straight rim (outline at
- * `sourceOutlineX`) moved sideways onto the print's outline — faded into
- * the master over `fadeRows` at the zone's last rows. It also covers the
- * bar end's outline the drop leaves beside it (the m15mdfc frame's own rim
- * junction, which sits elsewhere on the walker). Above the zone, rows
- * `borderRows`, print's drop meets the black BORDER (the silver body only
- * starts at row ~175): the walker's silver and outline left of the drop are
- * painted the border's black (borderLeftOfDrop).
+ * place of the bar's end, print's rim leaves the DROP instead. Row by row
+ * print has three parts left of the drop's red: the silver (from the
+ * border's inner edge, x0), a dark OUTLINE (luma 20–50 on the scans, 8–14
+ * px wide) and the rim's red — `edges` holds, per row, where the outline
+ * starts (`s`: the silver's end) and where the red starts (`r`), the median
+ * of STX #156 a, PSTX #156s a, STX #153 b, PSTX #153s b, PLST STX-153 b and
+ * STX #156 b at 1500 × 2100 (a light blur, "dark" = luma < 55); above row
+ * 176 the fronts' red edge alone (the backs' ▲▼ housing reads its own
+ * outline there), the outline 12 px wide — so the silver enters as a
+ * wedge from row ~172, on print's diagonal, and the outline above it runs
+ * into the border. The bend PAINTS that: the silver is the master's own,
+ * `sourceDy` rows lower (mirrored about `silverMaxX`, past which the source
+ * has its own outline), the outline and the red are the master's OWN rim
+ * at `profileRow` (where its rim is straight: `profile` names the columns —
+ * the silver's two antialias px, the outline's first two, its core, its
+ * last two and the red), and the red runs `redReach` px on (the housing,
+ * grafted after, covers it with its own feathered edge). It fades into the
+ * master over `fadeRows` at the zone's last rows (where print's edges and
+ * the master's meet: s 105–106, r 114–115). Above the zone, rows
+ * `borderRows`, print's drop meets the black BORDER: the walker's silver
+ * and outline left of the drop are painted the border's black
+ * (borderLeftOfDrop).
  */
 export const RIM_BEND = Object.freeze({
-  rows: Object.freeze([176, 232]),
+  rows: Object.freeze([158, 232]),
   x0: 60,
   maxX: 125,
-  reach: 26,
   sourceDy: 70,
-  sourceOutlineX: 106,
-  shadePx: 4,
+  silverMaxX: 96,
+  profileRow: 234,
+  profile: Object.freeze({ silverRamp: Object.freeze([104, 105]), outlineIn: Object.freeze([106, 107]), core: 110, outlineOut: 114, redIn: 115, red: 117 }),
+  redReach: 12,
+  // The silver's TIP (where the wedge leaves the border) is in shadow on
+  // print: the columns within `tipCols` of x0 are darkened towards the
+  // outline's core over their first `tipRows` rows of silver (print, the
+  // fronts' mean at x 62–64: luma 60–100 at row 174–176, 120–140 by 180).
+  tipCols: 8,
+  tipRows: 7,
+  tipShade: 0.8,
   fadeRows: 6,
-  borderRows: Object.freeze([150, 176]),
-  outline: Object.freeze([
-    [176, 63.5], [178, 66.5], [180, 68], [182, 70], [184, 72], [186, 75], [188, 77.5], [190, 80.5], [192, 82.5],
-    [194, 84.5], [196, 86.5], [198, 89.5], [200, 91.5], [202, 94], [204, 97.5], [206, 99], [208, 100.5],
-    [210, 102], [212, 103.5], [214, 104.5], [216, 105.5], [218, 105.5], [220, 105.5], [222, 105.5],
-    [224, 105.5], [226, 105.5], [228, 106], [230, 106],
-  ]),
+  borderRows: Object.freeze([150, 158]),
+  edges: Object.freeze([
+    // [row, s, r]: rows 158–174 the fronts' red edge, s = r − 12.
+    [158, 49, 61], [160, 50, 62], [162, 52, 64], [164, 54, 66], [166, 56, 68], [168, 58, 70], [170, 60, 72],
+    [172, 61, 73], [174, 63, 75],
+    [176, 64.5, 76.5], [178, 67, 78], [180, 69.5, 80.5], [182, 71.5, 83], [184, 74, 85], [186, 76.5, 87.5],
+    [188, 79.5, 89.5], [190, 81.5, 92], [192, 83.5, 95], [194, 85.5, 97.5], [196, 88, 100.5], [198, 90.5, 104],
+    [200, 93, 107], [202, 96, 108], [204, 98, 109.5], [206, 99.5, 110.5], [208, 101.5, 112], [210, 103, 112.5],
+    // (From row 212 the medians are held non-decreasing — a rounded edge
+    // that steps back a px reads as a tooth: 216 r 113.5 → 113, 224 / 226 /
+    // 230 / 232 s 105.5 → 106, 226 r 113.5 → 114.)
+    [212, 104.5, 112.5], [214, 105.5, 113], [216, 105.5, 113], [218, 105.5, 113], [220, 106, 113.5],
+    [222, 106, 114], [224, 106, 114], [226, 106, 114], [228, 106, 114.5], [230, 106, 114.5],
+    [232, 106, 115],
+  ].map((row) => Object.freeze(row))),
 });
 
-/** The print's outline start at a row of the bend (linear between the
- *  measured rows). */
-export function bendOutlineAt(y) {
-  const rows = RIM_BEND.outline;
-  if (y <= rows[0][0]) return rows[0][1];
-  for (let i = 1; i < rows.length; i += 1) {
-    const [y1, x1] = rows[i];
-    if (y <= y1) {
-      const [y0, x0] = rows[i - 1];
-      return x0 + ((x1 - x0) * (y - y0)) / (y1 - y0);
+/** Print's outline start (`s`) and red start (`r`) at a row of the bend,
+ *  linear between the measured rows, rounded to whole px. */
+export function bendEdgesAt(y) {
+  const rows = RIM_BEND.edges;
+  const lerp = (i, t) => [rows[i - 1][1] + (rows[i][1] - rows[i - 1][1]) * t, rows[i - 1][2] + (rows[i][2] - rows[i - 1][2]) * t];
+  let s = rows[rows.length - 1][1];
+  let r = rows[rows.length - 1][2];
+  if (y <= rows[0][0]) [s, r] = [rows[0][1], rows[0][2]];
+  else
+    for (let i = 1; i < rows.length; i += 1) {
+      if (y <= rows[i][0]) {
+        [s, r] = lerp(i, (y - rows[i - 1][0]) / (rows[i][0] - rows[i - 1][0]));
+        break;
+      }
     }
+  return { s: Math.round(s), r: Math.round(r) };
+}
+
+/** The bend's pixel source at (x, y) for a row's edges: the base master's
+ *  [sx, sy], or null where the bend leaves the pixel alone. */
+export function bendSourceAt(x, y, { s, r }) {
+  const { x0, sourceDy, silverMaxX, profileRow: py, profile, redReach, maxX } = RIM_BEND;
+  if (x < x0 || x >= Math.min(maxX, r + redReach)) return null;
+  // The red: the outline's last two px, then the rim's own red.
+  if (x >= r) return [x === r ? profile.redIn : profile.red, py];
+  if (x === r - 1) return [profile.outlineOut, py];
+  // The outline: its first two px (only beside silver), then its core.
+  if (x >= s) {
+    const k = x - s;
+    if (k < 2 && s - 2 >= x0) return [profile.outlineIn[k], py];
+    return [profile.core, py];
   }
-  return rows[rows.length - 1][1];
+  // The silver's antialias into the outline, then the silver itself.
+  if (x >= s - 2) return [profile.silverRamp[x - (s - 2)], py];
+  const sx = x <= silverMaxX ? x : 2 * silverMaxX - x;
+  return [sx, y + sourceDy];
+}
+
+/** The first row of the zone whose silver reaches column x (x < s − 2). */
+export function bendSilverTop(x) {
+  for (let y = RIM_BEND.rows[0]; y < RIM_BEND.rows[1]; y += 1) if (x < bendEdgesAt(y).s - 2) return y;
+  return RIM_BEND.rows[1];
+}
+
+/** How far the silver at (x, y) is shaded towards the outline's core: the
+ *  tip's shadow (RIM_BEND.tipCols / tipRows / tipShade), 0 elsewhere. */
+export function bendTipShade(x, y) {
+  const { x0, tipCols, tipRows, tipShade } = RIM_BEND;
+  if (x - x0 >= tipCols) return 0;
+  const v = y - bendSilverTop(x);
+  if (v < 0 || v >= tipRows) return 0;
+  return tipShade * (1 - v / tipRows) * (1 - (x - x0) / tipCols);
 }
 
 /**
  * Bend the walker's left rim under the housing onto print (RIM_BEND): for
- * each row of the zone, the master's own pixels `sourceDy` rows lower moved
- * sideways by the whole px that puts their outline on print's, lerped in
- * (premultiplied) and faded over the zone's last `fadeRows`. `base` is the
- * walker master (the source); `out` is written. Returns the pixels changed.
+ * each row of the zone, the silver (its tip shaded, bendTipShade), the
+ * outline and the red painted from the base master's own pixels
+ * (bendSourceAt), faded into what is there over the zone's last `fadeRows`
+ * (premultiplied). Run BEFORE the housing graft, which covers the red with
+ * its own feathered edge. `base` is the walker master (the source); `out`
+ * is written. Returns the pixels changed.
  */
 export function bendRim(out, base) {
-  const { rows, x0, maxX, reach, sourceDy, sourceOutlineX, fadeRows } = RIM_BEND;
+  const { rows, fadeRows, profileRow, profile } = RIM_BEND;
+  const core = (profileRow * W + profile.core) * 4;
   let changed = 0;
   for (let y = rows[0]; y < rows[1]; y += 1) {
-    const outline = bendOutlineAt(y);
-    const shift = Math.round(outline - sourceOutlineX);
+    const edges = bendEdgesAt(y);
     const fade = Math.min(1, (rows[1] - y) / fadeRows);
-    const x1 = Math.min(maxX, Math.round(outline) + reach);
-    const sheared = Math.round(outline) - RIM_BEND.shadePx;
-    for (let x = x0; x < x1; x += 1) {
-      const sx = x < sheared ? x : x - shift;
-      const sy = y + sourceDy;
-      if (sx < 0 || sx >= W || sy >= H) continue;
+    for (let x = RIM_BEND.x0; x < RIM_BEND.maxX; x += 1) {
+      const src = bendSourceAt(x, y, edges);
+      if (!src) continue;
+      const [sx, sy] = src;
+      if (sx < 0 || sx >= W || sy < 0 || sy >= H) continue;
       const o = (y * W + x) * 4;
       const s = (sy * W + sx) * 4;
+      const shade = sy !== profileRow ? bendTipShade(x, y) : 0;
+      const px = [0, 1, 2].map((c) => base[s + c] * (1 - shade) + base[core + c] * shade);
       const before = [out[o], out[o + 1], out[o + 2], out[o + 3]];
       const aD = out[o + 3] * (1 - fade);
       const aS = base[s + 3] * fade;
@@ -206,7 +270,7 @@ export function bendRim(out, base) {
       if (a <= 0) {
         out[o] = out[o + 1] = out[o + 2] = out[o + 3] = 0;
       } else {
-        for (let c = 0; c < 3; c += 1) out[o + c] = Math.round((out[o + c] * aD + base[s + c] * aS) / a);
+        for (let c = 0; c < 3; c += 1) out[o + c] = Math.round((out[o + c] * aD + px[c] * aS) / a);
         out[o + 3] = Math.round(a);
       }
       if (out[o] !== before[0] || out[o + 1] !== before[1] || out[o + 2] !== before[2] || out[o + 3] !== before[3]) changed += 1;
@@ -218,10 +282,10 @@ export function bendRim(out, base) {
 /**
  * Paint the black border over the walker's silver and outline LEFT of the
  * drop on rows RIM_BEND.borderRows (print: the drop's rim band meets the
- * border there; the silver body starts below, where the bend takes over):
- * from x0 rightwards, each pixel lerped towards opaque black by
- * (1 − the housing's weight at it), up to the first pixel the housing
- * covers whole. Returns the pixels changed.
+ * border there; below, the bend's outline and silver take over): from x0
+ * rightwards, each pixel lerped towards opaque black by (1 − the housing's
+ * weight at it), up to the first pixel the housing covers whole. Returns
+ * the pixels changed.
  */
 export function borderLeftOfDrop(out) {
   const [y0, y1] = RIM_BEND.borderRows;

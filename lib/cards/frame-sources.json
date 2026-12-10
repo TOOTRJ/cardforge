@@ -18052,51 +18052,51 @@
     "changedPixels": {
       "w": {
         "bars": 306792,
-        "housing": 18352,
-        "rimBend": 2310,
-        "border": 183,
+        "rimBend": 2899,
+        "housing": 18138,
+        "border": 2,
         "strip": 51225
       },
       "u": {
         "bars": 306818,
-        "housing": 18427,
-        "rimBend": 2324,
-        "border": 183,
+        "rimBend": 2902,
+        "housing": 18215,
+        "border": 2,
         "strip": 51223
       },
       "b": {
         "bars": 306807,
-        "housing": 18360,
-        "rimBend": 2417,
-        "border": 183,
+        "rimBend": 3383,
+        "housing": 18461,
+        "border": 2,
         "strip": 51216
       },
       "r": {
         "bars": 306817,
-        "housing": 18385,
-        "rimBend": 2380,
-        "border": 183,
+        "rimBend": 2911,
+        "housing": 18173,
+        "border": 2,
         "strip": 51225
       },
       "g": {
         "bars": 306823,
-        "housing": 18436,
-        "rimBend": 2343,
-        "border": 183,
+        "rimBend": 2904,
+        "housing": 18220,
+        "border": 2,
         "strip": 51220
       },
       "m": {
         "bars": 306816,
-        "housing": 18542,
-        "rimBend": 2326,
-        "border": 183,
+        "rimBend": 2912,
+        "housing": 18327,
+        "border": 2,
         "strip": 51225
       },
       "c": {
         "bars": 306756,
+        "rimBend": 2925,
         "housing": 19870,
-        "rimBend": 2538,
-        "border": 183,
+        "border": 2,
         "strip": 51224
       }
     },
@@ -18133,7 +18133,7 @@
       "m15pw/u.png",
       "m15pw/w.png"
     ],
-    "transforms": "native 1500x2100, no resample: the published m15pw master whole; its title and type bars (Card Conjurer's walker Title and Type masks) multiplied per channel by the modal back's dark ratio (MODAL_DARK_RATIO: Card Conjurer's modal back over its front, the bar face's median) times MDFC_BACK_TONES' bar gain, faded to ×1 between BACK_BAR_RAMP_LO (10 luma above the key's bar face) and 255 luma; the m15mdfcback master's HOUSING moved (+2, -27) onto the walker's bar: the drop's disc (centre 139.5, 160.5, radius 72 — its rim band's outer edge), its tip (the band's measured left edge), and on the bar's rows its outline and concave shade to radius 86, fading over 8 px; a premultiplied lerp; the lower band of the drop flat (its own colour, below row 180.5 within 40 px of the centre's column, r 61.5–72: the M15 frame's window corner sits there on the modal master); the walker's left rim under the housing bent onto print (RIM_BEND: rows 176–231, the master's own frame 70 rows lower — its silver as it is, its straight rim moved sideways onto the prints' outline — faded over the last 6 rows), and on rows 150–175 the border's black left of the drop (the walker's silver and outline there, as print's drop meets the border); the same master's flipside STRIP through img/frames/modal/regular/reminder.svg on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar)",
+    "transforms": "native 1500x2100, no resample: the published m15pw master whole; its title and type bars (Card Conjurer's walker Title and Type masks) multiplied per channel by the modal back's dark ratio (MODAL_DARK_RATIO: Card Conjurer's modal back over its front, the bar face's median) times MDFC_BACK_TONES' bar gain, faded to ×1 between BACK_BAR_RAMP_LO (10 luma above the key's bar face) and 255 luma; the m15mdfcback master's HOUSING moved (+2, -27) onto the walker's bar: the drop's disc (centre 139.5, 160.5, radius 72 — its rim band's outer edge), its tip (the band's measured left edge), and on the bar's rows its outline and concave shade to radius 86, fading over 8 px; a premultiplied lerp; the lower band of the drop flat (its own colour, below row 180.5 within 40 px of the centre's column, r 61.5–72: the M15 frame's window corner sits there on the modal master); the walker's left rim under the housing bent onto print BEFORE the housing (RIM_BEND: rows 158–231, print's three parts row by row at its measured edges — the master's own silver 70 rows lower, its own outline and red from its straight rim at row 234 — faded into the master over the last 6 rows), and on rows 150–157 the border's black left of the drop (print's drop meets the border there); the same master's flipside STRIP through img/frames/modal/regular/reminder.svg on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar)",
     "notes": [
       "modal walker back: the walker frame (m15pw) with the modal double-faced pieces where print has them — STX #156 Rowan // Will, STX #153 Mila // Lukka, KHM #114 Valki // Tibalt and their promos (research 2026-12-05, design-backup/dfc-walkers): the housing m15mdfc's moved (+1…+4, −27…−28), the strip on m15mdfc's rows (dy 0 ± 1, chevron tip ≈ 700), the bars dark (STX #153 b Lukka's red 100 luma, ours 98), the ability box the front's",
       "c = the see-through colourless walker (m15pw/c) with the see-through modal frame's pieces (m15mdfc*/c, TODO 5.11a) — a stand-in, no colourless modal walker was printed; no pairs and no crown",
@@ -18187,45 +18187,45 @@
     },
     "changedPixels": {
       "w": {
-        "housing": 18042,
-        "rimBend": 2311,
-        "border": 183,
+        "rimBend": 2899,
+        "housing": 17828,
+        "border": 2,
         "strip": 51491
       },
       "u": {
-        "housing": 18296,
-        "rimBend": 2324,
-        "border": 183,
+        "rimBend": 2902,
+        "housing": 18084,
+        "border": 2,
         "strip": 51491
       },
       "b": {
-        "housing": 18466,
-        "rimBend": 2417,
-        "border": 183,
+        "rimBend": 3383,
+        "housing": 18567,
+        "border": 2,
         "strip": 51482
       },
       "r": {
-        "housing": 18401,
-        "rimBend": 2380,
-        "border": 183,
+        "rimBend": 2911,
+        "housing": 18189,
+        "border": 2,
         "strip": 51493
       },
       "g": {
-        "housing": 18430,
-        "rimBend": 2343,
-        "border": 183,
+        "rimBend": 2904,
+        "housing": 18214,
+        "border": 2,
         "strip": 51485
       },
       "m": {
-        "housing": 18280,
-        "rimBend": 2326,
-        "border": 183,
+        "rimBend": 2912,
+        "housing": 18065,
+        "border": 2,
         "strip": 51493
       },
       "c": {
+        "rimBend": 2925,
         "housing": 19870,
-        "rimBend": 2538,
-        "border": 183,
+        "border": 2,
         "strip": 51492
       }
     },
@@ -18246,7 +18246,7 @@
       "m15pw/u.png",
       "m15pw/w.png"
     ],
-    "transforms": "native 1500x2100, no resample: the published m15pw master whole; the m15mdfcfront master's HOUSING moved (+2, -27) onto the walker's bar: the drop's disc (centre 139.5, 160.5, radius 72 — its rim band's outer edge), its tip (the band's measured left edge), and on the bar's rows its outline and concave shade to radius 86, fading over 8 px; a premultiplied lerp; the lower band of the drop flat (its own colour, below row 180.5 within 40 px of the centre's column, r 61.5–72: the M15 frame's window corner sits there on the modal master); the walker's left rim under the housing bent onto print (RIM_BEND: rows 176–231, the master's own frame 70 rows lower — its silver as it is, its straight rim moved sideways onto the prints' outline — faded over the last 6 rows), and on rows 150–175 the border's black left of the drop (the walker's silver and outline there, as print's drop meets the border); the same master's flipside STRIP through img/frames/modal/regular/reminder.svg on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar)",
+    "transforms": "native 1500x2100, no resample: the published m15pw master whole; the m15mdfcfront master's HOUSING moved (+2, -27) onto the walker's bar: the drop's disc (centre 139.5, 160.5, radius 72 — its rim band's outer edge), its tip (the band's measured left edge), and on the bar's rows its outline and concave shade to radius 86, fading over 8 px; a premultiplied lerp; the lower band of the drop flat (its own colour, below row 180.5 within 40 px of the centre's column, r 61.5–72: the M15 frame's window corner sits there on the modal master); the walker's left rim under the housing bent onto print BEFORE the housing (RIM_BEND: rows 158–231, print's three parts row by row at its measured edges — the master's own silver 70 rows lower, its own outline and red from its straight rim at row 234 — faded into the master over the last 6 rows), and on rows 150–157 the border's black left of the drop (print's drop meets the border there); the same master's flipside STRIP through img/frames/modal/regular/reminder.svg on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar)",
     "notes": [
       "modal walker front: the walker frame (m15pw) with the modal double-faced pieces where print has them — STX #156 Rowan // Will, STX #153 Mila // Lukka, KHM #114 Valki // Tibalt and their promos (research 2026-12-05, design-backup/dfc-walkers): the housing m15mdfc's moved (+1…+4, −27…−28), the strip on m15mdfc's rows (dy 0 ± 1, chevron tip ≈ 700)",
       "c = the see-through colourless walker (m15pw/c) with the see-through modal frame's pieces (m15mdfc*/c, TODO 5.11a) — a stand-in, no colourless modal walker was printed; no pairs and no crown",
