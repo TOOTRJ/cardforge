@@ -9828,7 +9828,11 @@ export const M15PW_HOLO_STAMP: FrameOverlaySlot = {
   anatomy: "holoStamp",
   rect: { leftPct: 43.94, topPct: 90.15, widthPct: 12.14, heightPct: 5.1 },
   assetPathTemplate: "/frames/m15pwholostamp/{key}.png",
-  keys: ["w", "u", "b", "r", "g", "m", "c"],
+  // HOLO_STAMP_NOTCHES.m15pwholostamp.keys in scripts/lib/cc-frames.mjs: the
+  // colour keys and (the walker pairs, 2026-12-09) the ten pairs in printed
+  // order — a card drawn as its pair master (either dress) takes the pair's
+  // notch, its rim tinted per column across the walker's split.
+  keys: ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
   stamp: { shape: "oval", oval: M15PW_HOLO_STAMP_OVAL, keepOut: M15PW_HOLO_STAMP_KEEP_OUT },
 };
 
@@ -10094,6 +10098,15 @@ const M15DFCLANDBACK: FrameProfile = {
 export const DFC_WALKER_ICON_RIDER: FrameOverlaySlot = {
   ...DFC_ICON_RIDER,
   rect: { ...DFC_ICON_RIDER.rect, topPct: DFC_ICON_RIDER.rect.topPct - 27.6 / 21 },
+};
+
+/** The FRONT's holofoil stamp notch: m15pw's piece (the walker frame's foot
+ *  is the same pixels) under the body's own colour keys alone — no `c` (no
+ *  colourless walker face) and none of m15pw's pair notches (the walker DFC
+ *  pairs are TODO 5.13g's). */
+export const DFC_WALKER_HOLO_STAMP: FrameOverlaySlot = {
+  ...M15PW_HOLO_STAMP,
+  keys: ["w", "u", "b", "r", "g", "m"],
 };
 
 /** The FRONT's own loyalty shield — cut out of its masters as m15pw's: it
@@ -11345,8 +11358,9 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // (opt-in) on every face, the holofoil stamp's notch on the FRONT (INR
   // #197 and ECL #61 print it; a back never does), the icon rider in the
   // left well (none on the ▼ back: the ▼ is the master's). No crown (the
-  // walker frame has none yet), no pairs (5.13g).
-  m15pwdfcfront: { ...M15PWDFCFRONT, overlays: [DFC_WALKER_ICON_RIDER, M15PW_HOLO_STAMP], collector: M15PW_COLLECTOR },
+  // walker frame has none yet), no pairs (5.13g): they spread M15PW, never
+  // the m15pw entry's `twoColorMasters` / `pairPlates` (the walker pairs).
+  m15pwdfcfront: { ...M15PWDFCFRONT, overlays: [DFC_WALKER_ICON_RIDER, DFC_WALKER_HOLO_STAMP], collector: M15PW_COLLECTOR },
   m15pwdfcbackspark: { ...M15PWDFCBACKSPARK, overlays: [DFC_WALKER_ICON_RIDER], collector: M15PW_COLLECTOR },
   m15pwdfcbackleft: { ...M15PWDFCBACKLEFT, overlays: [DFC_WALKER_ICON_RIDER], collector: M15PW_COLLECTOR },
   m15pwdfcback: { ...M15PWDFCBACK, collector: M15PW_COLLECTOR },
@@ -11437,11 +11451,25 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // and is part of the master, so the © slot is always on line 2:
   // M15PW_COLLECTOR).
   // …and the stamp's notch through its own piece (M15PW_HOLO_STAMP, 4.9c).
+  // …and the two-colour pair masters (the walker pairs, the prerequisite of
+  // TODO 5.13g; 2026-12-09), both of print's dresses on the 316 two-colour
+  // 2015-frame walker printings: gold-split `<pair>` — the gold master with
+  // its RIM (the band round the bars, down the window and the ability box)
+  // in the pair's two colours, the first on the left — and hybrid
+  // `<pair>-h` (WAR #227–236: every coloured pip hybrid) — the frame field
+  // split too and GREY bars. The rim splits steeper than M15's pinline
+  // (PAIR_RAMPS.walkerRim, 44.5 → 56.25 %W). Each pair paints its OWN
+  // shield (`pairPlates`: loyalty/<pair>.png, cut out of the pair master —
+  // its edge holds the second colour's rim), and a rare's stamp notch rides
+  // the split (m15pwholostamp/<pair>). Opt-in per card (FrameStyle.twoColor):
+  // declaring it changes no stored card; a pair rides the `m` tick.
   m15pw: {
     ...M15PW,
     underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: UNDER_FRAME_RECT },
     overlays: [M15PW_HOLO_STAMP],
     collector: M15PW_COLLECTOR,
+    twoColorMasters: ["split", "hybrid"],
+    pairPlates: true,
   },
   agclassic: AGCLASSIC,
   alphaland: ALPHALAND,

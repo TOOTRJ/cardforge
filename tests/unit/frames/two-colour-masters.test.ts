@@ -173,6 +173,9 @@ describe("the declared pair masters", () => {
       // …and the Class's ten (TODO 4.5e PR 2): 4.6b's gold-split on the class
       // pack's own masks (tests/unit/frames/class-case-importer.test.ts).
       class: 10,
+      // …and the 2015 planeswalker's twenty (the walker pairs, 2026-12-09):
+      // the rim split, gold and hybrid (tests/unit/frames/walker-pair-masters.test.ts).
+      m15pw: 20,
     });
     // Every pair key is a master key the bake's loader knows (never "c").
     for (const key of TWO_COLOR_MASTER_KEYS) expect(FRAME_MASTER_KEYS as readonly string[]).toContain(key);

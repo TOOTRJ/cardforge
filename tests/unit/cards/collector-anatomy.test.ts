@@ -80,8 +80,9 @@ describe("every save (normalizeAnatomy / newCardFrameStyle)", () => {
     expect(newCardFrameStyle({ template: "m15" }, "creature")).toMatchObject({ collector: "off" });
     expect("star" in newCardFrameStyle({ template: "m15" }, "creature")).toBe(false);
     // (…and the stamp on "auto" where the frame has the notch, 4.9c — the
-    // walker, never a token frame.)
-    expect(newCardFrameStyle({ template: "m15pw" }, "planeswalker")).toEqual({ template: "m15pw", collector: "off", stamp: "auto" });
+    // walker, never a token frame — and its two-colour frame since the
+    // walker pairs, 2026-12-09.)
+    expect(newCardFrameStyle({ template: "m15pw" }, "planeswalker")).toEqual({ template: "m15pw", twoColor: true, collector: "off", stamp: "auto" });
     // (…and the arch token's own gold crown on, TODO 4.53b.)
     expect(newCardFrameStyle({ template: "m15token", finish: "regular" }, "token")).toEqual({ template: "m15token", finish: "regular", crown: true, collector: "off" });
     expect(newCardFrameStyle({ template: "m15", collector: "2015", star: true }, "creature")).toMatchObject({ collector: "2015", star: true });

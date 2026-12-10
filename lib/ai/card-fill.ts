@@ -1,7 +1,7 @@
 import "server-only";
 
 import { designCards } from "@/lib/ai/card-design";
-import type { DesignOwnSymbol } from "@/lib/ai/own-symbols";
+import { designSymbolMeanings, type DesignOwnSymbol } from "@/lib/ai/own-symbols";
 import {
   fillPromptNote,
   pickFillResult,
@@ -22,6 +22,7 @@ import {
 import { LevelerTextUnfitError, levelerFillRefusal, levelerFillText } from "@/lib/ai/leveler-design";
 import { PrototypeTextUnfitError, prototypeFillColors, prototypeFillText } from "@/lib/ai/prototype-design";
 import { mergeMutateFill } from "@/lib/cards/mutate";
+import { ClassCaseTextUnfitError, classCaseFillRefusal, classCaseFillText, type ClassCaseSections } from "@/lib/ai/class-case-design";
 import type { DesignVariety } from "@/lib/ai/design-variety";
 import { fillSecondPartOf, secondPartPinNote, type AiLayoutKind, type SecondPartDesign } from "@/lib/ai/layout-design";
 import { isAiDfcKind, type AiDfcKind, type BackFaceDesign, type DfcDesignFrame } from "@/lib/ai/dfc-design";
@@ -63,7 +64,21 @@ export type DesignCardFillInput = {
   /** The maker's own live symbols (new pips PR 6, lib/ai/own-symbols.ts):
    *  only while the tool is open to them. */
   ownSymbols?: readonly DesignOwnSymbol[];
+  /** The design is for a Class / Case frame the maker PICKED (TODO 4.5e PR
+   *  4, frame-first: its brief is in `frameBrief`) — linted and judged in
+   *  print's grammar (DesignSlot.classFrame). A fill of the rules text of a
+   *  card already on one reads `locked.class_text` / `case_text` instead. */
+  classFrame?: ClassCaseSections;
 };
+
+/** The Class / Case text a fill of the rules text keeps (TODO 4.5e PR 4):
+ *  the card's own and its grammar — or null for any other fill. */
+function keptClassCaseText(input: DesignCardFillInput): { text: string; sections: ClassCaseSections } | null {
+  if (!input.want.includes("rules_text")) return null;
+  if (input.locked.class_text !== undefined) return { text: input.locked.class_text, sections: "levels" };
+  if (input.locked.case_text !== undefined) return { text: input.locked.case_text, sections: "solve" };
+  return null;
+}
 
 /**
  * The rules text a fill hands back for a Spacecraft / Planet (TODO 4.27a,
@@ -118,6 +133,18 @@ export async function designCardFill(
     const refusal = levelerFillRefusal(input.locked.leveler_text, others);
     if (refusal) throw new LevelerTextUnfitError(others, refusal);
   }
+  // …and a card on a Class / Case frame whose own structure is a shape the
+  // fill won't guess at (TODO 4.5e PR 4, owner Q6 (a): one level line, three
+  // or more, a Case with one section of the two) — refused HERE, before the
+  // AI is asked and before the job (and its credit) exists.
+  const kept = keptClassCaseText(input);
+  if (kept) {
+    const others = input.want.some((field) => field !== "rules_text");
+    const refusal = classCaseFillRefusal(kept.text, kept.sections, others);
+    if (refusal) throw new ClassCaseTextUnfitError(kept.sections, others, refusal);
+  }
+  // The grammar the design is held to: the frame picked, else the card's own.
+  const classFrame = input.classFrame ?? kept?.sections;
   const { cards } = await designCards({
     theme: input.theme,
     style: input.style,
@@ -140,6 +167,7 @@ export async function designCardFill(
           : fillPromptNote(input.locked, input.want),
         ...(input.layout ? { layout: input.layout } : {}),
         ...(input.dfcFrame ? { dfcFrame: input.dfcFrame } : {}),
+        ...(classFrame ? { classFrame } : {}),
       },
     ],
   });
@@ -170,6 +198,15 @@ export async function designCardFill(
     // kept character for character, the fill written as the box under it —
     // HERE, so the fill's receipt is the text the creator receives.
     if (input.locked.mutate_text !== undefined) fields.rules_text = mergeMutateFill(input.locked.mutate_text, fields.rules_text);
+    // A card on a Class / Case frame (TODO 4.5e PR 4, owner Q6 (a)): its own
+    // structure kept byte for byte and its parts written — or, with none yet,
+    // a whole text in print's shape; out of shape, the fill is refused HERE,
+    // at plan time, before the job (and its credit) exists.
+    if (kept) {
+      const text = classCaseFillText(kept.text, kept.sections, fields.rules_text, designSymbolMeanings(input.ownSymbols));
+      if (text === null) throw new ClassCaseTextUnfitError(kept.sections, input.want.some((field) => field !== "rules_text"));
+      fields.rules_text = text;
+    }
   }
   if (input.layout && isAiDfcKind(input.layout)) {
     // A double-faced card's back (PR 3): the plan judges it and writes the

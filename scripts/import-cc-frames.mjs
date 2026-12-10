@@ -183,6 +183,7 @@ import {
   tonePlateRgba8,
   rectPx,
   retintStructure,
+  scaleRgbRgba8,
   roundCornersRgba8,
   shiftRows,
   sourceFilesFor,
@@ -519,7 +520,7 @@ async function finishedMaster(template, def, key, printRecipe) {
   }
   const images = [];
   for (const l of layers) {
-    if (l.right || l.at || l.retint || l.dy || l.maskDilateRows) throw new Error(`${template}/${key}: a finished master's layers are whole files`);
+    if (l.right || l.at || l.retint || l.rgbGain || l.dy || l.maskDilateRows) throw new Error(`${template}/${key}: a finished master's layers are whole files`);
     images.push({
       data: await rgba(await fetchCached(l.src), OUT_W, OUT_H),
       mask: l.mask ? await rgba(await fetchCached(l.mask), OUT_W, OUT_H) : undefined,
@@ -679,6 +680,9 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
               )
             : retintStructure(data, from, await tintAt(tintOf));
         }
+        // A layer's colour toned per channel (the walker pairs' hybrid bars:
+        // the artifact walker's grey onto print's, WALKER_HYBRID_BAR_TONE).
+        if (l.rgbGain) data = scaleRgbRgba8(data, l.rgbGain);
         // 4.34's type bar: the title bar moved down onto it.
         if (l.dy) data = shiftRows(data, W, H, l.dy);
         // 4.40's split-bar basics: the bar and the medallion moved onto the

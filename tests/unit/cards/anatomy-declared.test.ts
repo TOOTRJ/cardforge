@@ -182,7 +182,8 @@ describe("a new card (createCardAction, the creator's initial state)", () => {
     // …and the stamp on "auto" where the template has the notch (4.9c).
     expect(anatomyDefaults("m15")).toEqual({ crown: true, twoColor: true, collector: "off", stamp: "auto" });
     expect(anatomyDefaults("m15land")).toEqual({ crown: true, twoColor: true, collector: "off", stamp: "auto" });
-    expect(anatomyDefaults("m15pw")).toEqual({ collector: "off", stamp: "auto" });
+    // (…and the walker's two-colour frame since the walker pairs, 2026-12-09.)
+    expect(anatomyDefaults("m15pw")).toEqual({ twoColor: true, collector: "off", stamp: "auto" });
     // (The arch token's gold crown, TODO 4.53b: on, as every crown.)
     expect(anatomyDefaults("m15token")).toEqual({ crown: true, collector: "off" });
     expect(newCardFrameStyle({ template: "m15" }, "creature")).toEqual({ template: "m15", crown: true, twoColor: true, collector: "off", stamp: "auto" });
