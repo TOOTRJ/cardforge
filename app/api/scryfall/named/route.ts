@@ -18,7 +18,7 @@ import {
   checkScryfallRateLimit,
   logScryfallCall,
 } from "@/lib/scryfall/rate-limit";
-import { doubleFacedTokenShapeOf, mapScryfallToFormPatch, needsScryfallSet } from "@/lib/scryfall/import-mapper";
+import { collectorSetCodeOf, doubleFacedTokenShapeOf, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import { rateLimitedResponse } from "@/lib/api/responses";
 import { getVerifiedFrameKeys } from "@/lib/cards/frame-reviews";
 import { FRAME_LIST_UNAVAILABLE_MESSAGE, isVerifiedFramesUnavailable } from "@/lib/cards/frame-list-unavailable";
@@ -163,9 +163,11 @@ export async function GET(request: NextRequest) {
   // The collector fields follow the printing (TODO 4.9a): a token set's
   // parent code and a 2015-era set size live on the SET object, fetched
   // only when the mapper needs it — cached for a day, so at most one extra
-  // Scryfall call per import and none on a hit. Nothing fetched → the
-  // mapper fills no collector fields (never a guess).
-  const set = needsScryfallSet(card) && card.set ? await getScryfallSet(card.set) : undefined;
+  // Scryfall call per import and none on a hit. A List printing's are its
+  // SOURCE's, read from the source's set (TODO 4.76 follow-up). Nothing
+  // fetched → the mapper fills no collector fields (never a guess).
+  const setCode = collectorSetCodeOf(card);
+  const set = setCode ? await getScryfallSet(setCode) : undefined;
   // The registry's match is static; an `exact` frame that isn't verified in
   // the card's colour is only `nearest` to the user (TODO 1.4), and a match
   // that names another frame once verified takes it when it is (A9). A

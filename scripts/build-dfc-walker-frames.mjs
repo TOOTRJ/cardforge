@@ -12,13 +12,22 @@
 //   m15pwdfcbackleft/<key>     the icon well, DARK bars
 //   m15pwdfcback/<key>         DARK bars, the ▼ well (right)
 //   <template>/loyalty/<key>   each body's loyalty shield, cut as m15pw's
+//   <template>/<pair>          the two-colour pairs (TODO 5.13g): the body's
+//                              gold master with its rim split between its
+//                              two colour masters (scripts/lib/dfc-walker.mjs
+//                              "The PAIRS")
+//   m15pwdfcfront/loyalty/<pair>  the front's pair shields (a back's are m15pw's)
 //   dfcicon/spark/<key>        the front's spark on a disc toned per colour
 //   dfcicon/planeswalker/print the back's planeswalker glyph as printed
-// keys: w u b r g m (the riders' spark also `a`, the artifact stand-in of
-// the bodies that dress one).
+// keys: w u b r g m and the ten pairs (the riders' spark also `a`, the
+// artifact stand-in of the bodies that dress one).
 //
 //   node scripts/build-dfc-walker-frames.mjs                # → .frames-build
-//   node scripts/build-dfc-walker-frames.mjs --out <dir> [--masters <dir>] [--only a,b] [--no-riders]
+//   node scripts/build-dfc-walker-frames.mjs --out <dir> [--masters <dir>] [--only a,b] [--no-riders] [--no-pairs]
+//
+// The pairs are composited from the PUBLISHED body masters (sha-checked), so
+// a run that changes a one-colour master publishes it before its pairs are
+// built again.
 //   npm run frames:publish -- --source .frames-build --only m15pwdfcfront,…,dfcicon --write
 //
 // The m15pw / m15dfcback sources are local copies of the PUBLISHED masters,
@@ -37,13 +46,17 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { CC_COMMIT, CC_RAW, DFC_BACK_TONES, WEBP, cutThroughMask } from "./lib/cc-frames.mjs";
+import { CC_COMMIT, CC_RAW, DFC_BACK_TONES, WEBP, compositeLayers, cutThroughMask, toRgba8, walkerPairLayers } from "./lib/cc-frames.mjs";
+import { PAIR_RAMPS, blendPair, pairSides } from "./lib/pair-ramp.mjs";
 import {
   CC_WALKER,
   DFC_WALKER_TEMPLATES,
   H,
   NOTCH_RECT,
+  PAIR_RAMP_OF,
+  PAIR_RIM_PIECES,
   PLANESWALKER_GLYPH,
+  RIM_MASK_FEATHER,
   RIDER_SIZE,
   SHIELD_BOX,
   SPARK_DISC_TINTS,
@@ -53,6 +66,7 @@ import {
   V_DISC,
   W,
   WALKER_KEYS,
+  WALKER_PAIR_KEYS,
   WELL_RECT,
   applyMap,
   composeRider,
@@ -61,8 +75,10 @@ import {
   glyphBoxCanvas,
   graftMap,
   graftMirroredWell,
+  inRects,
   mirrorX,
   paintVDisc,
+  pairRimMask,
   seamCount,
   toneThroughMask,
   washNotch,
@@ -75,6 +91,7 @@ const flag = (name) => {
 };
 const only = flag("--only")?.split(",").filter(Boolean) ?? null;
 const riders = !args.includes("--no-riders") && (!only || only.includes("dfcicon"));
+const pairs = !args.includes("--no-pairs");
 const outDir = path.resolve(flag("--out") ?? ".frames-build");
 const cacheDir = process.env.CC_CACHE ?? path.join(os.homedir(), ".cache", "pipglyph-cc", CC_COMMIT);
 const PROVENANCE = "lib/cards/frame-sources.json";
@@ -151,6 +168,19 @@ let written = 0;
 
 const loyaltyMaskFile = await ccFile(CC_WALKER.loyalty);
 const loyaltyMask = await raw(loyaltyMaskFile);
+// The pairs' rim masks (TODO 5.13g): the regular walker Pinline and the
+// walker transform pack's own pinlines (scripts/lib/dfc-walker.mjs
+// PAIR_RIM_PIECES); the bars' masks a back's dark tone went through (the
+// pair is the m15pw pair at the body's ramp everywhere else — checked).
+const pairInputs = pairs
+  ? {
+      regular: await raw(await ccFile(CC_WALKER.regularPinline)),
+      piece: { pinline: await raw(await ccFile(CC_WALKER.pinline)), pinlineFront: await raw(await ccFile(CC_WALKER.pinlineFront)) },
+      title: await raw(await ccFile(CC_WALKER.titleWithWell)),
+      type: await raw(await ccFile(CC_WALKER.type)),
+    }
+  : null;
+const maskSha = pairs ? Object.fromEntries(await Promise.all(["regularPinline", "pinline", "pinlineFront"].map(async (k) => [k, sha(await ccFile(CC_WALKER[k])).slice(0, 12)]))) : {};
 for (const template of templates) {
   const def = DFC_WALKER_TEMPLATES[template];
   const record = {
@@ -249,6 +279,72 @@ for (const template of templates) {
     written += 1;
     console.log(`✓ ${template}/${key}  ${Object.entries(changes).map(([g, n]) => `${g} ${n}`).join(", ")}`);
   }
+  // The PAIRS (TODO 5.13g): the walker pairs' recipe (walkerPairLayers,
+  // #892) over this body's own PUBLISHED masters — the gold master whole,
+  // the rim split between the two colour masters through the body's rim
+  // mask (the walker Pinline with the transform pack's own in the pieces'
+  // rects, feathered) across the body's ramp.
+  if (pairs) {
+    const pieces = PAIR_RIM_PIECES[template];
+    const pieceMask = pieces.mirror ? mirrorX(pairInputs.piece[pieces.mask]) : pairInputs.piece[pieces.mask];
+    const rim = pairRimMask(pairInputs.regular, pieceMask, pieces.rects);
+    const rampName = PAIR_RAMP_OF[template];
+    const ramp = PAIR_RAMPS[rampName];
+    // What a dark back's tone touched (its bars): excluded from the
+    // m15pw-pair check below, with the pieces' rects.
+    const toned = def.dark ? [def.dark === "right" ? mirrorX(pairInputs.title) : pairInputs.title, pairInputs.type] : [];
+    const rectMap = new Uint8Array(W * H);
+    for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (inRects(x, y, pieces.rects)) rectMap[y * W + x] = 1;
+    for (const pair of WALKER_PAIR_KEYS) {
+      const [a, b] = pairSides(pair);
+      const layers = walkerPairLayers(pair, "split", (k) => `${template}/${k}`, { ramp, pinline: "rim" });
+      const masters = Object.fromEntries(["m", a, b].map((k) => [k, published(`${template}/${k}`)]));
+      const load = async (rel) => raw(masters[rel.slice(template.length + 1)].file);
+      const gold = await load(layers[0].src);
+      const lerp = blendPair(await load(layers[1].src), await load(layers[1].right), W, H, layers[1].ramp);
+      const out = toRgba8(compositeLayers([{ data: gold }, { data: lerp, mask: rim }], W, H));
+      // 1. No step where the rim's mask switches to the pieces' (the same
+      //    pair through the regular Pinline alone is the reference).
+      const plain = toRgba8(compositeLayers([{ data: gold }, { data: lerp, mask: pairInputs.regular }], W, H));
+      const seams = seamCount(out, plain, rectMap);
+      if (seams > 0) throw new Error(`${template}/${pair}: ${seams} px of seam where the rim's mask switches`);
+      // 2. Everywhere but the pieces' rects and a back's toned bars, the m15pw
+      //    pair at the body's ramp — m15pw/<pair> itself on the walker's.
+      const pw = Object.fromEntries(await Promise.all(["m", a, b].map(async (k) => [k, await raw(published(`m15pw/${k}`).file)])));
+      const pwPair = toRgba8(compositeLayers([{ data: pw.m }, { data: blendPair(pw[a], pw[b], W, H, ramp), mask: pairInputs.regular }], W, H));
+      if (rampName === "walkerRim" && !pwPair.equals(await raw(published(`m15pw/${pair}`).file))) {
+        throw new Error(`m15pw/${pair}: the walker pair recomposed from the published masters is not the published pair`);
+      }
+      let stray = 0;
+      let rimPx = 0;
+      for (let p = 0; p < W * H; p += 1) {
+        const o = p * 4;
+        if (out[o] !== gold[o] || out[o + 1] !== gold[o + 1] || out[o + 2] !== gold[o + 2] || out[o + 3] !== gold[o + 3]) rimPx += 1;
+        if (rectMap[p] || toned.some((m) => m[o + 3] > 0)) continue;
+        if (out[o] !== pwPair[o] || out[o + 1] !== pwPair[o + 1] || out[o + 2] !== pwPair[o + 2] || out[o + 3] !== pwPair[o + 3]) stray += 1;
+      }
+      if (stray) throw new Error(`${template}/${pair}: ${stray} px differ from the m15pw pair outside the pieces and the bars`);
+      await writePair(out, W, H, path.join(outDir, template, `${pair}.png`));
+      // The pair's shield: the front's own (its edge holds the second
+      // colour's rim and the notch's black); a back's must be m15pw's.
+      const shield = cutThroughMask(out, loyaltyMask, W, SHIELD_BOX);
+      if (def.ownShield) {
+        await writePair(shield, SHIELD_BOX.width, SHIELD_BOX.height, path.join(outDir, template, "loyalty", `${pair}.png`));
+      } else {
+        const theirs = await sharp(published(`m15pw/loyalty/${pair}`).file).ensureAlpha().raw().toBuffer();
+        if (!theirs.equals(shield)) throw new Error(`${template}/${pair}: the shield differs from m15pw's — a back draws m15pw's`);
+      }
+      const sources = [
+        `${template}/m.png@${masters.m.sha.slice(0, 12)} (whole)`,
+        `(${template}/${a}.png@${masters[a].sha.slice(0, 12)} | ${template}/${b}.png@${masters[b].sha.slice(0, 12)} across ${rampName} ${ramp[0]}→${ramp[1]} %W) through the rim: cc:${CC_WALKER.regularPinline}@${maskSha.regularPinline}, cc:${CC_WALKER[pieces.mask]}@${maskSha[pieces.mask]}${pieces.mirror ? " mirrored" : ""} inside the pieces' rects (feathered ${RIM_MASK_FEATHER} px)`,
+      ];
+      record.colors[pair] = sources;
+      record.changedPixels[pair] = { rim: rimPx, seams };
+      for (const src of [`${template}/m.png`, `${template}/${a}.png`, `${template}/${b}.png`, `cc:${CC_WALKER.regularPinline}`, `cc:${CC_WALKER[pieces.mask]}`]) files.add(src);
+      written += 1;
+      console.log(`✓ ${template}/${pair}  rim ${rimPx}, seams ${seams}, ${rampName}${def.ownShield ? `, loyalty/${pair}` : ""}`);
+    }
+  }
   record.transforms = [
     "native 1500x2100, no resample: the published m15pw master whole",
     def.well || def.notch
@@ -263,15 +359,19 @@ for (const template of templates) {
     def.vWell
       ? `the published m15dfcback's ▼ disc (black, the ▼) inside the white ring, moved up ${V_DISC.from[1] - V_DISC.centre[1]} px — bilinear, premultiplied — r ${V_DISC.radius}`
       : null,
+    pairs
+      ? `the PAIRS (TODO 5.13g): this body's published gold master whole, its rim — Card Conjurer's walker Pinline, and inside ${PAIR_RIM_PIECES[template].rects.map((r) => `${r.x0}–${r.x1} × ${r.y0}–${r.y1}`).join(" and ")} its transform pack's ${CC_WALKER[PAIR_RIM_PIECES[template].mask]}${PAIR_RIM_PIECES[template].mirror ? " mirrored" : ""} (the switch feathered over ${RIM_MASK_FEATHER} px from the rect's edge) — the pair's two published colour masters lerped across PAIR_RAMPS.${PAIR_RAMP_OF[template]} (${PAIR_RAMPS[PAIR_RAMP_OF[template]].join("→")} %W), premultiplied, first colour on the left; outside the rects${def.dark ? " and the toned bars" : ""} the m15pw pair at that ramp to the byte (checked)`
+      : null,
   ]
     .filter(Boolean)
     .join("; ");
   record.notes = [
     `${def.label} (TODO 5.13b): research 2026-12-05 (design-backup/dfc-walkers), the owner's answers Q1–Q11 as recommended`,
-    "keys w u b r g m only: no colourless or artifact walker double-faced card was printed; two-colour pairs are 5.13g, the tall twins 5.13f",
+    "keys w u b r g m only: no colourless or artifact walker double-faced card was printed; the tall twins are 5.13f",
+    `the ten split pairs (TODO 5.13g, 2026-12-10; design-backup/walker-dfc-pairs): print's gold dress on every two-colour walker DFC face — the stone and the bars the gold master's, the rim split, round the left well the first colour, round the notch and the ▼ well the second — across ${PAIR_RAMP_OF[template]} (${template === "m15pwdfcback" ? "the ▼ back: 41.6 / 50.3 / 58.9 %W at 10 / 50 / 90 % on INR #230 / #197, MH3 #237 / #242 / #245 / #247 / #251, MOM #239 and their prereleases" : template === "m15pwdfcfront" ? "the front: 46.1 / 50.5 / 55.0 %W on SOI / MID / V17 / INR #230 Arlinn" : template === "m15pwdfcbackleft" ? "the 2016–22 back: 45.2 / 49.6 / 54.9 %W on SOI / MID / V17 Arlinn and V17 #9 Garruk" : "no two-colour spark back was printed: as the left back of its pack and years"}); no hybrid dress (a transform back has no cost, and no hybrid-cost walker front was printed)`,
     def.ownShield
-      ? "the shield is the master's own, cut out as m15pw's (loyalty/<key>.png) and drawn above the ability stripes — the rim notch's black beside it"
-      : "the shield is m15pw's (m15pw/loyalty/<key>.png): this master's cut equals it to the byte",
+      ? "the shield is the master's own, cut out as m15pw's (loyalty/<key>.png, and each pair's loyalty/<pair>.png: its edge holds the second colour's rim) and drawn above the ability stripes — the rim notch's black beside it"
+      : "the shield is m15pw's (m15pw/loyalty/<key>.png, a pair's m15pw/loyalty/<pair>.png): this master's cut equals it to the byte",
   ];
   record.sourceFiles = [...files].sort();
   provenance[template] = record;

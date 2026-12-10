@@ -17,6 +17,7 @@ import {
   V_DISC,
   W,
   WALKER_KEYS,
+  WALKER_PAIR_KEYS,
   WELL_RECT,
   applyMap,
   composeRider,
@@ -87,7 +88,8 @@ describe("the recipe", () => {
       for (const key of ["c", "a"]) expect(files[`${t}/${key}.png`], `${t}/${key}`).toBeUndefined();
       expect(sources[t]?.converter, t).toBe("scripts/build-dfc-walker-frames.mjs");
       expect(sources[t]?.source, t).toBe("pipglyph");
-      expect(Object.keys(sources[t]?.colors ?? {}).sort(), t).toEqual([...WALKER_KEYS].sort());
+      // …and the ten split pairs (TODO 5.13g, tests/unit/frames/walker-dfc-pair-masters.test.ts).
+      expect(Object.keys(sources[t]?.colors ?? {}).sort(), t).toEqual([...WALKER_KEYS, ...WALKER_PAIR_KEYS].sort());
     }
   });
 

@@ -3158,6 +3158,29 @@ export function visualCases(): VisualCase[] {
   add("m15pwmdfcback", "mdfc", "r", "short", { suffix: "@strip-w", back: { frontTemplate: "m15mdfcfront" }, row: modalWalkerBackRow("r", "short", "w") });
   add("m15pwmdfcfront", "planeswalker", "g", "short", { finish: "foil", suffix: "@foil", row: { ...modalWalkerFrontRow("g", "short"), frame_style: { template: "m15pwmdfcfront", finish: "foil" } } });
   add("m15mdfcfront", "mdfc", "u", "short", { corners: "square", suffix: "@square" });
+  // TODO 5.13g: the walker double-faced bodies' pairs — NEW cases (an opt-in
+  // switch no stored card has: no bump). The split dress on every body, the
+  // switch on the card (a back resolves its own pair from its own colours):
+  // the transform front over the ▼ walker back, each walker back under its
+  // family's front, the modal front over a walker back of its own pair and
+  // the modal back under a mono-black front (KHM #114's shape: the black
+  // strip rider over the gold tab); the stored bake's size on the front
+  // and the ▼ back (the wide split), an all-hybrid cost (no hybrid dress:
+  // it falls to the split) and a foil front.
+  {
+    const pair = { twoColor: true };
+    add("m15pwdfcfront", "transform", "wu", "short", { suffix: "@pair", style: pair, row: walkerBodyRow("m15pwdfcback", "wu") });
+    add("m15pwdfcfront", "transform", "wu", "long", { suffix: "@pair-hd", preset: "hd", style: pair, row: walkerBodyRow("m15pwdfcback", "wu", "long") });
+    add("m15pwdfcfront", "transform", "wu", "short", { suffix: "@pair-foil", finish: "foil", style: pair, row: walkerBodyRow("m15pwdfcback", "wu", "short", "foil") });
+    add("m15pwdfcfront", "transform", "wu", "short", { suffix: "@pair-hybrid", style: pair, row: { ...walkerBodyRow("m15pwdfcback", "wu"), cost: "{2}{W/U}{W/U}" } });
+    for (const body of WALKER_BACK_BODIES) {
+      const front = walkerTransformContent("short", "wu", body).front;
+      add(body, "transform", "wu", "short", { suffix: "@pair", back: { frontTemplate: front }, style: pair, row: walkerBodyRow(body, "wu") });
+    }
+    add("m15pwdfcback", "transform", "wu", "long", { suffix: "@pair-hd", preset: "hd", back: { frontTemplate: "m15pwdfcfront" }, style: pair, row: walkerBodyRow("m15pwdfcback", "wu", "long") });
+    add("m15pwmdfcfront", "planeswalker", "wu", "short", { suffix: "@pair", style: pair, row: modalWalkerFrontRow("wu", "short") });
+    add("m15pwmdfcback", "mdfc", "wu", "short", { suffix: "@pair", back: { frontTemplate: "m15mdfcfront" }, style: pair, row: modalWalkerBackRow("wu", "short", "b") });
+  }
   // TODO 5.1d: the crown and the two-colour frames on the double-faced
   // bodies — NEW cases (opt-in switches no stored card has: no bump). The
   // long row is a Legendary front with a Legendary back on every body, so a
@@ -3726,6 +3749,9 @@ export const STAMP_PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // The 2015 planeswalker's pairs (the walker pairs): its notch's rim tinted
   // per column across the walker's split (one piece per pair, both dresses).
   "m15pw",
+  // …and the transform walker front's (TODO 5.13g): m15pw's pair notches
+  // over its pair masters' bottom rim (the m15pw pair's).
+  "m15pwdfcfront",
   // TODO 4.27b: the Prepare pairs (a piece per pair master, either dress)
   // and the extended-art dress's.
   "prepare", "extendedartprepare",
@@ -4407,6 +4433,14 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // the gold card with its rim split, and the hybrid dress (the frame field
   // split too, grey bars) below.
   "m15pw",
+  // The double-faced walker bodies (TODO 5.13g): the split dress on each —
+  // their cases carry a back face (the 5.13g block).
+  "m15pwdfcfront",
+  "m15pwdfcbackspark",
+  "m15pwdfcbackleft",
+  "m15pwdfcback",
+  "m15pwmdfcfront",
+  "m15pwmdfcback",
 ];
 
 /** The collector line's fields on its cases (TODO 4.9b): a real printing's

@@ -442,6 +442,14 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // The 2015 planeswalker (the walker pairs, 2026-12-09): both pair
       // dresses, and no crown (no 2015-frame walker prints one).
       t === "m15pw" ||
+      // The double-faced walker bodies (TODO 5.13g): the split dress, and no
+      // crown (a walker prints none).
+      t === "m15pwdfcfront" ||
+      t === "m15pwdfcbackspark" ||
+      t === "m15pwdfcbackleft" ||
+      t === "m15pwdfcback" ||
+      t === "m15pwmdfcfront" ||
+      t === "m15pwmdfcback" ||
       // The Class (TODO 4.5e PR 2): its gold-split pairs, and no crown (no
       // legendary Class is printed).
       t === "class" ||
@@ -548,6 +556,15 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       m15dfcbackleft: ["split"],
       m15mdfcfront: ["split", "hybrid"],
       m15mdfcback: ["split"],
+      // The double-faced walker bodies (TODO 5.13g): the split dress alone —
+      // every two-colour walker DFC face prints gold, a transform back has no
+      // cost (tests/unit/frames/walker-dfc-pair-masters.test.ts).
+      m15pwdfcfront: ["split"],
+      m15pwdfcbackspark: ["split"],
+      m15pwdfcbackleft: ["split"],
+      m15pwdfcback: ["split"],
+      m15pwmdfcfront: ["split"],
+      m15pwmdfcback: ["split"],
       // The borderless double-faced bodies (5.7): m15borderless's pinline split.
       m15borderlessdfcfront: ["split"],
       m15borderlessdfcback: ["split"],

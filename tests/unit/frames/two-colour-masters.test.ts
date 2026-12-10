@@ -179,6 +179,9 @@ describe("the declared pair masters", () => {
       // …and the 2015 planeswalker's twenty (the walker pairs, 2026-12-09):
       // the rim split, gold and hybrid (tests/unit/frames/walker-pair-masters.test.ts).
       m15pw: 20,
+      // …and the double-faced walker bodies' sixty (TODO 5.13g): the split
+      // dress on each of the six (tests/unit/frames/walker-dfc-pair-masters.test.ts).
+      m15pwdfcfront: 10, m15pwdfcbackspark: 10, m15pwdfcbackleft: 10, m15pwdfcback: 10, m15pwmdfcfront: 10, m15pwmdfcback: 10,
     });
     // Every pair key is a master key the bake's loader knows (never "c").
     for (const key of TWO_COLOR_MASTER_KEYS) expect(FRAME_MASTER_KEYS as readonly string[]).toContain(key);

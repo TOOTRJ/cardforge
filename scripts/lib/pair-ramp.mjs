@@ -104,6 +104,22 @@ export const PAIR_RAMPS = Object.freeze({
   // sides only, so the ramp never reaches it). scripts/lib/cc-frames.mjs
   // walkerPairLayers; design-backup/walker-pairs/ holds the readings.
   walkerRim: Object.freeze([44.5, 56.25]),
+  // --- the double-faced walker BACKS that split wide (TODO 5.13g; measured
+  // 2026-12-10 the walker pairs' way — each print pixel de-shaded between
+  // the body's own two single-colour MASTERS, design-backup/walker-dfc-pairs):
+  // the ▼ back since 2022 (m15pwdfcback — INR #230 / #197, MH3 #237 / #242 /
+  // #245 / #247 / #251 and their prereleases, MOM #239 and its prerelease:
+  // 14 scans, 45 clean fits on the rim above the title bar, round the type
+  // bar and under the box) crosses 10 / 50 / 90 % at 41.6 / 50.3 / 58.9 %W
+  // (interquartile 41.2–41.9 / 49.5–50.5 / 57.9–59.1) — wider than the
+  // walker's own rim, near M15's pinline — and the modal walker back
+  // (KHM #114 Tibalt and its prerelease, the only two-colour modal walker
+  // printed, the rim above and under the title bar) 43.0 / 50.6 / 58.2. The
+  // walker FRONT (SOI / MID / V17 / INR Arlinn: 46.1 / 50.5 / 55.0) and the
+  // 2016–22 left-well back (SOI / MID / V17: 45.2 / 49.6 / 54.9) split as
+  // the walker does (walkerRim above). Fitted: 39.5 → 61 (41.65 / 50.25 /
+  // 58.85).
+  walkerDfcBackRim: Object.freeze([39.5, 61]),
   // --- the old frames (TODO 4.6h; measured 2026-10-08 on Scryfall's scans,
   // each print pixel's share between OUR two single-colour masters of the
   // frame, the profile's own ends taken as 0 and 1, a ramp fitted by least

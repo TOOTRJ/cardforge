@@ -113,7 +113,8 @@ describe("the AI deck remix maps Oracle's own rules (independent re-check 1)", (
 
   it("the remix step asks for it", () => {
     const source = readFileSync(join(process.cwd(), "lib/ai/generation-jobs.ts"), "utf8");
-    expect(source).toContain("mapScryfallToFormPatch(scry, { oracleRules: true })");
+    // (…beside a List printing's source set, TODO 4.76 follow-up.)
+    expect(source).toMatch(/mapScryfallToFormPatch\(scry, \{ oracleRules: true[,}]/);
   });
 });
 
