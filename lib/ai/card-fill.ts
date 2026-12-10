@@ -70,6 +70,13 @@ export type DesignCardFillInput = {
    *  print's grammar (DesignSlot.classFrame). A fill of the rules text of a
    *  card already on one reads `locked.class_text` / `case_text` instead. */
   classFrame?: ClassCaseSections;
+  /** The design is for the MUTATE frame the maker PICKED (TODO 4.7's
+   *  mutate, its AI PR — owner Q8 (a), frame-first: its brief is in
+   *  `frameBrief`) — linted and judged in the frame's grammar
+   *  (DesignSlot.mutateFrame). A fill of the rules text of a card already on
+   *  it keeps its own Mutate line (`locked.mutate_text`) and is told nothing
+   *  of the shape, as before (the fill writes the box). */
+  mutateFrame?: boolean;
   /** A split design for the FUSE frame (TODO 4.7's fuse: the frame picked in
    *  the AI dialog, or the dress the card wears — layoutDesignTemplate): its
    *  brief is in `frameBrief`; linted, repaired and judged for each half's
@@ -174,6 +181,7 @@ export async function designCardFill(
         ...(input.layout ? { layout: input.layout } : {}),
         ...(input.dfcFrame ? { dfcFrame: input.dfcFrame } : {}),
         ...(classFrame ? { classFrame } : {}),
+        ...(input.mutateFrame && !classFrame ? { mutateFrame: true } : {}),
         ...(input.fuse && input.layout === "split" ? { fuse: true } : {}),
       },
     ],

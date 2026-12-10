@@ -191,12 +191,6 @@ export type PrintingFacts = {
    *  `roomAsBefore`: ScryfallImportPatch.printed_room_fallback), so a Room
    *  short of the frame imports exactly as before it. */
   roomBeforeFrame?: true;
-  /** A mutate printing read as the registry read it BEFORE the mutate frame
-   *  (TODO 4.7's mutate): the `layout` gap ("PipGlyph has no mutate layout
-   *  yet") on the M15 frame. Only the mapper's record of main's import sets
-   *  it (frameMatchFromScryfall's `mutateAsBefore`: ScryfallImportPatch
-   *  .printed_mutate_main), which every remix replays. */
-  mutateBeforeFrame?: true;
 };
 
 // ---------------------------------------------------------------------------
@@ -758,9 +752,6 @@ type Match = {
   subtypesAny?: readonly string[];
   /** A Room read as before its frame (PrintingFacts.roomBeforeFrame). */
   roomBeforeFrame?: true;
-  /** A mutate printing read as before its frame (PrintingFacts
-   *  .mutateBeforeFrame). */
-  mutateBeforeFrame?: true;
   /** Scryfall's `keywords` holds one of these ("Station"), whatever the
    *  case. */
   keywordsAny?: readonly string[];
@@ -1051,7 +1042,6 @@ function matches(match: Match, ctx: Ctx): boolean {
   if (match.typeWordsAny && !match.typeWordsAny.some((t) => facts.cardTypes.has(t))) return false;
   if (match.subtypesAny && !match.subtypesAny.some((s) => facts.subtypes.includes(s))) return false;
   if (match.roomBeforeFrame && !facts.roomBeforeFrame) return false;
-  if (match.mutateBeforeFrame && !facts.mutateBeforeFrame) return false;
   if (match.keywordsAny) {
     const keywords = lower(card.keywords);
     if (!match.keywordsAny.some((keyword) => keywords.has(keyword.toLowerCase()))) return false;
@@ -5114,8 +5104,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // showcase, the borderless Ikoria / Godzilla printings and the Fallout
   // Pip-Boy print no band (no reminder, the line in one box): earlier rules
   // keep them (4.11, 4.38), as do Magic Online's `inverted` promos — owner
-  // answer 7. `mutateAsBefore` (main's record, every remix's landing) reads
-  // the printing as before this rule.
+  // answer 7. Every remix of one lands where its import lands (the frame's
+  // AI PR, owner Q14 (a)).
   ...withGaps(
     {
       key: "mutate/2015",
@@ -5126,7 +5116,6 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         layouts: ["mutate"],
         kinds: ["creature"],
         effectsNone: ["showcase", "inverted", "extendedart", "fullart"],
-        noneOf: [{ mutateBeforeFrame: true }],
       },
       outcome: {
         status: "nearest",

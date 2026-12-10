@@ -46,7 +46,9 @@ export type MutateFollowState = {
  * never taken off, a hand pick ends the follow, and every other template —
  * and every other kind — stays. A Card Idea's text is the maker's accepted
  * text: it follows like typing (as a Class / Case idea does); an AI fill of
- * the rules text moves nothing (PR 1 keeps the AI off the frame).
+ * the rules text moves nothing (it writes the box under the card's own
+ * Mutate line). The AI's own designs follow the same way since the frame's
+ * AI PR (lib/ai/mutate-design.ts mutateDressFor, owner Q8 (a)).
  */
 export function stepMutateFollow(state: MutateFollowState): { template: FrameTemplate; followed: boolean } {
   const { kind, template, followed } = state;

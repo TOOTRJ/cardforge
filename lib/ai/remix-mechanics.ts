@@ -21,7 +21,7 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { isModerationLocked } from "@/lib/moderation/lock";
 import { backFaceFromPatch, splitSubtypes } from "@/lib/scryfall/preview-from-patch";
 import { DFC_REMIX_CREDITS, dfcImportLanding } from "@/lib/scryfall/dfc-import";
-import { finalizeImportMatch, mutateMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
+import { finalizeImportMatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
 import { isFuseFrame, withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import { fuseBarText } from "@/lib/cards/fuse";
 import { getFrameProfile } from "@/lib/cards/template-layout";
@@ -51,6 +51,8 @@ import { isArchTallTokenTemplate } from "@/lib/cards/token-height";
 import { stationOpenText } from "@/lib/creator/station-rows";
 import { classFrameFits } from "@/lib/cards/class-frame";
 import { prototypeFrameFits } from "@/lib/cards/prototype-frame";
+import { isMutateFrame } from "@/lib/cards/mutate-frame";
+import { splitMutateText } from "@/lib/cards/mutate";
 
 export type ScryfallRemixMechanics = {
   title: string;
@@ -118,12 +120,12 @@ export function scryfallRemixMechanics(
   // import exactly (the first door's colour, Scryfall's text). Every other
   // printing reads its mapped patch as before (job-payloads-pinned).
   if (patch.kind === "room") patch = finalizeImportMatch(patch, verifiedKeys);
-  // A mutate printing (TODO 4.7's mutate) remixes as main's import of it,
-  // verified or not, finalized or not (Bulk Customize and Re-art hand the
-  // finalized patch, the deck remix the mapped one): the AI doesn't write
-  // the Mutate line until the frame's own PR (mutateMainPatch).
-  patch = mutateMainPatch(patch);
-  // …and so does a prototype printing (TODO 4.7, the frame's AI PR): onto
+  // (A mutate printing, TODO 4.7's mutate — its AI PR, owner Q14 (a) —
+  // remixes where its import lands, finalized or not: onto the mutate frame
+  // where `mutate/2015` names it, verified in its colour, its Oracle text
+  // whole — the step holds the renamed text to its Mutate line,
+  // sameMutateShape — else M15, as before.)
+  // A prototype printing remixes as it imports (TODO 4.7, the frame's AI PR): onto
   // the Prototype frame where it is verified in its band's colour — the
   // Prototype kind, its colour the band's — else main's import exactly (the
   // colourless creature on the artifact frame, main's colour too:
@@ -457,10 +459,12 @@ function keptOwnFrame(
   // any frame — the remix copies its levels, only the card's names in them
   // change; the step holds the renamed text to the same levels,
   // sameLevelerShape. PR 2.)
-  // The mutate frame (TODO 4.7's mutate) is never kept by a remix: the AI
-  // doesn't write the Mutate line yet (the frame's own PR) — the remix
-  // lands as a creature on the default landing.
-  if (getFrameProfile(template).mutate) return {};
+  // The mutate frame (TODO 4.7's mutate, its AI PR — owner Q14 (a)) is kept
+  // where the save's gates pass, below, and only with a text whose first
+  // line is a Mutate line (the band would print empty): the remix copies it,
+  // which the renaming never touches; the step holds the renamed text to it
+  // (sameMutateShape). Else the default landing.
+  if (isMutateFrame(template) && splitMutateText(source.rules_text).mutate === null) return {};
   // (A two-colour Expedition keeps its plain land master `c`, TODO 4.11:
   // gated there, as the save gates it.)
   // (…and an artifact's artifact master on a frame that dresses its colour

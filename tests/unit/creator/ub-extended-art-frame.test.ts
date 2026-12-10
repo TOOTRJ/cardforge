@@ -326,8 +326,10 @@ describe("a colourless card wears the spell frame only as an artifact (its `c` i
     // is the artifact frame grown down — the spell frame's `c` is the lilac
     // colourless frame since TODO 4.15b: tests/unit/creator/future-sight-kinds.test.ts —
     // and its 2024 redrawing, TODO 4.15d, whose `c` is the blue-silver
-    // artifact frame: every colourless 2024 printing is an artifact.)
-    expect(FRAME_TEMPLATE_VALUES.filter(colorlessIsArtifactFrame)).toEqual(["mh2sketch", "extendedartub", "futuretextless", "futurereprint"]);
+    // artifact frame: every colourless 2024 printing is an artifact — and
+    // the mutate frame, TODO 4.7's mutate, whose `c` is the silver artifact
+    // frame: no colourless mutate card is printed, owner 2026-12-09.)
+    expect(FRAME_TEMPLATE_VALUES.filter(colorlessIsArtifactFrame)).toEqual(["m15mutate", "mh2sketch", "extendedartub", "futuretextless", "futurereprint"]);
     for (const key of ["w", "u", "b", "r", "g", "m"]) expect(colorlessFrameFits("extendedartub", key, { cardType: "creature" }), key).toBe(true);
     expect(colorlessFrameFits("extendedartub", "c", { cardType: "artifact" })).toBe(true);
     expect(colorlessFrameFits("extendedartub", "c", { cardType: "creature", supertype: "Artifact" })).toBe(true);

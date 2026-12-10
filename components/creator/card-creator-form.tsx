@@ -369,6 +369,7 @@ import { dfcAdoptionOffer } from "@/lib/cards/dfc-adopt";
 // The emblem kind (TODO 6.23): its entry values and the hidden rarity chips.
 import {
   EMBLEM_ENTRY_VALUES,
+  colorlessFrameFits,
   frameColorKeyForKind,
   isPlainSagaLook,
   kindHidesRarity,
@@ -2053,7 +2054,12 @@ export function CardCreatorForm({
     const current = normalizeFrameTemplate(getValues("frame_style.template"));
     const colorKey = pickFrameColorKey(getValues("color_identity"));
     const published = new Set(verifiedFrameKeys);
-    const available = (template: FrameTemplate) => isFrameComboAvailable(template, colorKey, published);
+    // …and only where the save's kind gate takes the card: the frame's `c`
+    // is the artifact frame, so a colourless creature with no Artifact word
+    // stays on M15 (COLORLESS_ARTIFACT_FRAMES — the frame's AI PR, owner
+    // 2026-12-09).
+    const words = { cardType: getValues("card_type"), supertype: getValues("supertype") };
+    const available = (template: FrameTemplate) => isFrameComboAvailable(template, colorKey, published) && colorlessFrameFits(template, colorKey, words);
     const step = stepMutateFollow({
       kind,
       template: current,
@@ -4953,8 +4959,9 @@ export function CardCreatorForm({
     }
     if (filledFrame) settleTokenTextFollow();
     // A fill that wrote the rules text never moves the card onto or off the
-    // mutate frame by itself (TODO 4.7's mutate, PR 1: the AI is kept off
-    // it): the follow's key is taken as the fill left it — and nothing else
+    // mutate frame by itself (TODO 4.7's mutate: a fill of the rules text
+    // writes the box under the card's own Mutate line — a whole-card fill
+    // names its frame, settled above): the follow's key is taken as the fill left it — and nothing else
     // (#862 round 3): a card the follow put on the frame stays the follow's,
     // so a Mutate line the maker deletes later still takes it back to M15.
     else if (fill.rules_text !== undefined) {

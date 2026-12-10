@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { scryfallRemixMechanics } from "@/lib/ai/remix-mechanics";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
-import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
+import { frameMatchFromScryfall, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import type { ScryfallCard } from "@/lib/scryfall/client";
 import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
 import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
@@ -173,6 +173,16 @@ function mainClassCaseOutcomeOf(card: ScryfallCard, verified: ReadonlySet<string
 }
 const isClassCaseCard = (card: ScryfallCard) => card.layout === "class" || card.layout === "case";
 
+/** A mutate printing of the 2020 bordered design — the one the mutate
+ *  frame's rule names (`mutate/2015`): since the frame's AI PR (TODO 4.7's
+ *  mutate, owner Q14 (a)) its remix paths land where its import lands, and
+ *  its import no longer carries main's record for them (`printed_mutate_main`,
+ *  which every hash here held). Those printings are held to main by
+ *  mutate-fallback-main.test.ts instead — every remix path, as main wherever
+ *  the import doesn't land on the mutate frame, and the import wherever the
+ *  frame isn't verified — and by mutate-imports.test.ts. */
+const isMutateFramePrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).onceVerified === "m15mutate";
+
 /** A fuse printing's outcome as origin/main made it, on this tree (TODO
  *  4.7's fuse, its AI PR — owner Q14 (a): a printing's remix lands where its
  *  import lands; main read the verified combos WITHOUT the fuse dress on
@@ -235,6 +245,8 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
      *  purpose (TODO 4.7's fuse, its AI PR) — each one main's outcome once
      *  the dress is read as unverified there, as main read it. */
     const fuseMoves: string[] = [];
+    /** Mutate printings of the 2020 design (isMutateFramePrinting). */
+    const mutateMoves: string[] = [];
     const strangers: string[] = [];
     const wrong: string[] = [];
     let list = 0;
@@ -248,6 +260,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         const asMainFuse = isFuseCard(card) ? hash(withoutListStampKeys(Object.values(STATES).map((verified) => mainFuseOutcomeOf(card, verified)))) : null;
         if (asMain === main.outcomes[key]) classCaseMoves.push(key);
         else if (asMainFuse === main.outcomes[key]) fuseMoves.push(key);
+        else if (isMutateFramePrinting(card)) mutateMoves.push(key);
         else moved.push(key);
       }
       const keys = listKeysIn(outcome);
@@ -297,6 +310,11 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // Call holds no rules text: it remixes on split, as main — the #899
     // check, F5: never an empty bar.)
     expect(fuseMoves.length).toBe(47);
+    // (Every fixture copy of the 2020 design's mutate printings: the 86 of
+    // mutate-printings.json, The List's IKO-47 again in
+    // list-stamp-printings.json and 19 in cards/fixtures/
+    // reference-printings.json — every one carried main's record.)
+    expect(mutateMoves.length).toBe(106);
     expect(strangers).toEqual([]);
     expect(wrong).toEqual([]);
     // Every List printing the fixtures hold (fixtures/list-stamp-printings.json

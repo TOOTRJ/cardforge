@@ -16,11 +16,13 @@ import fixture from "./fixtures/mutate-printings.json";
 import { LIST_STAMP_KEYS } from "./list-stamp-keys";
 
 // ---------------------------------------------------------------------------
-// TODO 4.7's mutate — a mutate printing REMIXES exactly as on origin/main,
-// whatever is verified: the AI doesn't write the Mutate line yet (the
-// frame's own PR), so every remix path lands the card where main's import
-// did — the creature on the M15 frame (or its showcase / borderless
-// landing). Every one of the 146 mutate printings (fixtures/
+// TODO 4.7's mutate — PR 1 held every remix of a mutate printing to
+// origin/main's landing, whatever was verified (the AI didn't write the
+// Mutate line yet). Since the frame's AI PR (owner Q14 (a), 2026-12-09) a
+// remix lands where its IMPORT lands: on the mutate frame wherever the
+// import lands there (`mutate/2015`, verified in the printing's colour),
+// and EXACTLY as main everywhere else — this file holds both halves. Every
+// one of the 146 mutate printings (fixtures/
 // mutate-printings.json), on four lists of verified combos — production's
 // (supabase/seed.sql), none, production's with the mutate frame ticked in
 // every colour, and every combo there is — through every path a printing
@@ -37,7 +39,8 @@ import { LIST_STAMP_KEYS } from "./list-stamp-keys";
 //     landing until verified).
 // …against fixtures/mutate-main-outcomes.json — a hash per printing and
 // list, recorded on origin/main by this file with MUTATE_MAIN_CAPTURE set
-// to the base (re-record there, never on a branch).
+// to the base (re-record there, never on a branch). The import's landing is
+// the one rule of the move (finalizeImportMatch, the creator's own).
 // ---------------------------------------------------------------------------
 
 const PRINTINGS = (fixture as unknown as { printings: Record<string, ScryfallCard> }).printings;
@@ -120,7 +123,7 @@ describe.skipIf(!capture)("recording (on origin/main)", () => {
   }, 120_000);
 });
 
-describe.skipIf(Boolean(capture))("a mutate printing remixes as on origin/main (TODO 4.7's mutate)", () => {
+describe.skipIf(Boolean(capture))("a mutate printing remixes where its import lands — as on origin/main wherever that isn't the mutate frame (TODO 4.7's mutate)", () => {
   const main = () => JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as Recorded;
   const mutateVerified = (card: ScryfallCard, verified: ReadonlySet<string>) =>
     verified.has(`m15mutate/${pickFrameColorKey(finalizeImportMatch(mapScryfallToFormPatch(card), new Set()).color_identity ?? [])}`);
@@ -133,24 +136,62 @@ describe.skipIf(Boolean(capture))("a mutate printing remixes as on origin/main (
     );
   });
 
-  it("the deck remix, Bulk Customize and Re-art land every printing exactly as main, on every list", () => {
+  type Planned = { ok: boolean; payload?: { frame_style?: { template?: string }; rules_text?: string } };
+  type Outcome = { remix: { ok: boolean; mechanics?: { frame_template?: string; rules_text?: string } }; bulk: Planned; reart: Planned };
+  const importLanding = (card: ScryfallCard, verified: ReadonlySet<string>) =>
+    finalizeImportMatch(mapScryfallToFormPatch(card), verified).frame_template ?? "m15";
+
+  it("the deck remix, Bulk Customize and Re-art land every printing exactly as main wherever its import doesn't land on the mutate frame", () => {
     const changed: string[] = [];
+    let compared = 0;
     for (const [key, card] of Object.entries(PRINTINGS)) {
       for (const [state, verified] of Object.entries(STATES)) {
+        if (importLanding(card, verified) === "m15mutate") continue;
+        compared += 1;
         if (hash(remixOutcomeOf(card, verified)) !== main().remix[`${key}|${state}`]) changed.push(`${key}|${state}`);
       }
     }
     expect(changed).toEqual([]);
+    // (production's list and none: every printing, as main.)
+    expect(compared).toBeGreaterThanOrEqual(146 * 2);
   }, 120_000);
 
-  it("…on the M15 frame, never the mutate frame, once it is ticked too (IKO #155 Gemrazer)", () => {
+  it("…and onto the mutate frame wherever its import lands there (owner Q14 (a)) — its Oracle text whole, the deck remix too", () => {
+    let moved = 0;
+    let reart = 0;
+    for (const [key, card] of Object.entries(PRINTINGS)) {
+      for (const [state, verified] of Object.entries(STATES)) {
+        if (importLanding(card, verified) !== "m15mutate") continue;
+        moved += 1;
+        const outcome = remixOutcomeOf(card, verified) as unknown as Outcome;
+        expect(outcome.remix.ok, `${key}|${state}`).toBe(true);
+        expect(outcome.remix.mechanics?.frame_template, `${key}|${state}`).toBe("m15mutate");
+        expect(outcome.remix.mechanics?.rules_text, `${key}|${state}`).toBe(card.oracle_text);
+        // (Bulk Customize makes nothing of a printing it would leave the
+        // real card — no set symbol for C20's oversized #12 — as on main.)
+        for (const planned of [outcome.bulk, outcome.reart]) {
+          if (planned.ok) expect(planned.payload?.frame_style?.template, `${key}|${state}`).toBe("m15mutate");
+        }
+        if (outcome.reart.ok) reart += 1;
+      }
+    }
+    expect(reart).toBe(moved);
+    // The 86 printings of the 2020 bordered design, on the two lists that
+    // tick the frame.
+    expect(moved).toBe(86 * 2);
+  }, 120_000);
+
+  it("IKO #155 Gemrazer: M15 short of the tick, the mutate frame once ticked", () => {
     const card = PRINTINGS["iko-155"]!;
-    type Planned = { payload?: { frame_style?: { template?: string } } };
-    for (const state of ["prod+mutate", "all"]) {
-      const outcome = remixOutcomeOf(card, STATES[state]!) as { remix: { mechanics?: { frame_template?: string } }; bulk: Planned; reart: Planned };
-      expect(outcome.remix.mechanics?.frame_template, state).toBe("m15");
-      expect(outcome.bulk.payload?.frame_style?.template, state).toBe("m15");
-      expect(outcome.reart.payload?.frame_style?.template, state).toBe("m15");
+    for (const [state, frame] of [["prod", "m15"], ["none", "m15"], ["prod+mutate", "m15mutate"], ["all", "m15mutate"]] as const) {
+      const outcome = remixOutcomeOf(card, STATES[state]!) as unknown as Outcome;
+      if (state === "none") {
+        expect(outcome.remix.ok, state).toBe(false);
+        continue;
+      }
+      expect(outcome.remix.mechanics?.frame_template, state).toBe(frame);
+      expect(outcome.bulk.payload?.frame_style?.template, state).toBe(frame);
+      expect(outcome.reart.payload?.frame_style?.template, state).toBe(frame);
     }
   });
 
