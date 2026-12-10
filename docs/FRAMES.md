@@ -14372,11 +14372,15 @@ badge.
   decks `043/342`, oversize numbers alone `264 U`, a 2023+ source `U 0013`
   over `MOM • EN` on a 2024 List card). So the import writes what the
   import of the SOURCE printing writes (`lib/scryfall/import-mapper.ts`:
-  `listSourceOf`, `collectorFieldsFromPrinting`,
+  `listSourceOfPrinting`, `collectorFieldsFromPrinting`,
   `collectorStyleOfPrinting`): its set code, its number in its era's form
   and its style, read from the SOURCE SET — `collectorSetCodeOf` names it,
   the one set the creator's import (`/api/scryfall/named`) and Bulk
-  Customize (`importPatchOf`) fetch, cached a day as before. Before, the
+  Customize (`importPatchOf`) fetch, cached a day as before — and the AI
+  deck remix's step (`lib/ai/generation-jobs.ts`), for a List entry alone,
+  so a List remix keeps its source's style as the import does. Its number
+  is split by ONE parser, `listNumberParts` (`lib/scryfall/frame-signatures
+  .ts`), which the registry's `listSources` read too. Before, the
   import wrote `PLST` and `KHM-174` and the style of the List date: 1,457
   of the 3,853 2015-frame List printings (List dates from 2023-03-26 on that
   reprint an older card) drew the 2023 line they don't print.
@@ -14384,15 +14388,18 @@ badge.
     List printing's fields and style equal the source import's on 5,735 of
     them. The two others are judged on their SET's release date where the
     source CARD is dated later — SLX-18 (a 2023-09-08 card in a set of
-    2022-03-03: prints `M 0018`, imports the 2015 style) and ALA-250 (a
-    2022 card in a 2008 set: prints `250`, imports `250/249`).
+    2022-03-03: prints `M 0018`, imports the 2015 style — WORSE than main,
+    whose List-date rule happened to give it the 2023 style) and ALA-250 (a
+    2022 card in a 2008 set: prints `250`, imports `250/249` where the
+    source's own import stores `250`). Owner question: leave them (2 of
+    5,742), or fetch the source CARD (a second call per List import).
   - The language stays the List printing's own (five aren't English), and
     so does the ★ (`starOfPrinting` on the List printing's finishes): on 44
     scans whose finishes differ from the source's, the List's own call was
     right on 29, the source's on 15 — Wizards re-set the separator both
     ways (DDS-1 prints `•` where its source prints `★`, BLC-6 keeps `★`).
-  - Without the source's set (Scryfall didn't answer; the AI deck remix
-    and the reference preview fetch none) the import fills no collector
+  - Without the source's set (Scryfall didn't answer; the reference
+    preview and the remix estimate fetch none) the import fills no collector
     fields, and names a style only where the List printing's own date
     settles it — a List printing released before the first 2023-style
     product (`COLLECTOR_2023_STYLE_EARLY_FROM`) reprints a 2015-style line;

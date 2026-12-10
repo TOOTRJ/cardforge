@@ -2423,7 +2423,7 @@ Rules and gotchas:
   a List printing `<source code>-<source number>` and the card prints the
   source's line ("174/285 C" over "KHM • EN", the 2015 style) — so its
   collector fields and style are the import of the source printing's, read
-  from the SOURCE set (`listSourceOf`; `collectorSetCodeOf` names the ONE
+  from the SOURCE set (`listSourceOfPrinting`; `collectorSetCodeOf` names the ONE
   set an import fetches — never `card.set` for the line), never "PLST",
   the List number or the List date's style; the language and the ★ stay
   the List printing's own; no source set → no fields, and a style only
