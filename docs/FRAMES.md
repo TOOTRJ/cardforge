@@ -4077,8 +4077,11 @@ the regions replacing it) — here over the regular extended pack
 this one function; `extendedartubvehicle`'s 34 objects rebuild byte for
 byte.) Each master is `extendedart`'s of the same key everywhere but the
 bronze field (a colour key's alpha within 3 levels of extendedart's; fewer
-part-transparent pixels outside the art rows than extendedart's own), and from row 1940 down m15vehicle's
-pixel for pixel (the box's foot within 9 levels on blue). No seams to seal
+part-transparent pixels outside the art rows than extendedart's own), and
+from row 1941 down `m15vehicle`'s pixel for pixel in every key — at row
+1940 (the box's foot) three pixels of the w|u and u|r pairs (x 709, 807,
+808) are one level off in red, within the notch importer's bar tolerance,
+and above it the blue box's foot is within 9 levels. No seams to seal
 (the regular pack is opaque outside its window), no tones (extendedart has
 none), **no plates of its own**: the profile draws `m15vehicle`'s (CC's
 m15PTV, `VEHICLE_PLATE_TONE`), which production already holds. 17 masters,

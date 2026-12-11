@@ -12064,13 +12064,15 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // digits (all 35 printings: NEC / NEO 2022 → HOB 2026). The colourless
   // key IS the artifact frame's bars over bronze (no see-through `c`, no
   // artifact master key, no art under the frame). Its bottom border is
-  // m15vehicle's pixel for pixel (the box's foot within 9 levels on blue),
-  // so m15vehicle's stamp notch (c → a) and M15's collector line, both
-  // printed there (every one is a rare or mythic with the oval; the 2022
-  // sets — NEC, NEO, NCC, SNC, CLB — set the 2015 line, MOC 2023 on the
-  // 2023 one). Its two-colour dress is the split over the bronze frame (NEC
-  // #76, LCI #384, MKM #417), no hybrid. No nickname plate (extendedart
-  // draws none). An ADDITION: a new template no stored card sits on.
+  // m15vehicle's pixel for pixel from row 1941 at HD (the box's foot: three
+  // pixels of the w|u and u|r pairs one level off at row 1940, the blue
+  // box's within 9 levels above it), so m15vehicle's stamp notch (c → a)
+  // and M15's collector line, both printed there (every one is a rare or
+  // mythic with the oval; the 2022 sets — NEC, NEO, NCC, SNC, CLB — set the
+  // 2015 line, MOC 2023 on the 2023 one). Its two-colour dress is the split
+  // over the bronze frame (NEC #76, LCI #384, MKM #417), no hybrid. No
+  // nickname plate (extendedart draws none). An ADDITION: a new template no
+  // stored card sits on.
   extendedartvehicle: {
     ...EXTENDEDART,
     label: "Extended Art Vehicle",
