@@ -17120,19 +17120,26 @@ admin's `?previewFrames=` lights them for a check).
   modal one) in the BACK's colour: its own where it has one, else the
   front's (`walkerBackColorKeyOf`: a TRANSFORM land back's colourless is
   handed back to the front by the pick; a modal land back keeps its own).
-  Both there: the chip is on. The pair verified in another colour: the
-  chip is on and says so (`WALKER_FACES_SWITCH_COLOUR`), and the pick
-  switches the card's colour to the first colour that holds the PAIR —
-  never one only the front is in (the pick never goes through
-  `resolvePublishedFrame`: the walker front is no gallery frame, and its
-  stand-in there is the spell front). The back's OWN colour the blocker:
-  off, `WALKER_BACK_NOT_IN_BACK_COLOUR` (a colourless back:
-  `DFC_COLORLESS_WALKER`), no Soon badge. No colour holds the pair: off,
-  "Frames awaiting verification" and the Soon badge. The chip already
-  picked stays. Not covered (a follow-up): after the pick, the colour row
-  and the Transform icons can still move the card onto a colour or family
-  whose walker back isn't ticked (`colorOtherFaceFor` is the saga's alone;
-  the family chips ask nothing).
+  NEVER colourless (#907 round 3: no save takes a colourless walker face,
+  whatever `c` a body has ticked or an admin previews): `c` holds no pair,
+  a colourless card's pick switches off it, and a colourless back is a
+  blocker before anything is verified. Both there: the chip is on. The
+  pair verified in another colour: the chip is on and names what blocks it
+  here — the front, the back, both, or colourless (`walkerSwitchChipWords`
+  / `walkerSwitchToast`) — and the pick switches the card's colour to a
+  colour that holds the PAIR, the card's own colours first (a gold card's
+  letters), then key order — never one only the front is in (the pick
+  never goes through `resolvePublishedFrame`: the walker front is no
+  gallery frame, and its stand-in there is the spell front). The back's
+  OWN colour the blocker (the front verified in some colour a walker may
+  wear, the walker back in another): off, `WALKER_BACK_NOT_IN_BACK_COLOUR`
+  (a colourless back: `WALKER_BACK_COLOURLESS`, `DFC_COLORLESS_WALKER`'s
+  words said of the back face), no Soon badge. Nothing a walker may wear
+  holds them: off, "Frames awaiting verification" and the Soon badge. The
+  chip already picked stays. Not covered (a follow-up): after the pick,
+  the colour row and the Transform icons can still move the card onto a
+  colour or family whose walker back isn't ticked (`colorOtherFaceFor` is
+  the saga's alone; the family chips ask nothing).
 - **The crowding note on both faces** (`walkerBadgesCollide` on the face's
   own profile): the modal walker bodies' rows end at the strip (Q6), so the
   note comes at 5 one-line rows there, 6 on the transform bodies.

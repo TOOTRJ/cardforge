@@ -48,7 +48,7 @@ import {
   type DfcIconFamily,
   type DfcLook,
 } from "@/lib/cards/dfc";
-import { WALKER_FACES_SWITCH_COLOUR, walkerFrontPick } from "@/lib/creator/walker-front-pair";
+import { walkerFrontPick, walkerSwitchChipWords } from "@/lib/creator/walker-front-pair";
 import {
   DFC_FACE_TYPES,
   KIND_DEFS,
@@ -119,11 +119,12 @@ export function DfcFaceTypeSection({
     // types the back so): its chip asks for BOTH faces — the walker front in
     // the card's colour AND the walker back body the card's choices put
     // behind it in the colour the back will wear (its own, else the
-    // front's). Where the pair is verified in another colour, picking it
-    // switches the card's colour there, as the other chips switch theirs —
-    // never onto a colour whose back can't save; where the back's own colour
-    // blocks it, it says so; verified nowhere, it waits (#904's note:
-    // walkerFrontPick, the pick's own answer). The chip already picked stays.
+    // front's), and never colourless. Where the pair is verified in another
+    // colour, picking it switches the card's colour there, as the other chips
+    // switch theirs — never onto a colour whose back can't save — and the
+    // chip names what blocks it here; where the back's own colour blocks it,
+    // it says so; verified nowhere, it waits (#904's note: walkerFrontPick,
+    // the pick's own answer). The chip already picked stays.
     if (option.value === "planeswalker" && option.value !== current && body !== null) {
       const pick = walkerFrontPick({ kind, look, family, colorKey, backColorKey, verifiedKeys });
       if (pick && pick.status !== "exact") {
@@ -132,7 +133,7 @@ export function DfcFaceTypeSection({
           ...option,
           description:
             pick.status === "colour-switched"
-              ? WALKER_FACES_SWITCH_COLOUR
+              ? walkerSwitchChipWords(pick.blocker)
               : pick.status === "back-colour"
                 ? pick.message
                 : "Frames awaiting verification",

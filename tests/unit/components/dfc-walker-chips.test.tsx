@@ -8,10 +8,10 @@ import {
   DfcFaceTypeSection,
   DfcIconFamilySection,
 } from "@/components/creator/panels/dfc-setup-sections";
-import { WALKER_BACK_NOT_IN_BACK_COLOUR, WALKER_FACES_SWITCH_COLOUR } from "@/lib/creator/walker-front-pair";
+import { WALKER_BACK_COLOURLESS, WALKER_BACK_NOT_IN_BACK_COLOUR, walkerSwitchChipWords } from "@/lib/creator/walker-front-pair";
 import { BACK_WALKER_AWAITING, BackFaceLockedRows, BackFaceTypeSection } from "@/components/creator/panels/back-face-panels";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
-import { DFC_COLORLESS_WALKER, DFC_SAGA_FRONT_NO_WALKER_BACK, DFC_WALKER_FRONT_NEEDS_WALKER_BACK } from "@/lib/cards/dfc-gate";
+import { DFC_SAGA_FRONT_NO_WALKER_BACK, DFC_WALKER_FRONT_NEEDS_WALKER_BACK } from "@/lib/cards/dfc-gate";
 import { EMPTY_BACK_FACE, type FormValues } from "@/lib/creator/form-types";
 import type { DfcLayout } from "@/lib/cards/dfc";
 import { chipOff } from "@/tests/unit/helpers/chip";
@@ -208,7 +208,8 @@ describe("the Front face's Planeswalker chip asks the walker back body too (#904
     const verified = keys([["m15pwdfcfront", "g"], ["m15pwdfcfront", "r"], ["m15pwdfcback", "r"]]);
     render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="g" verifiedKeys={verified} onPick={onPick} />);
     expect(chipOff(front())).toBe(false);
-    expect(front().textContent).toContain(WALKER_FACES_SWITCH_COLOUR);
+    // (The front is in green: the BACK is what blocks it there — named.)
+    expect(front().textContent).toContain(walkerSwitchChipWords("back"));
     expect(front().textContent).not.toMatch(/Soon/);
     front().click();
     expect(onPick).toHaveBeenCalledWith("planeswalker");
@@ -216,7 +217,7 @@ describe("the Front face's Planeswalker chip asks the walker back body too (#904
     // In red the pair is there: the plain chip.
     render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="r" verifiedKeys={verified} />);
     expect(chipOff(front())).toBe(false);
-    expect(front().textContent).not.toContain(WALKER_FACES_SWITCH_COLOUR);
+    expect(front().textContent).not.toMatch(/picking it switches the colour/);
     cleanup();
     // The front in green alone and the back in red alone: no colour holds
     // both, so no switch — off, awaiting, with the badge.
@@ -231,7 +232,7 @@ describe("the Front face's Planeswalker chip asks the walker back body too (#904
     render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="g" verifiedKeys={greenPair} backColorKey="g" />);
     expect(chipOff(front())).toBe(false);
     cleanup();
-    for (const [backColorKey, words] of [["u", WALKER_BACK_NOT_IN_BACK_COLOUR], ["c", DFC_COLORLESS_WALKER]] as const) {
+    for (const [backColorKey, words] of [["u", WALKER_BACK_NOT_IN_BACK_COLOUR], ["c", WALKER_BACK_COLOURLESS]] as const) {
       const onPick = vi.fn();
       render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="g" verifiedKeys={greenPair} backColorKey={backColorKey} onPick={onPick} />);
       expect(chipOff(front()), backColorKey).toBe(true);
@@ -241,8 +242,41 @@ describe("the Front face's Planeswalker chip asks the walker back body too (#904
       expect(onPick, backColorKey).not.toHaveBeenCalled();
       cleanup();
     }
-    // …and where no colour holds the pair at all, it waits.
+    // The front in green, the walker back in red, the back's own blue: a red
+    // back would save — the back's colour is the blocker, never "waits"
+    // (#907 round 3).
     render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="g" verifiedKeys={keys([["m15pwdfcfront", "g"], ["m15pwdfcback", "r"]])} backColorKey="u" />);
+    expect(chipOff(front())).toBe(true);
+    expect(front().textContent).toContain(WALKER_BACK_NOT_IN_BACK_COLOUR);
+    expect(front().textContent).not.toMatch(/Frames awaiting verification|Soon/);
+    cleanup();
+    // …the walker back verified nowhere: it waits.
+    render(<DfcFaceTypeSection kind="transform" cardType="creature" colorKey="g" verifiedKeys={keys([["m15pwdfcfront", "g"]])} backColorKey="u" />);
+    expect(front().textContent).toMatch(/Frames awaiting verification/);
+    expect(front().textContent).toMatch(/Soon$/);
+    cleanup();
+    // A colourless back is a blocker even where its walker body is ticked in
+    // `c` (the modal walker back has a real `c` master).
+    render(<DfcFaceTypeSection kind="mdfc" cardType="creature" colorKey="g" verifiedKeys={keys([["m15pwmdfcfront", "g"], ["m15pwmdfcback", "g"], ["m15pwmdfcback", "c"]])} backColorKey="c" />);
+    expect(chipOff(front())).toBe(true);
+    expect(front().textContent).toContain(WALKER_BACK_COLOURLESS);
+  });
+
+  it("never colourless (#907 round 3): with the walker bodies ticked in `c`, a colourless card's chip switches off `c` (or waits), and `c` is never a switch target", () => {
+    const inC = [["m15pwmdfcfront", "c"], ["m15pwmdfcback", "c"]] as [string, string][];
+    // A colourless modal card, the pair in `c` alone: off, waiting.
+    render(<DfcFaceTypeSection kind="mdfc" cardType="artifact" colorKey="c" verifiedKeys={keys(inC)} />);
+    expect(chipOff(front())).toBe(true);
+    expect(front().textContent).toMatch(/Frames awaiting verification/);
+    cleanup();
+    // …the pair in green too: on, saying a walker face is never colourless.
+    render(<DfcFaceTypeSection kind="mdfc" cardType="artifact" colorKey="c" verifiedKeys={keys([...inC, ["m15pwmdfcfront", "g"], ["m15pwmdfcback", "g"]])} />);
+    expect(chipOff(front())).toBe(false);
+    expect(front().textContent).toContain(walkerSwitchChipWords("colourless"));
+    cleanup();
+    // A green card with the pair in `c` alone: waits — never a switch to `c`.
+    render(<DfcFaceTypeSection kind="mdfc" cardType="creature" colorKey="g" verifiedKeys={keys(inC)} />);
+    expect(chipOff(front())).toBe(true);
     expect(front().textContent).toMatch(/Frames awaiting verification/);
   });
 

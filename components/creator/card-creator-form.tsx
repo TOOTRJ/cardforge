@@ -251,7 +251,7 @@ import {
   resolvePublishedFrame,
   type FrameResolution,
 } from "@/lib/creator/frame-resolve";
-import { walkerBackColorKeyOf, walkerFrontPick } from "@/lib/creator/walker-front-pair";
+import { walkerBackColorKeyOf, walkerFrontPick, walkerSwitchToast } from "@/lib/creator/walker-front-pair";
 import {
   loyaltyFromRulesText,
   keepsStoredMarker,
@@ -3647,14 +3647,14 @@ export function CardCreatorForm({
             look: dfcLookOf(watched.frame_style?.template),
             family: getValues("frame_style.dfcIcon"),
             colorKey: currentColorKey,
+            colorIdentity: getValues("color_identity"),
             backColorKey: walkerBackColorKeyOf(kind, getValues("back_face.card_type"), getValues("back_face.color_identity")),
             verifiedKeys: new Set(verifiedFrameKeys),
           })
         : null;
-    if (walkerPick?.status === "back-colour") {
-      toast.info(walkerPick.message);
-      return;
-    }
+    // (The chip is off — aria-disabled, no click — wherever the answer is
+    // no pick: a back-colour or unavailable answer keeps the face type, as
+    // any unavailable body does.)
     const resolution: FrameResolution = walkerPick
       ? walkerPick.status === "exact"
         ? { status: "exact", template: walkerPick.front, colorKey: walkerPick.colorKey }
@@ -3696,9 +3696,11 @@ export function CardCreatorForm({
     }
     if (resolution.status === "colour-switched") {
       setValue("color_identity", [colorIdentityForKey(resolution.colorKey)], { shouldDirty: true });
-      // (A walker front's switch is the PAIR's: the front or its back.)
+      // (A walker front's switch is the PAIR's: it names what blocked it.)
       toast.info(
-        `${walkerPick ? "The planeswalker faces aren't" : `${describeFrame(body)} isn't`} verified in ${colorWord(resolution.fromColorKey)} yet — switched the colour to ${colorWord(resolution.colorKey)}.`,
+        walkerPick?.status === "colour-switched"
+          ? walkerSwitchToast(walkerPick.blocker, colorWord(resolution.fromColorKey), colorWord(resolution.colorKey))
+          : `${describeFrame(body)} isn't verified in ${colorWord(resolution.fromColorKey)} yet — switched the colour to ${colorWord(resolution.colorKey)}.`,
       );
     }
     leaveColourlessDfcFront(resolution.template, next);
