@@ -196,6 +196,38 @@ describe("the registry's extendedart/vehicle rule", () => {
     }
   });
 
+  it("a white-bordered, double-faced, reversible or meld extended-art Vehicle (none printed) never takes the rule", () => {
+    const base = printing("neo-499");
+    const face = (over: Record<string, unknown>) => ({
+      object: "card_face",
+      name: base.name,
+      mana_cost: base.mana_cost,
+      type_line: base.type_line,
+      oracle_text: base.oracle_text,
+      colors: [],
+      power: base.power,
+      toughness: base.toughness,
+      ...over,
+    });
+    const back = face({ name: "Probe Back", mana_cost: "", type_line: "Artifact Creature — Construct", oracle_text: "Trample", power: "6", toughness: "6" });
+    for (const [label, over] of [
+      ["white border", { border_color: "white" }],
+      ["transform", { layout: "transform", card_faces: [face({}), back], frame_effects: ["extendedart", "sunmoondfc"] }],
+      ["modal", { layout: "modal_dfc", card_faces: [face({}), back] }],
+      // (A transform or modal printing is the double-faced gap's before this
+      // rule; a reversible card and a meld half are layouts no earlier rule
+      // takes — the rule's `layouts: ["normal"]` keeps them out.)
+      ["reversible card", { layout: "reversible_card", card_faces: [face({}), face({})] }],
+      ["meld", { layout: "meld" }],
+    ] as const) {
+      const card = scryfallCardSchema.parse({ ...base, id: "00000000-0000-4000-8000-0000000004b9", collector_number: "9599", ...over }) as ScryfallCard;
+      const match = frameMatchFromScryfall(card);
+      expect(match.signature, label).not.toBe("extendedart/vehicle");
+      expect(match.onceVerified, label).not.toBe("extendedartvehicle");
+      expect(withVerification(match, "c", STATES.all!).template, label).not.toBe("extendedartvehicle");
+    }
+  });
+
   it("a hybrid Vehicle (none printed) stays nearest on it once verified: the frame draws no hybrid dress", () => {
     const base = printing("mkm-417");
     const hybrid = scryfallCardSchema.parse({ ...base, id: "00000000-0000-4000-8000-0000000004a7", collector_number: "9417", mana_cost: "{1}{U/R}{U/R}" }) as ScryfallCard;
