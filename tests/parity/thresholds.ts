@@ -229,8 +229,10 @@ export const KNOWN_DIFFERENCES: readonly KnownDifference[] = [
     // 4.55, draws m15tokentext's footer too: +3 / 0 at 750 on both its cases,
     // darwin 2026-10-18. The 1993 LAND frame prints the same `Illus.` line
     // as agclassic — TODO 4.30b's alphaland/g/land-short@white, its first
-    // parity case: +3 / −1 at 750 on CI's runner, 2026-12-09.)
-    cases: /^(agclassic|alphaland|m15tokentext|m15tokentall|m15tokenartifacttall)\/|^m15token\/c\/token-long@small-caps$|^m15tokenartifact\/u\/token-long@small-caps-lower$|^battle\/w\/battle-short@back$/,
+    // parity case: +3 / −1 at 750 on CI's runner, 2026-12-09. The italic
+    // text's small-caps token, m15token/c/token-long@italic-name (v81), draws
+    // that same artist line: +3 / 0 at 750, darwin 2026-12-11.)
+    cases: /^(agclassic|alphaland|m15tokentext|m15tokentall|m15tokenartifacttall)\/|^m15token\/c\/token-long@(small-caps|italic-name)$|^m15tokenartifact\/u\/token-long@small-caps-lower$|^battle\/w\/battle-short@back$/,
     regions: ["footer"],
     metric: "dx",
     min: 3,
