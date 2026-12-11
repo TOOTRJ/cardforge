@@ -22,6 +22,8 @@
 // Pure and client-safe.
 // ---------------------------------------------------------------------------
 
+import { stripTextMarkup } from "@/lib/cards/text-markup";
+
 /** A token, an emblem, or a HELPER card — the game pieces Scryfall lists
  *  as a "combo_piece" whose every face is a "Card" or a "Dungeon": the
  *  Monarch, the Initiative (Undercity), Day // Night, the venture
@@ -372,7 +374,9 @@ export function cardTokenTexts(card: {
   for (const row of content?.saga?.chapters ?? []) if (typeof row?.text === "string") texts.push(row.text);
   const back = card.back_face as { rules_text?: unknown } | null | undefined;
   if (typeof back?.rules_text === "string") texts.push(back.rules_text);
-  return texts;
+  // The words as printed: an italic span's stars are no part of a token's
+  // name (lib/cards/text-markup.ts).
+  return texts.map((text) => stripTextMarkup(text));
 }
 
 // ---------------------------------------------------------------------------

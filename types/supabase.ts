@@ -1843,6 +1843,13 @@ export type Database = {
           moderation_hidden_at?: string | null;
           moderation_hidden_reason?: string | null;
           printed_types: string | null;
+          /** Italic text's display twins (migration 0219, lib/cards/
+           *  text-markup.ts): the name and the subtypes (joined with spaces)
+           *  WITH their `*…*` spans — NULL unless the text holds a span and
+           *  strips to `title` / `subtypes` (CHECK). Display only: behaviour
+           *  reads `title` and `subtypes`. */
+          title_markup: string | null;
+          printed_subtypes: string | null;
           /** Import provenance (migration 0144, TODO DK2.5): the Scryfall
            *  printing the card was started from and the fingerprint of what it
            *  printed at its first save (lib/cards/import-fingerprint.ts).
@@ -1920,6 +1927,8 @@ export type Database = {
           moderation_hidden_at?: string | null;
           moderation_hidden_reason?: string | null;
           printed_types?: string | null;
+          title_markup?: string | null;
+          printed_subtypes?: string | null;
           template_id?: string | null;
           title: string;
           toughness?: string | null;
@@ -1982,6 +1991,8 @@ export type Database = {
           moderation_hidden_at?: string | null;
           moderation_hidden_reason?: string | null;
           printed_types?: string | null;
+          title_markup?: string | null;
+          printed_subtypes?: string | null;
           template_id?: string | null;
           title?: string;
           toughness?: string | null;

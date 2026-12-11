@@ -38,6 +38,8 @@
 import { displayTextWidthEm } from "@/lib/cards/display-metrics";
 import type { LineFaceId } from "@/lib/cards/font-metrics";
 import { SMALL_CAPS_ADVANCE_UNITS, SMALL_CAPS_KERNING, SMALL_CAPS_UNITS_PER_EM } from "@/lib/cards/small-caps-metrics";
+import { SLANT_CORRECTION_EM, SLANT_TAN } from "@/lib/cards/styled-line";
+import type { MarkupSegment } from "@/lib/cards/text-markup";
 
 /** One run of a small-caps line: its text as DRAWN (upper case, no spaces),
  *  whether it is set at the small size, the word gap before it, the kerning
@@ -45,7 +47,16 @@ import { SMALL_CAPS_ADVANCE_UNITS, SMALL_CAPS_KERNING, SMALL_CAPS_UNITS_PER_EM }
  *  (em of the capital size: the spaces' advances and tracking; the pair's
  *  kerning at the smaller size; the run's kerned advances at its size and
  *  the tracking after each character). */
-export type SmallCapsRun = { text: string; small: boolean; gapBeforeEm: number; kernBeforeEm: number; widthEm: number };
+export type SmallCapsRun = {
+  text: string;
+  small: boolean;
+  gapBeforeEm: number;
+  kernBeforeEm: number;
+  widthEm: number;
+  /** A run of a name's `*…*` span (lib/cards/text-markup.ts): drawn
+   *  slanted (lib/cards/styled-line.ts). Absent on a plain name. */
+  styled?: true;
+};
 
 let kerningTable: Map<string, Map<string, number>> | null = null;
 
@@ -117,14 +128,52 @@ function isSpace(ch: string): boolean {
  *  Satori sized a small run narrower than it drew it, and the next run
  *  started under its last letter. Inside its box each engine draws the run
  *  kerned, as it draws any line. */
-export function smallCapsRuns(line: string, { smallCapEm, letterSpacingEm = 0, face }: Options): SmallCapsRun[] {
+export function smallCapsRuns(line: string, options: Options): SmallCapsRun[] {
+  return runsOf(Array.from(line.trim().normalize("NFC"), (ch) => ({ ch, styled: false })), options);
+}
+
+/** smallCapsRuns for a name with markup (its pieces, lib/cards/
+ *  text-markup.ts): a run also ends where a span starts or ends, and a
+ *  styled run is marked — both renderers slant it (SLANT_STYLE: about its
+ *  own baseline, which the small run's lift keeps on the full-size one). A
+ *  slanted run touching an upright one after it keeps SLANT_CORRECTION_EM
+ *  before it (in its left margin, with the pair's kerning). */
+export function smallCapsStyledRuns(segments: readonly MarkupSegment[], options: Options): SmallCapsRun[] {
+  const chars = segments.flatMap((s) => Array.from(s.text.normalize("NFC"), (ch) => ({ ch, styled: s.styled })));
+  while (chars.length && isSpace(chars[0].ch)) chars.shift();
+  while (chars.length && isSpace(chars[chars.length - 1].ch)) chars.pop();
+  return runsOf(chars, options);
+}
+
+/** What a small-caps name's markup adds to its width, em of the capital
+ *  size: the corrections, and the slant's reach past a last run that is
+ *  slanted (SLANT_TAN of the full-size line box). */
+export function smallCapsStyledExtraEm(segments: readonly MarkupSegment[], options: Options & { ascentEm?: number }): number {
+  const runs = smallCapsStyledRuns(segments, options);
+  const total = (list: readonly SmallCapsRun[]) => list.reduce((em, run) => em + run.gapBeforeEm + run.kernBeforeEm + run.widthEm, 0);
+  const plain = smallCapsStyledRuns([{ text: segments.map((s) => s.text).join(""), styled: false }], options);
+  return Math.max(0, total(runs) - total(plain)) + smallCapsSlantReachEm(runs, options);
+}
+
+/** The row's right margin of a small-caps name that ENDS slanted: the
+ *  slant's reach at the full-size ascent above the baseline it leans about
+ *  (0 for any other). */
+export function smallCapsSlantReachEm(runs: readonly SmallCapsRun[], options: { ascentEm?: number } = {}): number {
+  const last = runs[runs.length - 1];
+  return last?.styled ? SLANT_TAN * (options.ascentEm ?? DISPLAY_ASCENT_EM) : 0;
+}
+
+/** The display face's hhea ascent, em (lib/cards/type-faces.ts's). */
+const DISPLAY_ASCENT_EM = 1917 / 2048;
+
+function runsOf(chars: ReadonlyArray<{ ch: string; styled: boolean }>, { smallCapEm, letterSpacingEm = 0, face }: Options): SmallCapsRun[] {
   const spaceEm = displayTextWidthEm(" ", { face }) + letterSpacingEm;
-  const runs: Omit<SmallCapsRun, "widthEm" | "kernBeforeEm">[] = [];
+  const runs: Array<Omit<SmallCapsRun, "widthEm" | "kernBeforeEm" | "styled"> & { styled: boolean }> = [];
   let gap = 0;
   // Composed first (a pasted "e" + U+0301 is "é", one small letter), and a
   // combining mark left over rides in its letter's run: drawn in a run of
   // its own it floats over the next letter, at a place each engine picks.
-  for (const ch of line.trim().normalize("NFC")) {
+  for (const { ch, styled } of chars) {
     if (isSpace(ch)) {
       gap += spaceEm;
       continue;
@@ -136,21 +185,25 @@ export function smallCapsRuns(line: string, { smallCapEm, letterSpacingEm = 0, f
     }
     const small = isSmall(ch);
     const text = ch.toUpperCase();
-    if (last && last.small === small && gap === 0) last.text += text;
-    else runs.push({ text, small, gapBeforeEm: gap });
+    if (last && last.small === small && last.styled === styled && gap === 0) last.text += text;
+    else runs.push({ text, small, gapBeforeEm: gap, styled });
     gap = 0;
   }
   const kerns = face === undefined || face === "display";
-  return runs.map((run, i) => {
+  return runs.map(({ styled, ...run }, i) => {
     const before = runs[i - 1];
     // Touching runs (no word gap) are a capital and small letters, or back:
     // their pair kerned at the small size.
     const kernBeforeEm =
       kerns && before && run.gapBeforeEm === 0 ? kernEm(lastLetter(before.text), firstLetter(run.text)) * smallCapEm : 0;
+    // A slanted run touching an upright one after it: the slant's room.
+    const correction = before && run.gapBeforeEm === 0 && before.styled && !styled ? SLANT_CORRECTION_EM : 0;
     return {
       ...run,
+      gapBeforeEm: run.gapBeforeEm + correction,
       kernBeforeEm,
       widthEm: runAdvanceEm(run.text, face) * (run.small ? smallCapEm : 1) + Array.from(run.text).filter((ch) => !isMark(ch)).length * letterSpacingEm,
+      ...(styled ? { styled: true as const } : {}),
     };
   });
 }

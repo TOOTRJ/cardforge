@@ -181,6 +181,10 @@ describe("updateCardSchema — what null can NOT clear", () => {
         "footer_text",
         // The nickname (TODO 6.3, migration 0141): null clears it.
         "nickname",
+        // Italic text's display twins (migration 0219): null takes the
+        // styling off.
+        "title_markup",
+        "printed_subtypes",
       ].sort(),
     );
   });

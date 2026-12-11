@@ -29,8 +29,11 @@
 //   flavor_text ~ '\*[^[:space:]*]([^*\n]*[^[:space:]*])?\*'
 // ---------------------------------------------------------------------------
 
-/** One balanced span: the stars, and the text between them as group 1. */
-const SPAN = /\*([^\s*](?:[^*\n]*[^\s*])?)\*/g;
+import { hasTextMarkup, markupSegments, stripTextMarkup } from "@/lib/cards/text-markup";
+
+// The grammar itself is lib/cards/text-markup.ts's (the ONE markup of
+// every card text, TODO 6.x italic text): flavour reads it as the "flavor"
+// field — v71's pair exactly, with no letter rule.
 
 /** A piece of one flavour line: its text (stars of a span removed) and
  *  whether it prints upright. */
@@ -39,32 +42,19 @@ export type FlavorSegment = { text: string; upright: boolean };
 /** One flavour source line as its pieces, in order: the italic text and the
  *  upright spans. A line with no span is one italic piece (none if empty). */
 export function flavorSegments(line: string): FlavorSegment[] {
-  const out: FlavorSegment[] = [];
-  let cursor = 0;
-  for (const m of line.matchAll(SPAN)) {
-    const at = m.index ?? 0;
-    if (at > cursor) out.push({ text: line.slice(cursor, at), upright: false });
-    out.push({ text: m[1], upright: true });
-    cursor = at + m[0].length;
-  }
-  if (cursor < line.length) out.push({ text: line.slice(cursor), upright: false });
-  return out;
+  return markupSegments(line, "flavor").map((s) => ({ text: s.text, upright: s.styled }));
 }
 
 /** Whether a flavour text holds at least one upright span. */
 export function hasFlavorMarkup(text: string | null | undefined): boolean {
-  if (!text || !text.includes("*")) return false;
-  SPAN.lastIndex = 0;
-  const found = SPAN.test(text);
-  SPAN.lastIndex = 0;
-  return found;
+  return hasTextMarkup(text, "flavor");
 }
 
 /** A flavour text as plain words — each span's stars dropped, every other
  *  character kept — for the surfaces that print it as text without styles
  *  (a page's meta description, its JSON-LD). Never stored. */
 export function stripFlavorMarkup(text: string): string {
-  return text.includes("*") ? text.replace(SPAN, "$1") : text;
+  return stripTextMarkup(text, "flavor");
 }
 
 /** The creator's note under a flavour field: how a maker asks for it. */

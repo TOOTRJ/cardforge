@@ -19,6 +19,7 @@ import { displayTextWidthEm, truncateDisplayLine } from "@/lib/cards/display-met
 import {
   BAND_GAP_PCT,
   COST_PIP_GAP,
+  bandMarkupOptions,
   HALF_PX_PCT,
   MIN_NAME_EM,
   NAME_COST_GAP_PCT,
@@ -31,7 +32,9 @@ import {
 import { pipScale } from "@/lib/cards/mana-gem";
 import { symbolStyleOf, type SymbolStyle, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
 import type { FrameProfile } from "@/lib/cards/template-layout";
-import { smallCapsWidthEm } from "@/lib/cards/small-caps";
+import { smallCapsStyledExtraEm, smallCapsWidthEm } from "@/lib/cards/small-caps";
+import { segmentsOfCut, withMarkupMeasure } from "@/lib/cards/styled-line";
+import type { MarkupSegment } from "@/lib/cards/text-markup";
 import { slotFace } from "@/lib/cards/type-faces";
 import type { CardOrientation } from "@/lib/cards/typography";
 
@@ -124,6 +127,9 @@ export function fitDetachedCostTitle(
   layout: Pick<FrameProfile, "title" | "costRect" | "costSizePct">,
   title: string,
   cost: string | null | undefined,
+  /** The name's markup (lib/cards/styled-line.ts bandSegments): its slant
+   *  is measured with it. Null / absent: the plain name, as ever. */
+  segments?: readonly MarkupSegment[] | null,
 ): DetachedCostTitle | null {
   const widthPct = detachedCostTitleWidthPct(layout, cost);
   if (widthPct === null) return null;
@@ -131,13 +137,16 @@ export function fitDetachedCostTitle(
   const name = title.trim();
   // Measured in the slot's own face (TODO 4.8.0).
   const metrics: Metrics = { letterSpacingEm: slot.letterSpacingEm, uppercase: slot.uppercase, face: slotFace(slot).metricsId };
+  const measure = withMarkupMeasure((s) => displayTextWidthEm(s, metrics), segments, bandMarkupOptions(slot));
   const sizePct = fitSingleLineSizePct({
     text: name,
     rect: { ...slot.rect, widthPct: widthPct * 100 },
     baseSizePct: slot.sizePct,
-    textWidthEm: displayTextWidthEm(name, metrics) * TITLE_FIT_HEADROOM,
+    textWidthEm: measure(name) * TITLE_FIT_HEADROOM,
   });
-  const text = truncateToEm(name, widthPct / (sizePct * TITLE_FIT_HEADROOM), metrics);
+  const text = segments
+    ? truncateDisplayLine(name, widthPct / (sizePct * TITLE_FIT_HEADROOM), measure)
+    : truncateToEm(name, widthPct / (sizePct * TITLE_FIT_HEADROOM), metrics);
   return { text, widthPct, sizePct };
 }
 
@@ -245,9 +254,15 @@ export function fitTitleBand(
   title: string,
   cost: string | null | undefined,
   orientation: CardOrientation = "portrait",
+  /** The name's markup (lib/cards/styled-line.ts bandSegments: its `*…*`
+   *  spans, the words `title`'s): measured as both renderers draw it — the
+   *  slant's lean past the last letter and between a slanted and an
+   *  upright piece of a word — so a styled name never meets the cost. Null
+   *  / absent: the plain name, exactly as before. */
+  segments?: readonly MarkupSegment[] | null,
 ): DetachedCostTitle | null {
   const drawn = cost?.trim() ? cost : null;
-  if (layout.title.fit !== "measured") return drawn ? fitDetachedCostTitle(layout, title, drawn) : null;
+  if (layout.title.fit !== "measured") return drawn ? fitDetachedCostTitle(layout, title, drawn, segments) : null;
   const slot = layout.title;
   const name = title.trim();
   const metrics: Metrics = { letterSpacingEm: slot.letterSpacingEm, uppercase: slot.uppercase, face: slotFace(slot).metricsId };
@@ -256,10 +271,14 @@ export function fitTitleBand(
   // A small-caps name (TextSlot.smallCaps, TODO 4.53) is measured as it is
   // drawn: its runs, the lower-case letters as small capitals.
   const smallCapEm = slot.smallCaps;
-  const measure = (s: string) =>
-    (smallCapEm
-      ? smallCapsWidthEm(s, { smallCapEm, letterSpacingEm: slot.letterSpacingEm, face: metrics.face })
-      : displayTextWidthEm(s, metrics)) * headroom;
+  const smallCapsOptions = smallCapEm ? { smallCapEm, letterSpacingEm: slot.letterSpacingEm, face: metrics.face } : null;
+  const plain = (s: string) =>
+    (smallCapsOptions ? smallCapsWidthEm(s, smallCapsOptions) : displayTextWidthEm(s, metrics)) * headroom;
+  const measure = !segments
+    ? plain
+    : smallCapsOptions
+      ? (s: string) => plain(s) + smallCapsStyledExtraEm(segmentsOfCut(segments, s), smallCapsOptions)
+      : withMarkupMeasure(plain, segments, bandMarkupOptions(slot));
   const nameEm = measure(name);
   const floor = measuredLineFloorPct(orientation);
   // However long the cost, the name keeps a few letters at the floor — at

@@ -63,6 +63,10 @@ export const IMPORT_SETTLE_GESTURES = [
 
 export const IMPORT_BASELINE_KEYS = [
   "title",
+  // Italic text's display twins (migration 0219): a styled name or
+  // subtypes is an edit of the import.
+  "title_markup",
+  "subtypes_markup",
   "nickname",
   "cost",
   "color_identity",
@@ -112,6 +116,8 @@ export const NOT_COMPARED_FORM_KEYS = [
 /** A second face is compared whole (its colour, crop and body too). */
 export const IMPORT_BASELINE_BACK_KEYS = [
   "title",
+  "title_markup",
+  "subtypes_markup",
   "cost",
   "card_type",
   "supertype",

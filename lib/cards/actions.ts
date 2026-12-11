@@ -1,6 +1,14 @@
 "use server";
 
 import { withPrintedTypes, withPrintedTypesUpdate } from "@/lib/cards/type-line-field";
+import {
+  ITALIC_TWINS_UNAVAILABLE_CODE,
+  ITALIC_TWINS_UNAVAILABLE_MESSAGE,
+  isMissingTwinColumn,
+  withItalicStamp,
+  withMarkupTwins,
+  withMarkupTwinsUpdate,
+} from "@/lib/cards/markup-twins";
 import { withPrintTypography, withPrintTypographyUpdate, type TypographyPayload } from "@/lib/validation/print-typography";
 import { revalidatePath } from "next/cache";
 import { addCardAiFields, inheritedAiParts, verifiedAiClaims } from "@/lib/cards/ai-provenance-server";
@@ -369,7 +377,9 @@ async function createCard(
   // from the one the card builds by itself.
   // … and no text at all for a field sent blank (withBlankTexts: NULL in
   // the row, never the empty string).
-  let data = withPrintedTypes(withPrintTypography(withEmblemShape(withBlankTexts(parsed.data, undefined))));
+  // … and its italic name / subtypes (display twins, migration 0219) only
+  // while each holds a span and strips to its column (markup-twins.ts).
+  let data = withMarkupTwins(withPrintedTypes(withPrintTypography(withEmblemShape(withBlankTexts(parsed.data, undefined)))));
 
   // An admin's frame preview (TODO 2.3): the creator's admin preview mode
   // asks for it, the server decides — only an admin (from the profile,
@@ -660,6 +670,10 @@ async function createCard(
     // The nickname (TODO 6.3, migration 0141): only a card that has one
     // names the column.
     ...(data.nickname ? { nickname: data.nickname } : {}),
+    // Italic text's display twins (migration 0219): only a card whose name
+    // / subtypes hold a span names the column.
+    ...(data.title_markup ? { title_markup: data.title_markup } : {}),
+    ...(data.printed_subtypes ? { printed_subtypes: data.printed_subtypes } : {}),
     subtypes: data.subtypes,
     tags: data.tags ?? [],
     rarity: data.rarity ?? null,
@@ -711,6 +725,12 @@ async function createCard(
     collector_number: data.collector_number ?? null,
     ...(data.lang !== undefined ? { lang: data.lang } : {}),
   };
+  // The italic stamp (lib/cards/markup-twins.ts withItalicStamp): a row
+  // whose rules areas / Types words hold a span says it was saved as italic
+  // text, so migration 0219 — should it reach the database after this save
+  // — never flags it literal. Never on a card without a span. Before the
+  // fingerprint, which hashes the row as stored.
+  insert.frame_style = withItalicStamp(insert.frame_style as Record<string, unknown> | null, insert) as CardInsert["frame_style"];
   // Import provenance (TODO DK2.5, migration 0144; insert-only): the source
   // printing, and the fingerprint of THIS row when the creator says it is
   // still the import's (lib/cards/import-provenance.ts). Named only for a
@@ -772,6 +792,11 @@ async function createCard(
   const mediaField = mediaUrlViolationField(error?.message);
   if (mediaField) {
     return { ok: false, fieldErrors: { [mediaField]: MEDIA_URL_NOT_ALLOWED_MESSAGE } };
+  }
+  // A styled name / subtypes on a database migration 0219 has not reached
+  // yet (lib/cards/markup-twins.ts): said, never saved without them.
+  if (isMissingTwinColumn(error)) {
+    return { ok: false, code: ITALIC_TWINS_UNAVAILABLE_CODE, formError: ITALIC_TWINS_UNAVAILABLE_MESSAGE };
   }
   if (error || !row) {
     return {
@@ -946,6 +971,10 @@ async function updateCard(
   // The Types text (TODO 3b.16) as it will be stored: null when the line
   // typed is the line the card builds from its stored type words.
   data = withPrintedTypesUpdate(data, existing);
+  // Italic text's display twins (migration 0219) as they will be stored:
+  // a sent twin only while it is live, and a stored one a rename leaves
+  // stale cleared (markup-twins.ts).
+  data = withMarkupTwinsUpdate(data, existing);
 
   // An admin's frame preview (TODO 2.3) stays one: it is always private.
   // A card becomes one when an admin's preview-mode save moves it onto an
@@ -1150,6 +1179,10 @@ async function updateCard(
   // The nickname (TODO 6.3): the editor sends it only when the field
   // changed (an untouched card never names the column); null clears.
   if (data.nickname !== undefined) update.nickname = data.nickname || null;
+  // Italic text's display twins (migration 0219): named only when the edit
+  // sent one or renamed the card under a stored one (withMarkupTwinsUpdate).
+  if (data.title_markup !== undefined) update.title_markup = data.title_markup || null;
+  if (data.printed_subtypes !== undefined) update.printed_subtypes = data.printed_subtypes || null;
   if (data.card_type !== undefined) update.card_type = data.card_type ?? null;
   if (data.subtypes !== undefined) update.subtypes = data.subtypes;
   if (data.tags !== undefined) update.tags = data.tags;
@@ -1228,6 +1261,20 @@ async function updateCard(
       },
     );
     if (rewritten) update.frame_style = rewritten as CardUpdate["frame_style"];
+  }
+  // The italic stamp (withItalicStamp, as the create): judged by the texts
+  // the row holds after this edit; written only when it changes the stored
+  // frame_style — a card without a span, or already stamped / flagged, is
+  // untouched.
+  {
+    const style = (update.frame_style ?? existing.frame_style ?? null) as Record<string, unknown> | null;
+    const stamped = withItalicStamp(style, {
+      rules_text: update.rules_text !== undefined ? update.rules_text : existing.rules_text,
+      printed_types: update.printed_types !== undefined ? update.printed_types : existing.printed_types,
+      face_content: data.face_content !== undefined ? data.face_content : existing.face_content,
+      back_face: data.back_face !== undefined ? data.back_face : existing.back_face,
+    });
+    if (stamped !== style) update.frame_style = stamped as CardUpdate["frame_style"];
   }
   if (data.visibility !== undefined) update.visibility = data.visibility;
   // The back face's gate (TODO 5.2, lib/cards/dfc-gate.ts), on the card as
@@ -1529,6 +1576,10 @@ async function updateCard(
   // Migration 0156: moderation hid the card after the read above.
   if (isModerationLockViolation(error)) {
     return { ok: false, code: "MODERATION_LOCKED", formError: MODERATION_LOCK_REFUSED };
+  }
+  // A styled name / subtypes before migration 0219 (as the create).
+  if (isMissingTwinColumn(error)) {
+    return { ok: false, code: ITALIC_TWINS_UNAVAILABLE_CODE, formError: ITALIC_TWINS_UNAVAILABLE_MESSAGE };
   }
   if (error || !row) {
     return {

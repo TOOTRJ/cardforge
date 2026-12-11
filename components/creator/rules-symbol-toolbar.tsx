@@ -6,6 +6,8 @@ import { offCardSuffix, tokenize } from "@/components/cards/mana-cost-glyphs";
 import { MORE_SYMBOLS_LABEL, MORE_SYMBOL_GROUPS, capitalized } from "@/lib/cards/more-symbols";
 import { cn } from "@/lib/utils";
 import { OWN_SYMBOLS_LABEL, ownSymbolToken, useOwnSymbols, type OwnSymbolChoice } from "@/components/cards/own-symbols";
+import { MarkupButton } from "@/components/creator/markup-button";
+import { MARKUP_TOGGLE } from "@/components/creator/pip-text-editor";
 
 // ---------------------------------------------------------------------------
 // RulesSymbolToolbar — one-click symbol insertion for the rules-text editor.
@@ -133,9 +135,10 @@ const WORD_BUTTON =
  * The words row (TODO 6.2): the card's own name as `~` — drawn as the name
  * its title bar prints (lib/cards/self-name.ts: the nickname where it shows,
  * a rename follows) — the "this creature" self-reference print uses since
- * 2024, and the keywords (lib/cards/keyword-reminders.ts), each with its
- * reminder text only when the maker ticks "with reminder text" (off by
- * default, remembered while the editor is open).
+ * 2024, the Italic button (italic text: the selected words in `*…*`), and
+ * the keywords (lib/cards/keyword-reminders.ts), each with its reminder
+ * text only when the maker ticks "with reminder text" (off by default,
+ * remembered while the editor is open).
  */
 function WordsRow({ selfReference, onInsert }: { selfReference: string; onInsert: (text: string) => void }) {
   const [withReminder, setWithReminder] = useState(false);
@@ -164,6 +167,13 @@ function WordsRow({ selfReference, onInsert }: { selfReference: string; onInsert
         >
           {selfReference}
         </button>
+        {/* Italic text (lib/cards/text-markup.ts), at the row's end: the
+            selected words in `*…*` — routed, as a symbol is, to the editor
+            the toolbar serves (pip-text-editor.tsx MARKUP_TOGGLE). */}
+        {/* Named for the field it acts on ("Italic, Rules text"): a step
+            can hold an Italic beside the Name, the Types and the Subtypes
+            too. */}
+        <MarkupButton kind="italic" onToggle={() => onInsert(MARKUP_TOGGLE)} field="Rules text" />
       </div>
       <details>
         <summary className="cursor-pointer list-none text-xs text-subtle transition-colors hover:text-muted [&::-webkit-details-marker]:hidden">

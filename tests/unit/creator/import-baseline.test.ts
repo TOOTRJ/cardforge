@@ -42,14 +42,17 @@ function imported(): FormValues {
 
 describe("every form key is a decision", () => {
   it("the front: compared or not, never both, none forgotten", () => {
-    const keys = Object.keys(defaultValuesFor(null, [{ id: "g" } as never])).sort();
+    // (Italic text's twins, migration 0219, are OPTIONAL form keys — absent
+    // on a card without italic words — and compared: a styled name is an
+    // edit of the import.)
+    const keys = [...Object.keys(defaultValuesFor(null, [{ id: "g" } as never])), "title_markup", "subtypes_markup"].sort();
     const classified = [...IMPORT_BASELINE_KEYS, ...NOT_COMPARED_FORM_KEYS];
     expect(new Set(classified).size).toBe(classified.length);
     expect([...classified].sort()).toEqual(keys);
   });
 
   it("the back face is compared whole", () => {
-    expect([...IMPORT_BASELINE_BACK_KEYS].sort()).toEqual(Object.keys(EMPTY_BACK_FACE).sort());
+    expect([...IMPORT_BASELINE_BACK_KEYS].sort()).toEqual([...Object.keys(EMPTY_BACK_FACE), "title_markup", "subtypes_markup"].sort());
   });
 
   it("what isn't compared is what isn't the card (and the source, compared on its own)", () => {

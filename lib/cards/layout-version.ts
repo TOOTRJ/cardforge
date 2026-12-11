@@ -1,5 +1,6 @@
 import { hasZeroedKernPair } from "@/lib/cards/display-kerning";
 import { hasFlavorMarkup } from "@/lib/cards/flavor-markup";
+import { hasTextMarkup } from "@/lib/cards/text-markup";
 import { hasCustomSymbol } from "@/lib/symbols/symbol-token";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { buildTypeLine, displayLine, normalizeFrameTemplate } from "@/lib/cards/card-display";
@@ -1895,6 +1896,28 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            publishes nothing of what changed; the 5.11a way), and the
 //            other colours' ticks stay fresh.
 //            FUTURE_FOLLOWUPS_LAYOUT_VERSION below — the ONE constant.
+//   v81 — italic text (owner-approved 2026-12-10, user feedback;
+//            lib/cards/text-markup.ts): a `*…*` span SWITCHES its words' style
+//            — italic in upright text, upright inside italic text (reminder
+//            text, an ability word, the nickname plate's name) — in the rules
+//            areas (rules, a walker's / saga's / station's rows, a back's or
+//            second part's rules: lib/cards/rules-text.ts) and on the type
+//            line's Types words; a name's and the subtypes' styled DISPLAY
+//            TWINS (cards.title_markup / printed_subtypes, migration 0219)
+//            draw SLANTED on the display face (lib/cards/styled-line.ts) and
+//            in MPlantin's italic on a body-face band. Both renderers, at
+//            once. Migration 0219 flags every stored card whose rules areas
+//            or Types words held a span (`frame_style.markup: "literal"`: its
+//            stars print as typed, lib/cards/markup-card.ts
+//            withLiteralMarkup); every other card bakes byte-identical (a
+//            line with no span is the items / string it always was; the
+//            visual gate holds every case still). Card-scoped to the display
+//            TWINS alone (italicTextChanged — no stored card has one, the
+//            columns are new): never a rules-area span, so the sweep never
+//            draws a stored card's stars italic, even on a database 0219 has
+//            not reached yet — it re-bakes nothing (it stamps). An ADDITION: "sweep" only for its bookkeeping, never a
+//            badge (owner Q4). Verification-neutral: no slot, master or plate
+//            moves. ITALIC_TEXT_LAYOUT_VERSION below — the ONE constant.
 // ---------------------------------------------------------------------------
 
 /** The Lord of the Rings scroll showcase re-sourced from Card Conjurer
@@ -2275,7 +2298,14 @@ export const FUTURE_FOLLOWUPS_LAYOUT_VERSION = 80;
 /** v80's templates, card-scoped by v80Changed. Frozen with v80. */
 export const V80_FUTURE_TEMPLATES: readonly string[] = ["future", "futureland"];
 
-export const CARD_LAYOUT_VERSION = FUTURE_FOLLOWUPS_LAYOUT_VERSION;
+/** Italic text (`*…*`, lib/cards/text-markup.ts; owner-approved 2026-12-10):
+ *  ITS version lives here alone — CARD_LAYOUT_VERSION, the card scope, the
+ *  rollout and the verification list read this constant — so a bump that
+ *  merges first moves it in one place (this constant and the test's `V` move
+ *  together). Frozen once it ships. */
+export const ITALIC_TEXT_LAYOUT_VERSION = 81;
+
+export const CARD_LAYOUT_VERSION = ITALIC_TEXT_LAYOUT_VERSION;
 
 /** The first layout whose stored bakes are ROUND (v31, TODO 3.26). An older
  *  stamp — or a null one, whose bake may predate it — is a square bake with
@@ -2776,6 +2806,7 @@ export const VERIFICATION_NEUTRAL_VERSIONS: readonly number[] = [
   LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION,
   CASE_SEE_THROUGH_C_LAYOUT_VERSION,
   FUTURE_FOLLOWUPS_LAYOUT_VERSION,
+  ITALIC_TEXT_LAYOUT_VERSION,
 ];
 
 /** TEMPLATE_SCOPED_VERSIONS with VERIFICATION_TEMPLATE_SCOPES laid over it
@@ -2811,6 +2842,10 @@ export type ScopeCard = {
   supertype?: string | null;
   /** v72: the type words as the maker typed them (TODO 3b.16). */
   printed_types?: string | null;
+  /** v81: the name's and the subtypes' styled display twins (migration
+   *  0219). */
+  title_markup?: string | null;
+  printed_subtypes?: string | null;
   /** v72: the artist credit (set in the display face on most footers). */
   artist_credit?: string | null;
   card_type?: string | null;
@@ -3080,6 +3115,40 @@ function v61Changed(card: ScopeCard): boolean {
   if (card.back_face === undefined) return true;
   const back = card.back_face && typeof card.back_face === "object" ? (card.back_face as Record<string, unknown>) : null;
   return drawn(back?.cost);
+}
+
+/**
+ * v81 — italic text (lib/cards/text-markup.ts): the cards the platform owes a
+ * re-bake — those with a styled DISPLAY TWIN (a name or subtypes, the
+ * front's or its back face's: cards.title_markup / printed_subtypes, which
+ * only this layout's code writes). Read wider than drawn: a stale twin
+ * re-bakes to the same pixels.
+ *
+ * A span in the rules areas or the Types words is NOT in scope, flagged or
+ * not, although the renderer draws an unflagged one italic now:
+ *
+ *   * every stored card with one is flagged by migration 0219 (its stars
+ *     print as typed) — none would change;
+ *   * the sweep must never be what draws a stored card's stars italic: on a
+ *     database 0219 has not reached yet (Supabase's runner lags or fails
+ *     silently, docs/ENVIRONMENTS.md §4) such a card is not flagged YET, and
+ *     a re-bake then would be one 0219 cannot undo (owner Q2: no stored card
+ *     changes its look);
+ *   * a card the OLD deployment saved with a span after 0219 ran (the deploy
+ *     gap) keeps the bake it was given, stars as typed, until its owner's
+ *     next save — the PR's known limit.
+ *
+ * So on every database the sweep re-bakes only a twin's card (none at merge:
+ * the columns are new, and this code bakes every card it saves at v81) and
+ * stamps the rest. A row that doesn't carry a twin column (or the back face)
+ * → affected, as every scope reads a column it can't see (the readers'
+ * selectBakeColumns / selectScopeColumns give a missing late column as NULL).
+ */
+export function italicTextChanged(card: ScopeCard): boolean {
+  if (card.title_markup === undefined || card.printed_subtypes === undefined || card.back_face === undefined) return true;
+  const back = card.back_face && typeof card.back_face === "object" ? (card.back_face as Record<string, unknown>) : null;
+  const text = (value: unknown) => (typeof value === "string" ? value : null);
+  return [card.title_markup, card.printed_subtypes, text(back?.title_markup), text(back?.printed_subtypes)].some((t) => hasTextMarkup(t));
 }
 
 /**
@@ -3779,6 +3848,10 @@ export const VERSION_SCOPES: Readonly<Record<number, (card: ScopeCard) => boolea
   // (the template scope), a land painting one colour, or a colourless card
   // that is no artifact on the spell frame — v80Changed.
   [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: v80Changed,
+  // v81 — italic text: on any template, a card with a styled display twin
+  // (a name or subtypes) — italicTextChanged. Never a rules-area span: the
+  // sweep must not draw a stored card's stars italic (migration 0219).
+  [ITALIC_TEXT_LAYOUT_VERSION]: italicTextChanged,
 };
 
 /**
@@ -3908,6 +3981,7 @@ function pendingVersions(
 export type RolloutPolicy = "sweep" | "opt-in";
 
 export const VERSION_ROLLOUT: Readonly<Record<number, RolloutPolicy>> = {
+  [ITALIC_TEXT_LAYOUT_VERSION]: "sweep", // italic text (`*…*` spans, owner-approved 2026-12-10): an ADDITION that changes no stored card — migration 0219 flags every stored card whose rules areas or Types words held a span (its stars keep printing as typed). Card-scoped to the display twins alone (italicTextChanged: none stored at merge), so on ANY database — 0219 applied or not yet — the sweep stamps and re-bakes nothing. "sweep", not "opt-in": an opt-in bump badges, and a new opt-in version re-notifies every owner still holding a v22 newer look (render-update-notify keys on latestOptInVersion); never a badge
   [CASE_SEE_THROUGH_C_LAYOUT_VERSION]: "sweep", // the see-through colourless Case MKM #1 prints (4.5e PR 3) where `case/c` was the artifact frame standing in — ticked on production at v78 on the stand-in (that tick publishes nothing now), no public or unlisted Class / Case card at merge: the visual gate records the master swap as a bump; re-bakes a colourless Case only
   [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: "sweep", // the Future Sight frame's follow-ups (TODO 4.15b / 4.15c, #882): the land in one colour (Dryad Arbor's build) where futureland w u b r g drew the plain land, and the lilac see-through frame for a colourless non-artifact on future where c drew the artifact frame — a correction of looks production had ticked by eye on their stand-ins (2026-12-07, v78), card-scoped (v80Changed); no public or unlisted card on either at merge; the owner signs off the before / after (the PR's sheets) — never a badge
   [MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION]: "sweep", // the MH2 sketch walker's own white loyalty badges (print's, the M15 badges inverted; owner 2026-12-05) where it drew the M15 set's dark ones — template-scoped to mh2sketchpw, which no card is saved on at merge (never ticked before it: an unticked frame saves no card), so the sweep re-bakes nothing; never a badge

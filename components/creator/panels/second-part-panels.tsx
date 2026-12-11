@@ -38,6 +38,7 @@
 // Identity step above the type line they feed.
 
 import { TypesField } from "@/components/creator/types-field";
+import { FlavorMarkupField, MarkupTwinField } from "@/components/creator/markup-fields";
 import { Controller, useController, useFormContext, useWatch } from "react-hook-form";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { parseSubtypes } from "@/lib/creator/card-fields";
@@ -46,6 +47,7 @@ import { ChipGroup } from "@/components/ui/chip-group";
 import { ManaCostPicker } from "@/components/cards/mana-cost-picker";
 import { RulesSymbolToolbar } from "@/components/creator/rules-symbol-toolbar";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
+import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import { FuseBarNote } from "@/components/creator/fuse-bar-note";
 import {
   PipTextEditor,
@@ -139,7 +141,12 @@ export function SecondPartIdentityFields({
 
   return (
     <>
-      <FieldGroup
+      {/* Required-ness is enforced by the form resolver
+          (lib/creator/form-schema.ts, gated on has_back_face and the
+          draft policy in lib/cards/second-face-name.ts) — register-level
+          rules are ignored once a resolver is set. The field is a view of
+          the name's words and its italic twin (MarkupTwinField). */}
+      <MarkupTwinField
         label="Title"
         showFace
         helper={
@@ -148,18 +155,11 @@ export function SecondPartIdentityFields({
             : `The name printed on ${partWords.phrase}. ${SECOND_FACE_NAME_HINT}`
         }
         error={errors.back_face?.title?.message}
-      >
-        {/* Required-ness is enforced by the form resolver
-            (lib/creator/form-schema.ts, gated on has_back_face and the
-            draft policy in lib/cards/second-face-name.ts) — register-level
-            rules are ignored once a resolver is set. */}
-        <input
-          {...register("back_face.title")}
-          placeholder={partWords.namePlaceholder}
-          className={inputClass(Boolean(errors.back_face?.title))}
-          autoComplete="off"
-        />
-      </FieldGroup>
+        paths={{ text: "back_face.title", twin: "back_face.title_markup" }}
+        kind="name"
+        placeholder={partWords.namePlaceholder}
+        className={inputClass(Boolean(errors.back_face?.title))}
+      />
 
       {/* The part's card type: the nine chips, full width (beside another
           field their labels ran into each other — TODO 5.14). None on a
@@ -192,18 +192,15 @@ export function SecondPartIdentityFields({
       {sharedTypeLine ? null : (
       <div className="grid gap-4 sm:grid-cols-2" data-testid="second-part-type-line-fields">
         <TypesField face="back" />
-        <FieldGroup
+        <MarkupTwinField
           label="Subtypes"
           helper="Comma-separated."
           error={errors.back_face?.subtypes_text?.message}
-        >
-          <input
-            {...register("back_face.subtypes_text")}
-            placeholder="Human, Wizard"
-            className={inputClass(Boolean(errors.back_face?.subtypes_text))}
-            autoComplete="off"
-          />
-        </FieldGroup>
+          paths={{ text: "back_face.subtypes_text", twin: "back_face.subtypes_markup" }}
+          kind="subtypes"
+          placeholder="Human, Wizard"
+          className={inputClass(Boolean(errors.back_face?.subtypes_text))}
+        />
       </div>
       )}
       {sharedTypeLine ? (
@@ -356,6 +353,7 @@ export function SecondPartRulesField({
           <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReferenceFor(backType, parseSubtypes(backSubtypes ?? ""))} />
           {/* A card stored with a literal ~ (TODO 6.2): the switch here too. */}
           <SelfNameLiteralNote texts={[backRulesField.value]} />
+          <MarkupLiteralNote texts={[backRulesField.value]} />
           {/* The fuse dress (TODO 4.7's fuse, Q3): the same note as the
               first half's — the bar is the card's. */}
           <FuseBarNote />
@@ -383,18 +381,18 @@ export function SecondPartRulesField({
 
 export function SecondPartFlavorField() {
   const {
-    register,
     formState: { errors },
   } = useFormContext<FormValues>();
   return (
-    <FieldGroup label="Flavor text" error={errors.back_face?.flavor_text?.message} helper={FLAVOR_MARKUP_HINT}>
-      <textarea
-        {...register("back_face.flavor_text")}
-        placeholder="Optional."
-        rows={2}
-        className={textareaClass(false)}
-      />
-    </FieldGroup>
+    <FlavorMarkupField
+      label="Flavor text"
+      error={errors.back_face?.flavor_text?.message}
+      helper={FLAVOR_MARKUP_HINT}
+      path="back_face.flavor_text"
+      placeholder="Optional."
+      rows={2}
+      className={textareaClass(false)}
+    />
   );
 }
 

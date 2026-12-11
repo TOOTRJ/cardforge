@@ -1,6 +1,7 @@
 // ---------------------------------------------------------------------------
-// The bake's column list across the deploys of migrations 0137 and 0141
-// (TODO 3b.16 `printed_types`, TODO 6.3 `nickname`).
+// The bake's column list across the deploys of migrations 0137, 0141 and
+// 0219 (TODO 3b.16 `printed_types`, TODO 6.3 `nickname`, italic text's
+// `title_markup` / `printed_subtypes`).
 //
 // BAKE_SELECT_COLUMNS names both. On a merge Vercel builds while Supabase
 // applies the migration, and Supabase's runner sometimes fails silently
@@ -24,7 +25,7 @@ import { BAKE_SELECT_COLUMNS } from "@/lib/cards/bake-core";
 import type { ScopeCard } from "@/lib/cards/layout-version";
 
 /** The bake's columns a database may not have yet, newest last. */
-const LATE_COLUMNS = ["printed_types", "nickname"] as const;
+const LATE_COLUMNS = ["printed_types", "nickname", "title_markup", "printed_subtypes"] as const;
 type LateColumn = (typeof LATE_COLUMNS)[number];
 
 const COLUMN_0137: LateColumn = "printed_types";
@@ -57,17 +58,34 @@ export function isMissing0137Column(error: { code?: string | null; message?: str
  * Runs a read of the bake's columns: `run` is given BAKE_SELECT_COLUMNS and,
  * only while the database answers that one of the late columns does not
  * exist, is run again without it (each late column dropped at most once).
+ * The rows it then returns carry every dropped column as NULL — what such a
+ * database holds, and what its bake prints. Never absent: the automatic
+ * re-bake judges these very rows against the card-scoped bumps
+ * (rebakeVerdictFor), and a scope function reads an absent column as "can't
+ * judge → affected" — v81's italicTextChanged would have re-baked every
+ * public card on a database 0219 had not reached.
  */
-export async function selectBakeColumns<R extends { error: { code?: string | null; message?: string | null } | null }>(
+export async function selectBakeColumns<R extends { data?: unknown; error: { code?: string | null; message?: string | null } | null }>(
   run: (columns: string) => PromiseLike<R>,
 ): Promise<R> {
   const dropped: LateColumn[] = [];
   let result = await run(BAKE_SELECT_COLUMNS);
   for (;;) {
     const missing = missingLateColumn(result.error);
-    if (!missing || dropped.includes(missing)) return result;
+    if (!missing || dropped.includes(missing)) break;
     dropped.push(missing);
     result = await run(columnsWithout(dropped));
+  }
+  if (dropped.length && !result.error) withDroppedAsNull(result.data, dropped);
+  return result;
+}
+
+/** Each row of a read (a list, or `.single()`'s one row) given every dropped
+ *  late column as NULL. */
+function withDroppedAsNull(data: unknown, dropped: readonly LateColumn[]): void {
+  const rows = Array.isArray(data) ? data : data && typeof data === "object" ? [data] : [];
+  for (const row of rows as Record<string, unknown>[]) {
+    if (row && typeof row === "object") for (const column of dropped) if (!(column in row)) row[column] = null;
   }
 }
 
@@ -92,6 +110,7 @@ export async function selectBakeColumns<R extends { error: { code?: string | nul
 export const SCOPE_CARD_COLUMNS = [
   "rarity", "set_icon_url", "set_icon_code", "frame_style", "color_identity", "art_url",
   "title", "nickname", "supertype", "printed_types", "artist_credit", "card_type", "subtypes",
+  "title_markup", "printed_subtypes",
   "power", "toughness", "loyalty", "defense", "back_face", "rules_text", "flavor_text",
   "face_content", "cost", "art_position",
 ] as const satisfies readonly (keyof ScopeCard)[];
@@ -117,8 +136,6 @@ export async function selectScopeColumns<R extends { data: unknown; error: { cod
     dropped.push(missing);
     result = await run(columns());
   }
-  if (dropped.length && !result.error && Array.isArray(result.data)) {
-    for (const row of result.data as Record<string, unknown>[]) for (const column of dropped) row[column] = null;
-  }
+  if (dropped.length && !result.error) withDroppedAsNull(result.data, dropped);
   return result;
 }

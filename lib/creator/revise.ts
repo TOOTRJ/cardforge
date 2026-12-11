@@ -24,6 +24,8 @@ import type { ColorIdentity } from "@/types/card";
  *  is displayed read-only (LockedSummary) and never leaves the client. */
 export const REVISABLE_FIELDS = [
   "title",
+  // The name's italic twin (migration 0219): its STYLING, like the title.
+  "title_markup",
   // The nickname (TODO 6.3): a printed name like the title.
   "nickname",
   // The PRINTED words of the type line (TODO 3b.16, owner 2026-10-09: "an
@@ -88,6 +90,7 @@ export function isRevisableField(name: string): name is RevisableField {
  *  REVISABLE_FIELDS. */
 export const REVISABLE_PAYLOAD_KEYS = [
   "title",
+  "title_markup",
   "nickname",
   "printed_types",
   "rarity",
@@ -215,6 +218,9 @@ export function frameAnatomyPatchFor(
   // CARDNAME / `~` (TODO 6.2): a flagged card (migration 0142) whose owner
   // switched the name on — the form dropped the key; one way only.
   if (storedStyle.selfName === "literal" && values.frame_style.selfName !== "literal") patch.selfName = "name";
+  // Italic text (migration 0219): a flagged card whose owner switched the
+  // markup on — the form dropped the key; one way only.
+  if (storedStyle.markup === "literal" && values.frame_style.markup !== "literal") patch.markup = "italic";
   const pair = twoColorPairOf(values.color_identity);
   if (pair && values.frame_style.twoColor === true && !twoColorPairOf(stored.color_identity)) {
     patch.twoColor = true;

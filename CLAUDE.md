@@ -2860,6 +2860,69 @@ Rules and gotchas:
   sweep's scope, mirrored by the owner's SQL). Any other star is printed;
   rules text has no markup. Print typography never converts a star and
   reads a quote through them.
+- Italic text (layout v81, migration 0219; owner-approved 2026-12-10): ONE
+  markup, `*…*`, ONE module, `lib/cards/text-markup.ts` — flavour's v71 pair
+  (balanced, one line, nearest star, a non-space non-star inside each edge)
+  plus, in every field but flavour, a letter or digit inside (`*/*`, `X * Y`,
+  `**` print as typed); a `{…}` symbol and `~` are letters, a symbol never a
+  delimiter (`{*CODE}`); its spaces are ONE explicit class both TS and SQL
+  read (`MARKUP_SPACE_CLASS`: JS's `\s` + NEL — never `\s` /
+  `[[:space:]]` there). A span SWITCHES the style: italic in upright text,
+  upright in reminder text / an ability word / flavour / the nickname
+  plate's name.
+  BEHAVIOUR NEVER SEES A STAR: rules, flavour, rows and the Types words
+  (`printed_types`, display only) keep their spans inline and every plain
+  reader strips them (`stripTextMarkup` / `plainRulesText`: the card page's
+  details, meta and JSON-LD, search's vector, tags, keywords, tokens,
+  exports, the AI's reading, the profanity detector — restyling a word is
+  no edit of it; `typeLineWords` /
+  `buildTypeLine` and the Types derivations read the words, the renderers
+  `buildTypeLineMarkup`); the NAME and the SUBTYPES never hold one — their
+  styled forms are DISPLAY TWINS (`cards.title_markup`,
+  `cards.printed_subtypes`, the same keys in `back_face`), stored only while
+  they hold a span AND strip to their column (`twinMarkup`,
+  `lib/cards/markup-twins.ts` in both actions: a stale twin is dropped,
+  never drawn; a rename clears one) — never read a twin for behaviour, never
+  write one past those helpers; the behavioural columns themselves
+  (`subtypes`, `supertype`-built words) print their stars as typed
+  (`buildTypeLineMarkup`'s literalStars). The creator's Name / Subtypes
+  fields are VIEWS of the words and the twin
+  (`components/creator/markup-fields.tsx`); the I button
+  (`markup-button.tsx`: NAMED for its field — "Italic, Title", "Italic,
+  Rules text", flavour's "Upright, Flavor text" — aria-keyshortcuts, the
+  field's focus kept; a keyboard press
+  reads the selection the field had BEFORE its blur's typography —
+  `lib/creator/selection-map.ts`) and Ctrl / ⌘ I in that field only — the
+  rules toolbar's routes through `insertToken(MARKUP_TOGGLE)` into the box
+  the maker was LAST in (`use-focused-box.ts` in every multi-box editor);
+  a mode's list mark stays outside the stars.
+  The display face has no italic: a styled run is SLANTED
+  (`lib/cards/styled-line.ts`: `skewX` at SLANT_TAN 0.21, Satori's two
+  decimals, about the baseline; runs at explicit KERNED widths —
+  `lib/cards/display-kern-metrics.ts`, generated — a correction before an
+  upright letter, the lean as the row's right margin) and EVERY fit of a
+  band line counts it (`withMarkupMeasure`: the name, the type line, a
+  second face's bars, the nickname plate, small caps); a body-face band
+  (1993 / 1997 / 2003 type lines, the plate) uses MPlantin's real italic. A
+  line with no span draws its plain string as ever. Stored cards keep their
+  look: 0219 flagged every card whose rules areas or Types words held a
+  span (`frame_style.markup: "literal"` → `withLiteralMarkup`, every star
+  as LITERAL_STAR; the editor's one switch "Print *…* as italic", an edit's
+  `frame_anatomy.markup: "italic"`; the flag moves no `updated_at`), and
+  both card actions STAMP `markup: "italic"` on any row they write whose
+  rules areas / Types words hold a span (`withItalicStamp`,
+  `lib/cards/markup-twins.ts`: never on a card without one) so 0219, should
+  it run after a save of this code, skips it; `~`
+  draws the PLAIN name with its stars literal (`withSelfNames`). v81's card
+  scope is the display TWINS alone (`italicTextChanged`): a rules-area span
+  is never what the sweep draws italic, so a database 0219 has not reached
+  re-bakes nothing — and `selectBakeColumns` hands a missing late column on
+  as NULL (an ABSENT one reads "affected" to every scope); so do the
+  exact-copy reads (`selectExactCopyColumns`) and the download's
+  `hasServableStoredRender`, and a twin save on such a database is refused
+  in words (`ITALIC_TWINS_UNAVAILABLE`), never saved without it. The import fingerprint is v2 (the twins), a
+  stored v1 still matching a card with none. `docs/FRAMES.md` "Italic
+  text".
 - The display face is Beleren Bold P1.01 with its 21 collision-guard kerns
   (K→y, R→j, f→l, f→i…) at 0 (layout v72; print sets them tight): the pairs
   are DATA in `lib/cards/display-kerning.ts`, written into BOTH

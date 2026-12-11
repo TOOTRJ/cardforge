@@ -44,6 +44,14 @@ const row = (template: string, colors: string[], version = V - 1) => ({
   card_type: "enchantment",
   color_identity: colors,
   rules_text: "When this Case enters, draw a card.\nTo solve — You control three artifacts.\nSolved — Scry 1.",
+  // The columns a later any-template card scope reads (v81, italic text:
+  // the rules areas, the Types words, the display twins) — as a stored row
+  // carries them, none holding italic words.
+  face_content: null,
+  back_face: null,
+  printed_types: null,
+  title_markup: null,
+  printed_subtypes: null,
 });
 
 describe(`v${V} — the see-through colourless Case`, () => {

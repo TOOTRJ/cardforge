@@ -23,6 +23,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExtern
 import { useFormContext, useWatch, type UseFormReturn } from "react-hook-form";
 import { RulesSymbolToolbar } from "@/components/creator/rules-symbol-toolbar";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
+import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { PipTextEditor, type PipTextEditorHandle } from "@/components/creator/pip-text-editor";
 import { FieldGroup, inputClass, textareaClass, useFaceLabel } from "@/components/creator/field-group";
@@ -294,6 +295,7 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, context, openedR
           <div className="flex flex-col gap-2">
             <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReferenceFor(cardType, parseSubtypes(subtypesText ?? ""))} />
             <SelfNameLiteralNote texts={[rulesText]} />
+            <MarkupLiteralNote texts={[rulesText]} />
             <PipTextEditor
               ref={(handle) => {
                 rulesTextRef.current = handle;

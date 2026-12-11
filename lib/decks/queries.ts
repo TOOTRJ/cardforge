@@ -648,7 +648,7 @@ export const DECK_PAGE_CARD_COLUMNS = [
 ] as const;
 
 /** The page's columns a database may not have yet, by migration (0137,
- *  0141, 0144, 0156): PostgREST answers a select naming one with 42703, and the
+ *  0141, 0144, 0156, 0219): PostgREST answers a select naming one with 42703, and the
  *  read runs again without that migration's columns — the row then reads as
  *  such a database's `*` does. Remove each once its migration is on
  *  production and on dev. */
@@ -657,6 +657,7 @@ const DECK_PAGE_LATE_COLUMNS: readonly (readonly string[])[] = [
   ["nickname"],
   ["import_scryfall_id", "import_fingerprint"],
   ["moderation_hidden_at"],
+  ["title_markup", "printed_subtypes"],
 ];
 
 type PageColumn = (typeof DECK_PAGE_CARD_COLUMNS)[number];

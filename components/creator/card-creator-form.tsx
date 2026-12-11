@@ -414,6 +414,7 @@ import {
   watermarkFormValuesFromValue,
 } from "@/lib/creator/card-fields";
 import { EMPTY_BACK_FACE, type FormValues } from "@/lib/creator/form-types";
+import { printedSubtypesOut, titleMarkupOut } from "@/lib/creator/markup-fields";
 import {
   IMPORT_SETTLE_CAP_MS,
   IMPORT_SETTLE_GESTURES,
@@ -1370,6 +1371,17 @@ export function CardCreatorForm({
   }));
   if (nicknameBaseline.key !== resetKey) {
     setNicknameBaseline({ key: resetKey, text: (defaults.nickname ?? "").trim() });
+  }
+  // The name's italic twin the ROW holds as far as this form knows (italic
+  // text, migration 0219) — the nickname's rule: an edit sends it only when
+  // it differs (null when the styling was taken off), so a card without one
+  // never carries the key, and it follows a save of this session.
+  const [titleMarkupBaseline, setTitleMarkupBaseline] = useState(() => ({
+    key: resetKey,
+    text: titleMarkupOut(defaults.title, defaults.title_markup),
+  }));
+  if (titleMarkupBaseline.key !== resetKey) {
+    setTitleMarkupBaseline({ key: resetKey, text: titleMarkupOut(defaults.title, defaults.title_markup) });
   }
   // A remix's one nickname clear (owner N3, "Clear once"): spent by the
   // first rename — by hand (clearRemixNicknameOnRename), an idea or a fill.
@@ -5606,6 +5618,15 @@ export function CardCreatorForm({
             ? { printed_types: values.back_face.printed_types.trim() }
             : {}),
           subtypes: parseSubtypes(values.back_face.subtypes_text),
+          // The face's italic name / subtypes (back_face's display twins,
+          // migration 0219): only while live — a face without carries
+          // neither key.
+          ...(titleMarkupOut(values.back_face.title, values.back_face.title_markup)
+            ? { title_markup: titleMarkupOut(values.back_face.title, values.back_face.title_markup) as string }
+            : {}),
+          ...(printedSubtypesOut(values.back_face.subtypes_markup, parseSubtypes(values.back_face.subtypes_text))
+            ? { printed_subtypes: printedSubtypesOut(values.back_face.subtypes_markup, parseSubtypes(values.back_face.subtypes_text)) as string }
+            : {}),
           rules_text: values.back_face.rules_text.trim() || undefined,
           flavor_text: values.back_face.flavor_text.trim() || undefined,
           power: values.back_face.power.trim() || undefined,
@@ -5769,9 +5790,26 @@ export function CardCreatorForm({
       : nicknameOut
         ? { nickname: nicknameOut }
         : {};
+    // Italic text's display twins (migration 0219, lib/creator/
+    // markup-fields.ts): the name's — a new card (a remix too) sends one
+    // only when it has one, an edit only when it differs from what the row
+    // holds (titleMarkupBaseline; null takes it off) — and the subtypes',
+    // a NEW card's only (an edit's subtypes are locked). A card without
+    // italic words never carries either key.
+    const titleMarkupNow = titleMarkupOut(values.title, values.title_markup);
+    const titleMarkupPayload: { title_markup?: string | null } = isEdit
+      ? titleMarkupNow === titleMarkupBaseline.text
+        ? {}
+        : { title_markup: titleMarkupNow }
+      : titleMarkupNow
+        ? { title_markup: titleMarkupNow }
+        : {};
+    const printedSubtypesNow = isEdit ? null : printedSubtypesOut(values.subtypes_markup, submitSubtypes);
     const payload = {
       title: values.title.trim(),
       ...nicknamePayload,
+      ...titleMarkupPayload,
+      ...(printedSubtypesNow ? { printed_subtypes: printedSubtypesNow } : {}),
       game_system_id: values.game_system_id,
       cost: values.cost.trim() || emptied,
       color_identity: values.color_identity,
@@ -6108,6 +6146,7 @@ export function CardCreatorForm({
       if (typeof payload.footer_text === "string") setFooterBaseline({ key: resetKey, text: payload.footer_text });
       // …and its nickname (TODO 6.3), when this save sent one.
       if ("nickname" in payload) setNicknameBaseline({ key: resetKey, text: payload.nickname ?? "" });
+      if ("title_markup" in payload) setTitleMarkupBaseline({ key: resetKey, text: payload.title_markup ?? null });
       // …and its rows may no longer be the rows the card opened with (the
       // payload's face_content, above).
       setSavedUnderKey(resetKey);
@@ -6333,6 +6372,12 @@ export function CardCreatorForm({
     pipOverrides,
     profileOverrides,
     title: watched.title,
+    // Italic text's display twins (migration 0219) — the keys only while the
+    // form holds live ones: what the save stores.
+    ...(titleMarkupOut(watched.title, watched.title_markup) ? { titleMarkup: titleMarkupOut(watched.title, watched.title_markup) } : {}),
+    ...(printedSubtypesOut(watched.subtypes_markup, parseSubtypes(watched.subtypes_text))
+      ? { printedSubtypes: printedSubtypesOut(watched.subtypes_markup, parseSubtypes(watched.subtypes_text)) }
+      : {}),
     // The nickname (TODO 6.3) — the key only while the field holds one.
     ...(watched.nickname?.trim() ? { nickname: watched.nickname } : {}),
     cost: watched.cost,
@@ -6403,6 +6448,12 @@ export function CardCreatorForm({
             ? { printed_types: watched.back_face.printed_types }
             : {}),
           subtypes: parseSubtypes(watched.back_face.subtypes_text),
+          ...(titleMarkupOut(watched.back_face.title, watched.back_face.title_markup)
+            ? { title_markup: titleMarkupOut(watched.back_face.title, watched.back_face.title_markup) as string }
+            : {}),
+          ...(printedSubtypesOut(watched.back_face.subtypes_markup, parseSubtypes(watched.back_face.subtypes_text))
+            ? { printed_subtypes: printedSubtypesOut(watched.back_face.subtypes_markup, parseSubtypes(watched.back_face.subtypes_text)) as string }
+            : {}),
           rules_text: watched.back_face.rules_text || undefined,
           flavor_text: watched.back_face.flavor_text || undefined,
           power: watched.back_face.power || undefined,

@@ -13,6 +13,7 @@ import {
   inputClass,
 } from "@/components/creator/field-group";
 import { TypesField } from "@/components/creator/types-field";
+import { MarkupTwinField } from "@/components/creator/markup-fields";
 import { SwitchRow } from "@/components/creator/panels/anatomy-panel";
 import { ChipGroup } from "@/components/ui/chip-group";
 import type { FormValues } from "@/lib/creator/form-types";
@@ -69,7 +70,12 @@ export function IdentityPanel({
 
   return (
     <>
-      <FieldGroup
+      {/* Required-ness is enforced by the form resolver
+            (lib/creator/form-schema.ts) — register-level rules are
+            ignored once a resolver is set. The field is a view of the
+            name's words and its italic twin (MarkupTwinField), with the
+            Italic button beside it. */}
+      <MarkupTwinField
         label="Title"
         // On a card with Face tabs the label reads "Front face — Title".
         showFace
@@ -79,17 +85,11 @@ export function IdentityPanel({
             : "The card's name. It also becomes the card's web address."
         }
         error={errors.title?.message}
-      >
-        {/* Required-ness is enforced by the form resolver
-            (lib/creator/form-schema.ts) — register-level rules are
-            ignored once a resolver is set. */}
-        <input
-          {...register("title")}
-          placeholder={emblem ? "Kaito, Cunning Infiltrator" : "Emberbound Wyrm"}
-          className={inputClass(Boolean(errors.title))}
-          autoComplete="off"
-        />
-      </FieldGroup>
+        paths={{ text: "title", twin: "title_markup" }}
+        kind="name"
+        placeholder={emblem ? "Kaito, Cunning Infiltrator" : "Emberbound Wyrm"}
+        className={inputClass(Boolean(errors.title))}
+      />
 
       {/* The nickname (TODO 6.3): a flavour name printed in the title bar
           with the card's own name in small type under it, as Universes
@@ -168,18 +168,15 @@ export function IdentityPanel({
           summary="More options — subtype"
           openWhen={Boolean(errors.subtypes_text)}
         >
-          <FieldGroup
+          <MarkupTwinField
             label="Subtype"
             helper="Optional — prints “Emblem — Kaito”, the 2014–19 style. Leave it empty for today’s “Emblem”."
             error={errors.subtypes_text?.message}
-          >
-            <input
-              {...register("subtypes_text")}
-              placeholder="Kaito"
-              className={inputClass(Boolean(errors.subtypes_text))}
-              autoComplete="off"
-            />
-          </FieldGroup>
+            paths={{ text: "subtypes_text", twin: "subtypes_markup" }}
+            kind="subtypes"
+            placeholder="Kaito"
+            className={inputClass(Boolean(errors.subtypes_text))}
+          />
         </MoreOptions>
         )
       ) : (
@@ -191,18 +188,15 @@ export function IdentityPanel({
             placeholder={token ? "Creature" : undefined}
           />
           {revise ? null : (
-            <FieldGroup
+            <MarkupTwinField
               label="Subtypes"
               helper="After the dash. Comma-separated, up to 10 — e.g. Goblin, Wizard."
               error={errors.subtypes_text?.message}
-            >
-              <input
-                {...register("subtypes_text")}
-                placeholder="Dragon, Elder"
-                className={inputClass(Boolean(errors.subtypes_text))}
-                autoComplete="off"
-              />
-            </FieldGroup>
+              paths={{ text: "subtypes_text", twin: "subtypes_markup" }}
+              kind="subtypes"
+              placeholder="Dragon, Elder"
+              className={inputClass(Boolean(errors.subtypes_text))}
+            />
           )}
         </div>
       )}

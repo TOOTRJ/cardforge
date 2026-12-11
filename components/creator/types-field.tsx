@@ -37,6 +37,9 @@ import {
   wordsLineLeavesOut,
 } from "@/lib/cards/type-line-field";
 import { printTypography } from "@/lib/validation/print-typography";
+import { stripTextMarkup } from "@/lib/cards/text-markup";
+import { MarkupButton, useMarkupField } from "@/components/creator/markup-button";
+import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import type { FormValues } from "@/lib/creator/form-types";
 import type { CardType } from "@/types/card";
 
@@ -242,7 +245,8 @@ export function TypesField({
   const text = typesFieldText({ cardType, supertype, printedTypes: printed });
   const base = baseTypeWord(cardType);
   const edited = typeof printed === "string";
-  const saysBase = !base || supertypeWords(text).some((word) => word.toLowerCase() === base.toLowerCase());
+  // (Its words as printed: a `*…*` span's stars are italic markup.)
+  const saysBase = !base || supertypeWords(stripTextMarkup(text)).some((word) => word.toLowerCase() === base.toLowerCase());
 
   const faceErrors = face === "back" ? errors.back_face : errors;
   // `supertype` (the words but the card type's own, 64 at most) has no field
@@ -302,6 +306,11 @@ export function TypesField({
 
   const inputId = `types-field-${face}`;
   const noteId = `${inputId}-note`;
+  // Italic text (lib/cards/text-markup.ts): the Types words keep their
+  // `*…*` spans (printed_types is display only); the I button and Ctrl / ⌘ I
+  // write through the field's own setter.
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const markup = useMarkupField(inputRef, () => text, write);
 
   const reset = () => {
     setValue(paths.printed, null, { shouldDirty: true, shouldValidate: invalid });
@@ -319,7 +328,7 @@ export function TypesField({
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5" data-testid={`types-field-${face}`}>
-      <FieldGroup label={label} helper={helper} error={error}>
+      <FieldGroup label={label} helper={helper} error={error} aside={(caption) => <MarkupButton kind="italic" onToggle={markup.toggle} field={caption} />}>
         {(aria) => (
         <span className="flex min-w-0 items-stretch gap-2">
           {token ? (
@@ -332,6 +341,7 @@ export function TypesField({
             </span>
           ) : null}
           <input
+            ref={inputRef}
             id={inputId}
             aria-labelledby={aria["aria-labelledby"]}
             value={text}
@@ -339,6 +349,7 @@ export function TypesField({
             onChange={(event) => write(event.target.value)}
             onBlur={tidy}
             onKeyDown={(event) => {
+              markup.onKeyDown(event);
               // Enter saves the form without a blur: tidy first, so the
               // save stores what the field will show.
               if (event.key === "Enter" && !event.nativeEvent.isComposing) tidy();
@@ -354,6 +365,8 @@ export function TypesField({
         </span>
         )}
       </FieldGroup>
+      {/* A card stored before italic text with a span here (0219). */}
+      <MarkupLiteralNote texts={[printed]} />
       {edited ? (
         <div id={noteId} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
           {!saysBase && base ? (

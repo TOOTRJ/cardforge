@@ -25,6 +25,7 @@
 // "Clear back face" empties the content and never removes the face.
 
 import { TypesField } from "@/components/creator/types-field";
+import { FlavorMarkupField, MarkupTwinField } from "@/components/creator/markup-fields";
 import { Controller, useController, useFormContext, useWatch } from "react-hook-form";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ import { ChipGroup, type ChipOption } from "@/components/ui/chip-group";
 import { ManaCostPicker } from "@/components/cards/mana-cost-picker";
 import { RulesSymbolToolbar } from "@/components/creator/rules-symbol-toolbar";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
+import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import {
   PipTextEditor,
   type PipTextEditorHandle,
@@ -349,34 +351,28 @@ export function BackFaceIdentityFields({
 
   return (
     <>
-      <FieldGroup
+      <MarkupTwinField
         label="Title"
         showFace
         helper={`The back face's name. ${SECOND_FACE_NAME_HINT}`}
         error={errors.back_face?.title?.message}
-      >
-        <input
-          {...register("back_face.title")}
-          placeholder={partWords.namePlaceholder}
-          className={inputClass(Boolean(errors.back_face?.title))}
-          autoComplete="off"
-        />
-      </FieldGroup>
+        paths={{ text: "back_face.title", twin: "back_face.title_markup" }}
+        kind="name"
+        placeholder={partWords.namePlaceholder}
+        className={inputClass(Boolean(errors.back_face?.title))}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2" data-testid="back-type-line-fields">
         <TypesField face="back" />
-        <FieldGroup
+        <MarkupTwinField
           label="Subtypes"
           helper="Comma-separated."
           error={errors.back_face?.subtypes_text?.message}
-        >
-          <input
-            {...register("back_face.subtypes_text")}
-            placeholder="Human, Werewolf"
-            className={inputClass(Boolean(errors.back_face?.subtypes_text))}
-            autoComplete="off"
-          />
-        </FieldGroup>
+          paths={{ text: "back_face.subtypes_text", twin: "back_face.subtypes_markup" }}
+          kind="subtypes"
+          placeholder="Human, Werewolf"
+          className={inputClass(Boolean(errors.back_face?.subtypes_text))}
+        />
       </div>
 
       {afterTypeLine}
@@ -566,6 +562,7 @@ function BackFaceRulesText({
           <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReferenceFor(backType, parseSubtypes(backSubtypes ?? ""))} />
           {/* A card stored with a literal ~ (TODO 6.2): the switch here too. */}
           <SelfNameLiteralNote texts={[backRulesField.value]} />
+          <MarkupLiteralNote texts={[backRulesField.value]} />
           <PipTextEditor
             ref={(handle) => {
               backRulesTextRef.current = handle;
@@ -590,18 +587,18 @@ function BackFaceRulesText({
 
 export function BackFaceFlavorField() {
   const {
-    register,
     formState: { errors },
   } = useFormContext<FormValues>();
   return (
-    <FieldGroup label="Flavor text" error={errors.back_face?.flavor_text?.message} helper={FLAVOR_MARKUP_HINT}>
-      <textarea
-        {...register("back_face.flavor_text")}
-        placeholder="Optional."
-        rows={2}
-        className={textareaClass(false)}
-      />
-    </FieldGroup>
+    <FlavorMarkupField
+      label="Flavor text"
+      error={errors.back_face?.flavor_text?.message}
+      helper={FLAVOR_MARKUP_HINT}
+      path="back_face.flavor_text"
+      placeholder="Optional."
+      rows={2}
+      className={textareaClass(false)}
+    />
   );
 }
 

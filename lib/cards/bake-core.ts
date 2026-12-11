@@ -43,6 +43,11 @@ export type CardRowForBake = {
    *  the visual matrix's rows have none, and an explicit key would redefine
    *  every case. */
   nickname?: string | null;
+  /** Italic text's display twins (migration 0219). OPTIONAL like the
+   *  nickname: the visual matrix's rows have none, and an explicit key
+   *  would redefine every case. */
+  title_markup?: string | null;
+  printed_subtypes?: string | null;
   subtypes: string[];
   rarity: string | null;
   color_identity: string[];
@@ -80,7 +85,7 @@ export type CardRowForBake = {
 
 /** Every column the renderer needs (plus owner/visibility for gating). */
 export const BAKE_SELECT_COLUMNS =
-  "id, owner_id, visibility, updated_at, title, nickname, cost, card_type, supertype, printed_types, subtypes, rarity, color_identity, rules_text, flavor_text, power, toughness, loyalty, defense, artist_credit, art_url, art_position, frame_style, set_icon_url, set_icon_code, back_face, face_content, watermark, set_code, collector_number, lang, rendered_back_image_url";
+  "id, owner_id, visibility, updated_at, title, nickname, cost, card_type, supertype, printed_types, title_markup, printed_subtypes, subtypes, rarity, color_identity, rules_text, flavor_text, power, toughness, loyalty, defense, artist_credit, art_url, art_position, frame_style, set_icon_url, set_icon_code, back_face, face_content, watermark, set_code, collector_number, lang, rendered_back_image_url";
 
 export function rowToPreviewData(
   card: CardRowForBake,
@@ -105,6 +110,9 @@ export function rowToPreviewData(
     cardType: isCardType(card.card_type) ? (card.card_type as CardType) : null,
     supertype: card.supertype,
     ...(typeof card.printed_types === "string" ? { printedTypes: card.printed_types } : {}),
+    // Only a card with italic words carries the keys (migration 0219).
+    ...(typeof card.title_markup === "string" ? { titleMarkup: card.title_markup } : {}),
+    ...(typeof card.printed_subtypes === "string" ? { printedSubtypes: card.printed_subtypes } : {}),
     subtypes: card.subtypes,
     rarity: isRarity(card.rarity) ? (card.rarity as Rarity) : null,
     colorIdentity: card.color_identity.filter(isColorIdentity) as ColorIdentity[],

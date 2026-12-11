@@ -171,25 +171,35 @@ describe("display-font lines", () => {
     // No renderer spells the prefix itself.
     for (const src of [BAKE, PREVIEW]) expect(src).not.toMatch(/["'`]Art: /);
     // The name: whole, or as fitted (fitTitleBand: before a detached cost,
-    // and anywhere on a measured slot, TODO 4.20).
-    expect(BAKE).toContain(": displayLine(titleFit ? titleFit.text : title);");
-    expect(PREVIEW).toContain(": displayLine(titleFit ? titleFit.text : safeTitle)}");
-    // …and a small-caps name (TODO 4.53) draws the same line in its runs.
-    expect(BAKE).toContain("? smallCapsRunsBake(titleSlot, displayLine(titleFit ? titleFit.text : title), fpx(titleSlot.sizePct, width))");
+    // and anywhere on a measured slot, TODO 4.20) — through the band-line
+    // helper, which hands a line with no italic words (layout v81) to
+    // displayLine exactly as before, and a styled one to its runs
+    // (lib/cards/styled-line.ts).
+    expect(BAKE).toContain(": bandLineBake(titleSlot, titleSegments, titleFit ? titleFit.text : title, fpx(titleSlot.sizePct, width));");
     expect(PREVIEW).toContain(
-      "? smallCapsRunsPreview(layout.title, titleFit ? titleSizePct : layout.title.sizePct, displayLine(titleFit ? titleFit.text : safeTitle))",
+      ": bandLinePreview(layout.title, titleSegments, titleFit ? titleFit.text : safeTitle, titleFit ? titleSizePct : layout.title.sizePct)}",
+    );
+    expect(BAKE).toMatch(/function bandLineBake\([^)]*\): React\.ReactNode \{\n\s*if \(!segments\) return displayLine\(text\);/);
+    expect(PREVIEW).toMatch(/function bandLinePreview\([^)]*\): ReactNode \{\n\s*if \(!segments\) return displayLine\(text\);/);
+    // …and a small-caps name (TODO 4.53) draws the same line in its runs.
+    expect(BAKE).toContain(
+      "? smallCapsRunsBake(titleSlot, displayLine(titleFit ? titleFit.text : title), fpx(titleSlot.sizePct, width), titleSegments)",
+    );
+    expect(PREVIEW).toContain(
+      "? smallCapsRunsPreview(layout.title, titleFit ? titleSizePct : layout.title.sizePct, displayLine(titleFit ? titleFit.text : safeTitle), titleSegments)",
     );
     // The type line as fitted (cut with a "…" only past the floor, the same
     // string in both): the front's, the adventure panel's, a second face's.
-    expect(BAKE).toContain("{displayLine(typeText)}");
+    expect(BAKE).toContain("const typeSpanText = bandLineBake(typeSlot, typeSegments, typeText, fpx(typeSlot.sizePct, width));");
     expect(BAKE).toContain("const typeText = typeFit ? typeFit.text : typeLine;");
-    expect(PREVIEW).toContain("{displayLine(typeFit.text)}");
+    expect(PREVIEW).toContain("{bandLinePreview(layout.type, typeSegments, typeFit.text, typeSizePct)}");
+    expect(BAKE.match(/bandLineBake\(typeSlot, typeSegments, typeFit \? typeFit\.text : typeLine, /g)).toHaveLength(1);
+    expect(PREVIEW.match(/bandLinePreview\(slot\.type, typeSegments, typeFit \? typeFit\.text : typeLine, /g)).toHaveLength(1);
     for (const src of [PREVIEW, BAKE]) {
-      expect(src.match(/\{displayLine\(typeFit \? typeFit\.text : typeLine\)\}/g)).toHaveLength(1);
-      expect(src.match(/\{displayLine\(lineSizes\.typeText\)\}/g)).toHaveLength(1);
+      expect(src.match(/bandLine(Bake|Preview)\(slot\.type, typeSegments, lineSizes\.typeText, /g)).toHaveLength(1);
       // The second face's name, and the adventure panel's (as fitted).
-      expect(src.match(/\{displayLine\(lineSizes\.titleText\)\}/g)).toHaveLength(1);
-      expect(src.match(/\{displayLine\(titleFit \? titleFit\.text : name\)\}/g)).toHaveLength(1);
+      expect(src.match(/bandLine(Bake|Preview)\(slot\.title, nameSegments, lineSizes\.titleText, /g)).toHaveLength(1);
+      expect(src.match(/bandLine(Bake|Preview)\((titleSlot|slot\.title), nameSegments, titleFit \? titleFit\.text : name, /g)).toHaveLength(1);
       expect(src).not.toMatch(/\{displayLine\((typeLine|name)\)\}/);
     }
   });
@@ -206,18 +216,20 @@ describe("display-font lines", () => {
     // which leaves the margin alone.
     // (The front's type line builds its style once, typeSpanStyle — its
     // outline copies, TODO 3.25, lay out from the same object.)
-    expect(BAKE.match(/style=\{\{\s*\.\.\.alignedText\(/g)).toHaveLength(1);
-    expect(BAKE.match(/const typeSpanStyle: React\.CSSProperties = \{\s*\.\.\.alignedText\(/g)).toHaveLength(1);
+    // (A line with italic words, layout v81, is runs of explicit boxes —
+    // no kerned-width margin: ELLIPSIS.)
+    expect(BAKE.match(/style=\{\{\s*\.\.\.\(segments \? ELLIPSIS : alignedText\(/g)).toHaveLength(1);
+    expect(BAKE.match(/const typeSpanStyle: React\.CSSProperties = \{\s*\.\.\.\(typeSegments \? ELLIPSIS : alignedText\(/g)).toHaveLength(1);
     expect(BAKE).toMatch(
-      /\.\.\.alignedText\(band, line, fpx\(slot\.sizePct, cardWidth\), bandWidth\(band, cardWidth\)\),\n\s*\.\.\.ink,\n\s*\.\.\.textDyBake\(slot, cardWidth\),\n/,
+      /\.\.\.\(segments \? ELLIPSIS : alignedText\(band, line, fpx\(slot\.sizePct, cardWidth\), bandWidth\(band, cardWidth\)\)\),\n\s*\.\.\.ink,\n\s*\.\.\.textDyBake\(slot, cardWidth\),\n/,
     );
     // The name centres as it is drawn: fitted text at the fitted size — a
     // small-caps name (TODO 4.53) on its runs' explicit boxes, the same in
     // both renderers (smallCapsRowBake), any other through alignedText.
     expect(BAKE).toMatch(
-      /\? smallCapsRowBake\(titleSlot, fpx\(titleSlot\.sizePct, width\)\)\n\s*: alignedText\(titleSlot, displayLine\(titleFit \? titleFit\.text : title\), fpx\(titleSlot\.sizePct, width\), titleRoom\)\),\n\s*\.\.\.titleInk,\n/,
+      /\? smallCapsRowBake\(titleSlot, fpx\(titleSlot\.sizePct, width\)\)\n\s*: titleSegments\n\s*\? ELLIPSIS\n\s*: alignedText\(titleSlot, displayLine\(titleFit \? titleFit\.text : title\), fpx\(titleSlot\.sizePct, width\), titleRoom\)\),\n\s*\.\.\.titleInk,\n/,
     );
-    expect(BAKE).toMatch(/\.\.\.alignedText\(typeSlot, displayLine\(typeText\),[^\n]*\n\s*\.\.\.typeInk,\n/);
+    expect(BAKE).toMatch(/\.\.\.\(typeSegments \? ELLIPSIS : alignedText\(typeSlot, displayLine\(typeText\),[^\n]*\n\s*\.\.\.typeInk,\n/);
     // A measured title band with no inline cost draws no filler either
     // (layout v32): the preview has none, and the name's room is the band.
     expect(BAKE).toContain('isAligned(layout.title) || layout.title.fit === "measured" ? null : (');
@@ -373,14 +385,16 @@ describe("the name's fit", () => {
     // art window's arc — the futureshifted frame, TODO 4.15.)
     expect(PREVIEW).toContain("const costInTitle = showCost && !layout.costArc;");
     expect(BAKE).toContain("const costInTitle = showCost && !layout.costArc;");
-    expect(PREVIEW).toContain("fitTitleBand(layout, safeTitle, costInTitle ? face.cost : null, orientationFromAspect(aspect))");
-    expect(BAKE).toContain("fitTitleBand(layout, title, costInTitle ? card.cost : null, orientation)");
+    // (…and the name's italic words, layout v81: the lean counted.)
+    expect(PREVIEW).toContain("fitTitleBand(layout, safeTitle, costInTitle ? face.cost : null, orientationFromAspect(aspect), titleSegments)");
+    expect(BAKE).toContain("fitTitleBand(layout, title, costInTitle ? card.cost : null, orientation, titleSegments)");
     expect(BAKE).toContain('const orientation: CardOrientation = layout.orientation === "landscape" ? "landscape" : "portrait";');
     expect(PREVIEW).not.toContain("fitDetachedCostTitle(");
     expect(BAKE).not.toContain("fitDetachedCostTitle(");
-    // ...joined for one kerned run like every display line (displayLine).
-    expect(PREVIEW).toContain(": displayLine(titleFit ? titleFit.text : safeTitle)}");
-    expect(BAKE).toContain(": displayLine(titleFit ? titleFit.text : title);");
+    // ...joined for one kerned run like every display line (displayLine —
+    // the band-line helper's answer for a line with no italic words).
+    expect(PREVIEW).toContain(": bandLinePreview(layout.title, titleSegments, titleFit ? titleFit.text : safeTitle, ");
+    expect(BAKE).toContain(": bandLineBake(titleSlot, titleSegments, titleFit ? titleFit.text : title, ");
     // A measured name the fit shrank shows at the stored HD bake's whole
     // px; the old path (modern) at its fitted size.
     expect(PREVIEW).toContain("slot={titleFit ? { ...layout.title, sizePct: titleSizePct } : layout.title}");
@@ -430,9 +444,11 @@ describe("the measured fits (TODO 4.20, layout v32)", () => {
     const panel = fn(PREVIEW, "AdventurePanel");
     const bake = fn(BAKE, "AdventureBake");
     for (const src of [panel, bake]) {
-      expect(src).toMatch(/fitTitleBand\(\s*\{ title: slot\.title, costSizePct: slot\.costSizePct, symbolStyle: symbols\.id \},\s*name,\s*showCost \? \w+\.cost : null,\s*\)/);
+      expect(src).toMatch(
+        /fitTitleBand\(\s*\{ title: slot\.title, costSizePct: slot\.costSizePct, symbolStyle: symbols\.id \},\s*name,\s*showCost \? \w+\.cost : null,\s*undefined,\s*nameSegments,\s*\)/,
+      );
       expect(src).toContain('slot.type.fit === "measured"');
-      expect(src).toContain("fitTypeLineBand({ layout: { type: slot.type }, text: typeLine, symbolWidthPct: null })");
+      expect(src).toContain("fitTypeLineBand({ layout: { type: slot.type }, text: typeLine, symbolWidthPct: null, segments: typeSegments })");
       // The pips keep the panel's disc whatever the name does.
       expect(src).toMatch(/\(slot\.costSizePct \?\? slot\.title\.sizePct/);
     }
@@ -466,15 +482,15 @@ describe("the measured fits (TODO 4.20, layout v32)", () => {
       // The name before its cost, from the front's own fit, at the card's
       // orientation (a landscape card's 5 pt floor)…
       expect(src).toMatch(
-        /fitTitleBand\(\{ title: slot\.title, costSizePct: slot\.costSizePct, symbolStyle: symbols\.id \}, name, showCost \? \w+\.cost : null, orientation\)/,
+        /fitTitleBand\(\{ title: slot\.title, costSizePct: slot\.costSizePct, symbolStyle: symbols\.id \}, name, showCost \? \w+\.cost : null, orientation, nameSegments\)/,
       );
       // …and the type line to its own bar, with no set symbol (TODO 3.9).
       expect(src).toContain(
-        'measured && slot.type.fit === "measured"\n      ? fitTypeLineBand({ layout: { type: slot.type }, text: typeLine, symbolWidthPct: null, orientation })',
+        'measured && slot.type.fit === "measured"\n      ? fitTypeLineBand({ layout: { type: slot.type }, text: typeLine, symbolWidthPct: null, orientation, segments: typeSegments })',
       );
       // The fit's text and room, cut with the one "…".
-      expect(src).toContain("{displayLine(faceTitleFit.text)}");
-      expect(src).toContain("{displayLine(faceTypeFit.text)}");
+      expect(src).toMatch(/\{bandLine(Bake|Preview)\((faceTitleSlot|slot\.title), nameSegments, faceTitleFit\.text, /);
+      expect(src).toMatch(/\{bandLine(Bake|Preview)\((faceTypeSlot|slot\.type), typeSegments, faceTypeFit\.text, /);
       // The pips at their own disc, whatever the name's fit.
       expect(src).toMatch(/\(slot\.costSizePct \?\? slot\.title\.sizePct/);
     }

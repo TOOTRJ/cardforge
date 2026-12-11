@@ -23,7 +23,8 @@ const m = vi.hoisted(() => ({
   aiConfigured: true,
   deck: null as null | Record<string, unknown>,
   sheetError: null as null | { message: string },
-  items: [] as Array<{ entry: Record<string, unknown>; card: null }>,
+  items: [] as Array<{ entry: Record<string, unknown>; card: Record<string, unknown> | null }>,
+  draftInput: null as null | { cards: Array<{ name: string; rulesText: string | null }> },
   rate: { ok: true } as { ok: true } | { ok: false; reason: "per_minute" | "per_day"; retryAfterSeconds: number; message: string },
   spend: { ok: true, balance: 4, charged: true } as
     | { ok: true; balance: number; charged: boolean }
@@ -95,7 +96,8 @@ vi.mock("@/lib/decks/analytics", () => ({
   countsTowardDeckStats: (board: string) => board === "main" || board === "commander",
 }));
 vi.mock("@/lib/tools/rule0/ai-draft", () => ({
-  draftTableSheet: async () => {
+  draftTableSheet: async (input: { cards: Array<{ name: string; rulesText: string | null }> }) => {
+    m.draftInput = input;
     if (m.draft instanceof Error) throw m.draft;
     return m.draft;
   },
@@ -201,6 +203,12 @@ describe("sharing the sheet", () => {
 });
 
 describe("the AI draft", () => {
+  it("reads a card's words as printed: an italic span's stars dropped (lib/cards/text-markup.ts)", async () => {
+    m.items = [{ entry: { name: "Kesh", quantity: 1, board: "main", type_line: "Creature — Goblin" }, card: { title: "Kesh", rules_text: "Flying, *haste*\nUn*believ*able {T}: Add {G}." } }];
+    expect((await post()).status).toBe(200);
+    expect(m.draftInput?.cards[0]?.rulesText).toBe("Flying, haste\nUnbelievable {T}: Add {G}.");
+  });
+
   it("a draft delivered: ai_draft with the credit charged, what it wrote and how long it took", async () => {
     const response = await post();
     expect(response.status).toBe(200);

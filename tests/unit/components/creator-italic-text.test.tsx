@@ -1,0 +1,372 @@
+// @vitest-environment happy-dom
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { Card, GameSystem } from "@/types/card";
+import { frameComboKey } from "@/lib/cards/frame-reference-registry";
+
+// ---------------------------------------------------------------------------
+// Italic text in the real CardCreatorForm (lib/cards/text-markup.ts): the
+// Name field is a VIEW of the plain name and its twin (title_markup), the
+// I button and Ctrl / ⌘ I on the name, the Types words, the subtypes, the
+// rules (the toolbar's words row) and the flavour (Upright); what a save
+// sends — the twin only while live, an untouched edit nothing new — and a
+// card migration 0219 flagged: its note and its one-way switch. Harness:
+// creator-self-name.test.tsx.
+// ---------------------------------------------------------------------------
+
+const toast = vi.hoisted(() => ({ info: vi.fn(), error: vi.fn(), success: vi.fn(), message: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), back: vi.fn(), prefetch: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => router,
+  usePathname: () => "/create",
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...rest }: { href: string; children: ReactNode } & Record<string, unknown>) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+vi.mock("@next/third-parties/google", () => ({ sendGAEvent: vi.fn() }));
+vi.mock("@/components/billing/upgrade-modal-provider", () => ({ useUpgradeModal: () => ({ open: vi.fn() }) }));
+vi.mock("@/components/billing/credit-confirm-provider", () => ({ useCreditConfirm: () => async () => true }));
+const actions = vi.hoisted(() => ({
+  createCardAction: vi.fn(),
+  updateCardAction: vi.fn(),
+  linkDeckCardAction: vi.fn(),
+  recordFrameRequestAction: vi.fn(),
+}));
+vi.mock("@/lib/cards/actions", () => ({
+  createCardAction: actions.createCardAction,
+  updateCardAction: actions.updateCardAction,
+}));
+vi.mock("@/lib/decks/card-actions", () => ({ linkDeckCardAction: actions.linkDeckCardAction }));
+vi.mock("@/lib/frames/frame-request-actions", () => ({ recordFrameRequestAction: actions.recordFrameRequestAction }));
+vi.mock("@/components/creator/scryfall-import-dialog", () => ({ ScryfallImportDialog: () => null, toastImportNotice: () => {} }));
+vi.mock("@/components/creator/ai-fill-dialog", () => ({ AiFillDialog: () => null }));
+vi.mock("@/components/creator/card-ideas-dialog", () => ({ CardIdeasDialog: () => null }));
+vi.mock("@/components/cards/card-preview", () => ({
+  CardPreview: () => <div data-testid="card-preview" />,
+}));
+
+import { CardCreatorForm } from "@/components/creator/card-creator-form";
+
+const GAME = "33333333-3333-4333-8333-333333333333";
+const CARD_ID = "22222222-2222-4222-8222-222222222222";
+const USER = "11111111-1111-4111-8111-111111111111";
+const GAME_SYSTEMS = [{ id: GAME, slug: "mtg", name: "Magic" } as unknown as GameSystem];
+const VERIFIED = ["m15", "m15pw", "m15land", "saga", "split", "aftermath", "adventure", "flip"].flatMap((t) =>
+  ["w", "u", "b", "r", "g", "c", "m"].map((k) => frameComboKey(t, k)),
+);
+
+function savedCard(overrides: Partial<Record<string, unknown>> = {}): Card {
+  return {
+    id: CARD_ID,
+    owner_id: USER,
+    title: "Kesh, Emberforge Warden",
+    slug: "kesh",
+    game_system_id: GAME,
+    cost: "{2}{R}{R}",
+    color_identity: ["red"],
+    supertype: "Legendary",
+    card_type: "creature",
+    subtypes: ["Dwarf"],
+    tags: [],
+    rarity: "rare",
+    rules_text: "Haste",
+    flavor_text: "\"Hold the line.\"",
+    power: "3",
+    toughness: "4",
+    loyalty: null,
+    defense: null,
+    artist_credit: "Anya Vale",
+    art_url: "https://example.com/art.png",
+    art_position: { focalX: 0.5, focalY: 0.5, scale: 1 },
+    frame_style: { finish: "regular", template: "m15" },
+    visibility: "public",
+    back_face: null,
+    back_card_id: null,
+    source_scryfall_id: null,
+    set_icon_url: null,
+    set_icon_code: null,
+    face_content: null,
+    watermark: null,
+    footer_text: null,
+    updated_at: "2026-09-29T10:00:00.000Z",
+    ...overrides,
+  } as unknown as Card;
+}
+
+function renderForm(mode: "create" | "edit" | "remix", card?: Card) {
+  return render(
+    <CardCreatorForm
+      mode={mode}
+      card={card}
+      userId={USER}
+      ownerUsername="tester"
+      gameSystems={GAME_SYSTEMS}
+      aiConfigured
+      verifiedFrameKeys={VERIFIED}
+    />,
+  );
+}
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: false }), { status: 200 })));
+  actions.recordFrameRequestAction.mockResolvedValue({ ok: true });
+  actions.updateCardAction.mockResolvedValue({ ok: true, cardId: CARD_ID, slug: "kesh" });
+  actions.createCardAction.mockResolvedValue({ ok: true, cardId: CARD_ID, slug: "kesh" });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  for (const fn of [...Object.values(toast), ...Object.values(router), ...Object.values(actions)]) fn.mockReset();
+});
+
+const save = async () => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /^Save$/ }));
+  });
+};
+const field = (name: string) => {
+  const el = document.querySelector(`[name="${name}"]`);
+  if (!el) throw new Error(`no field named ${name}`);
+  return el as HTMLInputElement | HTMLTextAreaElement;
+};
+const type = async (name: string, value: string) => {
+  await act(async () => {
+    fireEvent.change(field(name), { target: { value } });
+  });
+};
+const goTo = async (step: string) => {
+  await act(async () => {
+    fireEvent.click(screen.getAllByTitle(`Go to ${step}`)[0]);
+  });
+};
+const sentUpdate = async () => {
+  await save();
+  await waitFor(() => expect(actions.updateCardAction).toHaveBeenCalledTimes(1));
+  return actions.updateCardAction.mock.calls[0][1] as Record<string, unknown>;
+};
+const rulesText = () => document.querySelector('[data-field="rules_text"]')?.textContent ?? "";
+const click = async (name: string | RegExp) => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  });
+};
+
+const typedInto = (name: string) => field(name).value;
+const pressItalic = async (name: string) => {
+  const el = field(name);
+  await act(async () => {
+    fireEvent.keyDown(el, { key: "i", ctrlKey: true });
+  });
+};
+const select = (name: string, start: number, end: number) => {
+  const el = field(name);
+  el.focus();
+  el.setSelectionRange(start, end);
+};
+
+describe("the Name field: the plain name and its italic twin", () => {
+  it("shows a stored card's styled name, and an untouched edit sends no twin", async () => {
+    renderForm("edit", savedCard({ title_markup: "*Kesh*, Emberforge Warden" }));
+    expect(typedInto("title")).toBe("*Kesh*, Emberforge Warden");
+    // (Another field edited, so Save sends.)
+    await goTo("Text & stats");
+    await type("flavor_text", "Hold the gate.");
+    const payload = await sentUpdate();
+    expect(payload.title).toBe("Kesh, Emberforge Warden");
+    expect(payload).not.toHaveProperty("title_markup");
+  });
+
+  it("an untouched edit of a card WITHOUT italic words is the payload it always was", async () => {
+    renderForm("edit", savedCard());
+    await goTo("Text & stats");
+    await type("flavor_text", "Hold the gate.");
+    const payload = await sentUpdate();
+    expect(payload).not.toHaveProperty("title_markup");
+    expect(payload).not.toHaveProperty("printed_subtypes");
+    expect(payload.title).toBe("Kesh, Emberforge Warden");
+  });
+
+  it("Ctrl+I in the field wraps the selected words; the save sends the plain name and the twin", async () => {
+    renderForm("edit", savedCard());
+    select("title", 0, 4);
+    await pressItalic("title");
+    expect(typedInto("title")).toBe("*Kesh*, Emberforge Warden");
+    // The same words stay selected, the focus in the field.
+    expect(document.activeElement).toBe(field("title"));
+    const payload = await sentUpdate();
+    expect(payload.title).toBe("Kesh, Emberforge Warden");
+    expect(payload.title_markup).toBe("*Kesh*, Emberforge Warden");
+  });
+
+  it("the I button beside the field does the same — named, with its shortcut — and again takes it off", async () => {
+    renderForm("edit", savedCard({ title_markup: "*Kesh*, Emberforge Warden" }));
+    const button = screen.getByRole("button", { name: "Italic, Title" });
+    expect(button.getAttribute("aria-keyshortcuts")).toBe("Control+I Meta+I");
+    select("title", 1, 5);
+    await act(async () => {
+      fireEvent.mouseDown(button);
+      fireEvent.click(button);
+    });
+    expect(typedInto("title")).toBe("Kesh, Emberforge Warden");
+    const payload = await sentUpdate();
+    // Taken off: null clears the stored twin.
+    expect(payload.title_markup).toBe(null);
+  });
+
+  it("a rename by typing keeps the twin's words; a stale twin is never shown or sent", async () => {
+    renderForm("edit", savedCard({ title_markup: "*Kesh*, Emberforge Warden" }));
+    await type("title", "*Kesh*, Emberforge Keeper");
+    expect(typedInto("title")).toBe("*Kesh*, Emberforge Keeper");
+    const payload = await sentUpdate();
+    expect(payload).toMatchObject({ title: "Kesh, Emberforge Keeper", title_markup: "*Kesh*, Emberforge Keeper" });
+  });
+
+});
+
+describe("the rules toolbar's Italic, and Ctrl+I in a rules area", () => {
+  it("is the words row's last button, named \"Italic, Rules text\"", async () => {
+    renderForm("edit", savedCard());
+    await goTo("Text & stats");
+    const words = screen.getByRole("group", { name: "Insert words" });
+    const italic = within(words).getByRole("button", { name: "Italic, Rules text" });
+    expect(italic.getAttribute("aria-keyshortcuts")).toBe("Control+I Meta+I");
+    // At the end of the row of words (before the keywords' fold).
+    expect(italic.parentElement!.lastElementChild).toBe(italic);
+  });
+
+  it("every Italic on a step is NAMED for its field — never two of one name (voice control's \"click Italic, Title\")", async () => {
+    renderForm("edit", savedCard());
+    // (Each name as aria-labelledby spells it: its ids' texts, in order.)
+    const nameOf = (b: HTMLElement) =>
+      (b.getAttribute("aria-labelledby") ?? "")
+        .split(" ")
+        .map((id) => document.getElementById(id)?.textContent?.trim() ?? "")
+        .join(" ") || (b.getAttribute("aria-label") ?? "");
+    const names = screen.getAllByRole("button", { name: /^Italic\b/ }).map(nameOf);
+    expect(names).toEqual(expect.arrayContaining(["Italic, Title", "Italic, Type line"]));
+    expect(names.every((name) => name !== "Italic")).toBe(true);
+    expect(new Set(names).size).toBe(names.length);
+    await goTo("Text & stats");
+    expect(screen.getByRole("button", { name: "Italic, Rules text" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Upright, Flavor text" })).toBeTruthy();
+  });
+
+  it("with nothing selected, inserts ** in the rules text", async () => {
+    renderForm("edit", savedCard({ rules_text: "" }));
+    await goTo("Text & stats");
+    const words = screen.getByRole("group", { name: "Insert words" });
+    const italic = within(words).getByRole("button", { name: "Italic, Rules text" });
+    await act(async () => {
+      fireEvent.click(italic);
+    });
+    expect(rulesText()).toBe("**");
+  });
+});
+
+describe("the flavour's Upright button", () => {
+  it("wraps the selected words for flavour's grammar", async () => {
+    renderForm("edit", savedCard({ flavor_text: "Hold the line." }));
+    await goTo("Text & stats");
+    const upright = screen.getByRole("button", { name: "Upright, Flavor text" });
+    expect(upright.getAttribute("aria-keyshortcuts")).toBe("Control+I Meta+I");
+    select("flavor_text", 5, 8);
+    await act(async () => {
+      fireEvent.click(upright);
+    });
+    expect(typedInto("flavor_text")).toBe("Hold *the* line.");
+  });
+});
+
+describe("a keyboard reaches the I button with Tab: the field's blur sets its text as print does first", () => {
+  /** Tab from the field to `button`: the field blurs (its typography runs), the button takes the focus. */
+  const tabTo = async (from: HTMLElement, button: HTMLElement) => {
+    await act(async () => {
+      fireEvent.blur(from, { relatedTarget: button });
+      fireEvent.focusOut(from, { relatedTarget: button });
+      button.focus();
+    });
+  };
+
+  it("the Name field: the words selected before the blur are the ones wrapped", async () => {
+    renderForm("edit", savedCard());
+    await type("title", "Kesh's Ember -- Warden");
+    const input = field("title") as HTMLInputElement;
+    input.focus();
+    input.setSelectionRange(16, 22);
+    const italic = screen.getByRole("button", { name: "Italic, Title" });
+    await tabTo(input, italic);
+    // The blur set the apostrophe and the dash as print does (one shorter).
+    expect(typedInto("title")).toBe("Kesh’s Ember — Warden");
+    await act(async () => {
+      fireEvent.click(italic);
+    });
+    expect(typedInto("title")).toBe("Kesh’s Ember — *Warden*");
+  });
+
+  it("the flavour (the form's own blur conversion): the selected words, never `**` at the end", async () => {
+    renderForm("edit", savedCard({ flavor_text: "" }));
+    await goTo("Text & stats");
+    await type("flavor_text", 'Hold the "line" -- always.');
+    const area = field("flavor_text") as HTMLTextAreaElement;
+    area.focus();
+    // "-- always" (the dash typed as two hyphens, the period left out).
+    area.setSelectionRange(16, 25);
+    const upright = screen.getByRole("button", { name: "Upright, Flavor text" });
+    await tabTo(area, upright);
+    expect(typedInto("flavor_text")).toBe("Hold the “line” — always.");
+    await act(async () => {
+      fireEvent.click(upright);
+    });
+    expect(typedInto("flavor_text")).toBe("Hold the “line” *— always*.");
+  });
+});
+
+describe("a card stored with a span (migration 0219's flag)", () => {
+  const FLAGGED = { rules_text: "Flying, *haste*", frame_style: { finish: "regular", template: "m15", markup: "literal" } };
+
+  it("an edit that leaves it alone sends nothing for it", async () => {
+    renderForm("edit", savedCard(FLAGGED));
+    await type("title", "Kesh, Emberforge Keeper");
+    const payload = await sentUpdate();
+    expect(payload.frame_anatomy).toBeUndefined();
+  });
+
+  it("says so under the editor, offers ONE switch, and sends it on the next save — one way", async () => {
+    renderForm("edit", savedCard(FLAGGED));
+    await goTo("Text & stats");
+    expect(screen.getByTestId("markup-literal-note").textContent).toMatch(/print as typed/);
+    await click("Print *…* as italic");
+    expect(screen.queryByTestId("markup-literal-note")).toBeNull();
+    const payload = await sentUpdate();
+    expect(payload.frame_anatomy).toEqual({ markup: "italic" });
+  });
+
+  it("the switch hands the focus on to the rules editor when it goes (never <body>)", async () => {
+    renderForm("edit", savedCard(FLAGGED));
+    await goTo("Text & stats");
+    const button = screen.getByRole("button", { name: "Print *…* as italic" });
+    button.focus();
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    await waitFor(() => expect(document.activeElement?.getAttribute("data-field")).toBe("rules_text"));
+  });
+
+  it("no note on a card without the flag, nor on a flagged card whose texts hold no span", async () => {
+    renderForm("edit", savedCard({ rules_text: "Flying, *haste*" }));
+    await goTo("Text & stats");
+    expect(screen.queryByTestId("markup-literal-note")).toBeNull();
+    cleanup();
+    renderForm("edit", savedCard({ rules_text: "Flying", frame_style: { finish: "regular", template: "m15", markup: "literal" } }));
+    await goTo("Text & stats");
+    expect(screen.queryByTestId("markup-literal-note")).toBeNull();
+  });
+});

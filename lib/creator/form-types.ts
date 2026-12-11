@@ -49,6 +49,12 @@ export type BackFaceFormValues = {
   /** The face's Types field as typed (TODO 3b.16); null = not edited. */
   printed_types: string | null;
   subtypes_text: string;
+  /** Italic text's display twins (migration 0219, lib/creator/
+   *  markup-fields.ts): the name / the Subtypes field's text WITH their
+   *  `*…*` spans ("" or absent = none). Shown and saved only while they are
+   *  still `title` / `subtypes_text` word for word. */
+  title_markup?: string;
+  subtypes_markup?: string;
   rules_text: string;
   flavor_text: string;
   power: string;
@@ -66,6 +72,14 @@ export type BackFaceFormValues = {
 
 export type FormValues = {
   title: string;
+  /** The name WITH its `*…*` spans (italic text, migration 0219): the
+   *  display twin of `title`, which always holds the plain words — the Name
+   *  field is a view of the two (components/creator/markup-fields.tsx).
+   *  "" / absent = none; shown and saved only while it strips to `title`. */
+  title_markup?: string;
+  /** The Subtypes field's text WITH its `*…*` spans — the twin of
+   *  `subtypes_text`, as `title_markup` is the name's. */
+  subtypes_markup?: string;
   /** The card's nickname (TODO 6.3; cards.nickname): "" = none. Optional
    *  so a values object written before it reads as none. */
   nickname?: string;

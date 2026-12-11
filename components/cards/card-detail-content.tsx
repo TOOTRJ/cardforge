@@ -112,6 +112,7 @@ import { breadcrumbJsonLd, JsonLd, serializeJsonLd } from "@/components/seo/json
 import type { CardBackFace, FrameStyle } from "@/types/card";
 import { formatShortDate } from "@/lib/format/dates";
 import { stripFlavorMarkup } from "@/lib/cards/flavor-markup";
+import { plainRulesText } from "@/lib/cards/text-markup";
 import { aiProvenanceOf, aiProvenanceSentence, type AiProvenance } from "@/lib/cards/ai-provenance";
 import { AiProvenanceTags } from "@/components/cards/ai-provenance-tags";
 import { CardViewBeacon } from "@/components/cards/card-view-beacon";
@@ -1367,7 +1368,9 @@ export function buildCardJsonLd({
   if (back) {
     // Its rules with CARDNAME / ~ as ITS name (TODO 6.2), as the back draws.
     const backDescription =
-      stripFlavorMarkup(back.flavor_text?.trim() ?? "") || backRulesTextWithSelfName(back, card.frame_style as { selfName?: string } | null)?.trim() || "";
+      stripFlavorMarkup(back.flavor_text?.trim() ?? "") ||
+      plainRulesText(backRulesTextWithSelfName(back, card.frame_style as { selfName?: string } | null), card.frame_style)?.trim() ||
+      "";
     const backName = back.title?.trim() || "Back face";
     const part: Record<string, unknown> = {
       "@type": "CreativeWork",

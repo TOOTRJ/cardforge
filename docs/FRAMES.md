@@ -18874,6 +18874,116 @@ so the take-back asks it first). The creator shows a remix that way before the s
 copied and which codes stayed the remixer's (`remixSymbolsMessage`). A remix
 of your own card copies nothing.
 
+### Italic text (layout v81, migration 0219; owner-approved 2026-12-10)
+
+User feedback asked for italic words on cards. A maker selects words and
+presses **Italic** (Ctrl / ⌘ I): the field wraps them in stars, `*like
+this*`. The owner approved the plan as recommended, with one change: the
+card's NAME and TYPE LINE may be set in italic too (print never does; makers
+are free to).
+
+**One grammar** — `lib/cards/text-markup.ts`, flavour's v71 pair (a balanced
+pair on ONE line, a non-space non-star character inside each edge, the
+nearest star, nothing between) plus, for every field but flavour, a letter or
+digit inside the span: `*/*`, `X * Y`, `**`, a lone `*` and a pair split by a
+line break print as typed. A `{…}` symbol counts as a letter and is never
+read inside (`{*CODE}`'s star is no delimiter; a span round a symbol keeps it
+a symbol); so does `~` (`*~*` is a span — the name the renderers draw there).
+The grammar's spaces are ONE explicit class, `MARKUP_SPACE_CLASS` (JS's `\s`
+and NEL), spelt identically in the TS regex and 0219's SQL: a locale's
+`[[:space:]]` counts NEL and may leave out the no-break spaces, so `\s` on
+one side and `[[:space:]]` on the other read different spans (the #910
+check). Print typography's leading `* ` bullet never opens a span, and the I
+button leaves a mode's list mark ("• ", or the typed "- " / "* ") outside
+the stars — the rules layout lays a mode out by its plain bullet. A span
+SWITCHES the style: italic in upright text; upright in text already italic —
+reminder text, a catalog ability word, flavour (v71's spans are this rule),
+the nickname plate's name.
+
+**Storage — behaviour never sees a star.**
+
+| Text | Where its stars live |
+| --- | --- |
+| rules, structured rows, a back's / second part's rules | inline (display texts) |
+| flavour | inline (since v71) |
+| Types words (`printed_types`, display only since 0137) | inline |
+| the name (`title`) | `cards.title_markup` (+ `back_face.title_markup`) |
+| the subtypes (`subtypes`, behavioural) | `cards.printed_subtypes` (+ `back_face.printed_subtypes`), joined with spaces |
+
+A twin is stored only while it holds a span AND strips to its column
+(`twinMarkup`, both card actions through `lib/cards/markup-twins.ts`), drawn
+only while it still does; a rename that leaves it stale clears it. The DB's
+`cards_title_markup_twin` / `cards_printed_subtypes_twin` CHECKs are a floor
+deliberately weaker than the app's rule (the twin differs from its column by
+stars alone), so they never refuse a write the app makes. Every plain reader
+strips (`stripTextMarkup`, `plainRulesText` — which keeps a flagged card's
+stars, the words it prints): the card page's "Card details", meta description
+and JSON-LD, the search vector (0219 drops the rules' and flavour's stars), the
+type line's words (`typeLineWords`, `buildTypeLine`, the Types field's
+derivations — a rewritten word keeps its stars), auto tags, deck keywords and
+tokens, play exports, the AI's reading of a card, the profanity detector. The
+import fingerprint is v2: the twins are fingerprinted (a styled name is an
+edit); a stored v1 still matches a card with no twin.
+
+**Rendering.** The rules tokenizer (`lib/cards/rules-text.ts`) reads the spans
+as one more emphasis (`"markup"`): both renderers draw and MEASURE an item
+with an emphasis in MPlantin's italic, so the breaks stay the layout's own. A
+line with no span is the items it always was. The name and type line are
+Beleren Bold, which has no italic: a styled run is SLANTED
+(`lib/cards/styled-line.ts`) — `skewX` by `SLANT_DEG`, whose tangent is 0.21
+exactly (Satori writes a matrix to two decimals: the same slant in the bake
+and the browser), about the run's baseline. A styled band line is drawn as
+RUNS (a piece of one style; inner spaces no-break) at explicit KERNED widths
+(`lib/cards/display-kern-metrics.ts`, generated from the face — every pair,
+tightening ones included), a slanted run touching an upright letter keeps
+`SLANT_CORRECTION_EM`, and a line that ends slanted carries the lean (SLANT_TAN
+× the ascent) as the row's right margin, so the ellipsizing span never clips
+it. Every fit counts the lean (`withMarkupMeasure`: `fitTitleBand`,
+`fitDetachedCostTitle`, `fitTypeLineBand`, `secondFaceLineSizes`,
+`fitNicknameLine`; a small-caps token name through `smallCapsStyledRuns`), so
+a styled name never meets the cost and a styled type line never meets the set
+symbol. A band in MPlantin (the 1993 / 1997 / 2003 type lines, the nickname
+plate) uses MPlantin's real italic — or, inside the plate's italic, its roman.
+`~` draws the PLAIN name, its own stars as `LITERAL_STAR` (printed as typed),
+in the style of the span it sits in. A band line with no span draws its plain
+string exactly as before. The type line's markup comes ONLY from the typed
+Types words and the subtypes twin: words built from `supertype` and the plain
+`subtypes` print every star as typed (`buildTypeLineMarkup`'s
+`literalStars`) — a stored `*Goblin*` subtype, or a `*Legendary*` the Types
+field stored in `supertype` before 0137, bakes as it always did.
+
+**Stored cards keep their look** (owner Q2). 0219 flags every stored card
+whose rules areas or Types words held a span — `frame_style.markup:
+"literal"` — and the renderers' first step (`withLiteralMarkup`, beside
+`withSelfNames`) turns each of its stars into `LITERAL_STAR`, which the
+grammar never reads and every piece hands back as `*`. The editor shows one
+note per area, "Print *…* as italic" (an edit's `frame_anatomy.markup:
+"italic"`, one way); the flag runs first in the migration, with the
+`updated_at` trigger off for that one statement (a flag is no edit), and the
+ALTERs last (their lock is held to the commit). No stored card has a twin
+(new columns).
+
+**v81's scope is the display twins alone** (`italicTextChanged`), never a
+rules-area span: the sweep must never be what draws a stored card's stars
+italic — on a database 0219 has not reached yet (Supabase's runner lags or
+fails silently) such a card is not flagged YET, and a re-bake then is one
+0219 cannot undo. So on any database v81 re-bakes no stored card and stamps
+the rest, never a badge ("sweep", not "opt-in": an opt-in bump badges, and a
+new opt-in version re-notifies every owner still holding a v22 newer look).
+The cron's candidate read (`selectBakeColumns`) hands a missing late column
+on as NULL — an ABSENT column reads "can't judge → affected" to every scope,
+and v81 would otherwise have re-baked every public card before 0219 landed.
+Both card actions also STAMP `frame_style.markup: "italic"` on every row
+they write whose rules areas or Types words hold a span (`withItalicStamp`,
+`lib/cards/markup-twins.ts`; never on a card without one, a "literal" flag
+left to its owner's switch): drawn as an absent key draws, it is the key
+0219's `not (frame_style ? 'markup')` skips — so a card saved by this code
+before 0219 reaches the database (the deploy window) is never turned
+literal after it was baked italic.
+Known limit: a card the OLD deployment saves with a span after 0219 ran (the
+deploy gap) is not flagged; its bake keeps the stars it was drawn with until
+its owner's next save. Dev database 2026-12-10: 0 of 481 cards flagged.
+
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in

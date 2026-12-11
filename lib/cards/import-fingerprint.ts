@@ -33,19 +33,22 @@
 // `printed_types` and `footer_text` keep "" apart from NULL — there the two
 // are different choices (CLAUDE.md "The type line", migration 0090).
 //
-// Versioned ("v1:" + SHA-256 hex). v1's field list was widened before any
+// Versioned ("v<n>:" + SHA-256 hex). v1's field list was widened before any
 // fingerprint was stored in production (0144 ships with it), so v1 stays v1;
 // from here on a change of the field list is a NEW version, and a stored v1
-// is compared the v1 way. A platform rewrite of a covered field (a frame
+// is compared the v1 way. v2 (italic text, migration 0219) adds the two
+// display twins (`title_markup`, `printed_subtypes`: a styled name or
+// subtypes is an edit); a stored v1 still matches a card whose twins are
+// nothing — the columns did not exist when it was written — and its v1
+// fields hash as they did (fingerprintMatches). A platform rewrite of a covered field (a frame
 // sweep, a typography fix) keeps an untouched import untouched only by
 // re-fingerprinting the rows it changes: fingerprintAfterRewrite, below.
 // Pure and synchronous (its own SHA-256, no node:crypto), so the deck list
 // computes a status in the browser too.
 // ---------------------------------------------------------------------------
 
-/** The `cards` columns the fingerprint covers, in hashing order: everything
- *  a maker can set on the card. */
-export const IMPORT_FINGERPRINT_FIELDS = [
+/** v1's columns, in hashing order (frozen: every stored v1 hashed these). */
+const V1_FIELDS = [
   "title",
   "nickname",
   "cost",
@@ -75,6 +78,14 @@ export const IMPORT_FINGERPRINT_FIELDS = [
   "collector_number",
   "lang",
 ] as const;
+
+/** The columns v2 adds after v1's (italic text's display twins, migration
+ *  0219). Frozen with v2. */
+const V2_ADDED_FIELDS = ["title_markup", "printed_subtypes"] as const;
+
+/** The `cards` columns the fingerprint covers, in hashing order: everything
+ *  a maker can set on the card. */
+export const IMPORT_FINGERPRINT_FIELDS = [...V1_FIELDS, ...V2_ADDED_FIELDS] as const;
 
 /** The `cards` columns it leaves out — the maker can't set them, or they
  *  aren't the card. */
@@ -114,7 +125,7 @@ export const IMPORT_FINGERPRINT_EXCLUDED = [
   "updated_at",
 ] as const;
 
-export const IMPORT_FINGERPRINT_VERSION = 1;
+export const IMPORT_FINGERPRINT_VERSION = 2;
 
 type Field = (typeof IMPORT_FINGERPRINT_FIELDS)[number];
 
@@ -172,9 +183,10 @@ function fieldValue(card: Record<string, unknown>, field: Field): unknown {
 /** The canonical text the fingerprint hashes: the fields in a fixed order,
  *  so no key order of a row or a jsonb object can move it. Exported for the
  *  tests and the seeds' check. */
-export function importFingerprintText(card: FingerprintCard): string {
+export function importFingerprintText(card: FingerprintCard, version: 1 | 2 = IMPORT_FINGERPRINT_VERSION): string {
   const row = card as Record<string, unknown>;
-  return JSON.stringify([IMPORT_FINGERPRINT_VERSION, IMPORT_FINGERPRINT_FIELDS.map((field) => fieldValue(row, field))]);
+  const fields: readonly Field[] = version === 1 ? V1_FIELDS : IMPORT_FINGERPRINT_FIELDS;
+  return JSON.stringify([version, fields.map((field) => fieldValue(row, field))]);
 }
 
 /** The fingerprint of the card as it is (the stored value's format, 0144's
@@ -183,13 +195,23 @@ export function importFingerprintOf(card: FingerprintCard): string {
   return `v${IMPORT_FINGERPRINT_VERSION}:${sha256Hex(importFingerprintText(card))}`;
 }
 
-/** Whether a stored fingerprint still describes the card. A fingerprint of
- *  a version this code doesn't know (or a malformed one) never matches. */
+/** Whether a stored fingerprint still describes the card: a v2 compared
+ *  the v2 way; a v1 (written before v2's columns existed) only while the
+ *  card's v2 columns are nothing and its v1 fields hash as stored. A
+ *  fingerprint of a version this code doesn't know (or a malformed one)
+ *  never matches. */
 export function fingerprintMatches(card: FingerprintCard, stored: string | null | undefined): boolean {
   if (!stored) return false;
   const parsed = FINGERPRINT_FORMAT.exec(stored);
-  if (!parsed || Number(parsed[1]) !== IMPORT_FINGERPRINT_VERSION) return false;
-  return importFingerprintOf(card) === stored;
+  if (!parsed) return false;
+  const version = Number(parsed[1]);
+  if (version === IMPORT_FINGERPRINT_VERSION) return importFingerprintOf(card) === stored;
+  if (version === 1) {
+    const row = card as Record<string, unknown>;
+    if (V2_ADDED_FIELDS.some((field) => fieldValue(row, field) !== null)) return false;
+    return `v1:${sha256Hex(importFingerprintText(card, 1))}` === stored;
+  }
+  return false;
 }
 
 /**

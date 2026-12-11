@@ -116,6 +116,22 @@ export const cardNicknameSchema = z
   .trim()
   .max(CARD_NICKNAME_MAX, `Nickname must be ${CARD_NICKNAME_MAX} characters or fewer.`);
 
+/** Italic text's display twins (migration 0219, lib/cards/text-markup.ts):
+ *  the name / the subtypes (joined with spaces) WITH their `*…*` spans.
+ *  The lengths are the DB CHECKs' (a span adds two stars). WHAT a twin may
+ *  hold — a span, and the column's words exactly — is the actions' rule
+ *  (lib/cards/markup-twins.ts: a stale twin is dropped, never refused). */
+export const CARD_TITLE_MARKUP_MAX = 240;
+export const cardTitleMarkupSchema = z
+  .string()
+  .trim()
+  .max(CARD_TITLE_MARKUP_MAX, `The styled name must be ${CARD_TITLE_MARKUP_MAX} characters or fewer.`);
+export const CARD_PRINTED_SUBTYPES_MAX = 600;
+export const cardPrintedSubtypesSchema = z
+  .string()
+  .trim()
+  .max(CARD_PRINTED_SUBTYPES_MAX, `The styled subtypes must be ${CARD_PRINTED_SUBTYPES_MAX} characters or fewer.`);
+
 export const cardSlugSchema = z
   .string()
   .trim()
@@ -356,6 +372,12 @@ const frameStyleBaseSchema = z
     // CARDNAME / `~` (TODO 6.2): "literal" only on a card migration 0142
     // flagged (a remix of one keeps its parent's look); absent = the name.
     selfName: z.literal("literal").optional(),
+    // Italic text (migration 0219): "literal" only on a card the migration
+    // flagged (a remix of one keeps its parent's look); absent — or
+    // "italic", which a save of THIS code stamps on a card whose rules
+    // areas / Types words hold a span (withItalicStamp), so 0219 skips it —
+    // = spans switch their words' style.
+    markup: z.enum(["literal", "italic"]).optional(),
     // Each part in its own colour (TODO 4.26): the save keeps it only on a
     // template that draws a seam or a page (normalizeAnatomy).
     partColor: z.boolean().optional(),
@@ -414,6 +436,10 @@ export const frameAnatomyPatchSchema = z
     // CARDNAME / `~` (TODO 6.2): "name" takes a stored "literal" off — the
     // card's `~` then draws as its name. Nothing switches it back on.
     selfName: z.literal("name").optional(),
+    // Italic text (migration 0219): "italic" takes a stored "literal" off —
+    // the card's spans then switch their words' style. Nothing switches it
+    // back on.
+    markup: z.literal("italic").optional(),
     // Each part in its own colour (TODO 4.26): on or off.
     partColor: z.boolean().optional(),
     // The borderless nickname plate (TODO 6.3a): on or off.
@@ -477,6 +503,9 @@ export const backFaceSchema = z
     supertype: cardSupertypeSchema,
     printed_types: cardPrintedTypesSchema.optional(),
     subtypes: cardSubtypesSchema,
+    // The face's italic name / subtypes (display twins, migration 0219).
+    title_markup: cardTitleMarkupSchema.optional(),
+    printed_subtypes: cardPrintedSubtypesSchema.optional(),
     rules_text: cardRulesTextSchema,
     flavor_text: cardFlavorTextSchema,
     power: cardStatStringSchema,
@@ -632,6 +661,11 @@ const baseCardSchema = z.object({
   // `null` = the built line (and clears a stored text on update);
   // `undefined` leaves the column untouched on update.
   printed_types: cardPrintedTypesSchema.nullable().optional(),
+  // Italic text's display twins (migration 0219): sent only when the name /
+  // the subtypes hold a span (or, on an edit, when the styling changed —
+  // null clears it); omitted leaves the column untouched on update.
+  title_markup: cardTitleMarkupSchema.nullable().optional(),
+  printed_subtypes: cardPrintedSubtypesSchema.nullable().optional(),
   card_type: cardTypeSchema,
   subtypes: cardSubtypesSchema,
   tags: cardTagsSchema,

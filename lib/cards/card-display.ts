@@ -18,6 +18,7 @@ import {
   type CardType,
   type FrameTemplate,
 } from "@/types/card";
+import { literalStars, stripTextMarkup, twinMarkup } from "@/lib/cards/text-markup";
 
 /** The text a retired template's replacement depends on: a card or form
  *  face (camelCase) or a stored row (snake_case). */
@@ -448,6 +449,20 @@ export function typeLineWords({
   cardType?: CardType | null;
   printedTypes?: string | null;
 }): string[] {
+  // The Types words as PRINTED: a `*…*` span's stars are display markup
+  // (lib/cards/text-markup.ts) — no reader of the words sees them.
+  return typeLineWordsOf({ supertype, cardType, printedTypes: stripTextMarkup(printedTypes) });
+}
+
+function typeLineWordsOf({
+  supertype,
+  cardType,
+  printedTypes,
+}: {
+  supertype?: string | null;
+  cardType?: CardType | null;
+  printedTypes?: string | null;
+}): string[] {
   if (cardType === "emblem") return ["Emblem"];
   if (typeof printedTypes === "string") {
     const typed = supertypeWords(printedTypes);
@@ -458,29 +473,55 @@ export function typeLineWords({
   return inPrintedOrder(cardType ? [...words, capitalize(cardType)] : words);
 }
 
-// Builds the "Supertype Type — Subtype Subtype" line shown in the type bar:
-// typeLineWords, then the subtypes as typed ("Emblem — Kaito" with an
-// emblem's optional subtype, TODO 6.23). BOTH renderers, the card page's
-// details and JSON-LD, the OG image and every list print this one string.
-// A maker who emptied the Types field (`printedTypes: ""`) prints the
-// subtypes alone, with no dash — or nothing at all; "Type" is only the
-// placeholder of a face with no type yet (the creator's first paint).
-export function buildTypeLine({
-  supertype,
-  cardType,
-  subtypes,
-  printedTypes,
-}: {
+type TypeLineFace = {
   supertype?: string | null;
   cardType?: CardType | null;
   subtypes?: readonly string[] | null;
   printedTypes?: string | null;
-}): string {
-  const left = typeLineWords({ supertype, cardType, printedTypes }).join(" ");
-  const right = subtypes?.filter(Boolean).join(" ") ?? "";
+};
+
+// Builds the "Supertype Type — Subtype Subtype" line shown in the type bar:
+// typeLineWords, then the subtypes as typed ("Emblem — Kaito" with an
+// emblem's optional subtype, TODO 6.23). The card page's details and
+// JSON-LD, the OG image and every list print this one string — PLAIN: a
+// Types word's `*…*` span is markup, never here (buildTypeLineMarkup is the
+// renderers' line, with it).
+// A maker who emptied the Types field (`printedTypes: ""`) prints the
+// subtypes alone, with no dash — or nothing at all; "Type" is only the
+// placeholder of a face with no type yet (the creator's first paint).
+export function buildTypeLine({ supertype, cardType, subtypes, printedTypes }: TypeLineFace): string {
+  return assembleTypeLine(
+    typeLineWords({ supertype, cardType, printedTypes }).join(" "),
+    subtypes?.filter(Boolean).join(" ") ?? "",
+    printedTypes,
+  );
+}
+
+function assembleTypeLine(left: string, right: string, printedTypes: string | null | undefined): string {
   if (left && right) return `${left} — ${right}`;
   if (left || right) return left || right;
   return typeof printedTypes === "string" ? "" : "Type";
+}
+
+/**
+ * The type line as BOTH renderers draw it: buildTypeLine's words with their
+ * `*…*` spans (lib/cards/text-markup.ts) — the Types words as typed
+ * (`printed_types` is display only and keeps them) and the subtypes'
+ * display twin (`printed_subtypes`) where it still strips to the subtypes
+ * (twinMarkup). The BEHAVIOURAL columns never carry markup: words built from
+ * `supertype` (no typed Types line) and the plain `subtypes` (no live twin)
+ * print every star as typed (literalStars), as they did before 0219 — a
+ * stored `*Elf*` subtype is no span. stripTextMarkup of it is buildTypeLine
+ * exactly.
+ */
+export function buildTypeLineMarkup(face: TypeLineFace & { printedSubtypes?: string | null }): string {
+  const subtypes = face.subtypes?.filter(Boolean).join(" ") ?? "";
+  const words = typeLineWordsOf(face).join(" ");
+  return assembleTypeLine(
+    typeof face.printedTypes === "string" ? words : literalStars(words),
+    twinMarkup(face.printedSubtypes, subtypes) ?? literalStars(subtypes),
+    face.printedTypes,
+  );
 }
 
 /** A type line split at its em dash, for a frame that prints it in two boxes

@@ -3,7 +3,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { isExactCopyOfImport, type ExactCopyCard } from "@/lib/cards/exact-copy";
-import { EXACT_COPY_COLUMNS } from "@/lib/cards/exact-copy-read";
+import { selectExactCopyColumns } from "@/lib/cards/exact-copy-read";
 import { revalidateCardListSurfaces, revalidateCardPages, type CardPageRef } from "@/lib/cards/revalidate";
 
 // ---------------------------------------------------------------------------
@@ -58,20 +58,24 @@ type ScanRow = ExactCopyCard & {
 
 export async function unlistPublicExactCopies(admin: AdminClient): Promise<ExactCopySweepResult> {
   const result: ExactCopySweepResult = { scanned: 0, exactCopies: 0, unlisted: 0, notified: 0, errors: 0, more: false };
-  const columns = [...EXACT_COPY_COLUMNS, "owner_id", "slug", "updated_at"].join(", ");
 
   const copies: ScanRow[] = [];
   let after: string | null = null;
   for (let page = 0; page < MAX_PAGES; page += 1) {
-    let query = admin
-      .from("cards")
-      .select(columns)
-      .eq("visibility", "public")
-      .not("import_fingerprint", "is", null)
-      .order("id", { ascending: true })
-      .limit(PAGE_SIZE);
-    if (after) query = query.gt("id", after);
-    const { data, error } = await query;
+    // (Without a late column the database has not got yet:
+    // selectExactCopyColumns, lib/cards/exact-copy-read.ts.)
+    const cursor = after;
+    const { data, error } = await selectExactCopyColumns(["owner_id", "slug", "updated_at"], (columns) => {
+      let query = admin
+        .from("cards")
+        .select(columns)
+        .eq("visibility", "public")
+        .not("import_fingerprint", "is", null)
+        .order("id", { ascending: true })
+        .limit(PAGE_SIZE);
+      if (cursor) query = query.gt("id", cursor);
+      return query;
+    });
     if (error) throw new Error(`exact-copy scan failed: ${error.message}`);
     const rows = (data ?? []) as unknown as ScanRow[];
     result.scanned += rows.length;
