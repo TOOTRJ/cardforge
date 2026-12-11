@@ -1277,6 +1277,10 @@ export type FrameAnatomyPatch = {
    *  "literal"` off (migration 0142's flag) — the card's `~` then draws as
    *  its name. */
   selfName?: "name";
+  /** Italic text (migration 0219): "italic" takes a stored `markup:
+   *  "literal"` off — the card's `*…*` spans then switch their words'
+   *  style. */
+  markup?: "italic";
   /** Each part in its own colour (TODO 4.26): `true` switches it on,
    *  `false` off; the save drops it on a template that draws neither a
    *  seam nor a page. */
@@ -1342,6 +1346,8 @@ export function applyFrameAnatomyPatch(
   else if (patch.listStamp === false) delete merged.listStamp;
   // CARDNAME / `~` (TODO 6.2): "name" takes migration 0142's flag off.
   if (patch.selfName === "name") delete merged.selfName;
+  // Italic text: "italic" takes migration 0219's flag off.
+  if (patch.markup === "italic") delete merged.markup;
   const frameStyle = normalizeAnatomy(merged as FrameAnatomyStyle, template, stored.cardType) as Record<
     string,
     unknown

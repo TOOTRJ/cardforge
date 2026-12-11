@@ -1,5 +1,6 @@
 import { deckStatCards, type DeckAnalytics } from "@/lib/decks/analytics";
 import type { ColorIdentity } from "@/types/card";
+import { stripTextMarkup } from "@/lib/cards/text-markup";
 
 // ---------------------------------------------------------------------------
 // Deck brief — what the single-card designer is told when a card is being
@@ -59,7 +60,8 @@ export function deckCardLines(cards: DeckBriefCard[], limit = 120): string {
       const parts = [card.name];
       if (card.type_line) parts.push(`(${card.type_line})`);
       if (card.rules_text) {
-        parts.push(`— ${card.rules_text.replace(/\n/g, " / ").slice(0, 220)}`);
+        // (Its words as printed: an italic span's stars dropped.)
+        parts.push(`— ${stripTextMarkup(card.rules_text).replace(/\n/g, " / ").slice(0, 220)}`);
       }
       return `- ${parts.join(" ")}`;
     })

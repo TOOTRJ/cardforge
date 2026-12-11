@@ -1,0 +1,83 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tokenizeRulesText — the span switch > a line with no span is exactly the items it always was 1`] = `
+[
+  [
+    {
+      "t": "w",
+      "v": "Flying",
+    },
+  ],
+  [
+    {
+      "em": "ability",
+      "t": "w",
+      "v": "Landfall",
+    },
+    {
+      "em": "ability",
+      "t": "w",
+      "v": "—",
+    },
+    {
+      "t": "w",
+      "v": "Whenever",
+    },
+    {
+      "t": "w",
+      "v": "a",
+    },
+    {
+      "t": "w",
+      "v": "land",
+    },
+    {
+      "t": "w",
+      "v": "enters,",
+    },
+    {
+      "t": "w",
+      "v": "draw",
+    },
+    {
+      "t": "w",
+      "v": "a",
+    },
+    {
+      "t": "w",
+      "v": "card.",
+    },
+    {
+      "em": "reminder",
+      "t": "w",
+      "v": "(",
+    },
+    {
+      "suffix": "tap",
+      "t": "m",
+      "tight": true,
+    },
+    {
+      "em": "reminder",
+      "t": "w",
+      "tight": true,
+      "v": ":",
+    },
+    {
+      "em": "reminder",
+      "t": "w",
+      "v": "Add",
+    },
+    {
+      "suffix": "g",
+      "t": "m",
+    },
+    {
+      "em": "reminder",
+      "t": "w",
+      "tight": true,
+      "v": ".)",
+    },
+  ],
+]
+`;

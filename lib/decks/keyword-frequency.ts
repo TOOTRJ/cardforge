@@ -1,4 +1,5 @@
 import { CR_KEYWORD_ABILITY_NAMES, CR_KEYWORD_ACTION_NAMES } from "@/lib/cards/keyword-reminders";
+import { stripTextMarkup } from "@/lib/cards/text-markup";
 
 // ---------------------------------------------------------------------------
 // Keyword frequency (TODO DK7.3) — which keywords and mechanics a deck's
@@ -153,7 +154,10 @@ function abilityOf(item: string): FoundKeyword | null {
 }
 
 /** The keywords one card's rules text prints — each once. */
-export function keywordsInRulesText(text: string | null | undefined): FoundKeyword[] {
+export function keywordsInRulesText(raw: string | null | undefined): FoundKeyword[] {
+  // The words as printed: an italic span's stars (lib/cards/text-markup.ts)
+  // are no part of a keyword.
+  const text = stripTextMarkup(raw);
   if (!text) return [];
   const found = new Map<string, FoundKeyword>();
   const add = (keyword: FoundKeyword) => {

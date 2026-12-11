@@ -15,6 +15,14 @@ import { setSymbolBoxPct } from "@/lib/cards/set-symbol-size";
 import { costPipGap, costPipGapPx, DEFAULT_COST_GAP_DISCS, symbolStyle, type SymbolStyle, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
 import type { FrameProfile, Rect, TextSlot } from "@/lib/cards/template-layout";
 import { slotFace, type SlotFace } from "@/lib/cards/type-faces";
+import { withMarkupMeasure, type StyledRunOptions } from "@/lib/cards/styled-line";
+import type { MarkupSegment } from "@/lib/cards/text-markup";
+
+/** A band slot's options for its markup's runs (lib/cards/styled-line.ts):
+ *  its face, tracking, capitals and own italic. */
+export function bandMarkupOptions(slot: Pick<TextSlot, "font" | "letterSpacingEm" | "uppercase" | "italic">): StyledRunOptions {
+  return { face: slotFace(slot), letterSpacingEm: slot.letterSpacingEm, uppercase: slot.uppercase, italic: slot.italic };
+}
 import { RULES_TEXT, ptToPct, type CardOrientation } from "@/lib/cards/typography";
 
 // Display-font (CardDisplay) average advance width as a fraction of the font
@@ -243,6 +251,11 @@ type TypeLineFitInput = {
    *  unknown (an icon, the mark). Read by the measured fit only. */
   symbolInkLeftPct?: number;
   orientation?: CardOrientation;
+  /** The line's markup (lib/cards/styled-line.ts bandSegments: its `*…*`
+   *  spans): measured as both renderers draw it — the slant's lean and
+   *  the italic advances — so a styled line never meets the set symbol.
+   *  Null / absent: the plain line, exactly as before. */
+  segments?: readonly MarkupSegment[] | null;
 };
 
 /**
@@ -263,6 +276,7 @@ export function fitTypeLineBand({
   symbolWidthPct,
   symbolInkLeftPct = 0,
   orientation = "portrait",
+  segments,
 }: TypeLineFitInput): FittedLine {
   const slot = layout.type;
   if (slot.fit !== "measured") {
@@ -277,7 +291,7 @@ export function fitTypeLineBand({
   const room = typeLineRoomPct(layout, symbolWidthPct, symbolInkLeftPct);
   const line = (text ?? "").trim();
   if (!line) return { sizePct: slot.sizePct, text: text ?? "", widthPct: room };
-  const measure = (s: string) => slotLineEm(s, slot) * MEASURED_LINE_FIT_SAFETY;
+  const measure = withMarkupMeasure((s: string) => slotLineEm(s, slot) * MEASURED_LINE_FIT_SAFETY, segments, bandMarkupOptions(slot));
   const sizePct = measuredLineSizePct(slot.sizePct, room / measure(line), orientation);
   return { sizePct, text: pastFloorText(line, room, sizePct, orientation, measure), widthPct: room };
 }
@@ -502,6 +516,8 @@ export function secondFaceLineSizes({
   cost,
   orientation = "portrait",
   symbols,
+  nameSegments,
+  typeSegments,
 }: {
   slot: {
     title: { rect: Rect; sizePct: number; font?: SlotFace };
@@ -517,6 +533,10 @@ export function secondFaceLineSizes({
   orientation?: CardOrientation;
   /** The profile's symbol style (the cost row's shadow); "modern" unset. */
   symbols?: SymbolStyle;
+  /** The name's / type line's markup (lib/cards/styled-line.ts
+   *  bandSegments), measured as drawn; null / absent: plain. */
+  nameSegments?: readonly MarkupSegment[] | null;
+  typeSegments?: readonly MarkupSegment[] | null;
 }): SecondFaceLineSizes {
   const baseCost = slot.costSizePct ?? slot.title.sizePct;
   if (!slot.fitLines) {
@@ -532,7 +552,9 @@ export function secondFaceLineSizes({
   // Each bar is measured in its own slot's face (TODO 4.8.0).
   const titleFace = slotFace(slot.title).metricsId;
   const typeFace = slotFace(slot.type).metricsId;
-  const nameEm = displayTextEm(name, titleFace) * LINE_FIT_SAFETY;
+  const measure = withMarkupMeasure((s: string) => displayTextEm(s, titleFace) * LINE_FIT_SAFETY, nameSegments, bandMarkupOptions(slot.title));
+  const measureType = withMarkupMeasure((s: string) => displayTextEm(s, typeFace) * LINE_FIT_SAFETY, typeSegments, bandMarkupOptions(slot.type));
+  const nameEm = measure(name);
   const row = slot.costSizePct ? costRowTerms(cost, symbolStyle(symbols)) : { perDisc: 0, fixedPct: 0 };
   // The bar's length left for the name and the discs' scalable part.
   const room = slot.title.rect.widthPct / 100 - (row.perDisc ? NAME_COST_GAP_PCT + row.fixedPct : 0);
@@ -549,12 +571,10 @@ export function secondFaceLineSizes({
           row.perDisc,
       )
     : baseCost;
-  const typeEm = displayTextEm(typeLine, typeFace) * LINE_FIT_SAFETY;
+  const typeEm = measureType(typeLine);
   const typeRoom = slot.type.rect.widthPct / 100;
   const typeFit = typeEm > 0 ? typeRoom / typeEm : slot.type.sizePct;
   const typeSizePct = Math.max(floor, Math.min(slot.type.sizePct, typeFit));
-  const measure = (s: string) => displayTextEm(s, titleFace) * LINE_FIT_SAFETY;
-  const measureType = (s: string) => displayTextEm(s, typeFace) * LINE_FIT_SAFETY;
   // What the cost leaves the name on its bar, as drawn.
   const nameRoom = room - (row.perDisc ? row.perDisc * costSizePct : 0);
   return {

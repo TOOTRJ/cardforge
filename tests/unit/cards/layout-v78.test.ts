@@ -37,6 +37,14 @@ const row = (template: string, version = V - 1) => ({
   frame_style: { template },
   card_type: "planeswalker",
   rules_text: "+1: Draw a card.",
+  // The columns a later any-template card scope reads (v81, italic text:
+  // the rules areas, the Types words, the display twins) — as a stored row
+  // carries them, none holding italic words.
+  face_content: null,
+  back_face: null,
+  printed_types: null,
+  title_markup: null,
+  printed_subtypes: null,
 });
 
 describe("v78 — the MH2 sketch walker's own white loyalty badges", () => {

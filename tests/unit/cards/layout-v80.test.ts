@@ -32,6 +32,15 @@ const card = (template: string, colors: string[], cardType = "creature", superty
   color_identity: colors,
   card_type: cardType,
   supertype,
+  rules_text: null,
+  // The columns a later any-template card scope reads (v81, italic text:
+  // the rules areas, the Types words, the display twins) — as a stored row
+  // carries them, none holding italic words.
+  face_content: null,
+  back_face: null,
+  printed_types: null,
+  title_markup: null,
+  printed_subtypes: null,
 });
 
 describe("v80 — the Future Sight frame's follow-ups", () => {

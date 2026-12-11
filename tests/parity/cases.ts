@@ -93,6 +93,21 @@ const PICKS: readonly Pick[] = [
     from: "m15/g/creature-long@flavor-upright",
     why: "flavour's upright *…* spans: roman words inside the italic, glued pieces of a word, no stars (v71)",
   },
+  // --- italic text (layout v81, lib/cards/text-markup.ts): both renderers ---
+  {
+    from: "m15/r/creature-short@italic-rules",
+    why: "v81: rules spans italic, a span inside reminder text and on an ability word upright, a span inside a word (glued pieces) and round symbols — no stars drawn",
+  },
+  {
+    from: "m15/g/creature-long@italic-name",
+    why: "v81: the SLANTED name (skewX, one constant) beside a long cost — its runs at explicit kerned widths, the lean counted by the fit, cut with a slanted \"…\"",
+  },
+  { from: "m15/u/creature-long@italic-type", why: "v81: a slanted Types word and slanted subtypes on the type line before the set symbol" },
+  {
+    from: "retro/b/creature-long@italic-type",
+    why: "v81: the 1997 frame's MPlantin type line in its REAL italic (no slant), beside a slanted display-face name",
+  },
+  { from: "m15/g/creature-long@italic-nickname", why: "v81: the nickname plate's italic name with an upright (roman) span" },
   {
     from: "m15/g/creature-short",
     as: "@symbol-placeholder",

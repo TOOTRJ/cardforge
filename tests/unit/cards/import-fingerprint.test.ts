@@ -97,6 +97,10 @@ describe("the field list", () => {
       "set_code",
       "collector_number",
       "lang",
+      // v2 (italic text, migration 0219): the display twins — a styled name
+      // or subtypes is an edit.
+      "title_markup",
+      "printed_subtypes",
     ]);
   });
 
@@ -118,7 +122,7 @@ describe("the field list", () => {
   });
 
   it("has the stored format", () => {
-    expect(importFingerprintOf(BOLT)).toMatch(/^v1:[0-9a-f]{64}$/);
+    expect(importFingerprintOf(BOLT)).toMatch(/^v2:[0-9a-f]{64}$/);
   });
 });
 
@@ -201,7 +205,10 @@ describe("importFingerprintOf", () => {
   });
 
   it("is a SHA-256 of the canonical text", () => {
-    expect(base).toBe(`v1:${createHash("sha256").update(importFingerprintText(BOLT), "utf8").digest("hex")}`);
+    expect(base).toBe(`v2:${createHash("sha256").update(importFingerprintText(BOLT), "utf8").digest("hex")}`);
+    // A stored v1 was the hash of v1's text: its fields alone, under `1`.
+    expect(importFingerprintText(BOLT, 1).startsWith("[1,")).toBe(true);
+    expect(importFingerprintText(BOLT).startsWith("[2,")).toBe(true);
   });
 });
 
@@ -242,10 +249,34 @@ describe("fingerprintMatches / importEditStateOf", () => {
 
   it("never matches a version it doesn't know or a malformed value", () => {
     const hex = fingerprint.slice(3);
-    expect(fingerprintMatches(BOLT, `v2:${hex}`)).toBe(false);
+    expect(fingerprintMatches(BOLT, `v3:${hex}`)).toBe(false);
     expect(fingerprintMatches(BOLT, hex)).toBe(false);
-    expect(fingerprintMatches(BOLT, `v1:${hex.toUpperCase()}`)).toBe(false);
+    expect(fingerprintMatches(BOLT, `v2:${hex.toUpperCase()}`)).toBe(false);
+    // v2's hash under v1's label is no v1 (that is v1's text's hash).
+    expect(fingerprintMatches(BOLT, `v1:${hex}`)).toBe(false);
     expect(fingerprintMatches(BOLT, null)).toBe(false);
+  });
+});
+
+describe("a v1 stored before v2 (migration 0219's twins)", () => {
+  const v1 = `v1:${createHash("sha256").update(importFingerprintText(BOLT, 1), "utf8").digest("hex")}`;
+
+  it("still matches the untouched card — its twins nothing", () => {
+    expect(fingerprintMatches(BOLT, v1)).toBe(true);
+    expect(fingerprintMatches({ ...BOLT, title_markup: null, printed_subtypes: "" }, v1)).toBe(true);
+  });
+
+  it("never once the card has a twin, or any v1 field moved", () => {
+    expect(fingerprintMatches({ ...BOLT, title_markup: "*Lightning* Bolt" }, v1)).toBe(false);
+    expect(fingerprintMatches({ ...BOLT, printed_subtypes: "*Arcane*" }, v1)).toBe(false);
+    expect(fingerprintMatches({ ...BOLT, rules_text: "Deal 4." }, v1)).toBe(false);
+  });
+
+  it("a platform rewrite of an untouched v1 import writes a v2 that still reads Imported", () => {
+    const swept = { ...BOLT, frame_style: { ...BOLT.frame_style, template: "m15ub" } };
+    const next = fingerprintAfterRewrite({ ...BOLT, import_scryfall_id: "x", import_fingerprint: v1 }, swept);
+    expect(next).toMatch(/^v2:/);
+    expect(importEditStateOf({ ...swept, import_scryfall_id: "x", import_fingerprint: next })).toBe("unchanged");
   });
 });
 

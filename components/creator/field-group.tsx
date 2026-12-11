@@ -204,6 +204,7 @@ export function FieldGroup({
   error,
   showFace = false,
   kind = "field",
+  aside,
   children,
 }: {
   label: string;
@@ -213,6 +214,12 @@ export function FieldGroup({
    *  keeping them for screen readers only. */
   showFace?: boolean;
   kind?: "field" | "control" | "group";
+  /** `kind="field"` only: a control BESIDE the field's one control (the
+   *  italic text button, components/creator/markup-button.tsx) — laid out
+   *  next to it but OUTSIDE the <label>, so the label names the field's
+   *  control alone and never forwards a click to the button (a button is
+   *  labelable). It carries its own name. */
+  aside?: React.ReactNode;
   children: FieldChildren;
 }) {
   const face = useContext(FaceLabelContext);
@@ -252,32 +259,46 @@ export function FieldGroup({
       </div>
     );
   }
+  const labelClick = (event: React.MouseEvent<HTMLLabelElement>) => {
+    // A <label> forwards a click on ANY of its non-interactive content
+    // to its first labelable descendant — and a BUTTON is labelable.
+    // A set of controls belongs in `kind="group"`; this is the net for a
+    // field that still opens with a button: clicking the caption, the
+    // helper text or a gap must not press it. Only forward to real form
+    // controls; inputs keep the click-to-focus behaviour, and a click ON
+    // a control is left alone (cancelling it would undo a checkbox tick
+    // or a <summary> toggle).
+    const target = event.target as HTMLElement;
+    if (target.closest(NATIVE_CLICK_TARGETS)) return;
+    // A label of its own inside the field forwards to ITS control: leave
+    // it alone.
+    const inner = target.closest("label");
+    if (inner && inner !== event.currentTarget) return;
+    const first = event.currentTarget.querySelector(
+      "input, textarea, select, button, [role='radio'], [role='switch']",
+    );
+    if (first && first.tagName !== "INPUT" && first.tagName !== "TEXTAREA" && first.tagName !== "SELECT") {
+      event.preventDefault();
+    }
+  };
+  if (aside) {
+    // The caption and the control in the <label>; the aside beside the
+    // control, outside it; the note under both.
+    return (
+      <div className={WRAPPER_CLASS}>
+        <div className="flex min-w-0 items-end gap-2">
+          <label className={`${WRAPPER_CLASS} min-w-0 flex-1`} onClick={labelClick}>
+            {caption}
+            {withFieldAria(children, aria)}
+          </label>
+          {aside}
+        </div>
+        {note}
+      </div>
+    );
+  }
   return (
-    <label
-      className={WRAPPER_CLASS}
-      onClick={(event) => {
-        // A <label> forwards a click on ANY of its non-interactive content
-        // to its first labelable descendant — and a BUTTON is labelable.
-        // A set of controls belongs in `kind="group"`; this is the net for a
-        // field that still opens with a button: clicking the caption, the
-        // helper text or a gap must not press it. Only forward to real form
-        // controls; inputs keep the click-to-focus behaviour, and a click ON
-        // a control is left alone (cancelling it would undo a checkbox tick
-        // or a <summary> toggle).
-        const target = event.target as HTMLElement;
-        if (target.closest(NATIVE_CLICK_TARGETS)) return;
-        // A label of its own inside the field forwards to ITS control: leave
-        // it alone.
-        const inner = target.closest("label");
-        if (inner && inner !== event.currentTarget) return;
-        const first = event.currentTarget.querySelector(
-          "input, textarea, select, button, [role='radio'], [role='switch']",
-        );
-        if (first && first.tagName !== "INPUT" && first.tagName !== "TEXTAREA" && first.tagName !== "SELECT") {
-          event.preventDefault();
-        }
-      }}
-    >
+    <label className={WRAPPER_CLASS} onClick={labelClick}>
       {caption}
       {withFieldAria(children, aria)}
       {note}

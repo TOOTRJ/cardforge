@@ -45,6 +45,14 @@
 //     read as a break it gave the text a line nobody typed.
 //   • `value` changes from outside (AI patch, import, reset) re-render the
 //     DOM; while focused the caret is restored at the same text offset.
+//   • Italic text (lib/cards/text-markup.ts): Ctrl / ⌘ I — and the toolbar's
+//     Italic button, which reaches the editor its symbols reach
+//     (`insertToken(MARKUP_TOGGLE)`) — wraps the selected words in `*…*` or
+//     takes the stars off (toggleMarkup: the edge spaces outside, a pair per
+//     line, `**` with the caret between on an empty selection). One step of
+//     the editor's own history; the words stay selected, the focus in the
+//     box. The browser's own italic (a `<i>` it would insert, the Edit menu's
+//     formatItalic) never runs.
 // ---------------------------------------------------------------------------
 
 import {
@@ -62,13 +70,21 @@ import {
   pipSuffixForCode,
   splitPipRuns,
 } from "@/lib/cards/pip-runs";
+import { toggleMarkup } from "@/lib/cards/text-markup";
 import { cn } from "@/lib/utils";
 
 export type PipTextEditorHandle = {
   focus: () => void;
-  /** Insert a brace code ("{G}") as a pip at the caret. */
+  /** Insert a brace code ("{G}") as a pip at the caret — or, given
+   *  MARKUP_TOGGLE, switch the selected words' italic (see the header). */
   insertToken: (code: string) => void;
 };
+
+/** What the rules toolbar's Italic button "inserts": not a text — the
+ *  command to toggle the selection's `*…*` markup, routed to whichever
+ *  editor the toolbar's symbols go to (components/creator/
+ *  rules-symbol-toolbar.tsx). Never typed (a private-use character). */
+export const MARKUP_TOGGLE = "\uE02B";
 
 type PipTextEditorProps = {
   value: string;
@@ -515,6 +531,35 @@ function selectionInside(root: HTMLElement): Range | null {
   return root.contains(range.commonAncestorContainer) ? range : null;
 }
 
+/** The selection as offsets into the box's VALUE ([start, end)), or null
+ *  when it is not in the box. */
+function selectionOffsets(root: HTMLElement): { start: number; end: number } | null {
+  const range = selectionInside(root);
+  if (!range) return null;
+  const upTo = (container: Node, offset: number) => {
+    const before = document.createRange();
+    before.selectNodeContents(root);
+    before.setEnd(container, offset);
+    return serializePipDom(before.cloneContents()).length;
+  };
+  return { start: upTo(range.startContainer, range.startOffset), end: upTo(range.endContainer, range.endOffset) };
+}
+
+/** Select [start, end) of the box's value (each edge where setCaret would
+ *  put a caret at that offset). */
+function selectOffsets(root: HTMLElement, start: number, end: number) {
+  setCaret(root, end);
+  const sel = window.getSelection();
+  const focusAt = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
+  if (!sel || !focusAt) return;
+  const endNode = focusAt.startContainer;
+  const endOffset = focusAt.startOffset;
+  setCaret(root, start);
+  const anchor = sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
+  if (!anchor || start === end) return;
+  sel.setBaseAndExtent(anchor.startContainer, anchor.startOffset, endNode, endOffset);
+}
+
 // ---------------------------------------------------------------------------
 // Undo history (TODO 3b.22 (2), (5); see the component)
 // ---------------------------------------------------------------------------
@@ -585,6 +630,9 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
     });
     // The edit about to happen: the caret it starts at and its run.
     const pendingRef = useRef<{ caret: number | null; group: EditGroup | null }>({ caret: null, group: null });
+    // The last selection inside the box (value offsets): what the toolbar's
+    // Italic button acts on when the focus has moved to it (a keyboard).
+    const lastSelectionRef = useRef<{ start: number; end: number } | null>(null);
     const noteEdit = useCallback((group: EditGroup | null = null) => {
       const root = rootRef.current;
       if (!root) return;
@@ -695,6 +743,31 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
       [insertNodes],
     );
 
+    // Italic text (see the header): the selected words' `*…*` switched, as
+    // one step of the history; the same words selected after, the focus in
+    // the box.
+    const toggleMarkupNow = useCallback(() => {
+      const root = rootRef.current;
+      if (!root) return;
+      const value = latestRef.current;
+      const at = selectionOffsets(root) ?? lastSelectionRef.current ?? { start: value.length, end: value.length };
+      const next = toggleMarkup(value, Math.min(at.start, value.length), Math.min(at.end, value.length));
+      if (document.activeElement !== root) root.focus();
+      if (next.value !== value) {
+        const history = historyRef.current;
+        history.undo.push({ value, caret: at.start });
+        if (history.undo.length > HISTORY_LIMIT) history.undo.shift();
+        history.redo = [];
+        history.group = null;
+        history.at = Date.now();
+        renderValue(root, next.value);
+        latestRef.current = next.value;
+      }
+      selectOffsets(root, next.start, next.end);
+      lastSelectionRef.current = { start: next.start, end: next.end };
+      if (next.value !== value) onChangeRef.current(next.value);
+    }, []);
+
     // Backspace / Delete on a pip or on the break in front of one (see the
     // header). False when the caret is against neither — the browser's.
     const deleteBesideCaret = useCallback(
@@ -723,13 +796,17 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
       () => ({
         focus: () => rootRef.current?.focus(),
         insertToken: (code: string) => {
+          if (code === MARKUP_TOGGLE) {
+            toggleMarkupNow();
+            return;
+          }
           const canonical = canonicalPipCode(code.replace(/[{}]/g, ""));
           const suffix = canonical ? pipSuffixForCode(canonical) : null;
           if (canonical && suffix) insertNodes([makePipNode(canonical, suffix)]);
           else insertPlainText(code);
         },
       }),
-      [insertNodes, insertPlainText],
+      [insertNodes, insertPlainText, toggleMarkupNow],
     );
 
     // Line breaks that arrive as input events rather than an Enter keydown
@@ -746,6 +823,17 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
         if (event.inputType === "historyUndo" || event.inputType === "historyRedo") {
           event.preventDefault();
           stepHistory(event.inputType === "historyUndo" ? "undo" : "redo");
+          return;
+        }
+        // The Edit menu's (or a touch bar's) Italic: the card's markup, never
+        // the browser's <i>; the other formatting never applies here.
+        if (event.inputType === "formatItalic") {
+          event.preventDefault();
+          toggleMarkupNow();
+          return;
+        }
+        if (event.inputType.startsWith("format")) {
+          event.preventDefault();
           return;
         }
         noteEdit(editGroupOf(event));
@@ -768,13 +856,18 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
       };
       root.addEventListener("beforeinput", onBeforeInput);
       return () => root.removeEventListener("beforeinput", onBeforeInput);
-    }, [insertNodes, insertPlainText, deleteBesideCaret, noteEdit, stepHistory]);
+    }, [insertNodes, insertPlainText, deleteBesideCaret, noteEdit, stepHistory, toggleMarkupNow]);
 
     // selectionchange is announced a task late; the click and the next key
     // (below) lift the caret themselves so a fast key is never lost.
     useEffect(() => {
       const onSelectionChange = () => {
-        if (rootRef.current) liftCaretOutOfPip(rootRef.current);
+        const root = rootRef.current;
+        if (!root) return;
+        liftCaretOutOfPip(root);
+        // (Remembered only while the box has the focus: a selection elsewhere
+        // never replaces the one the Italic button should act on.)
+        if (document.activeElement === root) lastSelectionRef.current = selectionOffsets(root) ?? lastSelectionRef.current;
       };
       document.addEventListener("selectionchange", onSelectionChange);
       return () => document.removeEventListener("selectionchange", onSelectionChange);
@@ -804,6 +897,7 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         aria-placeholder={placeholder}
+        aria-keyshortcuts="Control+I Meta+I"
         data-field={name}
         data-field-anchor={fieldAnchor}
         data-placeholder={placeholder}
@@ -843,6 +937,12 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
           if (rootRef.current) liftCaretOutOfPip(rootRef.current);
           // Undo / redo: the editor's own history (see historyRef).
           const key = event.key.toLowerCase();
+          // Ctrl / ⌘ I: italic text (see the header) — only here, in the box.
+          if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && key === "i" && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            toggleMarkupNow();
+            return;
+          }
           const undoKey = (event.metaKey || event.ctrlKey) && key === "z";
           const redoKey = event.ctrlKey && !event.metaKey && key === "y";
           if ((undoKey || redoKey) && !event.altKey && !event.nativeEvent.isComposing) {

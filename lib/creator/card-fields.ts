@@ -6,6 +6,7 @@
 import { sagaCreatureTextAfterRows, splitSagaCreatureText } from "@/lib/cards/saga-creature";
 import { fitArtToWindow } from "@/lib/cards/art-fit";
 import { tokenize } from "@/components/cards/mana-cost-glyphs";
+import { markupMask, twinMarkup, writeStyled } from "@/lib/cards/text-markup";
 import { symbolMeaningOf, type SymbolMeanings } from "@/lib/symbols/symbol-token";
 import {
   hasTokenTypeWord,
@@ -201,6 +202,9 @@ function backFaceFormValuesFrom(
   if (!source) return blankSecondFaceFor(kind);
   return {
     title: source.title ?? "",
+    // The face's italic name / subtypes (back_face's twins), only while live.
+    ...(twinMarkup(source.title_markup, source.title) ? { title_markup: source.title_markup ?? "" } : {}),
+    ...(subtypesMarkupFromStored(source.printed_subtypes, source.subtypes) ? { subtypes_markup: subtypesMarkupFromStored(source.printed_subtypes, source.subtypes) } : {}),
     cost: source.cost ?? "",
     card_type: source.card_type ?? "",
     supertype: source.supertype ?? "",
@@ -342,10 +346,19 @@ export function defaultValuesFor(
     // literal `~` in the editor's preview until its owner switches the name
     // on (the Text step's note); every other card has no key.
     ...(persistedFrame.selfName === "literal" ? { selfName: "literal" as const } : {}),
+    // Italic text (migration 0219): a flagged card keeps its stars as typed
+    // in the editor's preview until its owner switches the markup on (the
+    // Text step's note); every other card has no key.
+    ...(persistedFrame.markup === "literal" ? { markup: "literal" as const } : {}),
   };
 
   return {
     title: card.title,
+    // Italic text's display twins (migration 0219): the stored ones, only
+    // while they are live (lib/creator/markup-fields.ts) — none on every
+    // card without.
+    ...(twinMarkup(card.title_markup, card.title) ? { title_markup: card.title_markup ?? "" } : {}),
+    ...(subtypesMarkupFromStored(card.printed_subtypes, card.subtypes) ? { subtypes_markup: subtypesMarkupFromStored(card.printed_subtypes, card.subtypes) } : {}),
     nickname: card.nickname ?? "",
     slug: card.slug,
     game_system_id: card.game_system_id,
@@ -435,6 +448,9 @@ export function remixValuesFrom(
     // parent's owner switched off (owner rule 2026-09-29).
     frame_style: { ...base.frame_style, template, ...NEW_CARD_ANATOMY, ...storedAnatomyOf(parent.frame_style) },
     title: remixTitleFor(parent.title),
+    // …its italic name kept on the new name (" (remix)" after it, as the
+    // words are) — a stale twin is dropped by the field and the save alike.
+    ...(base.title_markup ? { title_markup: remixTitleFor(base.title_markup) } : {}),
     slug: "",
     visibility: "public",
     save_as_draft: false,
@@ -466,6 +482,25 @@ export function watermarkFormValuesFromValue(
     size: wm.size ?? "normal",
     opacity: wm.opacity ?? null,
   };
+}
+
+/** A stored subtypes twin (printed_subtypes: the subtypes joined with
+ *  spaces) as the Subtypes field's comma-separated text — each subtype's
+ *  characters with their styles, a pair of stars round each styled run
+ *  inside it — or "" when the twin is not live. */
+export function subtypesMarkupFromStored(printedSubtypes: string | null | undefined, subtypes: readonly string[] | null | undefined): string {
+  const list = (subtypes ?? []).filter(Boolean);
+  const live = twinMarkup(printedSubtypes, list.join(" "));
+  if (!live) return "";
+  const mask = markupMask(live);
+  let at = 0;
+  return list
+    .map((subtype) => {
+      const styled = mask.styled.slice(at, at + subtype.length);
+      at += subtype.length + 1;
+      return writeStyled(subtype, styled);
+    })
+    .join(", ");
 }
 
 export function parseSubtypes(text: string): string[] {

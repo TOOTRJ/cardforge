@@ -1,6 +1,7 @@
 "use server";
 
 import { withPrintedTypes, withPrintedTypesUpdate } from "@/lib/cards/type-line-field";
+import { withMarkupTwins, withMarkupTwinsUpdate } from "@/lib/cards/markup-twins";
 import { withPrintTypography, withPrintTypographyUpdate, type TypographyPayload } from "@/lib/validation/print-typography";
 import { revalidatePath } from "next/cache";
 import { addCardAiFields, inheritedAiParts, verifiedAiClaims } from "@/lib/cards/ai-provenance-server";
@@ -369,7 +370,9 @@ async function createCard(
   // from the one the card builds by itself.
   // … and no text at all for a field sent blank (withBlankTexts: NULL in
   // the row, never the empty string).
-  let data = withPrintedTypes(withPrintTypography(withEmblemShape(withBlankTexts(parsed.data, undefined))));
+  // … and its italic name / subtypes (display twins, migration 0219) only
+  // while each holds a span and strips to its column (markup-twins.ts).
+  let data = withMarkupTwins(withPrintedTypes(withPrintTypography(withEmblemShape(withBlankTexts(parsed.data, undefined)))));
 
   // An admin's frame preview (TODO 2.3): the creator's admin preview mode
   // asks for it, the server decides — only an admin (from the profile,
@@ -660,6 +663,10 @@ async function createCard(
     // The nickname (TODO 6.3, migration 0141): only a card that has one
     // names the column.
     ...(data.nickname ? { nickname: data.nickname } : {}),
+    // Italic text's display twins (migration 0219): only a card whose name
+    // / subtypes hold a span names the column.
+    ...(data.title_markup ? { title_markup: data.title_markup } : {}),
+    ...(data.printed_subtypes ? { printed_subtypes: data.printed_subtypes } : {}),
     subtypes: data.subtypes,
     tags: data.tags ?? [],
     rarity: data.rarity ?? null,
@@ -946,6 +953,10 @@ async function updateCard(
   // The Types text (TODO 3b.16) as it will be stored: null when the line
   // typed is the line the card builds from its stored type words.
   data = withPrintedTypesUpdate(data, existing);
+  // Italic text's display twins (migration 0219) as they will be stored:
+  // a sent twin only while it is live, and a stored one a rename leaves
+  // stale cleared (markup-twins.ts).
+  data = withMarkupTwinsUpdate(data, existing);
 
   // An admin's frame preview (TODO 2.3) stays one: it is always private.
   // A card becomes one when an admin's preview-mode save moves it onto an
@@ -1150,6 +1161,10 @@ async function updateCard(
   // The nickname (TODO 6.3): the editor sends it only when the field
   // changed (an untouched card never names the column); null clears.
   if (data.nickname !== undefined) update.nickname = data.nickname || null;
+  // Italic text's display twins (migration 0219): named only when the edit
+  // sent one or renamed the card under a stored one (withMarkupTwinsUpdate).
+  if (data.title_markup !== undefined) update.title_markup = data.title_markup || null;
+  if (data.printed_subtypes !== undefined) update.printed_subtypes = data.printed_subtypes || null;
   if (data.card_type !== undefined) update.card_type = data.card_type ?? null;
   if (data.subtypes !== undefined) update.subtypes = data.subtypes;
   if (data.tags !== undefined) update.tags = data.tags;

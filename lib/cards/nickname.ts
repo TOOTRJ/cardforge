@@ -1,5 +1,8 @@
 import { displayTextWidthEm, truncateDisplayLine } from "@/lib/cards/display-metrics";
 import type { TextSlot } from "@/lib/cards/template-layout";
+import { withMarkupMeasure } from "@/lib/cards/styled-line";
+import type { MarkupSegment } from "@/lib/cards/text-markup";
+import { TYPE_FACES } from "@/lib/cards/type-faces";
 
 // ---------------------------------------------------------------------------
 // The nickname line (TODO 6.3, owner 2026-10-21): a card with a NICKNAME
@@ -452,17 +455,20 @@ export function floatingNicknamePlateArt(
 /** The name line fitted to the plate: the text both renderers draw (cut
  *  with one "…" only past the floor) and its size as a fraction of the
  *  card's width (an even HD px: whole at the 750 px target). */
-export function fitNicknameLine(name: string): { text: string; sizePct: number } {
+export function fitNicknameLine(name: string, segments?: readonly MarkupSegment[] | null): { text: string; sizePct: number } {
   const room = NICKNAME_LINE_BOX.w;
-  const em = displayTextWidthEm(name, { face: "bodyItalic" });
+  // A styled name's spans (cards.title_markup) set ROMAN here — the plate's
+  // name is italic — measured in the roman face (lib/cards/styled-line.ts).
+  const measure = withMarkupMeasure((s: string) => displayTextWidthEm(s, { face: "bodyItalic" }), segments, NICKNAME_LINE_MARKUP);
+  const em = measure(name);
   let px = NICKNAME_LINE_PX;
   while (px > NICKNAME_LINE_FLOOR_PX && em * px > room) px -= 2;
-  const text =
-    em * px > room
-      ? truncateDisplayLine(name, room / px, (s) => displayTextWidthEm(s, { face: "bodyItalic" }))
-      : name;
+  const text = em * px > room ? truncateDisplayLine(name, room / px, measure) : name;
   return { text, sizePct: px / HD_WIDTH };
 }
+
+/** The plate's name line as the styled runs read it: MPlantin, italic. */
+const NICKNAME_LINE_MARKUP = { face: TYPE_FACES.body, italic: true } as const;
 
 /** What a face draws for its nickname — null when it draws none (the
  *  frame declares no plate, the nickname is blank, or there is no
@@ -505,12 +511,15 @@ export function resolveNickname(
   title: string,
   masterKey: string,
   frameStyle?: NicknamePlateStyle | null,
+  /** The name's markup (its `*…*` spans, lib/cards/styled-line.ts
+   *  bandSegments): the plate's line is fitted with it. */
+  titleSegments?: readonly MarkupSegment[] | null,
 ): NicknameDrawing | null {
   const shown = cardNickname(nickname);
   const slot = layout.nickname;
   if (!slot || !shown) return null;
   if (slot.floating && !nicknamePlateOn(frameStyle)) return null;
-  const line = fitNicknameLine(title);
+  const line = fitNicknameLine(title, titleSegments);
   return {
     titleText: shown,
     plate: slot.floating

@@ -120,7 +120,7 @@ describe("createCardAction — import provenance", () => {
     const provenance = importProvenanceInsert({ source_scryfall_id: SOURCE, import_unchanged: true }, row);
     expect(provenance.import_scryfall_id).toBe(SOURCE);
     expect(provenance.import_fingerprint).toBe(importFingerprintOf(row));
-    expect(provenance.import_fingerprint).toMatch(/^v1:[0-9a-f]{64}$/);
+    expect(provenance.import_fingerprint).toMatch(/^v2:[0-9a-f]{64}$/);
   });
 
   it("an import changed before its first save (or an AI restyle): the source, no fingerprint", async () => {

@@ -6,6 +6,7 @@ import { textModelOptions } from "@/lib/ai/sampling";
 import { repairStructuredText, structuredCall } from "@/lib/ai/structured-output";
 import { commanderBracket, deckTypeByKey } from "@/lib/decks/deck-types";
 import { deckStatCards, type DeckAnalytics } from "@/lib/decks/analytics";
+import { stripTextMarkup } from "@/lib/cards/text-markup";
 
 // ---------------------------------------------------------------------------
 // Deck guide — ONE text call that reads the whole list (names, types, costs,
@@ -74,7 +75,7 @@ export function deckGuideCardLines(cards: DeckGuideCard[], limit = 130): string 
       if (c.board !== "main") bits.push(`[${c.board}]`);
       if (c.mana_cost) bits.push(c.mana_cost);
       if (c.type_line) bits.push(c.type_line);
-      if (c.rules_text) bits.push(c.rules_text.replace(/\s+/g, " ").slice(0, 220));
+      if (c.rules_text) bits.push(stripTextMarkup(c.rules_text).replace(/\s+/g, " ").slice(0, 220));
       return bits.join(" — ");
     })
     .join("\n");

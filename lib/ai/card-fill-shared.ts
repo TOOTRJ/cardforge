@@ -19,6 +19,7 @@ import { prototypeFillNote } from "@/lib/ai/prototype-design";
 import { classCaseFillNote } from "@/lib/ai/class-case-design";
 import { fuseFillNote } from "@/lib/ai/fuse-design";
 import type { FillSecondPart, LockedSecondPart } from "@/lib/ai/layout-design";
+import { stripTextMarkup } from "@/lib/cards/text-markup";
 
 export const CARD_FILL_FIELDS = [
   "title",
@@ -300,11 +301,13 @@ export function fillPromptNote(
   }
   if (!has("cost") && locked.cost) pinned.push(`mana cost ${locked.cost}`);
   if (!has("rarity") && locked.rarity) pinned.push(`rarity ${locked.rarity}`);
+  // (The words as printed: an italic span's stars — lib/cards/
+  // text-markup.ts, flavour's upright ones too — are never the AI's to read.)
   if (!has("rules_text") && locked.rules_text) {
-    pinned.push(`rules text "${locked.rules_text}"`);
+    pinned.push(`rules text "${stripTextMarkup(locked.rules_text)}"`);
   }
   if (!has("flavor_text") && locked.flavor_text) {
-    pinned.push(`flavor text "${locked.flavor_text}"`);
+    pinned.push(`flavor text "${stripTextMarkup(locked.flavor_text, "flavor")}"`);
   }
   if (!has("stats")) {
     const stats = [

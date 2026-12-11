@@ -3603,6 +3603,58 @@ export function visualCases(): VisualCase[] {
   add("m20tokenartifacttext", "token", "c", "short", { suffix: "@two-sided", back: { frontTemplate: "m20token" }, row: tokenPairRow("m20token", "r", PAIR_BLOOD) });
   add("m20tokenartifact", "token", "c", "short", { suffix: "@two-sided", back: { frontTemplate: "m20tokenartifacttext" }, row: tokenPairRow("m20tokenartifacttext", "c", PAIR_PHYREXIAN, INCUBATOR) });
   add("m20tokenartifact", "token", "c", "short", { suffix: "@two-sided-hd", preset: "hd", back: { frontTemplate: "m20tokenartifacttext" }, row: tokenPairRow("m20tokenartifacttext", "c", PAIR_PHYREXIAN, INCUBATOR) });
+  // Layout v81: italic text (`*…*`, lib/cards/text-markup.ts) — NEW cases
+  // (no case above holds a span outside its flavour, nor a styled name or
+  // subtypes, so every one of them bakes byte-identical): a span italic in
+  // the rules text, upright inside reminder text and on an ability word, a
+  // span inside a word and round symbols; a SLANTED name beside a long cost;
+  // a slanted type line; the 1997 frame's MPlantin type line in its real
+  // italic; the nickname plate's italic name with an upright span; the arch
+  // token's small-caps name; an adventure's page (the back face's twins);
+  // a card migration 0219 flagged (its stars as typed); the stored size.
+  const ITALIC_RULES =
+    "Flying, *haste*\n*Landfall* — Whenever a land you control enters, ~ deals 1 damage to any target. (*This* is reminder text.)\nUn*believ*able {T}: Add *{G}{G}* and draw *a card*.";
+  add("m15", "creature", "r", "short", { suffix: "@italic-rules", row: { rules_text: ITALIC_RULES, flavor_text: null } });
+  add("m15", "creature", "r", "short", { suffix: "@italic-rules-hd", preset: "hd", row: { rules_text: ITALIC_RULES, flavor_text: null } });
+  add("m15", "creature", "b", "short", {
+    suffix: "@italic-literal",
+    row: {
+      rules_text: ITALIC_RULES,
+      flavor_text: null,
+      printed_types: "*Legendary* Creature",
+      frame_style: { template: "m15", finish: "regular", markup: "literal" } as CardRowForBake["frame_style"],
+    },
+  });
+  add("m15", "creature", "g", "long", {
+    suffix: "@italic-name",
+    row: { cost: "{X}{X}{2}{G}{G}{G}{G}", title_markup: "*Sisay*, Captain of the Endless *Weatherlight Skies*" },
+  });
+  add("m15", "creature", "g", "long", {
+    suffix: "@italic-name-hd",
+    preset: "hd",
+    row: { cost: "{X}{X}{2}{G}{G}{G}{G}", title_markup: "*Sisay*, Captain of the Endless *Weatherlight Skies*" },
+  });
+  add("m15", "creature", "u", "long", {
+    suffix: "@italic-type",
+    row: { printed_types: "*Legendary* Creature", printed_subtypes: "Human *Soldier Wizard* Advisor" },
+  });
+  add("retro", "creature", "b", "long", {
+    suffix: "@italic-type",
+    row: { printed_types: "*Legendary* Creature", printed_subtypes: "*Human* Soldier Wizard Advisor", title_markup: "*Sisay*, Captain of the Endless Weatherlight Skies" },
+  });
+  add("m15", "creature", "g", "long", {
+    suffix: "@italic-nickname",
+    row: { nickname: "The Verdant Sovereign", title_markup: "*Sisay*, Captain of the Endless Weatherlight Skies" },
+  });
+  add("m15token", "token", "c", "long", { suffix: "@italic-name", row: { title_markup: "*Trea*sure" } });
+  {
+    const adventure = rowFor("adventure", "adventure", "g", "short", "regular", "italic-adventure");
+    const back = adventure.back_face as Record<string, unknown>;
+    add("adventure", "adventure", "g", "short", {
+      suffix: "@italic-part",
+      row: { title_markup: "Bonecrusher *Giant*", back_face: { ...back, title_markup: "*Stomp*", rules_text: "*Stomp* deals 2 damage to any target." } },
+    });
+  }
   cases.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   return cases;
 }

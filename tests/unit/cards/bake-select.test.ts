@@ -95,7 +95,7 @@ describe("the scope scans' columns (SCOPE_CARD_COLUMNS)", () => {
       rarity: true, set_icon_url: true, set_icon_code: true, frame_style: true, color_identity: true, art_url: true,
       title: true, nickname: true, supertype: true, printed_types: true, artist_credit: true, card_type: true,
       subtypes: true, power: true, toughness: true, loyalty: true, defense: true, back_face: true, rules_text: true,
-      flavor_text: true, face_content: true, cost: true, art_position: true,
+      flavor_text: true, face_content: true, cost: true, art_position: true, title_markup: true, printed_subtypes: true,
     };
     expect([...SCOPE_CARD_COLUMNS].sort()).toEqual(Object.keys(every).sort());
     expect(new Set(SCOPE_CARD_COLUMNS).size).toBe(SCOPE_CARD_COLUMNS.length);

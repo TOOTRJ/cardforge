@@ -25,6 +25,8 @@
 // Pure and client-safe.
 // ---------------------------------------------------------------------------
 
+import { stripTextMarkup } from "@/lib/cards/text-markup";
+
 /** At most this many tags are suggested (the card holds 12; the rest is
  *  the maker's room). */
 export const AUTO_TAG_LIMIT = 6;
@@ -304,7 +306,8 @@ function keywordAbilitiesOf(rules: string): Set<string> {
 export function autoTagsFor(input: AutoTagInput): string[] {
   const faces: AutoTagFace[] = [input, ...(input.otherFaces ?? [])];
   const rawRules = faces
-    .map((face) => face.rules_text ?? "")
+    // (The words as printed: an italic span's stars are no part of them.)
+    .map((face) => stripTextMarkup(face.rules_text ?? ""))
     .filter((text) => text.trim() !== "")
     .join("\n");
   const rules = normalizedRules(rawRules);

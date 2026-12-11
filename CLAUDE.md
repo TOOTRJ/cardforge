@@ -2851,6 +2851,47 @@ Rules and gotchas:
   sweep's scope, mirrored by the owner's SQL). Any other star is printed;
   rules text has no markup. Print typography never converts a star and
   reads a quote through them.
+- Italic text (layout v81, migration 0219; owner-approved 2026-12-10): ONE
+  markup, `*…*`, ONE module, `lib/cards/text-markup.ts` — flavour's v71 pair
+  (balanced, one line, nearest star, a non-space non-star inside each edge)
+  plus, in every field but flavour, a letter or digit inside (`*/*`, `X * Y`,
+  `**` print as typed); a `{…}` symbol is a letter and never a delimiter
+  (`{*CODE}`). A span SWITCHES the style: italic in upright text, upright in
+  reminder text / an ability word / flavour / the nickname plate's name.
+  BEHAVIOUR NEVER SEES A STAR: rules, flavour, rows and the Types words
+  (`printed_types`, display only) keep their spans inline and every plain
+  reader strips them (`stripTextMarkup` / `plainRulesText`: the card page's
+  details, meta and JSON-LD, search's vector, tags, keywords, tokens,
+  exports, the AI's reading, the profanity detector — restyling a word is
+  no edit of it; `typeLineWords` /
+  `buildTypeLine` and the Types derivations read the words, the renderers
+  `buildTypeLineMarkup`); the NAME and the SUBTYPES never hold one — their
+  styled forms are DISPLAY TWINS (`cards.title_markup`,
+  `cards.printed_subtypes`, the same keys in `back_face`), stored only while
+  they hold a span AND strip to their column (`twinMarkup`,
+  `lib/cards/markup-twins.ts` in both actions: a stale twin is dropped,
+  never drawn; a rename clears one) — never read a twin for behaviour, never
+  write one past those helpers. The creator's Name / Subtypes fields are
+  VIEWS of the words and the twin (`components/creator/markup-fields.tsx`);
+  the I button (`markup-button.tsx`: "Italic", flavour's "Upright",
+  aria-keyshortcuts, the field's focus kept) and Ctrl / ⌘ I in that field
+  only — the rules toolbar's routes through `insertToken(MARKUP_TOGGLE)`.
+  The display face has no italic: a styled run is SLANTED
+  (`lib/cards/styled-line.ts`: `skewX` at SLANT_TAN 0.21, Satori's two
+  decimals, about the baseline; runs at explicit KERNED widths —
+  `lib/cards/display-kern-metrics.ts`, generated — a correction before an
+  upright letter, the lean as the row's right margin) and EVERY fit of a
+  band line counts it (`withMarkupMeasure`: the name, the type line, a
+  second face's bars, the nickname plate, small caps); a body-face band
+  (1993 / 1997 / 2003 type lines, the plate) uses MPlantin's real italic. A
+  line with no span draws its plain string as ever. Stored cards keep their
+  look: 0219 flagged every card whose rules areas or Types words held a
+  span (`frame_style.markup: "literal"` → `withLiteralMarkup`, every star
+  as LITERAL_STAR; the editor's one switch "Print *…* as italic", an edit's
+  `frame_anatomy.markup: "italic"`); `~` draws the PLAIN name with its stars
+  literal (`withSelfNames`). The import fingerprint is v2 (the twins), a
+  stored v1 still matching a card with none. `docs/FRAMES.md` "Italic
+  text".
 - The display face is Beleren Bold P1.01 with its 21 collision-guard kerns
   (K→y, R→j, f→l, f→i…) at 0 (layout v72; print sets them tight): the pairs
   are DATA in `lib/cards/display-kerning.ts`, written into BOTH

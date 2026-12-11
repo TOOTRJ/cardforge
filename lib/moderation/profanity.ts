@@ -6,7 +6,8 @@
 // (its live note and the visibility it sends), both card actions
 // (lib/cards/actions.ts — which the AI jobs, the deck remix and every
 // import save through) and My Cards' bulk publish. Pure, client-safe, no
-// network, no imports.
+// network; its one import is the card text's markup (lib/cards/
+// text-markup.ts, itself import-free), whose stars it reads through.
 //
 // The list is STRONG language only. Mild words that real cards print —
 // "damn" (Damnation), "hell" (Hell's Caretaker), "bastard", "ass" — never
@@ -31,6 +32,8 @@
 // obfuscation, not a secret — decode with any ROT13 tool). Tests use the
 // encoded forms too (tests/unit/moderation/profanity.test.ts).
 // ---------------------------------------------------------------------------
+
+import { stripTextMarkup } from "@/lib/cards/text-markup";
 
 /** Stems matched ANYWHERE inside a word (ROT13). No English word holds one. */
 const INFIX_ROT13 = "shpx";
@@ -835,19 +838,26 @@ function costTexts(cost: unknown): string[] {
 
 type FieldTexts = Map<ProfanityField, string[]>;
 
+/** A text's words as the card prints them: a `*…*` span's stars dropped
+ *  (italic text, lib/cards/text-markup.ts — flavour reads its own grammar),
+ *  so styling a word ("f*uc*k") never hides it from the detector. */
+const printed = (field: "text" | "flavor") => (texts: string[]) => texts.map((text) => stripTextMarkup(text, field));
+
 /** One face's texts, field by field (unprefixed). */
 function faceTexts(face: ProfanityScanInput, front: boolean): Array<[ProfanityField, string[]]> {
   return [
-    ["title", textsOf(face.title)],
+    ["title", printed("text")(textsOf(face.title))],
     ["nickname", front ? textsOf(face.nickname) : []],
-    ["type_line", [face.supertype, face.printed_types, face.subtypes, face.subtypes_text].flatMap((v) => textsOf(v))],
+    ["type_line", printed("text")([face.supertype, face.printed_types, face.subtypes, face.subtypes_text].flatMap((v) => textsOf(v)))],
     [
       "rules_text",
-      [face.rules_text, ...(front ? [face.face_content, face.loyalty_abilities, face.saga_intro, face.saga_chapters] : [])].flatMap((v) =>
-        textsOf(v),
+      printed("text")(
+        [face.rules_text, ...(front ? [face.face_content, face.loyalty_abilities, face.saga_intro, face.saga_chapters] : [])].flatMap((v) =>
+          textsOf(v),
+        ),
       ),
     ],
-    ["flavor_text", textsOf(face.flavor_text)],
+    ["flavor_text", printed("flavor")(textsOf(face.flavor_text))],
     ["artist_credit", textsOf(face.artist_credit)],
     [
       "stats",

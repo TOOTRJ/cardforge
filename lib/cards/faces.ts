@@ -316,6 +316,11 @@ export function backPreviewData(card: CardPreviewData): CardPreviewData | null {
     title: back.title ?? null,
     // The nickname is the FRONT's (TODO 6.3): a back face never prints it.
     ...(card.nickname != null ? { nickname: null } : {}),
+    // The face's own styled name and subtypes (back_face's display twins,
+    // migration 0219) — never the front's; a card with none on either face
+    // is, key for key, what it was.
+    ...(card.titleMarkup != null || back.title_markup ? { titleMarkup: back.title_markup ?? null } : {}),
+    ...(card.printedSubtypes != null || back.printed_subtypes ? { printedSubtypes: back.printed_subtypes ?? null } : {}),
     cost: back.cost ?? null,
     cardType: back.card_type ?? null,
     supertype: back.supertype ?? null,

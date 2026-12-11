@@ -129,6 +129,8 @@ export type Card = Omit<
   | "frame_preview"
   | "printed_types"
   | "nickname"
+  | "title_markup"
+  | "printed_subtypes"
 > & {
   visibility: Visibility;
   rarity: Rarity | null;
@@ -154,6 +156,17 @@ export type Card = Omit<
    *  the plate (lib/cards/nickname.ts). NULL / absent = none. Optional: a
    *  row read by a select that does not name the column has no such key. */
   nickname?: string | null;
+  /** The name as styled — `title` with its `*…*` spans (italic text,
+   *  migration 0219, lib/cards/text-markup.ts): NULL unless it holds a span
+   *  and strips to `title`; drawn only while it does (twinMarkup). Display
+   *  only — every behaviour reads `title`. Optional: a row read by a select
+   *  that does not name the column has no such key. */
+  title_markup?: string | null;
+  /** The subtypes as styled (their display twin, migration 0219): NULL
+   *  unless it holds a span and strips to `subtypes` joined with spaces.
+   *  Display only — every behaviour reads `subtypes`. Optional, as
+   *  `title_markup`. */
+  printed_subtypes?: string | null;
 };
 
 export type CardInsert = Omit<
@@ -221,9 +234,19 @@ export type CardBackFace = {
   card_type?: CardType;
   supertype?: string;
   /** The face's Types field as typed (TODO 3b.16) — absent = the built
-   *  line; "" = emptied. Display only, as the front's `printed_types`. */
+   *  line; "" = emptied. Display only, as the front's `printed_types`. May
+   *  hold `*…*` spans (lib/cards/text-markup.ts): every reader that is not
+   *  a renderer strips them. */
   printed_types?: string;
   subtypes?: string[];
+  /** The face's name as styled (`*…*` spans, lib/cards/text-markup.ts) —
+   *  the display twin of `title`, as the front's `cards.title_markup`
+   *  (migration 0219): present only when it holds a span and strips to
+   *  `title`; drawn only while it still does (twinMarkup). */
+  title_markup?: string;
+  /** The face's subtypes as styled — the display twin of `subtypes`
+   *  (joined with spaces), as the front's `cards.printed_subtypes`. */
+  printed_subtypes?: string;
   rules_text?: string;
   flavor_text?: string;
   power?: string;
@@ -1685,6 +1708,14 @@ export type FrameStyle = {
    *  them): it keeps printing what it printed until its owner switches the
    *  name on (an edit's `frame_anatomy.selfName: "name"` removes the key). */
   selfName?: "literal";
+  /** Italic text (`*…*`, lib/cards/text-markup.ts): absent = a span in the
+   *  rules areas and the Types words switches its words' style (every new
+   *  card). "literal" = a card stored before it whose rules areas or Types
+   *  words already held a span (migration 0219 flags them): its stars keep
+   *  printing as typed until its owner switches the markup on (an edit's
+   *  `frame_anatomy.markup: "italic"` removes the key; the Text step's
+   *  note). */
+  markup?: "literal";
   /** Each part in its own colour (TODO 4.26): an ADDITION, opt-in per card.
    *  `true` draws the SECOND part in its own colour (`back_face.
    *  color_identity`) — split's right half and aftermath's lower half as

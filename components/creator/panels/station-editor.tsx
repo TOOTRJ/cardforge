@@ -20,6 +20,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RulesSymbolToolbar } from "@/components/creator/rules-symbol-toolbar";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
+import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { PipTextEditor, type PipTextEditorHandle } from "@/components/creator/pip-text-editor";
 import { FieldGroup, inputClass, textareaClass, useFaceLabel } from "@/components/creator/field-group";
@@ -154,6 +155,7 @@ export function StationEditor({ rulesTextRef, onInsertSymbol, openedRulesText }:
             <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReferenceFor(cardType, parseSubtypes(subtypesText ?? ""))} />
             {/* A card stored with a literal ~ (TODO 6.2): the switch here too. */}
             <SelfNameLiteralNote texts={[rulesText]} />
+            <MarkupLiteralNote texts={[rulesText]} />
             <PipTextEditor
               ref={(handle) => {
                 rulesTextRef.current = handle;

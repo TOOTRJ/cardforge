@@ -8,6 +8,7 @@ import { textModelOptions } from "@/lib/ai/sampling";
 import { clampedText } from "@/lib/ai/card-design";
 import { repairStructuredText, structuredCall } from "@/lib/ai/structured-output";
 import { REMIX_DOUBLE_FACED_LAYOUTS, shortNameOf, type RemixSecondHalfLayout } from "@/lib/ai/remix-names";
+import { stripTextMarkup } from "@/lib/cards/text-markup";
 
 // ---------------------------------------------------------------------------
 // AI remix — a re-SKIN, never a redesign. The remix keeps the parent card's
@@ -188,8 +189,9 @@ function faceSummary(face: {
     type: [face.supertype, face.card_type, ...(face.subtypes ?? [])]
       .filter(Boolean)
       .join(" "),
-    rules_text: face.rules_text,
-    flavor_text: face.flavor_text,
+    // The words as printed (an italic span's stars dropped).
+    rules_text: face.rules_text ? stripTextMarkup(face.rules_text) : face.rules_text,
+    flavor_text: face.flavor_text ? stripTextMarkup(face.flavor_text, "flavor") : face.flavor_text,
     stats:
       face.power != null && face.toughness != null
         ? `${face.power}/${face.toughness}`

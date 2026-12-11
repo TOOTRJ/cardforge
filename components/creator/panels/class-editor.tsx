@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { ManaCostPicker } from "@/components/cards/mana-cost-picker";
 import { RulesSymbolToolbar } from "@/components/creator/rules-symbol-toolbar";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
+import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { PipTextEditor, type PipTextEditorHandle } from "@/components/creator/pip-text-editor";
 import { FieldGroup, textareaClass, useFaceLabel } from "@/components/creator/field-group";
@@ -148,6 +149,7 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: E
             <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReference} />
             {/* A card stored with a literal ~ (TODO 6.2): the switch here too. */}
             <SelfNameLiteralNote texts={[rulesText]} />
+            <MarkupLiteralNote texts={[rulesText]} />
             <PipTextEditor
               ref={(handle) => {
                 rulesTextRef.current = handle;
@@ -329,6 +331,7 @@ export function CaseEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: Ed
           <div className="flex flex-col gap-2">
             <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReference} />
             <SelfNameLiteralNote texts={[rulesText]} />
+            <MarkupLiteralNote texts={[rulesText]} />
             <PipTextEditor
               ref={(handle) => {
                 rulesTextRef.current = handle;

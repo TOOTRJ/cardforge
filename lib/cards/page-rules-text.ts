@@ -1,6 +1,7 @@
 import { serializeLoyalty, serializeSaga } from "@/lib/cards/face-content";
 import { storedRulesTextWithSelfName } from "@/lib/cards/self-name";
 import { serializeStation } from "@/lib/cards/station";
+import { plainRulesText } from "@/lib/cards/text-markup";
 import type { FaceContent } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -32,5 +33,7 @@ export function cardPageRulesText(card: {
   face_content?: unknown;
 }): string | null {
   const rulesText = rulesTextOfRows(card.rules_text, (card.face_content ?? null) as FaceContent | null);
-  return storedRulesTextWithSelfName({ ...card, rules_text: rulesText });
+  // …its words as printed: an italic span's stars are never words
+  // (lib/cards/text-markup.ts; a card flagged by 0219 prints them).
+  return plainRulesText(storedRulesTextWithSelfName({ ...card, rules_text: rulesText }), card.frame_style);
 }

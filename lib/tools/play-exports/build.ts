@@ -27,6 +27,7 @@ import {
   type PlayLine,
   type PlayRarity,
 } from "./model";
+import { stripFlavorMarkup } from "@/lib/cards/flavor-markup";
 
 // ---------------------------------------------------------------------------
 // The play export of a deck or a selection — PURE: it takes the rows the
@@ -150,7 +151,8 @@ function playFace(
     cost: text.cost?.trim() ? text.cost.trim() : null,
     typeLine: text.typeLine,
     rulesText: text.rulesText?.trim() ? text.rulesText.trim() : null,
-    flavorText: text.flavorText?.trim() ? text.flavorText.trim() : null,
+    // (Its words: flavour's upright `*…*` spans print no stars.)
+    flavorText: text.flavorText?.trim() ? stripFlavorMarkup(text.flavorText.trim()) : null,
     power: drawsPt ? (raw.power ?? "") || null : null,
     toughness: drawsPt ? (raw.toughness ?? "") || null : null,
     loyalty: text.stats?.value.startsWith("Loyalty ") ? (raw.loyalty ?? null) : null,

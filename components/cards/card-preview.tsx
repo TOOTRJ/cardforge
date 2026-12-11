@@ -73,6 +73,7 @@ import {
 } from "@/lib/cards/saga-rail";
 import {
   NAME_COST_GAP_PCT,
+  bandMarkupOptions,
   costRowHdPx,
   fitSplitTypeSizePct,
   fitTypeLineBand,
@@ -115,7 +116,6 @@ import {
 import { drawsRulesBackdrop } from "@/lib/cards/rules-backdrop";
 import type { RulesItem } from "@/lib/cards/rules-text";
 import {
-  buildTypeLine,
   displayLine,
   footerArtistLine,
   hasRulesBoxText,
@@ -145,7 +145,10 @@ import { cardMutate } from "@/lib/cards/mutate-layout";
 import { cardPrototypeLayout, prototypeBoxRulesText, prototypeDrawing, type PrototypeLayout } from "@/lib/cards/prototype-layout";
 import { inlineSymbolStyle, symbolStyle, symbolStyleOf, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
 import { FOOTER_BRUSH_PATH, FOOTER_BRUSH_VIEWBOX } from "@/lib/cards/footer-brush";
-import { smallCapsRowEm, smallCapsRunBox, smallCapsRuns } from "@/lib/cards/small-caps";
+import { smallCapsRowEm, smallCapsRunBox, smallCapsRuns, smallCapsSlantReachEm, smallCapsStyledRuns } from "@/lib/cards/small-caps";
+import { SLANT_STYLE, bandSegments, segmentsOfCut, styledLine } from "@/lib/cards/styled-line";
+import { stripTextMarkup, type MarkupSegment } from "@/lib/cards/text-markup";
+import { drawnTypeLine, titleMarkupOf, withLiteralMarkup } from "@/lib/cards/markup-card";
 import { BRAND_FACE, TYPE_FACES, faceOf, footerFace, slotFace } from "@/lib/cards/type-faces";
 import {
   resolveLoyaltyRows,
@@ -242,6 +245,15 @@ import {
 
 export type CardPreviewData = {
   title?: string | null;
+  /** The name as styled (cards.title_markup, migration 0219): `title` with
+   *  its `*…*` spans (lib/cards/text-markup.ts). Drawn — slanted on the
+   *  display face, roman on the nickname plate's italic — only while it
+   *  strips to `title` (twinMarkup); absent / null = `title` as it is. */
+  titleMarkup?: string | null;
+  /** The subtypes as styled (cards.printed_subtypes, migration 0219): the
+   *  display twin of `subtypes` (joined with spaces), drawn only while it
+   *  strips to them. */
+  printedSubtypes?: string | null;
   /** The card's nickname (cards.nickname, TODO 6.3): printed in the title
    *  bar with `title` on a plate under it, on a frame that declares the
    *  plate (lib/cards/nickname.ts). Absent / null on every card without
@@ -410,6 +422,12 @@ function collectorFaceStyle(face: "collector" | "display" | "body"): { fontFamil
 
 type FaceData = {
   title: string | null;
+  /** The face's name as styled (`*…*` spans — cards.title_markup or the
+   *  back face's twin, migration 0219); drawn only while it strips to
+   *  `title` (lib/cards/markup-card.ts). */
+  titleMarkup?: string | null;
+  /** The face's subtypes as styled (printed_subtypes, the twin). */
+  printedSubtypes?: string | null;
   /** The front face's nickname (TODO 6.3); no other face carries one. */
   nickname?: string | null;
   cost: string | null;
@@ -444,6 +462,8 @@ type FaceData = {
 // P/T, since the adventure shares the creature's art and is an instant/sorcery.
 type AdventureData = {
   title: string | null;
+  titleMarkup?: string | null;
+  printedSubtypes?: string | null;
   cost: string | null;
   cardType: CardType | null;
   supertype: string | null;
@@ -466,7 +486,10 @@ export function CardPreview(rawProps: CardPreviewProps) {
     normalizeFrameTemplate(rawProps.frameStyle?.template, { rulesText: rawProps.rulesText, flavorText: rawProps.flavorText }),
     rawProps.profileOverrides,
   );
-  const named = withSelfNames(drawableCardMedia(rawProps, rawProps.localPictureUrls), textProfile);
+  // Italic text (lib/cards/markup-card.ts): a card migration 0219 flagged
+  // prints its stars as typed — the bake's twin, before anything reads a
+  // text.
+  const named = withSelfNames(withLiteralMarkup(drawableCardMedia(rawProps, rawProps.localPictureUrls)), textProfile);
   // The fuse bar (TODO 4.7's fuse, lib/cards/fuse.ts): on a frame with one,
   // the card's Fuse line prints once in the bar and each half's box leaves
   // it out — the bake's twin. The very same props on every other frame.
@@ -474,6 +497,8 @@ export function CardPreview(rawProps: CardPreviewProps) {
   const drawable = withFuseBarHalves(named, textProfile);
   const {
     title,
+    titleMarkup,
+    printedSubtypes,
     nickname,
     cost,
     cardType,
@@ -526,6 +551,9 @@ export function CardPreview(rawProps: CardPreviewProps) {
 
   const frontFace: FaceData = {
     title: title ?? null,
+    // Only a card with italic words carries the keys (migration 0219).
+    ...(titleMarkup != null ? { titleMarkup } : {}),
+    ...(printedSubtypes != null ? { printedSubtypes } : {}),
     // Only a card with a nickname carries the key (TODO 6.3).
     ...(nickname != null ? { nickname } : {}),
     cost: cost ?? null,
@@ -552,6 +580,8 @@ export function CardPreview(rawProps: CardPreviewProps) {
   const backFaceData: FaceData | null = backFace
     ? {
         title: backFace.title ?? null,
+        ...(backFace.title_markup ? { titleMarkup: backFace.title_markup } : {}),
+        ...(backFace.printed_subtypes ? { printedSubtypes: backFace.printed_subtypes } : {}),
         cost: backFace.cost ?? null,
         cardType: backFace.card_type ?? null,
         supertype: backFace.supertype ?? null,
@@ -580,6 +610,8 @@ export function CardPreview(rawProps: CardPreviewProps) {
     isAdventure && backFace
       ? {
           title: backFace.title ?? null,
+          ...(backFace.title_markup ? { titleMarkup: backFace.title_markup } : {}),
+          ...(backFace.printed_subtypes ? { printedSubtypes: backFace.printed_subtypes } : {}),
           cost: backFace.cost ?? null,
           cardType: backFace.card_type ?? null,
           supertype: backFace.supertype ?? null,
@@ -599,6 +631,8 @@ export function CardPreview(rawProps: CardPreviewProps) {
   const backCardFace: FaceData | null = backCard
     ? {
         title: backCard.title ?? null,
+        ...(backCard.titleMarkup != null ? { titleMarkup: backCard.titleMarkup } : {}),
+        ...(backCard.printedSubtypes != null ? { printedSubtypes: backCard.printedSubtypes } : {}),
         cost: backCard.cost ?? null,
         cardType: backCard.cardType ?? null,
         supertype: backCard.supertype ?? null,
@@ -644,6 +678,8 @@ export function CardPreview(rawProps: CardPreviewProps) {
   const backBodyFace: FaceData | null = backBodyData
     ? {
         title: backBodyData.title ?? null,
+        ...(backBodyData.titleMarkup != null ? { titleMarkup: backBodyData.titleMarkup } : {}),
+        ...(backBodyData.printedSubtypes != null ? { printedSubtypes: backBodyData.printedSubtypes } : {}),
         cost: backBodyData.cost ?? null,
         cardType: backBodyData.cardType ?? null,
         supertype: backBodyData.supertype ?? null,
@@ -1062,9 +1098,14 @@ function CardFace({
   // declares the plate it takes the title bar, and the card's own name goes
   // on the plate — the bake's twin. Null for every card without one, and
   // on a borderless frame for a card whose switch is off (TODO 6.3a).
-  const nicknameDrawn = resolveNickname(layout, face.nickname, cardName, masterKey, anatomy);
+  // The name's italic words (cards.title_markup, lib/cards/text-markup.ts):
+  // null for a card without — the bake's twin. On a frame that prints the
+  // nickname they are the plate's (roman in its italic).
+  const nameSegments = face.title?.trim() ? bandSegments(titleMarkupOf(face)) : null;
+  const nicknameDrawn = resolveNickname(layout, face.nickname, cardName, masterKey, anatomy, nameSegments);
   // The name the title bar prints: the nickname where it is drawn.
   const safeTitle = nicknameDrawn ? nicknameDrawn.titleText : cardName;
+  const titleSegments = nicknameDrawn ? null : nameSegments;
   const markLayout = brandMarkLayout(layout);
   // A textless frame (TODO 3.24) prints no type line and no text box — but
   // the full-art token's textless height keeps its type line (4.48,
@@ -1277,7 +1318,7 @@ function CardFace({
   // The cost the title band holds: none on the futureshifted frame, whose
   // pips sit on the art window's arc (TODO 4.15, `costArc`).
   const costInTitle = showCost && !layout.costArc;
-  const titleFit = fitTitleBand(layout, safeTitle, costInTitle ? face.cost : null, orientationFromAspect(aspect));
+  const titleFit = fitTitleBand(layout, safeTitle, costInTitle ? face.cost : null, orientationFromAspect(aspect), titleSegments);
   // A measured name the fit shrank shows at the stored HD bake's whole px
   // (measuredLinePreviewPct); the old path keeps its fitted size.
   const titleSizePct = !titleFit
@@ -1428,13 +1469,13 @@ function CardFace({
   const fuseBarLine = useMemo(() => (textless ? null : fuseBarLayout(layout, aspect, fuseBarWords)), [layout, aspect, textless, fuseBarWords]);
   // The type line, and its two halves on a split type line (TextSlot.split,
   // TODO 3.24) — one size for both, the bake's twin.
-  const typeLine = buildTypeLine({
-    supertype: face.supertype,
-    cardType: face.cardType,
-    subtypes: face.subtypes,
-    printedTypes: face.printedTypes,
-  });
+  // …with its italic words (printed_types' spans, the subtypes' styled
+  // twin: lib/cards/markup-card.ts), and its words — the bake's twins.
+  const typeLineMarkup = drawnTypeLine(face);
+  const typeLine = stripTextMarkup(typeLineMarkup);
+  const typeSegments = bandSegments(typeLineMarkup);
   const typeSplit = layout.type.split ? splitTypeLine(typeLine) : null;
+  const typeSplitMarkup = layout.type.split && typeSegments ? splitTypeLine(typeLineMarkup) : null;
   // The type line's fit (the bake's twin): the old estimate, or (a measured
   // slot) the room before the set symbol's ink as drawn — its size, its text
   // (cut with a "…" only past the floor) and its width.
@@ -1446,6 +1487,7 @@ function CardFace({
     symbolWidthPct: layout.noSetSymbol ? null : setSymbol.drawnWidthPct,
     symbolInkLeftPct: layout.noSetSymbol ? 0 : setSymbol.inkLeftPct,
     orientation: orientationFromAspect(aspect),
+    segments: typeSegments,
   });
   const typeSizePct =
     layout.type.fit === "measured"
@@ -1822,8 +1864,8 @@ function CardFace({
           title={safeTitle}
         >
           {layout.title.smallCaps
-            ? smallCapsRunsPreview(layout.title, titleFit ? titleSizePct : layout.title.sizePct, displayLine(titleFit ? titleFit.text : safeTitle))
-            : displayLine(titleFit ? titleFit.text : safeTitle)}
+            ? smallCapsRunsPreview(layout.title, titleFit ? titleSizePct : layout.title.sizePct, displayLine(titleFit ? titleFit.text : safeTitle), titleSegments)
+            : bandLinePreview(layout.title, titleSegments, titleFit ? titleFit.text : safeTitle, titleFit ? titleSizePct : layout.title.sizePct)}
         </span>
         {costInTitle && !layout.costRect ? (
           <LayerCostGlyphs
@@ -1874,7 +1916,7 @@ function CardFace({
       {nicknameDrawn ? (
         <BandSlot slot={nicknameLineSlot(nicknameDrawn)}>
           <span style={ELLIPSIS} data-nickname-line="">
-            {displayLine(nicknameDrawn.line.text)}
+            {bandLinePreview(nicknameLineSlot(nicknameDrawn), nameSegments, nicknameDrawn.line.text, nicknameDrawn.line.sizePct)}
           </span>
         </BandSlot>
       ) : null}
@@ -1902,6 +1944,7 @@ function CardFace({
           }}
           split={layout.type.split}
           parts={typeSplit}
+          markupParts={typeSplitMarkup}
           ink={typeInk}
         />
       ) : (
@@ -1915,7 +1958,7 @@ function CardFace({
             ...(typeFit.widthPct !== null ? { maxWidth: cqw(typeFit.widthPct) } : {}),
           }}
         >
-          {displayLine(typeFit.text)}
+          {bandLinePreview(layout.type, typeSegments, typeFit.text, typeSizePct)}
         </span>
         {!layout.symbolRect && !layout.noSetSymbol ? (
           <SetSymbol
@@ -2629,24 +2672,27 @@ function SplitTypeLine({
   slot,
   split,
   parts,
+  markupParts,
   ink,
 }: {
   slot: TextSlot;
   split: TypeLineSplit;
   parts: [string, string];
+  /** The two halves with their italic words (null: no markup). */
+  markupParts?: [string, string] | null;
   ink: CSSProperties;
 }) {
   return (
     <>
       <BandSlot slot={{ ...slot, rect: split.leftRect, align: split.leftAlign ?? "start" }}>
         <span style={{ ...ELLIPSIS, ...ink, ...textDy(slot) }} data-type-half="left">
-          {displayLine(parts[0])}
+          {bandLinePreview(slot, bandSegments(markupParts?.[0]), parts[0], slot.sizePct)}
         </span>
       </BandSlot>
       {parts[1] ? (
         <BandSlot slot={{ ...slot, rect: split.rightRect, align: split.rightAlign ?? "center" }}>
           <span style={{ ...ELLIPSIS, ...ink, ...textDy(slot) }} data-type-half="right">
-            {displayLine(parts[1])}
+            {bandLinePreview(slot, bandSegments(markupParts?.[1]), parts[1], slot.sizePct)}
           </span>
         </BandSlot>
       ) : null}
@@ -3230,12 +3276,12 @@ function AdventurePanel({
   pipOverrides?: PipOverrides | null;
 }) {
   const name = data.title?.trim() || slot.placeholderName || "Adventure";
-  const typeLine = buildTypeLine({
-    supertype: data.supertype,
-    cardType: data.cardType,
-    subtypes: data.subtypes,
-    printedTypes: data.printedTypes,
-  });
+  // The page's name and type line with their italic words (the back face's
+  // twins) — the bake's twins.
+  const nameSegments = data.title?.trim() ? bandSegments(titleMarkupOf(data)) : null;
+  const typeLineMarkup = drawnTypeLine(data);
+  const typeLine = stripTextMarkup(typeLineMarkup);
+  const typeSegments = bandSegments(typeLineMarkup);
   const showCost = Boolean(data.cost?.trim());
   // A measured panel (the M15-era family, layout v32) fits its name before
   // its inline cost and its type line to its bar — the bake's twins
@@ -3245,14 +3291,19 @@ function AdventurePanel({
     { title: slot.title, costSizePct: slot.costSizePct, symbolStyle: symbols.id },
     name,
     showCost ? data.cost : null,
+    undefined,
+    nameSegments,
   );
   const typeFit =
     slot.type.fit === "measured"
-      ? fitTypeLineBand({ layout: { type: slot.type }, text: typeLine, symbolWidthPct: null })
+      ? fitTypeLineBand({ layout: { type: slot.type }, text: typeLine, symbolWidthPct: null, segments: typeSegments })
       : null;
+
   // A shrunk line at the stored HD bake's whole px (measuredLinePreviewPct).
   const panelPct = (fitted: number, base: number, measured: boolean) =>
     measured ? measuredLinePreviewPct(fitted, base) : fitted;
+  const titlePct = titleFit ? panelPct(titleFit.sizePct, slot.title.sizePct, slot.title.fit === "measured") : slot.title.sizePct;
+  const typePct = typeFit ? panelPct(typeFit.sizePct, slot.type.sizePct, true) : slot.type.sizePct;
   return (
     <>
       <BandSlot
@@ -3266,7 +3317,7 @@ function AdventurePanel({
           style={titleFit ? { ...ELLIPSIS, maxWidth: cqw(titleFit.widthPct) } : ELLIPSIS}
           title={name}
         >
-          {displayLine(titleFit ? titleFit.text : name)}
+          {bandLinePreview(slot.title, nameSegments, titleFit ? titleFit.text : name, titlePct)}
         </span>
         {showCost ? (
           <ManaCostGlyphs
@@ -3279,7 +3330,7 @@ function AdventurePanel({
       </BandSlot>
       <BandSlot slot={typeFit ? { ...slot.type, sizePct: panelPct(typeFit.sizePct, slot.type.sizePct, true) } : slot.type}>
         <span style={typeFit?.widthPct != null ? { ...ELLIPSIS, maxWidth: cqw(typeFit.widthPct) } : ELLIPSIS}>
-          {displayLine(typeFit ? typeFit.text : typeLine)}
+          {bandLinePreview(slot.type, typeSegments, typeFit ? typeFit.text : typeLine, typePct)}
         </span>
       </BandSlot>
       {/* The page's rules, line by line (layout v33); the editor's hint on
@@ -3329,12 +3380,12 @@ function SecondFacePanel({
 }) {
   const rot = `rotate(${slot.rotation}deg)`;
   const name = data.title?.trim() || "Untitled";
-  const typeLine = buildTypeLine({
-    supertype: data.supertype,
-    cardType: data.cardType,
-    subtypes: data.subtypes,
-    printedTypes: data.printedTypes,
-  });
+  // The face's name and type line with their italic words (the back face's
+  // twins) — the bake's twins.
+  const nameSegments = data.title?.trim() ? bandSegments(titleMarkupOf(data)) : null;
+  const typeLineMarkup = drawnTypeLine(data);
+  const typeLine = stripTextMarkup(typeLineMarkup);
+  const typeSegments = bandSegments(typeLineMarkup);
   const showCost = Boolean(slot.costSizePct) && Boolean(data.cost?.trim());
   const showPT = Boolean(slot.pt) && Boolean(data.power || data.toughness);
   // Same math as SecondFaceBake: a `fitLines` face's name bar (name + cost)
@@ -3348,6 +3399,8 @@ function SecondFacePanel({
     cost: showCost ? data.cost : null,
     orientation: orientationFromAspect(aspect),
     symbols: symbols.id,
+    nameSegments,
+    typeSegments,
   });
   // A `fitLines` face's shrunk lines at the stored HD bake's whole px, as the
   // bake sets them (measuredLinePx); a face without it as before.
@@ -3363,14 +3416,14 @@ function SecondFacePanel({
   const orientation = orientationFromAspect(aspect);
   const measured = slot.rotation === 0 && slot.title.fit === "measured";
   const faceTitleFit = measured
-    ? fitTitleBand({ title: slot.title, costSizePct: slot.costSizePct, symbolStyle: symbols.id }, name, showCost ? data.cost : null, orientation)
+    ? fitTitleBand({ title: slot.title, costSizePct: slot.costSizePct, symbolStyle: symbols.id }, name, showCost ? data.cost : null, orientation, nameSegments)
     : null;
   const faceTitleSizePct = faceTitleFit
     ? measuredLinePreviewPct(faceTitleFit.sizePct, slot.title.sizePct, orientation)
     : slot.title.sizePct;
   const faceTypeFit =
     measured && slot.type.fit === "measured"
-      ? fitTypeLineBand({ layout: { type: slot.type }, text: typeLine, symbolWidthPct: null, orientation })
+      ? fitTypeLineBand({ layout: { type: slot.type }, text: typeLine, symbolWidthPct: null, orientation, segments: typeSegments })
       : null;
   const faceTypeSizePct = faceTypeFit
     ? measuredLinePreviewPct(faceTypeFit.sizePct, slot.type.sizePct, orientation)
@@ -3384,7 +3437,7 @@ function SecondFacePanel({
             style={{ ...ELLIPSIS, ...textDy(slot.title, faceTitleSizePct), maxWidth: cqw(faceTitleFit.widthPct) }}
             title={name}
           >
-            {displayLine(faceTitleFit.text)}
+            {bandLinePreview(slot.title, nameSegments, faceTitleFit.text, faceTitleSizePct)}
           </span>
           {showCost ? (
             <ManaCostGlyphs
@@ -3413,7 +3466,7 @@ function SecondFacePanel({
         }}
       >
         <span style={ELLIPSIS} title={name}>
-          {displayLine(lineSizes.titleText)}
+          {bandLinePreview(slot.title, nameSegments, lineSizes.titleText, linePct(lineSizes.titleSizePct, slot.title.sizePct))}
         </span>
         {showCost ? (
           <ManaCostGlyphs
@@ -3438,7 +3491,7 @@ function SecondFacePanel({
               ...(faceTypeFit.widthPct !== null ? { maxWidth: cqw(faceTypeFit.widthPct) } : {}),
             }}
           >
-            {displayLine(faceTypeFit.text)}
+            {bandLinePreview(slot.type, typeSegments, faceTypeFit.text, faceTypeSizePct)}
           </span>
         </BandSlot>
       ) : (
@@ -3456,7 +3509,7 @@ function SecondFacePanel({
           color: slot.type.colorHex,
         }}
       >
-        <span style={ELLIPSIS}>{displayLine(lineSizes.typeText)}</span>
+        <span style={ELLIPSIS}>{bandLinePreview(slot.type, typeSegments, lineSizes.typeText, linePct(lineSizes.typeSizePct, slot.type.sizePct))}</span>
       </div>
       )}
       {/* The face's rules, line by line in its own frame, turned in place
@@ -3637,16 +3690,59 @@ function smallCapsRowStyle(slot: TextSlot, sizePct: number): CSSProperties {
   return { display: "flex", alignItems: "flex-end", height: cqw(smallCapsRowEm(slotFace(slot)) * sizePct) };
 }
 
+/**
+ * A band's line (a name, a type line, the nickname plate's name): its plain
+ * string exactly as ever (displayLine) — or, with markup (its `*…*` spans,
+ * lib/cards/styled-line.ts), its styled runs, each in a box of its explicit
+ * width, a word's gap as its left margin, a styled run SLANTED on the
+ * display face (SLANT_STYLE) or set in the other of MPlantin's roman and
+ * italic on the body face, the row's right margin the lean of a line that
+ * ends slanted. `sizePct` is the band's drawn size. The bake's bandLineBake
+ * twin.
+ */
+function bandLinePreview(slot: TextSlot, segments: readonly MarkupSegment[] | null, text: string, sizePct: number): ReactNode {
+  if (!segments) return displayLine(text);
+  const body = slotFace(slot).id === "body";
+  const line = styledLine(segmentsOfCut(segments, text), bandMarkupOptions(slot));
+  return (
+    <span
+      data-styled-line=""
+      style={{ display: "flex", alignItems: "flex-end", flexShrink: 0, ...(line.endEm ? { marginRight: cqw(line.endEm * sizePct) } : {}) }}
+    >
+      {line.runs.map((run, i) => (
+        <span
+          key={i}
+          data-styled-run={run.styled ? "styled" : "plain"}
+          style={{
+            width: cqw(run.widthEm * sizePct),
+            flexShrink: 0,
+            whiteSpace: "pre",
+            ...(run.gapBeforeEm ? { marginLeft: cqw(run.gapBeforeEm * sizePct) } : {}),
+            ...(body ? { fontStyle: run.italic ? "italic" : "normal" } : run.styled ? SLANT_STYLE : {}),
+          }}
+        >
+          {run.text}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** The runs of a small-caps name — the bake's smallCapsRunsBake twin: each
  *  run in its face's content box (capitals at `sizePct`, lower-case letters
  *  as capitals at `slot.smallCaps` of it), a small run lifted by the descent
  *  it lacks, a word's gap as its left margin, the capital size's tracking on
  *  every run. */
-function smallCapsRunsPreview(slot: TextSlot, sizePct: number, line: string): ReactNode[] {
+function smallCapsRunsPreview(slot: TextSlot, sizePct: number, line: string, segments?: readonly MarkupSegment[] | null): ReactNode[] {
   const face = slotFace(slot);
   const smallCapEm = slot.smallCaps ?? 1;
   const tracking = cqw((slot.letterSpacingEm ?? 0) * sizePct);
-  return smallCapsRuns(line, { smallCapEm, letterSpacingEm: slot.letterSpacingEm, face: face.metricsId }).map((run, i) => {
+  const options = { smallCapEm, letterSpacingEm: slot.letterSpacingEm, face: face.metricsId };
+  // A styled name (its `*…*` spans): its slanted runs, and the lean of one
+  // that ends slanted as the last run's right margin — the bake's twin.
+  const runs = segments ? smallCapsStyledRuns(segmentsOfCut(segments, line.replace(/\u00a0/g, " ")), options) : smallCapsRuns(line, options);
+  const reach = segments ? smallCapsSlantReachEm(runs, face) : 0;
+  return runs.map((run, i) => {
     const box = smallCapsRunBox(run, smallCapEm, face);
     return (
       <span
@@ -3660,6 +3756,8 @@ function smallCapsRunsPreview(slot: TextSlot, sizePct: number, line: string): Re
           letterSpacing: tracking,
           whiteSpace: "pre",
           flexShrink: 0,
+          ...(run.styled ? SLANT_STYLE : {}),
+          ...(reach && i === runs.length - 1 ? { marginRight: cqw(reach * sizePct) } : {}),
         }}
       >
         {run.text}

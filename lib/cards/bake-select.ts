@@ -1,6 +1,7 @@
 // ---------------------------------------------------------------------------
-// The bake's column list across the deploys of migrations 0137 and 0141
-// (TODO 3b.16 `printed_types`, TODO 6.3 `nickname`).
+// The bake's column list across the deploys of migrations 0137, 0141 and
+// 0219 (TODO 3b.16 `printed_types`, TODO 6.3 `nickname`, italic text's
+// `title_markup` / `printed_subtypes`).
 //
 // BAKE_SELECT_COLUMNS names both. On a merge Vercel builds while Supabase
 // applies the migration, and Supabase's runner sometimes fails silently
@@ -24,7 +25,7 @@ import { BAKE_SELECT_COLUMNS } from "@/lib/cards/bake-core";
 import type { ScopeCard } from "@/lib/cards/layout-version";
 
 /** The bake's columns a database may not have yet, newest last. */
-const LATE_COLUMNS = ["printed_types", "nickname"] as const;
+const LATE_COLUMNS = ["printed_types", "nickname", "title_markup", "printed_subtypes"] as const;
 type LateColumn = (typeof LATE_COLUMNS)[number];
 
 const COLUMN_0137: LateColumn = "printed_types";
@@ -92,6 +93,7 @@ export async function selectBakeColumns<R extends { error: { code?: string | nul
 export const SCOPE_CARD_COLUMNS = [
   "rarity", "set_icon_url", "set_icon_code", "frame_style", "color_identity", "art_url",
   "title", "nickname", "supertype", "printed_types", "artist_credit", "card_type", "subtypes",
+  "title_markup", "printed_subtypes",
   "power", "toughness", "loyalty", "defense", "back_face", "rules_text", "flavor_text",
   "face_content", "cost", "art_position",
 ] as const satisfies readonly (keyof ScopeCard)[];

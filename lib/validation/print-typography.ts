@@ -169,10 +169,11 @@ function convertLine(rawLine: string, field: TypographyField): string {
   if (text.includes('"') || text.includes("'")) {
     const out: string[] = [];
     let prev: string | undefined;
-    // Flavor text's upright markup (`*"Red Box"*`, lib/cards/flavor-markup.ts)
-    // is never printed: a quote is read through its stars, so the one that
-    // opens a span opens and the one that ends it closes.
-    const throughStars = field === "flavor";
+    // A `*…*` span's stars are never printed (lib/cards/text-markup.ts —
+    // flavour's upright words, every other field's italic ones: `*"Red
+    // Box"*`): a quote is read through them, so the one that opens a span
+    // opens and the one that ends it closes.
+    const throughStars = true;
     for (let i = 0; i < text.length; i += 1) {
       const ch = text[i];
       let next = i + 1;
@@ -326,6 +327,12 @@ type FaceContentText = {
 
 type FaceText = {
   title?: string;
+  /** Italic text's display twins (migration 0219): the name / subtypes with
+   *  their `*…*` spans, converted as their columns are (a quote is read
+   *  through the stars) — so a twin still strips to its converted column;
+   *  null = an edit that cleared it. */
+  title_markup?: string | null;
+  printed_subtypes?: string | null;
   /** The front's nickname (TODO 6.3); null = an edit that emptied it. */
   nickname?: string | null;
   supertype?: string;
@@ -348,6 +355,8 @@ export type TypographyPayload = FaceText & {
 /** The same text of a stored row. */
 export type StoredTypographyText = {
   title?: string | null;
+  title_markup?: string | null;
+  printed_subtypes?: string | null;
   nickname?: string | null;
   supertype?: string | null;
   printed_types?: string | null;
@@ -396,6 +405,12 @@ function faceText<T extends FaceText>(face: T, stored: StoredTypographyText | nu
   }
   if (typeof out.nickname === "string" && changed(out.nickname, stored?.nickname)) {
     out.nickname = printTypography(out.nickname, "name");
+  }
+  if (typeof out.title_markup === "string" && changed(out.title_markup, stored?.title_markup)) {
+    out.title_markup = printTypography(out.title_markup, "name");
+  }
+  if (typeof out.printed_subtypes === "string" && changed(out.printed_subtypes, stored?.printed_subtypes)) {
+    out.printed_subtypes = printTypography(out.printed_subtypes, "type");
   }
   if (typeof out.supertype === "string" && changed(out.supertype, stored?.supertype)) {
     out.supertype = printTypography(out.supertype, "type");

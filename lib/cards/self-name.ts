@@ -4,6 +4,7 @@ import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { escapeRegExp, isRulesWord, shortNameOf } from "@/lib/cards/card-names";
 import { isKeywordName } from "@/lib/cards/keyword-reminders";
+import { literalStars } from "@/lib/cards/text-markup";
 import type { FaceContent } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -89,13 +90,17 @@ function faceContentWith(content: FaceContent | null | undefined, name: string |
 }
 
 /** A second face's / back's rules text as drawn: its OWN name (never the
- *  front's nickname), as typed when it has none or the card is flagged. */
+ *  front's nickname), as typed when it has none or the card is flagged.
+ *  `drawn`: the renderers' copy — the name's own stars as LITERAL_STAR
+ *  (withSelfNames). */
 export function backRulesTextWithSelfName(
   back: { title?: string | null; rules_text?: string | null },
   frameStyle: { selfName?: string } | null | undefined,
+  drawn = false,
 ): string | null | undefined {
   if (!selfNameOn(frameStyle)) return back.rules_text;
-  return withSelfName(back.rules_text, back.title?.trim() || null);
+  const name = back.title?.trim() || null;
+  return withSelfName(back.rules_text, drawn ? literalStars(name) : name);
 }
 
 /**
@@ -107,11 +112,16 @@ export function backRulesTextWithSelfName(
  */
 export function withSelfNames<T extends CardPreviewData>(card: T, layout: { nickname?: NicknameSlot } | null): T {
   if (!selfNameOn(card.frameStyle)) return card;
-  const name = selfNameOf(card, layout, card.frameStyle);
+  // The PLAIN name (`title`, never its styled twin — the name's own `*…*`
+  // spans never reach the rules), its own stars as LITERAL_STAR so they
+  // print as typed whatever span of the rules text the name lands in
+  // (lib/cards/text-markup.ts). A `~` inside a span draws the name in the
+  // span's style.
+  const name = literalStars(selfNameOf(card, layout, card.frameStyle));
   const rulesText = withSelfName(card.rulesText, name);
   const faceContent = faceContentWith(card.faceContent, name);
   const back = card.backFace;
-  const backRules = back ? backRulesTextWithSelfName(back, card.frameStyle) : undefined;
+  const backRules = back ? backRulesTextWithSelfName(back, card.frameStyle, true) : undefined;
   if (rulesText === card.rulesText && faceContent === card.faceContent && (!back || backRules === back.rules_text)) return card;
   return {
     ...card,

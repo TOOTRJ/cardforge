@@ -16,6 +16,7 @@ import {
   type FaceContent,
   type Rarity,
 } from "@/types/card";
+import { plainRulesText } from "@/lib/cards/text-markup";
 
 // ---------------------------------------------------------------------------
 // A stored card's faces as TEXT, the way its picture prints them (TODO
@@ -165,7 +166,7 @@ export function cardTextFacesOf(card: CardTextColumns): CardTextFaces {
         }),
         rarity: null,
         // Its rules with CARDNAME / ~ as ITS name (TODO 6.2), as the back draws.
-        rulesText: backRulesTextWithSelfName(backRow, selfName) ?? null,
+        rulesText: plainRulesText(backRulesTextWithSelfName(backRow, selfName), card.frame_style) ?? null,
         flavorText: backRow.flavor_text ?? null,
         // Its body's own P/T slot (a land back body has none).
         stats: faceStats(secondFaceDrawsPowerToughness(frontTemplate, backRow.frame_style?.template), {
@@ -205,7 +206,7 @@ export function cardTextFacesOf(card: CardTextColumns): CardTextFaces {
             printedTypes: second.printed_types,
           }),
           rarity: null,
-          rulesText: backRulesTextWithSelfName(second, selfName) ?? null,
+          rulesText: plainRulesText(backRulesTextWithSelfName(second, selfName), card.frame_style) ?? null,
           flavorText: null,
           stats: faceStats(getFrameProfile(template).secondFace?.pt != null, {
             card_type: second.card_type ?? null,

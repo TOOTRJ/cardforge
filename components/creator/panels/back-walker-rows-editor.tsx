@@ -21,6 +21,7 @@ import { FieldGroup, inputClass, textareaClass } from "@/components/creator/fiel
 import { PipTextEditor, type PipTextEditorHandle } from "@/components/creator/pip-text-editor";
 import { RulesSymbolToolbar } from "@/components/creator/rules-symbol-toolbar";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
+import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import { useRowFocus } from "@/components/creator/use-row-focus";
 import type { FormValues } from "@/lib/creator/form-types";
 import {
@@ -106,6 +107,7 @@ export function BackWalkerRowsEditor({
         <RulesSymbolToolbar onInsert={insertSymbol} selfReference="this planeswalker" />
         {/* A card stored with a literal ~ (TODO 6.2): the switch here too. */}
         <SelfNameLiteralNote texts={[rulesText]} />
+        <MarkupLiteralNote texts={[rulesText]} />
         {rows.map((row, i) => (
           <div key={i} className="flex flex-col gap-2 rounded-lg border border-border/60 bg-elevated/40 p-3" data-testid={`back-walker-row-${i}`}>
             <div className="flex items-center gap-2">

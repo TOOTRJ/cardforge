@@ -31,7 +31,9 @@ import { MutateControl, MutateCutNoteLine } from "@/components/creator/panels/mu
 import { PrototypeEditor, type PrototypeEditorContext } from "@/components/creator/panels/prototype-editor";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
+import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import { FuseBarNote } from "@/components/creator/fuse-bar-note";
+import { FlavorMarkupField } from "@/components/creator/markup-fields";
 import { parseSubtypes } from "@/lib/creator/card-fields";
 import type { RulesAlign } from "@/types/card";
 import { FLAVOR_MARKUP_HINT } from "@/lib/cards/flavor-markup";
@@ -57,7 +59,7 @@ export const RULES_ALIGN_HELP =
  *  happens when a text field loses focus (lib/validation/
  *  print-typography.ts), and the box says so before it does. */
 export const RULES_TEXT_HELP =
-  "Click a symbol to drop it in at the cursor — or type its code ({T}, {2}, {W/U}) and it turns into the icon. Up to 4000 characters. Plain quotes, a spaced hyphen and a line starting “- ” become print’s ’ “ ” — and • when you leave the box.";
+  "Click a symbol to drop it in at the cursor — or type its code ({T}, {2}, {W/U}) and it turns into the icon. Select words and press Italic (Ctrl+I / ⌘I) to print them in italic — upright inside reminder text. Up to 4000 characters. Plain quotes, a spaced hyphen and a line starting “- ” become print’s ’ “ ” — and • when you leave the box.";
 
 type TextPanelProps = {
   rulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
@@ -75,7 +77,6 @@ type TextPanelProps = {
 export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null, prototypeContext }: TextPanelProps) {
   const {
     control,
-    register,
     formState: { errors },
   } = useFormContext<FormValues>();
   const { field, fieldState } = useController({ control, name: "rules_text" });
@@ -140,6 +141,7 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
           <div className="flex flex-col gap-2">
             <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReference} />
             <SelfNameLiteralNote texts={[field.value]} />
+            <MarkupLiteralNote texts={[field.value]} />
             {/* The fuse dress (TODO 4.7's fuse, Q3): what its bar prints. */}
             <FuseBarNote />
             <PipTextEditor
@@ -166,18 +168,15 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
 
       <RulesAlignChoice />
 
-      <FieldGroup
+      <FlavorMarkupField
         label="Flavor text"
         error={errors.flavor_text?.message}
         helper={`Optional — up to 1000 characters. ${FLAVOR_MARKUP_HINT}`}
-      >
-        <textarea
-          {...register("flavor_text")}
-          placeholder="A coil of fire, bound by oath."
-          rows={3}
-          className={textareaClass(Boolean(errors.flavor_text))}
-        />
-      </FieldGroup>
+        path="flavor_text"
+        placeholder="A coil of fire, bound by oath."
+        rows={3}
+        className={textareaClass(Boolean(errors.flavor_text))}
+      />
     </>
   );
 }

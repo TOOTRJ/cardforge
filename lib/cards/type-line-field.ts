@@ -26,7 +26,27 @@
 // ---------------------------------------------------------------------------
 
 import { supertypeWords, typeLineWords } from "@/lib/cards/card-display";
+import { stripTextMarkup } from "@/lib/cards/text-markup";
 import type { CardType } from "@/types/card";
+
+// A Types text may hold `*…*` spans (italic words, lib/cards/text-markup.ts):
+// `printed_types` is display only and keeps them, but every word this module
+// DERIVES behaviour from — the supertype, the card type's own word — is read
+// without them (plainWord / stripTextMarkup), and a word it rewrites keeps
+// the stars round it ("Legendary *Creature*" turned planeswalker is
+// "Legendary *Planeswalker*").
+
+/** A Types word without the stars of a span that opens or closes on it. */
+function plainWord(word: string): string {
+  return word.replace(/^\*+|\*+$/g, "");
+}
+
+/** `word` rewritten as `next`, its span's stars kept round it. */
+function rewordKeepingStars(word: string, next: string): string {
+  const open = /^\*+/.exec(word)?.[0] ?? "";
+  const close = /\*+$/.exec(word)?.[0] ?? "";
+  return `${open}${next}${close}`;
+}
 
 /** The longest Types text a card stores: a full supertype (64) and the
  *  longest card type's word after it ("Planeswalker"). Mirrors the DB CHECK
@@ -66,7 +86,7 @@ export function typesFieldText(facts: TypeFacts & { printedTypes?: string | null
  * token's field IS its supertype.
  */
 export function supertypeFromTypes(typed: string, cardType: CardType | "" | null | undefined): string {
-  const words = supertypeWords(typed);
+  const words = supertypeWords(stripTextMarkup(typed));
   const base = baseTypeWord(cardType)?.toLowerCase();
   const at = base ? words.findIndex((word) => word.toLowerCase() === base) : -1;
   return (at < 0 ? words : [...words.slice(0, at), ...words.slice(at + 1)]).join(" ");
@@ -114,7 +134,7 @@ export function typesAfterSupertypeChange(
   after: string | null | undefined,
   insert: (text: string, word: string) => string,
 ): string {
-  const has = (list: string[], word: string) => list.some((w) => w.toLowerCase() === word.toLowerCase());
+  const has = (list: string[], word: string) => list.some((w) => plainWord(w).toLowerCase() === plainWord(word).toLowerCase());
   const was = supertypeWords(before);
   const now = supertypeWords(after);
   let words = supertypeWords(typed).filter((word) => !has(was, word) || has(now, word));
@@ -145,10 +165,12 @@ export function typesAfterCardTypeChange(
   const now = baseTypeWord(after);
   const words = supertypeWords(typed);
   if (!was || !now || was === now) return words.join(" ");
-  const at = words.findIndex((word) => word.toLowerCase() === was.toLowerCase());
+  const at = words.findIndex((word) => plainWord(word).toLowerCase() === was.toLowerCase());
   if (at < 0) return words.join(" ");
-  const saysNew = words.some((word) => word.toLowerCase() === now.toLowerCase());
-  return [...words.slice(0, at), ...(saysNew ? [] : [now]), ...words.slice(at + 1)].join(" ");
+  const saysNew = words.some((word) => plainWord(word).toLowerCase() === now.toLowerCase());
+  // A span's stars on the old word stay on the new one (or, when the line
+  // already says the new word, on nothing — they go with the old word).
+  return [...words.slice(0, at), ...(saysNew ? [] : [rewordKeepingStars(words[at], now)]), ...words.slice(at + 1)].join(" ");
 }
 
 /**

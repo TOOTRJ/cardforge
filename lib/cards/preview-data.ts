@@ -17,6 +17,8 @@ export type PreviewCardColumns = Pick<
   | "card_type"
   | "supertype"
   | "printed_types"
+  | "title_markup"
+  | "printed_subtypes"
   | "subtypes"
   | "rarity"
   | "color_identity"
@@ -52,6 +54,9 @@ export function cardToPreviewData(
     cardType: card.card_type,
     supertype: card.supertype,
     ...(typeof card.printed_types === "string" ? { printedTypes: card.printed_types } : {}),
+    // Only a card with italic words carries the keys (migration 0219).
+    ...(typeof card.title_markup === "string" ? { titleMarkup: card.title_markup } : {}),
+    ...(typeof card.printed_subtypes === "string" ? { printedSubtypes: card.printed_subtypes } : {}),
     subtypes: card.subtypes,
     rarity: card.rarity,
     colorIdentity: card.color_identity,
