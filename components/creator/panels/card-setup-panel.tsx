@@ -98,6 +98,7 @@ import {
 import { KIND_PICKER_KINDS, kindPickerChip } from "@/lib/creator/card-kinds";
 import { EmblemChoice } from "@/components/creator/panels/emblem-choice";
 import { isFrameComboAvailable, verifiedKeysForType } from "@/lib/cards/frame-availability";
+import { walkerBackColorKeyOf } from "@/lib/creator/walker-front-pair";
 import { walkerTallAvailable } from "@/lib/creator/walker-tall";
 import {
   COMING_SOON_ERAS,
@@ -333,6 +334,12 @@ export function CardSetupPanel({
   const providedSeeds = useProvidedBorrowedWordSeeds();
   const watchedTemplate = useWatch({ control, name: "frame_style.template" });
   const backFaceType = useWatch({ control, name: "back_face.card_type" });
+  // The colour a planeswalker front's back would wear (the Front face's
+  // Planeswalker chip, #904's note): its own — but a TRANSFORM land back's
+  // colourless, which that pick hands back to the front — else the front's
+  // (null), as the save reads it (walkerBackColorKeyOf: the pick's rule too).
+  const backColorIdentity = useWatch({ control, name: "back_face.color_identity" });
+  const walkerBackColorKey = walkerBackColorKeyOf(kind, backFaceType, backColorIdentity);
   const ownSeeds = useBorrowedWordSeedsOwner(
     { getValues, setValue },
     { kind, template: watchedTemplate, enabled: providedSeeds === null },
@@ -427,6 +434,10 @@ export function CardSetupPanel({
               verifiedKeys={verifiedKeys}
               onPick={onDfcFaceTypePick}
               look={dfcLookOf(watchedTemplate)}
+              // A planeswalker front's back is a planeswalker: its chip asks
+              // the walker back body too, in the back's colour (#904's note).
+              family={dfcIcon}
+              backColorKey={walkerBackColorKey}
             />
           )}
           {dfcLayoutForKind(kind) === "transform" ? (
@@ -434,7 +445,7 @@ export function CardSetupPanel({
               family={dfcIcon}
               look={dfcLookOf(watchedTemplate)}
               // The spark is a walker back's alone (owner Q3), never on the
-              // land front (TODO 5.13d).
+              // land front (TODO 5.13d) or a walker front (#904, owner Q2).
               backFaceType={backFaceType}
               frontTemplate={watchedTemplate}
               onChange={(next) => {

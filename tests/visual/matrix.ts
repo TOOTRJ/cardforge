@@ -1137,6 +1137,11 @@ const CROWN_CASES: readonly [FrameTemplate, readonly VisualColour[]][] = [
   // crown, the artifact silver on a colourless Vehicle (WHO #455 Bessie), its
   // colour on a coloured one (WHO #389), gold on three colours.
   ["extendedartubvehicle", ["c", "r", "wub"]],
+  // …and the regular extended-art Vehicle (TODO 4.5f): extended art's
+  // floating crown — the grey C on a colourless Vehicle (MSC #433 The
+  // Fantasticar), its colour on a coloured one (LCC #43 The Indomitable),
+  // gold on three colours.
+  ["extendedartvehicle", ["c", "u", "wub"]],
   // TODO 4.6f (wave 2c): the STANDARD band over the snow frames — the
   // crowned snow prints' keys (u: J22 #12, g: PH19 #5, the gold pair wears
   // gold with its two-colour switch off: KHM #224) and the keys no print
@@ -1758,6 +1763,10 @@ const KIND_ANATOMY_CASES: readonly [FrameTemplate, CardKind, VisualColour, strin
   // …and its extended-art dress's (a 4.25 follow-up): the same plate under
   // the extended frame's bronze field.
   ["extendedartubvehicle", "artifact", "c", "@wide", { power: "12", toughness: "12" }],
+  // …and the regular extended-art Vehicle's (TODO 4.5f): m15vehicle's plate
+  // under the extended frame's bronze field — widest, and a star (OTC #66).
+  ["extendedartvehicle", "artifact", "c", "@wide", { power: "12", toughness: "12" }],
+  ["extendedartvehicle", "artifact", "r", "@star", { power: "*", toughness: "5" }],
   // TODO 4.7: the Nyx dress as the cards that wear it — an Enchantment
   // Creature with its plate at its widest, a legendary Enchantment Artifact
   // (the colour's starfield, never an artifact frame: LCC #146) and a
@@ -3668,6 +3677,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "m15pwtall",
   // TODO 4.27a step 2: the Spacecraft's extended-art dress (M15's bottom border).
   "extendedartstation",
+  // TODO 4.5f: the extended-art Vehicle (m15vehicle's notch: M15's bottom
+  // border under the bronze frame).
+  "extendedartvehicle",
   // TODO 4.5e: the leveler frame (M15's notch over its last band).
   "m15leveler",
   // TODO 4.7's mutate: the mutate frame (M15's notch under its box).
@@ -3765,6 +3777,8 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
  *  that gains pairs with the notch declared joins by itself). */
 export const STAMP_PAIR_TEMPLATES: readonly FrameTemplate[] = [
   "m15", "m15artifact", "m15vehicle", "m15nyx", "m15land", "m15snow", "m15snowland",
+  // TODO 4.5f: the extended-art Vehicle (m15vehicle's pair notch).
+  "extendedartvehicle",
   // TODO 4.7's mutate: M15's pair notch over the mutate frame's pair masters.
   "m15mutate",
   "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle",
@@ -4420,6 +4434,9 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // the Universes Beyond extended pack (the Vehicle's, a 4.25 follow-up:
   // the split over the bronze frame).
   "extendedartub", "extendedartubland", "extendedartubvehicle",
+  // …and the regular extended-art Vehicle (TODO 4.5f): the split over the
+  // bronze frame.
+  "extendedartvehicle",
   // …and its Nyx dress (TODO 4.72): the gold-split pair over the gold
   // starfield (no hybrid dress).
   "extendedartnyx",

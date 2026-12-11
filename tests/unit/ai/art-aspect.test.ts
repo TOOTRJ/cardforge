@@ -195,6 +195,7 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   extendedartubland: ["1168x896", "4:3", 1.314],
   // …and its Vehicle (the 4.25 follow-up's extended-art leftover): the same slot.
   extendedartubvehicle: ["1168x896", "4:3", 1.314],
+  extendedartvehicle: ["1168x896", "4:3", 1.314],
   // Extended art in the Nyx and snow dresses (TODO 4.72): the extended frame's art slot.
   extendedartnyx: ["1168x896", "4:3", 1.314],
   extendedartsnow: ["1168x896", "4:3", 1.314],

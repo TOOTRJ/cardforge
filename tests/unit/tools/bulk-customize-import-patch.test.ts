@@ -3,6 +3,7 @@ import listPrintings from "../scryfall/fixtures/list-stamp-printings.json";
 import listSourceSets from "../scryfall/fixtures/list-source-sets.json";
 import collectorPrintings from "../scryfall/fixtures/collector-printings.json";
 import collectorSets from "../scryfall/fixtures/collector-sets.json";
+import { COLLECTOR_SIZE_SCANS } from "../scryfall/fixtures/collector-size-printings";
 
 // ---------------------------------------------------------------------------
 // Bulk Customize's import of a printing (lib/tools/bulk-customize/server.ts
@@ -38,7 +39,9 @@ describe("importPatchOf — the set the collector line reads", () => {
     const patch = await importPatchOf(card, new Set());
     expect(m.set).toHaveBeenCalledTimes(1);
     expect(m.set).toHaveBeenCalledWith("khm");
-    expect(patch.collector).toEqual({ set_code: "KHM", collector_number: "50", lang: "en" });
+    // KHM's 285 is pinned from the scans (KHM #174 prints "174/285"; the
+    // TODO 4.9a follow-up) — Scryfall holds no printed size for it.
+    expect(patch.collector).toEqual({ set_code: "KHM", collector_number: "50/285", lang: "en" });
     expect(patch.printed_collector).toBe("2015");
     // The plan's printing set symbol: plst has no glyph, KHM's is drawn.
     expect(printingSetSymbolCode(card.set, patch.collector?.set_code)).toBe("khm");
@@ -51,6 +54,19 @@ describe("importPatchOf — the set the collector line reads", () => {
     m.set.mockClear();
     const fdn = scryfallCardSchema.parse(collectorPrintings["fdn-1"]);
     expect((await importPatchOf(fdn, new Set())).collector).toEqual({ set_code: "FDN", collector_number: "1", lang: "en" });
+    expect(m.set).not.toHaveBeenCalled();
+  });
+
+  it("a box-type product keeps its printed size when Scryfall can't answer for the set (the scans' static table)", async () => {
+    // The 4.9a follow-up's independent check: a box-type printing that read
+    // its count off the live set lost every collector field on a failed
+    // read — and the plan still saved the "2015" line, with nothing in it.
+    m.set.mockResolvedValue(null);
+    const scanned = (key: string) => scryfallCardSchema.parse(COLLECTOR_SIZE_SCANS.find(({ card }) => `${card.set}-${card.collector_number}` === key)!.card);
+    // DDP #40 prints "040/080", GK1 #63 "063/127", SS1 #4 "004/008".
+    expect((await importPatchOf(scanned("ddp-40"), new Set())).collector).toEqual({ set_code: "DDP", collector_number: "40/80", lang: "en" });
+    expect((await importPatchOf(scanned("gk1-63"), new Set())).collector).toEqual({ set_code: "GK1", collector_number: "63/127", lang: "en" });
+    expect((await importPatchOf(scanned("ss1-4"), new Set())).collector).toEqual({ set_code: "SS1", collector_number: "4/8", lang: "en" });
     expect(m.set).not.toHaveBeenCalled();
   });
 });

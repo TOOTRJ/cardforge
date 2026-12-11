@@ -216,6 +216,20 @@ export const CROWN_REFERENCES: Partial<Record<FrameTemplate, Partial<Record<stri
     c: ref("Bessie, the Doctor's Roadster", "who", "455", "e82b7f05-a73e-4db3-85cf-4fb2be77073f"),
     ur: ref("Jackdaw", "acr", "167", "55196729-4a74-49b9-acd0-07b8f2d632bb"),
   },
+  // …and the extended-art Vehicle in the regular dress (TODO 4.5f): the
+  // extended frame's floating crown over the bronze frame — Lost Caverns
+  // Commander's The Indomitable (blue), Marvel Super Heroes Commander's
+  // Damocles Base (black) and The Fantasticar for `c` (extended art's grey
+  // C crown, owner Round 67), Shorikai (w|u) and The Belligerent (u|r) for
+  // the split crowns. No white, red, green or three-colour crowned one was
+  // printed.
+  extendedartvehicle: {
+    u: ref("The Indomitable", "lcc", "43", "736cabaf-1387-4035-8751-3976eb835c8a"),
+    b: ref("Damocles Base, Sword of Kang", "msc", "347", "32d79eb7-307a-4c26-b7dc-9ec019f2d2c0"),
+    c: ref("The Fantasticar", "msc", "433", "b7d36772-c2eb-4824-94db-b9ee47fa098d"),
+    wu: ref("Shorikai, Genesis Engine", "nec", "76", "0347cf84-42f5-4674-99de-619b0ae51d62"),
+    ur: ref("The Belligerent", "lci", "384", "5a31f6e4-9fc7-46b3-85f8-82025817a35d"),
+  },
   extendedartubland: {
     u: ref("Trenzalore Clocktower", "who", "1054", "7f517d29-aa30-4890-ba4e-b572ac873bb4"),
     b: ref("The Black Gate", "ltc", "160", "d6f6dca3-c618-4916-b93c-17c83ac3af0b"),

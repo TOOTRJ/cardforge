@@ -10,6 +10,12 @@
 // main's, so everything downstream — the landing, the anatomy, the remix and
 // the plans — is held to main's as before. What the follow-up changes is
 // list-collector-line.test.ts's to hold, and only a plst printing moves.
+//
+// The collector line's printed set size (the TODO 4.9a follow-up) moves the
+// collector FIELDS of printings off The List too (a box-type product now
+// needs its set; a size Scryfall lacks is pinned): the same helper puts
+// every other printing's `collector` back to main's (collector-size-main.ts,
+// main's rule frozen), and collector-set-size.test.ts holds what moves.
 // ---------------------------------------------------------------------------
 
 import {
@@ -21,6 +27,7 @@ import {
 import type { ScryfallCard } from "@/lib/scryfall/client";
 import { isValidCollectorNumber, isValidSetCode, normalizeSetCode } from "@/lib/cards/collector-fields";
 import { DEFAULT_CARD_LANG, isCardLang } from "@/lib/cards/collector-fields";
+import { mainCollectorFieldsOf } from "./collector-size-main";
 
 /** main's collector keys for a List printing mapped with NO set object:
  *  `plst` is a "masters" set, so a List printing dated before
@@ -44,13 +51,19 @@ export function mainListLineOf(card: ScryfallCard): Pick<ScryfallImportPatch, "c
 }
 
 /** mapScryfallToFormPatch with a List printing's collector keys as main
- *  wrote them (mainListLineOf); every other printing's patch untouched. */
+ *  wrote them (mainListLineOf), and every other printing's collector fields
+ *  as main wrote them (mainCollectorFieldsOf: the printed set size's
+ *  follow-up moves them); every other key untouched. */
 export function mapScryfallToFormPatchAsMainListLine(
   card: ScryfallCard,
   options?: Parameters<typeof mapScryfallToFormPatch>[1],
 ): ScryfallImportPatch {
   const patch = mapScryfallToFormPatch(card, options);
-  if (!listStampOfPrinting(card)) return patch;
+  if (!listStampOfPrinting(card)) {
+    const main = mainCollectorFieldsOf(card, options?.set);
+    if (JSON.stringify(main) === JSON.stringify(patch.collector)) return patch;
+    return Object.fromEntries(Object.entries(patch).map(([key, value]) => (key === "collector" ? [key, main] : [key, value]))) as ScryfallImportPatch;
+  }
   const main = mainListLineOf(card);
   // In place, key order kept: some of those tests compare JSON strings.
   return Object.fromEntries(

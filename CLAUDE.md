@@ -1103,7 +1103,16 @@ Rules and gotchas:
   `m15ubvehicle` instead (`ub/vehicle`, the rule before it; the Universes
   Beyond bullet) — no bump, no sweep, no badge. The saga
   body still draws no P/T: the printed saga creature (FIN 2025) is another
-  body, 4.5d's. `docs/FRAMES.md` "The Vehicle frame".
+  body, 4.5d's. Its EXTENDED-ART dress (`extendedartvehicle`, TODO 4.5f,
+  2026-12-10) is the Universes Beyond one's recipe over the regular
+  extended pack — ONE function, `extendedVehicleRecipe` (the pack's `v.png`
+  drawn whole, the colour's interior replacing it), never a second — with
+  m15vehicle's plate (no plates of its own), extended art's crown,
+  m15vehicle's notch and M15's collector line, a pick-only dress of
+  `extendedart`; its import `extendedart/vehicle` (35 printings, every
+  extended-art Vehicle outside the triangle dress) is exact once verified
+  and main's landing until then. `docs/FRAMES.md` "The Vehicle frame" and
+  "The extended-art Vehicle".
 - The Nyx dress (`m15nyx`; TODO 4.7): the printed ENCHANTMENT frame — the
   M15 frame with a starfield in its frame field (every enchantment creature
   and artifact since 2020, every enchantment since Foundations 2024). A

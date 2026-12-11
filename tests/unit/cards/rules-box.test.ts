@@ -117,6 +117,8 @@ describe("the main box on every template", () => {
         // The Universes Beyond frames (TODO 4.25): their M15 twins' boxes —
         // and the extended-art pair's, their extended twins' (M15's) box.
         "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "extendedartub", "extendedartubland", "extendedartubvehicle",
+        // …and the extended-art Vehicle (TODO 4.5f): extendedart's (M15's) box.
+        "extendedartvehicle",
         // …and extended art's Nyx and snow dresses (TODO 4.72): M15's box.
         "extendedartnyx", "extendedartsnow",
         // The Zendikar Rising hedron showcase (TODO 4.11, layout v63): the

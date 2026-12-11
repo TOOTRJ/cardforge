@@ -122,6 +122,8 @@ describe("the declared pair masters", () => {
       // …and its Vehicle's extended-art dress (a 4.25 follow-up): the split
       // over the bronze frame.
       extendedartubvehicle: 10,
+      // …and the regular extended-art Vehicle (TODO 4.5f): the same split.
+      extendedartvehicle: 10,
       // …and extended art's Nyx dress (TODO 4.72): the gold-split alone.
       extendedartnyx: 10,
       // …and the adventure's twenty (TODO 4.6f): 4.6b's two dresses on the

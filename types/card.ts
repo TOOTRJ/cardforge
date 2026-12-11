@@ -832,6 +832,13 @@ export const FRAME_TEMPLATE_VALUES = [
   // Vehicles. A pick or an import only, never a new card's frame
   // (lib/creator/card-kinds.ts SUBTYPE_DRESSES `follow: false`).
   "extendedartubvehicle",
+  // …and the extended-art VEHICLE in the regular dress (TODO 4.5f,
+  // 2026-12-10): the extended pack's bronze 'Vehicle Frame' and m15vehicle's
+  // brown plate — the 35 extended-art Vehicles of NEC / NEO 2022 → HOB 2026
+  // that aren't Universes Beyond's triangle-stamped ones. A pick or an
+  // import only, never a new card's frame (lib/creator/card-kinds.ts
+  // SUBTYPE_DRESSES `follow: false`).
+  "extendedartvehicle",
   // Extended art in the Nyx and snow dresses (TODO 4.72, owner 2026-12-01):
   // the printed enchantment frame's starfield in the extended frame's field
   // (THB 2020 → today, 116 plain printings) and Kaldheim's frosted snow
@@ -1088,6 +1095,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   extendedartub: "Extended Art Universes Beyond",
   extendedartubland: "Extended Art Universes Beyond Land",
   extendedartubvehicle: "Extended Art Universes Beyond Vehicle",
+  extendedartvehicle: "Extended Art Vehicle",
   extendedartnyx: "Extended Art Nyx",
   extendedartsnow: "Extended Art Snow",
   // Set-relative like the other showcase labels: the picker prints
@@ -1316,6 +1324,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   extendedartub: "extended",
   extendedartubland: "extended",
   extendedartubvehicle: "extended",
+  extendedartvehicle: "extended",
   extendedartnyx: "extended",
   extendedartsnow: "extended",
   fullart: "zendikarrising",

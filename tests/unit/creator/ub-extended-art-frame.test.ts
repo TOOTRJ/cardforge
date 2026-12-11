@@ -342,7 +342,9 @@ describe("a colourless card wears the spell frame only as an artifact (its `c` i
     // frame: no colourless mutate card is printed, owner 2026-12-09.)
     // (…and the extended-art Universes Beyond Vehicle, a 4.25 follow-up:
     // extendedartub's `c`, the artifact frame — a Vehicle is an artifact.)
-    expect(FRAME_TEMPLATE_VALUES.filter(colorlessIsArtifactFrame)).toEqual(["m15mutate", "mh2sketch", "extendedartub", "extendedartubvehicle", "futuretextless", "futurereprint"]);
+    // (…and the regular extended-art Vehicle, TODO 4.5f: its `c` is the
+    // extended pack's artifact bars over bronze.)
+    expect(FRAME_TEMPLATE_VALUES.filter(colorlessIsArtifactFrame)).toEqual(["m15mutate", "mh2sketch", "extendedartub", "extendedartubvehicle", "extendedartvehicle", "futuretextless", "futurereprint"]);
     for (const key of ["w", "u", "b", "r", "g", "m"]) expect(colorlessFrameFits("extendedartub", key, { cardType: "creature" }), key).toBe(true);
     expect(colorlessFrameFits("extendedartub", "c", { cardType: "artifact" })).toBe(true);
     expect(colorlessFrameFits("extendedartub", "c", { cardType: "creature", supertype: "Artifact" })).toBe(true);
