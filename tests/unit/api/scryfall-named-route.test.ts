@@ -61,6 +61,7 @@ import collectorSets from "../scryfall/fixtures/collector-sets.json";
 import signaturePrintings from "../scryfall/fixtures/signature-printings.json";
 import listPrintings from "../scryfall/fixtures/list-stamp-printings.json";
 import listSourceSets from "../scryfall/fixtures/list-source-sets.json";
+import { COLLECTOR_SIZE_SCANS } from "../scryfall/fixtures/collector-size-printings";
 
 type PrintingKey = keyof typeof printings;
 const card = (key: PrintingKey) => scryfallCardSchema.parse(printings[key]);
@@ -139,6 +140,18 @@ describe("GET /api/scryfall/named — the collector fields follow the printing (
     expect(body.patch.collector).toBeUndefined();
     expect(body.patch.printed_collector).toBeUndefined();
     expect(body.patch.printed_list_stamp).toBe(true);
+  });
+
+  it("a box-type product's printed size needs no set: a set Scryfall can't answer changes nothing (TODO 4.9a follow-up)", async () => {
+    state.set.mockResolvedValue(null);
+    const printing = scryfallCardSchema.parse(COLLECTOR_SIZE_SCANS.find(({ card }) => card.set === "ddp" && card.collector_number === "40")!.card);
+    state.byId.mockResolvedValue(printing);
+    const body = await (await get(`id=${printing.id}`)).json();
+    expect(body.ok).toBe(true);
+    // DDP #40 prints "040/080" over "DDP • EN": the scans' static table.
+    expect(body.patch.collector).toEqual({ set_code: "DDP", collector_number: "40/80", lang: "en" });
+    expect(body.patch.printed_collector).toBe("2015");
+    expect(state.set).not.toHaveBeenCalled();
   });
 
   it("fills no collector fields when Scryfall has no answer for the set — never a guessed size", async () => {
