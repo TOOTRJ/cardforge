@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { scryfallCardSchema, scryfallSetSchema, type ScryfallCard, type ScryfallSet } from "@/lib/scryfall/client";
 import {
-  CARD_COUNT_BOX_SETS,
+  BOX_SET_PRINTED_SIZES,
   CARD_COUNT_SET_TYPES,
   PRINTED_SET_SIZES,
   collectorFieldsFromPrinting,
@@ -130,30 +130,74 @@ describe("PRINTED_SET_SIZES — the sizes pinned from the scans", () => {
   it("no pin repeats what the set-type rule reads from Scryfall's set (each one corrects it)", () => {
     for (const [code, size] of Object.entries(PRINTED_SET_SIZES)) {
       const set = scryfallSetSchema.parse(COLLECTOR_SIZE_SETS[code]);
-      const type = set.set_type ?? "";
-      const ruleReads =
-        type === "token"
-          ? (set.printed_size ?? set.card_count ?? null)
-          : CARD_COUNT_SET_TYPES.has(type) || (type === "box" && CARD_COUNT_BOX_SETS.has(code))
-            ? (set.card_count ?? null)
-            : (set.printed_size ?? null);
+      const ruleReads = set.set_type === "token" ? (set.printed_size ?? set.card_count ?? null) : (set.printed_size ?? null);
+      expect(["expansion", "core", "masters", "draft_innovation", "token"], code).toContain(set.set_type);
       expect(ruleReads, code).not.toBe(size);
     }
   });
 
-  it("is keyed by Scryfall's lower-case code", () => {
-    for (const code of Object.keys(PRINTED_SET_SIZES)) expect(code).toMatch(/^[a-z0-9]{2,6}$/);
+  it("is keyed by Scryfall's lower-case code, and names no box-type set (those are BOX_SET_PRINTED_SIZES)", () => {
+    for (const code of Object.keys(PRINTED_SET_SIZES)) {
+      expect(code).toMatch(/^[a-z0-9]{2,6}$/);
+      expect(Object.keys(BOX_SET_PRINTED_SIZES), code).not.toContain(code);
+    }
+  });
+});
+
+describe("BOX_SET_PRINTED_SIZES — the box-type products' sizes, static", () => {
+  /** Sets the table lists with no scan of their own in the fixture: TD2 is
+   *  Magic Online's duel deck, read on its List reprints (TD2-62 prints
+   *  "62/88", TD2-69 "069/088"). */
+  const READ_ELSEWHERE: Record<string, string> = { td2: "62/88" };
+
+  it("every size is read on a scan of its set (TD2 on its List reprints), and is what it prints", () => {
+    for (const [code, size] of Object.entries(BOX_SET_PRINTED_SIZES)) {
+      const set = scryfallSetSchema.parse(COLLECTOR_SIZE_SETS[code]);
+      expect([...CARD_COUNT_SET_TYPES, "box"], code).toContain(set.set_type);
+      if (size === null) {
+        // The number alone: only the oversized planes and schemes, the sets
+        // with a parent.
+        expect(set.parent_set_code, code).toBeTruthy();
+        continue;
+      }
+      if (READ_ELSEWHERE[code]) {
+        expect(Number(READ_ELSEWHERE[code].split("/")[1]), code).toBe(size);
+        continue;
+      }
+      const read = scans.filter(({ card }) => card.set === code);
+      expect(read.length, code).toBeGreaterThan(0);
+      for (const { card, printed } of read) expect(Number(storedFormOf(printed).split("/")[1]), keyOf(card)).toBe(size);
+    }
+  });
+
+  it("where it differs from Scryfall's card_count, the count holds cards outside the printed run (or one short)", () => {
+    const differ = Object.entries(BOX_SET_PRINTED_SIZES)
+      .filter(([code, size]) => size !== null && size !== scryfallSetSchema.parse(COLLECTOR_SIZE_SETS[code]).card_count)
+      .map(([code, size]) => `${code} ${size} (count ${scryfallSetSchema.parse(COLLECTOR_SIZE_SETS[code]).card_count})`);
+    expect(differ).toEqual(["dd2 62 (count 64)", "gs1 40 (count 41)", "v17 15 (count 16)", "cc2 8 (count 9)", "e02 47 (count 48)", "gn3 136 (count 135)"]);
+  });
+
+  it("a tabled printing stores the same with the live set, a set Scryfall couldn't answer, and none", () => {
+    const tabled = scans.filter(({ card }) => Object.prototype.hasOwnProperty.call(BOX_SET_PRINTED_SIZES, card.set ?? ""));
+    expect(tabled.length).toBeGreaterThan(100);
+    for (const { card, printed } of tabled) {
+      expect(needsScryfallSet(card), keyOf(card)).toBe(false);
+      expect(collectorSetCodeOf(card), keyOf(card)).toBeNull();
+      const live = collectorFieldsFromPrinting(card, setOf(card));
+      expect(live?.collector_number, keyOf(card)).toBe(storedFormOf(printed));
+      expect(collectorFieldsFromPrinting(card, null), keyOf(card)).toEqual(live);
+      expect(collectorFieldsFromPrinting(card, undefined), keyOf(card)).toEqual(live);
+    }
   });
 });
 
 describe("which printings read a set, and which keep the number alone", () => {
   const scan = (key: string) => scans.find(({ card }) => keyOf(card) === key)!.card;
 
-  it("a 2015-era box-type printing needs its set (its count), as an expansion does", () => {
+  it("a 2015-era box-type printing the table lists needs no set call; Secret Lair neither", () => {
     for (const key of ["ddp-1", "dd1-1", "gk1-1", "gn3-1", "e02-1", "pca-1", "hop-1", "e01-1", "ss1-1", "v14-1", "drb-1", "h09-1", "cc1-1", "cm1-1"]) {
-      expect(needsScryfallSet(scan(key)), key).toBe(true);
-      expect(mainNeedsScryfallSet(scan(key)), key).toBe(false);
-      expect(collectorSetCodeOf(scan(key)), key).toBe(scan(key).set);
+      expect(needsScryfallSet(scan(key)), key).toBe(false);
+      expect(collectorSetCodeOf(scan(key)), key).toBeNull();
     }
     // Secret Lair (a box set too) and its Ultimate Edition print the number
     // alone, as before: no call.
@@ -162,15 +206,19 @@ describe("which printings read a set, and which keep the number alone", () => {
     expect(collectorFieldsFromPrinting(scan("slu-1"), null)).toEqual({ set_code: "SLU", collector_number: "1", lang: "en" });
   });
 
-  it("without its set a box-type printing fills nothing — never a guessed count", () => {
-    expect(collectorFieldsFromPrinting(scan("ddp-40"), null)).toBeUndefined();
-    expect(collectorFieldsFromPrinting(scan("ddp-40"), undefined)).toBeUndefined();
-    expect(mapScryfallToFormPatch(scan("ddp-40")).collector).toBeUndefined();
-    expect(mapScryfallToFormPatch(scan("ddp-40"), { set: setOf(scan("ddp-40")) }).collector).toEqual({
-      set_code: "DDP",
-      collector_number: "40/80",
-      lang: "en",
-    });
+  it("a box-type product the table doesn't list reads its live set's count — and without it fills nothing", () => {
+    // A duel deck Scryfall might add (none since 2018): the type's rule.
+    const future = { ...scan("ddp-40"), set: "ddz", set_name: "Duel Decks: Future" };
+    const ddz: ScryfallSet = { code: "ddz", set_type: "duel_deck", released_at: "2015-08-28", card_count: 70 };
+    expect(needsScryfallSet(future)).toBe(true);
+    expect(collectorSetCodeOf(future)).toBe("ddz");
+    expect(collectorFieldsFromPrinting(future, ddz)?.collector_number).toBe("40/70");
+    expect(collectorFieldsFromPrinting(future, null)).toBeUndefined();
+    expect(mapScryfallToFormPatch(future).collector).toBeUndefined();
+    // …and a future box set prints the number alone, as Secret Lair: no call.
+    const box = { ...future, set: "zzb", set_type: "box" };
+    expect(needsScryfallSet(box)).toBe(false);
+    expect(collectorFieldsFromPrinting(box, null)?.collector_number).toBe("40");
   });
 
   it("a pinned set still asks for its set as its type does; a 2023-era printing never does", () => {
@@ -187,8 +235,13 @@ describe("which printings read a set, and which keep the number alone", () => {
     // OPCA #43 prints "043/086 PCA" (the parent's code), OHOP #1 "1/40":
     // left as main stores them (set code and number alone) — a gap of its own.
     const plane = { ...scan("pca-78"), set: "opca", collector_number: "43", layout: "planar", type_line: "Plane — Mongseng" };
-    const opca: ScryfallSet = { code: "opca", set_type: "planechase", released_at: "2016-11-25", card_count: 86, parent_set_code: "pca" };
-    expect(collectorFieldsFromPrinting(plane, opca)).toEqual({ set_code: "OPCA", collector_number: "43", lang: "en" });
+    const opca = scryfallSetSchema.parse(COLLECTOR_SIZE_SETS.opca);
+    for (const set of [opca, null, undefined]) {
+      expect(collectorFieldsFromPrinting(plane, set)).toEqual({ set_code: "OPCA", collector_number: "43", lang: "en" });
+    }
+    // An untabled oversized set reads the same off its live set (the parent).
+    const untabled = { ...plane, set: "ozzz" };
+    expect(collectorFieldsFromPrinting(untabled, { ...opca, code: "ozzz" })?.collector_number).toBe("43");
   });
 
   it("a token set: printed_size where Scryfall holds one, else card_count — the pins aside", () => {
@@ -204,17 +257,21 @@ describe("which printings read a set, and which keep the number alone", () => {
 describe("what moves over every fixture printing (the recordings' printings)", () => {
   const printings = [...allFixturePrintings().entries()].filter(([, card]) => !listStampOfPrinting(card));
 
-  it("mapped with NO set (as the recordings map): only the 2015-era box-type printings, which now need their set", () => {
+  it("mapped with NO set (as the recordings map): only the 2015-era box-type printings, whose size is static", () => {
     const moved = printings
       .filter(([, card]) => JSON.stringify(collectorFieldsFromPrinting(card, undefined)) !== JSON.stringify(mainCollectorFieldsOf(card, undefined)))
       .map(([, card]) => card);
     for (const card of moved) {
-      expect(collectorFieldsFromPrinting(card, undefined), keyOf(card)).toBeUndefined();
-      expect(needsScryfallSet(card) && !mainNeedsScryfallSet(card), keyOf(card)).toBe(true);
+      // The table's size, with no call (main and the branch alike need none).
+      expect(Object.keys(BOX_SET_PRINTED_SIZES), keyOf(card)).toContain(card.set);
+      expect(needsScryfallSet(card) || mainNeedsScryfallSet(card), keyOf(card)).toBe(false);
+      expect(collectorFieldsFromPrinting(card, undefined)?.collector_number, keyOf(card)).toMatch(/^\d+\/\d+$/);
     }
     const byType: Record<string, number> = {};
     for (const card of moved) byType[card.set_type ?? ""] = (byType[card.set_type ?? ""] ?? 0) + 1;
-    expect(byType).toEqual({ duel_deck: 14, from_the_vault: 4, spellbook: 3, box: 2, arsenal: 1 });
+    // The same printings as with their set, below (GS1's "T1", not a
+    // number, and CC2's #9, past the size, store as main did).
+    expect(byType).toEqual({ duel_deck: 12, from_the_vault: 4, spellbook: 3, box: 2 });
   });
 
   it("mapped with their set (as an import does): only the families above, every moved number in the run's size", () => {

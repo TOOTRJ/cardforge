@@ -461,7 +461,9 @@ export const COLLECTOR_SIZE_SCANS: readonly CollectorSizeScan[] = [
   { family: "token", printed: "014", card: {"id": "40255bfa-0004-45f1-a31b-17d385f09a95", "name": "Poison Counter", "released_at": "2023-02-03", "layout": "normal", "set": "tone", "set_name": "Phyrexia: All Will Be One Tokens", "set_type": "token", "collector_number": "14", "lang": "en", "frame": "2015", "border_color": "black", "rarity": "common", "finishes": ["nonfoil"], "type_line": "Card"} },
 ];
 
-/** Scryfall's /sets/<code> objects of those printings (2026-12-10). */
+/** Scryfall's /sets/<code> objects of those printings (2026-12-10), and of
+ *  the box-type sets BOX_SET_PRINTED_SIZES lists with no scan here: TD2 (read
+ *  on its List reprints) and the oversized planes and schemes. */
 export const COLLECTOR_SIZE_SETS: Readonly<Record<string, ScryfallSet>> = {
   "arc": {"code": "arc", "name": "Archenemy", "set_type": "archenemy", "released_at": "2010-06-18", "card_count": 150},
   "cc1": {"code": "cc1", "name": "Commander Collection: Green", "set_type": "arsenal", "released_at": "2020-12-04", "card_count": 8},
@@ -516,6 +518,11 @@ export const COLLECTOR_SIZE_SETS: Readonly<Record<string, ScryfallSet>> = {
   "l17": {"code": "l17", "name": "League Tokens 2017", "set_type": "token", "released_at": "2017-01-01", "card_count": 1},
   "m20": {"code": "m20", "name": "Core Set 2020", "set_type": "core", "released_at": "2019-07-12", "card_count": 345},
   "md1": {"code": "md1", "name": "Modern Event Deck 2014", "set_type": "box", "released_at": "2014-05-30", "card_count": 26, "printed_size": 26},
+  "oarc": {"code": "oarc", "name": "Archenemy Schemes", "set_type": "archenemy", "released_at": "2010-06-18", "card_count": 45, "parent_set_code": "arc"},
+  "oe01": {"code": "oe01", "name": "Archenemy: Nicol Bolas Schemes", "set_type": "archenemy", "released_at": "2017-06-16", "card_count": 20, "parent_set_code": "e01"},
+  "ohop": {"code": "ohop", "name": "Planechase Planes", "set_type": "planechase", "released_at": "2009-09-04", "card_count": 40, "parent_set_code": "hop"},
+  "opc2": {"code": "opc2", "name": "Planechase 2012 Planes", "set_type": "planechase", "released_at": "2012-06-01", "card_count": 40, "parent_set_code": "pc2"},
+  "opca": {"code": "opca", "name": "Planechase Anthology Planes", "set_type": "planechase", "released_at": "2016-11-25", "card_count": 86, "parent_set_code": "pca"},
   "pc2": {"code": "pc2", "name": "Planechase 2012", "set_type": "planechase", "released_at": "2012-06-01", "card_count": 156},
   "pca": {"code": "pca", "name": "Planechase Anthology", "set_type": "planechase", "released_at": "2016-11-25", "card_count": 156},
   "pd2": {"code": "pd2", "name": "Premium Deck Series: Fire and Lightning", "set_type": "premium_deck", "released_at": "2010-11-19", "card_count": 34, "printed_size": 34},
@@ -563,6 +570,7 @@ export const COLLECTOR_SIZE_SETS: Readonly<Record<string, ScryfallSet>> = {
   "tcma": {"code": "tcma", "name": "Commander Anthology Tokens", "set_type": "token", "released_at": "2017-06-09", "card_count": 20, "parent_set_code": "cma"},
   "tcmr": {"code": "tcmr", "name": "Commander Legends Tokens", "set_type": "token", "released_at": "2020-11-20", "card_count": 23, "parent_set_code": "cmr"},
   "tcn2": {"code": "tcn2", "name": "Conspiracy: Take the Crown Tokens", "set_type": "token", "released_at": "2016-08-26", "card_count": 12, "parent_set_code": "cn2"},
+  "td2": {"code": "td2", "name": "Duel Decks: Mirrodin Pure vs. New Phyrexia", "set_type": "duel_deck", "released_at": "2011-05-14", "card_count": 88},
   "tdds": {"code": "tdds", "name": "Duel Decks: Mind vs. Might Tokens", "set_type": "token", "released_at": "2017-03-31", "card_count": 7, "parent_set_code": "dds"},
   "tddt": {"code": "tddt", "name": "Duel Decks: Merfolk vs. Goblins Tokens", "set_type": "token", "released_at": "2017-10-24", "card_count": 3, "parent_set_code": "ddt"},
   "tddu": {"code": "tddu", "name": "Duel Decks: Elves vs. Inventors Tokens", "set_type": "token", "released_at": "2018-04-06", "card_count": 4, "parent_set_code": "ddu"},

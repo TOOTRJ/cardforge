@@ -2,7 +2,7 @@
 // The collector fields as origin/main (e07e200cc) imported them for a
 // printing OFF The List, BEFORE the collector line's printed set size (the
 // TODO 4.9a follow-up, lib/scryfall/import-mapper.ts PRINTED_SET_SIZES /
-// printsCardCount): a frozen copy of main's rule — a set Scryfall holds no
+// BOX_SET_PRINTED_SIZES): a frozen copy of main's rule — a set Scryfall holds no
 // `printed_size` for stored the number alone, the box-type products stored
 // the number alone (and needed no set), a token set its `card_count`. The
 // tests that hold every fixture printing's outcome to a recording made on

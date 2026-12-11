@@ -13442,24 +13442,33 @@ the number at the right end of the copyright line):
 | Set type | Rule | Evidence (card → what it prints) |
 |---|---|---|
 | expansion / core / masters / draft innovation | Scryfall's `printed_size`; where it holds none, the size PINNED in `PRINTED_SET_SIZES` | WAR #1 `001/264`; M20 #340 `340/280`; ELD #21 `021/269`, #270 `270`; THB #254 `254/254`, #255 `255`; JMP #46 `046/078`, #79 `079`; CMR #21 `021/361`, #362 `362`; KHM #174 `174/285`; TSR #289 `289/289`, #290 `290`; H1R #20 `20/40`; DMR #100 `100/261`, #262 `262`. DBL (`001`) and SLX (`001 M =SLD 340`) print no size: they keep the number alone. |
-| duel deck (2007–2018) | `card_count` | DD1 #1 `1/62` (2003 frame) … DDP #3 `003/080`, DDU #76 `076/076` — every set, #1 and its last card. Pinned: DD2 `62` (its 64 hold two Japanese ★ promos), GS1 `40` (41 hold its token T1). |
-| box — the Guild Kits, Game Nights, E02, Q06, DPA, MD1 (`CARD_COUNT_BOX_SETS`) | `card_count` | GK1 #63 `063/127`, GK2 #133 `133/133`, GNT #34 `034/068`, GN2 #64 `064/064`, Q06 #10 `010/010`, DPA #1 `1/113`, MD1 #26 `26/26`. Pinned: GN3 `136` (Scryfall holds 135; #135 prints `135/136`), E02 `47` (48 hold its token). |
+| duel deck (2007–2018) | the static `BOX_SET_PRINTED_SIZES` (its `card_count` but where noted) | DD1 #1 `1/62` (2003 frame) … DDP #3 `003/080`, DDU #76 `076/076` — every set, #1 and its last card; TD2 (Magic Online's) on its List reprints, `62/88`. Not the count: DD2 `62` (Scryfall counts 64 — two Japanese ★ promos), GS1 `40` (41 — its token T1). |
+| box — the Guild Kits, Game Nights, E02, Q06, DPA, MD1 | the static table | GK1 #63 `063/127`, GK2 #133 `133/133`, GNT #34 `034/068`, GN2 #64 `064/064`, Q06 #10 `010/010`, DPA #1 `1/113`, MD1 #26 `26/26`. Not the count: GN3 `136` (Scryfall counts 135; #135 prints `135/136`), E02 `47` (48 — its token). |
 | box — every other (Secret Lair, SLU…) | the number alone (as before) | SLD #134 `134`, SLU #1 `001` |
-| Planechase, Archenemy | `card_count`; a set with a PARENT (the oversized planes and schemes) keeps the number alone | HOP #1 `1/169`, PC2 #156 `156/156`, PCA #78 `078/156`, ARC #150 `150/150`, E01 #53 `053/106`. OPCA #43 prints `043/086 PCA` — the parent's code: left as main stores it. |
-| Signature Spellbook | `card_count` | SS1 #4 `004/008` (Scryfall's `printed_size` says 9), SS2 #8 `008/008`, SS3 #1 `001/008` |
-| From the Vault | `card_count` | DRB #1 `1/15`, V13 #20 `20/20`, V16 #16 `016/016` (`printed_size` says 15). Pinned: V17 `15` (its 16 hold #5b). |
-| Premium Deck Series, arsenal | `card_count` | H09 #41 `41/41`, PD2 #34 `34/34`, PD3 #1 `1/30`, CM1 #18 `18/18`, CC1 #8 `008/008`. Pinned: CC2 `8` (9 hold a token). |
+| Planechase, Archenemy | the static table; the sets with a PARENT (the oversized planes and schemes) are listed as the number alone | HOP #1 `1/169`, PC2 #156 `156/156`, PCA #78 `078/156`, ARC #150 `150/150`, E01 #53 `053/106`. OPCA #43 prints `043/086 PCA` — the parent's code: left as main stores it. |
+| Signature Spellbook | the static table | SS1 #4 `004/008` (Scryfall's `printed_size` says 9), SS2 #8 `008/008`, SS3 #1 `001/008` |
+| From the Vault | the static table | DRB #1 `1/15`, V13 #20 `20/20`, V16 #16 `016/016` (`printed_size` says 15). Not the count: V17 `15` (Scryfall counts 16 — #5b). |
+| Premium Deck Series, arsenal | the static table | H09 #41 `41/41`, PD2 #34 `34/34`, PD3 #1 `1/30`, CM1 #18 `18/18`, CC1 #8 `008/008`. Not the count: CC2 `8` (Scryfall counts 9 — a token). |
 | token | `printed_size` where Scryfall holds one, else `card_count` | TAFR #1 `001/019` (22 cards), TM21 #18 `018/018`, TSNC, TCLB #20 `020/020`, T40K #23; TDOM #1 `001/016`, TELD #1 `001/020` — and #1 and the last of every token set from M15 to ONE. Pinned, where the count is not the printed size (checklists, punchcards and helper cards counted, a number missing): the four Duel Decks Anthology sets `11` (one run: TJVC #4 `004/011`), TORI `14`, TC15 `24`, TSOI `18`, TEMN `10`, TKLD `12`, TAKH `25`, TCMA `19`, THOU `12`, TXLN `10`, TRIX `6`, TA25 `15`, TM19 `17`, TGK1 `11` (Scryfall holds 10), TC20 `19`, TIKO `13`, TCMR `14`, TBRC `13`, TUNF `14` (`printed_size` says 244), L16 `12`, L17 `4`. Pinned to the number alone: the substitute cards from MID on (SMID #1 `1`; SZNR, SKHM, SSTX print `1/9`, their count), TBOT, T30A (the 2023 style), TSCD, TONE and TONC (#1 `001`). |
 | commander, promo, everything else | unchanged (4.9a) | |
 
-- **`PRINTED_SET_SIZES`** is the ONE table of sizes the scans pin: each value
-  is what its set's cards print (a test reads every one on a scan of its set
-  and holds that no pin repeats what the type's rule would read). A pinned
-  set still asks for its set as its type does — the parent code of a token
-  set — so nothing is filled without set data, as before. A box-type printing
-  now NEEDS its set (`needsScryfallSet`); without it the import fills no
-  collector fields (never a guessed count), where main stored the number
-  alone.
+- **`PRINTED_SET_SIZES`** pins an expansion-type or token set's size from the
+  scans: each value is what its set's cards print (a test reads every one on
+  a scan of its set and holds that no pin repeats what the type's rule would
+  read). A pinned set still asks for its set as its type does — the parent
+  code of a token set — so nothing is filled without set data, as before
+  (main asked for these too).
+- **`BOX_SET_PRINTED_SIZES`** is the box-type products' size, STATIC: every
+  set of those types Scryfall lists (65, the oversized planes and schemes as
+  the number alone) — a closed list of discontinued products, read off the
+  scans. So a box-type printing needs NO set call, as on main: a set
+  Scryfall can't answer never drops its collector fields (the independent
+  check, 2026-12-10: reading the live count, a failed read left Bulk
+  Customize saving the "2015" line with nothing in it), and the size never
+  follows a change to Scryfall's `card_count`, which counts cards outside
+  the printed run in six of them. A box-type set it doesn't list (a future
+  product) reads its live set's `card_count` (nothing for a set with a
+  parent), and without that set fills nothing — never a guessed count.
 - **New imports only.** No stored card is rewritten, no migration, no layout
   bump, no sweep; the renderers draw what's stored. A card imported before
   keeps its fields and never reads "Edited" for it: `importEditStateOf`
@@ -13467,8 +13476,8 @@ the number at the right end of the copyright line):
   nothing compares a stored card with a fresh import ("Fill from the
   printing" fills only empty fields, on a click).
 - **Left as they were** (each its own gap): a token set's number that is not
-  the printed one (TSNC #18 / #19 and TC20 #20 print `2 X` / `3 X` / `003 X`,
-  helper cards; TORI #0 prints `000/272`, TC15 #0 `000/000`; the punchcards
+  the printed one (TSNC #18 / #19, TC20 #20 and TIKO #14 print `2 X` /
+  `3 X` / `003 X` / `001 X`, helper cards — stored `18`, `19`, `20`, `14`; TORI #0 prints `000/272`, TC15 #0 `000/000`; the punchcards
   TAKH #26 / THOU #13 print no number — pre-ELD they now store `26/25` where
   main stored `26/26`); the Leagues' and G17's printed codes (L16 prints
   `KLD`, L17 `AER`, G17 and WDMU `PRM`); a ★ variant (T40K #1★ prints

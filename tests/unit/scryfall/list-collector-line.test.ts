@@ -113,6 +113,13 @@ describe("a List printing's collector line is its SOURCE's", () => {
     ["IKO-47", "IKO", "47/274", "2015", "print: 047/274 C · IKO • EN"],
     ["C15-70", "C15", "70/342", "2015", "a pre-ZNC commander deck: the whole deck set's count (C15-43 prints 043/342)"],
     ["TSTX-8", "STX", "8/9", "2015", "print: 008/009 E · STX • EN — a token set prints its parent"],
+    // The printed set size of the 4.9a follow-up, through the source: a
+    // pinned expansion size, a token set's printed_size and a duel deck's
+    // static size (each read off the List printing's own scan).
+    ["ELD-21", "ELD", "21/269", "2015", "print: 021/269 C · ELD • EN — ELD's 269, pinned (Scryfall holds no printed size)"],
+    ["TAFR-1", "AFR", "1/19", "2015", "print: 001/019 T · AFR • EN — the token set's printed_size, not its 22 cards"],
+    ["DD1-26", "DD1", "26/62", "off", "print: … Wizards of the Coast, Inc. 26/62 — a 2003-frame duel deck"],
+    ["DDD-2", "DDD", "2/63", "off", "print: … Wizards of the Coast LLC 2/63"],
     ["SOS-88", "SOS", "88", "2023", "a 2026 source: the 2023 style (MOM-13 prints U 0013 · MOM • EN)"],
     ["EOE-101", "EOE", "101", "2023", "a 2025 source: the 2023 style"],
     ["DSK-3", "DSK", "3", "2023", "a 2024 source: the 2023 style"],
