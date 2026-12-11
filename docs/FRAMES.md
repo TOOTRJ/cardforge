@@ -17277,11 +17277,17 @@ admin's `?previewFrames=` lights them for a check).
   — every walker-front DFC printed is a walker on both faces); a walker back
   under the double-faced SAGA front (`DFC_SAGA_FRONT_NO_WALKER_BACK`); the
   spark on the LAND front (`DFC_SPARK_NOT_ON_LAND_FRONT`, on `frame_style`:
-  it would draw `dfcicon/spark/a`). The spark over a non-walker back stays
+  it would draw `dfcicon/spark/a`); and, since #904's owner Q2, the spark on
+  a WALKER front (`DFC_SPARK_NOT_ON_WALKER_FRONT`, on `frame_style`: ORI's
+  and M19's spark fronts are creatures — the same `dfcFamilyFitsFront`, so
+  the gate, both card actions, an edit judged against its stored front and
+  the creator's chips all follow). The spark over a non-walker back stays
   Q3's refusal. A STORED spark an edit leaves alone (a direct API write over
-  a creature back, R1) reads as the default family at the gate — no new
-  refusal — but only while the FRONT stays where it is (`stored.frontTemplate`:
-  a crafted move onto the land front keeping the spark is judged); an edit
+  a creature back, R1; a walker front saved with it between #904 and its
+  refusal — none on the dev database at 2026-12-10) reads as the default
+  family at the gate — no new refusal, the stored back body kept — but only
+  while the FRONT stays where it is (`stored.frontTemplate`: a crafted move
+  onto the land or the walker front keeping the spark is judged); an edit
   that sets the family is judged (`dfc-walker-stored-main.test.ts` lists the
   outcomes that moved). The creator derives the back's body from the same
   reading (`wornDfcFamily`): an edit of such a row previews and sends the
@@ -17325,8 +17331,40 @@ admin's `?previewFrames=` lights them for a check).
   whole). A walker back shows no flavour field unless it holds one.
 - **The spark chip** (`DfcIconFamilySection` `backFaceType` / `frontTemplate`,
   on the Card step and an edit's Identity step): only over a planeswalker
-  back and never on the land front (Q3); a NEW card whose back leaves the
-  planeswalker (or whose front becomes a land) goes back to the arrows.
+  back and never on the land front (Q3) nor a walker front (#904's Q2); a
+  NEW card whose back leaves the planeswalker (or whose front becomes a land
+  or a planeswalker) goes back to the arrows.
+- **The Front face's Planeswalker chip asks the back too** (#904's note on
+  Q3, #907's check; ONE answer for the chip and the pick, `walkerFrontPick`
+  in `lib/creator/walker-front-pair.ts`): the pick types the back a
+  planeswalker, so it asks for BOTH faces, each in the colour it will wear —
+  the walker front (`m15pwdfcfront` / `m15pwmdfcfront`) in the card's
+  colour, and the walker back body the card's choices put behind it (the
+  family's on a transform card: `m15pwdfcback`, `m15pwdfcbackleft`, the
+  spark read as the arrows there, `wornDfcFamily`; `m15pwmdfcback` on a
+  modal one) in the BACK's colour: its own where it has one, else the
+  front's (`walkerBackColorKeyOf`: a TRANSFORM land back's colourless is
+  handed back to the front by the pick; a modal land back keeps its own).
+  NEVER colourless (#907 round 3: no save takes a colourless walker face,
+  whatever `c` a body has ticked or an admin previews): `c` holds no pair,
+  a colourless card's pick switches off it, and a colourless back is a
+  blocker before anything is verified. Both there: the chip is on. The
+  pair verified in another colour: the chip is on and names what blocks it
+  here — the front, the back, both, or colourless (`walkerSwitchChipWords`
+  / `walkerSwitchToast`) — and the pick switches the card's colour to a
+  colour that holds the PAIR, the card's own colours first (a gold card's
+  letters), then key order — never one only the front is in (the pick
+  never goes through `resolvePublishedFrame`: the walker front is no
+  gallery frame, and its stand-in there is the spell front). The back's
+  OWN colour the blocker (the front verified in some colour a walker may
+  wear, the walker back in another): off, `WALKER_BACK_NOT_IN_BACK_COLOUR`
+  (a colourless back: `WALKER_BACK_COLOURLESS`, `DFC_COLORLESS_WALKER`'s
+  words said of the back face), no Soon badge. Nothing a walker may wear
+  holds them: off, "Frames awaiting verification" and the Soon badge. The
+  chip already picked stays. Not covered (a follow-up): after the pick,
+  the colour row and the Transform icons can still move the card onto a
+  colour or family whose walker back isn't ticked (`colorOtherFaceFor` is
+  the saga's alone; the family chips ask nothing).
 - **The crowding note on both faces** (`walkerBadgesCollide` on the face's
   own profile): the modal walker bodies' rows end at the strip (Q6), so the
   note comes at 5 one-line rows there, 6 on the transform bodies.

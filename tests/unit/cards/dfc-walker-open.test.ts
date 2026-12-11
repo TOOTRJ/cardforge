@@ -14,7 +14,9 @@ import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/
 //   • a walker front on its walker front body (transform and modal);
 //   • the combos print never made, refused BEFORE the flag went on (#895's
 //     note): a walker front over any back but a walker, a walker back under
-//     the double-faced saga front, the spark on the land front;
+//     the double-faced saga front, the spark on the land front — and, since
+//     #904's owner Q2, the spark on a WALKER front (a stored one an edit
+//     leaves alone keeps saving, the land case's legacy pin);
 //   • the gate's own refusals stay (the spark over a creature back, owner
 //     Q3; a walker on the spell front; a colourless walker face);
 //   • a stored "spark" a direct write gave a creature back (R1) edits with
@@ -64,6 +66,7 @@ import {
   DFC_SAGA_FRONT_NO_WALKER_BACK,
   DFC_SPARK_NEEDS_WALKER_BACK,
   DFC_SPARK_NOT_ON_LAND_FRONT,
+  DFC_SPARK_NOT_ON_WALKER_FRONT,
   DFC_WALKER_FRONT_NEEDS_WALKER_BACK,
   dfcFamilyOf,
 } from "@/lib/cards/dfc-gate";
@@ -181,6 +184,19 @@ describe("walker faces are savable (TODO 5.13d)", () => {
       transformPayload({ card_type: "land", cost: undefined, power: undefined, toughness: undefined, subtypes: [], color_identity: ["colorless"], frame_style: { template: "m15dfclandfront", finish: "regular", dfcIcon: "spark" } }, { ...WALKER_BACK, color_identity: ["white"] }),
       refused("frame_style", DFC_SPARK_NOT_ON_LAND_FRONT),
     ],
+    [
+      "the spark on a WALKER front over a walker back (never printed: ORI's and M19's spark fronts are creatures — #904, owner Q2)",
+      transformPayload({ ...WALKER_FRONT, frame_style: { template: "m15pwdfcfront", finish: "regular", dfcIcon: "spark" } }, { ...WALKER_BACK, color_identity: ["green"] }),
+      refused("frame_style", DFC_SPARK_NOT_ON_WALKER_FRONT),
+    ],
+    [
+      "…naming the spark back for it",
+      transformPayload(
+        { ...WALKER_FRONT, frame_style: { template: "m15pwdfcfront", finish: "regular", dfcIcon: "spark" } },
+        { ...WALKER_BACK, color_identity: ["green"], frame_style: { template: "m15pwdfcbackspark" } },
+      ),
+      refused("frame_style", DFC_SPARK_NOT_ON_WALKER_FRONT),
+    ],
     ["the spark over a creature back (owner Q3)", transformPayload({ frame_style: { template: "m15dfcfront", finish: "regular", dfcIcon: "spark" } }, CREATURE_BACK), refused("back_face.frame_style", DFC_SPARK_NEEDS_WALKER_BACK)],
     ["a walker on the SPELL front", transformPayload({ ...WALKER_FRONT, frame_style: { template: "m15dfcfront", finish: "regular" } }, CREATURE_BACK), refused("frame_style", DFC_FRONT_WALKER_MISMATCH)],
     ["a colourless walker back", transformPayload({}, { ...WALKER_BACK, color_identity: ["colorless"] }), refused("back_face.color_identity", DFC_COLORLESS_WALKER)],
@@ -282,6 +298,60 @@ describe("walker faces are savable (TODO 5.13d)", () => {
     } as never);
     expect(retitle, JSON.stringify(retitle)).toMatchObject({ ok: true });
     expect(backOf(kept, "update")?.frame_style).toEqual({ template: "m15dfclandback" });
+  });
+
+  it("the spark on a WALKER front (#904, owner Q2): a stored one an edit leaves alone keeps saving on its stored back; an edit that sets it, or moves the front under it, is refused", async () => {
+    // A walker // walker card saved with the spark between #904 and this
+    // refusal (an admin's frame preview could): its back on the spark back.
+    const storedWalkerSpark = () => ({
+      ...storedSparkRow(),
+      ...WALKER_FRONT,
+      power: null,
+      toughness: null,
+      frame_style: { template: "m15pwdfcfront", finish: "regular", dfcIcon: "spark" },
+      back_face: { ...WALKER_BACK, frame_style: { template: "m15pwdfcbackspark" }, color_identity: ["green"] },
+    });
+    state.existing = storedWalkerSpark();
+    // An unrelated edit — the back's rows resent with a new line — saves:
+    // the legacy pin, the stored body kept, the stored key left as it is.
+    const kept = db();
+    const edited = await updateCardAction(CARD, {
+      title: "Garruk, Retitled",
+      back_face: { ...WALKER_BACK, rules_text: "+1: Draw a card.", color_identity: ["green"] },
+    } as never);
+    expect(edited, JSON.stringify(edited)).toMatchObject({ ok: true });
+    expect(backOf(kept, "update")?.frame_style).toEqual({ template: "m15pwdfcbackspark" });
+    expect(written(kept, "update")).not.toHaveProperty("frame_style");
+    // A retitle alone writes no back at all.
+    const retitle = db();
+    expect(await updateCardAction(CARD, { title: "Garruk, Again" })).toMatchObject({ ok: true });
+    expect(backOf(retitle, "update")).toBeUndefined();
+    // Leaving the spark is a change of family: the ▼ walker back.
+    const arrows = db();
+    expect(await updateCardAction(CARD, { frame_anatomy: { dfcIcon: "arrows" } } as never)).toMatchObject({ ok: true });
+    expect(backOf(arrows, "update")?.frame_style).toEqual({ template: "m15pwdfcback" });
+
+    // A walker // walker card on the arrows that SETS the spark: refused.
+    state.existing = { ...storedWalkerSpark(), frame_style: { template: "m15pwdfcfront", finish: "regular", dfcIcon: "arrows" }, back_face: { ...WALKER_BACK, frame_style: { template: "m15pwdfcback" }, color_identity: ["green"] } };
+    const set = db();
+    expect(await updateCardAction(CARD, { frame_anatomy: { dfcIcon: "spark" } } as never)).toEqual(refused("frame_style", DFC_SPARK_NOT_ON_WALKER_FRONT));
+    expect(written(set, "update")).toBeUndefined();
+
+    // ORI's shape (a creature front, the spark, a walker back — printed) moved
+    // by a crafted patch onto the walker front, keeping the spark: judged
+    // against the stored front, refused.
+    state.existing = { ...storedSparkRow(), color_identity: ["green"], back_face: { ...WALKER_BACK, frame_style: { template: "m15pwdfcbackspark" }, color_identity: ["green"] } };
+    const moved = db();
+    expect(
+      await updateCardAction(CARD, {
+        card_type: "planeswalker",
+        power: null,
+        toughness: null,
+        loyalty: "3",
+        frame_style: { template: "m15pwdfcfront", finish: "regular", dfcIcon: "spark" },
+      } as never),
+    ).toEqual(refused("frame_style", DFC_SPARK_NOT_ON_WALKER_FRONT));
+    expect(written(moved, "update")).toBeUndefined();
   });
 
   it("a walker back's edit converts only the lines it changes — every other line kept byte for byte (#904 check, F2)", async () => {

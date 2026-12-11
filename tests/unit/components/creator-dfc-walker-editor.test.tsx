@@ -17,7 +17,11 @@ import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 //     a stored text untouched by an edit is sent byte for byte, a row
 //     changed rewrites its line alone;
 //   • the spark chip only over a walker back (owner Q3), leaving when the
-//     back does;
+//     back does — and never on a walker front (#904, owner Q2);
+//   • the Front face's Planeswalker chip only where the walker back body
+//     behind it is verified too, each face in the colour it will wear — or a
+//     switch of the card's colour onto one where both are (#904's note,
+//     #907's check);
 //   • a modal walker back keeps its cost; its rows end at the strip, so the
 //     crowding note comes a row sooner there (owner Q6).
 // ---------------------------------------------------------------------------
@@ -79,6 +83,7 @@ vi.mock("@/components/cards/card-preview", () => ({
 }));
 
 import { CardCreatorForm } from "@/components/creator/card-creator-form";
+import { WALKER_BACK_NOT_IN_BACK_COLOUR, walkerSwitchChipWords } from "@/lib/creator/walker-front-pair";
 import { chipOff } from "../helpers/chip";
 
 const GAME = "33333333-3333-4333-8333-333333333333";
@@ -362,6 +367,200 @@ describe("a new transform card with walker faces (TODO 5.13d)", () => {
     expect(preview().template).toBe("m15dfcfront");
     await faceTab(/^Back face/);
     expect(chipOff(chipIn("Back face type", /^Creature/))).toBe(false);
+  });
+});
+
+describe("a walker front never wears the spark (#904, owner Q2)", () => {
+  it("a creature front over a walker back on the spark, turned into a planeswalker front: back to the arrows — the chip leaves the row, the back the ▼ walker back, the save sends the arrows", async () => {
+    renderForm();
+    await clickChip("Card type", /^Transform/);
+    await clickChip("Color identity", /^green/i);
+    await faceTab(/^Back face/);
+    await clickChip("Back face type", /^Planeswalker/);
+    await faceTab(/^Front face/);
+    await clickChip("Transform icon family", /Spark/);
+    expect(preview().family).toBe("spark");
+    expect(preview().backFace).toMatchObject({ frame_style: { template: "m15pwdfcbackspark" } });
+    await clickChip("Front face type", /^Planeswalker/);
+    expect(preview().template).toBe("m15pwdfcfront");
+    await waitFor(() => expect(preview().family).toBe("arrows"));
+    expect(hasChip("Transform icon family", /Spark/)).toBe(false);
+    expect(preview().backFace).toMatchObject({ card_type: "planeswalker", frame_style: { template: "m15pwdfcback" } });
+
+    await goTo(/^identity$/i);
+    await setField("Emberbound Wyrm", "Garruk Relentless");
+    await faceTab(/^Back face/);
+    await setField("Insectile Aberration", "Garruk, the Veil-Cursed");
+    await saveDraft();
+    await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
+    const payload = actions.createCardAction.mock.calls[0]![0] as Record<string, unknown>;
+    expect(payload.frame_style).toMatchObject({ template: "m15pwdfcfront", dfcIcon: "arrows" });
+    expect(payload.back_face).toMatchObject({ card_type: "planeswalker", frame_style: { template: "m15pwdfcback" } });
+  });
+});
+
+describe("the Front face's Planeswalker chip asks the walker back body too (#904's note)", () => {
+  // Every walker front ticked; the walker backs left out (the spark's and the
+  // 2016–22 one too).
+  const frontOnly = VERIFIED.filter((key) => !key.startsWith("m15pwdfcback/") && !key.startsWith("m15pwdfcbackleft/") && !key.startsWith("m15pwdfcbackspark/") && !key.startsWith("m15pwmdfcback/"));
+
+  it("the walker front ticked but no walker back: off with its reason, and a click leaves the card as it was — never a card that can't save", async () => {
+    for (const kind of [/^Transform/, /^Modal double-faced/]) {
+      renderForm({ verifiedFrameKeys: frontOnly });
+      await clickChip("Card type", kind);
+      await clickChip("Color identity", /^green/i);
+      const before = preview();
+      expect(chipOff(chipIn("Front face type", /^Planeswalker/)), String(kind)).toBe(true);
+      expect(chipIn("Front face type", /^Planeswalker/).textContent, String(kind)).toMatch(/Frames awaiting verification/);
+      expect(chipIn("Front face type", /^Planeswalker/).textContent, String(kind)).toMatch(/Soon$/);
+      await clickChip("Front face type", /^Planeswalker/);
+      expect(preview().template, String(kind)).toBe(before.template);
+      expect(preview().cardType, String(kind)).toBe("creature");
+      expect(preview().backFace, String(kind)).toMatchObject({ card_type: "creature" });
+      expect(toast.info).not.toHaveBeenCalledWith(expect.stringMatching(/back face is a planeswalker too/));
+      cleanup();
+    }
+  });
+
+  it("asks the walker back in the BACK's own colour where it has one — a transform land back's colourless follows the front again, as the pick makes it", async () => {
+    renderForm({ verifiedFrameKeys: [...frontOnly, frameComboKey("m15pwdfcback", "g")] });
+    await clickChip("Card type", /^Transform/);
+    await clickChip("Color identity", /^green/i);
+    expect(chipOff(chipIn("Front face type", /^Planeswalker/))).toBe(false);
+    // The back given its own blue: the walker back isn't ticked in blue —
+    // the chip says the back's colour is what blocks it (no card colour
+    // would help), with no Soon badge.
+    await faceTab(/^Back face/);
+    await clickChip("Back face color", /^blue/i);
+    await faceTab(/^Front face/);
+    expect(chipOff(chipIn("Front face type", /^Planeswalker/))).toBe(true);
+    expect(chipIn("Front face type", /^Planeswalker/).textContent).toContain(WALKER_BACK_NOT_IN_BACK_COLOUR);
+    expect(chipIn("Front face type", /^Planeswalker/).textContent).not.toMatch(/Frames awaiting verification|Soon/);
+    // A LAND back (colourless on the transform land back): the pick hands
+    // its colour back to the front, so the green pair is the one asked.
+    await faceTab(/^Back face/);
+    await clickChip("Back face type", /^Land/);
+    await faceTab(/^Front face/);
+    expect(chipOff(chipIn("Front face type", /^Planeswalker/))).toBe(false);
+    await clickChip("Front face type", /^Planeswalker/);
+    expect(preview().template).toBe("m15pwdfcfront");
+    // (The preview draws the back in the colour it follows: the front's.)
+    expect(preview().backFace).toMatchObject({ card_type: "planeswalker", color_identity: ["green"], frame_style: { template: "m15pwdfcback" } });
+  });
+
+  it("asks the walker back the card's FAMILY derives: the 2016–22 families the left back, the arrows the ▼ back", async () => {
+    renderForm({ verifiedFrameKeys: [...frontOnly, frameComboKey("m15pwdfcback", "g")] });
+    await clickChip("Card type", /^Transform/);
+    await clickChip("Color identity", /^green/i);
+    await clickChip("Transform icon family", /^Sun \/ moon/);
+    expect(chipOff(chipIn("Front face type", /^Planeswalker/))).toBe(true);
+    await clickChip("Transform icon family", /^Arrows/);
+    expect(chipOff(chipIn("Front face type", /^Planeswalker/))).toBe(false);
+    cleanup();
+    // The 2016–22 back ticked instead: Sun / moon lights it, and the pick
+    // lands on that back (the pick reads the family as the chip does).
+    renderForm({ verifiedFrameKeys: [...frontOnly, frameComboKey("m15pwdfcbackleft", "g")] });
+    await clickChip("Card type", /^Transform/);
+    await clickChip("Color identity", /^green/i);
+    await clickChip("Transform icon family", /^Sun \/ moon/);
+    expect(chipOff(chipIn("Front face type", /^Planeswalker/))).toBe(false);
+    await clickChip("Front face type", /^Planeswalker/);
+    expect(preview().template).toBe("m15pwdfcfront");
+    expect(preview().backFace).toMatchObject({ card_type: "planeswalker", frame_style: { template: "m15pwdfcbackleft" } });
+  });
+
+  it("a back with its own colour, verified there, and the walker front not in the card's: the switch moves the card's colour alone — the back keeps its own", async () => {
+    const walkerFronts = new Set(["m15pwdfcfront/w", "m15pwdfcfront/r"]);
+    renderForm({
+      verifiedFrameKeys: [...frontOnly.filter((key) => !key.startsWith("m15pwdfcfront/")), ...walkerFronts, frameComboKey("m15pwdfcback", "u")],
+    });
+    await clickChip("Card type", /^Transform/);
+    await clickChip("Color identity", /^green/i);
+    await faceTab(/^Back face/);
+    await clickChip("Back face color", /^blue/i);
+    await faceTab(/^Front face/);
+    // (Only the FRONT blocks it in green: the back's blue is verified —
+    // named, #907 round 3.)
+    expect(chipIn("Front face type", /^Planeswalker/).textContent).toContain(walkerSwitchChipWords("front"));
+    await clickChip("Front face type", /^Planeswalker/);
+    expect(preview().template).toBe("m15pwdfcfront");
+    expect(chipIn("Color identity", /^white/i).getAttribute("aria-checked")).toBe("true");
+    expect(preview().backFace).toMatchObject({ card_type: "planeswalker", color_identity: ["blue"], frame_style: { template: "m15pwdfcback" } });
+    expect(toast.info).toHaveBeenCalledWith("The planeswalker front isn't verified in green yet — switched the colour to white.");
+  });
+
+  it("the pair ticked in another colour only: the pick switches the card's colour — onto the colour the PAIR is in (red), never the first one the front alone is (white)", async () => {
+    // Every walker front ticked in every colour; the ▼ walker back in red.
+    renderForm({ verifiedFrameKeys: [...frontOnly, frameComboKey("m15pwdfcback", "r")] });
+    await clickChip("Card type", /^Transform/);
+    await clickChip("Color identity", /^green/i);
+    expect(chipOff(chipIn("Front face type", /^Planeswalker/))).toBe(false);
+    // (The walker front is ticked in green: the BACK blocks it — named.)
+    expect(chipIn("Front face type", /^Planeswalker/).textContent).toContain(walkerSwitchChipWords("back"));
+    expect(chipIn("Front face type", /^Planeswalker/).textContent).not.toMatch(/Soon/);
+    await clickChip("Front face type", /^Planeswalker/);
+    expect(preview().template).toBe("m15pwdfcfront");
+    expect(chipIn("Color identity", /^red/i).getAttribute("aria-checked")).toBe("true");
+    expect(preview().backFace).toMatchObject({ card_type: "planeswalker", color_identity: ["red"], frame_style: { template: "m15pwdfcback" } });
+    expect(toast.info).toHaveBeenCalledWith("The planeswalker back isn't verified in green yet — switched the colour to red.");
+  });
+
+  it("never colourless (#907 round 3): a colourless modal Artifact front picking Planeswalker — the walker bodies ticked in EVERY colour, `c` included — switches to a colour a walker may wear", async () => {
+    renderForm();
+    await clickChip("Card type", /^Modal double-faced/);
+    await clickChip("Front face type", /^Artifact/);
+    await clickChip("Color identity", /^colorless/i);
+    expect(chipIn("Color identity", /^colorless/i).getAttribute("aria-checked")).toBe("true");
+    expect(chipIn("Front face type", /^Planeswalker/).textContent).toContain(walkerSwitchChipWords("colourless"));
+    await clickChip("Front face type", /^Planeswalker/);
+    expect(preview().template).toBe("m15pwmdfcfront");
+    expect(chipIn("Color identity", /^white/i).getAttribute("aria-checked")).toBe("true");
+    expect(preview().backFace).toMatchObject({ card_type: "planeswalker", color_identity: ["white"], frame_style: { template: "m15pwmdfcback" } });
+    expect(toast.info).toHaveBeenCalledWith("A planeswalker face is never colourless — switched the colour to white.");
+  });
+
+  it("a gold card's switch prefers its own colours where one holds the pair (#907 round 3)", async () => {
+    // The walker pair ticked in white and black alone.
+    renderForm({
+      verifiedFrameKeys: [
+        ...frontOnly.filter((key) => !key.startsWith("m15pwdfcfront/")),
+        ...["w", "b"].flatMap((k) => [frameComboKey("m15pwdfcfront", k), frameComboKey("m15pwdfcback", k)]),
+      ],
+    });
+    await clickChip("Card type", /^Transform/);
+    await clickChip("Color identity", /^multicolor/i);
+    const pairChip = (name: RegExp) => within(screen.getAllByRole("group", { name: "Two colours" })[0]!).getByRole("button", { name });
+    await act(async () => {
+      fireEvent.click(pairChip(/^blue/i));
+    });
+    await act(async () => {
+      fireEvent.click(pairChip(/^black/i));
+    });
+    expect(chipIn("Front face type", /^Planeswalker/).textContent).toMatch(/picking it switches the colour/);
+    await clickChip("Front face type", /^Planeswalker/);
+    expect(preview().template).toBe("m15pwdfcfront");
+    // Blue-black → black (its own colour), never white (the first key).
+    expect(chipIn("Color identity", /^black/i).getAttribute("aria-checked")).toBe("true");
+    expect(toast.info).toHaveBeenCalledWith(expect.stringMatching(/switched the colour to black\.$/));
+  });
+
+  it("a MODAL land back keeps a colour of its own: the walker back is asked in it (never handed back to the front, as a transform land back's is)", async () => {
+    renderForm({
+      verifiedFrameKeys: [...frontOnly, frameComboKey("m15pwmdfcback", "g"), ...EVERY_COLOUR.map((k) => frameComboKey("m15mdfclandback", k))],
+    });
+    await clickChip("Card type", /^Modal double-faced/);
+    await clickChip("Color identity", /^green/i);
+    expect(chipOff(chipIn("Front face type", /^Planeswalker/))).toBe(false);
+    await faceTab(/^Back face/);
+    await clickChip("Back face type", /^Land/);
+    await clickChip("Back face color", /^blue/i);
+    await faceTab(/^Front face/);
+    expect(chipOff(chipIn("Front face type", /^Planeswalker/))).toBe(true);
+    expect(chipIn("Front face type", /^Planeswalker/).textContent).toContain(WALKER_BACK_NOT_IN_BACK_COLOUR);
+    const before = preview();
+    await clickChip("Front face type", /^Planeswalker/);
+    expect(preview().template).toBe(before.template);
+    expect(preview().backFace).toMatchObject({ card_type: "land" });
   });
 });
 

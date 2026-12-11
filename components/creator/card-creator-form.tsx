@@ -249,7 +249,9 @@ import {
   type ImportFrameColors,
   resolveImportFrame,
   resolvePublishedFrame,
+  type FrameResolution,
 } from "@/lib/creator/frame-resolve";
+import { walkerBackColorKeyOf, walkerFrontPick, walkerSwitchToast } from "@/lib/creator/walker-front-pair";
 import {
   loyaltyFromRulesText,
   keepsStoredMarker,
@@ -1526,15 +1528,16 @@ export function CardCreatorForm({
     : null;
   const savedDfcFamily: DfcIconFamily = savedDfcIconOf({ frameStyle: watched.frame_style });
   // The spark is a walker back's alone (owner Q3) and never on the land
-  // front (TODO 5.13d). Where the card holds it anyway — a stored row a
-  // direct API write gave a creature back (#895's R1) — the BACK's body is
-  // derived from the default family, as the server's gate reads it
-  // (wornDfcFamily: the preview draws the back the bake draws, the payload
-  // names the body the save keeps). A NEW card or a REMIX (a create on the
-  // server, where no pin holds) whose spark stops fitting — its back leaves
-  // the planeswalker, its front becomes a land, a stored row remixed — goes
-  // back to the arrows as the spark's chip leaves the row; an EDIT keeps the
-  // stored key (its types are locked, and the gate's pin keeps it).
+  // front (TODO 5.13d) nor on a walker front (#904, owner Q2). Where the
+  // card holds it anyway — a stored row a direct API write gave a creature
+  // back (#895's R1) — the BACK's body is derived from the default family,
+  // as the server's gate reads it (wornDfcFamily: the preview draws the
+  // back the bake draws, the payload names the body the save keeps). A NEW
+  // card or a REMIX (a create on the server, where no pin holds) whose spark
+  // stops fitting — its back leaves the planeswalker, its front becomes a
+  // land or a planeswalker, a stored row remixed — goes back to the arrows
+  // as the spark's chip leaves the row; an EDIT keeps the stored key (its
+  // types are locked, and the gate's pin keeps it).
   const dfcFamily: DfcIconFamily = battleCard
     ? savedDfcFamily
     : wornDfcFamily(savedDfcFamily, watched.back_face.card_type, watched.frame_style?.template);
@@ -3626,19 +3629,45 @@ export function CardCreatorForm({
    *  for it — the land front for a land, the spell front for the rest — in
    *  the current colour where that body is verified, else in a colour it
    *  is (and says so), as a frame tile does; a body verified nowhere keeps
-   *  the card where it is. */
+   *  the card where it is. A PLANESWALKER front (TODO 5.13d) types its back
+   *  a planeswalker, so its pick asks for both faces (walkerFrontPick — the
+   *  chip's own answer, #907): the walker front and the walker back behind
+   *  it, each in the colour it will wear, or a switch onto a colour where
+   *  both are — never resolvePublishedFrame, whose stand-in for the walker
+   *  front (no gallery frame) is the SPELL front. */
   const handleDfcFaceTypePick = (next: CardType) => {
     if (next === watched.card_type) return;
     const body = dfcFrontBodyFor(kind, next, dfcLookOf(watched.frame_style?.template));
     if (!body) return;
     const currentColorKey = pickFrameColorKey(getValues("color_identity")) as FrameColorKey;
-    const resolution = resolvePublishedFrame({
-      kind,
-      candidates: [body],
-      colorKey: currentColorKey,
-      verifiedKeys: new Set(verifiedFrameKeys),
-      prefer: "frame",
-    });
+    const walkerPick =
+      next === "planeswalker"
+        ? walkerFrontPick({
+            kind,
+            look: dfcLookOf(watched.frame_style?.template),
+            family: getValues("frame_style.dfcIcon"),
+            colorKey: currentColorKey,
+            colorIdentity: getValues("color_identity"),
+            backColorKey: walkerBackColorKeyOf(kind, getValues("back_face.card_type"), getValues("back_face.color_identity")),
+            verifiedKeys: new Set(verifiedFrameKeys),
+          })
+        : null;
+    // (The chip is off — aria-disabled, no click — wherever the answer is
+    // no pick: a back-colour or unavailable answer keeps the face type, as
+    // any unavailable body does.)
+    const resolution: FrameResolution = walkerPick
+      ? walkerPick.status === "exact"
+        ? { status: "exact", template: walkerPick.front, colorKey: walkerPick.colorKey }
+        : walkerPick.status === "colour-switched"
+          ? { status: "colour-switched", template: walkerPick.front, colorKey: walkerPick.colorKey, fromColorKey: walkerPick.fromColorKey }
+          : { status: "unavailable" }
+      : resolvePublishedFrame({
+          kind,
+          candidates: [body],
+          colorKey: currentColorKey,
+          verifiedKeys: new Set(verifiedFrameKeys),
+          prefer: "frame",
+        });
     if (resolution.status === "unavailable") {
       toast.info(`${describeFrame(body)} isn't verified yet — keeping the current face type.`);
       return;
@@ -3667,8 +3696,11 @@ export function CardCreatorForm({
     }
     if (resolution.status === "colour-switched") {
       setValue("color_identity", [colorIdentityForKey(resolution.colorKey)], { shouldDirty: true });
+      // (A walker front's switch is the PAIR's: it names what blocked it.)
       toast.info(
-        `${describeFrame(body)} isn't verified in ${colorWord(resolution.fromColorKey)} yet — switched the colour to ${colorWord(resolution.colorKey)}.`,
+        walkerPick?.status === "colour-switched"
+          ? walkerSwitchToast(walkerPick.blocker, colorWord(resolution.fromColorKey), colorWord(resolution.colorKey))
+          : `${describeFrame(body)} isn't verified in ${colorWord(resolution.fromColorKey)} yet — switched the colour to ${colorWord(resolution.colorKey)}.`,
       );
     }
     leaveColourlessDfcFront(resolution.template, next);
@@ -6847,7 +6879,7 @@ export function CardCreatorForm({
                     family={watched.frame_style?.dfcIcon ?? null}
                     look={dfcLookOf(watched.frame_style?.template)}
                     // The spark over a walker back only, never on the land
-                    // front (owner Q3, TODO 5.13d).
+                    // or a walker front (owner Q3, TODO 5.13d, #904 Q2).
                     backFaceType={watched.back_face.card_type}
                     frontTemplate={watched.frame_style?.template}
                     onChange={(next) => setValue("frame_style.dfcIcon", next, { shouldDirty: true })}
