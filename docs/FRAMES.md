@@ -18973,6 +18973,13 @@ new opt-in version re-notifies every owner still holding a v22 newer look).
 The cron's candidate read (`selectBakeColumns`) hands a missing late column
 on as NULL — an ABSENT column reads "can't judge → affected" to every scope,
 and v81 would otherwise have re-baked every public card before 0219 landed.
+Both card actions also STAMP `frame_style.markup: "italic"` on every row
+they write whose rules areas or Types words hold a span (`withItalicStamp`,
+`lib/cards/markup-twins.ts`; never on a card without one, a "literal" flag
+left to its owner's switch): drawn as an absent key draws, it is the key
+0219's `not (frame_style ? 'markup')` skips — so a card saved by this code
+before 0219 reaches the database (the deploy window) is never turned
+literal after it was baked italic.
 Known limit: a card the OLD deployment saves with a span after 0219 ran (the
 deploy gap) is not flagged; its bake keeps the stars it was drawn with until
 its owner's next save. Dev database 2026-12-10: 0 of 481 cards flagged.

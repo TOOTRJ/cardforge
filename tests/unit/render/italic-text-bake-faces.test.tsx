@@ -101,6 +101,7 @@ beforeAll(async () => {
     { template: "m15token", keys: ["c"], tone: 128 },
     { template: "m15fullartlandsnc", keys: ["g"], tone: 128 },
     { template: "emblem", keys: ["c"], tone: 128 },
+    { template: "adventure", keys: ["g"], tone: 128 },
   ]);
 }, 60_000);
 afterAll(() => frames?.restore());
@@ -152,6 +153,35 @@ describe("a second face's styled name (SecondFaceBake)", () => {
       expect(stale.png.equals(plain.png)).toBe(true);
     }, 60_000);
   }
+});
+
+describe("the adventure page's styled name (AdventureBake: the back face's twin)", () => {
+  const adventure = (titleMarkup: string | null) =>
+    card({
+      title: "Bonecrusher Giant",
+      cost: "{2}{R}",
+      subtypes: ["Giant"],
+      colorIdentity: ["green"],
+      power: "4",
+      toughness: "3",
+      frameStyle: { template: "adventure", finish: "regular" },
+      backFace: {
+        title: "Stomp",
+        title_markup: titleMarkup,
+        cost: "{1}{R}",
+        card_type: "instant",
+        subtypes: ["Adventure"],
+        rules_text: "Damage can't be prevented this turn.",
+      },
+    } as Partial<CardPreviewData>);
+
+  it("draws the twin's words styled on the page — and a stale twin as the plain name", async () => {
+    const plain = await bake(adventure(null), "default");
+    const styled = await bake(adventure("*Stomp*"), "default");
+    expect(styled.png.equals(plain.png)).toBe(false);
+    const stale = await bake(adventure("*Stamp*"), "default");
+    expect(stale.png.equals(plain.png)).toBe(true);
+  }, 60_000);
 });
 
 describe("a split type bar's styled Types words (SplitTypeBake)", () => {

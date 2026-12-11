@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Card, GameSystem } from "@/types/card";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 
@@ -208,12 +208,12 @@ describe("the Name field: the plain name and its italic twin", () => {
 
   it("the I button beside the field does the same — named, with its shortcut — and again takes it off", async () => {
     renderForm("edit", savedCard({ title_markup: "*Kesh*, Emberforge Warden" }));
-    const buttons = screen.getAllByRole("button", { name: "Italic" });
-    expect(buttons[0].getAttribute("aria-keyshortcuts")).toBe("Control+I Meta+I");
+    const button = screen.getByRole("button", { name: "Italic, Title" });
+    expect(button.getAttribute("aria-keyshortcuts")).toBe("Control+I Meta+I");
     select("title", 1, 5);
     await act(async () => {
-      fireEvent.mouseDown(buttons[0]);
-      fireEvent.click(buttons[0]);
+      fireEvent.mouseDown(button);
+      fireEvent.click(button);
     });
     expect(typedInto("title")).toBe("Kesh, Emberforge Warden");
     const payload = await sentUpdate();
@@ -232,35 +232,38 @@ describe("the Name field: the plain name and its italic twin", () => {
 });
 
 describe("the rules toolbar's Italic, and Ctrl+I in a rules area", () => {
-  it("is the words row's last button, named Italic", async () => {
+  it("is the words row's last button, named \"Italic, Rules text\"", async () => {
     renderForm("edit", savedCard());
     await goTo("Text & stats");
     const words = screen.getByRole("group", { name: "Insert words" });
-    const buttons = Array.from(words.querySelectorAll("button"));
-    const italic = buttons.find((b) => b.getAttribute("aria-label") === "Italic");
-    expect(italic).toBeTruthy();
-    expect(italic!.getAttribute("aria-keyshortcuts")).toBe("Control+I Meta+I");
+    const italic = within(words).getByRole("button", { name: "Italic, Rules text" });
+    expect(italic.getAttribute("aria-keyshortcuts")).toBe("Control+I Meta+I");
     // At the end of the row of words (before the keywords' fold).
-    expect(italic!.parentElement!.lastElementChild).toBe(italic);
-    // Described by the field it acts on (a step holds several Italics).
-    expect(document.getElementById(italic!.getAttribute("aria-describedby") ?? "")?.textContent).toBe("Rules text");
+    expect(italic.parentElement!.lastElementChild).toBe(italic);
   });
 
-  it("every Italic on a step says which field it acts on (its caption describes it)", async () => {
+  it("every Italic on a step is NAMED for its field — never two of one name (voice control's \"click Italic, Title\")", async () => {
     renderForm("edit", savedCard());
-    const described = screen
-      .getAllByRole("button", { name: "Italic" })
-      .map((b) => document.getElementById(b.getAttribute("aria-describedby") ?? "")?.textContent?.trim());
-    expect(described.length).toBeGreaterThan(1);
-    expect(described.every(Boolean)).toBe(true);
-    expect(new Set(described).size).toBe(described.length);
+    // (Each name as aria-labelledby spells it: its ids' texts, in order.)
+    const nameOf = (b: HTMLElement) =>
+      (b.getAttribute("aria-labelledby") ?? "")
+        .split(" ")
+        .map((id) => document.getElementById(id)?.textContent?.trim() ?? "")
+        .join(" ") || (b.getAttribute("aria-label") ?? "");
+    const names = screen.getAllByRole("button", { name: /^Italic\b/ }).map(nameOf);
+    expect(names).toEqual(expect.arrayContaining(["Italic, Title", "Italic, Type line"]));
+    expect(names.every((name) => name !== "Italic")).toBe(true);
+    expect(new Set(names).size).toBe(names.length);
+    await goTo("Text & stats");
+    expect(screen.getByRole("button", { name: "Italic, Rules text" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Upright, Flavor text" })).toBeTruthy();
   });
 
   it("with nothing selected, inserts ** in the rules text", async () => {
     renderForm("edit", savedCard({ rules_text: "" }));
     await goTo("Text & stats");
     const words = screen.getByRole("group", { name: "Insert words" });
-    const italic = Array.from(words.querySelectorAll("button")).find((b) => b.getAttribute("aria-label") === "Italic")!;
+    const italic = within(words).getByRole("button", { name: "Italic, Rules text" });
     await act(async () => {
       fireEvent.click(italic);
     });
@@ -272,7 +275,7 @@ describe("the flavour's Upright button", () => {
   it("wraps the selected words for flavour's grammar", async () => {
     renderForm("edit", savedCard({ flavor_text: "Hold the line." }));
     await goTo("Text & stats");
-    const upright = screen.getByRole("button", { name: "Upright" });
+    const upright = screen.getByRole("button", { name: "Upright, Flavor text" });
     expect(upright.getAttribute("aria-keyshortcuts")).toBe("Control+I Meta+I");
     select("flavor_text", 5, 8);
     await act(async () => {
@@ -298,7 +301,7 @@ describe("a keyboard reaches the I button with Tab: the field's blur sets its te
     const input = field("title") as HTMLInputElement;
     input.focus();
     input.setSelectionRange(16, 22);
-    const italic = screen.getAllByRole("button", { name: "Italic" })[0];
+    const italic = screen.getByRole("button", { name: "Italic, Title" });
     await tabTo(input, italic);
     // The blur set the apostrophe and the dash as print does (one shorter).
     expect(typedInto("title")).toBe("Kesh’s Ember — Warden");
@@ -316,7 +319,7 @@ describe("a keyboard reaches the I button with Tab: the field's blur sets its te
     area.focus();
     // "-- always" (the dash typed as two hyphens, the period left out).
     area.setSelectionRange(16, 25);
-    const upright = screen.getByRole("button", { name: "Upright" });
+    const upright = screen.getByRole("button", { name: "Upright, Flavor text" });
     await tabTo(area, upright);
     expect(typedInto("flavor_text")).toBe("Hold the “line” — always.");
     await act(async () => {

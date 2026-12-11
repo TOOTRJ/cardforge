@@ -222,10 +222,14 @@ export function splitTwin(typed: string): { plain: string; markup: string | null
 // PostgreSQL over the whole BMP, 2026-12-11: the same 26). Its letters are
 // the database's UTF-8 locale's `[[:alnum:]]` (plus `~`): PostgreSQL has no
 // `\p{L}`, and the locale's class is the letters and decimal digits of ITS
-// Unicode version — en_US.UTF-8 on the local stack, read over the BMP:
-// exactly `[\p{L}\p{Nd}]` but for 16 letters Unicode 16 (2024) added. A
-// span whose only letters are such is the one text the SQL reads
-// differently (it is not flagged): none on a card.
+// Unicode version. en_US.UTF-8 on the local stack, read over EVERY code
+// point (2026-12-11): never a character `[\p{L}\p{Nd}]` leaves out, but it
+// misses 16 BMP letters Unicode 16 (2024) added AND about 9,020 astral-plane
+// code points JS counts as `\p{L}` / `\p{Nd}` (historic scripts, CJK
+// extensions, mathematical letters). A span whose only letters are such is
+// the one text the SQL reads differently: it is NOT flagged, so a stored
+// card holding one would draw it italic on its next bake. None on a card
+// (the dev database: 0).
 // tests/unit/cards/text-markup.test.ts holds the two together and to the
 // migration's text.
 // ---------------------------------------------------------------------------

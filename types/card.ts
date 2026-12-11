@@ -1724,7 +1724,11 @@ export type FrameStyle = {
    *  printing as typed until its owner switches the markup on (an edit's
    *  `frame_anatomy.markup: "italic"` removes the key; the Text step's
    *  note). */
-  markup?: "literal";
+  /** "italic" = a card SAVED by this code whose rules areas or Types words
+   *  hold a span (lib/cards/markup-twins.ts withItalicStamp): drawn as an
+   *  absent key draws, and migration 0219 — should it reach the database
+   *  after the save (the deploy window) — never flags it literal. */
+  markup?: "literal" | "italic";
   /** Each part in its own colour (TODO 4.26): an ADDITION, opt-in per card.
    *  `true` draws the SECOND part in its own colour (`back_face.
    *  color_identity`) — split's right half and aftermath's lower half as

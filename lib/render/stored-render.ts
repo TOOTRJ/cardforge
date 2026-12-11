@@ -72,7 +72,10 @@ export function hasServableStoredRender(row: StoredRenderRow, face: CardFace = "
   return (
     storedRenderUrlOf(row, face) !== null &&
     // The whole row: v29 also reads the type line, title and stat columns.
-    !hasPendingCorrection({ ...row, frame_style: row.frame_style })
+    // A row read with select("*") on a database migration 0219 has not
+    // reached yet has no twin columns: none exists there (NULL, never
+    // "can't judge", which made every free download render live).
+    !hasPendingCorrection({ title_markup: null, printed_subtypes: null, ...row, frame_style: row.frame_style })
   );
 }
 

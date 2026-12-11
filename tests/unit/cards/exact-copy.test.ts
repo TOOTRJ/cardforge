@@ -27,6 +27,7 @@ vi.mock("@/lib/cards/revalidate", () => ({
 }));
 
 import { unlistPublicExactCopies } from "@/lib/cards/exact-copy-sweep";
+import { readExactCopyIds } from "@/lib/cards/exact-copy-read";
 
 const SOURCE = "581b7327-3215-4a4f-b4ae-d9d4002ba882";
 
@@ -139,6 +140,39 @@ describe("migration 0183", () => {
     const fallback = describeNotification({ type: "no_such_kind", payload: {}, actor: null } as never, { isAdmin: false });
     expect(own.body).not.toBe(fallback.body);
     expect(own.subject).toBe("PipGlyph team");
+  });
+});
+
+describe("on a database migration 0219 has not reached (italic text's twin columns missing)", () => {
+  /** PostgREST over `rows` that answers 42703 for either twin column, else each row with the columns asked for. */
+  const before0219 = (rows: Array<Record<string, unknown>>) =>
+    chainClient((table, calls): ChainAnswer => {
+      if (table !== "cards" || !called(calls, "select") || called(calls, "update")) {
+        if (table === "cards" && called(calls, "update")) {
+          const id = calls.find((c) => c.method === "eq" && c.args[0] === "id")?.args[1] as string;
+          return { data: [{ id }] };
+        }
+        if (table === "profiles") return { data: [] };
+        return { data: null };
+      }
+      const columns = String(calls.find((c) => c.method === "select")?.args[0]).split(/,\s*/);
+      const absent = ["title_markup", "printed_subtypes"].find((c) => columns.includes(c));
+      if (absent) return { data: null, error: { code: "42703", message: `column cards.${absent} does not exist` } };
+      return { data: rows.map((row) => Object.fromEntries(columns.filter((c) => c in row).map((c) => [c, row[c]]))) };
+    });
+
+  it("readExactCopyIds still finds the exact copy (the bulk publish holds it back)", async () => {
+    const rows = [
+      { ...imported(), id: "a" },
+      { ...imported({ title: "Mine now" }), id: "b" },
+    ];
+    expect(await readExactCopyIds(before0219(rows).client as never, ["a", "b"])).toEqual(new Set(["a"]));
+  });
+
+  it("the hourly sweep still runs (it threw every hour)", async () => {
+    const rows = [{ ...imported(), id: "a", owner_id: "11111111-1111-4111-8111-111111111111", slug: "llanowar-elves" }];
+    const result = await unlistPublicExactCopies(before0219(rows).client as never);
+    expect(result).toMatchObject({ scanned: 1, exactCopies: 1, unlisted: 1 });
   });
 });
 

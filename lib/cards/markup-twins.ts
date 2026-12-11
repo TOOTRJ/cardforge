@@ -1,4 +1,4 @@
-import { twinMarkup } from "@/lib/cards/text-markup";
+import { hasTextMarkup, twinMarkup } from "@/lib/cards/text-markup";
 
 // ---------------------------------------------------------------------------
 // What a save stores of italic text's DISPLAY TWINS (migration 0219,
@@ -85,4 +85,79 @@ export function withMarkupTwinsUpdate<T extends TwinFace & { back_face?: TwinFac
   }
   if (out.back_face) out.back_face = backFaceTwins(out.back_face);
   return out;
+}
+
+// ---------------------------------------------------------------------------
+// The italic STAMP (frame_style.markup = "italic"). Migration 0219 flags
+// every row whose rules areas or Types words hold a span and whose
+// frame_style names no `markup` — the cards stored BEFORE italic text. On a
+// merge Vercel can serve this code before Supabase has applied 0219 (its
+// runner lags or fails silently, docs/ENVIRONMENTS.md §4): a card SAVED by
+// this code meanwhile is italic text by design, baked italic at v81, and
+// 0219 must not turn it literal afterwards. So both card actions stamp every
+// row they write whose texts hold a span — the key 0219 skips. Never on a
+// card without one (an edit that takes the last span out takes the stamp
+// off), and a "literal" flag stays: its owner's switch (an edit's
+// frame_anatomy.markup: "italic") takes it off, and the stamp follows.
+// Drawn as an absent key draws (markupLiteral reads "literal" alone).
+// ---------------------------------------------------------------------------
+
+/** The texts migration 0219 reads: rules, every string of face_content,
+ *  the Types words, and a back face's rules and Types words. */
+export type StampTexts = {
+  rules_text?: string | null;
+  printed_types?: string | null;
+  face_content?: unknown;
+  back_face?: unknown;
+};
+
+/** Whether any text 0219 reads holds a span (its SQL is TEXT_MARKUP_SQL,
+ *  this grammar). */
+export function rulesAreasHoldSpan(row: StampTexts): boolean {
+  const back = row.back_face && typeof row.back_face === "object" ? (row.back_face as Record<string, unknown>) : null;
+  const text = (value: unknown) => (typeof value === "string" ? value : null);
+  const strings: string[] = [];
+  const walk = (value: unknown) => {
+    if (typeof value === "string") strings.push(value);
+    else if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === "object") Object.values(value).forEach(walk);
+  };
+  walk(row.face_content);
+  return [row.rules_text, row.printed_types, text(back?.rules_text), text(back?.printed_types), ...strings].some((t) => hasTextMarkup(t));
+}
+
+/** `frameStyle` with the stamp as the row's texts call for: "italic" added
+ *  where a span is and no key is, taken off where no span is; a "literal"
+ *  flag left alone. The very same object when nothing changes. */
+export function withItalicStamp<S extends Record<string, unknown> | null | undefined>(frameStyle: S, row: StampTexts): S | Record<string, unknown> {
+  const current = frameStyle?.markup;
+  if (current === "literal") return frameStyle;
+  const spans = rulesAreasHoldSpan(row);
+  if (spans && current !== "italic") return { ...(frameStyle ?? {}), markup: "italic" };
+  if (!spans && current === "italic") {
+    const { markup: _stamp, ...rest } = frameStyle as Record<string, unknown>;
+    void _stamp;
+    return rest;
+  }
+  return frameStyle;
+}
+
+// ---------------------------------------------------------------------------
+// A database migration 0219 has not reached yet (the deploy window) has no
+// twin columns: a save that names one is refused by PostgREST (PGRST204,
+// "Could not find the 'title_markup' column…"; 42703 on a read). The save
+// is NOT retried without the twin — the maker asked for italic words, and a
+// card saved without them, said or not, is a card they did not make — it is
+// refused with words that say what to do. Only a card with a styled name or
+// subtypes names the columns, so no other save meets it.
+// ---------------------------------------------------------------------------
+
+export const ITALIC_TWINS_UNAVAILABLE_CODE = "ITALIC_TWINS_UNAVAILABLE";
+export const ITALIC_TWINS_UNAVAILABLE_MESSAGE =
+  "Italic words in a card's name or subtypes can't be saved for a few minutes while the site finishes an update. Take the italics off the name and subtypes to save now, or try again shortly.";
+
+/** Whether a write's error is the database not having a twin column yet. */
+export function isMissingTwinColumn(error: { code?: string | null; message?: string | null } | null | undefined): boolean {
+  if (!error || (error.code !== "PGRST204" && error.code !== "42703")) return false;
+  return /\b(title_markup|printed_subtypes)\b/.test(error.message ?? "");
 }

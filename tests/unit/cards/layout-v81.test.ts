@@ -11,6 +11,7 @@ import {
   latestSweepVersion,
 } from "@/lib/cards/layout-version";
 import { rebakeVerdictFor } from "@/lib/cards/rebake-batch";
+import { hasServableStoredRender } from "@/lib/render/stored-render";
 
 // ---------------------------------------------------------------------------
 // Layout v81 — italic text (owner-approved 2026-12-10; lib/cards/
@@ -81,5 +82,16 @@ describe("v81 — italic text", () => {
     expect(stale({ printed_types: "*Legendary* Creature" })).toBe(false);
     // A bake stamped at the current version owes nothing.
     expect(classifyForSweep(row({ layout_version: CARD_LAYOUT_VERSION, rules_text: "*Flying*" }))).toBe("current");
+  });
+});
+
+describe("v81 on a database migration 0219 has not reached (the routes read select(\"*\"): no twin columns)", () => {
+  it("a free download still serves the stored bake (it rendered live for every card)", () => {
+    const { title_markup: _a, printed_subtypes: _b, ...withoutTwins } = row();
+    void _a;
+    void _b;
+    expect(hasServableStoredRender(withoutTwins as never)).toBe(true);
+    // A twin that IS there still owes its re-bake.
+    expect(hasServableStoredRender(row({ title_markup: "*Grizzly* Bears" }) as never)).toBe(false);
   });
 });

@@ -219,9 +219,12 @@ export function FieldGroup({
    *  next to it but OUTSIDE the <label>, so the label names the field's
    *  control alone and never forwards a click to the button (a button is
    *  labelable). It carries its own name; a function is handed the
-   *  caption's id, to be DESCRIBED by the field it acts on (one step holds
-   *  several "Italic" buttons). */
-  aside?: React.ReactNode | ((captionId: string) => React.ReactNode);
+   *  caption's TEXT (the face's words and the label, as a screen reader
+   *  hears the field), to be NAMED for the field it acts on ("Italic,
+   *  Title": one step holds several italic buttons). Its own name, never a
+   *  reference to the caption: the caption labels the field's control
+   *  alone. */
+  aside?: React.ReactNode | ((captionText: string) => React.ReactNode);
   children: FieldChildren;
 }) {
   const face = useContext(FaceLabelContext);
@@ -293,7 +296,7 @@ export function FieldGroup({
             {caption}
             {withFieldAria(children, aria)}
           </label>
-          {typeof aside === "function" ? aside(captionId) : aside}
+          {typeof aside === "function" ? aside(`${face ? `${face} — ` : ""}${label}`) : aside}
         </div>
         {note}
       </div>

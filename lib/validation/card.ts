@@ -373,9 +373,11 @@ const frameStyleBaseSchema = z
     // flagged (a remix of one keeps its parent's look); absent = the name.
     selfName: z.literal("literal").optional(),
     // Italic text (migration 0219): "literal" only on a card the migration
-    // flagged (a remix of one keeps its parent's look); absent = spans
-    // switch their words' style.
-    markup: z.literal("literal").optional(),
+    // flagged (a remix of one keeps its parent's look); absent — or
+    // "italic", which a save of THIS code stamps on a card whose rules
+    // areas / Types words hold a span (withItalicStamp), so 0219 skips it —
+    // = spans switch their words' style.
+    markup: z.enum(["literal", "italic"]).optional(),
     // Each part in its own colour (TODO 4.26): the save keeps it only on a
     // template that draws a seam or a page (normalizeAnatomy).
     partColor: z.boolean().optional(),

@@ -1,7 +1,14 @@
 "use server";
 
 import { withPrintedTypes, withPrintedTypesUpdate } from "@/lib/cards/type-line-field";
-import { withMarkupTwins, withMarkupTwinsUpdate } from "@/lib/cards/markup-twins";
+import {
+  ITALIC_TWINS_UNAVAILABLE_CODE,
+  ITALIC_TWINS_UNAVAILABLE_MESSAGE,
+  isMissingTwinColumn,
+  withItalicStamp,
+  withMarkupTwins,
+  withMarkupTwinsUpdate,
+} from "@/lib/cards/markup-twins";
 import { withPrintTypography, withPrintTypographyUpdate, type TypographyPayload } from "@/lib/validation/print-typography";
 import { revalidatePath } from "next/cache";
 import { addCardAiFields, inheritedAiParts, verifiedAiClaims } from "@/lib/cards/ai-provenance-server";
@@ -718,6 +725,12 @@ async function createCard(
     collector_number: data.collector_number ?? null,
     ...(data.lang !== undefined ? { lang: data.lang } : {}),
   };
+  // The italic stamp (lib/cards/markup-twins.ts withItalicStamp): a row
+  // whose rules areas / Types words hold a span says it was saved as italic
+  // text, so migration 0219 — should it reach the database after this save
+  // — never flags it literal. Never on a card without a span. Before the
+  // fingerprint, which hashes the row as stored.
+  insert.frame_style = withItalicStamp(insert.frame_style as Record<string, unknown> | null, insert) as CardInsert["frame_style"];
   // Import provenance (TODO DK2.5, migration 0144; insert-only): the source
   // printing, and the fingerprint of THIS row when the creator says it is
   // still the import's (lib/cards/import-provenance.ts). Named only for a
@@ -779,6 +792,11 @@ async function createCard(
   const mediaField = mediaUrlViolationField(error?.message);
   if (mediaField) {
     return { ok: false, fieldErrors: { [mediaField]: MEDIA_URL_NOT_ALLOWED_MESSAGE } };
+  }
+  // A styled name / subtypes on a database migration 0219 has not reached
+  // yet (lib/cards/markup-twins.ts): said, never saved without them.
+  if (isMissingTwinColumn(error)) {
+    return { ok: false, code: ITALIC_TWINS_UNAVAILABLE_CODE, formError: ITALIC_TWINS_UNAVAILABLE_MESSAGE };
   }
   if (error || !row) {
     return {
@@ -1244,6 +1262,20 @@ async function updateCard(
     );
     if (rewritten) update.frame_style = rewritten as CardUpdate["frame_style"];
   }
+  // The italic stamp (withItalicStamp, as the create): judged by the texts
+  // the row holds after this edit; written only when it changes the stored
+  // frame_style — a card without a span, or already stamped / flagged, is
+  // untouched.
+  {
+    const style = (update.frame_style ?? existing.frame_style ?? null) as Record<string, unknown> | null;
+    const stamped = withItalicStamp(style, {
+      rules_text: update.rules_text !== undefined ? update.rules_text : existing.rules_text,
+      printed_types: update.printed_types !== undefined ? update.printed_types : existing.printed_types,
+      face_content: data.face_content !== undefined ? data.face_content : existing.face_content,
+      back_face: data.back_face !== undefined ? data.back_face : existing.back_face,
+    });
+    if (stamped !== style) update.frame_style = stamped as CardUpdate["frame_style"];
+  }
   if (data.visibility !== undefined) update.visibility = data.visibility;
   // The back face's gate (TODO 5.2, lib/cards/dfc-gate.ts), on the card as
   // it will be stored — the patched back over the stored one, under the
@@ -1544,6 +1576,10 @@ async function updateCard(
   // Migration 0156: moderation hid the card after the read above.
   if (isModerationLockViolation(error)) {
     return { ok: false, code: "MODERATION_LOCKED", formError: MODERATION_LOCK_REFUSED };
+  }
+  // A styled name / subtypes before migration 0219 (as the create).
+  if (isMissingTwinColumn(error)) {
+    return { ok: false, code: ITALIC_TWINS_UNAVAILABLE_CODE, formError: ITALIC_TWINS_UNAVAILABLE_MESSAGE };
   }
   if (error || !row) {
     return {

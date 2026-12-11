@@ -222,7 +222,10 @@ describe("layout v81's card scope and the literal flag", () => {
 
   it("the flag is frame style a save keeps; an edit's `markup: \"italic\"` takes it off", () => {
     expect(frameStyleSchema.safeParse({ markup: "literal" }).success).toBe(true);
-    expect(frameStyleSchema.safeParse({ markup: "italic" }).success).toBe(false);
+    // "italic" = the stamp a save of this code writes (withItalicStamp, so
+    // 0219 skips the row); nothing else.
+    expect(frameStyleSchema.safeParse({ markup: "italic" }).success).toBe(true);
+    expect(frameStyleSchema.safeParse({ markup: "bold" }).success).toBe(false);
     expect(frameAnatomyPatchSchema.safeParse({ markup: "italic" }).success).toBe(true);
     expect(frameAnatomyPatchSchema.safeParse({ markup: "literal" }).success).toBe(false);
     const applied = applyFrameAnatomyPatch(

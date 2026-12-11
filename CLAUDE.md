@@ -2888,8 +2888,9 @@ Rules and gotchas:
   (`buildTypeLineMarkup`'s literalStars). The creator's Name / Subtypes
   fields are VIEWS of the words and the twin
   (`components/creator/markup-fields.tsx`); the I button
-  (`markup-button.tsx`: "Italic", flavour's "Upright", aria-keyshortcuts,
-  described by its field's caption, the field's focus kept; a keyboard press
+  (`markup-button.tsx`: NAMED for its field — "Italic, Title", "Italic,
+  Rules text", flavour's "Upright, Flavor text" — aria-keyshortcuts, the
+  field's focus kept; a keyboard press
   reads the selection the field had BEFORE its blur's typography —
   `lib/creator/selection-map.ts`) and Ctrl / ⌘ I in that field only — the
   rules toolbar's routes through `insertToken(MARKUP_TOGGLE)` into the box
@@ -2907,12 +2908,19 @@ Rules and gotchas:
   look: 0219 flagged every card whose rules areas or Types words held a
   span (`frame_style.markup: "literal"` → `withLiteralMarkup`, every star
   as LITERAL_STAR; the editor's one switch "Print *…* as italic", an edit's
-  `frame_anatomy.markup: "italic"`; the flag moves no `updated_at`); `~`
+  `frame_anatomy.markup: "italic"`; the flag moves no `updated_at`), and
+  both card actions STAMP `markup: "italic"` on any row they write whose
+  rules areas / Types words hold a span (`withItalicStamp`,
+  `lib/cards/markup-twins.ts`: never on a card without one) so 0219, should
+  it run after a save of this code, skips it; `~`
   draws the PLAIN name with its stars literal (`withSelfNames`). v81's card
   scope is the display TWINS alone (`italicTextChanged`): a rules-area span
   is never what the sweep draws italic, so a database 0219 has not reached
   re-bakes nothing — and `selectBakeColumns` hands a missing late column on
-  as NULL (an ABSENT one reads "affected" to every scope). The import fingerprint is v2 (the twins), a
+  as NULL (an ABSENT one reads "affected" to every scope); so do the
+  exact-copy reads (`selectExactCopyColumns`) and the download's
+  `hasServableStoredRender`, and a twin save on such a database is refused
+  in words (`ITALIC_TWINS_UNAVAILABLE`), never saved without it. The import fingerprint is v2 (the twins), a
   stored v1 still matching a card with none. `docs/FRAMES.md` "Italic
   text".
 - The display face is Beleren Bold P1.01 with its 21 collision-guard kerns

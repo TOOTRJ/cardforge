@@ -48,23 +48,30 @@ export function isMarkupShortcut(event: Pick<KeyboardEvent, "key" | "metaKey" | 
   );
 }
 
+/**
+ * `field` — the name of the field the button acts on, as a screen reader
+ * hears the field (its FieldGroup caption with the face's words; the rules
+ * toolbar's "Rules text"): the button is NAMED "Italic, <field>" ("Upright,
+ * Flavor text"), so a step holding several — the name, the Types, the
+ * Subtypes, the rules — never has two buttons of one name (voice control's
+ * "click Italic, Title"). Without one, "Italic".
+ */
 export function MarkupButton({
   kind = "italic",
   onToggle,
   className,
-  "aria-describedby": describedBy,
+  field,
 }: {
   kind?: MarkupButtonKind;
   onToggle: () => void;
   className?: string;
-  "aria-describedby"?: string;
+  field?: string;
 }) {
   return (
     <button
       type="button"
-      aria-label={NAMES[kind]}
+      aria-label={field ? `${NAMES[kind]}, ${field}` : NAMES[kind]}
       aria-keyshortcuts={MARKUP_KEYSHORTCUTS}
-      aria-describedby={describedBy}
       title={HINTS[kind]}
       data-markup-button={kind}
       // Keep the field's focus and selection: a press never takes them.

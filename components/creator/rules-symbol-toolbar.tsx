@@ -143,12 +143,8 @@ const WORD_BUTTON =
 function WordsRow({ selfReference, onInsert }: { selfReference: string; onInsert: (text: string) => void }) {
   const [withReminder, setWithReminder] = useState(false);
   const reminderId = useId();
-  const rulesWordsId = useId();
   return (
     <div role="group" aria-label={RULES_WORDS_TOOLBAR_NAME} className="flex flex-col gap-1.5">
-      <span id={rulesWordsId} hidden>
-        Rules text
-      </span>
       <div className="flex flex-wrap items-center gap-1">
         <button
           type="button"
@@ -174,9 +170,10 @@ function WordsRow({ selfReference, onInsert }: { selfReference: string; onInsert
         {/* Italic text (lib/cards/text-markup.ts), at the row's end: the
             selected words in `*…*` — routed, as a symbol is, to the editor
             the toolbar serves (pip-text-editor.tsx MARKUP_TOGGLE). */}
-        {/* Described by the field it acts on: a step can hold an Italic
-            beside the Name, the Types and the Subtypes too. */}
-        <MarkupButton kind="italic" onToggle={() => onInsert(MARKUP_TOGGLE)} aria-describedby={rulesWordsId} />
+        {/* Named for the field it acts on ("Italic, Rules text"): a step
+            can hold an Italic beside the Name, the Types and the Subtypes
+            too. */}
+        <MarkupButton kind="italic" onToggle={() => onInsert(MARKUP_TOGGLE)} field="Rules text" />
       </div>
       <details>
         <summary className="cursor-pointer list-none text-xs text-subtle transition-colors hover:text-muted [&::-webkit-details-marker]:hidden">

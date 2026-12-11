@@ -83,7 +83,7 @@ async function italicIn(name: string, word: string) {
   selection.removeAllRanges();
   selection.addRange(range);
   await act(async () => {
-    const button = screen.getByRole("button", { name: /^Italic/ });
+    const button = screen.getByRole("button", { name: /^Italic, / });
     fireEvent.mouseDown(button);
     fireEvent.click(button);
   });
