@@ -13423,6 +13423,74 @@ sweep, no badge: production's 886 visible cards baked byte-identical at
   layout v38 after folding in #451 (0 changed / 0 redefined against main's
   1,051). The stamp (4.9c, below) and wave 2 (4.9d) follow.
 
+#### The printed set size on import (the 4.9a follow-up)
+
+TODO 4.9a follow-up, owner 2026-12-10 ("add the sizes, verified on scans per
+set type"), found by the List's collector line (#903). The size an import
+stores after a 2015-era number (released before `COLLECTOR_2023_FROM`;
+4.9a's own date gates — `OVERSIZE_NUMBER_ALONE_FROM` and
+`DECK_SET_COUNT_PRINTED_BEFORE` — unchanged, and nothing here touches which
+printings get a LINE: `printed_collector` is as before). ONE rule,
+`printedSizeFor` in `lib/scryfall/import-mapper.ts`, which every import path
+reads through `collectorFieldsFromPrinting`: the creator's import
+(`/api/scryfall/named`), Bulk Customize and Re-art (`importPatchOf`), and a
+List printing's source line (#903) — the AI deck remix stores no collector
+fields, only the style. Read on 425 of Scryfall's scans (2026-12-10, #1 and
+the last card of every set of each family; the 2003 and 1997 frames print
+the number at the right end of the copyright line):
+
+| Set type | Rule | Evidence (card → what it prints) |
+|---|---|---|
+| expansion / core / masters / draft innovation | Scryfall's `printed_size`; where it holds none, the size PINNED in `PRINTED_SET_SIZES` | WAR #1 `001/264`; M20 #340 `340/280`; ELD #21 `021/269`, #270 `270`; THB #254 `254/254`, #255 `255`; JMP #46 `046/078`, #79 `079`; CMR #21 `021/361`, #362 `362`; KHM #174 `174/285`; TSR #289 `289/289`, #290 `290`; H1R #20 `20/40`; DMR #100 `100/261`, #262 `262`. DBL (`001`) and SLX (`001 M =SLD 340`) print no size: they keep the number alone. |
+| duel deck (2007–2018) | the static `BOX_SET_PRINTED_SIZES` (its `card_count` but where noted) | DD1 #1 `1/62` (2003 frame) … DDP #3 `003/080`, DDU #76 `076/076` — every set, #1 and its last card; TD2 (Magic Online's) on its List reprints, `62/88`. Not the count: DD2 `62` (Scryfall counts 64 — two Japanese ★ promos), GS1 `40` (41 — its token T1). |
+| box — the Guild Kits, Game Nights, E02, Q06, DPA, MD1 | the static table | GK1 #63 `063/127`, GK2 #133 `133/133`, GNT #34 `034/068`, GN2 #64 `064/064`, Q06 #10 `010/010`, DPA #1 `1/113`, MD1 #26 `26/26`. Not the count: GN3 `136` (Scryfall counts 135; #135 prints `135/136`), E02 `47` (48 — its token). |
+| box — every other (Secret Lair, SLU…) | the number alone (as before) | SLD #134 `134`, SLU #1 `001` |
+| Planechase, Archenemy | the static table; the sets with a PARENT (the oversized planes and schemes) are listed as the number alone | HOP #1 `1/169`, PC2 #156 `156/156`, PCA #78 `078/156`, ARC #150 `150/150`, E01 #53 `053/106`. OPCA #43 prints `043/086 PCA` — the parent's code: left as main stores it. |
+| Signature Spellbook | the static table | SS1 #4 `004/008` (Scryfall's `printed_size` says 9), SS2 #8 `008/008`, SS3 #1 `001/008` |
+| From the Vault | the static table | DRB #1 `1/15`, V13 #20 `20/20`, V16 #16 `016/016` (`printed_size` says 15). Not the count: V17 `15` (Scryfall counts 16 — #5b). |
+| Premium Deck Series, arsenal | the static table | H09 #41 `41/41`, PD2 #34 `34/34`, PD3 #1 `1/30`, CM1 #18 `18/18`, CC1 #8 `008/008`. Not the count: CC2 `8` (Scryfall counts 9 — a token). |
+| token | `printed_size` where Scryfall holds one, else `card_count` | TAFR #1 `001/019` (22 cards), TM21 #18 `018/018`, TSNC, TCLB #20 `020/020`, T40K #23; TDOM #1 `001/016`, TELD #1 `001/020` — and #1 and the last of every token set from M15 to ONE. Pinned, where the count is not the printed size (checklists, punchcards and helper cards counted, a number missing): the four Duel Decks Anthology sets `11` (one run: TJVC #4 `004/011`), TORI `14`, TC15 `24`, TSOI `18`, TEMN `10`, TKLD `12`, TAKH `25`, TCMA `19`, THOU `12`, TXLN `10`, TRIX `6`, TA25 `15`, TM19 `17`, TGK1 `11` (Scryfall holds 10), TC20 `19`, TIKO `13`, TCMR `14`, TBRC `13`, TUNF `14` (`printed_size` says 244), L16 `12`, L17 `4`. Pinned to the number alone: the substitute cards from MID on (SMID #1 `1`; SZNR, SKHM, SSTX print `1/9`, their count), TBOT, T30A (the 2023 style), TSCD, TONE and TONC (#1 `001`). |
+| commander, promo, everything else | unchanged (4.9a) | |
+
+- **`PRINTED_SET_SIZES`** pins an expansion-type or token set's size from the
+  scans: each value is what its set's cards print (a test reads every one on
+  a scan of its set and holds that no pin repeats what the type's rule would
+  read). A pinned set still asks for its set as its type does — the parent
+  code of a token set — so nothing is filled without set data, as before
+  (main asked for these too).
+- **`BOX_SET_PRINTED_SIZES`** is the box-type products' size, STATIC: every
+  set of those types Scryfall lists (65, the oversized planes and schemes as
+  the number alone) — a closed list of discontinued products, read off the
+  scans. So a box-type printing needs NO set call, as on main: a set
+  Scryfall can't answer never drops its collector fields (the independent
+  check, 2026-12-10: reading the live count, a failed read left Bulk
+  Customize saving the "2015" line with nothing in it), and the size never
+  follows a change to Scryfall's `card_count`, which counts cards outside
+  the printed run in six of them. A box-type set it doesn't list (a future
+  product) reads its live set's `card_count` (nothing for a set with a
+  parent), and without that set fills nothing — never a guessed count.
+- **New imports only.** No stored card is rewritten, no migration, no layout
+  bump, no sweep; the renderers draw what's stored. A card imported before
+  keeps its fields and never reads "Edited" for it: `importEditStateOf`
+  compares a card's columns with the fingerprint of its OWN saved row, and
+  nothing compares a stored card with a fresh import ("Fill from the
+  printing" fills only empty fields, on a click).
+- **Left as they were** (each its own gap): a token set's number that is not
+  the printed one (TSNC #18 / #19, TC20 #20 and TIKO #14 print `2 X` /
+  `3 X` / `003 X` / `001 X`, helper cards — stored `18`, `19`, `20`, `14`; TORI #0 prints `000/272`, TC15 #0 `000/000`; the punchcards
+  TAKH #26 / THOU #13 print no number — pre-ELD they now store `26/25` where
+  main stored `26/26`); the Leagues' and G17's printed codes (L16 prints
+  `KLD`, L17 `AER`, G17 and WDMU `PRM`); a ★ variant (T40K #1★ prints
+  `001/023`, stored `1★`); the oversized planes and schemes; the 2023-style
+  T30A's style (4.9b); and the token sets before M15 (never scanned: their
+  `card_count`, as before).
+- Tests: `tests/unit/scryfall/collector-set-size.test.ts` over
+  `fixtures/collector-size-printings.ts` (the 425 scanned printings and
+  their sets — a TypeScript module, so the "every fixture printing"
+  recordings never see them); `collector-size-main.ts` is main's rule
+  frozen, which the recordings' helper (`list-line-main.ts`) puts back, and
+  the test counts what moved.
+
 #### The holofoil stamp (4.9c)
 
 TODO 4.9c, owner decisions 2026-09-29. The silver oval the 2015 frame prints
@@ -14537,14 +14605,18 @@ badge.
     the old frames stay "off"; anything later names none (the save's
     new-card default). Main named the List date's style there.
   - What a List printing's line inherits from the source import is 4.9a's
-    — the gaps too: a set Scryfall holds no printed size for stores the
-    number alone (ELD, THB, KHM, CMR print `021/269`…), the duel decks,
-    Guild Kits, Game Nights, Planechase, Archenemy, Spellbook and From the
-    Vault sets print `N/size` that 4.9a stores alone (`003/080` for DDP),
-    and a token set's size is its `card_count` where it prints its
-    `printed_size` (TAFR-1 prints `001/019`, imports `1/22`). A direct
-    import of those printings stores the same; a correction of 4.9a's
-    table is its own item.
+    — the gaps too, found here: a set Scryfall holds no printed size for
+    stored the number alone (ELD, THB, KHM, CMR print `021/269`…), the duel
+    decks, Guild Kits, Game Nights, Planechase, Archenemy, Spellbook and
+    From the Vault sets print `N/size` that 4.9a stored alone (`003/080` for
+    DDP), and a token set's size was its `card_count` where it prints its
+    `printed_size` (TAFR-1 prints `001/019`, imported `1/22`). Corrected for
+    every import by the 4.9a follow-up ("The printed set size on import",
+    above): 744 of the 5,742 List printings now store their source's
+    printed size (TD2-69 prints `069/088`, Q06-2 `002/010`, H09-26 `26/41`,
+    TCMR-14 `014/014`, TONE-2 `002` — read on their scans). One List
+    printing prints another source than its number names: DPA-40 prints
+    SHM's `83/301` (the import stores DPA's `40/113`).
   - Bulk Customize's "printing" set symbol reads the printed set code
     (`printingSetSymbolCode`): a List card now wears its source's symbol,
     as it prints (there is no Keyrune glyph for `plst`, so it had none).
