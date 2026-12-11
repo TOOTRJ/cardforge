@@ -280,6 +280,9 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // …and its Vehicle (the 4.25 follow-up's extended-art leftover): a new
   // template, no stored card — extendedartub's slots — no bump.
   "extendedartubvehicle",
+  // …and the regular extended-art Vehicle (TODO 4.5f): a new template, no
+  // stored card — extendedart's slots — no bump.
+  "extendedartvehicle",
   // Extended art in the Nyx and snow dresses (TODO 4.72): new templates, no
   // stored card — the extended frame's slots — so they joined without a bump.
   "extendedartnyx",

@@ -183,6 +183,8 @@ describe("declared and published", () => {
       "extendedartub", "extendedartubland",
       // …and its Vehicle's extended-art dress (a 4.25 follow-up).
       "extendedartubvehicle",
+      // …and the regular extended-art Vehicle (TODO 4.5f).
+      "extendedartvehicle",
       // …and extended art's Nyx dress since 4.72 (the gold-split over the gold starfield).
       "extendedartnyx",
       // …and the old frames since 4.6h (the 2003 gold card, the 2003 and 1997 lands).

@@ -259,7 +259,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   box, no sample — as m15pw).
     // + the extended-art Universes Beyond Vehicle (a 4.25 follow-up:
     //   extendedartub's opaque frame with the bronze field, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(144);
+    // + the extended-art Vehicle (TODO 4.5f: extendedart's opaque artifact
+    //   bars with the bronze field, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(145);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

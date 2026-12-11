@@ -697,6 +697,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // …and its Vehicle (the 4.25 follow-up's extended-art leftover), new too:
   // an artifact whose subtype says Vehicle (SUBTYPE_DRESSES).
   extendedartubvehicle: ["artifact"],
+  // …and the regular extended-art Vehicle (TODO 4.5f), new too: an artifact
+  // whose subtype says Vehicle (SUBTYPE_DRESSES).
+  extendedartvehicle: ["artifact"],
   // Extended art in the Nyx and snow dresses (TODO 4.72) are new — no stored
   // card sits on them. The Nyx dress dresses the kinds an enchantment can be,
   // as m15nyx does (ENCHANTMENT_DRESSES, below, is the per-card half: the
@@ -1119,6 +1122,12 @@ const SUBTYPE_DRESSES: Partial<Record<FrameTemplate, { subtype: string; plural: 
   // leftover, 2026-12-10): the same gate, a pick, never followed; its base
   // the Universes Beyond extended-art frame it re-dresses.
   extendedartubvehicle: { subtype: "Vehicle", plural: "Vehicles", base: "extendedartub", look: "extended art, Universes Beyond's streaked bars over bronze, with white numbers on a brown plate", follow: false },
+  // …and the Vehicle's extended-art dress in the regular look (TODO 4.5f,
+  // 2026-12-10): the same gate, a pick, never followed (as the Spacecraft's
+  // extended-art dress beside it); its base the extended-art frame it
+  // re-dresses, where a card goes back when its subtypes stop saying
+  // Vehicle.
+  extendedartvehicle: { subtype: "Vehicle", plural: "Vehicles", base: "extendedart", look: "extended art, bronze, with white numbers on a brown plate", follow: false },
   // The Class and Case frames (TODO 4.5e; owner decision 2, 2026-12-04):
   // looks of the Enchantment kind — a NEW enchantment whose subtypes say
   // Class (or Case) follows onto its frame where it is verified in the
@@ -1638,7 +1647,7 @@ export function classCaseFrameReason(template: FrameTemplate): string | null {
 // ---------------------------------------------------------------------------
 
 /** The templates whose colourless `c` is an artifact frame only. */
-const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "extendedartubvehicle", "mh2sketch", "futuretextless", "futurereprint", "m15mutate"];
+const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "extendedartubvehicle", "extendedartvehicle", "mh2sketch", "futuretextless", "futurereprint", "m15mutate"];
 
 /** True when the template's colourless `c` dresses artifacts only. */
 export function colorlessIsArtifactFrame(template: FrameTemplate): boolean {

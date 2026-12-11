@@ -73,6 +73,10 @@ export const COLLECTOR_TEMPLATES = [
   // The Spacecraft's extended-art dress (TODO 4.27a step 2): its bottom
   // border is M15's, pixel for pixel, and its prints carry the line.
   "extendedartstation",
+  // The extended-art Vehicle (TODO 4.5f): its bottom border (from row 1941
+  // at HD) is m15vehicle's, pixel for pixel, and its prints carry the line
+  // (NEC / NEO / SNC 2022 the 2015 style, MOC 2023 on the 2023 one).
+  "extendedartvehicle",
   // The Prepare frame and its extended-art dress (TODO 4.27b): SOS / SOC /
   // FRA set both lines on M15's rows, as the set's plain M15 cards.
   "prepare",

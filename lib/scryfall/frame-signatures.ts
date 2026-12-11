@@ -2352,6 +2352,32 @@ const UB_EXTENDED_VEHICLE_DRAWS: Match = {
   allOf: [UB_DRESS],
 };
 
+/**
+ * The extended-art Vehicles the REGULAR extended-art Vehicle frame draws
+ * (TODO 4.5f, 2026-12-10; Scryfall: `t:vehicle frame:extendedart
+ * -stamp:triangle`, 35 printings — NEC #39 / #49 / #76, NEO #448 / #458 /
+ * #497 / #499 / #500, NCC #158 / #184, SNC #408 / #424 / #438 / #440, CLB
+ * #598, MOC #108, LCC #43, LCI #365 / #376 / #384, MKC #338, MKM #417, OTC
+ * #66, M3C #56, BLC #71, DFT #423, and the 2026 oval-stamped Universes
+ * Beyond runs TMT #278, MSC #321 / #347 / #426 / #433 / #444 / #458, MSH
+ * #404, HOB #291): a brown-plate Vehicle on the extended frame, black
+ * bordered, layout `normal`, no etched or inverted dress — the Universes
+ * Beyond TRIANGLE dress's are UB_EXTENDED_VEHICLE_DRAWS', whose rule comes
+ * first (`ub/extendedart/vehicle`). Every one
+ * prints the extended pack's bronze 'Vehicle Frame' with the colour's bars
+ * and box and the brown plate with white digits; NEC #49, NEO #458 and SNC
+ * #438 print the extended frame's SHORT box, which the registry has never
+ * read on the extended frame (4.70's 'Extended Art (Shorter Textbox)'):
+ * they import as their tall-box twins do.
+ */
+const EXTENDED_VEHICLE_DRAWS: Match = {
+  ...BROWN_PLATE_VEHICLE,
+  borders: ["black"],
+  layouts: ["normal"],
+  effectsAny: ["extendedart"],
+  effectsNone: ["etched", "inverted"],
+};
+
 /** The gap rule of the Nyx starfield, naming the Nyx frame once it is
  *  verified (TODO 4.7): `<base>+nyx` keeps its match, status, reason and
  *  gaps, and gains `onceVerified: "m15nyx"`, exact after the swap unless a
@@ -4478,11 +4504,39 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     },
     gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
   },
-  // An extended-art Vehicle (49 printings, Scryfall 2026-10-12) prints the
+  // An extended-art Vehicle (49 printings, Scryfall 2026-12-10) prints the
   // brown plate too, and the extended-art frame has none (the `vehicle`
   // gap): while that frame isn't verified in the card's colour the import
   // lands on the Vehicle frame once THAT is, instead of the silver artifact
-  // frame (`landOnOnceVerified`).
+  // frame (`landOnOnceVerified`). The 14 in the Universes Beyond triangle
+  // dress have their own rule above (`ub/extendedart/vehicle`); the other
+  // 35 (TODO 4.5f; EXTENDED_VEHICLE_DRAWS: NEC / NEO 2022 → HOB 2026, the
+  // 2026 oval-stamped Marvel, TMNT and Hobbit runs among them) print the
+  // extended pack's bronze 'Vehicle Frame' in the regular dress. Once
+  // `extendedartvehicle` is verified in the card's colour `extendedart/
+  // vehicle` names it and is exact (the floating crown, the split, the oval
+  // stamp and the collector line are drawn there). Until then the import
+  // lands where it did before (the `extendedart` rule's `vehicle` gap): the
+  // extended-art frame, nearest — and, where THAT isn't verified in the
+  // colour, the bordered Vehicle frame once it is (the same
+  // `landOnOnceVerified`). Its old `extendedart+vehicle` rows are answered
+  // once the frame is verified in every printed colour
+  // (lib/frames/frame-requests.ts TAKEN_OVER).
+  {
+    key: "extendedart/vehicle",
+    exactLabel: "Extended-art Vehicle frame",
+    match: EXTENDED_VEHICLE_DRAWS,
+    outcome: {
+      status: "nearest",
+      template: { family: "extended" },
+      onceVerified: "extendedartvehicle",
+      exactOnceVerified: true,
+      landOnOnceVerified: vehicleStandIn("extended art"),
+      reason: "PipGlyph's extended-art Vehicle frame isn't verified yet",
+      blockedBy: "4.5f",
+    },
+    gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
+  },
   // An extended-art Spacecraft (13 printings: EOE #321–355, EOC #27 / #34,
   // TRK #481) prints the station frame without the art window's rails: the
   // `station` gap, before the pieces the extended-art frame lacks. Its own

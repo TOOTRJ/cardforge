@@ -373,6 +373,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "extendedartub/main", "extendedartubland/main",
       // …and its Vehicle (a 4.25 follow-up): extendedartub's box.
       "extendedartubvehicle/main",
+      // …and the regular extended-art Vehicle (TODO 4.5f): extendedart's box.
+      "extendedartvehicle/main",
       // …and extended art's Nyx and snow dresses (4.72): the extended frame's box.
       "extendedartnyx/main", "extendedartsnow/main",
       // 4.11's Zendikar Rising hedron showcase: the CC-framed M15 box (layout v63).
