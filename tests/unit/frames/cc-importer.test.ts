@@ -192,6 +192,8 @@ describe("Card Conjurer recipe", () => {
       "extendedartubland",
       // …and its Vehicle's (a 4.25 follow-up; tests/unit/creator/ub-extended-vehicle-frame.test.ts).
       "extendedartubvehicle",
+      // The regular extended-art Vehicle (TODO 4.5f; tests/unit/creator/extended-vehicle-frame.test.ts).
+      "extendedartvehicle",
       "flip",
       // The Zendikar Rising hedron showcase (TODO 4.11, layout v63; tests/unit/frames/zendikar-rising-frame.test.ts).
       "fullart",

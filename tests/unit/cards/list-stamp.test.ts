@@ -71,8 +71,9 @@ describe("where it is declared", () => {
     for (const reason of Object.values(LIST_STAMP_LEFT_OUT)) expect(reason?.length).toBeGreaterThan(5);
     // (94 with the transform planeswalker front, TODO 5.13b.)
     // (95 with the bordered tall walker, TODO 4.7's tall walker; 96 with the
-    // extended-art Universes Beyond Vehicle, a 4.25 follow-up.)
-    expect(m15.size).toBe(96);
+    // extended-art Universes Beyond Vehicle, a 4.25 follow-up; 97 with the
+    // regular extended-art Vehicle, TODO 4.5f.)
+    expect(m15.size).toBe(97);
     expect(tab.size).toBe(8);
   });
 

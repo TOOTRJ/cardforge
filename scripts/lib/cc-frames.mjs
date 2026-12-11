@@ -223,9 +223,9 @@ const snowFrameFile = packFrameFile(SNOW);
 // bar, and the M15 masks but its own Pinline. Files by letter as the M15
 // pack's (packFrameFile): w u b r g m, `a` the artifact frame, `c` the
 // see-through 'Eldrazi Frame', `v` the Vehicle frame, `l` / `l<k>` the land
-// frames. PipGlyph builds w u b r g m c a today; `v` and the land frames are
-// there for the dresses that build on this recipe (the extended-art
-// Spacecraft, 4.27a step 2; an extended-art land frame).
+// frames. PipGlyph builds w u b r g m c a, `v` (the extended-art Vehicle,
+// extendedartvehicle, TODO 4.5f) and the land frames (extendedartland); the
+// extended-art Spacecraft (4.27a step 2) builds on the published masters.
 export const EXTENDED = `${NEW}/extended`;
 export const extendedFrameFile = packFrameFile(EXTENDED);
 /** The extended pack's masks (packM15ExtendedArtNew.js): the accurate M15
@@ -238,6 +238,51 @@ export const EXTENDED_MASK = Object.freeze({ ...M15_MASK, pinline: `${EXTENDED}/
  *  dresses), "land" for extendedartland (the grey land frame with the box
  *  and pinline in the two land tints). */
 export const extendedPairLayers = (pair, dress, kind) => pairMasterLayers(pair, dress, kind, extendedFrameFile, EXTENDED_MASK);
+/**
+ * An extended-art VEHICLE's recipe — ONE for both extended packs (the
+ * Universes Beyond one, extendedartubvehicle, the 4.25 follow-up of
+ * 2026-12-10; the regular one, extendedartvehicle, TODO 4.5f): the pack's
+ * bronze 'Vehicle Frame' (`<pack>/v.png`) drawn WHOLE, then the colour's
+ * rules box, title bar, type bar and pinline REPLACING it through the
+ * pack's masks (Card Conjurer's draw order). Card Conjurer draws the frame
+ * itself through the M15 Border and Frame masks, whose union leaves out the
+ * REGULAR art window — and the extended files paint the title bar's and the
+ * type bar's shade into that window (rows 176–240 and 1150–1318 at HD, the
+ * shade every extended print shows over the art): through the masks that
+ * shade was lost (≈19,000 pixels on the Universes Beyond pack) and the
+ * masks' meeting edges were left part-transparent. And the extended type
+ * bar is SEE-THROUGH black (α 118–212 at HD; the regular pack's file reads
+ * 164–223 at its 2010 px): drawn over the frame's own it doubled, so the
+ * colour's regions stand INSTEAD of the frame's (`replacing`). So each
+ * master is its extended frame's master of the same key everywhere but the
+ * bronze frame field.
+ *   • `layers(colour)` — one colour key's layers, `colour` the pack file of
+ *     its bars and box (the artifact frame for a colourless Vehicle);
+ *   • `pairLayers` — its pair masters: 4.6b's artifact recipe over the
+ *     pack's files (the bronze frame where the recipe names the artifact
+ *     frame, `a`), the frame drawn whole and the recipe's regions replacing
+ *     it (the recipe's first two layers — the frame through the Border and
+ *     Frame masks — dropped).
+ */
+export function extendedVehicleRecipe(vehicleFile, fileOf, masks) {
+  const interior = [masks.rules, masks.title, masks.type, masks.pinline];
+  const pairFileOf = (letter) => (letter === "a" ? vehicleFile : fileOf(letter));
+  return Object.freeze({
+    layers: (colour) => [layer(vehicleFile), ...interior.map((mask) => replacing(colour, mask))],
+    pairLayers: (pair, dress, kind) => [
+      layer(vehicleFile),
+      ...pairMasterLayers(pair, dress, kind, pairFileOf, masks)
+        .slice(2)
+        .map((region) => ({ ...region, replace: true })),
+    ],
+  });
+}
+/** The regular extended pack's bronze 'Vehicle Frame' (TODO 4.5f): its
+ *  silver artifact bars and box over the bronze riveted field, the
+ *  see-through black type bar and the shade over the art, as every file of
+ *  the pack (2010 × 2814). */
+export const EXTENDED_VEHICLE_FRAME_FILE = `${EXTENDED}/v.png`;
+export const EXTENDED_VEHICLE = extendedVehicleRecipe(EXTENDED_VEHICLE_FRAME_FILE, extendedFrameFile, EXTENDED_MASK);
 const EXTENDED_ART_PACK =
   "packM15ExtendedArtNew.js 'Extended Art Frames' (Card Conjurer's Accurate group): the accurate M15 pack's bars, box and text layout with the art window opened to the side edges";
 const EXTENDED_ART_PAIR_NOTE =
@@ -854,38 +899,10 @@ export const UB_EXTENDED_MASK = Object.freeze({
 export const ubExtendedPairLayers = (pair, dress, kind) => pairMasterLayers(pair, dress, kind, ubExtendedFrameFile, UB_EXTENDED_MASK);
 /** The extended Universes Beyond VEHICLE (the 4.25 follow-up's extended-art
  *  leftover, 2026-12-10): the pack's bronze 'Vehicle Frame'
- *  (`m15/ub/extended/v.png`) where the artifact recipe names the artifact
- *  frame (`a`), the pack's file for every other letter — m15ubvehicle's
- *  ubVehicleFrameFile over the extended pack. */
+ *  (`m15/ub/extended/v.png`), drawn by the extended-art Vehicle recipe
+ *  (extendedVehicleRecipe) over the pack's files and masks. */
 export const UB_EXTENDED_VEHICLE_FRAME_FILE = `${UB_EXTENDED}/v.png`;
-const ubExtendedVehicleFrameFile = (letter) => (letter === "a" ? UB_EXTENDED_VEHICLE_FRAME_FILE : ubExtendedFrameFile(letter));
-/**
- * Its layers: the 'Vehicle Frame' WHOLE, then the colour's rules box, title
- * bar, type bar and pinline REPLACING it through the pack's masks (Card
- * Conjurer's draw order). Card Conjurer draws the frame itself through the
- * regular M15 Border and Frame masks, whose union leaves out the REGULAR art
- * window — and the extended files paint the title bar's and the type bar's
- * shade into that window (rows 176–240 and 1150–1318 at HD, the shade every
- * extended print shows over the art): through the masks that shade was lost
- * (≈19,000 pixels) and ≈18,000 pixels along the masks' meeting edges were
- * left part-transparent. And the extended type bar is SEE-THROUGH black (α
- * 118–212): drawn over the frame's own it doubled (α 181–248), so the
- * colour's regions stand INSTEAD of the frame's (`replacing`). So each
- * master is extendedartub's of the same key everywhere but the bronze
- * frame field.
- */
-const UB_EXTENDED_INTERIOR_MASKS = [UB_EXTENDED_MASK.rules, UB_EXTENDED_MASK.title, UB_EXTENDED_MASK.type, UB_EXTENDED_MASK.pinline];
-const ubExtendedVehicleLayers = (colour) => [layer(UB_EXTENDED_VEHICLE_FRAME_FILE), ...UB_EXTENDED_INTERIOR_MASKS.map((mask) => replacing(colour, mask))];
-/** Its pair masters: 4.6b's artifact recipe over the extended files, the
- *  frame drawn whole and the recipe's regions replacing it, as above (the
- *  recipe's first two layers — the frame through the Border and Frame
- *  masks — dropped). */
-const ubExtendedVehiclePairLayers = (pair, dress, kind) => [
-  layer(UB_EXTENDED_VEHICLE_FRAME_FILE),
-  ...pairMasterLayers(pair, dress, kind, ubExtendedVehicleFrameFile, UB_EXTENDED_MASK)
-    .slice(2)
-    .map((region) => ({ ...region, replace: true })),
-];
+const UB_EXTENDED_VEHICLE = extendedVehicleRecipe(UB_EXTENDED_VEHICLE_FRAME_FILE, ubExtendedFrameFile, UB_EXTENDED_MASK);
 /**
  * The pack's tones onto the prints (as UB_PRINT_TONES; the tone pass's
  * method: the per-channel median of the region's paper at 1500 × 2100,
@@ -10586,8 +10603,8 @@ export const CC_TEMPLATES = {
   // same): no objects of their own.
   extendedartubvehicle: {
     colors: {
-      ...perColor((k) => ubExtendedVehicleLayers(ubExtendedFrameFile(k === "c" ? "a" : k))),
-      ...pairMasters("artifact", ["split"], ubExtendedVehiclePairLayers),
+      ...perColor((k) => UB_EXTENDED_VEHICLE.layers(ubExtendedFrameFile(k === "c" ? "a" : k))),
+      ...pairMasters("artifact", ["split"], UB_EXTENDED_VEHICLE.pairLayers),
     },
     masterPass: (master, width, height) => sealUbExtendedSeams(master, width, height),
     pack: `${UB_EXTENDED_PACK}; its 'Vehicle Frame' (m15/ub/extended/v.png — creator-23.js cardFrameProperties draws a Vehicle this way)`,
@@ -10598,6 +10615,26 @@ export const CC_TEMPLATES = {
       UB_EXTENDED_SEAM_NOTE,
       `${UB_EXTENDED_PAIR_NOTE}. <pair> = the bronze Vehicle frame + border, GOLD title and type bars (m.png), the split text box and pinline — m15ubvehicle's pair recipe over the extended files (ACR #167 Jackdaw); no hybrid dress`,
       "no plates of its own: the profile draws m15ubvehicle's toned brown plate (/frames/m15ubvehicle/pt, the same m15/ub/pt/v.png under every key) with white digits",
+    ],
+  },
+  // The extended-art VEHICLE in the regular dress (TODO 4.5f's first
+  // bullet, owner approval 2026-12-10; #906's owner question 2): the
+  // extended-art Universes Beyond Vehicle's recipe (extendedVehicleRecipe)
+  // over the regular extended pack — extendedart's files and masks, its
+  // bronze 'Vehicle Frame' (new/extended/v.png). A NEW template: no stored
+  // card sits on it. Its plates are m15vehicle's (the prints set the P/T on
+  // the same brown plate, toned the same): no objects of their own.
+  extendedartvehicle: {
+    colors: {
+      ...perColor((k) => EXTENDED_VEHICLE.layers(extendedFrameFile(k === "c" ? "a" : k))),
+      ...pairMasters("artifact", ["split"], EXTENDED_VEHICLE.pairLayers),
+    },
+    pack: `${EXTENDED_ART_PACK}; its 'Vehicle Frame' (new/extended/v.png — creator-23.js cardFrameProperties draws a Vehicle this way)`,
+    notes: [
+      "every key = the pack's bronze 'Vehicle Frame' (new/extended/v.png) WHOLE, then the colour's rules box, title bar, type bar and pinline REPLACING it through the pack's Rules, Title, Type and Pinline masks (EXTENDED_MASK: the accurate M15 pack's, the extended pack's own Pinline) — colourless: the pack's silver artifact frame (a.png), the master extendedart's colourless artifact paints; extendedartubvehicle's recipe (extendedVehicleRecipe) over the regular extended files, downscaled once from 2010x2814",
+      "the frame drawn WHOLE, not through the Border and Frame masks as Card Conjurer draws it: their union leaves out the REGULAR art window, into which the extended files paint the title bar's and the type bar's shade over the art — and the colour's regions REPLACE the frame's (replacing), since the extended type bar is see-through black that doubles when drawn over the frame's own — so each master is extendedart's of the same key everywhere but the bronze frame field",
+      `two-colour pair masters: 4.6b's ARTIFACT recipe (twoColorRecipe kind 'artifact'; the untilted ramps of scripts/lib/pair-ramp.mjs) over the pack's own files through its own masks (EXTENDED_MASK). <pair> = the bronze Vehicle frame + border, GOLD title and type bars (m.png), the split text box and pinline — m15vehicle's pair recipe over the extended files (NEC #76 Shorikai w|u, LCI #384 The Belligerent u|r, MKM #417 Kylox's Voltstrider u|r); no hybrid dress`,
+      "no plates of its own: the profile draws m15vehicle's toned brown plate (/frames/m15vehicle/pt, CC's m15PTV under every key, VEHICLE_PLATE_TONE) with white digits",
     ],
   },
   // TODO 4.35 / 4.42 (owner Q6 2026-10-13): the textless pair re-sourced
@@ -13857,7 +13894,10 @@ export const HOLO_STAMP_NOTCHES = {
         // …and the mutate frame's pairs (TODO 4.7's mutate): m15's own pair
         // masters with the type bar and the box's top cut see-through — the
         // bottom bar untouched (scripts/build-mutate-frames.mjs).
-        [`m15/${pair}-h`, `m15artifact/${pair}`, `m15vehicle/${pair}`, `m15nyx/${pair}`, `m15nyx/${pair}-h`, `m15mutate/${pair}`, `m15land/${pair}`, `m15snow/${pair}`, `m15snowland/${pair}`],
+        // …and the extended-art Vehicle's pairs (TODO 4.5f): the extended
+        // pack's pinline layer (M15's pixels below the box) over its bronze
+        // frame.
+        [`m15/${pair}-h`, `m15artifact/${pair}`, `m15vehicle/${pair}`, `m15nyx/${pair}`, `m15nyx/${pair}-h`, `m15mutate/${pair}`, `m15land/${pair}`, `m15snow/${pair}`, `m15snowland/${pair}`, `extendedartvehicle/${pair}`],
       ]),
     ),
     barSample: M15_BAR_SAMPLE,

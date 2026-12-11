@@ -198,7 +198,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 99 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 100 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the split frame's fuse dress (4.7's fuse, an addition): fuse — the 'Fuse'
@@ -391,6 +391,13 @@ into `.frames-build/` — 99 templates today (`CC_TEMPLATES` in
   through the pack's masks, the ten split pairs; m15ubvehicle's plate,
   extendedartub's crown band and notch
   ([The extended-art Universes Beyond Vehicle](#the-extended-art-universes-beyond-vehicle-425-follow-up-2026-12-10));
+- the extended-art Vehicle in the regular dress (4.5f, an addition):
+  extendedartvehicle — the same recipe (`extendedVehicleRecipe`) over the
+  regular extended pack: its bronze 'Vehicle Frame' (`new/extended/v.png`)
+  drawn whole, the colour's interior replacing it through `EXTENDED_MASK`,
+  the ten split pairs; m15vehicle's plate, extended art's crown band and
+  m15vehicle's notch
+  ([The extended-art Vehicle](#the-extended-art-vehicle-45f-2026-12-10));
 - extended art in the Nyx and snow dresses (4.72, additions):
   extendedartnyx and extendedartsnow — extendedart's master of each letter
   RECOLOURED in the dress's regions (its alpha and type bar kept): the older
@@ -3982,8 +3989,9 @@ is no layout bump, no sweep and no badge.
   chooser still offers the borderless artifact frame, second, and the
   artifact frame), or an unverified frame's fallback. An extended-art Vehicle
   whose `extendedart` frame IS verified in its colour stays on that frame
-  (no colour is today) — which of the two is nearer then is the owner's to
-  say. The AI deck REMIX of a Vehicle printing lands where its import lands
+  (no colour was then; every one is since) — which of the two is nearer
+  then is the owner's to say. (4.5f's own extended-art Vehicle frame,
+  below, is the answer: exact once verified.) The AI deck REMIX of a Vehicle printing lands where its import lands
   (plain, borderless or extended art; Dominaria's Weatherlight on the
   artifact frame), at the same one credit — `remixFrameFor` finalizes the
   mapper's landing through `finalizeImportMatch` (2026-10-13). Only the
@@ -4011,6 +4019,151 @@ bar's right end, where the set symbol goes. The printed body comes with
 4.5d's textured saga, as a new template; until then the creator's note
 ("This frame doesn't draw power / toughness", `lib/cards/pt-drawn.ts`)
 stays true for a saga creature.
+
+#### The extended-art Vehicle (4.5f, 2026-12-10)
+
+TODO 4.5f's first bullet (#906's owner question 2): the extended-art
+Vehicles outside the Universes Beyond triangle dress on a frame of their
+own, `extendedartvehicle` — the extended pack's bronze 'Vehicle Frame' and
+m15vehicle's brown plate in the regular extended-art dress. Until it is
+verified they keep the landing above (the extended-art frame, nearest; the
+Vehicle frame where that isn't verified).
+
+**What the prints show** (Scryfall 2026-12-10: `t:vehicle
+frame:extendedart -stamp:triangle`, 35 printings, every one a rare or
+mythic with the OVAL stamp): white 3 (NEC #39, SNC #408, MSC #321), blue 7
+(NEC #49, NEO #448, MOC #108, LCC #43, LCI #365, MSH #404, HOB #291),
+black 3 (NEO #458, MKC #338, MSC #347), red 4 (SNC #424, LCI #376, OTC #66,
+M3C #56), green 1 (NCC #158), colourless 14 (NEO #497 / #499 / #500, NCC
+#184, SNC #438 / #440, CLB #598, BLC #71, DFT #423, TMT #278, MSC #426 /
+#433 / #444 / #458) and three pairs (NEC #76 w|u, LCI #384 and MKM #417
+u|r: gold bars, the split box and pinline). 26 are the regular run (NEC /
+NEO 2022 → DFT 2025), 9 the 2026 Universes Beyond runs that print the
+regular dress with the oval (TMT, MSC, MSH, HOB). Every one wears the
+extended pack's bronze riveted field — the band above the title bar, the
+rims beside the box with their rivets — the colour's bars and box (the
+artifact silver on a colourless one), the black type bar and the shade over
+the art, and the brown plate with WHITE digits. Five are legends, with
+extended art's floating crown (LCC #43 blue, MSC #347 black, MSC #433 the
+grey C, NEC #76 and LCI #384 the split crowns). The 2022 sets (NEC, NEO,
+NCC, SNC, CLB) set the 2015 collector line, MOC 2023 on the 2023 one.
+
+Measured at 1500 × 2100 (#906's method: Scryfall's PNGs resampled; median
+|ΔRGB| over the master's opaque, non-black pixels with the plate drawn,
+best offset within ±3 px; `design-backup/extended-vehicle/research/`):
+**5.7–18.3** over the whole card against `extendedart` (today's landing)
+6.0–19.0 and `m15vehicle` (the stand-in) 7.0–23.3 — at or below
+`extendedart` on all 35 (below on 27) and below `m15vehicle` on all 35; on
+the bronze field alone 7.0–24.3 against `extendedart`'s silver 32.7–124.3
+(NCC #158 reads 47.7 on both bronze frames: its box sits ~20 px lower on
+the print). The colourless 2024–26 printings (BLC #71, DFT #423, TMT #278,
+MSC #426 / #433 / #444 / #458) read 17.0–18.3: their box and title bar are
+a lighter, bluer silver than Card Conjurer's artifact frame — as on
+`extendedart`'s own `a` (18.7–19.0), not a Vehicle piece. The plate:
+m15vehicle's toned face reads 115 / 89 / 64; the prints' median 126 / 95 /
+72 — 119 / 94 / 69 on the 2022–24 printings, 147 / 106 / 77 on BLC 2024 →
+HOB 2026 — the same plate, no new tone.
+
+**The masters** (`CC_TEMPLATES.extendedartvehicle`, `scripts/lib/cc-frames
+.mjs`): ONE recipe with the Universes Beyond extended-art Vehicle's,
+`extendedVehicleRecipe(vehicleFile, fileOf, masks)` — its pack's
+`v.png` drawn WHOLE, then the colour's file (colourless: the pack's
+artifact frame `a.png`) REPLACING it through the pack's Rules, Title, Type
+and Pinline masks, and the ten split pairs (4.6b's artifact recipe over the
+pack's files, the bronze frame where the recipe names the artifact frame,
+the regions replacing it) — here over the regular extended pack
+(`EXTENDED_VEHICLE`: `new/extended/v.png`, `extendedFrameFile`,
+`EXTENDED_MASK`), 2010 × 2814, downscaled once. (#906's two helpers became
+this one function; `extendedartubvehicle`'s 34 objects rebuild byte for
+byte.) Each master is `extendedart`'s of the same key everywhere but the
+bronze field (a colour key's alpha within 3 levels of extendedart's; fewer
+part-transparent pixels outside the art rows than extendedart's own), and
+from row 1941 down `m15vehicle`'s pixel for pixel in every key — at row
+1940 (the box's foot) three pixels of the w|u and u|r pairs (x 709, 807,
+808) are one level off in red, within the notch importer's bar tolerance,
+and above it the blue box's foot is within 9 levels. No seams to seal
+(the regular pack is opaque outside its window), no tones (extendedart has
+none), **no plates of its own**: the profile draws `m15vehicle`'s (CC's
+m15PTV, `VEHICLE_PLATE_TONE`), which production already holds. 17 masters,
+each PNG + WebP: 34 objects in the dev bucket.
+
+**The profile** is `extendedart`'s with m15vehicle's plate and white
+digits, `underFrameArt` and `artifactMasterKeys` dropped (its `c` IS the
+artifact bars over bronze: no see-through `c`, no art under the frame),
+extended art's crown band (`EXTENDED_CROWN`: a colourless legend wears the
+grey C, owner Round 67), m15vehicle's notch (`M15_HOLO_STAMP`, keyMap c → a;
+the pair masters named in `HOLO_STAMP_NOTCHES.m15holostamp.barSharedBy`,
+the notch rebuilt byte for byte) and M15's collector line
+(`COLLECTOR_TEMPLATES`) — `extendedart` itself draws neither yet (4.9d);
+this frame's bottom border is m15vehicle's — `twoColorMasters: ["split"]`,
+no nickname plate. The M15-era family, The List's stamp (last in
+`LIST_STAMP_M15_TEMPLATES`) and `EXTENDED_ART_EDGES`.
+
+**A pick, never followed** (`SUBTYPE_DRESSES`: subtype Vehicle, base
+`extendedart`, `follow: false` — the extended-art frame's second dress
+beside the Spacecraft's): an extended-art treatment the Vehicle's gate
+keeps to a card whose subtypes say Vehicle; no new card, random, stand-in
+or AI draw lands on it; asked for by name it is taken; a card whose
+subtypes stop saying Vehicle goes back to `extendedart`.
+
+**Imports** (`extendedart/vehicle`, `EXTENDED_VEHICLE_DRAWS`, before the
+extended-art rule): a brown-plate Vehicle on the extended frame, black
+bordered, layout `normal`, no etched or inverted dress, never the
+Universes Beyond triangle dress (`ub/extendedart/vehicle` keeps the 14).
+Once `extendedartvehicle` is verified in the card's colour it names it and
+is EXACT (`gapsOnceVerified` crown / two-colour / two-colour-hybrid: the
+crown and the split are drawn there, a hybrid would stay nearest — none is
+printed). Until then it lands exactly where main landed it — the
+extended-art frame, nearest, and where THAT isn't verified in the colour
+the bordered Vehicle frame once it is (`landOnOnceVerified:
+vehicleStandIn("extended art")`, kept) — its answer "PipGlyph's
+extended-art Vehicle frame isn't verified yet", `unverified` in the request
+log ("Not yet verified"). No printing reaches `extendedart+vehicle` any
+more: its old rows are answered once the frame is verified in every colour
+(`TAKEN_OVER`, `lib/frames/frame-requests.ts`). NEO #497 Mechtitan Core, an
+extended-art Vehicle, is also `extendedart/c`'s second reference: it now
+resolves to this frame (allow-listed in
+`frame-reference-signatures.test.ts`).
+
+*The short box.* NEC #49, NEO #458 and SNC #438 print the extended frame's
+SHORT text box (the type bar ~90 px lower), which neither `extendedart` nor
+this frame draws (4.70's 'Extended Art (Shorter Textbox)'): as on the Nyx
+and snow dresses, the registry has never read it, so they import as their
+tall-box twins do — exact once verified. They are no reference.
+
+Measured against the branch with the rule taken out, on every printing the
+unit fixtures hold, through the import, the deck remix, Bulk Customize and
+Re-art: no landing moves while `extendedartvehicle` is unverified
+(production's list, none); with it ticked the 49 fixture copies of the 35
+move onto it — `extended-vehicle-printings.json`'s 26,
+`ub-vehicle-printings.json`'s 9, the frame's 13 references and NEO #497 in
+`reference-printings.json` — and nothing else. Their ANSWER moves on every
+list (the new signature).
+
+*Reference printings* (`lib/cards/frame-references.json`): w NEC #39 (SNC
+#408); u NEO #448 (LCI #365); b MKC #338 (MSC #347); r SNC #424 (LCI
+#376); g NCC #158; c NEO #499, BLC #71; m MKM #417 u|r, NEC #76 w|u (the
+pair masters ride the gold tick; no three-colour one was printed).
+`CROWN_REFERENCES.extendedartvehicle`: u LCC #43, b MSC #347, c MSC #433,
+w|u NEC #76, u|r LCI #384.
+
+*Rollout*: an ADDITION — no stored card sits on a new template: no bump,
+no sweep, no badge. The visual matrix gains the template's 29 cases (its
+crown, pairs, pair crown and pair stamp, stamp, plate, star, both collector
+lines, List stamp, HD); no other case's pixels move — the old frames'
+eleven `@list` cases take the next colour in the rotation (the List-stamp
+list grows above them), as on every template added to it. The owner signs
+off the sheets
+(`design-backup/extended-vehicle/sheets/`), promotes the 34 objects
+(`design-backup/extended-vehicle/promote-list.json`) and ticks all seven
+colours.
+
+*Tests*: `tests/unit/creator/extended-vehicle-frame.test.ts` (the profile,
+the pick-only dress, the gate, the AI, references, the one recipe),
+`tests/unit/scryfall/extended-vehicle-imports.test.ts` (the 35, their
+landings on each list, the request log and the old rows, and — with the
+rule taken out of the registry — every fixture printing's landing
+unchanged but theirs).
 
 ### The Nyx dress (4.7)
 
@@ -18686,13 +18839,13 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 128 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 129 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.7's bordered tall
 walker, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies and 5.8's Ixalan parchment land back, 5.1b's four modal
-bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle and its extended-art dress (4.25 follow-ups), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, new templates that joined without a bump, and the battle, which
+bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame and 4.5f's extended-art Vehicle, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle and its extended-art dress (4.25 follow-ups), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

@@ -111,11 +111,14 @@ describe("the slot the extendedart profile draws (EXTENDED_CROWN)", () => {
     expect(getFrameProfile("extendedartland").overlays).toEqual([EXTENDED_CROWN]);
     expect(getFrameProfile("extendedartstation").overlays?.[0]).toEqual(EXTENDED_CROWN);
     expect(getFrameProfile("extendedartprepare").overlays?.[0]).toEqual(EXTENDED_CROWN);
+    expect(getFrameProfile("extendedartvehicle").overlays?.[0]).toEqual(EXTENDED_CROWN);
     for (const t of FRAME_TEMPLATE_VALUES) {
       // (…and the Prepare frame's extended-art dress, TODO 4.27b.)
       // (…and extended art's snow dress, TODO 4.72: no crowned print, so
       // extended art's own band.)
-      if (t === "extendedart" || t === "extendedartland" || t === "extendedartstation" || t === "extendedartprepare" || t === "extendedartsnow") continue;
+      // (…and the extended-art Vehicle, TODO 4.5f: extended art's band over
+      // the bronze frame.)
+      if (t === "extendedart" || t === "extendedartland" || t === "extendedartstation" || t === "extendedartprepare" || t === "extendedartsnow" || t === "extendedartvehicle") continue;
       for (const slot of getFrameProfile(t).overlays ?? []) expect(slot.assetPathTemplate, t).not.toContain("extendedcrown");
     }
   });

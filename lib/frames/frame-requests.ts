@@ -309,6 +309,11 @@ const isTemplate = (value: string | null | undefined): value is FrameTemplate =>
  * follow-up) took them: the 44 printings, and no printing reaches the old
  * signature since. (The old rule's own frames never draw the dress: the
  * Vehicle frame's rows would otherwise stay open for good.)
+ * `extendedart+vehicle`: every extended-art Vehicle outside the Universes
+ * Beyond triangle dress logged it — on the extended-art frame, or on the
+ * Vehicle frame where that wasn't ticked — until `extendedart/vehicle`
+ * (TODO 4.5f) took them: the 35 printings, and no printing reaches the old
+ * signature since (the extended-art frame never draws the plate).
  * `future+future-redrawn`: every 2024 futureshifted printing logged it
  * (nearest on the 2007 frame, or on M15) until `future/reprint` (TODO 4.15d)
  * took them — and no printing reaches the old signature since. Their rows
@@ -318,6 +323,7 @@ const isTemplate = (value: string | null | undefined): value is FrameTemplate =>
  */
 const TAKEN_OVER: Readonly<Record<string, readonly FrameTemplate[]>> = {
   "vehicle/2015+universes-beyond": ["m15ubvehicle"],
+  "extendedart+vehicle": ["extendedartvehicle"],
   "future+future-redrawn": ["futurereprint", "futurelandreprint"],
 };
 

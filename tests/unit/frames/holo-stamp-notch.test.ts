@@ -145,7 +145,7 @@ describe("the recipe is the profile's slot", () => {
     for (const key of M15.keys) {
       if ((TWO_COLOR_PAIRS as readonly string[]).includes(key)) {
         expect((M15.barOf as Record<string, string>)[key], key).toBe(`m15/${key}`);
-        expect(M15.barSharedBy?.[key], key).toEqual([`m15/${key}-h`, `m15artifact/${key}`, `m15vehicle/${key}`, `m15nyx/${key}`, `m15nyx/${key}-h`, `m15mutate/${key}`, `m15land/${key}`, `m15snow/${key}`, `m15snowland/${key}`]);
+        expect(M15.barSharedBy?.[key], key).toEqual([`m15/${key}-h`, `m15artifact/${key}`, `m15vehicle/${key}`, `m15nyx/${key}`, `m15nyx/${key}-h`, `m15mutate/${key}`, `m15land/${key}`, `m15snow/${key}`, `m15snowland/${key}`, `extendedartvehicle/${key}`]);
       } else {
         expect((M15.barOf as Record<string, string>)[key], key).toMatch(/^m15(artifact|land)?\/[a-z]$/);
       }
@@ -296,7 +296,7 @@ describe("the decomposition and the cut", () => {
     // A pair key names the ramp across the piece and the masters that share it.
     const columns = Array.from({ length: 192 }, (_, i) => [i, 100, 200 - i]);
     expect(describeNotch(M15, "wu", columns)[1]).toBe(
-      "rim tinted per column to m15/wu.png's bar across x 654–845 (rows 1940–1947; 0,100,200 at x 654 → 96,100,104 at x 750 → 191,100,9 at x 845 — the pinline's procedural:ramp(40→60 %W)), the same bar on m15/wu-h.png, m15artifact/wu.png, m15vehicle/wu.png, m15nyx/wu.png, m15nyx/wu-h.png, m15mutate/wu.png, m15land/wu.png, m15snow/wu.png, m15snowland/wu.png",
+      "rim tinted per column to m15/wu.png's bar across x 654–845 (rows 1940–1947; 0,100,200 at x 654 → 96,100,104 at x 750 → 191,100,9 at x 845 — the pinline's procedural:ramp(40→60 %W)), the same bar on m15/wu-h.png, m15artifact/wu.png, m15vehicle/wu.png, m15nyx/wu.png, m15nyx/wu-h.png, m15mutate/wu.png, m15land/wu.png, m15snow/wu.png, m15snowland/wu.png, extendedartvehicle/wu.png",
     );
   });
 
@@ -396,7 +396,7 @@ describe("published to the frames bucket", () => {
               ? [638, 749, 860, `m15ub/${key}-h\\.png, m15ubartifact/${key}\\.png, m15ubland/${key}\\.png`, "1940–1947"]
               : folder === "extendedartubholostamp"
                 ? [638, 750, 861, `extendedartub/${key}-h\\.png, extendedartubland/${key}\\.png`, "1939–1947"]
-                : [654, 750, 845, `m15/${key}-h\\.png, m15artifact/${key}\\.png, m15vehicle/${key}\\.png, m15nyx/${key}\\.png, m15nyx/${key}-h\\.png, m15mutate/${key}\\.png, m15land/${key}\\.png, m15snow/${key}\\.png, m15snowland/${key}\\.png`, "1940–1947"];
+                : [654, 750, 845, `m15/${key}-h\\.png, m15artifact/${key}\\.png, m15vehicle/${key}\\.png, m15nyx/${key}\\.png, m15nyx/${key}-h\\.png, m15mutate/${key}\\.png, m15land/${key}\\.png, m15snow/${key}\\.png, m15snowland/${key}\\.png, extendedartvehicle/${key}\\.png`, "1940–1947"];
           expect(p.colors[key][1], `${folder}/${key}`).toMatch(new RegExp(`^rim tinted per column to ${barOf}\\.png's bar across x ${x0}–${x1} \\(rows ${rows}; \\d+,\\d+,\\d+ at x ${x0} → \\d+,\\d+,\\d+ at x ${xMid} → \\d+,\\d+,\\d+ at x ${x1} — ${folder === "m15pwholostamp" ? "the walker rim's procedural:ramp\\(44\\.5→56\\.25 %W\\)" : "the pinline's procedural:ramp\\(40→60 %W\\)"}\\), the same bar on ${shared}$`));
         } else {
           expect(p.colors[key][1], `${folder}/${key}`).toMatch(new RegExp(`rim tinted to ${barOf}\\.png's bar \\(\\d+,\\d+,\\d+\\)`));

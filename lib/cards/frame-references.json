@@ -6986,6 +6986,90 @@
       ]
     }
   },
+  "extendedartvehicle": {
+    "note": "The extended-art Vehicle frame in the regular dress (TODO 4.5f, 2026-12-10): extended-art Vehicle printings outside the Universes Beyond triangle dress, NEC / NEO 2022 → HOB 2026 — the extended pack's bronze Vehicle frame under the colour's bars and box, the brown P/T plate with white digits. Non-legendary first, the earlier printing first; NEC #49, NEO #458 and SNC #438 print the extended frame's short box and are left out. g: the one green printing (NCC #158 Dodgy Jalopy). c: a 2022 printing and a 2024 one (BLC #71 prints the lighter silver box of the 2024–26 colourless printings, as extendedart's artifact frame). m: two-colour Vehicles, which print the split box and pinline over gold bars (MKM #417 Kylox's Voltstrider u|r, NEC #76 Shorikai w|u — the pair masters ride this tick); no three-colour one was printed on the frame.",
+    "colors": {
+      "w": [
+        {
+          "name": "Aerial Surveyor",
+          "set": "nec",
+          "scryfallId": "5c44a4c9-5f65-4fa9-835a-6ab5a33ba190"
+        },
+        {
+          "name": "Mysterious Limousine",
+          "set": "snc",
+          "scryfallId": "f5783904-0950-4034-8277-5cf3b3865856"
+        }
+      ],
+      "u": [
+        {
+          "name": "Mindlink Mech",
+          "set": "neo",
+          "scryfallId": "2d1e4d50-8ca7-4dc0-8181-aa51beafb218"
+        },
+        {
+          "name": "Subterranean Schooner",
+          "set": "lci",
+          "scryfallId": "2c87307e-59f0-4747-b0d2-e8b65f4b260e"
+        }
+      ],
+      "b": [
+        {
+          "name": "Foreboding Steamboat",
+          "set": "mkc",
+          "scryfallId": "dc8f50a0-d5a2-46c1-8f09-4c43f174dca7"
+        },
+        {
+          "name": "Damocles Base, Sword of Kang",
+          "set": "msc",
+          "scryfallId": "32d79eb7-307a-4c26-b7dc-9ec019f2d2c0"
+        }
+      ],
+      "r": [
+        {
+          "name": "Hoard Hauler",
+          "set": "snc",
+          "scryfallId": "8c58dd56-0bbb-4b2b-95b3-6b2a7da9eabd"
+        },
+        {
+          "name": "Magmatic Galleon",
+          "set": "lci",
+          "scryfallId": "3ba4238b-e7fb-4859-87e4-c192e7e6c047"
+        }
+      ],
+      "g": [
+        {
+          "name": "Dodgy Jalopy",
+          "set": "ncc",
+          "scryfallId": "330cae18-9b9a-4ec9-a4c6-83bbf42f1f70"
+        }
+      ],
+      "c": [
+        {
+          "name": "Reckoner Bankbuster",
+          "set": "neo",
+          "scryfallId": "8c5d9a22-0111-40ba-8d9e-a36bd84a39c3"
+        },
+        {
+          "name": "Rolling Hamsphere",
+          "set": "blc",
+          "scryfallId": "58655918-b34f-4c50-aef9-6a7b10c60aee"
+        }
+      ],
+      "m": [
+        {
+          "name": "Kylox's Voltstrider",
+          "set": "mkm",
+          "scryfallId": "7b524c71-c2ac-4a08-8ab7-27b1c232a359"
+        },
+        {
+          "name": "Shorikai, Genesis Engine",
+          "set": "nec",
+          "scryfallId": "0347cf84-42f5-4674-99de-619b0ae51d62"
+        }
+      ]
+    }
+  },
   "fullart": {
     "note": "ZNR showcase (hedron) frame — confirm the thumbnail shows the hedron treatment.",
     "confirm": true,

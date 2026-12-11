@@ -65,6 +65,14 @@ const ALLOWLIST: Record<string, string> = {
   // stays m15pw's verified default r (it leads m15pwtall/r too).
   "m15pw/r#0":
     "verified default (curated); Chandra, Torch of Defiance KLD #110 prints four rows on the tall box, so it resolves to m15pwtall (planeswalker/tall/2015) — whose r it references too",
+  // The extended-art frame's colourless artifact (TODO 4.5f): NEO #497
+  // Mechtitan Core is an extended-art Vehicle — since the extended-art
+  // Vehicle frame it resolves there (`extendedart/vehicle`), and it stays
+  // extendedart/c's second reference (the silver artifact bars and box it
+  // was picked for are the same pixels; c#0 BRO The Stasis Coffin resolves
+  // to extendedart).
+  "extendedart/c#1":
+    "verified reference; NEO #497 Mechtitan Core is an extended-art Vehicle, so it resolves to extendedartvehicle (extendedart/vehicle, TODO 4.5f) — its silver artifact bars and box are extendedart's own; c#0 resolves to extendedart",
   "m15devoid/c#0":
     "verified default; no colourless devoid printing exists, so the row is referenced to BFZ's colourless Eldrazi frame (Kozilek's Channeler BFZ #10)",
   // The 2022 design's one printed left-disc Wastes is FIN #309, in the

@@ -380,7 +380,9 @@ describe("pairMasterLayers — the pair masters, over the verified masters' file
       }
       // (…and its Vehicle's extended-art dress, a 4.25 follow-up: the split
       // over the pack's bronze frame — tests/unit/creator/ub-extended-vehicle-frame.test.ts.)
-      if (template === "extendedartubland" || template === "extendedartubvehicle") {
+      // (…and the regular extended-art Vehicle, TODO 4.5f: the same split
+      // over the extended pack's bronze frame — tests/unit/creator/extended-vehicle-frame.test.ts.)
+      if (template === "extendedartubland" || template === "extendedartubvehicle" || template === "extendedartvehicle") {
         expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs]);
         continue;
       }
