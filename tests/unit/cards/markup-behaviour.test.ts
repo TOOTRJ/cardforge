@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { withMarkupTwins, withMarkupTwinsUpdate } from "@/lib/cards/markup-twins";
+import { drawnBackTypeLine } from "@/lib/cards/markup-card";
+import { LITERAL_STAR, stripTextMarkup } from "@/lib/cards/text-markup";
 import { buildTypeLine, buildTypeLineMarkup, typeLineWords, showsPowerToughness } from "@/lib/cards/card-display";
 import {
   resolvePrintedTypes,
@@ -81,6 +83,18 @@ describe("the type line's words never hold a star", () => {
     expect(buildTypeLineMarkup({ ...face, printedSubtypes: "Human *Wizard*" })).toBe("*Legendary* Creature — Human *Wizard*");
     // A stale subtypes twin is never drawn.
     expect(buildTypeLineMarkup({ ...face, printedSubtypes: "*Elf* Wizard" })).toBe("*Legendary* Creature — Human Wizard");
+  });
+
+  it("the behavioural columns carry NO markup: a stored `*Goblin*` subtype or `*Legendary*` supertype word prints its stars", () => {
+    const literal = (text: string) => text.replaceAll("*", LITERAL_STAR);
+    const subtypes = { cardType: "creature" as const, supertype: null, printedTypes: null, subtypes: ["*Goblin*", "Warrior"] };
+    expect(buildTypeLineMarkup(subtypes)).toBe(literal("Creature — *Goblin* Warrior"));
+    expect(stripTextMarkup(buildTypeLineMarkup(subtypes))).toBe(buildTypeLine(subtypes));
+    const supertype = { cardType: "creature" as const, supertype: "*Legendary*", printedTypes: null, subtypes: ["Elf"] };
+    expect(buildTypeLineMarkup(supertype)).toBe(literal("*Legendary* Creature — Elf"));
+    expect(stripTextMarkup(buildTypeLineMarkup(supertype))).toBe(buildTypeLine(supertype));
+    // The back face's line likewise.
+    expect(drawnBackTypeLine({ card_type: "creature", supertype: "*Snow*", subtypes: ["*Elf*"], printed_types: null } as never)).toBe(literal("*Snow* Creature — *Elf*"));
   });
 
   it("the Types field's derivations read the words, and a rewritten word keeps its stars", () => {
@@ -187,17 +201,18 @@ describe("layout v81's card scope and the literal flag", () => {
     printed_subtypes: null,
   };
 
-  it("in scope: a twin, or an UNFLAGGED span in a rules area / the Types words", () => {
+  it("in scope: a display twin (the front's or the back's) — never a rules-area or Types-word span", () => {
     expect(italicTextChanged(row)).toBe(false);
-    expect(italicTextChanged({ ...row, rules_text: "Flying" })).toBe(false);
-    expect(italicTextChanged({ ...row, rules_text: "*/*" })).toBe(false);
-    expect(italicTextChanged({ ...row, rules_text: "*Flying*" })).toBe(true);
-    expect(italicTextChanged({ ...row, printed_types: "*Legendary* Creature" })).toBe(true);
-    expect(italicTextChanged({ ...row, face_content: { v: 1, loyalty: { abilities: [{ cost: "+1", text: "*Draw*." }] } } })).toBe(true);
-    expect(italicTextChanged({ ...row, back_face: { title: "B", rules_text: "*x*" } })).toBe(true);
     expect(italicTextChanged({ ...row, title_markup: "*Black* Lotus" })).toBe(true);
+    expect(italicTextChanged({ ...row, printed_subtypes: "*Elf* Warrior" })).toBe(true);
     expect(italicTextChanged({ ...row, back_face: { title: "B", title_markup: "*B*" } })).toBe(true);
-    // Flagged by migration 0219: draws as it did.
+    expect(italicTextChanged({ ...row, back_face: { title: "B", printed_subtypes: "*Elf*" } })).toBe(true);
+    // A span the sweep must never draw italic on a stored card — flagged or
+    // (on a database 0219 has not reached yet) not.
+    expect(italicTextChanged({ ...row, rules_text: "*Flying*" })).toBe(false);
+    expect(italicTextChanged({ ...row, printed_types: "*Legendary* Creature" })).toBe(false);
+    expect(italicTextChanged({ ...row, face_content: { v: 1, loyalty: { abilities: [{ cost: "+1", text: "*Draw*." }] } } })).toBe(false);
+    expect(italicTextChanged({ ...row, back_face: { title: "B", rules_text: "*x*" } })).toBe(false);
     expect(italicTextChanged({ ...row, rules_text: "*Flying*", frame_style: { template: "m15", markup: "literal" } })).toBe(false);
     // A row without a column it reads: affected (can't judge).
     const { title_markup: _drop, ...without } = row;

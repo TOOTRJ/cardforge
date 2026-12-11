@@ -328,7 +328,7 @@ export function TypesField({
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5" data-testid={`types-field-${face}`}>
-      <FieldGroup label={label} helper={helper} error={error} aside={<MarkupButton kind="italic" onToggle={markup.toggle} />}>
+      <FieldGroup label={label} helper={helper} error={error} aside={(captionId) => <MarkupButton kind="italic" onToggle={markup.toggle} aria-describedby={captionId} />}>
         {(aria) => (
         <span className="flex min-w-0 items-stretch gap-2">
           {token ? (

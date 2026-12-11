@@ -39,7 +39,8 @@ describe("the bake's read on a database from before migration 0137", () => {
     const result = await selectBakeColumns(run);
     expect(run).toHaveBeenCalledTimes(2);
     expect(run).toHaveBeenLastCalledWith(bakeSelectColumnsWithout0137());
-    expect(result).toEqual({ data: [{ id: "a" }], error: null });
+    // The dropped column handed on as NULL (an absent one reads "affected" to every scope).
+    expect(result).toEqual({ data: [{ id: "a", printed_types: null }], error: null });
   });
 
   it("…and the same for the nickname (migration 0141, TODO 6.3), one column at a time", async () => {
@@ -50,7 +51,7 @@ describe("the bake's read on a database from before migration 0137", () => {
     const before0141 = vi.fn(async (columns: string) =>
       columns.split(", ").includes("nickname") ? { data: null, error: NICK } : { data: [{ id: "a" }], error: null },
     );
-    expect(await selectBakeColumns(before0141)).toEqual({ data: [{ id: "a" }], error: null });
+    expect(await selectBakeColumns(before0141)).toEqual({ data: [{ id: "a", nickname: null }], error: null });
     expect(before0141).toHaveBeenCalledTimes(2);
     expect(before0141.mock.calls[1]![0].split(", ")).toEqual(BAKE_SELECT_COLUMNS.split(/,\s*/).filter((c) => c !== "nickname"));
     // …and from before 0137 too: both dropped, each once.
@@ -60,7 +61,7 @@ describe("the bake's read on a database from before migration 0137", () => {
       if (list.includes("printed_types")) return { data: null, error: MISSING };
       return { data: [{ id: "b" }], error: null };
     });
-    expect(await selectBakeColumns(before0137)).toEqual({ data: [{ id: "b" }], error: null });
+    expect(await selectBakeColumns(before0137)).toEqual({ data: [{ id: "b", nickname: null, printed_types: null }], error: null });
     expect(before0137).toHaveBeenCalledTimes(3);
   });
 

@@ -19,6 +19,7 @@ import { reconcileUserSpends } from "@/lib/billing/credit-reconcile";
 import { isBillingEnabled } from "@/lib/billing/flags";
 import { rateLimitedResponse } from "@/lib/api/responses";
 import { listDeckCards } from "@/lib/decks/queries";
+import { stripTextMarkup } from "@/lib/cards/text-markup";
 import { countsTowardDeckStats } from "@/lib/decks/analytics";
 import { isDeckFormat } from "@/types/deck";
 import { checkToolAccess } from "@/lib/tools/queries";
@@ -145,8 +146,9 @@ export async function POST(request: Request) {
           board: entry.board,
           typeLine: entry.type_line ?? null,
           // A PipGlyph card's own words (an unchanged import's are its
-          // printing's — still what the card says).
-          rulesText: card?.rules_text ?? null,
+          // printing's — still what the card says), as printed: an italic
+          // span's stars dropped (lib/cards/text-markup.ts).
+          rulesText: stripTextMarkup(card?.rules_text) ?? null,
         })),
       }),
     );

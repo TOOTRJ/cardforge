@@ -71,6 +71,7 @@ import {
   splitPipRuns,
 } from "@/lib/cards/pip-runs";
 import { toggleMarkup } from "@/lib/cards/text-markup";
+import { selectionAfterRewrite, type SavedSelection } from "@/lib/creator/selection-map";
 import { cn } from "@/lib/utils";
 
 export type PipTextEditorHandle = {
@@ -630,9 +631,11 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
     });
     // The edit about to happen: the caret it starts at and its run.
     const pendingRef = useRef<{ caret: number | null; group: EditGroup | null }>({ caret: null, group: null });
-    // The last selection inside the box (value offsets): what the toolbar's
-    // Italic button acts on when the focus has moved to it (a keyboard).
-    const lastSelectionRef = useRef<{ start: number; end: number } | null>(null);
+    // The last selection inside the box (value offsets, with the value they
+    // were taken in): what the toolbar's Italic button acts on when the focus
+    // has moved to it (a keyboard) — read through whatever the box's blur
+    // rewrote meanwhile (print typography: lib/creator/selection-map.ts).
+    const lastSelectionRef = useRef<SavedSelection | null>(null);
     const noteEdit = useCallback((group: EditGroup | null = null) => {
       const root = rootRef.current;
       if (!root) return;
@@ -750,7 +753,11 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
       const root = rootRef.current;
       if (!root) return;
       const value = latestRef.current;
-      const at = selectionOffsets(root) ?? lastSelectionRef.current ?? { start: value.length, end: value.length };
+      const remembered = lastSelectionRef.current ? selectionAfterRewrite(lastSelectionRef.current, value) : null;
+      const at =
+        (document.activeElement === root ? selectionOffsets(root) : null) ??
+        remembered ??
+        selectionOffsets(root) ?? { start: value.length, end: value.length };
       const next = toggleMarkup(value, Math.min(at.start, value.length), Math.min(at.end, value.length));
       if (document.activeElement !== root) root.focus();
       if (next.value !== value) {
@@ -764,7 +771,7 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
         latestRef.current = next.value;
       }
       selectOffsets(root, next.start, next.end);
-      lastSelectionRef.current = { start: next.start, end: next.end };
+      lastSelectionRef.current = { value: next.value, start: next.start, end: next.end };
       if (next.value !== value) onChangeRef.current(next.value);
     }, []);
 
@@ -867,7 +874,10 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
         liftCaretOutOfPip(root);
         // (Remembered only while the box has the focus: a selection elsewhere
         // never replaces the one the Italic button should act on.)
-        if (document.activeElement === root) lastSelectionRef.current = selectionOffsets(root) ?? lastSelectionRef.current;
+        if (document.activeElement === root) {
+          const at = selectionOffsets(root);
+          if (at) lastSelectionRef.current = { value: latestRef.current, start: at.start, end: at.end };
+        }
       };
       document.addEventListener("selectionchange", onSelectionChange);
       return () => document.removeEventListener("selectionchange", onSelectionChange);

@@ -24,8 +24,12 @@
 //   `*/*`, `X * Y`, `**` and `*—*` print as typed. A `{…}` symbol counts as
 //   a letter (it is a word of the card) and its insides are never read: the
 //   star of an owner's symbol (`{*ABC}`) is no delimiter, and a span round a
-//   symbol keeps it a symbol. Flavour keeps v71's grammar exactly (no letter
-//   rule, no symbols — its lines draw none): no stored flavour moves.
+//   symbol keeps it a symbol. So does `~` (the card's name, drawn as words —
+//   lib/cards/self-name.ts): `*~*` is a span. Its "space" is ONE explicit
+//   class, MARKUP_SPACE_CLASS, read the same by the database (JS's `\s` and
+//   a locale's `[[:space:]]` disagree — U+0085, the no-break spaces).
+//   Flavour keeps v71's grammar exactly (no letter rule, no symbols, `\s` —
+//   its lines draw none): no stored flavour moves.
 //
 //   Print typography's leading `* ` bullet (lib/validation/print-
 //   typography.ts) never opens a span — a space follows its star.
@@ -69,11 +73,28 @@ export function literalStars<T extends string | null | undefined>(text: T): T {
   return text.replace(/\{[^}\n]+\}|\*/g, (m) => (m === "*" ? LITERAL_STAR : m)) as T;
 }
 
-/** Flavour's span (v71). */
+/**
+ * The grammar's spaces (every field but flavour), as a regex CLASS BODY both
+ * JavaScript and PostgreSQL read character for character: JS's `\s` and
+ * NEL (U+0085). Never `\s` or `[[:space:]]` there — the database's locale
+ * counts NEL as a space and JS does not, and some locales leave the no-break
+ * spaces out: a text one side read as a span and the other not (TS and SQL
+ * would flag and draw two different cards). Only escapes both dialects read
+ * (`\t \n \v \f \r`, `\uXXXX`, ranges); tests/unit/cards/text-markup.test.ts
+ * holds it to its character set and the migration to its spelling.
+ */
+export const MARKUP_SPACE_CLASS =
+  "\\t\\n\\v\\f\\r \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff";
+
+/** Flavour's span (v71 — its own grammar, `\s` and all; untouched). */
 const FLAVOR_SPAN = /\*([^\s*](?:[^*\n]*[^\s*])?)\*/g;
-/** Every other field's: the same pair, holding a letter or a digit. Read on
- *  the line with each `{…}` masked (maskSymbols). */
-const TEXT_SPAN = /\*(?=[^*\n]*[\p{L}\p{Nd}])([^\s*](?:[^*\n]*[^\s*])?)\*/gu;
+/** Every other field's: the same pair, holding a letter, a digit or `~`,
+ *  its edges no space of MARKUP_SPACE_CLASS. Read on the line with each
+ *  `{…}` masked (maskSymbols). */
+const TEXT_SPAN = new RegExp(
+  `\\*(?=[^*\\n]*[\\p{L}\\p{Nd}~])([^${MARKUP_SPACE_CLASS}*](?:[^*\\n]*[^${MARKUP_SPACE_CLASS}*])?)\\*`,
+  "gu",
+);
 /** A `{…}` symbol on one line (the rules tokenizer's, per line). */
 const SYMBOL = /\{[^}\n]+\}/g;
 
@@ -181,7 +202,9 @@ export function plainText<T extends string | null | undefined>(text: T, field: M
  * never drawn and never saved.
  */
 export function twinMarkup(twin: string | null | undefined, plain: string | null | undefined): string | null {
-  if (!twin || !hasTextMarkup(twin)) return null;
+  // LITERAL_STAR is the renderers' escape, never stored: a twin holding one
+  // strips to a `*` the database's CHECK (0219) cannot see as a star.
+  if (!twin || twin.includes(LITERAL_STAR) || !hasTextMarkup(twin)) return null;
   return stripTextMarkup(twin).trim() === (plain ?? "").trim() ? twin.trim() : null;
 }
 
@@ -194,21 +217,24 @@ export function splitTwin(typed: string): { plain: string; markup: string | null
 
 // ---------------------------------------------------------------------------
 // The SQL twin — migration 0219. A text holds a span when, line by line with
-// every `{…}` masked to `{x}` (a letter), this regex finds one. The POSIX
-// classes are the database's UTF-8 locale's: `[[:alnum:]]` holds every
-// Unicode letter and decimal digit (a superset of `[\p{L}\p{Nd}]`) and
-// `[[:space:]]` every space `\s` holds but the no-break space U+00A0 on
-// some locales — either way the SQL finds AT LEAST the spans this module
-// does, so a flag can only be read wider, never miss a card whose look would
-// change. tests/unit/cards/text-markup.test.ts holds the two together and
-// to the migration's text.
+// every `{…}` masked to `{x}` (a letter), this regex finds one. Its spaces
+// are MARKUP_SPACE_CLASS, the very characters the TS grammar reads (read on
+// PostgreSQL over the whole BMP, 2026-12-11: the same 26). Its letters are
+// the database's UTF-8 locale's `[[:alnum:]]` (plus `~`): PostgreSQL has no
+// `\p{L}`, and the locale's class is the letters and decimal digits of ITS
+// Unicode version — en_US.UTF-8 on the local stack, read over the BMP:
+// exactly `[\p{L}\p{Nd}]` but for 16 letters Unicode 16 (2024) added. A
+// span whose only letters are such is the one text the SQL reads
+// differently (it is not flagged): none on a card.
+// tests/unit/cards/text-markup.test.ts holds the two together and to the
+// migration's text.
 // ---------------------------------------------------------------------------
 
 export const TEXT_MARKUP_SQL = {
   /** regexp_replace(<text>, symbol, '{x}', 'g') — every symbol a letter. */
   symbol: "\\{[^}\\n]+\\}",
   /** <masked text> ~ span. */
-  span: "\\*(?=[^*\\n]*[[:alnum:]])[^[:space:]*]([^*\\n]*[^[:space:]*])?\\*",
+  span: `\\*(?=[^*\\n]*[[:alnum:]~])[^${MARKUP_SPACE_CLASS}*]([^*\\n]*[^${MARKUP_SPACE_CLASS}*])?\\*`,
 } as const;
 
 /** The Name / Upright / Italic buttons' and the shortcut's toggle on a text
@@ -231,6 +257,13 @@ export type MarkupToggle = { value: string; start: number; end: number };
  * The selection afterwards covers the same words (inside the new stars), so
  * a second press undoes the first.
  */
+/** A line's list mark: the "• " of a mode, or the "- " / "* " print
+ *  typography turns into one. Never inside a span — the rules layout lays a
+ *  mode out by its PLAIN bullet (lib/cards/rules-layout.ts isBulletRun: the
+ *  12 px before it, its hanging indent), so the I button leaves it outside
+ *  the stars, as it leaves a selection's edge spaces. */
+const LIST_MARK = /^[•*-] /;
+
 export function toggleMarkup(value: string, start: number, end: number, field: MarkupField = "text"): MarkupToggle {
   const from = Math.max(0, Math.min(start, end, value.length));
   const to = Math.min(value.length, Math.max(start, end, 0));
@@ -252,7 +285,9 @@ export function toggleMarkup(value: string, start: number, end: number, field: M
     const symbols: Array<[number, number]> = [];
     for (const m of line.matchAll(SYMBOL)) symbols.push([m.index ?? 0, (m.index ?? 0) + m[0].length]);
     const out = new Set<number>();
+    const marked = LIST_MARK.test(mask.text);
     mask.rawIndex.forEach((raw, i) => {
+      if (i === 0 && marked) return;
       const sym = symbols.find(([s, e]) => raw >= s && raw < e);
       const [s, e] = sym ?? [raw, raw + 1];
       if (base + e > from && base + s < to && !/\s/.test(mask.text[i])) out.add(i);
@@ -264,7 +299,13 @@ export function toggleMarkup(value: string, start: number, end: number, field: M
   const style = !all.every(Boolean);
 
   // Each line written back; where each picked character lands.
-  const written = masks.map((mask, li) => writeLine(mask.text, mask.styled.map((on, i) => (picked[li].has(i) ? style : on))));
+  // (A toggled line's list mark is written unstyled, whatever it was.)
+  const written = masks.map((mask, li) =>
+    writeLine(
+      mask.text,
+      mask.styled.map((on, i) => (i === 0 && picked[li].size > 0 && LIST_MARK.test(mask.text) ? false : picked[li].has(i) ? style : on)),
+    ),
+  );
   let first = -1;
   let last = -1;
   let base = 0;

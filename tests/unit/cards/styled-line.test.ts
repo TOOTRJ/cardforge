@@ -17,7 +17,7 @@ import { TYPE_FACES } from "@/lib/cards/type-faces";
 import { fitTitleBand, titleBandRoomPct } from "@/lib/cards/title-band";
 import { bandMarkupOptions, fitTypeLineBand, secondFaceLineSizes } from "@/lib/cards/render-tiers";
 import { getFrameProfile } from "@/lib/cards/template-layout";
-import { fitNicknameLine } from "@/lib/cards/nickname";
+import { fitNicknameLine, resolveNickname } from "@/lib/cards/nickname";
 import { smallCapsStyledExtraEm, smallCapsStyledRuns, smallCapsWidthEm } from "@/lib/cards/small-caps";
 import { computeDisplayKerning, renderDisplayKerningModule } from "@/scripts/lib/font-metrics.mjs";
 
@@ -143,21 +143,51 @@ describe("the fits count the lean", () => {
     expect(styled.sizePct).toBeLessThan(plain.sizePct);
   });
 
-  it("the type line before the set symbol, a second face's bars, the nickname plate and a small-caps name do the same", () => {
-    const line = "Legendary Creature — Human Soldier Wizard Advisor Warrior";
-    const plainType = fitTypeLineBand({ layout: m15, text: line, symbolWidthPct: 0.06 });
-    const styledType = fitTypeLineBand({ layout: m15, text: line, symbolWidthPct: 0.06, segments: bandSegments(`${line.slice(0, -7)}*Warrior*`) });
-    expect(styledType.sizePct).toBeLessThanOrEqual(plainType.sizePct);
+  /** A name (or line) `stem` + a's, e's and o's whose PLAIN fit keeps the
+   *  base size and whose STYLED one — the whole text in a span — does not:
+   *  the lean (or the roman face) alone takes it past its room. */
+  const NARROW = ["i", "l", "t", "r", "f", "e", "o"];
+  const TAILS = ["", ...NARROW, ...NARROW.flatMap((x) => NARROW.map((y) => x + y)), ...NARROW.flatMap((x) => NARROW.flatMap((y) => NARROW.map((z) => x + y + z)))];
+  const justFitting = (stem: string, plain: (t: string) => number, styled: (t: string) => number) => {
+    const base = plain(stem);
+    for (let a = 0; a < 90; a += 1) {
+      for (const tail of TAILS) {
+        const t = `${stem}${"a".repeat(a)}${tail}`;
+        if (plain(t) === base && styled(t) < base) return { t, base };
+      }
+    }
+    throw new Error(`no text from "${stem}" just fits`);
+  };
 
+  it("the type line before the set symbol counts the lean (fitTypeLineBand)", () => {
+    const plain = (t: string) => fitTypeLineBand({ layout: m15, text: t, symbolWidthPct: 0.06 }).sizePct;
+    const styled = (t: string) => fitTypeLineBand({ layout: m15, text: t, symbolWidthPct: 0.06, segments: bandSegments(`*${t}*`) }).sizePct;
+    const { t, base } = justFitting("Legendary Creature — Human A", plain, styled);
+    expect(plain(t)).toBe(base);
+    expect(styled(t)).toBeLessThan(base);
+  });
+
+  it("a second face's bars count it (secondFaceLineSizes)", () => {
     const aftermath = getFrameProfile("aftermath").secondFace!;
-    const base = { slot: aftermath, name: "Stomp the Ground Beneath", typeLine: "Sorcery", cost: "{1}{R}" };
-    expect(secondFaceLineSizes({ ...base, nameSegments: bandSegments("Stomp the Ground *Beneath*") }).titleSizePct).toBeLessThanOrEqual(
-      secondFaceLineSizes(base).titleSizePct,
-    );
+    const sizes = (t: string, styledName: boolean) =>
+      secondFaceLineSizes({ slot: aftermath, name: t, typeLine: "Sorcery", cost: "{1}{R}", nameSegments: styledName ? bandSegments(`*${t}*`) : null }).titleSizePct;
+    const { t, base } = justFitting("Stomp A", (x) => sizes(x, false), (x) => sizes(x, true));
+    expect(sizes(t, true)).toBeLessThan(base);
+  });
 
-    const name = "Sisay, Captain of the Endless Weatherlight Skies and Beyond";
-    expect(fitNicknameLine(name, bandSegments(`*${name}*`)).sizePct).toBeLessThanOrEqual(fitNicknameLine(name).sizePct);
+  it("the nickname plate's italic name counts its roman span (fitNicknameLine, resolveNickname)", () => {
+    const plain = (t: string) => fitNicknameLine(t).sizePct;
+    const styled = (t: string) => fitNicknameLine(t, bandSegments(`*${t}*`)).sizePct;
+    const { t, base } = justFitting("Sisay, Captain of the Endless Weatherlight A", plain, styled);
+    expect(styled(t)).toBeLessThan(base);
+    // resolveNickname fits the plate's line with the name's markup.
+    const at = (segments: ReturnType<typeof bandSegments>) =>
+      resolveNickname(m15, "The Verdant Sovereign", t, "g", null, segments)?.line.sizePct;
+    expect(at(null)).toBe(base);
+    expect(at(bandSegments(`*${t}*`))).toBeLessThan(base);
+  });
 
+  it("a small-caps name's runs: styled letters marked, the lean counted", () => {
     const caps = { smallCapEm: 0.78 };
     const runs = smallCapsStyledRuns(bandSegments("*Trea*sure")!, caps);
     expect(runs.map((r) => [r.text, Boolean(r.styled)])).toEqual([
@@ -165,7 +195,9 @@ describe("the fits count the lean", () => {
       ["REA", true],
       ["SURE", false],
     ]);
-    expect(smallCapsStyledExtraEm(bandSegments("Trea*sure*")!, caps)).toBeGreaterThan(0);
+    // Ending slanted, the line is wider by its lean at least.
+    expect(smallCapsStyledExtraEm(bandSegments("Trea*sure*")!, caps)).toBeGreaterThanOrEqual(SLANT_TAN * TYPE_FACES.display.ascentEm * 0.78 - 1e-9);
+    expect(smallCapsStyledExtraEm([{ text: "Treasure", styled: false }], caps)).toBe(0);
     expect(smallCapsWidthEm("Treasure", caps)).toBeGreaterThan(0);
   });
 });

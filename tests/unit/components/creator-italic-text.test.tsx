@@ -242,6 +242,18 @@ describe("the rules toolbar's Italic, and Ctrl+I in a rules area", () => {
     expect(italic!.getAttribute("aria-keyshortcuts")).toBe("Control+I Meta+I");
     // At the end of the row of words (before the keywords' fold).
     expect(italic!.parentElement!.lastElementChild).toBe(italic);
+    // Described by the field it acts on (a step holds several Italics).
+    expect(document.getElementById(italic!.getAttribute("aria-describedby") ?? "")?.textContent).toBe("Rules text");
+  });
+
+  it("every Italic on a step says which field it acts on (its caption describes it)", async () => {
+    renderForm("edit", savedCard());
+    const described = screen
+      .getAllByRole("button", { name: "Italic" })
+      .map((b) => document.getElementById(b.getAttribute("aria-describedby") ?? "")?.textContent?.trim());
+    expect(described.length).toBeGreaterThan(1);
+    expect(described.every(Boolean)).toBe(true);
+    expect(new Set(described).size).toBe(described.length);
   });
 
   it("with nothing selected, inserts ** in the rules text", async () => {
@@ -267,6 +279,50 @@ describe("the flavour's Upright button", () => {
       fireEvent.click(upright);
     });
     expect(typedInto("flavor_text")).toBe("Hold *the* line.");
+  });
+});
+
+describe("a keyboard reaches the I button with Tab: the field's blur sets its text as print does first", () => {
+  /** Tab from the field to `button`: the field blurs (its typography runs), the button takes the focus. */
+  const tabTo = async (from: HTMLElement, button: HTMLElement) => {
+    await act(async () => {
+      fireEvent.blur(from, { relatedTarget: button });
+      fireEvent.focusOut(from, { relatedTarget: button });
+      button.focus();
+    });
+  };
+
+  it("the Name field: the words selected before the blur are the ones wrapped", async () => {
+    renderForm("edit", savedCard());
+    await type("title", "Kesh's Ember -- Warden");
+    const input = field("title") as HTMLInputElement;
+    input.focus();
+    input.setSelectionRange(16, 22);
+    const italic = screen.getAllByRole("button", { name: "Italic" })[0];
+    await tabTo(input, italic);
+    // The blur set the apostrophe and the dash as print does (one shorter).
+    expect(typedInto("title")).toBe("Kesh’s Ember — Warden");
+    await act(async () => {
+      fireEvent.click(italic);
+    });
+    expect(typedInto("title")).toBe("Kesh’s Ember — *Warden*");
+  });
+
+  it("the flavour (the form's own blur conversion): the selected words, never `**` at the end", async () => {
+    renderForm("edit", savedCard({ flavor_text: "" }));
+    await goTo("Text & stats");
+    await type("flavor_text", 'Hold the "line" -- always.');
+    const area = field("flavor_text") as HTMLTextAreaElement;
+    area.focus();
+    // "-- always" (the dash typed as two hyphens, the period left out).
+    area.setSelectionRange(16, 25);
+    const upright = screen.getByRole("button", { name: "Upright" });
+    await tabTo(area, upright);
+    expect(typedInto("flavor_text")).toBe("Hold the “line” — always.");
+    await act(async () => {
+      fireEvent.click(upright);
+    });
+    expect(typedInto("flavor_text")).toBe("Hold the “line” *— always*.");
   });
 });
 

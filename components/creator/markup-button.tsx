@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, type KeyboardEvent, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type KeyboardEvent, type RefObject } from "react";
 import { toggleMarkup, type MarkupField } from "@/lib/cards/text-markup";
+import { selectionAfterRewrite, type SavedSelection } from "@/lib/creator/selection-map";
 import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
@@ -86,25 +87,95 @@ export function MarkupButton({
 }
 
 /**
+ * `from` → `to` in a plain field as ONE edit of the browser's (the changed
+ * middle selected, then insertText / delete), so Ctrl / ⌘ Z takes it back as
+ * it takes back typing; the field's onChange hears it as it hears typing.
+ * False where the browser can't (no execCommand, or the field did not end up
+ * holding `to`): the caller writes the value itself — undo then skips it.
+ */
+function insertWithUndo(el: HTMLInputElement | HTMLTextAreaElement, from: string, to: string): boolean {
+  if (typeof document === "undefined" || typeof document.execCommand !== "function" || el.value !== from) return false;
+  let head = 0;
+  while (head < from.length && head < to.length && from[head] === to[head]) head += 1;
+  let tail = 0;
+  while (tail < from.length - head && tail < to.length - head && from[from.length - 1 - tail] === to[to.length - 1 - tail]) tail += 1;
+  const middle = to.slice(head, to.length - tail);
+  try {
+    if (document.activeElement !== el) el.focus();
+    el.setSelectionRange(head, from.length - tail);
+    const done = middle ? document.execCommand("insertText", false, middle) : document.execCommand("delete");
+    return done && el.value === to;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The toggle for a plain <input> / <textarea> field: reads the field's
- * selection (kept by the element while the button has the focus), writes the
- * new value through `write` — the field's own setter — then gives the field
- * the focus back with the same words selected. `field`: "flavor" reads
- * flavour's grammar.
+ * selection, writes the new value through `write` — the field's own setter —
+ * then gives the field the focus back with the same words selected.
+ * `field`: "flavor" reads flavour's grammar.
+ *
+ * A mouse press never takes the focus (the button cancels its mousedown), so
+ * the field's own selection is read. A KEYBOARD reaches the button with Tab:
+ * the field blurs first, and its blur may rewrite the value as print sets it
+ * (the form's typography, a field's own, the Types field's tidy) — the
+ * element's selection collapses with it. So the hook keeps the selection the
+ * field had as it lost the focus: NATIVE listeners on the field itself,
+ * which run before every React onBlur (React hears `focusout` at its root,
+ * after the field) and so before any rewrite — once per focus (a second blur
+ * without a focus between never replaces it) — and a press while the field
+ * is not focused reads it through the rewrite (lib/creator/selection-map.ts).
  */
 export function useMarkupField(
   ref: RefObject<HTMLInputElement | HTMLTextAreaElement | null>,
   read: () => string,
   write: (next: string) => void,
   field: MarkupField = "text",
-): { toggle: () => void; onKeyDown: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void } {
+): {
+  toggle: () => void;
+  onKeyDown: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+} {
+  const saved = useRef<SavedSelection | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let focused = document.activeElement === el;
+    const onFocus = () => {
+      if (focused) return;
+      focused = true;
+      saved.current = null;
+    };
+    const onBlur = () => {
+      if (!focused || el.selectionStart == null) return;
+      focused = false;
+      saved.current = { value: el.value, start: el.selectionStart, end: el.selectionEnd ?? el.selectionStart };
+    };
+    // Both of each pair, whichever comes first: a browser sends `blur`
+    // before `focusout`, a test library the other way round — and React's
+    // onBlur hears `focusout` only where it reaches the root, after this.
+    const events: Array<[string, () => void]> = [
+      ["focus", onFocus],
+      ["focusin", onFocus],
+      ["blur", onBlur],
+      ["focusout", onBlur],
+    ];
+    for (const [type, listener] of events) el.addEventListener(type, listener);
+    return () => {
+      for (const [type, listener] of events) el.removeEventListener(type, listener);
+    };
+  }, [ref]);
   const toggle = useCallback(() => {
     const el = ref.current;
     const value = read();
-    const start = el?.selectionStart ?? value.length;
-    const end = el?.selectionEnd ?? start;
-    const next = toggleMarkup(value, start, end, field);
-    if (next.value !== value) write(next.value);
+    const away = Boolean(el) && typeof document !== "undefined" && document.activeElement !== el && saved.current !== null;
+    const at = away
+      ? selectionAfterRewrite(saved.current!, value)
+      : { start: el?.selectionStart ?? value.length, end: el?.selectionEnd ?? el?.selectionStart ?? value.length };
+    const next = toggleMarkup(value, at.start, at.end, field);
+    // Through the browser's own editing where it can (the field's native
+    // undo then takes the wrap back); the field's setter otherwise.
+    if (next.value !== value && !(el && insertWithUndo(el, value, next.value))) write(next.value);
     // After the write has reached the element (a controlled value renders
     // first): the focus back, the same words selected.
     const restore = () => {
@@ -117,6 +188,7 @@ export function useMarkupField(
         // (An input type that has no selection: nothing to restore.)
       }
     };
+    saved.current = null;
     restore();
     if (typeof window !== "undefined") window.requestAnimationFrame?.(restore);
   }, [ref, read, write, field]);

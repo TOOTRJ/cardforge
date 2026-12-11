@@ -27,6 +27,7 @@ import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note
 import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { PipTextEditor, type PipTextEditorHandle } from "@/components/creator/pip-text-editor";
+import { useFocusedBox } from "@/components/creator/use-focused-box";
 import { FieldGroup, inputClass, textareaClass, useFaceLabel } from "@/components/creator/field-group";
 import { parseSubtypes } from "@/lib/creator/card-fields";
 import type { FormValues } from "@/lib/creator/form-types";
@@ -57,6 +58,8 @@ type LevelerEditorProps = {
 };
 
 export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorProps) {
+  // The toolbar acts on the box the maker was last in (the top band first).
+  const boxes = useFocusedBox(onInsertSymbol);
   const {
     control,
     setValue,
@@ -170,14 +173,14 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
       <FieldGroup kind="control" label="Rules text — top band" error={error} helper={LEVELER_TOP_BAND_HELP}>
         {(aria) => (
           <div className="flex flex-col gap-2">
-            <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReferenceFor(cardType, parseSubtypes(subtypesText ?? ""))} />
+            <RulesSymbolToolbar onInsert={boxes.insert} selfReference={selfReferenceFor(cardType, parseSubtypes(subtypesText ?? ""))} />
             {/* A card stored with a literal ~ (TODO 6.2): the switch here too. */}
             <SelfNameLiteralNote texts={[rulesText]} />
             <MarkupLiteralNote texts={[rulesText]} />
             <PipTextEditor
-              ref={(handle) => {
+              {...boxes.box("intro", (handle) => {
                 rulesTextRef.current = handle;
-              }}
+              })}
               name="leveler_intro"
               value={rows.intro}
               onChange={(next) => {
@@ -301,6 +304,7 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
               </label>
             </div>
             <PipTextEditor
+              {...boxes.box(`level-${i}`)}
               name={`leveler_level_${i}`}
               value={level.text}
               onChange={(next) => {

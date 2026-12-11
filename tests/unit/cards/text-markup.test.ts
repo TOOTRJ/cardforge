@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  MARKUP_SPACE_CLASS,
   LITERAL_STAR,
   TEXT_MARKUP_SQL,
   hasTextMarkup,
@@ -16,6 +17,7 @@ import {
 } from "@/lib/cards/text-markup";
 import { flavorSegments, hasFlavorMarkup, stripFlavorMarkup } from "@/lib/cards/flavor-markup";
 import { printTypography } from "@/lib/validation/print-typography";
+import { tokenizeRulesText } from "@/lib/cards/rules-text";
 
 // ---------------------------------------------------------------------------
 // Italic text's ONE grammar (lib/cards/text-markup.ts): flavour's v71 pair,
@@ -112,6 +114,14 @@ describe("display twins — stored and drawn only while live", () => {
     expect(twinMarkup(null, "Sisay")).toBe(null);
   });
 
+  it("twinMarkup refuses the renderers' private star: it strips to a `*` the database's CHECK cannot see", () => {
+    const twin = `*Sisay*${LITERAL_STAR}`;
+    // (It would strip to the name — and the CHECK would refuse the row, 23514.)
+    expect(stripTextMarkup(twin)).toBe("Sisay*");
+    expect(twinMarkup(twin, "Sisay*")).toBe(null);
+    expect(splitTwin(`*Sisay*${LITERAL_STAR}`).markup).toBe(null);
+  });
+
   it("splitTwin: what the Name field writes", () => {
     expect(splitTwin("*Black* Lotus")).toEqual({ plain: "Black Lotus", markup: "*Black* Lotus" });
     expect(splitTwin("Black Lotus")).toEqual({ plain: "Black Lotus", markup: null });
@@ -157,12 +167,34 @@ describe("toggleMarkup — the I button and Ctrl / ⌘ I", () => {
   it("flavour reads its own grammar (the Upright button)", () => {
     expect(toggleMarkup("—Heroics", 1, 8, "flavor")).toEqual({ value: "—*Heroics*", start: 2, end: 9 });
   });
+
+  it("leaves a mode's list mark outside the stars — the layout lays the mode out by its plain bullet", () => {
+    const mode = "• Destroy target creature.";
+    const whole = t(mode, 0, mode.length);
+    expect(whole.value).toBe("• *Destroy target creature.*");
+    const [line] = tokenizeRulesText(whole.value);
+    expect(line[0]).toEqual({ t: "w", v: "•" });
+    // The typed marks print typography turns into the bullet, likewise.
+    expect(t("- Destroy it.", 0, 13).value).toBe("- *Destroy it.*");
+    expect(printTypography(t("- Destroy it.", 0, 13).value, "rules")).toBe("• *Destroy it.*");
+    expect(t("* Draw a card.", 0, 14).value).toBe("* *Draw a card.*");
+    // Pressed again: the words come back plain, the bullet as it was.
+    expect(t(whole.value, 0, whole.value.length).value).toBe(mode);
+    // A bullet a hand put inside a span comes out of it when the line is toggled.
+    expect(t("*• Destroy* it.", 3, 10).value).toBe("• Destroy it.");
+    // Across lines: each mode keeps its bullet.
+    expect(t("Choose one —\n• Draw.\n• Gain 2 life.", 13, 35).value).toBe("Choose one —\n• *Draw.*\n• *Gain 2 life.*");
+  });
 });
 
 // ---------------------------------------------------------------------------
-// The SQL twin (migration 0219): held to the TS grammar on a corpus. The
-// POSIX classes read as the database's UTF-8 locale reads them for these
-// samples ([[:alnum:]] ⊇ \p{L} ∪ \p{Nd}; [[:space:]] ≈ \s).
+// The SQL twin (migration 0219): held to the TS grammar on a corpus. Its
+// spaces are MARKUP_SPACE_CLASS — the SAME characters both dialects read
+// (never `\s` / `[[:space:]]`: a locale counts NEL and leaves out the
+// no-break spaces); its letters the locale's [[:alnum:]], read here as
+// \p{L} ∪ \p{Nd} (the database's Unicode version's: lib/cards/text-markup.ts).
+// PostgreSQL's reading of the space class was checked over the whole BMP on
+// the local stack (2026-12-11, the PR): the same 26 characters.
 // ---------------------------------------------------------------------------
 
 const MIGRATION = readFileSync(path.join(process.cwd(), "supabase/migrations/0219_italic_text.sql"), "utf8");
@@ -170,11 +202,8 @@ const MIGRATION = readFileSync(path.join(process.cwd(), "supabase/migrations/021
 /** The migration's predicate, run in JS: every symbol masked to `{x}`, then
  *  the span regex — POSIX classes translated. */
 function sqlPredicate(text: string): boolean {
-  const toJs = (posix: string) =>
-    new RegExp(
-      posix.replaceAll("[[:alnum:]]", "[\\p{L}\\p{Nd}]").replaceAll("[:space:]", "\\s").replaceAll("\\n", "\\n"),
-      "u",
-    );
+  // The one POSIX class translated; the space class is the same text in both.
+  const toJs = (posix: string) => new RegExp(posix.replaceAll("[[:alnum:]~]", "[\\p{L}\\p{Nd}~]"), "u");
   const masked = text.replace(new RegExp(TEXT_MARKUP_SQL.symbol, "gu"), "{x}");
   return toJs(TEXT_MARKUP_SQL.span).test(masked);
 }
@@ -201,6 +230,14 @@ const CORPUS = [
   "2 * 3 * 4",
   "*Landfall* — draw",
   "(This *is* reminder text.)",
+  "When *~* enters",
+  "*~*",
+  "Has *flying\u0085*.",
+  "Has *\u00a0flying*.",
+  "Has *flying\u2007*.",
+  "Has *flying\ufeff*.",
+  "Has *fly\u0085ing*.",
+  "Has *\u3000x*",
   "",
 ];
 
@@ -209,6 +246,27 @@ describe("the SQL twin (migration 0219) is the TS grammar", () => {
     const literal = (re: string) => `'${re}'`;
     expect(MIGRATION.split(literal(TEXT_MARKUP_SQL.span)).length - 1).toBe(5);
     expect(MIGRATION.split(literal(TEXT_MARKUP_SQL.symbol)).length - 1).toBe(5);
+  });
+
+  it("its spaces are ONE explicit class, the same characters in both dialects: JS's \\s and NEL", () => {
+    expect(TEXT_MARKUP_SQL.span).not.toMatch(/\[:space:\]/);
+    expect(TEXT_MARKUP_SQL.span.split(`[^${MARKUP_SPACE_CLASS}*]`).length - 1).toBe(2);
+    // The class's characters, every code point: \s plus U+0085, nothing else.
+    const cls = new RegExp(`[${MARKUP_SPACE_CLASS}]`, "u");
+    const differ: string[] = [];
+    for (let c = 0; c <= 0x10ffff; c += 1) {
+      if (c >= 0xd800 && c <= 0xdfff) continue;
+      const ch = String.fromCodePoint(c);
+      if (cls.test(ch) !== (/\s/u.test(ch) || c === 0x85)) differ.push(c.toString(16));
+    }
+    expect(differ).toEqual([]);
+    // Only escapes both dialects read (no `\s`, no POSIX class, no literal non-ASCII).
+    expect(MARKUP_SPACE_CLASS).toMatch(/^(\\[tnvfr]| |\\u[0-9a-f]{4}(-\\u[0-9a-f]{4})?)+$/);
+  });
+
+  it("a span's letter may be `~` (the card's name): `*~*` is a span, as the renderers draw it", () => {
+    expect(hasTextMarkup("When *~* enters")).toBe(true);
+    expect(TEXT_MARKUP_SQL.span).toContain("[[:alnum:]~]");
   });
 
   it("finds a span exactly where hasTextMarkup does", () => {
@@ -222,5 +280,24 @@ describe("the SQL twin (migration 0219) is the TS grammar", () => {
     }
     expect(MIGRATION).toContain(`jsonb_path_query(coalesce(face_content, 'null'::jsonb), 'strict $.** ? (@.type() == "string")')`);
     expect(MIGRATION).not.toMatch(/flavor_text, ''\), '\\\{/);
+  });
+
+  it("the flag runs FIRST, its updated_at trigger off for that statement alone, and the ALTERs last", () => {
+    const flag = MIGRATION.indexOf("update public.cards");
+    const off = MIGRATION.indexOf("alter table public.cards disable trigger cards_set_updated_at;");
+    const on = MIGRATION.indexOf("alter table public.cards enable trigger cards_set_updated_at;");
+    const alter = MIGRATION.indexOf("add column if not exists title_markup");
+    expect(off).toBeGreaterThan(0);
+    expect(off).toBeLessThan(flag);
+    expect(on).toBeGreaterThan(flag);
+    expect(alter).toBeGreaterThan(on);
+    expect(MIGRATION.indexOf("add constraint cards_title_markup_twin")).toBeGreaterThan(alter);
+  });
+
+  it("search reads the words: the vector drops the stars of the rules and the flavour (and nothing else)", () => {
+    const fn = MIGRATION.slice(MIGRATION.indexOf("create or replace function public.cards_search_vector_refresh()"));
+    expect(fn).toContain("to_tsvector('english', replace(coalesce(new.rules_text, ''), '*', '')), 'C')");
+    expect(fn).toContain("to_tsvector('english', replace(coalesce(new.flavor_text, ''), '*', '')), 'D')");
+    expect(fn).toContain("to_tsvector('english', coalesce(new.title, '') || ' ' || coalesce(new.nickname, '')), 'A')");
   });
 });

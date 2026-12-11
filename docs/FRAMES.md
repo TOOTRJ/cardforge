@@ -18625,7 +18625,14 @@ nearest star, nothing between) plus, for every field but flavour, a letter or
 digit inside the span: `*/*`, `X * Y`, `**`, a lone `*` and a pair split by a
 line break print as typed. A `{…}` symbol counts as a letter and is never
 read inside (`{*CODE}`'s star is no delimiter; a span round a symbol keeps it
-a symbol). Print typography's leading `* ` bullet never opens a span. A span
+a symbol); so does `~` (`*~*` is a span — the name the renderers draw there).
+The grammar's spaces are ONE explicit class, `MARKUP_SPACE_CLASS` (JS's `\s`
+and NEL), spelt identically in the TS regex and 0219's SQL: a locale's
+`[[:space:]]` counts NEL and may leave out the no-break spaces, so `\s` on
+one side and `[[:space:]]` on the other read different spans (the #910
+check). Print typography's leading `* ` bullet never opens a span, and the I
+button leaves a mode's list mark ("• ", or the typed "- " / "* ") outside
+the stars — the rules layout lays a mode out by its plain bullet. A span
 SWITCHES the style: italic in upright text; upright in text already italic —
 reminder text, a catalog ability word, flavour (v71's spans are this rule),
 the nickname plate's name.
@@ -18676,7 +18683,11 @@ symbol. A band in MPlantin (the 1993 / 1997 / 2003 type lines, the nickname
 plate) uses MPlantin's real italic — or, inside the plate's italic, its roman.
 `~` draws the PLAIN name, its own stars as `LITERAL_STAR` (printed as typed),
 in the style of the span it sits in. A band line with no span draws its plain
-string exactly as before.
+string exactly as before. The type line's markup comes ONLY from the typed
+Types words and the subtypes twin: words built from `supertype` and the plain
+`subtypes` print every star as typed (`buildTypeLineMarkup`'s
+`literalStars`) — a stored `*Goblin*` subtype, or a `*Legendary*` the Types
+field stored in `supertype` before 0137, bakes as it always did.
 
 **Stored cards keep their look** (owner Q2). 0219 flags every stored card
 whose rules areas or Types words held a span — `frame_style.markup:
@@ -18684,10 +18695,24 @@ whose rules areas or Types words held a span — `frame_style.markup:
 `withSelfNames`) turns each of its stars into `LITERAL_STAR`, which the
 grammar never reads and every piece hands back as `*`. The editor shows one
 note per area, "Print *…* as italic" (an edit's `frame_anatomy.markup:
-"italic"`, one way). No stored card has a twin (new columns). So v81 is card
-scoped (`italicTextChanged`) to no stored card: "sweep" for its bookkeeping
-only (it stamps), never a badge. Dev database 2026-12-10: 0 of 481 cards
-flagged.
+"italic"`, one way); the flag runs first in the migration, with the
+`updated_at` trigger off for that one statement (a flag is no edit), and the
+ALTERs last (their lock is held to the commit). No stored card has a twin
+(new columns).
+
+**v81's scope is the display twins alone** (`italicTextChanged`), never a
+rules-area span: the sweep must never be what draws a stored card's stars
+italic — on a database 0219 has not reached yet (Supabase's runner lags or
+fails silently) such a card is not flagged YET, and a re-bake then is one
+0219 cannot undo. So on any database v81 re-bakes no stored card and stamps
+the rest, never a badge ("sweep", not "opt-in": an opt-in bump badges, and a
+new opt-in version re-notifies every owner still holding a v22 newer look).
+The cron's candidate read (`selectBakeColumns`) hands a missing late column
+on as NULL — an ABSENT column reads "can't judge → affected" to every scope,
+and v81 would otherwise have re-baked every public card before 0219 landed.
+Known limit: a card the OLD deployment saves with a span after 0219 ran (the
+deploy gap) is not flagged; its bake keeps the stars it was drawn with until
+its owner's next save. Dev database 2026-12-10: 0 of 481 cards flagged.
 
 ## Text sizes on the M15-era family
 

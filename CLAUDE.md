@@ -2855,9 +2855,12 @@ Rules and gotchas:
   markup, `*…*`, ONE module, `lib/cards/text-markup.ts` — flavour's v71 pair
   (balanced, one line, nearest star, a non-space non-star inside each edge)
   plus, in every field but flavour, a letter or digit inside (`*/*`, `X * Y`,
-  `**` print as typed); a `{…}` symbol is a letter and never a delimiter
-  (`{*CODE}`). A span SWITCHES the style: italic in upright text, upright in
-  reminder text / an ability word / flavour / the nickname plate's name.
+  `**` print as typed); a `{…}` symbol and `~` are letters, a symbol never a
+  delimiter (`{*CODE}`); its spaces are ONE explicit class both TS and SQL
+  read (`MARKUP_SPACE_CLASS`: JS's `\s` + NEL — never `\s` /
+  `[[:space:]]` there). A span SWITCHES the style: italic in upright text,
+  upright in reminder text / an ability word / flavour / the nickname
+  plate's name.
   BEHAVIOUR NEVER SEES A STAR: rules, flavour, rows and the Types words
   (`printed_types`, display only) keep their spans inline and every plain
   reader strips them (`stripTextMarkup` / `plainRulesText`: the card page's
@@ -2871,11 +2874,18 @@ Rules and gotchas:
   they hold a span AND strip to their column (`twinMarkup`,
   `lib/cards/markup-twins.ts` in both actions: a stale twin is dropped,
   never drawn; a rename clears one) — never read a twin for behaviour, never
-  write one past those helpers. The creator's Name / Subtypes fields are
-  VIEWS of the words and the twin (`components/creator/markup-fields.tsx`);
-  the I button (`markup-button.tsx`: "Italic", flavour's "Upright",
-  aria-keyshortcuts, the field's focus kept) and Ctrl / ⌘ I in that field
-  only — the rules toolbar's routes through `insertToken(MARKUP_TOGGLE)`.
+  write one past those helpers; the behavioural columns themselves
+  (`subtypes`, `supertype`-built words) print their stars as typed
+  (`buildTypeLineMarkup`'s literalStars). The creator's Name / Subtypes
+  fields are VIEWS of the words and the twin
+  (`components/creator/markup-fields.tsx`); the I button
+  (`markup-button.tsx`: "Italic", flavour's "Upright", aria-keyshortcuts,
+  described by its field's caption, the field's focus kept; a keyboard press
+  reads the selection the field had BEFORE its blur's typography —
+  `lib/creator/selection-map.ts`) and Ctrl / ⌘ I in that field only — the
+  rules toolbar's routes through `insertToken(MARKUP_TOGGLE)` into the box
+  the maker was LAST in (`use-focused-box.ts` in every multi-box editor);
+  a mode's list mark stays outside the stars.
   The display face has no italic: a styled run is SLANTED
   (`lib/cards/styled-line.ts`: `skewX` at SLANT_TAN 0.21, Satori's two
   decimals, about the baseline; runs at explicit KERNED widths —
@@ -2888,8 +2898,12 @@ Rules and gotchas:
   look: 0219 flagged every card whose rules areas or Types words held a
   span (`frame_style.markup: "literal"` → `withLiteralMarkup`, every star
   as LITERAL_STAR; the editor's one switch "Print *…* as italic", an edit's
-  `frame_anatomy.markup: "italic"`); `~` draws the PLAIN name with its stars
-  literal (`withSelfNames`). The import fingerprint is v2 (the twins), a
+  `frame_anatomy.markup: "italic"`; the flag moves no `updated_at`); `~`
+  draws the PLAIN name with its stars literal (`withSelfNames`). v81's card
+  scope is the display TWINS alone (`italicTextChanged`): a rules-area span
+  is never what the sweep draws italic, so a database 0219 has not reached
+  re-bakes nothing — and `selectBakeColumns` hands a missing late column on
+  as NULL (an ABSENT one reads "affected" to every scope). The import fingerprint is v2 (the twins), a
   stored v1 still matching a card with none. `docs/FRAMES.md` "Italic
   text".
 - The display face is Beleren Bold P1.01 with its 21 collision-guard kerns

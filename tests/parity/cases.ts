@@ -43,6 +43,9 @@ export type ParityCase = {
   art?: "tagged-jpeg" | "uploaded-jpeg" | "stripes";
 };
 
+/** A name with its first word in a span (the v81 picks' twin). */
+const styledFirstWord = (title: string | null | undefined): string | null => (title?.trim() ? title.trim().replace(/^(\S+)/, "*$1*") : null);
+
 type Pick = {
   /** The visual matrix case whose row this is. */
   from: string;
@@ -108,6 +111,29 @@ const PICKS: readonly Pick[] = [
     why: "v81: the 1997 frame's MPlantin type line in its REAL italic (no slant), beside a slanted display-face name",
   },
   { from: "m15/g/creature-long@italic-nickname", why: "v81: the nickname plate's italic name with an upright (roman) span" },
+  { from: "m15token/c/token-long@italic-name", why: "v81: the arch token's small-caps name with a styled span — slanted runs of explicit widths on the row's bottom" },
+  { from: "adventure/g/adventure-short@italic-part", why: "v81: the adventure page's styled name and spell text (the back face's twins), beside a styled creature name" },
+  {
+    from: "tarkirghostfire/b/creature-long",
+    as: "@italic-name",
+    row: (row) => ({ title_markup: styledFirstWord(row.title) }),
+    why: "v81: an OUTLINED name (OUTLINE_SHADOW, drawn as copies by the bake) slanted — the copies are the same runs",
+  },
+  {
+    from: "m15dfcback/g/transform-long",
+    as: "@italic-back",
+    row: (row) => ({ back_face: { ...(row.back_face as object), title_markup: styledFirstWord((row.back_face as { title?: string } | null)?.title) } as CardRowForBake["back_face"] }),
+    why: "v81: a double-faced card's BACK face's styled name (back_face.title_markup) on its own body",
+  },
+  {
+    from: "split/r/split-long",
+    as: "@italic-halves",
+    row: (row) => ({
+      title_markup: styledFirstWord(row.title),
+      back_face: { ...(row.back_face as object), title_markup: styledFirstWord((row.back_face as { title?: string } | null)?.title) } as CardRowForBake["back_face"],
+    }),
+    why: "v81: both turned halves' styled names on the landscape master (the second through SecondFaceBake's twin)",
+  },
   {
     from: "m15/g/creature-short",
     as: "@symbol-placeholder",

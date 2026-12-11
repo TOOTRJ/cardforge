@@ -61,7 +61,7 @@ export function MarkupTwinField({ paths, kind, placeholder, className, ...group 
   const { toggle, onKeyDown } = useMarkupField(inputRef, () => shown, write);
 
   return (
-    <FieldGroup {...group} aside={<MarkupButton kind="italic" onToggle={toggle} />}>
+    <FieldGroup {...group} aside={(captionId) => <MarkupButton kind="italic" onToggle={toggle} aria-describedby={captionId} />}>
       {(aria) => (
         <input
           {...aria}
@@ -109,7 +109,7 @@ export function FlavorMarkupField({
     "flavor",
   );
   return (
-    <FieldGroup {...group} aside={<MarkupButton kind="upright" onToggle={toggle} />}>
+    <FieldGroup {...group} aside={(captionId) => <MarkupButton kind="upright" onToggle={toggle} aria-describedby={captionId} />}>
       {(aria) => (
         <textarea
           {...aria}

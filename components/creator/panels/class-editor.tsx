@@ -27,6 +27,7 @@ import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note
 import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { PipTextEditor, type PipTextEditorHandle } from "@/components/creator/pip-text-editor";
+import { useFocusedBox } from "@/components/creator/use-focused-box";
 import { FieldGroup, textareaClass, useFaceLabel } from "@/components/creator/field-group";
 import { parseSubtypes } from "@/lib/creator/card-fields";
 import type { FormValues } from "@/lib/creator/form-types";
@@ -106,6 +107,8 @@ function tidyFor(openedTexts: ReadonlySet<string>) {
 }
 
 export function ClassEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: EditorProps) {
+  // The toolbar acts on the box the maker was last in (level 1 first).
+  const boxes = useFocusedBox(onInsertSymbol);
   const { rulesText, error, writeText, selfReference } = useRulesField();
   const faceLabel = useFaceLabel();
   const groupId = useId();
@@ -146,14 +149,14 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: E
       <FieldGroup kind="control" label="Rules text — level 1" error={routed ? undefined : error} helper={CLASS_FIRST_LEVEL_HELP}>
         {(aria) => (
           <div className="flex flex-col gap-2">
-            <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReference} />
+            <RulesSymbolToolbar onInsert={boxes.insert} selfReference={selfReference} />
             {/* A card stored with a literal ~ (TODO 6.2): the switch here too. */}
             <SelfNameLiteralNote texts={[rulesText]} />
             <MarkupLiteralNote texts={[rulesText]} />
             <PipTextEditor
-              ref={(handle) => {
+              {...boxes.box("level-1", (handle) => {
                 rulesTextRef.current = handle;
-              }}
+              })}
               name="class_level_1"
               value={first}
               onChange={(next) => write(withFirstLevelText(doc, next))}
@@ -235,6 +238,7 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: E
                 </p>
               ) : null}
               <PipTextEditor
+                {...boxes.box(`level-${place}`)}
                 name={`class_level_${place}`}
                 value={text}
                 onChange={(next) => write(withLevelText(doc, i, next))}
@@ -288,6 +292,8 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: E
 }
 
 export function CaseEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: EditorProps) {
+  // The toolbar acts on the box the maker was last in (the Case's text first).
+  const boxes = useFocusedBox(onInsertSymbol);
   const { rulesText, error, writeText, selfReference } = useRulesField();
   const faceLabel = useFaceLabel();
   const [draft, setDraft] = useState<{ doc: CaseDoc; view: CaseEditorView } | null>(null);
@@ -329,13 +335,13 @@ export function CaseEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: Ed
       <FieldGroup kind="control" label="Rules text — the Case" error={routed ? undefined : error} helper={CASE_TEXT_HELP}>
         {(aria) => (
           <div className="flex flex-col gap-2">
-            <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReference} />
+            <RulesSymbolToolbar onInsert={boxes.insert} selfReference={selfReference} />
             <SelfNameLiteralNote texts={[rulesText]} />
             <MarkupLiteralNote texts={[rulesText]} />
             <PipTextEditor
-              ref={(handle) => {
+              {...boxes.box("text", (handle) => {
                 rulesTextRef.current = handle;
-              }}
+              })}
               name="case_text"
               {...box("text")}
               aria-label={faceLabel ? `${faceLabel} rules text, the Case` : "Rules text, the Case"}
@@ -356,6 +362,7 @@ export function CaseEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: Ed
               name="case_to_solve"
               fieldAnchor={CASE_SECTION_ANCHORS.toSolve}
               {...box("toSolve")}
+              {...boxes.box("toSolve")}
               aria-label="To solve"
               aria-describedby={aria["aria-describedby"]}
               aria-invalid={Boolean(sectionError("toSolve"))}
@@ -385,6 +392,7 @@ export function CaseEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: Ed
               name="case_solved"
               fieldAnchor={CASE_SECTION_ANCHORS.solved}
               {...box("solved")}
+              {...boxes.box("solved")}
               aria-label="Solved"
               aria-describedby={aria["aria-describedby"]}
               aria-invalid={Boolean(sectionError("solved"))}

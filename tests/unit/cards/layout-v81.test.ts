@@ -69,12 +69,16 @@ describe("v81 — italic text", () => {
     }
   });
 
-  it("a card SAVED with italic words after it is in scope (were it stamped before)", () => {
+  it("a card with a styled TWIN is in scope (were it stamped before); a rules-area span never is", () => {
     const stale = (over: Record<string, unknown>) => isRenderStale(V - 1, "m15", undefined, V, row(over) as never);
     expect(stale({})).toBe(false);
-    expect(stale({ rules_text: "Flying, *haste*" })).toBe(true);
     expect(stale({ title_markup: "*Grizzly* Bears" })).toBe(true);
-    expect(stale({ printed_subtypes: "*Bear*", })).toBe(true);
+    expect(stale({ printed_subtypes: "*Bear*" })).toBe(true);
+    // An UNFLAGGED span in the rules / Types words: the sweep never draws a
+    // stored card's stars italic (a database 0219 has not reached yet would
+    // have it unflagged) — the deploy gap's card keeps its bake until saved.
+    expect(stale({ rules_text: "Flying, *haste*" })).toBe(false);
+    expect(stale({ printed_types: "*Legendary* Creature" })).toBe(false);
     // A bake stamped at the current version owes nothing.
     expect(classifyForSweep(row({ layout_version: CARD_LAYOUT_VERSION, rules_text: "*Flying*" }))).toBe("current");
   });

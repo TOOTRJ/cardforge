@@ -23,6 +23,7 @@ import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note
 import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { PipTextEditor, type PipTextEditorHandle } from "@/components/creator/pip-text-editor";
+import { useFocusedBox } from "@/components/creator/use-focused-box";
 import { FieldGroup, inputClass, textareaClass, useFaceLabel } from "@/components/creator/field-group";
 import { showsPowerToughness } from "@/lib/cards/card-display";
 import { parseSubtypes } from "@/lib/creator/card-fields";
@@ -65,6 +66,8 @@ type StationEditorProps = {
 };
 
 export function StationEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: StationEditorProps) {
+  // The toolbar acts on the box the maker was last in (the top band first).
+  const boxes = useFocusedBox(onInsertSymbol);
   const {
     control,
     setValue,
@@ -152,14 +155,14 @@ export function StationEditor({ rulesTextRef, onInsertSymbol, openedRulesText }:
       <FieldGroup kind="control" label="Rules text — top band" error={error} helper={STATION_TOP_BAND_HELP}>
         {(aria) => (
           <div className="flex flex-col gap-2">
-            <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReferenceFor(cardType, parseSubtypes(subtypesText ?? ""))} />
+            <RulesSymbolToolbar onInsert={boxes.insert} selfReference={selfReferenceFor(cardType, parseSubtypes(subtypesText ?? ""))} />
             {/* A card stored with a literal ~ (TODO 6.2): the switch here too. */}
             <SelfNameLiteralNote texts={[rulesText]} />
             <MarkupLiteralNote texts={[rulesText]} />
             <PipTextEditor
-              ref={(handle) => {
+              {...boxes.box("intro", (handle) => {
                 rulesTextRef.current = handle;
-              }}
+              })}
               name="station_intro"
               value={rows.intro}
               onChange={(next) => write({ ...rows, intro: next })}
@@ -280,6 +283,7 @@ export function StationEditor({ rulesTextRef, onInsertSymbol, openedRulesText }:
                 </span>
               ) : null}
               <PipTextEditor
+                {...boxes.box(`tier-${i}`)}
                 name={`station_tier_${i}`}
                 value={tier.text}
                 onChange={(next) => setTier(i, { text: next })}

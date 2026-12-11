@@ -18,7 +18,7 @@ import {
   type CardType,
   type FrameTemplate,
 } from "@/types/card";
-import { stripTextMarkup, twinMarkup } from "@/lib/cards/text-markup";
+import { literalStars, stripTextMarkup, twinMarkup } from "@/lib/cards/text-markup";
 
 /** The text a retired template's replacement depends on: a card or form
  *  face (camelCase) or a stored row (snake_case). */
@@ -508,13 +508,18 @@ function assembleTypeLine(left: string, right: string, printedTypes: string | nu
  * `*…*` spans (lib/cards/text-markup.ts) — the Types words as typed
  * (`printed_types` is display only and keeps them) and the subtypes'
  * display twin (`printed_subtypes`) where it still strips to the subtypes
- * (twinMarkup). stripTextMarkup of it is buildTypeLine exactly.
+ * (twinMarkup). The BEHAVIOURAL columns never carry markup: words built from
+ * `supertype` (no typed Types line) and the plain `subtypes` (no live twin)
+ * print every star as typed (literalStars), as they did before 0219 — a
+ * stored `*Elf*` subtype is no span. stripTextMarkup of it is buildTypeLine
+ * exactly.
  */
 export function buildTypeLineMarkup(face: TypeLineFace & { printedSubtypes?: string | null }): string {
   const subtypes = face.subtypes?.filter(Boolean).join(" ") ?? "";
+  const words = typeLineWordsOf(face).join(" ");
   return assembleTypeLine(
-    typeLineWordsOf(face).join(" "),
-    twinMarkup(face.printedSubtypes, subtypes) ?? subtypes,
+    typeof face.printedTypes === "string" ? words : literalStars(words),
+    twinMarkup(face.printedSubtypes, subtypes) ?? literalStars(subtypes),
     face.printedTypes,
   );
 }

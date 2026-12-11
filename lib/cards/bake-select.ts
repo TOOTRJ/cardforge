@@ -58,17 +58,34 @@ export function isMissing0137Column(error: { code?: string | null; message?: str
  * Runs a read of the bake's columns: `run` is given BAKE_SELECT_COLUMNS and,
  * only while the database answers that one of the late columns does not
  * exist, is run again without it (each late column dropped at most once).
+ * The rows it then returns carry every dropped column as NULL — what such a
+ * database holds, and what its bake prints. Never absent: the automatic
+ * re-bake judges these very rows against the card-scoped bumps
+ * (rebakeVerdictFor), and a scope function reads an absent column as "can't
+ * judge → affected" — v81's italicTextChanged would have re-baked every
+ * public card on a database 0219 had not reached.
  */
-export async function selectBakeColumns<R extends { error: { code?: string | null; message?: string | null } | null }>(
+export async function selectBakeColumns<R extends { data?: unknown; error: { code?: string | null; message?: string | null } | null }>(
   run: (columns: string) => PromiseLike<R>,
 ): Promise<R> {
   const dropped: LateColumn[] = [];
   let result = await run(BAKE_SELECT_COLUMNS);
   for (;;) {
     const missing = missingLateColumn(result.error);
-    if (!missing || dropped.includes(missing)) return result;
+    if (!missing || dropped.includes(missing)) break;
     dropped.push(missing);
     result = await run(columnsWithout(dropped));
+  }
+  if (dropped.length && !result.error) withDroppedAsNull(result.data, dropped);
+  return result;
+}
+
+/** Each row of a read (a list, or `.single()`'s one row) given every dropped
+ *  late column as NULL. */
+function withDroppedAsNull(data: unknown, dropped: readonly LateColumn[]): void {
+  const rows = Array.isArray(data) ? data : data && typeof data === "object" ? [data] : [];
+  for (const row of rows as Record<string, unknown>[]) {
+    if (row && typeof row === "object") for (const column of dropped) if (!(column in row)) row[column] = null;
   }
 }
 
@@ -119,8 +136,6 @@ export async function selectScopeColumns<R extends { data: unknown; error: { cod
     dropped.push(missing);
     result = await run(columns());
   }
-  if (dropped.length && !result.error && Array.isArray(result.data)) {
-    for (const row of result.data as Record<string, unknown>[]) for (const column of dropped) row[column] = null;
-  }
+  if (dropped.length && !result.error) withDroppedAsNull(result.data, dropped);
   return result;
 }

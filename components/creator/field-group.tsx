@@ -218,8 +218,10 @@ export function FieldGroup({
    *  italic text button, components/creator/markup-button.tsx) — laid out
    *  next to it but OUTSIDE the <label>, so the label names the field's
    *  control alone and never forwards a click to the button (a button is
-   *  labelable). It carries its own name. */
-  aside?: React.ReactNode;
+   *  labelable). It carries its own name; a function is handed the
+   *  caption's id, to be DESCRIBED by the field it acts on (one step holds
+   *  several "Italic" buttons). */
+  aside?: React.ReactNode | ((captionId: string) => React.ReactNode);
   children: FieldChildren;
 }) {
   const face = useContext(FaceLabelContext);
@@ -291,7 +293,7 @@ export function FieldGroup({
             {caption}
             {withFieldAria(children, aria)}
           </label>
-          {aside}
+          {typeof aside === "function" ? aside(captionId) : aside}
         </div>
         {note}
       </div>

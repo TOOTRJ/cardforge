@@ -1906,15 +1906,16 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            TWINS (cards.title_markup / printed_subtypes, migration 0219)
 //            draw SLANTED on the display face (lib/cards/styled-line.ts) and
 //            in MPlantin's italic on a body-face band. Both renderers, at
-//            once. Card-scoped (italicTextChanged), and NO stored card is in
-//            scope: migration 0219 flags every stored card whose rules areas
+//            once. Migration 0219 flags every stored card whose rules areas
 //            or Types words held a span (`frame_style.markup: "literal"`: its
 //            stars print as typed, lib/cards/markup-card.ts
-//            withLiteralMarkup) and no stored card has a twin (the columns
-//            are new) — the sweep re-bakes nothing (it stamps), and every
-//            other card bakes byte-identical (a line with no span is the
-//            items / string it always was; the visual gate holds every case
-//            still). An ADDITION: "sweep" only for its bookkeeping, never a
+//            withLiteralMarkup); every other card bakes byte-identical (a
+//            line with no span is the items / string it always was; the
+//            visual gate holds every case still). Card-scoped to the display
+//            TWINS alone (italicTextChanged — no stored card has one, the
+//            columns are new): never a rules-area span, so the sweep never
+//            draws a stored card's stars italic, even on a database 0219 has
+//            not reached yet — it re-bakes nothing (it stamps). An ADDITION: "sweep" only for its bookkeeping, never a
 //            badge (owner Q4). Verification-neutral: no slot, master or plate
 //            moves. ITALIC_TEXT_LAYOUT_VERSION below — the ONE constant.
 // ---------------------------------------------------------------------------
@@ -3117,6 +3118,40 @@ function v61Changed(card: ScopeCard): boolean {
 }
 
 /**
+ * v81 — italic text (lib/cards/text-markup.ts): the cards the platform owes a
+ * re-bake — those with a styled DISPLAY TWIN (a name or subtypes, the
+ * front's or its back face's: cards.title_markup / printed_subtypes, which
+ * only this layout's code writes). Read wider than drawn: a stale twin
+ * re-bakes to the same pixels.
+ *
+ * A span in the rules areas or the Types words is NOT in scope, flagged or
+ * not, although the renderer draws an unflagged one italic now:
+ *
+ *   * every stored card with one is flagged by migration 0219 (its stars
+ *     print as typed) — none would change;
+ *   * the sweep must never be what draws a stored card's stars italic: on a
+ *     database 0219 has not reached yet (Supabase's runner lags or fails
+ *     silently, docs/ENVIRONMENTS.md §4) such a card is not flagged YET, and
+ *     a re-bake then would be one 0219 cannot undo (owner Q2: no stored card
+ *     changes its look);
+ *   * a card the OLD deployment saved with a span after 0219 ran (the deploy
+ *     gap) keeps the bake it was given, stars as typed, until its owner's
+ *     next save — the PR's known limit.
+ *
+ * So on every database the sweep re-bakes only a twin's card (none at merge:
+ * the columns are new, and this code bakes every card it saves at v81) and
+ * stamps the rest. A row that doesn't carry a twin column (or the back face)
+ * → affected, as every scope reads a column it can't see (the readers'
+ * selectBakeColumns / selectScopeColumns give a missing late column as NULL).
+ */
+export function italicTextChanged(card: ScopeCard): boolean {
+  if (card.title_markup === undefined || card.printed_subtypes === undefined || card.back_face === undefined) return true;
+  const back = card.back_face && typeof card.back_face === "object" ? (card.back_face as Record<string, unknown>) : null;
+  const text = (value: unknown) => (typeof value === "string" ? value : null);
+  return [card.title_markup, card.printed_subtypes, text(back?.title_markup), text(back?.printed_subtypes)].some((t) => hasTextMarkup(t));
+}
+
+/**
  * Whether layout v71 (flavour text's upright spans) changed a card's bake:
  * its flavour, or its `back_face`'s, holds a balanced `*…*` pair
  * (hasFlavorMarkup — the predicate the owner's SQL count mirrors). Any
@@ -3124,45 +3159,6 @@ function v61Changed(card: ScopeCard): boolean {
  * (read wider than drawn). Every other card bakes byte-identical. A row
  * that doesn't carry the flavour or the back face → affected.
  */
-/**
- * v81 — italic text (lib/cards/text-markup.ts): a card whose bake the bump
- * changes — one with a styled display twin (a name or subtypes, the front's
- * or its back face's), or one NOT flagged by migration 0219
- * (`frame_style.markup: "literal"`) whose rules areas — rules text, the
- * structured rows (every string of `face_content`), a back face's rules — or
- * Types words (`printed_types`, a back face's) hold a span. Every stored card
- * is out of scope by migration 0219 (its SQL reads the same texts with
- * hasTextMarkup's twin), so the sweep stamps them. A row that doesn't carry
- * a column the rule reads → affected.
- */
-export function italicTextChanged(card: ScopeCard): boolean {
-  if (
-    card.rules_text === undefined ||
-    card.face_content === undefined ||
-    card.back_face === undefined ||
-    card.printed_types === undefined ||
-    card.frame_style === undefined ||
-    card.title_markup === undefined ||
-    card.printed_subtypes === undefined
-  ) {
-    return true;
-  }
-  const back = card.back_face && typeof card.back_face === "object" ? (card.back_face as Record<string, unknown>) : null;
-  const text = (value: unknown) => (typeof value === "string" ? value : null);
-  if (hasTextMarkup(card.title_markup) || hasTextMarkup(card.printed_subtypes)) return true;
-  if (hasTextMarkup(text(back?.title_markup)) || hasTextMarkup(text(back?.printed_subtypes))) return true;
-  const literal = (card.frame_style as { markup?: unknown } | null)?.markup === "literal";
-  if (literal) return false;
-  const rowTexts: string[] = [];
-  const walk = (value: unknown) => {
-    if (typeof value === "string") rowTexts.push(value);
-    else if (Array.isArray(value)) value.forEach(walk);
-    else if (value && typeof value === "object") Object.values(value).forEach(walk);
-  };
-  walk(card.face_content);
-  return [card.rules_text, card.printed_types, text(back?.rules_text), text(back?.printed_types), ...rowTexts].some((t) => hasTextMarkup(t));
-}
-
 export function flavorMarkupChanged(card: ScopeCard): boolean {
   if (card.flavor_text === undefined || card.back_face === undefined) return true;
   if (hasFlavorMarkup(card.flavor_text)) return true;
@@ -3852,9 +3848,9 @@ export const VERSION_SCOPES: Readonly<Record<number, (card: ScopeCard) => boolea
   // (the template scope), a land painting one colour, or a colourless card
   // that is no artifact on the spell frame — v80Changed.
   [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: v80Changed,
-  // v81 — italic text: on any template, a card with a styled twin, or an
-  // UNFLAGGED card whose rules areas or Types words hold a `*…*` span —
-  // italicTextChanged. (No stored card: migration 0219.)
+  // v81 — italic text: on any template, a card with a styled display twin
+  // (a name or subtypes) — italicTextChanged. Never a rules-area span: the
+  // sweep must not draw a stored card's stars italic (migration 0219).
   [ITALIC_TEXT_LAYOUT_VERSION]: italicTextChanged,
 };
 
@@ -3985,7 +3981,7 @@ function pendingVersions(
 export type RolloutPolicy = "sweep" | "opt-in";
 
 export const VERSION_ROLLOUT: Readonly<Record<number, RolloutPolicy>> = {
-  [ITALIC_TEXT_LAYOUT_VERSION]: "sweep", // italic text (`*…*` spans, owner-approved 2026-12-10): an ADDITION that changes no stored card — migration 0219 flags every stored card whose rules areas or Types words held a span (its stars keep printing as typed) and no stored card has a styled name or subtypes twin, so the sweep stamps and re-bakes nothing; card-scoped (italicTextChanged), never a badge
+  [ITALIC_TEXT_LAYOUT_VERSION]: "sweep", // italic text (`*…*` spans, owner-approved 2026-12-10): an ADDITION that changes no stored card — migration 0219 flags every stored card whose rules areas or Types words held a span (its stars keep printing as typed). Card-scoped to the display twins alone (italicTextChanged: none stored at merge), so on ANY database — 0219 applied or not yet — the sweep stamps and re-bakes nothing. "sweep", not "opt-in": an opt-in bump badges, and a new opt-in version re-notifies every owner still holding a v22 newer look (render-update-notify keys on latestOptInVersion); never a badge
   [CASE_SEE_THROUGH_C_LAYOUT_VERSION]: "sweep", // the see-through colourless Case MKM #1 prints (4.5e PR 3) where `case/c` was the artifact frame standing in — ticked on production at v78 on the stand-in (that tick publishes nothing now), no public or unlisted Class / Case card at merge: the visual gate records the master swap as a bump; re-bakes a colourless Case only
   [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: "sweep", // the Future Sight frame's follow-ups (TODO 4.15b / 4.15c, #882): the land in one colour (Dryad Arbor's build) where futureland w u b r g drew the plain land, and the lilac see-through frame for a colourless non-artifact on future where c drew the artifact frame — a correction of looks production had ticked by eye on their stand-ins (2026-12-07, v78), card-scoped (v80Changed); no public or unlisted card on either at merge; the owner signs off the before / after (the PR's sheets) — never a badge
   [MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION]: "sweep", // the MH2 sketch walker's own white loyalty badges (print's, the M15 badges inverted; owner 2026-12-05) where it drew the M15 set's dark ones — template-scoped to mh2sketchpw, which no card is saved on at merge (never ticked before it: an unticked frame saves no card), so the sweep re-bakes nothing; never a badge

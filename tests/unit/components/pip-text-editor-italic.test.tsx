@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MARKUP_TOGGLE, PipTextEditor, type PipTextEditorHandle } from "@/components/creator/pip-text-editor";
+import { printTypography } from "@/lib/validation/print-typography";
 
 // ---------------------------------------------------------------------------
 // Italic text in the rules editor (components/creator/pip-text-editor.tsx):
@@ -123,5 +124,48 @@ describe("the toolbar's Italic (insertToken(MARKUP_TOGGLE))", () => {
     expect(valueOf()).toBe("Draw**");
     const selection = window.getSelection()!;
     expect(selection.isCollapsed).toBe(true);
+  });
+});
+
+describe("a keyboard reaches the toolbar's Italic: the box's blur sets its text as print does first", () => {
+  function Blurring({ initial }: { initial: string }) {
+    const [value, setValue] = useState(initial);
+    const ref = useRef<PipTextEditorHandle | null>(null);
+    return (
+      <>
+        <PipTextEditor
+          ref={ref}
+          aria-label="Rules text"
+          value={value}
+          onChange={setValue}
+          onBlur={() => setValue((v) => printTypography(v, "rules"))}
+        />
+        <button type="button" onClick={() => ref.current?.insertToken(MARKUP_TOGGLE)}>
+          Italic
+        </button>
+        <output data-testid="value">{JSON.stringify(value)}</output>
+      </>
+    );
+  }
+
+  it("wraps the words selected before the blur, through its rewrite", async () => {
+    render(<Blurring initial={'Draw -- a "card" now.'} />);
+    const box = screen.getByRole("textbox", { name: "Rules text" });
+    box.focus();
+    selectText(box, 11, 15);
+    await act(async () => {
+      document.dispatchEvent(new Event("selectionchange"));
+    });
+    const button = screen.getByRole("button", { name: "Italic" });
+    await act(async () => {
+      fireEvent.blur(box, { relatedTarget: button });
+      button.focus();
+    });
+    // The blur set the dash (one shorter) and the quotes.
+    expect(valueOf()).toBe("Draw — a “card” now.");
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    expect(valueOf()).toBe("Draw — a “*card*” now.");
   });
 });
