@@ -78,6 +78,11 @@ export function finishPipChange(
   revalidatePath("/create");
   revalidatePath("/dashboard");
   revalidatePath("/settings");
+  // The owner's cards' static pages draw their pips as text (the card's
+  // details) and live a day for a signed-out visitor: expired NOW, with the
+  // pip already written — a callback after the response is lost when the
+  // function is stopped mid-sweep (lib/cache/card-page-embeds.ts).
+  expireProfileEmbeds([ownerId]);
 
   after(async () => {
     const rebaked: string[] = [];
@@ -89,14 +94,13 @@ export function finishPipChange(
     } catch (error) {
       console.error("[custom-pips] rebake sweep failed", error);
     }
-    // The owner's cards' static pages draw their pips (the card as text, the
-    // bake's picture) and live a day for a signed-out visitor: expired once
-    // the sweep is over — with the new bakes or without — and only here: a
-    // tag the request had expired would be dropped in this callback, and a
-    // page rebuilt while the sweep ran would keep the old picture
-    // (lib/cache/card-page-embeds.ts). The re-baked cards' tiles on OTHER
-    // people's card pages too.
-    expireProfileEmbeds([ownerId]);
+    // The PICTURES: a page rebuilt while the sweep ran keeps a card's old
+    // bake address, so each re-baked card's own page and the pages that draw
+    // its tile are expired once the sweep is over — by the cards' own tags,
+    // which the request did not expire (a tag it had expired would be
+    // dropped in this callback). Lost with a function stopped mid-sweep; the
+    // ten-minute cron then expires them by their new `rendered_at`
+    // (lib/cache/scheduled-purges.ts).
     expireRebakedCardPages(rebaked);
   });
 }

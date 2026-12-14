@@ -3479,11 +3479,25 @@ Rules and gotchas:
   `revalidateProfileEmbeds` (name, bio, links, picture, pips, symbols, a
   deleted account). A new read on the card page that draws someone else's
   card, deck or name joins the tag list AND its writer's expiry
-  (`tests/unit/cache/card-page-embeds.test.ts`). An expiry that follows
-  deferred work (a bake, a pip or symbol sweep) is made AFTER it, in the
-  `after()` callback, and never also in the request — Next drops, there, a
-  tag the request already expired, which is why the card's own page has
-  `card-bake:<id>`, expired only after a bake. A re-bake OUTSIDE a save
+  (`tests/unit/cache/card-page-embeds.test.ts`). WHERE an expiry is made
+  matters: what an `after()` callback revalidates is flushed only when the
+  callback ENDS, so a function stopped before that (a sweep of forty bakes
+  in a 60-second action, a bake out of memory) loses it — and Next drops,
+  in the callback, a tag or path the request already expired. So: what can
+  be expired in the REQUEST is (account deletion's pages —
+  `revalidateHiddenCards`, the CDN purge alone waits — a pip change's
+  owner pages); only what must FOLLOW deferred work (a bake, a sweep) waits
+  for the callback, by a tag the request did not expire — which is why the
+  card's own page has `card-bake:<id>`, expired only after a bake; and the
+  ten-minute cron is the SAFETY NET (`expireRecentlyChangedCardPages`,
+  `lib/cache/scheduled-purges.ts`): it expires again the pages of every
+  card whose `updated_at` or `rendered_at` moved since its last two runs,
+  and of owners whose symbols changed — production only; it bounds a lost
+  expiry to minutes and is never how a change reaches the site. A page
+  that can't be NAMED is still expired: both handle readers answer null on
+  any error, so `revalidateCardPaths` without a handle expires every card
+  page once (never by the bake tag there), and a comment's writers expire
+  the page by the card's id (`expireCardOwnPage`). A re-bake OUTSIDE a save
   (the owner's "update the look", a pip or symbol sweep, the admin's
   re-bake script) calls `expireRebakedCardPages(ids)` after its bakes: a
   bake's address carries its version, so a page built before it keeps
@@ -3493,7 +3507,21 @@ Rules and gotchas:
   count and fan, a card's "In decks" list). A draft's save (private
   before and after) purges no public list (`revalidateCardListSurfaces`
   `privateCard`); a card that LEAVES view is purged by
-  `purgeHiddenCard(s)`, which never says private.
+  `purgeHiddenCard(s)`, which never says private. A page built while the
+  database could NOT be read keeps the old five minutes
+  (`lib/cache/render-health.ts`, `DEGRADED_RENDER_SECONDS`): most reads
+  swallow a failure and draw "nothing" (a 404 for a card that exists, no
+  comments, an empty row), which healed by itself at five minutes and
+  would not at a day. Both server clients (`createPublicClient`,
+  `createClient`) send their requests through `readHealthFetch`: a 408,
+  429, 5xx or no answer calls `shortenDegradedRender()` — a five-minute
+  `unstable_cache` read, which lowers a static page's lifetime (a 404 it
+  then answers included) and does nothing in a per-request render. It
+  cannot reach a read INSIDE an `unstable_cache` callback, so a day-long
+  cached read THROWS on a failed read (a throw is never stored) and its
+  wrapper draws the fallback and calls `shortenDegradedRender()` itself
+  (`day-long-read-failures.test.ts`) — never `const { data } = await …`
+  with the error ignored in one.
 - Theme: the `cardforge-theme` cookie (dark / light / system; none = dark).
   The root layout reads NO cookies (every route stays static/ISR-eligible):
   server HTML is always `data-theme="dark"` and the `<head>` no-flash script

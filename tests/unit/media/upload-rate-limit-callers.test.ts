@@ -126,7 +126,7 @@ vi.mock("@/lib/scryfall/client", async (importOriginal) => ({
     throw new Error("no Scryfall lookup expected while rate-limited");
   },
 }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn(), updateTag: vi.fn() }));
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/server")>()),
   after: vi.fn(),

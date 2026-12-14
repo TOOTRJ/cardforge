@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expireCardOwnPage } from "@/lib/cache/card-page-embeds";
 import { commentBodySchema } from "@/lib/cards/comments-schema";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -29,6 +30,7 @@ function notConfigured(): CommentActionResult {
 }
 
 async function revalidateCommentPaths(
+  cardId: string,
   cardSlug: string | null,
   ownerUsername: string | null,
 ) {
@@ -37,6 +39,10 @@ async function revalidateCommentPaths(
   if (ownerUsername && cardSlug) {
     revalidatePath(`/card/${ownerUsername}/${cardSlug}`);
     revalidatePath(`/profile/${ownerUsername}`);
+  } else {
+    // The page can't be named (the lookup failed): by the card's id — the
+    // static page lives a day, and a removed comment must not stay on it.
+    expireCardOwnPage([cardId]);
   }
   if (cardSlug) {
     // Legacy redirector + owner edit page.
@@ -117,7 +123,7 @@ export async function createCommentAction(
   }
 
   const lookup = await lookupCardForRevalidation(cardId);
-  await revalidateCommentPaths(lookup?.slug ?? null, lookup?.ownerUsername ?? null);
+  await revalidateCommentPaths(cardId, lookup?.slug ?? null, lookup?.ownerUsername ?? null);
 
   return { ok: true, commentId: row.id };
 }
@@ -156,7 +162,7 @@ export async function updateCommentAction(
   }
 
   const lookup = await lookupCardForRevalidation(row.card_id);
-  await revalidateCommentPaths(lookup?.slug ?? null, lookup?.ownerUsername ?? null);
+  await revalidateCommentPaths(row.card_id, lookup?.slug ?? null, lookup?.ownerUsername ?? null);
 
   return { ok: true, commentId: row.id };
 }
@@ -200,7 +206,7 @@ export async function deleteCommentAction(
   }
 
   const lookup = await lookupCardForRevalidation(existing.card_id);
-  await revalidateCommentPaths(lookup?.slug ?? null, lookup?.ownerUsername ?? null);
+  await revalidateCommentPaths(existing.card_id, lookup?.slug ?? null, lookup?.ownerUsername ?? null);
 
   return { ok: true, commentId };
 }

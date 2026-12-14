@@ -74,6 +74,7 @@ import {
   revalidateCardPages,
   revalidateCardListSurfaces,
   revalidateCardPaths,
+  revalidateEveryCardPage,
 } from "@/lib/cards/revalidate";
 import { expireCardBakes } from "@/lib/cache/card-page-embeds";
 import { normalizeManaCost } from "@/lib/cards/mana-order";
@@ -1616,6 +1617,10 @@ async function updateCard(
     revalidatePath(`/card/${existing.slug}`);
     if (ownerUsername) {
       revalidatePath(`/card/${ownerUsername}/${existing.slug}`);
+    } else {
+      // The old address can't be named (the handle could not be read): every
+      // card page once — never the old page left up for the day it lives.
+      revalidateEveryCardPage();
     }
   }
   // If visibility moved out of (or into) a shareable state, flush the OG

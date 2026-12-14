@@ -197,7 +197,25 @@ export function revalidateCardPaths(
         notifyIndexNow([`/card/${ownerUsername}/${slug}`, `/profile/${ownerUsername}`]),
       );
     }
+  } else if (cardPageIsUnnamed(options)) {
+    revalidateEveryCardPage();
   }
+}
+
+/**
+ * The owner's handle could not be read (a failed lookup: both readers answer
+ * null on any error), so the card's own page has no path to revalidate — and
+ * the page lives a day. Every card page is expired once instead, as the bulk
+ * form does for a card it cannot name: never a card that was hidden, made
+ * private or deleted left up until tomorrow. By ROUTE, not by the card's bake
+ * tag: a tag expired here would be dropped from the after() of a save that
+ * bakes (expireCardBakes). Not for a call that leaves the page to the bake
+ * (`cardPageAfterBake`; the call after it expires the page by tag, which
+ * needs no handle), and not for a card that is private before and after — it
+ * has no public page.
+ */
+function cardPageIsUnnamed(options: { visibility?: string | null; afterBake?: boolean; cardPageAfterBake?: boolean }) {
+  return !options.cardPageAfterBake && !options.afterBake && options.visibility !== "private";
 }
 
 /**
@@ -227,13 +245,23 @@ export async function purgeHiddenCard(
   await purgeCardCdnCache([card.id]);
 }
 
-/** Bulk form of purgeHiddenCard for the multi-select actions, account
- *  deletion and the storage sweep — each card's static page included
- *  (revalidateCardPages: by its path where the ref names it). */
-export async function purgeHiddenCards(cards: readonly CardPageRef[]): Promise<void> {
+/**
+ * The Next half of purgeHiddenCards: the lists, each card's static page
+ * (revalidateCardPages: by its path where the ref names it), the pages that
+ * draw it, its share image's route. Nothing awaited, nothing that can fail —
+ * a caller whose CDN purge runs after the response (account deletion: a big
+ * library is many purge calls) makes THIS call in the request, where a
+ * stopped function cannot lose it.
+ */
+export function revalidateHiddenCards(cards: readonly CardPageRef[]): void {
   revalidateCardListSurfaces();
   revalidateCardPages(cards);
-  const ids = cards.map((card) => card.id);
-  for (const id of ids) revalidatePath(`/api/cards/${id}/og`);
-  await purgeCardCdnCache(ids);
+  for (const card of cards) revalidatePath(`/api/cards/${card.id}/og`);
+}
+
+/** Bulk form of purgeHiddenCard for the multi-select actions and the storage
+ *  sweep: revalidateHiddenCards, then the CDN's copies. */
+export async function purgeHiddenCards(cards: readonly CardPageRef[]): Promise<void> {
+  revalidateHiddenCards(cards);
+  await purgeCardCdnCache(cards.map((card) => card.id));
 }

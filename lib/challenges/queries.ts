@@ -5,6 +5,7 @@ import "server-only";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { TAG_PURGED_CACHE_SECONDS } from "@/lib/cache/lifetimes";
+import { shortenDegradedRender } from "@/lib/cache/render-health";
 import { BUILD_ID } from "@/lib/build-id";
 import { listPublicCardsRich, type CardWithStats } from "@/lib/cards/queries";
 import {
@@ -103,7 +104,9 @@ const loadNavChallenge = unstable_cache(
       .order("ends_at", { ascending: true })
       .limit(1)
       .maybeSingle();
-    if (error || !data) return null;
+    // A failed read is thrown, never stored as "no challenge" for a day.
+    if (error) throw new Error(`the header's challenge could not be read: ${error.message}`);
+    if (!data) return null;
     return data as Pick<Challenge, "starts_at" | "ends_at">;
   },
   [CHALLENGE_NAV_TAG, BUILD_ID],
@@ -124,7 +127,11 @@ export const getNavChallenge = cache(async (): Promise<Pick<Challenge, "starts_a
   if (!isSupabaseConfigured()) return null;
   try {
     return await loadNavChallenge();
-  } catch {
+  } catch (error) {
+    // No pill for this request, and the page being built lives five minutes
+    // (lib/cache/render-health.ts): the failure is not cached anywhere.
+    console.error(`[challenges] ${error instanceof Error ? error.message : String(error)} (not cached)`);
+    await shortenDegradedRender();
     return null;
   }
 });

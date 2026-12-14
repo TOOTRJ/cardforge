@@ -16,9 +16,12 @@ vi.mock("@/lib/updates/queries", () => ({ SITE_UPDATES_TAG: "site-updates" }));
 
 import {
   expireDueScheduledReads,
+  expireRecentlyChangedCardPages,
   SCHEDULED_PURGE_INTERVAL_MS,
   SCHEDULED_PURGE_LOOKBACK_MS,
 } from "@/lib/cache/scheduled-purges";
+import { EMBED_EXPIRY_BATCH_MAX } from "@/lib/cache/card-page-embeds";
+import { CARD_PAGE_ROUTE } from "@/lib/cards/revalidate";
 
 const NOW = new Date("2026-12-14T12:00:00.000Z");
 const SINCE = new Date(NOW.getTime() - SCHEDULED_PURGE_LOOKBACK_MS).toISOString();
@@ -94,6 +97,98 @@ describe("expireDueScheduledReads", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(await run({ error: "timeout" }).result).toEqual({ siteUpdates: false, challengeNav: false });
     expect(spies.revalidateTag).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(3);
+    warn.mockRestore();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The static card page's safety net (same cron): a card's change expires the
+// pages that show it from the request that made it, but what a callback
+// after the response expires is lost with a stopped function — so each run
+// expires again the pages of the cards whose row or picture changed since
+// the last two runs.
+// ---------------------------------------------------------------------------
+
+type Changed = { edited?: string[]; baked?: string[]; symbolOwners?: string[]; error?: string };
+
+function changedClient(changed: Changed) {
+  return chainClient((table, calls) => {
+    if (changed.error) return { data: null, error: { message: changed.error } };
+    if (table === "custom_symbols") return { data: (changed.symbolOwners ?? []).map((owner_id) => ({ owner_id })) };
+    const ids = called(calls, "gt", "updated_at") ? changed.edited : changed.baked;
+    return { data: (ids ?? []).map((id) => ({ id })) };
+  });
+}
+
+const sweep = (changed: Changed) => {
+  const db = changedClient(changed);
+  return { db, result: expireRecentlyChangedCardPages(db.client as never, NOW) };
+};
+const expiredTags = () => spies.revalidateTag.mock.calls.map(([tag]) => tag);
+
+describe("expireRecentlyChangedCardPages", () => {
+  it("expires nothing when no card changed", async () => {
+    expect(await sweep({}).result).toEqual({ cards: 0, everyCardPage: false, symbolOwners: 0 });
+    expect(spies.revalidateTag).not.toHaveBeenCalled();
+    expect(spies.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("reads the rows that changed inside the look-back: the row's own time and the picture's", async () => {
+    const { db, result } = sweep({ edited: ["a"], baked: ["b"] });
+    await result;
+    const [edited, baked] = db.forTable("cards");
+    // `updated_at` moves on an edit or a change of visibility, never on a
+    // like, a view or a render write (migration 0162's trigger) — a column
+    // that moved on those would expire every visited card every ten minutes.
+    expect(argsOf(edited.calls, "gt")).toEqual([["updated_at", SINCE]]);
+    expect(argsOf(baked.calls, "gt")).toEqual([["rendered_at", SINCE]]);
+    // One row past the batch is enough to know there are too many to name.
+    expect(argsOf(edited.calls, "limit")).toEqual([[EMBED_EXPIRY_BATCH_MAX + 1]]);
+    expect(argsOf(baked.calls, "limit")).toEqual([[EMBED_EXPIRY_BATCH_MAX + 1]]);
+  });
+
+  it("expires each changed card's own page and the pages that draw it, once, at once", async () => {
+    // A save: the row at the save, the picture when its bake landed.
+    expect(await sweep({ edited: ["a", "b"], baked: ["b", "c"] }).result).toEqual({
+      cards: 3,
+      everyCardPage: false,
+      symbolOwners: 0,
+    });
+    expect(spies.revalidateTag.mock.calls).toEqual([
+      ...["a", "b", "c"].map((id) => [`card-bake:${id}`, { expire: 0 }]),
+      ...["a", "b", "c"].map((id) => [`card-embed:${id}`, { expire: 0 }]),
+    ]);
+    expect(spies.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("past a batch of tags it expires every card page once — a renderer sweep in full flow", async () => {
+    const many = Array.from({ length: EMBED_EXPIRY_BATCH_MAX + 1 }, (_, i) => `card-${i}`);
+    expect(await sweep({ baked: many }).result).toEqual({
+      cards: EMBED_EXPIRY_BATCH_MAX + 1,
+      everyCardPage: true,
+      symbolOwners: 0,
+    });
+    expect(spies.revalidatePath.mock.calls).toEqual([[CARD_PAGE_ROUTE, "page"]]);
+    expect(expiredTags()).toEqual([]);
+  });
+
+  it("expires the pages of an owner whose own symbols changed", async () => {
+    const { db, result } = sweep({ symbolOwners: ["u1", "u1", "u2"] });
+    expect(await result).toEqual({ cards: 0, everyCardPage: false, symbolOwners: 2 });
+    expect(spies.revalidateTag.mock.calls).toEqual([
+      ["profile-embed:u1", { expire: 0 }],
+      ["profile-embed:u2", { expire: 0 }],
+    ]);
+    const [read] = db.forTable("custom_symbols");
+    expect(argsOf(read.calls, "gt")).toEqual([["updated_at", SINCE]]);
+  });
+
+  it("a table that can't be read is logged and expires nothing — never every page to be safe", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await sweep({ error: "timeout" }).result).toEqual({ cards: 0, everyCardPage: false, symbolOwners: 0 });
+    expect(spies.revalidateTag).not.toHaveBeenCalled();
+    expect(spies.revalidatePath).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledTimes(3);
     warn.mockRestore();
   });

@@ -88,13 +88,15 @@ describe("removing a custom pip", () => {
     }));
     finishPipChange(OWNER, "R", { cardsClient: cards.client as never });
     expect(s.baked).toEqual([]);
-    // Nothing expired in the request: a tag expired there would be dropped
-    // when the sweep is over, and a page rebuilt meanwhile keep the old pip.
-    expect(s.expired).toEqual([]);
+    // In the request, with the pip already written: the owner's card pages
+    // (static for a day; they draw the pip as text). Never left to the
+    // callback alone — a function stopped mid-sweep loses what it expires.
+    expect(s.expired).toEqual([`profile-embed:${OWNER}`]);
     for (const task of s.after) await task();
     expect(s.baked).toEqual(["cost", "rules", "back"]);
-    // Once the sweep is over: the owner's card pages (static for a day), and
-    // each re-baked card's own page and its tiles on other people's.
+    // Once the sweep is over: each re-baked card's own page and its tiles on
+    // other people's — by the cards' own tags, which the request did not
+    // expire (one it had expired would be dropped in the callback).
     expect(s.expired).toEqual([
       `profile-embed:${OWNER}`,
       ...["cost", "rules", "back"].map((id) => `card-bake:${id}`),

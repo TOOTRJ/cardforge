@@ -8,7 +8,8 @@ import { getEntitlements } from "@/lib/billing/entitlements";
 import { isBillingEnabled } from "@/lib/billing/flags";
 import { getStripe, isStripeConfigured } from "@/lib/stripe/client";
 import { ACCOUNT_DELETED_CANCEL_COMMENT } from "@/lib/stripe/cancel-comment";
-import { purgeHiddenCards } from "@/lib/cards/revalidate";
+import { revalidateHiddenCards } from "@/lib/cards/revalidate";
+import { purgeCardCdnCache } from "@/lib/cards/cache-purge";
 import { expireProfileEmbeds } from "@/lib/cache/card-page-embeds";
 import { lookupUsername } from "@/lib/profile/username";
 
@@ -218,20 +219,20 @@ export async function deleteAccountAction(input: {
   }
 
   // The renders are gone from storage and the rows from the database: drop
-  // every cached copy of the cards (pages, share images, /render-cdn bakes)
-  // — after the response, since a big library is many purge calls (16 tags
-  // each). No auth call in there (the session is being signed out).
-  // …and the OTHER people's card pages that still show this account — a
-  // comment, a tile, a deck (static for a day: lib/cache/card-page-embeds.ts)
-  // — whatever became of the cards' purge.
-  const deletedUserId = user.id;
-  after(async () => {
-    try {
-      if (cards.length > 0) await purgeHiddenCards(cards);
-    } finally {
-      expireProfileEmbeds([deletedUserId]);
-    }
-  });
+  // every cached copy of the cards. The site's own pages NOW, in the request
+  // — the cards' pages, the lists, and the OTHER people's card pages that
+  // still show this account (a comment, a tile, a deck): they live a day
+  // (lib/cache/card-page-embeds.ts), and what a callback after the response
+  // revalidates is lost when the function is stopped before it ends. Only
+  // the CDN's copies (share images, /render-cdn bakes) wait for after(): a
+  // big library is many purge calls (16 tags each). No auth call in there
+  // (the session is being signed out).
+  if (cards.length > 0) revalidateHiddenCards(cards);
+  expireProfileEmbeds([user.id]);
+  if (cards.length > 0) {
+    const cardIds = cards.map((card) => card.id);
+    after(() => purgeCardCdnCache(cardIds));
+  }
 
   // Clear the now-orphaned session cookie so the browser is logged out.
   try {

@@ -132,13 +132,34 @@ describe("the tags of a card page", () => {
     expect(CARD_PAGE_EMBED_TAG_BUDGET).toBeLessThanOrEqual(100);
   });
 
-  it("the rows' own limits keep a page inside the budget", () => {
-    // Three rows of six tiles, the parent, the back, six decks with three fan
-    // cards each, the owner, fifty commenters, the tiles' and decks' owners.
-    const worst = 1 + (18 + 1 + 1 + 18) + 6 + (1 + 50 + 12 + 6);
-    expect(worst).toBeGreaterThan(CARD_PAGE_EMBED_TAG_BUDGET);
-    // …so the fallback below is real: such a page keeps the five-minute life.
-    expect(1 + (18 + 1 + 1 + 18) + 6 + 1).toBeLessThan(CARD_PAGE_EMBED_TAG_BUDGET);
+  it("what can leave public view always fits; only a page with many commenters falls back to five minutes", () => {
+    // The page's real limits, read from the code that sets them — a raised
+    // row limit must fail here, not silently push pages over the budget.
+    const limit = (file: string, name: string) => {
+      const found = new RegExp(`const ${name} = (\\d+);`).exec(read(file));
+      expect(found, `${name} in ${file}`).not.toBeNull();
+      return Number(found![1]);
+    };
+    const row = limit("components/gallery/card-row.tsx", "ROW_MAX");
+    const decks = limit("lib/decks/queries.ts", "CARD_PAGE_DECKS_MAX");
+    const fan = limit("lib/decks/tile-art.ts", "TILE_FAN_MAX");
+    const commentPage = limit("components/cards/card-detail-content.tsx", "COMMENT_PAGE");
+    // Three rows of tiles, the parent, the back, each deck's fan.
+    const cards = 3 * row + 1 + 1 + decks * fan;
+    // The creator (the "More from" row is all theirs), the other two rows'
+    // owners, the decks' owners — before any comment.
+    const people = 1 + 2 * row + decks;
+
+    // The page's own bake tag, every card and every deck: always tagged, with
+    // room to spare (they come first in the list).
+    expect(1 + cards + decks).toBeLessThan(CARD_PAGE_EMBED_TAG_BUDGET - people);
+    // A page with every row full keeps its day up to this many distinct
+    // commenters…
+    const commenters = CARD_PAGE_EMBED_TAG_BUDGET - (1 + cards + decks + people);
+    expect(commenters).toBeGreaterThanOrEqual(30);
+    // …and a full first page of comments by different people is past it: the
+    // fallback below is real — such a page keeps the five-minute life.
+    expect(commentPage).toBeGreaterThan(commenters);
   });
 });
 
@@ -372,8 +393,9 @@ describe("the page and its twin", () => {
       "moreFromOwner",
       "relatedCards",
       "topRemixes",
-      "remixParent ? card.parent_card_id : null",
-      "backCard?.id",
+      // By the row's own pointers, readable today or not.
+      "card.parent_card_id,",
+      "card.back_card_id,",
       "deckTileArt.values()",
       "inDecks.map((deck) => deck.slug)",
       "deckTiles.map((deck) => deck.slug)",
@@ -394,8 +416,10 @@ describe("a person's change", () => {
     ["an uploaded picture", "lib/profile/upload-server.ts", /revalidateProfileEmbeds\(userId\);/],
     ["a built-in or moderated picture", "lib/profile/username.ts", /await revalidateProfilePage\(supabase, userId\);\n\s+revalidateProfileEmbeds\(userId\);/],
     ["onboarding's name and bio", "lib/onboarding/actions.ts", /revalidateProfileEmbeds\(user\.id\);/],
-    ["a deleted account", "lib/account/actions.ts", /expireProfileEmbeds\(\[deletedUserId\]\);/],
-    ["a pip, once its sweep is over", "lib/pips/remove-pip.ts", /console\.error\("\[custom-pips\] rebake sweep failed", error\);\n\s+\}\n[\s\S]{0,700}expireProfileEmbeds\(\[ownerId\]\);\n\s+expireRebakedCardPages\(rebaked\);\n\s+\}\);/],
+    // In the REQUEST: what a callback after the response expires is lost
+    // with a stopped function, and the pages live a day.
+    ["a deleted account, in the request", "lib/account/actions.ts", /if \(cards\.length > 0\) revalidateHiddenCards\(cards\);\n\s+expireProfileEmbeds\(\[user\.id\]\);\n\s+if \(cards\.length > 0\) \{\n[^\n]*\n\s+after\(/],
+    ["a pip, in the request", "lib/pips/remove-pip.ts", /revalidatePath\("\/settings"\);\n[\s\S]{0,500}expireProfileEmbeds\(\[ownerId\]\);\n\n\s+after\(async \(\) => \{/],
     ["a symbol, once its sweep is over", "lib/symbols/rebake.ts", /console\.error\("\[custom-symbols\] rebake sweep failed", error\);\n\s+\}\n\s+expireProfileEmbeds\(\[ownerId\]\);\n[^\n]*\n\s+expireRebakedCardPages\(rebaked\);/],
   ])("%s expires the card pages that show them", (_name, file, pattern) => {
     expect(read(file)).toMatch(pattern);

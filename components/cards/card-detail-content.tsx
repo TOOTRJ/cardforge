@@ -249,8 +249,10 @@ export async function CardDetailContent({
       cardId: card.id,
       cards: [
         ...tiles.map((tile) => tile.id),
-        remixParent ? card.parent_card_id : null,
-        backCard?.id,
+        // By the row's own pointers, readable today or not: a parent or a
+        // back card that turns public tomorrow must reach this page too.
+        card.parent_card_id,
+        card.back_card_id,
         ...[...deckTileArt.values()].flatMap((art) =>
           art.fan.map((entry) => (entry.kind === "custom" ? entry.card.id : null)),
         ),

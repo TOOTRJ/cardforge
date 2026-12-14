@@ -4,6 +4,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/supabase";
+import { readHealthFetch } from "@/lib/cache/render-health";
 import { getSupabaseEnv, isSupabaseConfigured } from "./env";
 
 export async function createClient() {
@@ -11,6 +12,10 @@ export async function createClient() {
   const { url, anonKey } = getSupabaseEnv();
 
   return createServerClient<Database>(url, anonKey, {
+    // A static page built while the database answered "busy" keeps the short
+    // lifetime (lib/cache/render-health.ts) — the static card page reads its
+    // card through this client, with no cookies.
+    global: { fetch: readHealthFetch },
     cookies: {
       getAll() {
         return cookieStore.getAll();

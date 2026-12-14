@@ -1,7 +1,7 @@
 import "server-only";
 
 import { revalidateTag, unstable_cache } from "next/cache";
-import { TAG_PURGED_CACHE_SECONDS } from "@/lib/cache/lifetimes";
+import { DEGRADED_RENDER_SECONDS, TAG_PURGED_CACHE_SECONDS } from "@/lib/cache/lifetimes";
 
 // ---------------------------------------------------------------------------
 // What a card's STATIC page draws that is not its own card — and how each of
@@ -50,7 +50,7 @@ export const CARD_PAGE_EMBED_TAG_BUDGET = 96;
 /** The lifetime of a page whose tags did not all fit: five minutes, as every
  *  card page had before — what it could not be tagged with goes stale no
  *  longer than it used to. */
-export const UNTAGGED_CARD_PAGE_SECONDS = 300;
+export const UNTAGGED_CARD_PAGE_SECONDS = DEGRADED_RENDER_SECONDS;
 
 type Ids = Iterable<string | null | undefined>;
 
@@ -129,6 +129,19 @@ export function expireCardEmbeds(cardIds: Ids): void {
  * not a day later.
  */
 export function expireCardBakes(cardIds: Ids): void {
+  expire(distinct(cardIds).map(cardBakeTag));
+}
+
+/**
+ * A card's own static page by its ID — for a change whose writer cannot name
+ * the page (the owner's handle could not be read) and bakes nothing: a
+ * comment posted, edited or removed. It is the bake's tag, the one tag a
+ * card's own page always carries, so the same rule holds: never in a request
+ * that bakes afterwards — the expiry after the bake would be dropped. A
+ * request that does bake expires every card page instead
+ * (lib/cards/revalidate.ts revalidateCardPaths).
+ */
+export function expireCardOwnPage(cardIds: Ids): void {
   expire(distinct(cardIds).map(cardBakeTag));
 }
 

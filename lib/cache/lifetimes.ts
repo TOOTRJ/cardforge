@@ -20,3 +20,9 @@
 /** One day. A read that uses it MUST be tagged, and every writer of its data
  *  must expire that tag (tests/unit/cache/tag-purged-reads.test.ts). */
 export const TAG_PURGED_CACHE_SECONDS = 86_400;
+
+/** Five minutes: what every page lived before the header's reads went to a
+ *  day. Kept for a render that could not be trusted for longer — one that
+ *  saw a failed database read (lib/cache/render-health.ts), a card page
+ *  whose tags did not all fit (lib/cache/card-page-embeds.ts). */
+export const DEGRADED_RENDER_SECONDS = 300;

@@ -9,6 +9,7 @@ import {
 } from "@/lib/supabase/server";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { revalidateCardPaths } from "@/lib/cards/revalidate";
+import { expireCardOwnPage } from "@/lib/cache/card-page-embeds";
 import { hideCard } from "@/lib/moderation/hide-card";
 import {
   reportDetailsSchema,
@@ -194,8 +195,13 @@ export async function resolveCommentReportsAction(input: {
 
     const card = (comment as { cards?: { slug: string | null; owner_id: string } | null } | null)
       ?.cards;
-    if (card?.slug) {
-      revalidateCardPaths(card.slug, await lookupUsername(admin, card.owner_id));
+    const ownerUsername = card?.slug ? await lookupUsername(admin, card.owner_id) : null;
+    if (card?.slug && ownerUsername) {
+      revalidateCardPaths(card.slug, ownerUsername);
+    } else if (comment?.card_id) {
+      // The page can't be named (a failed lookup): by the card's id — the
+      // static page lives a day, and a removed comment must not stay on it.
+      expireCardOwnPage([comment.card_id]);
     }
   } else {
     const { error } = await admin

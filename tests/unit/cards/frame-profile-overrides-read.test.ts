@@ -21,6 +21,8 @@ const state = vi.hoisted(() => ({
   answers: [] as Answer[],
   reads: 0,
   store: new Map<string, unknown>(),
+  /** Times a render was told to keep the page five minutes. */
+  shortened: 0,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -35,6 +37,11 @@ vi.mock("next/cache", () => ({
       state.store.set(key, value);
       return value;
     },
+}));
+vi.mock("@/lib/cache/render-health", () => ({
+  shortenDegradedRender: async () => {
+    state.shortened += 1;
+  },
 }));
 vi.mock("@/lib/supabase/env", () => ({ isSupabaseConfigured: () => true }));
 vi.mock("@/lib/supabase/public", () => ({
@@ -62,6 +69,7 @@ beforeEach(() => {
   state.answers = [];
   state.reads = 0;
   state.store.clear();
+  state.shortened = 0;
 });
 
 describe("frame layout overrides read (L2)", () => {
@@ -70,6 +78,7 @@ describe("frame layout overrides read (L2)", () => {
     expect(await getFrameProfileOverrides()).toEqual(MAP);
     expect(await getFrameProfileOverrides()).toEqual(MAP);
     expect(state.reads).toBe(1);
+    expect(state.shortened).toBe(0);
     // The bakes' read is UNCACHED: it reads the table every time.
     expect(await readFrameProfileOverrides()).toEqual(MAP);
     expect(state.reads).toBe(2);
@@ -89,10 +98,15 @@ describe("frame layout overrides read (L2)", () => {
       expect(state.reads).toBe(2);
       expect(error).toHaveBeenCalledWith(expect.stringMatching(/could not be read: 503.*not cached/));
       expect(state.store.size).toBe(0);
+      // …and the page being built with {} keeps the five-minute lifetime:
+      // a card drawn without its override must not be a day's page
+      // (lib/cache/render-health.ts).
+      expect(state.shortened).toBe(1);
       // The database is back: the overrides apply again at once — not 5
       // minutes of the code profiles.
       expect(await getFrameProfileOverrides()).toEqual(MAP);
       expect(state.reads).toBe(3);
+      expect(state.shortened).toBe(1);
     } finally {
       error.mockRestore();
     }
