@@ -29,9 +29,17 @@ import { getSiteBaseUrl } from "@/lib/site-url";
 //
 // STATIC for signed-out visitors (TODO CP2a): `force-static` makes
 // `cookies()` empty, so every read here — the cookie-bound clients included
-// — runs as an anonymous visitor and the page is cached and regenerated at
-// most every REVALIDATE seconds (and at once by revalidateCardPaths, a like
-// or a comment, which revalidate this path). A visitor with a session cookie
+// — runs as an anonymous visitor and the page is cached for a DAY (2026-12
+// Vercel cost audit: at five minutes 93 % of its requests rebuilt it — a
+// card's page is asked for two or three times a day). It is rebuilt at once
+// by revalidateCardPaths, a like or a comment (which revalidate this path)
+// and by a change to anything ELSE it draws — another card's tile, a deck,
+// a person's name or picture — through the tags CardDetailContent puts on
+// this copy (`staticCopy`, lib/cache/card-page-embeds.ts). What is left to
+// the day: counts, the trending lines, and a new card or deck that would
+// now appear in a row. The number below is the page's ceiling, not its
+// lifetime: a cached read in its render with a shorter life shortens it
+// (lib/cache/lifetimes.ts). A visitor with a session cookie
 // never gets this copy: proxy.ts rewrites them to the dynamic twin,
 // app/(marketing)/card-member/[username]/[slug], which renders THIS module
 // with their session (Edit, their like, Follow, their plan, an owner's
@@ -41,7 +49,7 @@ import { getSiteBaseUrl } from "@/lib/site-url";
 // ---------------------------------------------------------------------------
 
 export const dynamic = "force-static";
-export const revalidate = 300;
+export const revalidate = 86400;
 
 type Params = { username: string; slug: string };
 
@@ -159,5 +167,5 @@ export default async function CardDetailPage({
   params: Promise<Params>;
 }) {
   const { username, slug } = await params;
-  return <CardDetailContent username={username} slug={slug} />;
+  return <CardDetailContent username={username} slug={slug} staticCopy />;
 }

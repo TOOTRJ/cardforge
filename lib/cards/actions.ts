@@ -74,7 +74,9 @@ import {
   revalidateCardPages,
   revalidateCardListSurfaces,
   revalidateCardPaths,
+  revalidateEveryCardPage,
 } from "@/lib/cards/revalidate";
+import { expireCardBakes } from "@/lib/cache/card-page-embeds";
 import { normalizeManaCost } from "@/lib/cards/mana-order";
 import { retiredFrameStyleRewrite, withRetiredFrameTemplate } from "@/lib/cards/card-display";
 import {
@@ -841,7 +843,7 @@ async function createCard(
   const ownerUsername = await getCurrentUsername();
   // The static card page waits for the bake (`cardPageAfterBake`): the call
   // in after() below refreshes it in every outcome.
-  revalidateCardPaths(row.slug, ownerUsername, { visibility: insert.visibility, cardPageAfterBake: true });
+  revalidateCardPaths(row.slug, ownerUsername, { visibility: insert.visibility, cardPageAfterBake: true, cardId: row.id });
   if (data.parent_card_id) {
     await revalidateParentCardPaths(data.parent_card_id);
   }
@@ -891,7 +893,7 @@ async function createCard(
     } catch (error) {
       console.error(`[create-card] deferred bake failed for ${row.id}:`, error);
     }
-    revalidateCardPaths(row.slug, ownerUsername, { visibility: insert.visibility, afterBake: true });
+    revalidateCardPaths(row.slug, ownerUsername, { visibility: insert.visibility, afterBake: true, cardId: row.id });
   });
 
   if (options.redirectAfterCreate) {
@@ -1606,6 +1608,7 @@ async function updateCard(
   revalidateCardPaths(row.slug, ownerUsername, {
     visibility: update.visibility ?? existing.visibility,
     cardPageAfterBake: true,
+    cardId: row.id,
   });
   // Also revalidate the previous slug if it changed — both the legacy
   // redirector and the canonical username-namespaced URL need busting so
@@ -1614,6 +1617,10 @@ async function updateCard(
     revalidatePath(`/card/${existing.slug}`);
     if (ownerUsername) {
       revalidatePath(`/card/${ownerUsername}/${existing.slug}`);
+    } else {
+      // The old address can't be named (the handle could not be read): every
+      // card page once — never the old page left up for the day it lives.
+      revalidateEveryCardPage();
     }
   }
   // If visibility moved out of (or into) a shareable state, flush the OG
@@ -1667,6 +1674,7 @@ async function updateCard(
     revalidateCardPaths(row.slug, ownerUsername, {
       visibility: update.visibility ?? existing.visibility,
       afterBake: true,
+      cardId: row.id,
     });
     if (visibilityChanged) {
       await purgeHiddenCard({ id: row.id, slug: row.slug }, ownerUsername);
@@ -1722,7 +1730,11 @@ export async function deleteCardAction(
   await removeRenderObjects(existing.owner_id, [cardId]);
 
   const ownerUsername = await getCurrentUsername();
-  await purgeHiddenCard({ id: cardId, slug: existing.slug }, ownerUsername);
+  // A draft that was private all along was on no public list and no other
+  // card's page: its own caches go, the public lists stay.
+  await purgeHiddenCard({ id: cardId, slug: existing.slug }, ownerUsername, {
+    wasPrivate: existing.visibility === "private",
+  });
 
   return { ok: true, cardId };
 }
@@ -2010,6 +2022,7 @@ export async function updateCardsVisibilityAction(
       after(async () => {
         const deadline = Date.now() + BULK_BAKE_BUDGET_MS;
         let baked = 0;
+        const bakedIds: string[] = [];
         for (const cardId of toBake) {
           if (Date.now() > deadline) {
             console.warn(
@@ -2020,11 +2033,18 @@ export async function updateCardsVisibilityAction(
           try {
             await bakeAndPersistCardRender(cardId, user.id);
             baked += 1;
+            bakedIds.push(cardId);
           } catch (error) {
             console.error(`[bulk-visibility] deferred bake failed for ${cardId}:`, error);
           }
         }
-        if (baked > 0) revalidateCardListSurfaces({ afterBake: true });
+        if (baked > 0) {
+          revalidateCardListSurfaces({ afterBake: true });
+          // Each card's own page, built with the live preview while its bake
+          // was waiting: by its bake tag — the request expired its path, and
+          // Next drops that path here (lib/cache/card-page-embeds.ts).
+          expireCardBakes(bakedIds);
+        }
       });
     }
   }

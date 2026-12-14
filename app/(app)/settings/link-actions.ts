@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { revalidateProfilePage } from "@/lib/profile/username";
+import { revalidateProfileEmbeds, revalidateProfilePage } from "@/lib/profile/username";
 import { profileLinksSchema } from "@/lib/profile/link-kinds";
 import { profileStoresSchema } from "@/lib/profile/store-platforms";
 
@@ -68,6 +68,8 @@ async function saveList(
 
   revalidatePath("/settings");
   await revalidateProfilePage(supabase, user.id);
+  // The creator's box on their cards' pages lists these (static for a day).
+  revalidateProfileEmbeds(user.id);
   return { ok: true };
 }
 

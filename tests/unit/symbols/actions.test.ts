@@ -58,12 +58,18 @@ const state = vi.hoisted(() => ({
    *  (has_tool_access, asked as the caller), and how often it was asked. */
   dbAccess: true as boolean | "error",
   dbAsked: [] as string[],
+  pageRefreshes: [] as string[],
 }));
 
 vi.mock("@/lib/supabase/env", () => ({ isSupabaseConfigured: () => true }));
 vi.mock("@/lib/symbols/rebake", () => ({
   rebakeCardsNamingSymbol: (ownerId: string, code: string) => {
     state.rebakes.push(`${ownerId}:${code}`);
+  },
+  // The owner's static card pages, expired after the response
+  // (tests/unit/cache/card-page-embeds.test.ts holds the three callers).
+  refreshSymbolOwnerPagesLater: (ownerId: string) => {
+    state.pageRefreshes.push(ownerId);
   },
 }));
 vi.mock("@/lib/tools/events", () => {
@@ -240,6 +246,7 @@ beforeEach(() => {
   state.dbAccess = true;
   state.dbAsked.length = 0;
   state.rebakes.length = 0;
+  state.pageRefreshes.length = 0;
 });
 
 afterEach(() => {
@@ -483,6 +490,8 @@ describe("changing a symbol", () => {
     expect(called(update!.calls, "is", "deleted_at")).toBe(true);
     // A name or a meaning draws nothing new.
     expect(state.rebakes).toEqual([]);
+    // …but the owner's card pages say the mana value and colours it means.
+    expect(state.pageRefreshes).toEqual([USER]);
     expect(state.events).toEqual([{ event: "edit", props: { renamed: true, meaning_changed: true } }]);
   });
 
@@ -494,6 +503,7 @@ describe("changing a symbol", () => {
     });
     expect(state.log.some((e) => called(e.calls, "update"))).toBe(false);
     expect(state.serverLog).toEqual([]);
+    expect(state.pageRefreshes).toEqual([]);
     expect(refusals()).toEqual([["edit_failed", { reason: "profanity", field: "name" }]]);
   });
 

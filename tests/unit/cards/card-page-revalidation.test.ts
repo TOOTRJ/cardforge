@@ -19,11 +19,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 //     the request already revalidated), and that call runs in every outcome.
 // ---------------------------------------------------------------------------
 
-const calls = vi.hoisted(() => ({ paths: [] as Array<[string, string | undefined]>, cdn: [] as string[][] }));
+const calls = vi.hoisted(() => ({
+  paths: [] as Array<[string, string | undefined]>,
+  cdn: [] as string[][],
+  /** The card-page tags expired (lib/cache/card-page-embeds.ts — held by
+   *  tests/unit/cache/card-page-embeds.test.ts). */
+  tags: [] as string[],
+}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({
   revalidatePath: (route: string, type?: string) => void calls.paths.push([route, type]),
+  revalidateTag: (tag: string) => void calls.tags.push(tag),
 }));
 vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("@/lib/cards/cache-purge", () => ({ purgeCardCdnCache: async (ids: string[]) => void calls.cdn.push(ids) }));
@@ -31,7 +38,9 @@ vi.mock("@/lib/seo/indexnow", () => ({ notifyIndexNow: vi.fn() }));
 
 import {
   CARD_PAGE_ROUTE,
+  purgeHiddenCard,
   purgeHiddenCards,
+  revalidateHiddenCards,
   revalidateCardPages,
   revalidateCardPaths,
   revalidateEveryCardPage,
@@ -46,6 +55,7 @@ const everyPage = () => calls.paths.filter(([route, type]) => route === CARD_PAG
 beforeEach(() => {
   calls.paths.length = 0;
   calls.cdn.length = 0;
+  calls.tags.length = 0;
 });
 
 describe("the card page's route", () => {
@@ -90,6 +100,61 @@ describe("purgeHiddenCards", () => {
     await purgeHiddenCards([{ id: A }, { id: B }]);
     expect(everyPage()).toBe(1);
     expect(calls.cdn).toEqual([[A, B]]);
+  });
+
+  it("its Next half alone (account deletion, in the request) touches no CDN and awaits nothing", () => {
+    expect(revalidateHiddenCards([{ id: A, slug: "the-long-night", ownerUsername: "dev_pro" }])).toBeUndefined();
+    expect(plain()).toEqual(expect.arrayContaining(["/gallery", "/card/dev_pro/the-long-night", `/api/cards/${A}/og`]));
+    expect(calls.tags).toContain(`card-embed:${A}`);
+    expect(calls.cdn).toEqual([]);
+  });
+});
+
+// The page lives a day. Both readers of a handle answer null on ANY error
+// (lookupUsername, getCurrentUsername), and without the handle the page has
+// no path — so a hidden, deleted or unpublished card's own page would stay
+// up until tomorrow (it healed in five minutes before).
+describe("a card whose owner's handle could not be read", () => {
+  it("a hide, a delete or a change of visibility expires every card page once", async () => {
+    await purgeHiddenCard({ id: A, slug: "the-long-night" }, null);
+    expect(everyPage()).toBe(1);
+    // By route, never by the card's bake tag: that tag expired in a request
+    // would be dropped from the after() of a save that bakes.
+    expect(calls.tags).not.toContain(`card-bake:${A}`);
+    // The pages that draw it, the lists and the CDN as with a handle.
+    expect(calls.tags).toContain(`card-embed:${A}`);
+    expect(plain()).toEqual(expect.arrayContaining(["/gallery", `/api/cards/${A}/og`]));
+    expect(calls.cdn).toEqual([[A]]);
+  });
+
+  it("with the handle it names the page — nothing site-wide", async () => {
+    await purgeHiddenCard({ id: A, slug: "the-long-night" }, "dev_pro");
+    expect(plain()).toContain("/card/dev_pro/the-long-night");
+    expect(everyPage()).toBe(0);
+  });
+
+  it("a draft that was private all along has no public page: nothing site-wide", async () => {
+    await purgeHiddenCard({ id: A, slug: "a-draft" }, null, { wasPrivate: true });
+    expect(everyPage()).toBe(0);
+    revalidateCardPaths("a-draft", null, { visibility: "private", cardId: A });
+    expect(everyPage()).toBe(0);
+  });
+
+  it("a save that leaves the page to its bake doesn't either — the call after the bake expires it by its tag, which needs no handle", () => {
+    revalidateCardPaths("the-long-night", null, { visibility: "public", cardPageAfterBake: true, cardId: A });
+    expect(everyPage()).toBe(0);
+    expect(calls.tags).toEqual([]);
+    revalidateCardPaths("the-long-night", null, { visibility: "public", afterBake: true, cardId: A });
+    expect(everyPage()).toBe(0);
+    expect(calls.tags).toEqual(expect.arrayContaining([`card-bake:${A}`, `card-embed:${A}`]));
+  });
+
+  it("an edit that renames the card expires every card page when the old address can't be named", () => {
+    const actions = read("lib/cards/actions.ts");
+    const renamed = actions.slice(actions.indexOf("if (existing.slug !== row.slug) {"));
+    expect(renamed.slice(0, 520)).toMatch(
+      /if \(ownerUsername\) \{\n\s+revalidatePath\(`\/card\/\$\{ownerUsername\}\/\$\{existing\.slug\}`\);\n\s+\} else \{[^}]*revalidateEveryCardPage\(\);/,
+    );
   });
 });
 
@@ -136,7 +201,11 @@ describe("every change of a card's view refreshes its page", () => {
     const account = read("lib/account/actions.ts");
     expect(account).toContain('.select("id, slug")');
     expect(account).toContain("const ownerUsername = await lookupUsername(admin, user.id);");
-    expect(account).toContain("after(() => purgeHiddenCards(cards))");
+    // In the REQUEST (the pages live a day; a callback after the response is
+    // lost with a stopped function) — only the CDN's copies wait for after().
+    expect(account).toContain("if (cards.length > 0) revalidateHiddenCards(cards);");
+    expect(account).toContain("after(() => purgeCardCdnCache(cardIds));");
+    expect(account).not.toContain("purgeHiddenCards(");
   });
 
   it("the storage sweep's ids reach purgeHiddenCards as refs (every card page)", () => {

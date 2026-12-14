@@ -2,6 +2,7 @@ import "server-only";
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { EMBED_EXPIRY_BATCH_MAX, expireCardBakes, expireCardEmbeds } from "@/lib/cache/card-page-embeds";
 import { purgeCardCdnCache } from "@/lib/cards/cache-purge";
 import { notifyIndexNow } from "@/lib/seo/indexnow";
 
@@ -66,12 +67,19 @@ function revalidateBakedTilePages() {
   for (const route of BAKED_TILE_PAGE_ROUTES) revalidatePath(route, "page");
 }
 
-/** The list surfaces every card mutation touches (no per-card paths).
+/** The list surfaces a card mutation touches (no per-card paths).
  *  `afterBake`: called from an after() callback once a deferred bake has
- *  persisted — see revalidateBakedTilePages. */
-export function revalidateCardListSurfaces(options: { afterBake?: boolean } = {}) {
+ *  persisted — see revalidateBakedTilePages.
+ *  `privateCard`: the card is private after the change and was before it
+ *  (a draft saved, edited or deleted) — no PUBLIC list ever drew it, so only
+ *  the owner's own pages are refreshed. A draft's save used to expire the
+ *  home page, the gallery, the frame gallery and every challenge page
+ *  (2026-12 Vercel cost audit). A card that LEAVES public view is never
+ *  `privateCard`: its caller purges through purgeHiddenCard(s). */
+export function revalidateCardListSurfaces(options: { afterBake?: boolean; privateCard?: boolean } = {}) {
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/cards");
+  if (options.privateCard) return;
   revalidatePath("/gallery");
   // The frame gallery's examples (TODO NV8): a card made private, hidden or
   // deleted leaves its tile on the next request, not at the end of the
@@ -102,18 +110,42 @@ export function revalidateEveryCardPage() {
 
 /**
  * Refresh the static page of each card — its canonical path and the legacy
- * slug-only redirector. A card whose page can't be named (no slug, or no
- * owner handle — a sweep that holds ids alone) expires every card page once
- * instead: never a public page left up after its card went out of view.
+ * slug-only redirector — and the OTHER card pages that draw it (its tile in
+ * their rows, its name as a remix's parent, its place in a deck's fan:
+ * lib/cache/card-page-embeds.ts). A card whose page can't be named (no slug,
+ * or no owner handle — a sweep that holds ids alone) expires every card page
+ * once instead: never a public page left up after its card went out of
+ * view. So does a call for more cards than EMBED_EXPIRY_BATCH_MAX (a big
+ * library made private, an account deleted): one tag, not thousands.
  */
 export function revalidateCardPages(cards: readonly CardPageRef[]) {
-  let unnamed = false;
+  let everyPage = cards.length > EMBED_EXPIRY_BATCH_MAX;
   for (const card of cards) {
     if (card.slug) revalidatePath(`/card/${card.slug}`);
     if (card.slug && card.ownerUsername) revalidatePath(`/card/${card.ownerUsername}/${card.slug}`);
-    else unnamed = true;
+    else everyPage = true;
   }
-  if (unnamed) revalidateEveryCardPage();
+  if (everyPage) revalidateEveryCardPage();
+  else expireCardEmbeds(cards.map((card) => card.id));
+}
+
+/**
+ * Cards whose PICTURE was baked again with nothing else changed — the
+ * owner's "update the look", a pip or symbol sweep, the admin's re-bake
+ * script. A bake's address carries its version (`?v=`) and is served
+ * immutable for a year, so a page built before the bake keeps showing the
+ * old picture: the cards' own static pages (by their bake tag — an id is all
+ * a sweep holds) and the pages that draw their tiles are expired. Called
+ * AFTER the bakes, never before them.
+ */
+export function expireRebakedCardPages(cardIds: readonly string[]) {
+  if (cardIds.length === 0) return;
+  if (cardIds.length > EMBED_EXPIRY_BATCH_MAX) {
+    revalidateEveryCardPage();
+    return;
+  }
+  expireCardBakes(cardIds);
+  expireCardEmbeds(cardIds);
 }
 
 export function revalidateCardPaths(
@@ -137,9 +169,21 @@ export function revalidateCardPaths(
      *  sees the card as it was for the seconds the bake takes, then the baked
      *  card. The caller's after() must call again in every outcome. */
     cardPageAfterBake?: boolean;
+    /** The card's id: the OTHER card pages that draw it are expired with its
+     *  own (lib/cache/card-page-embeds.ts) — left to the call after the bake
+     *  with `cardPageAfterBake`, like the card's page — and, `afterBake`,
+     *  the card's own page by its bake tag, which Next never drops. A caller
+     *  that holds the id passes it. */
+    cardId?: string;
   } = {},
 ) {
-  revalidateCardListSurfaces({ afterBake: options.afterBake });
+  // Private after the change: no public list drew it (a card that LEFT
+  // public view is purged by purgeHiddenCard, which passes no visibility).
+  revalidateCardListSurfaces({ afterBake: options.afterBake, privateCard: options.visibility === "private" });
+  if (options.cardId) {
+    if (!options.cardPageAfterBake) expireCardEmbeds([options.cardId]);
+    if (options.afterBake) expireCardBakes([options.cardId]);
+  }
   // Legacy slug-only path still serves as the redirector — busting its
   // cache keeps stale redirects from sticking after a slug edit.
   revalidatePath(`/card/${slug}`);
@@ -153,7 +197,25 @@ export function revalidateCardPaths(
         notifyIndexNow([`/card/${ownerUsername}/${slug}`, `/profile/${ownerUsername}`]),
       );
     }
+  } else if (cardPageIsUnnamed(options)) {
+    revalidateEveryCardPage();
   }
+}
+
+/**
+ * The owner's handle could not be read (a failed lookup: both readers answer
+ * null on any error), so the card's own page has no path to revalidate — and
+ * the page lives a day. Every card page is expired once instead, as the bulk
+ * form does for a card it cannot name: never a card that was hidden, made
+ * private or deleted left up until tomorrow. By ROUTE, not by the card's bake
+ * tag: a tag expired here would be dropped from the after() of a save that
+ * bakes (expireCardBakes). Not for a call that leaves the page to the bake
+ * (`cardPageAfterBake`; the call after it expires the page by tag, which
+ * needs no handle), and not for a card that is private before and after — it
+ * has no public page.
+ */
+function cardPageIsUnnamed(options: { visibility?: string | null; afterBake?: boolean; cardPageAfterBake?: boolean }) {
+  return !options.cardPageAfterBake && !options.afterBake && options.visibility !== "private";
 }
 
 /**
@@ -164,20 +226,42 @@ export function revalidateCardPaths(
 export async function purgeHiddenCard(
   card: { id: string; slug: string | null },
   ownerUsername: string | null | undefined,
+  options: {
+    /** The card was PRIVATE all along (a draft deleted): no public list or
+     *  other card's page ever drew it. Its own caches are still dropped. */
+    wasPrivate?: boolean;
+  } = {},
 ): Promise<void> {
-  if (card.slug) revalidateCardPaths(card.slug, ownerUsername);
-  else revalidateCardListSurfaces();
+  if (card.slug) {
+    revalidateCardPaths(card.slug, ownerUsername, {
+      cardId: card.id,
+      ...(options.wasPrivate ? { visibility: "private" } : {}),
+    });
+  } else {
+    revalidateCardListSurfaces({ privateCard: options.wasPrivate });
+    expireCardEmbeds([card.id]);
+  }
   revalidatePath(`/api/cards/${card.id}/og`);
   await purgeCardCdnCache([card.id]);
 }
 
-/** Bulk form of purgeHiddenCard for the multi-select actions, account
- *  deletion and the storage sweep — each card's static page included
- *  (revalidateCardPages: by its path where the ref names it). */
-export async function purgeHiddenCards(cards: readonly CardPageRef[]): Promise<void> {
+/**
+ * The Next half of purgeHiddenCards: the lists, each card's static page
+ * (revalidateCardPages: by its path where the ref names it), the pages that
+ * draw it, its share image's route. Nothing awaited, nothing that can fail —
+ * a caller whose CDN purge runs after the response (account deletion: a big
+ * library is many purge calls) makes THIS call in the request, where a
+ * stopped function cannot lose it.
+ */
+export function revalidateHiddenCards(cards: readonly CardPageRef[]): void {
   revalidateCardListSurfaces();
   revalidateCardPages(cards);
-  const ids = cards.map((card) => card.id);
-  for (const id of ids) revalidatePath(`/api/cards/${id}/og`);
-  await purgeCardCdnCache(ids);
+  for (const card of cards) revalidatePath(`/api/cards/${card.id}/og`);
+}
+
+/** Bulk form of purgeHiddenCard for the multi-select actions and the storage
+ *  sweep: revalidateHiddenCards, then the CDN's copies. */
+export async function purgeHiddenCards(cards: readonly CardPageRef[]): Promise<void> {
+  revalidateHiddenCards(cards);
+  await purgeCardCdnCache(cards.map((card) => card.id));
 }

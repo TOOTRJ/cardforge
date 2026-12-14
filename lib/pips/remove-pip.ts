@@ -2,12 +2,14 @@ import "server-only";
 
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
+import { expireProfileEmbeds } from "@/lib/cache/card-page-embeds";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/supabase";
 import { createClient } from "@/lib/supabase/server";
 import { isUserStorageConfigured, userFolder } from "@/lib/media/user-storage";
 import { bakeAndPersistCardRender } from "@/lib/cards/bake-render";
 import { coalesceSweep } from "@/lib/cards/sweep-coalesce";
+import { expireRebakedCardPages } from "@/lib/cards/revalidate";
 import type { CustomPipSymbol } from "@/lib/pips/override";
 
 // ---------------------------------------------------------------------------
@@ -76,16 +78,30 @@ export function finishPipChange(
   revalidatePath("/create");
   revalidatePath("/dashboard");
   revalidatePath("/settings");
+  // The owner's cards' static pages draw their pips as text (the card's
+  // details) and live a day for a signed-out visitor: expired NOW, with the
+  // pip already written — a callback after the response is lost when the
+  // function is stopped mid-sweep (lib/cache/card-page-embeds.ts).
+  expireProfileEmbeds([ownerId]);
 
   after(async () => {
+    const rebaked: string[] = [];
     try {
       const cards = options.cardsClient ?? (await createClient());
       // One sweep at a time per owner and pip: a change while one runs waits
       // for it, then sweeps (lib/cards/sweep-coalesce.ts).
-      await coalesceSweep(`pip:${ownerId}:${symbol}`, () => rebakeCardsUsingSymbol(cards, ownerId, symbol));
+      await coalesceSweep(`pip:${ownerId}:${symbol}`, () => rebakeCardsUsingSymbol(cards, ownerId, symbol, rebaked));
     } catch (error) {
       console.error("[custom-pips] rebake sweep failed", error);
     }
+    // The PICTURES: a page rebuilt while the sweep ran keeps a card's old
+    // bake address, so each re-baked card's own page and the pages that draw
+    // its tile are expired once the sweep is over — by the cards' own tags,
+    // which the request did not expire (a tag it had expired would be
+    // dropped in this callback). Lost with a function stopped mid-sweep; the
+    // ten-minute cron then expires them by their new `rendered_at`
+    // (lib/cache/scheduled-purges.ts).
+    expireRebakedCardPages(rebaked);
   });
 }
 
@@ -99,6 +115,9 @@ async function rebakeCardsUsingSymbol(
   supabase: Client,
   ownerId: string,
   symbol: CustomPipSymbol,
+  /** Filled with each card as it is re-baked (a sweep that dies half way
+   *  still reports the cards it reached). */
+  rebaked: string[],
 ): Promise<void> {
   const { data, error } = await supabase
     .from("cards")
@@ -125,5 +144,6 @@ async function rebakeCardsUsingSymbol(
 
   for (const row of affected) {
     await bakeAndPersistCardRender(row.id, ownerId);
+    rebaked.push(row.id);
   }
 }

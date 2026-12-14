@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { bakeAndPersistCardRender } from "@/lib/cards/bake-render";
 import { coalesceSweep } from "@/lib/cards/sweep-coalesce";
 import { customSymbolCodesIn } from "@/lib/symbols/symbol-token";
+import { expireProfileEmbeds } from "@/lib/cache/card-page-embeds";
+import { expireRebakedCardPages } from "@/lib/cards/revalidate";
 
 // ---------------------------------------------------------------------------
 // The stored bakes a symbol's change leaves behind (layout v76): a card's
@@ -54,10 +56,22 @@ export function cardNamesSymbol(
   return texts.some((text) => customSymbolCodesIn(text).includes(upper));
 }
 
+/**
+ * The owner's cards' static pages read their symbols (the card as text, a
+ * card not yet baked) and live a day for a signed-out visitor
+ * (lib/cache/card-page-embeds.ts): expired AFTER the response — the symbols
+ * manager follows each action's answer and must not be refreshed under it.
+ */
+export function refreshSymbolOwnerPagesLater(ownerId: string): void {
+  after(() => expireProfileEmbeds([ownerId]));
+}
+
 /** Schedule the re-bake of the owner's cards that name `code`. The owner's
- *  session reads their own cards (every visibility: RLS). */
+ *  session reads their own cards (every visibility: RLS). The owner's card
+ *  pages are expired once it is over, with the new bakes or without. */
 export function rebakeCardsNamingSymbol(ownerId: string, code: string): void {
   after(async () => {
+    const rebaked: string[] = [];
     try {
       const supabase = await createClient();
       await coalesceSweep(`symbol:${ownerId}:${code.toUpperCase()}`, async () => {
@@ -69,10 +83,16 @@ export function rebakeCardsNamingSymbol(ownerId: string, code: string): void {
           .limit(SCANNED);
         if (error || !data) return;
         const affected = data.filter((row) => cardNamesSymbol(row, code)).slice(0, REBAKE_SWEEP_CAP);
-        for (const row of affected) await bakeAndPersistCardRender(row.id, ownerId);
+        for (const row of affected) {
+          await bakeAndPersistCardRender(row.id, ownerId);
+          rebaked.push(row.id);
+        }
       });
     } catch (error) {
       console.error("[custom-symbols] rebake sweep failed", error);
     }
+    expireProfileEmbeds([ownerId]);
+    // …and the re-baked cards' tiles on OTHER people's card pages.
+    expireRebakedCardPages(rebaked);
   });
 }

@@ -40,7 +40,13 @@ describe("one card page, no intercepting modal", () => {
     expect(existsSync("components/cards/card-detail-modal.tsx")).toBe(false);
     const content = read("components/cards/card-detail-content.tsx");
     expect(content).not.toMatch(/variant === "(page|modal)"/);
+    // One body for both: the static page marks its copy (it alone is tagged
+    // with what it draws — lib/cache/card-page-embeds.ts), the signed-in
+    // twin renders the same body per request.
     expect(read("app/(marketing)/card/[username]/[slug]/page.tsx")).toContain(
+      "<CardDetailContent username={username} slug={slug} staticCopy />",
+    );
+    expect(read("app/(marketing)/card-member/[username]/[slug]/page.tsx")).toContain(
       "<CardDetailContent username={username} slug={slug} />",
     );
   });

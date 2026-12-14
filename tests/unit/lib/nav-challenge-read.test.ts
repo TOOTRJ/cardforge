@@ -5,8 +5,10 @@ import path from "node:path";
 // The header's challenge pill (TODO NV1) is drawn twice per render — the
 // Community panel and the drawer — from one AppShell node. Its read is
 // React-cached (one per render, like lib/updates/queries.ts) over a
-// cookie-free unstable_cache (one per 5 minutes, purged by a challenge save),
-// so it adds no request a page waits on and keeps static pages static.
+// cookie-free unstable_cache (one a day per deployment, purged at once by a
+// challenge save and by the cron when a window opens or closes —
+// tests/unit/cache/tag-purged-reads.test.ts), so it adds no request a page
+// waits on and keeps static pages static.
 const ROOT = path.resolve(__dirname, "../../..");
 const read = (file: string) => readFileSync(path.join(ROOT, file), "utf8");
 
@@ -19,7 +21,11 @@ describe("the header's challenge read", () => {
     expect(queries).toMatch(/createPublicClient\(\)/);
   });
 
-  it("a challenge save purges it", () => {
-    expect(read("lib/challenges/actions.ts")).toMatch(/revalidateTag\(CHALLENGE_NAV_TAG, "max"\)/);
+  it("a challenge save purges it at once", () => {
+    // Never "max": the read lives a day, and stale-while-revalidate would
+    // show a quiet page's next visitor the old pill hours later.
+    const actions = read("lib/challenges/actions.ts");
+    expect(actions).toMatch(/updateTag\(CHALLENGE_NAV_TAG\)/);
+    expect(actions).not.toMatch(/revalidateTag\(/);
   });
 });

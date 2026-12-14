@@ -76,7 +76,7 @@ vi.mock("@/lib/cards/revalidate", () => ({
   revalidateCardPages: vi.fn(),
   revalidateCardPaths: vi.fn(),
 }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 

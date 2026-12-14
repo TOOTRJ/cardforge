@@ -174,9 +174,13 @@ vi.mock("@/lib/media/upload-bytes", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/media/upload-bytes")>();
   return { ...actual, prepareUploadBytes: vi.fn(actual.prepareUploadBytes) };
 });
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn(), updateTag: vi.fn() }));
 vi.mock("next/server", () => ({ after: vi.fn() }));
-vi.mock("@/lib/profile/username", () => ({ revalidateProfilePage: vi.fn(), revalidateProfileMedia: vi.fn() }));
+vi.mock("@/lib/profile/username", () => ({
+  revalidateProfilePage: vi.fn(),
+  revalidateProfileMedia: vi.fn(),
+  revalidateProfileEmbeds: vi.fn(),
+}));
 vi.mock("@/lib/cards/bake-render", () => ({ bakeAndPersistCardRender: vi.fn() }));
 
 import { finishCardArtUploadAction, startCardArtUploadAction } from "@/lib/cards/upload-art-server";

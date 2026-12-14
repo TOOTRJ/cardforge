@@ -1,6 +1,7 @@
 import "server-only";
 
 import { revalidatePath } from "next/cache";
+import { expireProfileEmbeds } from "@/lib/cache/card-page-embeds";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/supabase";
 
@@ -55,4 +56,14 @@ export async function revalidateProfileMedia(
   revalidatePath("/settings");
   revalidatePath("/onboarding");
   await revalidateProfilePage(supabase, userId);
+  revalidateProfileEmbeds(userId);
+}
+
+/** The card pages that show this person — their own cards' creator box, and
+ *  every page with a comment, a tile or a deck of theirs: static for a day
+ *  for a signed-out visitor, so a changed name, bio, link or picture expires
+ *  them now (lib/cache/card-page-embeds.ts). NOT for a change those pages
+ *  never show (pinned cards, a deck's counts — revalidateProfilePage). */
+export function revalidateProfileEmbeds(userId: string): void {
+  expireProfileEmbeds([userId]);
 }

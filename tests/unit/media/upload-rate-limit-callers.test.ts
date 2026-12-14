@@ -126,12 +126,12 @@ vi.mock("@/lib/scryfall/client", async (importOriginal) => ({
     throw new Error("no Scryfall lookup expected while rate-limited");
   },
 }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn(), updateTag: vi.fn() }));
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/server")>()),
   after: vi.fn(),
 }));
-vi.mock("@/lib/profile/username", () => ({ revalidateProfilePage: vi.fn() }));
+vi.mock("@/lib/profile/username", () => ({ revalidateProfilePage: vi.fn(), revalidateProfileEmbeds: vi.fn() }));
 vi.mock("@/lib/cards/bake-render", () => ({ bakeAndPersistCardRender: vi.fn() }));
 
 import { uploadWatermarkServerAction } from "@/lib/cards/upload-watermark-server";

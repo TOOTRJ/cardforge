@@ -4,7 +4,7 @@ import { recordFunnelEvent } from "@/lib/analytics/funnel-server";
 import { ATTRIBUTION_FIELDS, attributionProps, sanitizeAttribution } from "@/lib/analytics/attribution";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 
-import { revalidatePath } from "next/cache";
+import { refreshViewerPages } from "@/lib/cache/viewer-pages";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isRecoverySession } from "@/lib/auth/recovery-session";
@@ -116,7 +116,7 @@ export async function loginAction(
   }
 
   const redirectTo = safeRedirectTo(formData.get("redirectTo"));
-  revalidatePath("/", "layout");
+  refreshViewerPages();
   redirect(redirectTo);
 }
 
@@ -268,7 +268,7 @@ export async function signupAction(
   const { data: sessionData } = await supabase.auth.getSession();
   if (sessionData.session) {
     const redirectTo = safeRedirectTo(formData.get("redirectTo"));
-    revalidatePath("/", "layout");
+    refreshViewerPages();
     redirect(redirectTo);
   }
 
@@ -411,7 +411,7 @@ export async function resetPasswordAction(
     // non-fatal
   }
 
-  revalidatePath("/", "layout");
+  refreshViewerPages();
   redirect("/dashboard");
 }
 
@@ -441,7 +441,7 @@ export async function confirmEmailLinkAction(
     };
   }
 
-  revalidatePath("/", "layout");
+  refreshViewerPages();
   redirect(safeRedirectPath(formData.get("next"), EMAIL_LINK_COPY[type].next));
 }
 
@@ -454,6 +454,6 @@ export async function logoutAction() {
       // best-effort: swallow and still redirect
     }
   }
-  revalidatePath("/", "layout");
+  refreshViewerPages();
   redirect("/");
 }

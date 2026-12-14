@@ -3441,6 +3441,87 @@ Rules and gotchas:
   (`media_url_allowed('article-image')`); never WotC art. Drafts shipped in
   git live in `content/article-drafts/` (never public; "Import drafts" loads
   them on production as drafts).
+- Cache lifetimes (2026-12 Vercel cost audit, `lib/cache/*`): a static page
+  lives no longer than the SHORTEST-lived `unstable_cache` read in its
+  render, whatever its own `revalidate` says. The header's reads (the
+  what's-new ribbon, the challenge pill) are in EVERY page, the frame
+  overrides in every card page, the Creator Lab switch in the creator: at
+  five minutes each they made the whole site five-minute pages. They live a
+  day (`TAG_PURGED_CACHE_SECONDS`), which is sound only because each is
+  TAGGED, keyed by `BUILD_ID` (a deployment never starts on an old copy)
+  and EVERY writer of its data expires the tag AT ONCE — `updateTag` in a
+  server action, `revalidateTag(tag, { expire: 0 })` in a route, never
+  `"max"` (stale-while-revalidate hands a quiet page's next visitor the old
+  header hours later). The two that change by the clock — a scheduled site
+  update, a challenge's window — are expired by the ten-minute cron
+  (`lib/cache/scheduled-purges.ts`, run by `/api/cron/publish-articles`).
+  A new cached read in the shell or the card page follows the same rule
+  and joins `tests/unit/cache/tag-purged-reads.test.ts`; a row changed by
+  hand in the database shows within a day, or at once after any save on
+  its admin page. NOTHING a user does expires the whole site:
+  `revalidatePath("/", "layout")` is the re-bake sweeps' alone
+  (`no-site-wide-purge.test.ts` — sign-ins did it about a hundred times a
+  day). Sign-in, sign-up, sign-out and onboarding need only the BROWSER to
+  drop its copies: `refreshViewerPages()` (`lib/cache/viewer-pages.ts` —
+  `updateTag` of a tag nothing carries: the same signal to the router, no
+  page expired; never tag an entry with it). The static CARD PAGE lives a
+  day too (`revalidate = 86400`: at five minutes 93 % of its requests
+  rebuilt it) and is TAGGED — the static copy only (`staticCopy`), never
+  the signed-in twin — with everything it draws that is not its own card
+  (`lib/cache/card-page-embeds.ts`): `card-embed:<id>` (a row's tile, the
+  remix parent, a deck's fan card), `deck-embed:<slug>`,
+  `profile-embed:<user id>` (the creator, the comments' authors, the
+  tiles' and decks' owners) and its own `card-bake:<id>`. The WRITER of
+  each thing expires it: a card's every mutation through
+  `revalidateCardPaths` (pass `cardId`), `revalidateCardPages` or
+  `purgeHiddenCard(s)`; a deck's own change through `revalidateDeckPaths`
+  (never its entries': `entriesOnly`); a person's through
+  `revalidateProfileEmbeds` (name, bio, links, picture, pips, symbols, a
+  deleted account). A new read on the card page that draws someone else's
+  card, deck or name joins the tag list AND its writer's expiry
+  (`tests/unit/cache/card-page-embeds.test.ts`). WHERE an expiry is made
+  matters: what an `after()` callback revalidates is flushed only when the
+  callback ENDS, so a function stopped before that (a sweep of forty bakes
+  in a 60-second action, a bake out of memory) loses it — and Next drops,
+  in the callback, a tag or path the request already expired. So: what can
+  be expired in the REQUEST is (account deletion's pages —
+  `revalidateHiddenCards`, the CDN purge alone waits — a pip change's
+  owner pages); only what must FOLLOW deferred work (a bake, a sweep) waits
+  for the callback, by a tag the request did not expire — which is why the
+  card's own page has `card-bake:<id>`, expired only after a bake; and the
+  ten-minute cron is the SAFETY NET (`expireRecentlyChangedCardPages`,
+  `lib/cache/scheduled-purges.ts`): it expires again the pages of every
+  card whose `updated_at` or `rendered_at` moved since its last two runs,
+  and of owners whose symbols changed — production only; it bounds a lost
+  expiry to minutes and is never how a change reaches the site. A page
+  that can't be NAMED is still expired: both handle readers answer null on
+  any error, so `revalidateCardPaths` without a handle expires every card
+  page once (never by the bake tag there), and a comment's writers expire
+  the page by the card's id (`expireCardOwnPage`). A re-bake OUTSIDE a save
+  (the owner's "update the look", a pip or symbol sweep, the admin's
+  re-bake script) calls `expireRebakedCardPages(ids)` after its bakes: a
+  bake's address carries its version, so a page built before it keeps
+  showing the old picture. Left to the day on the signed-out copy, by
+  design: counts, the trending and most-liked lines, a NEW card or deck
+  that would now appear in a row, and a deck's entry changes (its tile's
+  count and fan, a card's "In decks" list). A draft's save (private
+  before and after) purges no public list (`revalidateCardListSurfaces`
+  `privateCard`); a card that LEAVES view is purged by
+  `purgeHiddenCard(s)`, which never says private. A page built while the
+  database could NOT be read keeps the old five minutes
+  (`lib/cache/render-health.ts`, `DEGRADED_RENDER_SECONDS`): most reads
+  swallow a failure and draw "nothing" (a 404 for a card that exists, no
+  comments, an empty row), which healed by itself at five minutes and
+  would not at a day. Both server clients (`createPublicClient`,
+  `createClient`) send their requests through `readHealthFetch`: a 408,
+  429, 5xx or no answer calls `shortenDegradedRender()` — a five-minute
+  `unstable_cache` read, which lowers a static page's lifetime (a 404 it
+  then answers included) and does nothing in a per-request render. It
+  cannot reach a read INSIDE an `unstable_cache` callback, so a day-long
+  cached read THROWS on a failed read (a throw is never stored) and its
+  wrapper draws the fallback and calls `shortenDegradedRender()` itself
+  (`day-long-read-failures.test.ts`) — never `const { data } = await …`
+  with the error ignored in one.
 - Theme: the `cardforge-theme` cookie (dark / light / system; none = dark).
   The root layout reads NO cookies (every route stays static/ISR-eligible):
   server HTML is always `data-theme="dark"` and the `<head>` no-flash script

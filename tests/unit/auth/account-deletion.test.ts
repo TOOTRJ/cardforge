@@ -5,8 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // DELETE; stop Stripe billing FIRST (a deleted subscriber must never keep
 // paying); best-effort storage cleanup; hard-delete the auth user; sign the
 // browser out. Stripe refusing to cancel keeps the account intact. Once the
-// account is gone, every one of its cards' cached copies is purged (pages,
-// share images and /render-cdn bakes — tag card-<id>), after the response.
+// account is gone, every one of its cards' cached copies is dropped: the
+// site's own pages IN THE REQUEST (they live a day, and a callback after the
+// response is lost with a stopped function), the CDN's copies (share images
+// and /render-cdn bakes — tag card-<id>) after the response.
 // ---------------------------------------------------------------------------
 
 const s = vi.hoisted(() => ({
@@ -26,8 +28,13 @@ const s = vi.hoisted(() => ({
   cardIds: [] as string[],
   cardsError: null as null | { message: string },
   cardPages: [] as Array<[number, number]>,
+  /** The card ids handed to the CDN purge (after the response). */
   purged: [] as string[][],
+  /** The card ids whose pages and lists were revalidated (in the request). */
+  revalidated: [] as string[][],
   purgedPages: [] as string[],
+  /** The people whose card-page embeds were expired. */
+  embeds: [] as string[][],
   afterTasks: [] as Array<() => unknown>,
   seq: [] as string[],
 }));
@@ -92,10 +99,24 @@ vi.mock("@/lib/billing/entitlements", () => ({ getEntitlements: vi.fn() }));
 vi.mock("@/lib/billing/flags", () => ({ isBillingEnabled: () => true }));
 vi.mock("next/server", () => ({ after: (task: () => unknown) => void s.afterTasks.push(task) }));
 vi.mock("@/lib/cards/revalidate", () => ({
-  purgeHiddenCards: async (cards: Array<{ id: string; slug?: string | null; ownerUsername?: string | null }>) => {
-    s.purged.push(cards.map((card) => card.id));
+  revalidateHiddenCards: (cards: Array<{ id: string; slug?: string | null; ownerUsername?: string | null }>) => {
+    s.revalidated.push(cards.map((card) => card.id));
     s.purgedPages.push(...cards.map((card) => `/card/${card.ownerUsername}/${card.slug}`));
+    s.seq.push("revalidate");
+  },
+}));
+vi.mock("@/lib/cards/cache-purge", () => ({
+  purgeCardCdnCache: async (ids: string[]) => {
+    s.purged.push(ids);
     s.seq.push("purge");
+  },
+}));
+// Other people's card pages that show the account (a comment, a tile, a
+// deck) are static for a day: expired by the person's tag.
+vi.mock("@/lib/cache/card-page-embeds", () => ({
+  expireProfileEmbeds: (ids: string[]) => {
+    s.embeds.push(ids);
+    s.seq.push("embeds");
   },
 }));
 // The handle, read before the account goes, names each card's static page.
@@ -124,7 +145,9 @@ beforeEach(() => {
   s.cardsError = null;
   s.cardPages = [];
   s.purged = [];
+  s.revalidated = [];
   s.purgedPages = [];
+  s.embeds = [];
   s.afterTasks = [];
   s.seq = [];
 });
@@ -188,19 +211,27 @@ describe("deleteAccountAction", () => {
     expect(s.signOut).not.toHaveBeenCalled();
   });
 
-  it("purges every card's cached copies once the account is gone — after the response, the whole list however the server pages it", async () => {
+  it("drops every card's cached copies once the account is gone — the site's pages in the request, the CDN after it, the whole list however the server pages it", async () => {
     s.cardIds = ["c1", "c2", "c3", "c4", "c5"];
     expect(await deleteAccountAction({ confirm: "DELETE" })).toEqual({ ok: true });
-    // Read before the cascade takes the rows; nothing purged inside the request.
+    // Read before the cascade takes the rows.
     expect(s.seq.indexOf("read:cards")).toBeLessThan(s.seq.indexOf("deleteUser"));
+    // IN THE REQUEST, once the account is gone: each card's static page
+    // (TODO CP2a) by its path under the owner's handle, the lists, and the
+    // other people's card pages that showed the account. They live a day —
+    // nothing of it may wait for a callback a stopped function never ends.
+    expect(s.revalidated).toEqual([["c1", "c2", "c3", "c4", "c5"]]);
+    expect(s.purgedPages).toEqual(["c1", "c2", "c3", "c4", "c5"].map((id) => `/card/gone_user/${id}-slug`));
+    expect(s.embeds).toEqual([[USER]]);
+    expect(s.seq.indexOf("deleteUser")).toBeLessThan(s.seq.indexOf("revalidate"));
+    expect(s.seq.indexOf("revalidate")).toBeLessThan(s.seq.indexOf("embeds"));
+    // Only the CDN's copies wait for the response (many purge calls).
     expect(s.purged).toEqual([]);
     await runAfterTasks();
     expect(s.purged).toEqual([["c1", "c2", "c3", "c4", "c5"]]);
-    // Each card's static page (TODO CP2a) by its path under the owner's handle.
-    expect(s.purgedPages).toEqual(["c1", "c2", "c3", "c4", "c5"].map((id) => `/card/gone_user/${id}-slug`));
+    expect(s.seq.at(-1)).toBe("purge");
     // Paged until an empty page, never trusting a short page to be the last.
     expect(s.cardPages.map(([from]) => from)).toEqual([0, 2, 4, 5]);
-    expect(s.seq.at(-1)).toBe("purge");
   });
 
   it("purges nothing when the account survives, or when there are no cards; a failed card read doesn't stop the deletion", async () => {
@@ -209,12 +240,17 @@ describe("deleteAccountAction", () => {
     expect((await deleteAccountAction({ confirm: "DELETE" })).ok).toBe(false);
     await runAfterTasks();
     expect(s.purged).toEqual([]);
+    expect(s.revalidated).toEqual([]);
+    expect(s.embeds).toEqual([]);
 
     s.deleteError = null;
     s.cardIds = [];
     expect(await deleteAccountAction({ confirm: "DELETE" })).toEqual({ ok: true });
     await runAfterTasks();
     expect(s.purged).toEqual([]);
+    expect(s.revalidated).toEqual([]);
+    // No cards, yet the account's comments and decks sat on other pages.
+    expect(s.embeds).toEqual([[USER]]);
 
     s.cardsError = { message: "read failed" };
     s.cardIds = ["c1"];

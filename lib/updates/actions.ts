@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { isUuid } from "@/lib/ids";
 import { z } from "zod";
 import { createClient, getCurrentProfile, getCurrentUser } from "@/lib/supabase/server";
@@ -64,7 +64,11 @@ function toIso(value: string | undefined, fallback: string | null): string | nul
 }
 
 function purge() {
-  revalidateTag(SITE_UPDATES_TAG, "max");
+  // Expired at once (every caller is a server action), never "max": the
+  // ribbon's reads live a day (lib/cache/lifetimes.ts), and
+  // stale-while-revalidate would hand the first visitor of every page the
+  // old ribbon once more — hours later on a quiet page.
+  updateTag(SITE_UPDATES_TAG);
   revalidatePath("/");
   revalidatePath("/news");
   revalidatePath("/news/feed.xml");
