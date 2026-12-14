@@ -5,14 +5,19 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { needsAck, type SiteUpdate } from "@/lib/updates/shared";
+import { TAG_PURGED_CACHE_SECONDS } from "@/lib/cache/lifetimes";
+import { BUILD_ID } from "@/lib/build-id";
 
 // ---------------------------------------------------------------------------
 // Public reads (cookie-free, cached, tagged) for /news and the homepage
 // banner; cookie-bound reads for the signed-in acknowledgement splash and
 // the admin page. Release is enforced by RLS (is_published AND
-// publish_at <= now()), so a scheduled row simply appears once its time
-// passes — within the cache window (5 min) or immediately when an admin
-// save purges the tag.
+// publish_at <= now()), so a scheduled row is public the moment its time
+// passes — and reaches the site when the tag is expired: at once by an admin
+// save, within ten minutes of a scheduled time by the cron
+// (lib/cache/scheduled-purges.ts). The ribbon is drawn on every page, so the
+// reads live a day (lib/cache/lifetimes.ts: a page lives no longer than the
+// shortest read in it), keyed by the deployment — a new one reads afresh.
 // ---------------------------------------------------------------------------
 
 export const SITE_UPDATES_TAG = "site-updates";
@@ -31,8 +36,8 @@ const loadReleasedUpdates = unstable_cache(
       .limit(100);
     return (data ?? []) as SiteUpdate[];
   },
-  [SITE_UPDATES_TAG],
-  { revalidate: 300, tags: [SITE_UPDATES_TAG] },
+  [SITE_UPDATES_TAG, BUILD_ID],
+  { revalidate: TAG_PURGED_CACHE_SECONDS, tags: [SITE_UPDATES_TAG] },
 );
 
 /** Every released row, newest first (RLS hides drafts + scheduled). */
@@ -83,8 +88,8 @@ const loadBannerEnabled = unstable_cache(
     const value = (data?.value ?? {}) as { enabled?: unknown };
     return value.enabled !== false;
   },
-  [SITE_UPDATES_TAG, "banner-enabled"],
-  { revalidate: 300, tags: [SITE_UPDATES_TAG] },
+  [SITE_UPDATES_TAG, "banner-enabled", BUILD_ID],
+  { revalidate: TAG_PURGED_CACHE_SECONDS, tags: [SITE_UPDATES_TAG] },
 );
 
 export const isBannerEnabled = cache(loadBannerEnabled);

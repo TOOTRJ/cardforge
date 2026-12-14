@@ -3,6 +3,8 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { TAG_PURGED_CACHE_SECONDS } from "@/lib/cache/lifetimes";
+import { BUILD_ID } from "@/lib/build-id";
 import {
   DEFAULT_CREATOR_LAB_MODE,
   isCreatorLabMode,
@@ -24,8 +26,8 @@ const loadCreatorLabMode = unstable_cache(
     const value = (data?.value ?? {}) as { mode?: unknown };
     return isCreatorLabMode(value.mode) ? value.mode : DEFAULT_CREATOR_LAB_MODE;
   },
-  [CREATOR_LAB_TAG],
-  { revalidate: 300, tags: [CREATOR_LAB_TAG] },
+  [CREATOR_LAB_TAG, BUILD_ID],
+  { revalidate: TAG_PURGED_CACHE_SECONDS, tags: [CREATOR_LAB_TAG] },
 );
 
 /** The admin's switch for the hidden canvas walkthrough. Public-client

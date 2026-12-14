@@ -1,7 +1,8 @@
 "use server";
 
 import { after } from "next/server";
-import { revalidatePath } from "next/cache";
+import { refreshViewerPages } from "@/lib/cache/viewer-pages";
+import { revalidateEveryCardPage } from "@/lib/cards/revalidate";
 import { z } from "zod";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
@@ -94,6 +95,13 @@ export async function saveOnboardingIdentityAction(input: {
   if (!user) return { ok: false, fieldErrors: {}, error: "You're not signed in." };
 
   const supabase = await createClient();
+  // The handle the account has now: a change of it moves the address of
+  // every card the account already has (below).
+  const { data: before } = await supabase
+    .from("profiles")
+    .select("username")
+    .eq("id", user.id)
+    .maybeSingle();
   const { error } = await supabase
     .from("profiles")
     .update({
@@ -113,7 +121,21 @@ export async function saveOnboardingIdentityAction(input: {
     console.warn("saveOnboardingIdentityAction:", error.message);
     return { ok: false, fieldErrors: {}, error: "We couldn't save that. Please try again." };
   }
-  revalidatePath("/", "layout");
+  // A new account has no cards, so its first handle moves nothing. An account
+  // that DOES have cards and renames itself here (the wizard never offers it;
+  // the action can still be called) gets the Settings rename's purge: its
+  // card pages are static for a signed-out visitor and must 404 under the old
+  // handle now. Only then — this runs for every sign-up, and expiring every
+  // card page each time would undo their cache.
+  if (before?.username && before.username !== parsed.data.username) {
+    const { count } = await supabase
+      .from("cards")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", user.id);
+    // Unread counts as "has cards": a purge too many, never a page left up.
+    if (count !== 0) revalidateEveryCardPage();
+  }
+  refreshViewerPages();
   return { ok: true, username: parsed.data.username };
 }
 
@@ -311,6 +333,6 @@ export async function completeOnboardingAction(input: {
     });
   }
 
-  revalidatePath("/", "layout");
+  refreshViewerPages();
   return referralNote ? { ok: true, referralNote } : { ok: true };
 }

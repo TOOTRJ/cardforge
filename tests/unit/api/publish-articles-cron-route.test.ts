@@ -1,16 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// GET /api/cron/publish-articles — cronRouteGuard first, then the release.
+// GET /api/cron/publish-articles — cronRouteGuard first, then the header's
+// scheduled purges and the release (each on its own: one failing never holds
+// the other back).
 
 const state = vi.hoisted(() => ({
   configured: true,
   announce: vi.fn(async () => ({ announced: ["a"], heldBack: [], indexNow: true })),
+  scheduled: vi.fn(async () => ({ siteUpdates: false, challengeNav: true })),
 }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({}),
   isAdminConfigured: () => state.configured,
 }));
 vi.mock("@/lib/content/article-publish", () => ({ announceDueArticles: state.announce }));
+vi.mock("@/lib/cache/scheduled-purges", () => ({ expireDueScheduledReads: state.scheduled }));
 
 import { GET } from "@/app/api/cron/publish-articles/route";
 
@@ -21,6 +25,7 @@ beforeEach(() => {
   vi.stubEnv("CRON_SECRET", "s3cret");
   state.configured = true;
   state.announce.mockClear();
+  state.scheduled.mockClear();
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -28,6 +33,7 @@ describe("GET /api/cron/publish-articles", () => {
   it("refuses a wrong bearer before any work", async () => {
     expect((await get("Bearer nope")).status).toBe(401);
     expect(state.announce).not.toHaveBeenCalled();
+    expect(state.scheduled).not.toHaveBeenCalled();
   });
 
   it("answers 503 without the service role", async () => {
@@ -38,7 +44,23 @@ describe("GET /api/cron/publish-articles", () => {
   it("announces what is due", async () => {
     const res = await get();
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, announced: ["a"], heldBack: [], indexNow: true });
+    expect(await res.json()).toEqual({
+      ok: true,
+      announced: ["a"],
+      heldBack: [],
+      indexNow: true,
+      scheduled: { siteUpdates: false, challengeNav: true },
+    });
+  });
+
+  it("a failed scheduled purge is logged and the release still runs", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    state.scheduled.mockRejectedValueOnce(new Error("tag store down"));
+    const res = await get();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, announced: ["a"], scheduled: { error: "tag store down" } });
+    expect(warn).toHaveBeenCalledWith("[scheduled-purges] tag store down");
+    warn.mockRestore();
   });
 
   it("answers 500 on a failure", async () => {
@@ -46,6 +68,8 @@ describe("GET /api/cron/publish-articles", () => {
     state.announce.mockRejectedValueOnce(new Error("db down"));
     const res = await get();
     expect(res.status).toBe(500);
-    expect(await res.json()).toEqual({ ok: false, error: "db down" });
+    // The header's purges ran first, on their own.
+    expect(state.scheduled).toHaveBeenCalledTimes(1);
+    expect(await res.json()).toEqual({ ok: false, error: "db down", scheduled: { siteUpdates: false, challengeNav: true } });
   });
 });

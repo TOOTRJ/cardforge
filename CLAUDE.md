@@ -3441,6 +3441,30 @@ Rules and gotchas:
   (`media_url_allowed('article-image')`); never WotC art. Drafts shipped in
   git live in `content/article-drafts/` (never public; "Import drafts" loads
   them on production as drafts).
+- Cache lifetimes (2026-12 Vercel cost audit, `lib/cache/*`): a static page
+  lives no longer than the SHORTEST-lived `unstable_cache` read in its
+  render, whatever its own `revalidate` says. The header's reads (the
+  what's-new ribbon, the challenge pill) are in EVERY page, the frame
+  overrides in every card page, the Creator Lab switch in the creator: at
+  five minutes each they made the whole site five-minute pages. They live a
+  day (`TAG_PURGED_CACHE_SECONDS`), which is sound only because each is
+  TAGGED, keyed by `BUILD_ID` (a deployment never starts on an old copy)
+  and EVERY writer of its data expires the tag AT ONCE — `updateTag` in a
+  server action, `revalidateTag(tag, { expire: 0 })` in a route, never
+  `"max"` (stale-while-revalidate hands a quiet page's next visitor the old
+  header hours later). The two that change by the clock — a scheduled site
+  update, a challenge's window — are expired by the ten-minute cron
+  (`lib/cache/scheduled-purges.ts`, run by `/api/cron/publish-articles`).
+  A new cached read in the shell or the card page follows the same rule
+  and joins `tests/unit/cache/tag-purged-reads.test.ts`; a row changed by
+  hand in the database shows within a day, or at once after any save on
+  its admin page. NOTHING a user does expires the whole site:
+  `revalidatePath("/", "layout")` is the re-bake sweeps' alone
+  (`no-site-wide-purge.test.ts` — sign-ins did it about a hundred times a
+  day). Sign-in, sign-up, sign-out and onboarding need only the BROWSER to
+  drop its copies: `refreshViewerPages()` (`lib/cache/viewer-pages.ts` —
+  `updateTag` of a tag nothing carries: the same signal to the router, no
+  page expired; never tag an entry with it).
 - Theme: the `cardforge-theme` cookie (dark / light / system; none = dark).
   The root layout reads NO cookies (every route stays static/ISR-eligible):
   server HTML is always `data-theme="dark"` and the `<head>` no-flash script

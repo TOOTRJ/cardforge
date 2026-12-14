@@ -29,7 +29,7 @@ type ClaimAnswer = { ok: true; referralId: string } | { ok: false; reason: strin
 type LimitAnswer = { ok: true } | { ok: false; retryAfterSeconds: number; message: string };
 
 vi.mock("next/server", () => ({ after: (task: () => Promise<void>) => void s.afterTasks.push(task) }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
   getCurrentUser: async () => s.user,
   createClient: async () => ({

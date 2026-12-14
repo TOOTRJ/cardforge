@@ -4,6 +4,8 @@ import "server-only";
 
 import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { TAG_PURGED_CACHE_SECONDS } from "@/lib/cache/lifetimes";
+import { BUILD_ID } from "@/lib/build-id";
 import { listPublicCardsRich, type CardWithStats } from "@/lib/cards/queries";
 import {
   isWinnerPlace,
@@ -104,14 +106,17 @@ const loadNavChallenge = unstable_cache(
     if (error || !data) return null;
     return data as Pick<Challenge, "starts_at" | "ends_at">;
   },
-  [CHALLENGE_NAV_TAG],
-  { revalidate: 300, tags: [CHALLENGE_NAV_TAG] },
+  [CHALLENGE_NAV_TAG, BUILD_ID],
+  { revalidate: TAG_PURGED_CACHE_SECONDS, tags: [CHALLENGE_NAV_TAG] },
 );
 
 /** The window of the challenge getCurrentChallenge() picks, for the header's
- *  "Ends in N days" pill (TODO NV1). Cookie-free and cached for 5 minutes
- *  like the what's-new ribbon, so every page that draws the header stays
- *  static; a challenge save purges it. The pill counts the days in the
+ *  "Ends in N days" pill (TODO NV1). Cookie-free and cached like the
+ *  what's-new ribbon, so every page that draws the header stays static: for
+ *  a day (lib/cache/lifetimes.ts — the header is on every page, and a page
+ *  lives no longer than the shortest read in it), expired by a challenge save
+ *  and, when a window opens or closes on its own, by the ten-minute cron
+ *  (lib/cache/scheduled-purges.ts). The pill counts the days in the
  *  browser and hides itself once the window has closed. React-cached: the
  *  header draws the pill twice (the Community panel and the drawer), one
  *  read per render. */

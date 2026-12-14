@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshViewerPages } from "@/lib/cache/viewer-pages";
 import { redirect } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -167,6 +168,6 @@ export async function signOutEverywhereAction() {
       // best-effort: still leave this browser
     }
   }
-  revalidatePath("/", "layout");
+  refreshViewerPages();
   redirect("/login?notice=signed-out-everywhere");
 }

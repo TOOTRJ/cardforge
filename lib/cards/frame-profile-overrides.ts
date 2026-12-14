@@ -4,6 +4,8 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { TAG_PURGED_CACHE_SECONDS } from "@/lib/cache/lifetimes";
+import { BUILD_ID } from "@/lib/build-id";
 import {
   parseFrameProfileOverride,
   type FrameProfileOverridesMap,
@@ -20,7 +22,7 @@ import {
 // A FAILED READ IS NEVER CACHED (admin audit 2026-10-16, L2): the loader
 // retries once and then THROWS, and unstable_cache keeps only what a loader
 // returns — so a transient error (network, timeout, a 5xx from PostgREST)
-// is not remembered as "no overrides" for the 5-minute window. Two readers:
+// is not remembered as "no overrides" for the cache's lifetime. Two readers:
 //
 //   getFrameProfileOverrides()        DISPLAY (live preview, creator, card
 //                                     page, downloads, OG, admin tools): a
@@ -86,8 +88,8 @@ export async function readFrameProfileOverrides(): Promise<FrameProfileOverrides
 
 const loadFrameProfileOverrides = unstable_cache(
   readFrameProfileOverrides,
-  [FRAME_PROFILE_OVERRIDES_TAG],
-  { revalidate: 300, tags: [FRAME_PROFILE_OVERRIDES_TAG] },
+  [FRAME_PROFILE_OVERRIDES_TAG, BUILD_ID],
+  { revalidate: TAG_PURGED_CACHE_SECONDS, tags: [FRAME_PROFILE_OVERRIDES_TAG] },
 );
 
 /** For display: the overrides, or {} (logged, uncached) when they can't be

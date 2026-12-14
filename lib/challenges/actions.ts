@@ -3,7 +3,7 @@
 import "server-only";
 
 import { z } from "zod";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
 import { CHALLENGE_NAV_TAG } from "@/lib/challenges/queries";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -56,8 +56,11 @@ function revalidateChallengeSurfaces() {
   revalidatePath("/challenges/[slug]", "page");
   revalidatePath("/gallery");
   revalidatePath("/admin/challenges");
-  // The header's "Ends in N days" pill, on every page.
-  revalidateTag(CHALLENGE_NAV_TAG, "max");
+  // The header's "Ends in N days" pill, on every page. Expired at once
+  // (every caller is a server action): its read lives a day, so
+  // stale-while-revalidate would show a quiet page's next visitor the old
+  // pill hours later (lib/cache/lifetimes.ts).
+  updateTag(CHALLENGE_NAV_TAG);
 }
 
 export async function createChallengeAction(
