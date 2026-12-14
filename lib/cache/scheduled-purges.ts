@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/supabase";
 import { CHALLENGE_NAV_TAG } from "@/lib/challenges/queries";
 import { SITE_UPDATES_TAG } from "@/lib/updates/queries";
-import { EMBED_EXPIRY_BATCH_MAX, expireProfileEmbeds } from "@/lib/cache/card-page-embeds";
+import { expireProfileEmbeds } from "@/lib/cache/card-page-embeds";
 import { expireRebakedCardPages } from "@/lib/cards/revalidate";
 
 // ---------------------------------------------------------------------------
@@ -120,9 +120,11 @@ export type ChangedCardPurgeResult = {
  * of visibility — never a like, a view or a render write, migration 0162's
  * trigger) or PICTURE (`rendered_at`: a save's bake, a sweep, the automatic
  * re-bake between its batches) changed since the last two runs — the card's
- * own page and the pages that draw it. More than a batch of tags can name
- * (a renderer sweep in full flow) expires every card page once, which is
- * still rarer than the five-minute lifetime this replaced.
+ * own page and the pages that draw it as their own (expireRebakedCardPages:
+ * never the pages that only list it among other people's newest cards — the
+ * card is in view at its address, and that row is on every page of its
+ * type). More than SAFETY_NET_CARDS_MAX (a renderer sweep in full flow)
+ * expires every card page once.
  *
  * And the owners whose own symbols changed: their change expires their
  * pages after the response by design (lib/symbols/rebake.ts), behind a sweep
@@ -132,17 +134,31 @@ export type ChangedCardPurgeResult = {
  * account, a symbol deleted for good): those writers expire in the request.
  * A read that fails is logged and left to the next run.
  */
+/** The cards that HAVE a static page, or a tile on someone else's: a private
+ *  card has neither, and a card that just left view was purged in its own
+ *  request. Without this the safety net counted every draft saved — the
+ *  busiest writes of all — and past EMBED_EXPIRY_BATCH_MAX of them it expired
+ *  EVERY card page, every ten minutes (seen on production the day it
+ *  shipped, 2026-12-14). */
+const PAGED_VISIBILITIES = ["public", "unlisted"];
+
+/** How many changed cards a run names by their tags (two tags a card).
+ *  Several times a busy twenty minutes of public saves (14 cards at the
+ *  measured hour), so what falls to "every card page" is a renderer sweep —
+ *  which expires every page when it is done anyway. */
+export const SAFETY_NET_CARDS_MAX = 100;
+
 export async function expireRecentlyChangedCardPages(
   admin: Client,
   now: Date = new Date(),
 ): Promise<ChangedCardPurgeResult> {
   const since = new Date(now.getTime() - SCHEDULED_PURGE_LOOKBACK_MS).toISOString();
-  // One row past the batch says "too many to name" without reading them all.
-  const limit = EMBED_EXPIRY_BATCH_MAX + 1;
+  // One row past the limit says "too many to name" without reading them all.
+  const limit = SAFETY_NET_CARDS_MAX + 1;
 
   const [edited, baked, symbols] = await Promise.all([
-    admin.from("cards").select("id").gt("updated_at", since).limit(limit),
-    admin.from("cards").select("id").gt("rendered_at", since).limit(limit),
+    admin.from("cards").select("id").in("visibility", PAGED_VISIBILITIES).gt("updated_at", since).limit(limit),
+    admin.from("cards").select("id").in("visibility", PAGED_VISIBILITIES).gt("rendered_at", since).limit(limit),
     admin.from("custom_symbols").select("owner_id").gt("updated_at", since).limit(200),
   ]);
   for (const [name, answer] of [
@@ -154,15 +170,15 @@ export async function expireRecentlyChangedCardPages(
   }
 
   const cardIds = [...new Set([...(edited.data ?? []), ...(baked.data ?? [])].map((row) => row.id))];
-  // Past the batch it expires every card page once (expireRebakedCardPages).
-  expireRebakedCardPages(cardIds);
+  // Past the limit it expires every card page once (expireRebakedCardPages).
+  expireRebakedCardPages(cardIds, SAFETY_NET_CARDS_MAX);
 
   const owners = [...new Set((symbols.data ?? []).map((row) => row.owner_id))];
   expireProfileEmbeds(owners);
 
   return {
     cards: cardIds.length,
-    everyCardPage: cardIds.length > EMBED_EXPIRY_BATCH_MAX,
+    everyCardPage: cardIds.length > SAFETY_NET_CARDS_MAX,
     symbolOwners: owners.length,
   };
 }

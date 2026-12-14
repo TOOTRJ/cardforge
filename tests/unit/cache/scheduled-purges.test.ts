@@ -17,10 +17,10 @@ vi.mock("@/lib/updates/queries", () => ({ SITE_UPDATES_TAG: "site-updates" }));
 import {
   expireDueScheduledReads,
   expireRecentlyChangedCardPages,
+  SAFETY_NET_CARDS_MAX,
   SCHEDULED_PURGE_INTERVAL_MS,
   SCHEDULED_PURGE_LOOKBACK_MS,
 } from "@/lib/cache/scheduled-purges";
-import { EMBED_EXPIRY_BATCH_MAX } from "@/lib/cache/card-page-embeds";
 import { CARD_PAGE_ROUTE } from "@/lib/cards/revalidate";
 
 const NOW = new Date("2026-12-14T12:00:00.000Z");
@@ -144,8 +144,21 @@ describe("expireRecentlyChangedCardPages", () => {
     expect(argsOf(edited.calls, "gt")).toEqual([["updated_at", SINCE]]);
     expect(argsOf(baked.calls, "gt")).toEqual([["rendered_at", SINCE]]);
     // One row past the batch is enough to know there are too many to name.
-    expect(argsOf(edited.calls, "limit")).toEqual([[EMBED_EXPIRY_BATCH_MAX + 1]]);
-    expect(argsOf(baked.calls, "limit")).toEqual([[EMBED_EXPIRY_BATCH_MAX + 1]]);
+    expect(argsOf(edited.calls, "limit")).toEqual([[SAFETY_NET_CARDS_MAX + 1]]);
+    expect(argsOf(baked.calls, "limit")).toEqual([[SAFETY_NET_CARDS_MAX + 1]]);
+  });
+
+  it("counts only cards that HAVE a page: a saved draft expires nothing", async () => {
+    // A private card has no static page and no tile on anyone's. Drafts are
+    // the busiest writes of all: counted, they pushed the look-back past the
+    // batch and EVERY card page was expired every ten minutes (production,
+    // 2026-12-14 — the day the safety net shipped).
+    const { db, result } = sweep({ edited: ["a"], baked: ["a"] });
+    await result;
+    for (const read of db.forTable("cards")) {
+      expect(argsOf(read.calls, "in")).toEqual([["visibility", ["public", "unlisted"]]]);
+    }
+    expect(db.forTable("cards")).toHaveLength(2);
   });
 
   it("expires each changed card's own page and the pages that draw it, once, at once", async () => {
@@ -162,10 +175,32 @@ describe("expireRecentlyChangedCardPages", () => {
     expect(spies.revalidatePath).not.toHaveBeenCalled();
   });
 
-  it("past a batch of tags it expires every card page once — a renderer sweep in full flow", async () => {
-    const many = Array.from({ length: EMBED_EXPIRY_BATCH_MAX + 1 }, (_, i) => `card-${i}`);
+  it("names a busy twenty minutes of saves card by card — more than a sweep's batch", async () => {
+    // 51 cards fell to "every card page" (a sweep's batch); a hundred-odd
+    // public saves in the look-back is a busy hour, not a sweep.
+    const busy = Array.from({ length: SAFETY_NET_CARDS_MAX }, (_, i) => `card-${i}`);
+    expect(await sweep({ edited: busy }).result).toEqual({
+      cards: SAFETY_NET_CARDS_MAX,
+      everyCardPage: false,
+      symbolOwners: 0,
+    });
+    expect(spies.revalidatePath).not.toHaveBeenCalled();
+    expect(expiredTags()).toHaveLength(2 * SAFETY_NET_CARDS_MAX);
+    expect(SAFETY_NET_CARDS_MAX).toBeGreaterThan(50);
+  });
+
+  it("never expires the pages that only LIST a changed card among other people's newest", async () => {
+    // That row is on every page of the card's type: expired here, every
+    // creature page was rebuilt every ten minutes (production, 2026-12-14).
+    await sweep({ edited: ["a"], baked: ["a", "b"] }).result;
+    expect(expiredTags().filter((tag) => tag.startsWith("card-listed:"))).toEqual([]);
+    expect(expiredTags().sort()).toEqual(["card-bake:a", "card-bake:b", "card-embed:a", "card-embed:b"]);
+  });
+
+  it("past its limit it expires every card page once — a renderer sweep in full flow", async () => {
+    const many = Array.from({ length: SAFETY_NET_CARDS_MAX + 1 }, (_, i) => `card-${i}`);
     expect(await sweep({ baked: many }).result).toEqual({
-      cards: EMBED_EXPIRY_BATCH_MAX + 1,
+      cards: SAFETY_NET_CARDS_MAX + 1,
       everyCardPage: true,
       symbolOwners: 0,
     });

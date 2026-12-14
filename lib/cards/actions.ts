@@ -76,7 +76,7 @@ import {
   revalidateCardPaths,
   revalidateEveryCardPage,
 } from "@/lib/cards/revalidate";
-import { expireCardBakes } from "@/lib/cache/card-page-embeds";
+import { expireCardBakes, expireCardListings } from "@/lib/cache/card-page-embeds";
 import { normalizeManaCost } from "@/lib/cards/mana-order";
 import { retiredFrameStyleRewrite, withRetiredFrameTemplate } from "@/lib/cards/card-display";
 import {
@@ -1614,6 +1614,10 @@ async function updateCard(
   // redirector and the canonical username-namespaced URL need busting so
   // the old URL stops resolving to stale data.
   if (existing.slug !== row.slug) {
+    // The pages that LIST the card among other people's cards link to the
+    // old address, and an edit alone never refreshes them
+    // (lib/cache/card-page-embeds.ts).
+    expireCardListings([row.id]);
     revalidatePath(`/card/${existing.slug}`);
     if (ownerUsername) {
       revalidatePath(`/card/${ownerUsername}/${existing.slug}`);

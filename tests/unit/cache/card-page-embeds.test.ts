@@ -11,6 +11,10 @@ import path from "node:path";
 //     STATIC copy only, never the signed-in twin;
 //   * a card's change expires the other pages that draw it; a card that
 //     leaves public view always does;
+//   * the row of OTHER people's newest cards — the same six on every page of
+//     a type — is expired only by a card that leaves view or moves, never by
+//     an edit or a bake (it would expire every page of the type, every few
+//     minutes: production, 2026-12-14);
 //   * a deck's change (not its entries') and a person's profile change
 //     expire the card pages that show them;
 //   * a draft's save purges no public list;
@@ -45,10 +49,13 @@ import {
   UNTAGGED_CARD_PAGE_SECONDS,
   cardBakeTag,
   cardEmbedTag,
+  cardListedTag,
   cardPageEmbedTags,
   deckEmbedTag,
   expireCardBakes,
   expireCardEmbeds,
+  expireCardListings,
+  expireCardTiles,
   expireDeckEmbeds,
   expireProfileEmbeds,
   profileEmbedTag,
@@ -107,9 +114,42 @@ describe("the tags of a card page", () => {
     expect(tags).toEqual([cardBakeTag("own"), cardEmbedTag("c1"), deckEmbedTag("d"), profileEmbedTag("u")]);
   });
 
+  it("the row of other people's cards is LISTED, not embedded — after the cards the page draws as its own", () => {
+    const { tags, complete } = cardPageEmbedTags({
+      cardId: "own",
+      cards: ["mine"],
+      listed: ["newest-1", "newest-2", null, "newest-1"],
+      decks: ["deck-a"],
+      profiles: ["owner"],
+    });
+    expect(tags).toEqual([
+      cardBakeTag("own"),
+      cardEmbedTag("mine"),
+      cardListedTag("newest-1"),
+      cardListedTag("newest-2"),
+      deckEmbedTag("deck-a"),
+      profileEmbedTag("owner"),
+    ]);
+    expect(complete).toBe(true);
+  });
+
+  it("a listed card the page also draws as its own keeps the embed's tag alone; the page's own card is never listed", () => {
+    const { tags } = cardPageEmbedTags({
+      cardId: "own",
+      // The remix's parent is also one of the newest cards of its type.
+      cards: ["parent"],
+      listed: ["parent", "own", "newest"],
+      decks: [],
+      profiles: [],
+    });
+    expect(tags).toEqual([cardBakeTag("own"), cardEmbedTag("parent"), cardListedTag("newest")]);
+  });
+
   it("a tag kind never reads as another", () => {
     const id = "a0000000-0000-4000-a000-000000000001";
-    expect(new Set([cardEmbedTag(id), cardBakeTag(id), deckEmbedTag(id), profileEmbedTag(id)]).size).toBe(4);
+    expect(
+      new Set([cardEmbedTag(id), cardListedTag(id), cardBakeTag(id), deckEmbedTag(id), profileEmbedTag(id)]).size,
+    ).toBe(5);
     // Next's own limits: 256 characters a tag (a deck's slug is the longest part).
     expect(deckEmbedTag("x".repeat(120)).length).toBeLessThan(256);
   });
@@ -195,8 +235,11 @@ describe("expiring", () => {
     expireDeckEmbeds(["deck"]);
     expireProfileEmbeds(["user", undefined]);
     expect(calls.tags).toEqual([
+      // In full: the pages that draw the card AND the pages that list it.
       [cardEmbedTag("a"), { expire: 0 }],
       [cardEmbedTag("b"), { expire: 0 }],
+      [cardListedTag("a"), { expire: 0 }],
+      [cardListedTag("b"), { expire: 0 }],
       [cardBakeTag("a"), { expire: 0 }],
       [deckEmbedTag("deck"), { expire: 0 }],
       [profileEmbedTag("user"), { expire: 0 }],
@@ -205,13 +248,56 @@ describe("expiring", () => {
   });
 });
 
+/** Everything that shows a card on another page: the pages that draw it as
+ *  their own and the pages that list it. */
+const inFull = (...ids: string[]) => [...ids.map(cardEmbedTag), ...ids.map(cardListedTag)];
+
+describe("the three ways a card's other pages are expired", () => {
+  it("a look alone: the pages that draw it as their own — never the pages that list it", () => {
+    expireCardTiles(["a", "a", "b"]);
+    expect(expired()).toEqual([cardEmbedTag("a"), cardEmbedTag("b")]);
+  });
+
+  it("an address alone: the pages that list it", () => {
+    expireCardListings(["a"]);
+    expect(expired()).toEqual([cardListedTag("a")]);
+  });
+
+  it("anything else — the default — both", () => {
+    expireCardEmbeds(["a"]);
+    expect(expired()).toEqual(inFull("a"));
+  });
+
+  it("the listed row's tag is expired by nothing that only changed a look", () => {
+    // Every writer of a look: a save's bake, a re-bake outside a save, the
+    // automatic re-bake, the safety net.
+    revalidateCardPaths("slug", "u", { visibility: "public", afterBake: true, cardId: "a" });
+    expireRebakedCardPages(["a"]);
+    expect(expired()).not.toContain(cardListedTag("a"));
+    for (const file of ["lib/cards/render-actions.ts", "lib/symbols/rebake.ts", "lib/pips/remove-pip.ts", "lib/cache/scheduled-purges.ts", "app/api/admin/rebake/route.ts"]) {
+      const source = read(file);
+      expect(source, file).toContain("expireRebakedCardPages(");
+      expect(source, file).not.toMatch(/expireCardEmbeds\(|expireCardListings\(/);
+    }
+  });
+
+  it("a renamed card expires the pages that list it in the request — its embeds wait for the bake", () => {
+    const actions = read("lib/cards/actions.ts");
+    expect(actions).toMatch(/if \(existing\.slug !== row\.slug\) \{\n(\s+\/\/.*\n)+\s+expireCardListings\(\[row\.id\]\);/);
+    // Never the embed tag there: the call after the bake expires it, and
+    // Next drops, in after(), a tag the request already expired.
+    expect(actions).not.toContain("expireCardEmbeds(");
+    expect(actions).not.toContain("expireCardTiles(");
+  });
+});
+
 describe("a card's change", () => {
-  it("revalidateCardPages expires the other pages that draw each card", () => {
+  it("revalidateCardPages expires the other pages that show each card", () => {
     revalidateCardPages([
       { id: "a", slug: "one", ownerUsername: "u" },
       { id: "b", slug: "two", ownerUsername: "u" },
     ]);
-    expect(expired()).toEqual([cardEmbedTag("a"), cardEmbedTag("b")]);
+    expect(expired()).toEqual(inFull("a", "b"));
     expect(everyCardPage()).toBe(0);
   });
 
@@ -247,9 +333,9 @@ describe("a card's change", () => {
     expect(expired()).not.toContain(cardBakeTag("a"));
   });
 
-  it("a card that leaves public view expires the pages that draw it, at once", async () => {
+  it("a card that leaves public view expires the pages that draw it AND the pages that list it, at once", async () => {
     await purgeHiddenCard({ id: "a", slug: "slug" }, "u");
-    expect(expired()).toEqual([cardEmbedTag("a")]);
+    expect(expired()).toEqual(inFull("a"));
     for (const list of PUBLIC_LISTS) expect(plain()).toContain(list);
     expect(plain()).toContain("/card/u/slug");
     expect(calls.cdn).toEqual([["a"]]);
@@ -257,13 +343,13 @@ describe("a card's change", () => {
 
   it("…a card with no slug too", async () => {
     await purgeHiddenCard({ id: "a", slug: null }, "u");
-    expect(expired()).toEqual([cardEmbedTag("a")]);
+    expect(expired()).toEqual(inFull("a"));
     expect(plain()).toContain("/gallery");
   });
 
   it("purgeHiddenCards does it for each card", async () => {
     await purgeHiddenCards([{ id: "a", slug: "one", ownerUsername: "u" }]);
-    expect(expired()).toEqual([cardEmbedTag("a")]);
+    expect(expired()).toEqual(inFull("a"));
     expect(plain()).toContain("/gallery");
   });
 });
@@ -290,8 +376,10 @@ describe("a card's picture baked again, nothing else changed", () => {
     const own = read("lib/cards/render-actions.ts");
     expect(own).toMatch(/const url = await bakeAndPersistCardRender\(card\.id, user\.id\);[\s\S]{0,300}revalidateForCard\(card\.id, card\.slug,/);
     expect(own).toContain("expireRebakedCardPages([cardId]);");
-    // The admin's re-bake script, batch by batch (the automatic re-bake and
-    // the marked re-bake expire the whole site when their sweep is done).
+    // The admin's re-bake script, batch by batch (the automatic re-bake's
+    // SWEEP and the marked re-bake expire the whole site when they are done;
+    // the automatic re-bake's everyday handful goes through the same call —
+    // revalidateRebakedCards, tests/unit/cards/card-page-revalidation.test.ts).
     const route = read("app/api/admin/rebake/route.ts");
     expect(route).toContain("expireRebakedCardPages(rebakedIdsOf(result));");
     expect(route.indexOf("expireRebakedCardPages(rebakedIdsOf(result));")).toBeLessThan(route.indexOf("if (result.assetsUnavailable) {"));
@@ -387,12 +475,16 @@ describe("the page and its twin", () => {
     const block = body.slice(body.indexOf("if (staticCopy) {"), body.indexOf("// \"Build a deck around this card\""));
     expect(block).toContain("await tagStaticCardPage({");
     expect(body.match(/tagStaticCardPage\(/g)).toHaveLength(1);
-    // The three rows, the remix parent, the legacy back, the decks and their
-    // fans, the creator, the comments' authors, the tiles' and decks' owners.
+    // The page's own two rows, the remix parent, the legacy back, the decks
+    // and their fans, the creator, the comments' authors, the tiles' and
+    // decks' owners — and the row of other people's cards, LISTED.
+    expect(block).toContain("const ownTiles = [...moreFromOwner, ...topRemixes];");
+    expect(block).toContain("listed: relatedCards.map((tile) => tile.id),");
+    // …which is in no other list: not an embed, and its makers not tagged
+    // (a tile shows a handle, and a new handle expires every card page).
+    expect(block.match(/relatedCards/g)).toHaveLength(1);
     for (const read of [
-      "moreFromOwner",
-      "relatedCards",
-      "topRemixes",
+      "ownTiles.map((tile) => tile.id)",
       // By the row's own pointers, readable today or not.
       "card.parent_card_id,",
       "card.back_card_id,",
@@ -401,7 +493,7 @@ describe("the page and its twin", () => {
       "deckTiles.map((deck) => deck.slug)",
       "card.owner_id",
       "comments.map((comment) => comment.author_id)",
-      "tiles.map((tile) => tile.owner_id)",
+      "ownTiles.map((tile) => tile.owner_id)",
       "deckTiles.map((deck) => deck.owner_id)",
     ]) {
       expect(block, read).toContain(read);
