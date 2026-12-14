@@ -131,7 +131,7 @@ vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/server")>()),
   after: vi.fn(),
 }));
-vi.mock("@/lib/profile/username", () => ({ revalidateProfilePage: vi.fn() }));
+vi.mock("@/lib/profile/username", () => ({ revalidateProfilePage: vi.fn(), revalidateProfileEmbeds: vi.fn() }));
 vi.mock("@/lib/cards/bake-render", () => ({ bakeAndPersistCardRender: vi.fn() }));
 
 import { uploadWatermarkServerAction } from "@/lib/cards/upload-watermark-server";

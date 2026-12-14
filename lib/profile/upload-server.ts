@@ -36,7 +36,7 @@ import {
   isDefaultProfileMedia,
   type ProfileMediaKind,
 } from "@/lib/profile/default-media";
-import { revalidateProfileMedia, revalidateProfilePage } from "@/lib/profile/username";
+import { revalidateProfileEmbeds, revalidateProfileMedia, revalidateProfilePage } from "@/lib/profile/username";
 import { randomId } from "@/lib/ids";
 
 // ---------------------------------------------------------------------------
@@ -289,6 +289,8 @@ async function storeProfileMedia(
   // any profile view of this user.
   revalidatePath("/settings");
   await revalidateProfilePage(supabase, userId);
+  // …and the card pages that show the picture (static for a day).
+  revalidateProfileEmbeds(userId);
 
   return { ok: true, publicUrl };
 }

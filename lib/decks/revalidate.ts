@@ -2,6 +2,7 @@ import "server-only";
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { expireDeckEmbeds } from "@/lib/cache/card-page-embeds";
 import { notifyIndexNow } from "@/lib/seo/indexnow";
 import { lookupUsername, type ProfileClient } from "@/lib/profile/username";
 
@@ -12,7 +13,19 @@ import { lookupUsername, type ProfileClient } from "@/lib/profile/username";
 // not an endpoint.
 // ---------------------------------------------------------------------------
 
-export function revalidateDeckPaths(slug: string, ownerUsername?: string | null) {
+export function revalidateDeckPaths(
+  slug: string,
+  ownerUsername?: string | null,
+  options: {
+    /** Only the deck's ENTRIES changed (a card added, a count stepped): the
+     *  card pages that name the deck keep their copy — its tile's count and
+     *  fan catch up within the day (lib/cache/card-page-embeds.ts). Every
+     *  other change (a rename, a cover, visibility, a delete) expires them:
+     *  a deck made private must leave every card's page now. */
+    entriesOnly?: boolean;
+  } = {},
+) {
+  if (!options.entriesOnly) expireDeckEmbeds([slug]);
   revalidatePath("/dashboard/decks");
   revalidatePath("/decks"); // public browse (live from PR 2 of the decks series)
   // The home page draws "Featured themed decks" (0167): a featured deck made
@@ -43,6 +56,6 @@ export async function revalidateDeckEntryChange(
   ownerId: string,
   slug: string,
 ): Promise<void> {
-  revalidateDeckPaths(slug, await lookupUsername(supabase, ownerId));
+  revalidateDeckPaths(slug, await lookupUsername(supabase, ownerId), { entriesOnly: true });
   revalidatePath("/dashboard/cards");
 }

@@ -18,9 +18,14 @@ const s = vi.hoisted(() => ({
   removed: [] as string[][],
   baked: [] as string[],
   sessionReads: 0,
+  /** The card-page tags expired, in order (lib/cache/card-page-embeds.ts). */
+  expired: [] as string[],
 }));
 vi.mock("next/server", () => ({ after: (task: () => unknown) => void s.after.push(task) }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: (tag: string) => void s.expired.push(tag),
+}));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => {
     s.sessionReads += 1;
@@ -46,6 +51,7 @@ beforeEach(() => {
   s.after = [];
   s.removed = [];
   s.baked = [];
+  s.expired = [];
   s.sessionReads = 0;
 });
 
@@ -82,8 +88,18 @@ describe("removing a custom pip", () => {
     }));
     finishPipChange(OWNER, "R", { cardsClient: cards.client as never });
     expect(s.baked).toEqual([]);
+    // Nothing expired in the request: a tag expired there would be dropped
+    // when the sweep is over, and a page rebuilt meanwhile keep the old pip.
+    expect(s.expired).toEqual([]);
     for (const task of s.after) await task();
     expect(s.baked).toEqual(["cost", "rules", "back"]);
+    // Once the sweep is over: the owner's card pages (static for a day), and
+    // each re-baked card's own page and its tiles on other people's.
+    expect(s.expired).toEqual([
+      `profile-embed:${OWNER}`,
+      ...["cost", "rules", "back"].map((id) => `card-bake:${id}`),
+      ...["cost", "rules", "back"].map((id) => `card-embed:${id}`),
+    ]);
     expect(s.sessionReads).toBe(0);
     const [read] = cards.forTable("cards");
     expect(read.calls.find((c) => c.method === "eq")?.args).toEqual(["owner_id", OWNER]);

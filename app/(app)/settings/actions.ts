@@ -12,7 +12,7 @@ import {
   type PinnedCardIdsInput,
   type ProfileUpdateInput,
 } from "@/lib/auth/schemas";
-import { revalidateProfilePage } from "@/lib/profile/username";
+import { revalidateProfileEmbeds, revalidateProfilePage } from "@/lib/profile/username";
 import { revalidateEveryCardPage } from "@/lib/cards/revalidate";
 
 export type ProfileActionState = ActionState<ProfileUpdateInput> & {
@@ -160,6 +160,9 @@ export async function updateProfileAction(
   revalidatePath("/settings");
   revalidatePath("/dashboard");
   revalidatePath(`/profile/${parsed.data.username}`);
+  // The card pages that show this person's name, bio or links — their own
+  // cards' and the ones they commented on — are static for a day.
+  revalidateProfileEmbeds(user.id);
   if (before?.username && before.username !== parsed.data.username) {
     revalidatePath(`/profile/${before.username}`);
     // The user's card pages are static for a signed-out visitor (TODO CP2a):

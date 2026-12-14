@@ -28,7 +28,7 @@ import {
   SYMBOL_PICTURE_PX,
 } from "@/lib/symbols/write-symbol";
 import { SYMBOL_COLUMNS, symbolFromRow, type SymbolRow } from "@/lib/symbols/queries";
-import { rebakeCardsNamingSymbol } from "@/lib/symbols/rebake";
+import { rebakeCardsNamingSymbol, refreshSymbolOwnerPagesLater } from "@/lib/symbols/rebake";
 import {
   SYMBOL_PICTURE_MAX_BYTES,
   SYMBOL_PICTURE_TYPE_MESSAGE,
@@ -553,6 +553,7 @@ export async function updateSymbolAction(input: unknown): Promise<SymbolResult> 
       meaning_changed: before.manaValue !== symbol.manaValue || before.baseColor !== symbol.baseColor,
     },
   });
+  refreshSymbolOwnerPagesLater(access.userId);
   return { ok: true, symbol };
 }
 
@@ -700,6 +701,7 @@ export async function removeSymbolAction(input: unknown): Promise<RemoveSymbolRe
     access: access.via,
     props: { kept: outcome === "kept", was_removed: before.deletedAt !== null },
   });
+  refreshSymbolOwnerPagesLater(access.userId);
   return { ok: true, outcome, symbol };
 }
 
@@ -734,5 +736,6 @@ export async function restoreSymbolAction(input: unknown): Promise<SymbolResult>
     return { ok: false, error: "That symbol isn't in your removed symbols any more." };
   }
   recordToolEventLater({ slug: CUSTOM_SYMBOLS_SLUG, userId: access.userId, event: "restore", access: access.via });
+  refreshSymbolOwnerPagesLater(access.userId);
   return { ok: true, symbol };
 }

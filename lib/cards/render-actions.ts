@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient, getCurrentUser, getCurrentUsername } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { bakeAndPersistCardRender } from "@/lib/cards/bake-render";
+import { expireRebakedCardPages } from "@/lib/cards/revalidate";
 import { listMyCards } from "@/lib/cards/queries";
 import { cardToPreviewData } from "@/lib/cards/preview-data";
 import { getFrameProfileOverrides } from "@/lib/cards/frame-profile-overrides";
@@ -29,7 +30,10 @@ export type RebakeOwnCardResult =
   | { ok: true; renderedImageUrl: string | null }
   | { ok: false; error: string };
 
-function revalidateForCard(slug: string, ownerUsername: string | null) {
+function revalidateForCard(cardId: string, slug: string, ownerUsername: string | null) {
+  // The pages that draw this card's tile hold the old bake's address
+  // (lib/cards/revalidate.ts expireRebakedCardPages).
+  expireRebakedCardPages([cardId]);
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/cards");
   revalidatePath(`/card/${slug}/edit`);
@@ -65,7 +69,7 @@ export async function rebakeOwnCardAction(cardId: string): Promise<RebakeOwnCard
   if (url === null) {
     return { ok: false, error: "The render didn't complete — try again in a moment." };
   }
-  revalidateForCard(card.slug, await getCurrentUsername());
+  revalidateForCard(card.id, card.slug, await getCurrentUsername());
   return { ok: true, renderedImageUrl: url };
 }
 

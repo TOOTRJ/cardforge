@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isBillingEnabled } from "@/lib/billing/flags";
 import { cronRouteGuard, isCronAuthorized } from "@/lib/api/cron-auth";
 import { frameAssetsUnavailableMessage } from "@/lib/cards/auto-rebake-state";
+import { expireRebakedCardPages } from "@/lib/cards/revalidate";
 import {
   DEFAULT_BATCH,
   MAX_BATCH,
@@ -122,6 +123,17 @@ export async function POST(request: Request) {
     console.error("[rebake] batch failed:", result.error);
     return NextResponse.json(result, { status: 500 });
   }
+  // The re-baked cards' static pages, and the pages that draw their tiles,
+  // hold the old bakes' addresses and live a day: expired with each batch,
+  // one a frame asset stopped half way included. (The automatic re-bake
+  // expires the whole site once its sweep is done; this route's driver
+  // calls it batch by batch and has no such end.) A cache that can't be
+  // expired never fails a batch that baked: the pages catch up in a day.
+  try {
+    expireRebakedCardPages(rebakedIdsOf(result));
+  } catch (error) {
+    console.error("[rebake] card pages not expired:", error);
+  }
   // A frame asset two cards couldn't load stopped the batch (the asset is
   // down for every card that draws it; no card failed): the driver's
   // retry-with-backoff, never a tight loop on the same card.
@@ -134,6 +146,11 @@ export async function POST(request: Request) {
   // is reported failed with the asset as its reason: the driver goes on, and
   // stops on it at the end as on any card that keeps failing.
   return NextResponse.json({ ...result, failed: withAssetStopsFailed(result) });
+}
+
+/** The cards this batch gave a new picture. */
+function rebakedIdsOf(result: RebakeBatchResult): string[] {
+  return result.processed.filter((card) => card.verdict === "rebake").map((card) => card.id);
 }
 
 /** The batch's failures plus each card a frame asset stopped on its own. */

@@ -28,6 +28,8 @@ const s = vi.hoisted(() => ({
   cardPages: [] as Array<[number, number]>,
   purged: [] as string[][],
   purgedPages: [] as string[],
+  /** The people whose card-page embeds were expired. */
+  embeds: [] as string[][],
   afterTasks: [] as Array<() => unknown>,
   seq: [] as string[],
 }));
@@ -98,6 +100,14 @@ vi.mock("@/lib/cards/revalidate", () => ({
     s.seq.push("purge");
   },
 }));
+// Other people's card pages that show the account (a comment, a tile, a
+// deck) are static for a day: expired by the person's tag.
+vi.mock("@/lib/cache/card-page-embeds", () => ({
+  expireProfileEmbeds: (ids: string[]) => {
+    s.embeds.push(ids);
+    s.seq.push("embeds");
+  },
+}));
 // The handle, read before the account goes, names each card's static page.
 vi.mock("@/lib/profile/username", () => ({ lookupUsername: async () => "gone_user" }));
 
@@ -125,6 +135,7 @@ beforeEach(() => {
   s.cardPages = [];
   s.purged = [];
   s.purgedPages = [];
+  s.embeds = [];
   s.afterTasks = [];
   s.seq = [];
 });
@@ -200,7 +211,9 @@ describe("deleteAccountAction", () => {
     expect(s.purgedPages).toEqual(["c1", "c2", "c3", "c4", "c5"].map((id) => `/card/gone_user/${id}-slug`));
     // Paged until an empty page, never trusting a short page to be the last.
     expect(s.cardPages.map(([from]) => from)).toEqual([0, 2, 4, 5]);
-    expect(s.seq.at(-1)).toBe("purge");
+    // …then the other people's card pages that showed the account.
+    expect(s.seq.slice(-2)).toEqual(["purge", "embeds"]);
+    expect(s.embeds).toEqual([[USER]]);
   });
 
   it("purges nothing when the account survives, or when there are no cards; a failed card read doesn't stop the deletion", async () => {
@@ -209,12 +222,15 @@ describe("deleteAccountAction", () => {
     expect((await deleteAccountAction({ confirm: "DELETE" })).ok).toBe(false);
     await runAfterTasks();
     expect(s.purged).toEqual([]);
+    expect(s.embeds).toEqual([]);
 
     s.deleteError = null;
     s.cardIds = [];
     expect(await deleteAccountAction({ confirm: "DELETE" })).toEqual({ ok: true });
     await runAfterTasks();
     expect(s.purged).toEqual([]);
+    // No cards, yet the account's comments and decks sat on other pages.
+    expect(s.embeds).toEqual([[USER]]);
 
     s.cardsError = { message: "read failed" };
     s.cardIds = ["c1"];

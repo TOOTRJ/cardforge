@@ -3464,7 +3464,36 @@ Rules and gotchas:
   day). Sign-in, sign-up, sign-out and onboarding need only the BROWSER to
   drop its copies: `refreshViewerPages()` (`lib/cache/viewer-pages.ts` —
   `updateTag` of a tag nothing carries: the same signal to the router, no
-  page expired; never tag an entry with it).
+  page expired; never tag an entry with it). The static CARD PAGE lives a
+  day too (`revalidate = 86400`: at five minutes 93 % of its requests
+  rebuilt it) and is TAGGED — the static copy only (`staticCopy`), never
+  the signed-in twin — with everything it draws that is not its own card
+  (`lib/cache/card-page-embeds.ts`): `card-embed:<id>` (a row's tile, the
+  remix parent, a deck's fan card), `deck-embed:<slug>`,
+  `profile-embed:<user id>` (the creator, the comments' authors, the
+  tiles' and decks' owners) and its own `card-bake:<id>`. The WRITER of
+  each thing expires it: a card's every mutation through
+  `revalidateCardPaths` (pass `cardId`), `revalidateCardPages` or
+  `purgeHiddenCard(s)`; a deck's own change through `revalidateDeckPaths`
+  (never its entries': `entriesOnly`); a person's through
+  `revalidateProfileEmbeds` (name, bio, links, picture, pips, symbols, a
+  deleted account). A new read on the card page that draws someone else's
+  card, deck or name joins the tag list AND its writer's expiry
+  (`tests/unit/cache/card-page-embeds.test.ts`). An expiry that follows
+  deferred work (a bake, a pip or symbol sweep) is made AFTER it, in the
+  `after()` callback, and never also in the request — Next drops, there, a
+  tag the request already expired, which is why the card's own page has
+  `card-bake:<id>`, expired only after a bake. A re-bake OUTSIDE a save
+  (the owner's "update the look", a pip or symbol sweep, the admin's
+  re-bake script) calls `expireRebakedCardPages(ids)` after its bakes: a
+  bake's address carries its version, so a page built before it keeps
+  showing the old picture. Left to the day on the signed-out copy, by
+  design: counts, the trending and most-liked lines, a NEW card or deck
+  that would now appear in a row, and a deck's entry changes (its tile's
+  count and fan, a card's "In decks" list). A draft's save (private
+  before and after) purges no public list (`revalidateCardListSurfaces`
+  `privateCard`); a card that LEAVES view is purged by
+  `purgeHiddenCard(s)`, which never says private.
 - Theme: the `cardforge-theme` cookie (dark / light / system; none = dark).
   The root layout reads NO cookies (every route stays static/ISR-eligible):
   server HTML is always `data-theme="dark"` and the `<head>` no-flash script

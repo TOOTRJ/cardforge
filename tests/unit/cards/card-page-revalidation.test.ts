@@ -19,11 +19,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 //     the request already revalidated), and that call runs in every outcome.
 // ---------------------------------------------------------------------------
 
-const calls = vi.hoisted(() => ({ paths: [] as Array<[string, string | undefined]>, cdn: [] as string[][] }));
+const calls = vi.hoisted(() => ({
+  paths: [] as Array<[string, string | undefined]>,
+  cdn: [] as string[][],
+  /** The card-page tags expired (lib/cache/card-page-embeds.ts — held by
+   *  tests/unit/cache/card-page-embeds.test.ts). */
+  tags: [] as string[],
+}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({
   revalidatePath: (route: string, type?: string) => void calls.paths.push([route, type]),
+  revalidateTag: (tag: string) => void calls.tags.push(tag),
 }));
 vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("@/lib/cards/cache-purge", () => ({ purgeCardCdnCache: async (ids: string[]) => void calls.cdn.push(ids) }));
@@ -46,6 +53,7 @@ const everyPage = () => calls.paths.filter(([route, type]) => route === CARD_PAG
 beforeEach(() => {
   calls.paths.length = 0;
   calls.cdn.length = 0;
+  calls.tags.length = 0;
 });
 
 describe("the card page's route", () => {
@@ -136,7 +144,7 @@ describe("every change of a card's view refreshes its page", () => {
     const account = read("lib/account/actions.ts");
     expect(account).toContain('.select("id, slug")');
     expect(account).toContain("const ownerUsername = await lookupUsername(admin, user.id);");
-    expect(account).toContain("after(() => purgeHiddenCards(cards))");
+    expect(account).toMatch(/after\(async \(\) => \{\n\s+try \{\n\s+if \(cards\.length > 0\) await purgeHiddenCards\(cards\);/);
   });
 
   it("the storage sweep's ids reach purgeHiddenCards as refs (every card page)", () => {

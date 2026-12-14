@@ -34,6 +34,13 @@ const READS = [
   { file: "lib/creator/lab.ts", tag: "CREATOR_LAB_TAG", reads: 1, purgedBy: ["lib/creator/lab-actions.ts"] },
 ] as const;
 
+/**
+ * The card page's TAGGER uses the lifetime too, and is not a read: a small
+ * per-card entry whose tags and lifetime are handed to the static card page
+ * (held by tests/unit/cache/card-page-embeds.test.ts, with its writers).
+ */
+const CARD_PAGE_TAGGER = "lib/cache/card-page-embeds.ts";
+
 describe("the day-long cached reads", () => {
   it("is one day", () => {
     expect(TAG_PURGED_CACHE_SECONDS).toBe(86_400);
@@ -43,7 +50,19 @@ describe("the day-long cached reads", () => {
     const users = [...sourceFiles("lib"), ...sourceFiles("app"), ...sourceFiles("components")]
       .filter((file) => file !== "lib/cache/lifetimes.ts" && read(file).includes("TAG_PURGED_CACHE_SECONDS"))
       .sort();
-    expect(users, "a new day-long read joins READS, with the writers that expire its tag").toEqual(READS.map((entry) => entry.file).sort());
+    expect(users, "a new day-long read joins READS, with the writers that expire its tag").toEqual(
+      [...READS.map((entry) => entry.file), CARD_PAGE_TAGGER].sort(),
+    );
+  });
+
+  it("the card page's tagger is keyed per card and hands the page the lifetime", () => {
+    const source = read(CARD_PAGE_TAGGER);
+    expect(source).toContain('["card-page-embeds", embeds.cardId]');
+    expect(source).toContain("revalidate: complete ? TAG_PURGED_CACHE_SECONDS : UNTAGGED_CARD_PAGE_SECONDS,");
+    // The page's own number is the same day: the two are one lifetime.
+    expect(read("app/(marketing)/card/[username]/[slug]/page.tsx")).toMatch(
+      new RegExp(`^export const revalidate = ${TAG_PURGED_CACHE_SECONDS};$`, "m"),
+    );
   });
 
   it.each(READS)("$file is tagged and keyed by the deployment", ({ file, tag, reads }) => {

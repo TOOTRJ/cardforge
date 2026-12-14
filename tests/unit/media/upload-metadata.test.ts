@@ -93,7 +93,7 @@ vi.mock("@/lib/moderation/image-scan", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
 vi.mock("next/server", () => ({ after: vi.fn() }));
-vi.mock("@/lib/profile/username", () => ({ revalidateProfilePage: vi.fn() }));
+vi.mock("@/lib/profile/username", () => ({ revalidateProfilePage: vi.fn(), revalidateProfileEmbeds: vi.fn() }));
 vi.mock("@/lib/cards/bake-render", () => ({ bakeAndPersistCardRender: vi.fn() }));
 vi.mock("@/lib/ai/provider", () => ({ isGatewayConfigured: () => true }));
 vi.mock("ai", () => ({

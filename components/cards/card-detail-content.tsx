@@ -101,6 +101,7 @@ import { isStoredRenderUrl, toRenderCdnUrl } from "@/lib/cards/render-cdn";
 import { renderVersionOf } from "@/lib/cards/render-version";
 import { isLandscapeTemplate, naturalRenderSize, RENDER_PRESETS } from "@/lib/render/card-image";
 import { getFrameProfileOverrides } from "@/lib/cards/frame-profile-overrides";
+import { tagStaticCardPage } from "@/lib/cache/card-page-embeds";
 import { countPublicRemixesBySource } from "@/lib/cards/source-queries";
 import { countCommentsForCard, listCommentsForCard } from "@/lib/cards/comments-queries";
 import { getCurrentUser } from "@/lib/supabase/server";
@@ -135,9 +136,16 @@ import { likeStandingText, type LikeStanding } from "@/lib/cards/like-standing";
 export async function CardDetailContent({
   username,
   slug,
+  staticCopy = false,
 }: {
   username: string;
   slug: string;
+  /** The STATIC copy (a signed-out visitor's and a crawler's, cached for a
+   *  day): tagged with everything it draws that is not its own card, so the
+   *  writer of each thing expires exactly the pages that show it
+   *  (lib/cache/card-page-embeds.ts). Never on the signed-in twin, which is
+   *  rendered per request. */
+  staticCopy?: boolean;
 }) {
   const card = isSupabaseConfigured()
     ? await getCardByOwnerAndSlug(username, slug)
@@ -232,6 +240,30 @@ export async function CardDetailContent({
   const commentCount =
     comments.length < COMMENT_PAGE ? comments.length : ((await countCommentsForCard(card.id)) ?? comments.length);
   const deckTileArt = await listDeckTileArt(deckTiles, { anonymous: true });
+  if (staticCopy) {
+    // Everything on this page that another writer can change or take away.
+    // A NEW read that draws someone else's card, deck or name joins the list
+    // (tests/unit/cache/card-page-embeds.test.ts).
+    const tiles = [...moreFromOwner, ...relatedCards, ...topRemixes];
+    await tagStaticCardPage({
+      cardId: card.id,
+      cards: [
+        ...tiles.map((tile) => tile.id),
+        remixParent ? card.parent_card_id : null,
+        backCard?.id,
+        ...[...deckTileArt.values()].flatMap((art) =>
+          art.fan.map((entry) => (entry.kind === "custom" ? entry.card.id : null)),
+        ),
+      ],
+      decks: [...inDecks.map((deck) => deck.slug), ...deckTiles.map((deck) => deck.slug)],
+      profiles: [
+        card.owner_id,
+        ...comments.map((comment) => comment.author_id),
+        ...tiles.map((tile) => tile.owner_id),
+        ...deckTiles.map((deck) => deck.owner_id),
+      ],
+    });
+  }
   // "Build a deck around this card" (TODO DK8.3): where the card may join
   // the viewer's new deck — a PUBLIC card (anyone's, D3), or their own.
   const canBuildAround = card.visibility === "public" || isOwner;

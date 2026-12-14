@@ -9,6 +9,7 @@ import { isBillingEnabled } from "@/lib/billing/flags";
 import { getStripe, isStripeConfigured } from "@/lib/stripe/client";
 import { ACCOUNT_DELETED_CANCEL_COMMENT } from "@/lib/stripe/cancel-comment";
 import { purgeHiddenCards } from "@/lib/cards/revalidate";
+import { expireProfileEmbeds } from "@/lib/cache/card-page-embeds";
 import { lookupUsername } from "@/lib/profile/username";
 
 // Permanent account deletion. Hard-deletes the auth user (which cascades every
@@ -220,7 +221,17 @@ export async function deleteAccountAction(input: {
   // every cached copy of the cards (pages, share images, /render-cdn bakes)
   // — after the response, since a big library is many purge calls (16 tags
   // each). No auth call in there (the session is being signed out).
-  if (cards.length > 0) after(() => purgeHiddenCards(cards));
+  // …and the OTHER people's card pages that still show this account — a
+  // comment, a tile, a deck (static for a day: lib/cache/card-page-embeds.ts)
+  // — whatever became of the cards' purge.
+  const deletedUserId = user.id;
+  after(async () => {
+    try {
+      if (cards.length > 0) await purgeHiddenCards(cards);
+    } finally {
+      expireProfileEmbeds([deletedUserId]);
+    }
+  });
 
   // Clear the now-orphaned session cookie so the browser is logged out.
   try {

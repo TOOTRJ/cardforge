@@ -18,7 +18,11 @@ const state = vi.hoisted(() => ({
   batch: vi.fn(),
   acquire: vi.fn(),
   release: vi.fn(),
+  /** The cards whose static pages were expired (they live a day and hold
+   *  the old bake's address — lib/cards/revalidate.ts). */
+  expirePages: vi.fn(),
 }));
+vi.mock("@/lib/cards/revalidate", () => ({ expireRebakedCardPages: state.expirePages }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({ tag: "admin-client" }),
   isAdminConfigured: () => true,
@@ -65,6 +69,7 @@ beforeEach(() => {
   state.batch.mockReset();
   state.acquire.mockReset();
   state.release.mockReset();
+  state.expirePages.mockReset();
   state.acquire.mockImplementation(async (_admin: unknown, token: string) => ({ ok: true, token, waitedMs: 0 }));
   state.release.mockResolvedValue(true);
   state.batch.mockResolvedValue(batchResult(2));
@@ -91,6 +96,39 @@ describe("POST /api/admin/rebake — the shared sweep lease", () => {
     expect(state.release).toHaveBeenCalledWith({ tag: "admin-client" }, token, { parkSeconds: 120 });
     // The lease was taken BEFORE the batch ran.
     expect(state.acquire.mock.invocationCallOrder[0]).toBeLessThan(state.batch.mock.invocationCallOrder[0]);
+    // The re-baked cards' pages are expired — after the batch.
+    expect(state.expirePages).toHaveBeenCalledWith(["a"]);
+    expect(state.batch.mock.invocationCallOrder[0]).toBeLessThan(state.expirePages.mock.invocationCallOrder[0]);
+  });
+
+  it("expires only the cards given a new picture, a half-stopped batch's too, and never fails the batch over it", async () => {
+    state.batch.mockResolvedValue({
+      ...batchResult(3),
+      processed: [
+        { id: "a", verdict: "rebake" },
+        { id: "b", verdict: "stamp" },
+      ],
+      assetsUnavailable: ["frames/m15pw/loyaltyup.png"],
+    });
+    expect((await post("scope=sweep")).status).toBe(503);
+    expect(state.expirePages).toHaveBeenCalledWith(["a"]);
+
+    state.batch.mockResolvedValue(batchResult(2));
+    state.expirePages.mockImplementation(() => {
+      throw new Error("cache down");
+    });
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await post("scope=sweep")).status).toBe(200);
+    expect(logged).toHaveBeenCalledWith("[rebake] card pages not expired:", expect.any(Error));
+    logged.mockRestore();
+  });
+
+  it("a dry run or a refused call expires nothing", async () => {
+    state.batch.mockResolvedValue({ ...batchResult(3), dry: true });
+    await post("scope=sweep&dry=1");
+    state.acquire.mockResolvedValue({ ok: false, holder: "cron", expiresAt: "2026-09-28T12:05:10Z", waitedMs: 120_000 });
+    await post("scope=sweep");
+    expect(state.expirePages).not.toHaveBeenCalled();
   });
 
   it("releases the lease outright once nothing is left", async () => {

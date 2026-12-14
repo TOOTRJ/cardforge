@@ -157,7 +157,7 @@ export async function adoptDfcBodiesAction(cardId: string, layoutName: string): 
   if (error || !row) return { ok: false, formError: error?.message ?? "Could not move the card." };
 
   const ownerUsername = await getCurrentUsername();
-  revalidateCardPaths(row.slug, ownerUsername, { visibility: existing.visibility, cardPageAfterBake: true });
+  revalidateCardPaths(row.slug, ownerUsername, { visibility: existing.visibility, cardPageAfterBake: true, cardId: row.id });
   // Both faces re-bake after the response through the one bake entry (5.3:
   // the back is baked wherever the row has a back body); the static card
   // page is refreshed after it, in every outcome.
@@ -167,7 +167,7 @@ export async function adoptDfcBodiesAction(cardId: string, layoutName: string): 
     } catch (bakeError) {
       console.error(`[adopt-dfc] deferred bake failed for ${row.id}:`, bakeError);
     }
-    revalidateCardPaths(row.slug, ownerUsername, { visibility: existing.visibility, afterBake: true });
+    revalidateCardPaths(row.slug, ownerUsername, { visibility: existing.visibility, afterBake: true, cardId: row.id });
   });
 
   return { ok: true, cardId: row.id, slug: row.slug, frontBody: plan.frontBody, backBody };

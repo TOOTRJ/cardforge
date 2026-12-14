@@ -3,6 +3,7 @@
 import { after } from "next/server";
 import { refreshViewerPages } from "@/lib/cache/viewer-pages";
 import { revalidateEveryCardPage } from "@/lib/cards/revalidate";
+import { revalidateProfileEmbeds } from "@/lib/profile/username";
 import { z } from "zod";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
@@ -135,6 +136,8 @@ export async function saveOnboardingIdentityAction(input: {
     // Unread counts as "has cards": a purge too many, never a page left up.
     if (count !== 0) revalidateEveryCardPage();
   }
+  // The card pages that show this person (none, for a new account).
+  revalidateProfileEmbeds(user.id);
   refreshViewerPages();
   return { ok: true, username: parsed.data.username };
 }
