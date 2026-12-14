@@ -34,7 +34,7 @@ import { DEGRADED_RENDER_SECONDS, TAG_PURGED_CACHE_SECONDS } from "@/lib/cache/l
 // (a signed-in visitor gets the dynamic twin, always fresh).
 //
 // THE ROW OF OTHER PEOPLE'S CARDS is the one place where "expire the pages
-// that draw it" is not a few pages. "More <type> cards" lists the newest
+// that draw it" is not a few pages. "More like this" lists the newest
 // public cards of the page's type: the SAME six on every page of that type,
 // and the site's newest — the cards being edited and baked right now. Tagged
 // like any other tile, each save of one of them expired every creature page
@@ -83,7 +83,7 @@ export type CardPageEmbeds = {
   /** Every other card it draws: the rows' tiles, the remix parent, the
    *  legacy back card, the deck tiles' fans. */
   cards: Ids;
-  /** The cards of its "More <type> cards" row — other people's newest cards,
+  /** The cards of its "More like this" row — other people's newest cards,
    *  the same on every page of the type (see the header). Optional: a page
    *  with no such row lists none. */
   listed?: Ids;

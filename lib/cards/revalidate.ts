@@ -2,7 +2,13 @@ import "server-only";
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { EMBED_EXPIRY_BATCH_MAX, expireCardBakes, expireCardEmbeds, expireCardTiles } from "@/lib/cache/card-page-embeds";
+import {
+  EMBED_EXPIRY_BATCH_MAX,
+  expireCardBakes,
+  expireCardEmbeds,
+  expireCardListings,
+  expireCardTiles,
+} from "@/lib/cache/card-page-embeds";
 import { purgeCardCdnCache } from "@/lib/cards/cache-purge";
 import { notifyIndexNow } from "@/lib/seo/indexnow";
 
@@ -205,6 +211,12 @@ export function revalidateCardPaths(
      *  call with no bake (a card that left view) the pages that only list it
      *  too. A caller that holds the id passes it. */
     cardId?: string;
+    /** The card's ADDRESS moved while it stays in view (an edit gave it a
+     *  new slug): the pages that only LIST it link to the old one, and
+     *  nothing else a save does refreshes them. Expired now, in the request,
+     *  by the listing's tag alone — the embeds wait for the bake, and a tag
+     *  expired here would be dropped there. Needs `cardId`. */
+    addressMoved?: boolean;
   } = {},
 ) {
   // Private after the change: no public list drew it (a card that LEFT
@@ -222,6 +234,7 @@ export function revalidateCardPaths(
       // that shows it, the ones that only list it too.
       expireCardEmbeds([options.cardId]);
     }
+    if (options.addressMoved) expireCardListings([options.cardId]);
   }
   // Legacy slug-only path still serves as the redirector — busting its
   // cache keeps stale redirects from sticking after a slug edit.

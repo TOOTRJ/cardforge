@@ -282,12 +282,18 @@ describe("the three ways a card's other pages are expired", () => {
   });
 
   it("a renamed card expires the pages that list it in the request — its embeds wait for the bake", () => {
-    const actions = read("lib/cards/actions.ts");
-    expect(actions).toMatch(/if \(existing\.slug !== row\.slug\) \{\n(\s+\/\/.*\n)+\s+expireCardListings\(\[row\.id\]\);/);
+    revalidateCardPaths("new-name", "u", { visibility: "public", cardPageAfterBake: true, cardId: "a", addressMoved: true });
     // Never the embed tag there: the call after the bake expires it, and
     // Next drops, in after(), a tag the request already expired.
-    expect(actions).not.toContain("expireCardEmbeds(");
-    expect(actions).not.toContain("expireCardTiles(");
+    expect(expired()).toEqual([cardListedTag("a")]);
+    // …and a save that keeps its address expires nothing in the request.
+    calls.tags.length = 0;
+    revalidateCardPaths("same", "u", { visibility: "public", cardPageAfterBake: true, cardId: "a", addressMoved: false });
+    expect(expired()).toEqual([]);
+    // The edit says so, by the slug the row came back with.
+    const actions = read("lib/cards/actions.ts");
+    expect(actions).toMatch(/cardPageAfterBake: true,\n\s+cardId: row\.id,\n(\s+\/\/.*\n)+\s+addressMoved: existing\.slug !== row\.slug,/);
+    expect(actions).not.toMatch(/expireCardEmbeds\(|expireCardTiles\(|expireCardListings\(/);
   });
 });
 

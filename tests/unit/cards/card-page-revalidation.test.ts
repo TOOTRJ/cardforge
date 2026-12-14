@@ -155,7 +155,7 @@ describe("a card whose owner's handle could not be read", () => {
   it("an edit that renames the card expires every card page when the old address can't be named", () => {
     const actions = read("lib/cards/actions.ts");
     const renamed = actions.slice(actions.indexOf("if (existing.slug !== row.slug) {"));
-    expect(renamed.slice(0, 800)).toMatch(
+    expect(renamed.slice(0, 520)).toMatch(
       /if \(ownerUsername\) \{\n\s+revalidatePath\(`\/card\/\$\{ownerUsername\}\/\$\{existing\.slug\}`\);\n\s+\} else \{[^}]*revalidateEveryCardPage\(\);/,
     );
   });

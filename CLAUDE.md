@@ -3475,8 +3475,8 @@ Rules and gotchas:
   the signed-in twin — with everything it draws that is not its own card
   (`lib/cache/card-page-embeds.ts`): `card-embed:<id>` (a tile of the
   page's OWN rows — the creator's other cards, the card's remixes — the
-  remix parent, a deck's fan card), `card-listed:<id>` (the "More <type>
-  cards" row), `deck-embed:<slug>`, `profile-embed:<user id>` (the
+  remix parent, a deck's fan card), `card-listed:<id>` (the "More like
+  this" row), `deck-embed:<slug>`, `profile-embed:<user id>` (the
   creator, the comments' authors, the own rows' and decks' owners) and its
   own `card-bake:<id>`. The LISTED row is other people's newest cards of
   the page's type: the SAME six on every page of the type, and the cards
