@@ -96,11 +96,14 @@ describe("removing a custom pip", () => {
     expect(s.baked).toEqual(["cost", "rules", "back"]);
     // Once the sweep is over: each re-baked card's own page and its tiles on
     // other people's — by the cards' own tags, which the request did not
-    // expire (one it had expired would be dropped in the callback).
+    // expire (one it had expired would be dropped in the callback) — the
+    // pages that only LIST a card among other people's too: a pip taken off
+    // a card, by its owner or by moderation, must not stay on a tile.
     expect(s.expired).toEqual([
       `profile-embed:${OWNER}`,
       ...["cost", "rules", "back"].map((id) => `card-bake:${id}`),
       ...["cost", "rules", "back"].map((id) => `card-embed:${id}`),
+      ...["cost", "rules", "back"].map((id) => `card-listed:${id}`),
     ]);
     expect(s.sessionReads).toBe(0);
     const [read] = cards.forTable("cards");

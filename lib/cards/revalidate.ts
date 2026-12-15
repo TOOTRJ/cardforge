@@ -2,7 +2,13 @@ import "server-only";
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { EMBED_EXPIRY_BATCH_MAX, expireCardBakes, expireCardEmbeds } from "@/lib/cache/card-page-embeds";
+import {
+  EMBED_EXPIRY_BATCH_MAX,
+  expireCardBakes,
+  expireCardEmbeds,
+  expireCardListings,
+  expireCardTiles,
+} from "@/lib/cache/card-page-embeds";
 import { purgeCardCdnCache } from "@/lib/cards/cache-purge";
 import { notifyIndexNow } from "@/lib/seo/indexnow";
 
@@ -135,18 +141,54 @@ export function revalidateCardPages(cards: readonly CardPageRef[]) {
  * script. A bake's address carries its version (`?v=`) and is served
  * immutable for a year, so a page built before the bake keeps showing the
  * old picture: the cards' own static pages (by their bake tag — an id is all
- * a sweep holds) and the pages that draw their tiles are expired. Called
- * AFTER the bakes, never before them.
+ * a sweep holds) and the pages that draw their tiles as their own are
+ * expired — not the pages that only list them among other people's newest
+ * cards (expireCardTiles: the card is where it was, and that row would
+ * expire every page of its type). Called AFTER the bakes, never before them.
+ *
+ * `listings`: the old picture must not STAY anywhere — something was taken
+ * OFF the cards (a custom pip or symbol removed or replaced, by its owner or
+ * by moderation). The pages that list them are expired too.
  */
-export function expireRebakedCardPages(cardIds: readonly string[]) {
+export function expireRebakedCardPages(
+  cardIds: readonly string[],
+  options: { max?: number; listings?: boolean } = {},
+) {
   if (cardIds.length === 0) return;
-  if (cardIds.length > EMBED_EXPIRY_BATCH_MAX) {
+  if (cardIds.length > (options.max ?? EMBED_EXPIRY_BATCH_MAX)) {
     revalidateEveryCardPage();
     return;
   }
   expireCardBakes(cardIds);
-  expireCardEmbeds(cardIds);
+  if (options.listings) expireCardEmbeds(cardIds);
+  else expireCardTiles(cardIds);
 }
+
+/**
+ * Cards the PLATFORM re-baked outside any save — the automatic re-bake
+ * (lib/cards/auto-rebake.ts) picking up a card whose own bake had not landed
+ * yet, or the few a sweep left behind. Exactly what a save's own bake
+ * refreshes, and nothing else: the cards' static pages and the pages that
+ * draw their tiles (expireRebakedCardPages), and the ISR'd list pages a tile
+ * is drawn on (BAKED_TILE_PAGE_ROUTES).
+ *
+ * The automatic re-bake used to expire the WHOLE site after any run that
+ * baked a card. On production that was about 33 times a day, nearly always
+ * for ONE card — a card saved seconds before the cron's tick, its own bake
+ * still on its way — and a site expired every 45 minutes rebuilds a card
+ * page on nearly every visit, however long the page may live (measured on
+ * the day the card page went to a day, 2026-12-14). A real sweep still
+ * expires everything (EXACT_REBAKE_PURGE_MAX).
+ */
+export function revalidateRebakedCards(cardIds: readonly string[]) {
+  if (cardIds.length === 0) return;
+  expireRebakedCardPages(cardIds);
+  revalidateBakedTilePages();
+}
+
+/** Past this many cards re-baked in one run, the automatic re-bake is a
+ *  sweep: it expires every page once it is done, as it always did. */
+export const EXACT_REBAKE_PURGE_MAX = EMBED_EXPIRY_BATCH_MAX;
 
 export function revalidateCardPaths(
   slug: string,
@@ -172,17 +214,35 @@ export function revalidateCardPaths(
     /** The card's id: the OTHER card pages that draw it are expired with its
      *  own (lib/cache/card-page-embeds.ts) — left to the call after the bake
      *  with `cardPageAfterBake`, like the card's page — and, `afterBake`,
-     *  the card's own page by its bake tag, which Next never drops. A caller
-     *  that holds the id passes it. */
+     *  the card's own page by its bake tag, which Next never drops. The call
+     *  after a bake refreshes the pages that draw the card as their own; a
+     *  call with no bake (a card that left view) the pages that only list it
+     *  too. A caller that holds the id passes it. */
     cardId?: string;
+    /** The card's ADDRESS moved while it stays in view (an edit gave it a
+     *  new slug): the pages that only LIST it link to the old one, and
+     *  nothing else a save does refreshes them. Expired now, in the request,
+     *  by the listing's tag alone — the embeds wait for the bake, and a tag
+     *  expired here would be dropped there. Needs `cardId`. */
+    addressMoved?: boolean;
   } = {},
 ) {
   // Private after the change: no public list drew it (a card that LEFT
   // public view is purged by purgeHiddenCard, which passes no visibility).
   revalidateCardListSurfaces({ afterBake: options.afterBake, privateCard: options.visibility === "private" });
   if (options.cardId) {
-    if (!options.cardPageAfterBake) expireCardEmbeds([options.cardId]);
-    if (options.afterBake) expireCardBakes([options.cardId]);
+    if (options.afterBake) {
+      // A save's bake has landed: the card's LOOK changed. A card that also
+      // left view, came into it or moved was expired in full by its request
+      // (purgeHiddenCard; a new slug: expireCardListings).
+      expireCardTiles([options.cardId]);
+      expireCardBakes([options.cardId]);
+    } else if (!options.cardPageAfterBake) {
+      // No bake follows: a card that left view or was deleted — every page
+      // that shows it, the ones that only list it too.
+      expireCardEmbeds([options.cardId]);
+    }
+    if (options.addressMoved) expireCardListings([options.cardId]);
   }
   // Legacy slug-only path still serves as the redirector — busting its
   // cache keeps stale redirects from sticking after a slug edit.

@@ -17,10 +17,11 @@ vi.mock("@/lib/updates/queries", () => ({ SITE_UPDATES_TAG: "site-updates" }));
 import {
   expireDueScheduledReads,
   expireRecentlyChangedCardPages,
+  SAFETY_NET_CARDS_MAX,
+  SAFETY_NET_HIDDEN_MAX,
   SCHEDULED_PURGE_INTERVAL_MS,
   SCHEDULED_PURGE_LOOKBACK_MS,
 } from "@/lib/cache/scheduled-purges";
-import { EMBED_EXPIRY_BATCH_MAX } from "@/lib/cache/card-page-embeds";
 import { CARD_PAGE_ROUTE } from "@/lib/cards/revalidate";
 
 const NOW = new Date("2026-12-14T12:00:00.000Z");
@@ -110,14 +111,32 @@ describe("expireDueScheduledReads", () => {
 // the last two runs.
 // ---------------------------------------------------------------------------
 
-type Changed = { edited?: string[]; baked?: string[]; symbolOwners?: string[]; error?: string };
+type Changed = {
+  /** Public and unlisted cards whose row changed… */
+  edited?: string[];
+  /** …the ones of them that are unlisted now. */
+  unlisted?: string[];
+  baked?: string[];
+  /** Private cards whose row changed: drafts, and cards that left view. */
+  hidden?: string[];
+  symbolOwners?: string[];
+  error?: string;
+};
 
 function changedClient(changed: Changed) {
   return chainClient((table, calls) => {
     if (changed.error) return { data: null, error: { message: changed.error } };
     if (table === "custom_symbols") return { data: (changed.symbolOwners ?? []).map((owner_id) => ({ owner_id })) };
-    const ids = called(calls, "gt", "updated_at") ? changed.edited : changed.baked;
-    return { data: (ids ?? []).map((id) => ({ id })) };
+    if (called(calls, "eq", "visibility")) return { data: (changed.hidden ?? []).map((id) => ({ id })) };
+    if (called(calls, "gt", "updated_at")) {
+      return {
+        data: (changed.edited ?? []).map((id) => ({
+          id,
+          visibility: changed.unlisted?.includes(id) ? "unlisted" : "public",
+        })),
+      };
+    }
+    return { data: (changed.baked ?? []).map((id) => ({ id })) };
   });
 }
 
@@ -129,7 +148,7 @@ const expiredTags = () => spies.revalidateTag.mock.calls.map(([tag]) => tag);
 
 describe("expireRecentlyChangedCardPages", () => {
   it("expires nothing when no card changed", async () => {
-    expect(await sweep({}).result).toEqual({ cards: 0, everyCardPage: false, symbolOwners: 0 });
+    expect(await sweep({}).result).toEqual({ cards: 0, everyCardPage: false, hidden: 0, symbolOwners: 0 });
     expect(spies.revalidateTag).not.toHaveBeenCalled();
     expect(spies.revalidatePath).not.toHaveBeenCalled();
   });
@@ -144,8 +163,65 @@ describe("expireRecentlyChangedCardPages", () => {
     expect(argsOf(edited.calls, "gt")).toEqual([["updated_at", SINCE]]);
     expect(argsOf(baked.calls, "gt")).toEqual([["rendered_at", SINCE]]);
     // One row past the batch is enough to know there are too many to name.
-    expect(argsOf(edited.calls, "limit")).toEqual([[EMBED_EXPIRY_BATCH_MAX + 1]]);
-    expect(argsOf(baked.calls, "limit")).toEqual([[EMBED_EXPIRY_BATCH_MAX + 1]]);
+    expect(argsOf(edited.calls, "limit")).toEqual([[SAFETY_NET_CARDS_MAX + 1]]);
+    expect(argsOf(baked.calls, "limit")).toEqual([[SAFETY_NET_CARDS_MAX + 1]]);
+  });
+
+  it("counts only cards that HAVE a page: a saved draft expires nothing", async () => {
+    // A private card has no static page and no tile on anyone's. Drafts are
+    // the busiest writes of all: counted, they pushed the look-back past the
+    // batch and EVERY card page was expired every ten minutes (production,
+    // 2026-12-14 — the day the safety net shipped).
+    const { db, result } = sweep({ edited: ["a"], baked: ["a"] });
+    await result;
+    const [edited, baked, hidden] = db.forTable("cards");
+    for (const read of [edited, baked]) {
+      expect(argsOf(read.calls, "in")).toEqual([["visibility", ["public", "unlisted"]]]);
+    }
+    // The private rows are a read of their own, which counts toward nothing.
+    expect(argsOf(hidden.calls, "eq")).toEqual([["visibility", "private"]]);
+    expect(db.forTable("cards")).toHaveLength(3);
+  });
+
+  it("a card that left view and whose own purge was lost is expired everywhere it could still be", async () => {
+    // The request that made it private was stopped between the write and its
+    // purge: the card's page, its tile on its owner's pages and its place in
+    // a listing would otherwise stay a day.
+    const { db, result } = sweep({ hidden: ["p"] });
+    expect(await result).toEqual({ cards: 0, everyCardPage: false, hidden: 1, symbolOwners: 0 });
+    expect(expiredTags().sort()).toEqual(["card-bake:p", "card-embed:p", "card-listed:p"]);
+    expect(spies.revalidatePath).not.toHaveBeenCalled();
+    const hidden = db.forTable("cards")[2];
+    expect(argsOf(hidden.calls, "gt")).toEqual([["updated_at", SINCE]]);
+    expect(argsOf(hidden.calls, "order")).toEqual([["updated_at", { ascending: false }]]);
+    expect(argsOf(hidden.calls, "limit")).toEqual([[SAFETY_NET_HIDDEN_MAX]]);
+  });
+
+  it("drafts never expire every card page, however many were saved", async () => {
+    // Nothing says a private card was ever public, so a draft is named too —
+    // by tags no page holds, which rebuilds nothing.
+    const drafts = Array.from({ length: SAFETY_NET_HIDDEN_MAX }, (_, i) => `draft-${i}`);
+    expect(await sweep({ hidden: drafts }).result).toEqual({
+      cards: 0,
+      everyCardPage: false,
+      hidden: SAFETY_NET_HIDDEN_MAX,
+      symbolOwners: 0,
+    });
+    expect(spies.revalidatePath).not.toHaveBeenCalled();
+    expect(expiredTags()).toHaveLength(3 * SAFETY_NET_HIDDEN_MAX);
+  });
+
+  it("a card that went unlisted loses its place in the listings; a public one keeps it", async () => {
+    await sweep({ edited: ["a", "u"], unlisted: ["u"] }).result;
+    expect(expiredTags().filter((tag) => tag.startsWith("card-listed:"))).toEqual(["card-listed:u"]);
+  });
+
+  it("with every card page expired, no card is named as well", async () => {
+    const many = Array.from({ length: SAFETY_NET_CARDS_MAX + 1 }, (_, i) => `card-${i}`);
+    const result = await sweep({ edited: many, unlisted: ["card-0"], hidden: ["p"] }).result;
+    expect(result).toMatchObject({ everyCardPage: true, hidden: 1 });
+    expect(expiredTags()).toEqual([]);
+    expect(spies.revalidatePath.mock.calls).toEqual([[CARD_PAGE_ROUTE, "page"]]);
   });
 
   it("expires each changed card's own page and the pages that draw it, once, at once", async () => {
@@ -153,6 +229,7 @@ describe("expireRecentlyChangedCardPages", () => {
     expect(await sweep({ edited: ["a", "b"], baked: ["b", "c"] }).result).toEqual({
       cards: 3,
       everyCardPage: false,
+      hidden: 0,
       symbolOwners: 0,
     });
     expect(spies.revalidateTag.mock.calls).toEqual([
@@ -162,11 +239,35 @@ describe("expireRecentlyChangedCardPages", () => {
     expect(spies.revalidatePath).not.toHaveBeenCalled();
   });
 
-  it("past a batch of tags it expires every card page once — a renderer sweep in full flow", async () => {
-    const many = Array.from({ length: EMBED_EXPIRY_BATCH_MAX + 1 }, (_, i) => `card-${i}`);
+  it("names a busy twenty minutes of saves card by card — more than a sweep's batch", async () => {
+    // 51 cards fell to "every card page" (a sweep's batch); a hundred-odd
+    // public saves in the look-back is a busy hour, not a sweep.
+    const busy = Array.from({ length: SAFETY_NET_CARDS_MAX }, (_, i) => `card-${i}`);
+    expect(await sweep({ edited: busy }).result).toEqual({
+      cards: SAFETY_NET_CARDS_MAX,
+      everyCardPage: false,
+      hidden: 0,
+      symbolOwners: 0,
+    });
+    expect(spies.revalidatePath).not.toHaveBeenCalled();
+    expect(expiredTags()).toHaveLength(2 * SAFETY_NET_CARDS_MAX);
+    expect(SAFETY_NET_CARDS_MAX).toBeGreaterThan(50);
+  });
+
+  it("never expires the pages that only LIST a changed card among other people's newest", async () => {
+    // That row is on every page of the card's type: expired here, every
+    // creature page was rebuilt every ten minutes (production, 2026-12-14).
+    await sweep({ edited: ["a"], baked: ["a", "b"] }).result;
+    expect(expiredTags().filter((tag) => tag.startsWith("card-listed:"))).toEqual([]);
+    expect(expiredTags().sort()).toEqual(["card-bake:a", "card-bake:b", "card-embed:a", "card-embed:b"]);
+  });
+
+  it("past its limit it expires every card page once — a renderer sweep in full flow", async () => {
+    const many = Array.from({ length: SAFETY_NET_CARDS_MAX + 1 }, (_, i) => `card-${i}`);
     expect(await sweep({ baked: many }).result).toEqual({
-      cards: EMBED_EXPIRY_BATCH_MAX + 1,
+      cards: SAFETY_NET_CARDS_MAX + 1,
       everyCardPage: true,
+      hidden: 0,
       symbolOwners: 0,
     });
     expect(spies.revalidatePath.mock.calls).toEqual([[CARD_PAGE_ROUTE, "page"]]);
@@ -175,7 +276,7 @@ describe("expireRecentlyChangedCardPages", () => {
 
   it("expires the pages of an owner whose own symbols changed", async () => {
     const { db, result } = sweep({ symbolOwners: ["u1", "u1", "u2"] });
-    expect(await result).toEqual({ cards: 0, everyCardPage: false, symbolOwners: 2 });
+    expect(await result).toEqual({ cards: 0, everyCardPage: false, hidden: 0, symbolOwners: 2 });
     expect(spies.revalidateTag.mock.calls).toEqual([
       ["profile-embed:u1", { expire: 0 }],
       ["profile-embed:u2", { expire: 0 }],
@@ -186,10 +287,10 @@ describe("expireRecentlyChangedCardPages", () => {
 
   it("a table that can't be read is logged and expires nothing — never every page to be safe", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect(await sweep({ error: "timeout" }).result).toEqual({ cards: 0, everyCardPage: false, symbolOwners: 0 });
+    expect(await sweep({ error: "timeout" }).result).toEqual({ cards: 0, everyCardPage: false, hidden: 0, symbolOwners: 0 });
     expect(spies.revalidateTag).not.toHaveBeenCalled();
     expect(spies.revalidatePath).not.toHaveBeenCalled();
-    expect(warn).toHaveBeenCalledTimes(3);
+    expect(warn).toHaveBeenCalledTimes(4);
     warn.mockRestore();
   });
 });

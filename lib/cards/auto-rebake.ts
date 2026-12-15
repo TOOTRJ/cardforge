@@ -6,6 +6,7 @@ import type { createAdminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/ids";
 import { CARD_LAYOUT_VERSION, latestSweepVersion } from "@/lib/cards/layout-version";
 import { DEFAULT_BATCH, runRebakeBatch, type RebakeBatchResult } from "@/lib/cards/rebake-batch";
+import { EXACT_REBAKE_PURGE_MAX, revalidateRebakedCards } from "@/lib/cards/revalidate";
 import { acquireSweepLease, releaseSweepLease } from "@/lib/cards/sweep-lease";
 import {
   applyRunOutcome,
@@ -115,8 +116,13 @@ export type AutoRebakeDeps = {
   now?: () => number;
   runBatch?: typeof runRebakeBatch;
   newToken?: () => string;
-  /** Refresh the ISR pages once a sweep finishes (they point at old ?v= URLs). */
+  /** Refresh EVERY ISR page once a sweep finishes (they point at old ?v=
+   *  URLs) — a run of more than EXACT_REBAKE_PURGE_MAX cards, or the end of
+   *  a sweep that had such a run. */
   revalidate?: () => void;
+  /** Refresh exactly the pages that draw these cards — a run that re-baked
+   *  a handful (nearly every run: one card whose own save was still baking). */
+  revalidateCards?: (cardIds: string[]) => void;
   log?: (line: string) => void;
   /** Resolves "timeout" after `ms` — the hard stop for a hung batch. */
   timeout?: (ms: number) => { promise: Promise<"timeout">; cancel: () => void };
@@ -241,6 +247,7 @@ export async function runAutoRebake(
   const log = deps.log ?? ((line: string) => console.log(line));
   const runBatch = deps.runBatch ?? runRebakeBatch;
   const revalidate = deps.revalidate ?? (() => revalidatePath("/", "layout"));
+  const revalidateCards = deps.revalidateCards ?? revalidateRebakedCards;
   const timeout = deps.timeout ?? defaultTimeout;
   const started = now();
   const startedIso = new Date(started).toISOString();
@@ -384,6 +391,8 @@ export async function runAutoRebake(
   const failed: Array<{ id: string; error: string }> = [];
   const succeeded: string[] = [];
   let rebaked = 0;
+  /** The cards this run re-baked (a picture changed; a stamp alone did not). */
+  const rebakedIds = new Set<string>();
   let stamped = 0;
   let superseded = 0;
   let batches = 0;
@@ -478,8 +487,10 @@ export async function runAutoRebake(
     projectedBatchMs = Math.max(projectedBatchMs, now() - batchStarted);
     for (const p of batch.processed) {
       succeeded.push(p.id);
-      if (p.verdict === "rebake") rebaked += 1;
-      else stamped += 1;
+      if (p.verdict === "rebake") {
+        rebaked += 1;
+        rebakedIds.add(p.id);
+      } else stamped += 1;
     }
     for (const f of batch.failed) {
       skip.add(f.id);
@@ -592,10 +603,30 @@ export async function runAutoRebake(
       ? { layoutVersion: CARD_LAYOUT_VERSION, candidates: remaining, at: new Date(now()).toISOString() }
       : null;
 
-  let revalidatePending = fresh.revalidatePending || rebaked > 0;
+  // What the run re-baked is refreshed EXACTLY while it is a handful and no
+  // sweep is under way: the cards' pages, the pages that draw them, the list
+  // pages — at once, whatever stopped the run (the bakes have landed). A
+  // RUN of more than that (a sweep in full flow), and the runs after it
+  // until the sweep is done, expire every page once it is done, as before —
+  // a slow sweep, each run a handful, is refreshed run by run.
+  let purge: "cards" | "site" | null = null;
+  let exact = rebaked > 0 && rebaked <= EXACT_REBAKE_PURGE_MAX && !fresh.revalidatePending;
+  if (exact) {
+    try {
+      revalidateCards([...rebakedIds]);
+      purge = "cards";
+    } catch (err) {
+      // Never the run's state and lease lost to a refresh: the pages are
+      // owed the old way instead, everything once the sweep is done.
+      log(`[auto-rebake] exact refresh failed, owed as a full one: ${err instanceof Error ? err.message : String(err)}`);
+      exact = false;
+    }
+  }
+  let revalidatePending = fresh.revalidatePending || (rebaked > 0 && !exact);
   if (stop === "done" && revalidatePending) {
     revalidate();
     revalidatePending = false;
+    purge = "site";
   }
 
   const summary = summaryOf({
@@ -637,6 +668,6 @@ export async function runAutoRebake(
   // alongside it.
   if (!keepLease) await releaseSweepLease(admin, token);
 
-  log(formatRunLog(summary) + (breaker ? ` paused="${breaker.slice(0, 200)}"` : ""));
+  log(formatRunLog(summary) + (purge ? ` purge=${purge}` : "") + (breaker ? ` paused="${breaker.slice(0, 200)}"` : ""));
   return { ok: true, outcome: "ran", summary, pausedReason: breaker };
 }

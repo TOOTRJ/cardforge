@@ -1609,6 +1609,10 @@ async function updateCard(
     visibility: update.visibility ?? existing.visibility,
     cardPageAfterBake: true,
     cardId: row.id,
+    // A new slug: the pages that LIST the card among other people's cards
+    // link to the old address, and an edit alone never refreshes them
+    // (lib/cache/card-page-embeds.ts).
+    addressMoved: existing.slug !== row.slug,
   });
   // Also revalidate the previous slug if it changed — both the legacy
   // redirector and the canonical username-namespaced URL need busting so

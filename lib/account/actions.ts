@@ -8,7 +8,7 @@ import { getEntitlements } from "@/lib/billing/entitlements";
 import { isBillingEnabled } from "@/lib/billing/flags";
 import { getStripe, isStripeConfigured } from "@/lib/stripe/client";
 import { ACCOUNT_DELETED_CANCEL_COMMENT } from "@/lib/stripe/cancel-comment";
-import { revalidateHiddenCards } from "@/lib/cards/revalidate";
+import { revalidateEveryCardPage, revalidateHiddenCards } from "@/lib/cards/revalidate";
 import { purgeCardCdnCache } from "@/lib/cards/cache-purge";
 import { expireProfileEmbeds } from "@/lib/cache/card-page-embeds";
 import { lookupUsername } from "@/lib/profile/username";
@@ -86,7 +86,7 @@ const CARD_ID_PAGE = 1000;
 async function ownedCards(
   admin: ReturnType<typeof createAdminClient>,
   userId: string,
-): Promise<Array<{ id: string; slug: string | null }>> {
+): Promise<{ cards: Array<{ id: string; slug: string | null }>; complete: boolean }> {
   const cards: Array<{ id: string; slug: string | null }> = [];
   for (let from = 0; ; ) {
     const { data, error } = await admin
@@ -97,9 +97,9 @@ async function ownedCards(
       .range(from, from + CARD_ID_PAGE - 1);
     if (error) {
       console.error(`[account] Could not list ${userId}'s cards for the cache purge: ${error.message}`);
-      return cards;
+      return { cards, complete: false };
     }
-    if (!data || data.length === 0) return cards;
+    if (!data || data.length === 0) return { cards, complete: true };
     cards.push(...data.map((row) => ({ id: row.id, slug: row.slug })));
     from += data.length;
   }
@@ -191,7 +191,8 @@ export async function deleteAccountAction(input: {
   // Best-effort like the storage cleanup: a failed read only leaves the CDN
   // copies to age out — and an unknown handle expires every card page.
   const ownerUsername = await lookupUsername(admin, user.id);
-  const cards = (await ownedCards(admin, user.id)).map((card) => ({ ...card, ownerUsername }));
+  const owned = await ownedCards(admin, user.id);
+  const cards = owned.cards.map((card) => ({ ...card, ownerUsername }));
 
   // Storage cleanup next (best-effort — objects are not cascade-deleted with
   // the DB rows). Layout is flat: {userId}/{file} in every bucket.
@@ -228,6 +229,10 @@ export async function deleteAccountAction(input: {
   // big library is many purge calls (16 tags each). No auth call in there
   // (the session is being signed out).
   if (cards.length > 0) revalidateHiddenCards(cards);
+  // The cards could not all be read: the ones unread can't be named, and the
+  // pages that only LIST one among other people's cards carry no tag of this
+  // account's — every card page once, never a deleted card's tile left up.
+  if (!owned.complete) revalidateEveryCardPage();
   expireProfileEmbeds([user.id]);
   if (cards.length > 0) {
     const cardIds = cards.map((card) => card.id);

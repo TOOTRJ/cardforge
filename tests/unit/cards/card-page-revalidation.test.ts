@@ -44,6 +44,9 @@ import {
   revalidateCardPages,
   revalidateCardPaths,
   revalidateEveryCardPage,
+  revalidateRebakedCards,
+  BAKED_TILE_PAGE_ROUTES,
+  EXACT_REBAKE_PURGE_MAX,
 } from "@/lib/cards/revalidate";
 
 const A = "a0000000-0000-4000-a000-000000000001";
@@ -220,5 +223,38 @@ describe("every change of a card's view refreshes its page", () => {
 
   it("the bulk preflight reads each card's slug", () => {
     expect(read("lib/cards/visibility-preflight.ts")).toMatch(/"title",\n {2}"slug",/);
+  });
+});
+
+// The automatic re-bake (lib/cards/auto-rebake.ts) expired the WHOLE site
+// after any run that baked a card — about 33 times a day on production,
+// nearly always for one card. What it baked is refreshed exactly, as a
+// save's own bake is.
+describe("cards the platform re-baked outside a save", () => {
+  it("refreshes their own pages, the pages that draw them and the list pages — nothing else", () => {
+    revalidateRebakedCards([A, B]);
+    expect(calls.tags.sort()).toEqual([`card-bake:${A}`, `card-bake:${B}`, `card-embed:${A}`, `card-embed:${B}`].sort());
+    // The ISR'd pages a tile is drawn on, by their page tag — never the
+    // layout (every page of the site), never every card page.
+    expect(calls.paths).toEqual(BAKED_TILE_PAGE_ROUTES.map((route) => [route, "page"]));
+    expect(calls.paths.some(([, type]) => type === "layout")).toBe(false);
+    expect(everyPage()).toBe(0);
+  });
+
+  it("no card, nothing", () => {
+    revalidateRebakedCards([]);
+    expect(calls.tags).toEqual([]);
+    expect(calls.paths).toEqual([]);
+  });
+
+  it("the automatic re-bake calls it for a handful and keeps the site-wide purge for a sweep", () => {
+    const source = read("lib/cards/auto-rebake.ts");
+    expect(source).toContain("const revalidateCards = deps.revalidateCards ?? revalidateRebakedCards;");
+    expect(source).toContain("let exact = rebaked > 0 && rebaked <= EXACT_REBAKE_PURGE_MAX && !fresh.revalidatePending;");
+    // The one site-wide call left in it, behind the sweep's flag.
+    expect(source.match(/revalidatePath\("\/", "layout"\)/g)).toHaveLength(1);
+    expect(source).toMatch(/let revalidatePending = fresh\.revalidatePending \|\| \(rebaked > 0 && !exact\);/);
+    // As many as one call can name by tag (expireRebakedCardPages).
+    expect(EXACT_REBAKE_PURGE_MAX).toBe(50);
   });
 });

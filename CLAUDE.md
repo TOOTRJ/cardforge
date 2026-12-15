@@ -3459,19 +3459,50 @@ Rules and gotchas:
   and joins `tests/unit/cache/tag-purged-reads.test.ts`; a row changed by
   hand in the database shows within a day, or at once after any save on
   its admin page. NOTHING a user does expires the whole site:
-  `revalidatePath("/", "layout")` is the re-bake sweeps' alone
+  `revalidatePath("/", "layout")` is the re-bake SWEEPS' alone
   (`no-site-wide-purge.test.ts` — sign-ins did it about a hundred times a
-  day). Sign-in, sign-up, sign-out and onboarding need only the BROWSER to
+  day), i.e. of a RUN that re-baked more than `EXACT_REBAKE_PURGE_MAX` (50)
+  cards and of the runs after it until the sweep is done: the automatic
+  re-bake's everyday run — ONE card, saved seconds before the cron's tick,
+  its own bake still on its way; about 33 runs a day, each of which
+  expired the site until 2026-12-14 — refreshes exactly what it baked
+  (`revalidateRebakedCards`: the cards' pages, the pages that draw them,
+  the list pages by page tag), and so does a slow sweep, run by run; a
+  refresh that throws is owed as the full one, never the run's state or
+  lease lost to it. Sign-in, sign-up, sign-out and onboarding need only the BROWSER to
   drop its copies: `refreshViewerPages()` (`lib/cache/viewer-pages.ts` —
   `updateTag` of a tag nothing carries: the same signal to the router, no
   page expired; never tag an entry with it). The static CARD PAGE lives a
   day too (`revalidate = 86400`: at five minutes 93 % of its requests
   rebuilt it) and is TAGGED — the static copy only (`staticCopy`), never
   the signed-in twin — with everything it draws that is not its own card
-  (`lib/cache/card-page-embeds.ts`): `card-embed:<id>` (a row's tile, the
-  remix parent, a deck's fan card), `deck-embed:<slug>`,
-  `profile-embed:<user id>` (the creator, the comments' authors, the
-  tiles' and decks' owners) and its own `card-bake:<id>`. The WRITER of
+  (`lib/cache/card-page-embeds.ts`): `card-embed:<id>` (a tile of the
+  page's OWN rows — the creator's other cards, the card's remixes — the
+  remix parent, a deck's fan card), `card-listed:<id>` (the "More like
+  this" row), `deck-embed:<slug>`, `profile-embed:<user id>` (the
+  creator, the comments' authors, the own rows' and decks' owners) and its
+  own `card-bake:<id>`. The LISTED row is other people's newest cards of
+  the page's type: the SAME six on every page of the type, and the cards
+  being edited right now — tagged as embeds, each save of one expired
+  every creature page, and no such page outlived ten minutes (production,
+  2026-12-14). So a look alone never expires it: `expireCardTiles` (a
+  bake landed, a re-bake, the safety net) is `card-embed` only;
+  `expireCardEmbeds` — the default, for a card that left view, was
+  deleted, or a writer that is not sure — is BOTH tags; a new slug
+  expires the listings in the request (`revalidateCardPaths`
+  `addressMoved` → `expireCardListings`; a new handle expires every card
+  page). A listed tile may show a card as it was for a day; a card that
+  leaves view still leaves every page at once. Two exceptions, both
+  because the OLD picture must not stay: a listed card whose bake has not
+  landed is drawn as the live preview, so the page tags it as an EMBED
+  (the bake's expiry then reaches the pages built in those seconds), and
+  something taken OFF a card — a pip or a symbol removed or replaced, by
+  its owner or by moderation — expires its listings too
+  (`expireRebakedCardPages(ids, { listings: true })`). A new row that is
+  the same on many pages is LISTED, never embedded, and its makers are not
+  tagged (a tile shows a handle alone) — so a writer that cannot name its
+  cards (account deletion whose card read failed) expires every card page
+  once. The WRITER of
   each thing expires it: a card's every mutation through
   `revalidateCardPaths` (pass `cardId`), `revalidateCardPages` or
   `purgeHiddenCard(s)`; a deck's own change through `revalidateDeckPaths`
@@ -3491,8 +3522,17 @@ Rules and gotchas:
   card's own page has `card-bake:<id>`, expired only after a bake; and the
   ten-minute cron is the SAFETY NET (`expireRecentlyChangedCardPages`,
   `lib/cache/scheduled-purges.ts`): it expires again the pages of every
-  card whose `updated_at` or `rendered_at` moved since its last two runs,
-  and of owners whose symbols changed — production only; it bounds a lost
+  PUBLIC or UNLISTED card whose `updated_at` or `rendered_at` moved since
+  its last two runs (a draft has no page: counted, the busiest writes
+  pushed it to "every card page" every ten minutes), by `card-bake` and
+  `card-embed` — never the listings — up to `SAFETY_NET_CARDS_MAX`, and of
+  owners whose symbols changed. A card that LEFT view while its request
+  was stopped before the purge is the one it reads apart: the PRIVATE rows
+  that changed (a draft is one — nothing says a card was ever public — so
+  this read never falls back to every page; the newest
+  `SAFETY_NET_HIDDEN_MAX`) are expired by all three tags, and an unlisted
+  one by its listing's — tags no page built since holds, so nothing is
+  rebuilt unless a page was left behind. Production only; it bounds a lost
   expiry to minutes and is never how a change reaches the site. A page
   that can't be NAMED is still expired: both handle readers answer null on
   any error, so `revalidateCardPaths` without a handle expires every card

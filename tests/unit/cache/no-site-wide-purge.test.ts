@@ -14,7 +14,10 @@ import path from "node:path";
 // (lib/cache/viewer-pages.ts).
 //
 // The two callers left really do change every card's picture: the re-bake
-// sweep and the admin's re-bake of marked cards.
+// SWEEP (a run of more than a handful of cards — the everyday run, one card
+// whose own save was still baking, refreshes that card's pages alone:
+// tests/unit/cards/auto-rebake.test.ts) and the admin's re-bake of marked
+// cards.
 // ---------------------------------------------------------------------------
 
 const spies = vi.hoisted(() => ({ updateTag: vi.fn(), revalidatePath: vi.fn(), revalidateTag: vi.fn() }));

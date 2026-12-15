@@ -244,11 +244,18 @@ export async function CardDetailContent({
     // Everything on this page that another writer can change or take away.
     // A NEW read that draws someone else's card, deck or name joins the list
     // (tests/unit/cache/card-page-embeds.test.ts).
-    const tiles = [...moreFromOwner, ...relatedCards, ...topRemixes];
+    // The page's OWN rows: refreshed by every change of their cards.
+    const ownTiles = [...moreFromOwner, ...topRemixes];
+    // A listed card whose bake has not landed is drawn as the LIVE preview —
+    // and the newest cards, which that row is, are the ones mid-bake. Its
+    // bake's expiry must reach this page (an embed's does, a listing's does
+    // not), or the page keeps the preview for the day it lives.
+    const unbakedListed = relatedCards.filter((tile) => !isStoredRenderUrl(tile.rendered_image_url));
     await tagStaticCardPage({
       cardId: card.id,
       cards: [
-        ...tiles.map((tile) => tile.id),
+        ...ownTiles.map((tile) => tile.id),
+        ...unbakedListed.map((tile) => tile.id),
         // By the row's own pointers, readable today or not: a parent or a
         // back card that turns public tomorrow must reach this page too.
         card.parent_card_id,
@@ -257,11 +264,19 @@ export async function CardDetailContent({
           art.fan.map((entry) => (entry.kind === "custom" ? entry.card.id : null)),
         ),
       ],
+      // Other people's newest cards of this type — the same six on every
+      // page of the type, and the ones being edited right now: refreshed
+      // only when one may no longer be listed (lib/cache/card-page-embeds.ts;
+      // one named above as an embed keeps the embed's tag alone).
+      listed: relatedCards.map((tile) => tile.id),
       decks: [...inDecks.map((deck) => deck.slug), ...deckTiles.map((deck) => deck.slug)],
       profiles: [
         card.owner_id,
         ...comments.map((comment) => comment.author_id),
-        ...tiles.map((tile) => tile.owner_id),
+        // A tile shows its maker's handle and nothing else of them (a new
+        // handle expires every card page) — so not the listed row's makers:
+        // the same six people on every page of the type.
+        ...ownTiles.map((tile) => tile.owner_id),
         ...deckTiles.map((deck) => deck.owner_id),
       ],
     });

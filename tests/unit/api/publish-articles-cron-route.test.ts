@@ -8,7 +8,7 @@ const state = vi.hoisted(() => ({
   configured: true,
   announce: vi.fn(async () => ({ announced: ["a"], heldBack: [], indexNow: true })),
   scheduled: vi.fn(async () => ({ siteUpdates: false, challengeNav: true })),
-  changedCards: vi.fn(async () => ({ cards: 2, everyCardPage: false, symbolOwners: 0 })),
+  changedCards: vi.fn(async () => ({ cards: 2, everyCardPage: false, hidden: 0, symbolOwners: 0 })),
 }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({}),
@@ -56,7 +56,7 @@ describe("GET /api/cron/publish-articles", () => {
       heldBack: [],
       indexNow: true,
       scheduled: { siteUpdates: false, challengeNav: true },
-      changedCards: { cards: 2, everyCardPage: false, symbolOwners: 0 },
+      changedCards: { cards: 2, everyCardPage: false, hidden: 0, symbolOwners: 0 },
     });
   });
 
@@ -97,7 +97,7 @@ describe("GET /api/cron/publish-articles", () => {
       ok: false,
       error: "db down",
       scheduled: { siteUpdates: false, challengeNav: true },
-      changedCards: { cards: 2, everyCardPage: false, symbolOwners: 0 },
+      changedCards: { cards: 2, everyCardPage: false, hidden: 0, symbolOwners: 0 },
     });
   });
 });

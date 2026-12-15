@@ -75,6 +75,7 @@ let db: ReturnType<typeof sweepDb>;
 let pending: number;
 let logs: string[];
 let revalidate: ReturnType<typeof vi.fn>;
+let revalidateCards: ReturnType<typeof vi.fn>;
 let runBatch: ReturnType<typeof vi.fn>;
 
 function setup(row: Parameters<typeof sweepDb>[0]["row"] = {}, opts: { admins?: string[] } = {}) {
@@ -87,6 +88,7 @@ function deps(extra: Partial<AutoRebakeDeps> = {}): AutoRebakeDeps {
     runBatch: runBatch as unknown as AutoRebakeDeps["runBatch"],
     newToken: () => "cron-token",
     revalidate: revalidate as unknown as () => void,
+    revalidateCards: revalidateCards as unknown as (cardIds: string[]) => void,
     log: (line) => logs.push(line),
     ...extra,
   };
@@ -111,6 +113,7 @@ beforeEach(() => {
   pending = 5;
   logs = [];
   revalidate = vi.fn();
+  revalidateCards = vi.fn();
   runBatch = vi.fn();
   setup();
 });
@@ -223,7 +226,7 @@ describe("runAutoRebake — refusal and idle paths", () => {
 });
 
 describe("runAutoRebake — the batch loop", () => {
-  it("sweeps until a batch finds nothing, then releases the lease, refreshes ISR once and records the run", async () => {
+  it("sweeps until a batch finds nothing, then releases the lease, refreshes the pages of what it baked and records the run", async () => {
     script([
       { processed: rebaked(1, 2, 3, 4, 5, 6, 7, 8), remaining: 3 },
       { processed: [...rebaked(9, 10), { id: id(11), verdict: "stamp" }], remaining: 0 },
@@ -238,12 +241,16 @@ describe("runAutoRebake — the batch loop", () => {
       expect(call).toMatchObject({ scope: { kind: "sweep" }, billingEnabled: true, limit: 8, skipIds: [] });
     }
     expect(db.row).toMatchObject({ lease_holder: null, lease_token: null });
-    expect(revalidate).toHaveBeenCalledTimes(1);
+    // Ten cards: their pages, exactly — never the whole site. The stamped
+    // card's picture did not change: it is not among them.
+    expect(revalidateCards).toHaveBeenCalledTimes(1);
+    expect(revalidateCards).toHaveBeenCalledWith(rebaked(1, 2, 3, 4, 5, 6, 7, 8, 9, 10).map((p) => p.id));
+    expect(revalidate).not.toHaveBeenCalled();
     expect(db.row.revalidate_pending).toBe(false);
     expect(db.row.last_run).toMatchObject({ stop: "done", rebaked: 10, remaining: 5 });
     // Clean finish → the fingerprint remembers the post-run count.
     expect(db.row.idle).toMatchObject({ layoutVersion: CARD_LAYOUT_VERSION, candidates: 5 });
-    expect(logs.at(-1)).toMatch(/^\[auto-rebake\] v\d+ stop=done batches=3 rebaked=10 stamped=1 failed=0/);
+    expect(logs.at(-1)).toMatch(/^\[auto-rebake\] v\d+ stop=done batches=3 rebaked=10 stamped=1 failed=0.* purge=cards$/);
   });
 
   it("stops starting batches once the next one would cross the 240 s budget", async () => {
@@ -254,7 +261,10 @@ describe("runAutoRebake — the batch loop", () => {
     expect(result.summary.batches).toBe(11);
     expect(result.summary.stop).toBe("budget");
     expect(t - T0).toBeLessThanOrEqual(AUTO_REBAKE_BUDGET_MS);
+    // 88 cards and more waiting: a sweep. Everything is expired once, when it
+    // is done — not card by card, and not now.
     expect(revalidate).not.toHaveBeenCalled();
+    expect(revalidateCards).not.toHaveBeenCalled();
     expect(db.row.revalidate_pending).toBe(true);
     expect(db.row.idle).toBeNull();
     expect(db.row.lease_token).toBeNull();
@@ -337,6 +347,125 @@ describe("runAutoRebake — the batch loop", () => {
     expect(result.summary).toMatchObject({ stop: "error", error: "scan failed", batches: 0 });
     expect(db.row.paused).toBe(false);
     expect(db.row.lease_token).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// What a run REFRESHES. It used to expire the whole site after any run that
+// baked a card — on production about 33 times a day, nearly always for one
+// card whose own save was still baking when the cron ticked — which rebuilt
+// a card page on nearly every visit however long the page may live
+// (2026-12-14). A handful of cards is refreshed exactly; only a sweep
+// expires everything.
+// ---------------------------------------------------------------------------
+describe("runAutoRebake — what a run refreshes", () => {
+  const many = (from: number, count: number) => rebaked(...Array.from({ length: count }, (_, i) => from + i));
+
+  it("one card (the everyday run): that card's pages, never the site", async () => {
+    script([{ processed: rebaked(7), remaining: 0 }, {}]);
+    const result = await runAutoRebake(db.client, { billingEnabled: true }, deps());
+    if (!result.ok || result.outcome !== "ran") throw new Error("expected a run");
+    expect(result.summary).toMatchObject({ stop: "done", rebaked: 1 });
+    expect(revalidateCards.mock.calls).toEqual([[[id(7)]]]);
+    expect(revalidate).not.toHaveBeenCalled();
+    expect(db.row.revalidate_pending).toBe(false);
+    expect(logs.at(-1)).toMatch(/ rebaked=1 .* purge=cards$/);
+  });
+
+  it("a run that only stamped rows changed no picture: nothing is refreshed", async () => {
+    script([{ processed: [{ id: id(1), verdict: "stamp" }, { id: id(2), verdict: "stamp" }], remaining: 0 }, {}]);
+    await runAutoRebake(db.client, { billingEnabled: true }, deps());
+    expect(revalidateCards).not.toHaveBeenCalled();
+    expect(revalidate).not.toHaveBeenCalled();
+    expect(db.row.revalidate_pending).toBe(false);
+    expect(logs.at(-1)).not.toMatch(/purge=/);
+  });
+
+  it("exactly the limit is still a handful; one more is a sweep", async () => {
+    // The limit, in batches of 8 with two left over.
+    const batches: Batch[] = [];
+    for (let from = 1; from <= 50; from += 8) batches.push({ processed: many(from, Math.min(8, 51 - from)), remaining: 0 });
+    script([...batches, {}], 1_000);
+    await runAutoRebake(db.client, { billingEnabled: true }, deps());
+    expect(revalidateCards).toHaveBeenCalledTimes(1);
+    expect(revalidateCards.mock.calls[0][0]).toHaveLength(50);
+    expect(revalidate).not.toHaveBeenCalled();
+
+    revalidateCards.mockClear();
+    setup();
+    script([...batches, { processed: rebaked(51), remaining: 0 }, {}], 1_000);
+    await runAutoRebake(db.client, { billingEnabled: true }, deps());
+    // 51 cards, done in one run: everything, once.
+    expect(revalidateCards).not.toHaveBeenCalled();
+    expect(revalidate).toHaveBeenCalledTimes(1);
+    expect(db.row.revalidate_pending).toBe(false);
+    expect(logs.at(-1)).toMatch(/ purge=site$/);
+  });
+
+  it("a handful is refreshed at once even when the run stops early — its bakes have landed", async () => {
+    // A manual run asks for the lease after the first batch.
+    script([{ processed: rebaked(1, 2), remaining: 40 }]);
+    runBatch.mockImplementationOnce(async () => {
+      t += 20_000;
+      db.row.yield_requested_at = new Date(t).toISOString();
+      return ok({ processed: rebaked(1, 2), remaining: 40 });
+    });
+    const result = await runAutoRebake(db.client, { billingEnabled: true }, deps());
+    if (!result.ok || result.outcome !== "ran") throw new Error("expected a run");
+    expect(result.summary.stop).toBe("yield");
+    expect(revalidateCards.mock.calls).toEqual([[[id(1), id(2)]]]);
+    expect(revalidate).not.toHaveBeenCalled();
+    // Nothing is owed to a later run.
+    expect(db.row.revalidate_pending).toBe(false);
+  });
+
+  it("the last cards of a sweep finish it: everything once, not card by card", async () => {
+    // An earlier run baked more than a handful and ran out of budget.
+    setup({ revalidate_pending: true });
+    script([{ processed: rebaked(1, 2, 3), remaining: 0 }, {}]);
+    await runAutoRebake(db.client, { billingEnabled: true }, deps());
+    expect(revalidateCards).not.toHaveBeenCalled();
+    expect(revalidate).toHaveBeenCalledTimes(1);
+    expect(db.row.revalidate_pending).toBe(false);
+  });
+
+  it("a card baked in two batches of one run is named once", async () => {
+    script([{ processed: rebaked(1, 2), remaining: 2 }, { processed: rebaked(2, 3), remaining: 0 }, {}]);
+    await runAutoRebake(db.client, { billingEnabled: true }, deps());
+    expect(revalidateCards.mock.calls).toEqual([[[id(1), id(2), id(3)]]]);
+  });
+
+  it("a refresh that throws never costs the run its state or its lease: the pages are owed in full", async () => {
+    // The run stops early, so the fall-back is owed to the run that ends it.
+    script([{ processed: rebaked(1, 2), remaining: 40 }]);
+    runBatch.mockImplementationOnce(async () => {
+      t += 20_000;
+      db.row.yield_requested_at = new Date(t).toISOString();
+      return ok({ processed: rebaked(1, 2), remaining: 40 });
+    });
+    revalidateCards.mockImplementationOnce(() => {
+      throw new Error("cache unreachable");
+    });
+    const result = await runAutoRebake(db.client, { billingEnabled: true }, deps());
+    if (!result.ok || result.outcome !== "ran") throw new Error("expected a run");
+    expect(result.summary).toMatchObject({ stop: "yield", rebaked: 2 });
+    // Written and let go, as after any run — a run that died here would be
+    // read as dead by the next one, which strikes the batch it left.
+    expect(db.row).toMatchObject({ lease_holder: null, lease_token: null, revalidate_pending: true });
+    expect(logs.some((line) => /exact refresh failed, owed as a full one: cache unreachable/.test(line))).toBe(true);
+    expect(logs.at(-1)).not.toMatch(/purge=/);
+    expect(revalidate).not.toHaveBeenCalled();
+  });
+
+  it("…and a run that ends the work pays it at once", async () => {
+    script([{ processed: rebaked(1), remaining: 0 }, {}]);
+    revalidateCards.mockImplementationOnce(() => {
+      throw new Error("cache unreachable");
+    });
+    await runAutoRebake(db.client, { billingEnabled: true }, deps());
+    expect(revalidate).toHaveBeenCalledTimes(1);
+    expect(db.row.revalidate_pending).toBe(false);
+    expect(logs.at(-1)).toMatch(/ purge=site$/);
   });
 });
 

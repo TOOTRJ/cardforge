@@ -35,6 +35,8 @@ const s = vi.hoisted(() => ({
   purgedPages: [] as string[],
   /** The people whose card-page embeds were expired. */
   embeds: [] as string[][],
+  /** Times every card page was expired at once. */
+  everyCardPage: 0,
   afterTasks: [] as Array<() => unknown>,
   seq: [] as string[],
 }));
@@ -104,6 +106,9 @@ vi.mock("@/lib/cards/revalidate", () => ({
     s.purgedPages.push(...cards.map((card) => `/card/${card.ownerUsername}/${card.slug}`));
     s.seq.push("revalidate");
   },
+  revalidateEveryCardPage: () => {
+    s.everyCardPage += 1;
+  },
 }));
 vi.mock("@/lib/cards/cache-purge", () => ({
   purgeCardCdnCache: async (ids: string[]) => {
@@ -148,6 +153,7 @@ beforeEach(() => {
   s.revalidated = [];
   s.purgedPages = [];
   s.embeds = [];
+  s.everyCardPage = 0;
   s.afterTasks = [];
   s.seq = [];
 });
@@ -251,11 +257,16 @@ describe("deleteAccountAction", () => {
     expect(s.revalidated).toEqual([]);
     // No cards, yet the account's comments and decks sat on other pages.
     expect(s.embeds).toEqual([[USER]]);
+    expect(s.everyCardPage).toBe(0);
 
     s.cardsError = { message: "read failed" };
     s.cardIds = ["c1"];
     expect(await deleteAccountAction({ confirm: "DELETE" })).toEqual({ ok: true });
     await runAfterTasks();
     expect(s.purged).toEqual([]);
+    // The cards it could not read can't be named, and the pages that only
+    // LIST one among other people's cards hold no tag of the account's:
+    // every card page once, never a deleted card's tile left up for a day.
+    expect(s.everyCardPage).toBe(1);
   });
 });
