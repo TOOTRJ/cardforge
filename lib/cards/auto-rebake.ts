@@ -606,13 +606,21 @@ export async function runAutoRebake(
   // What the run re-baked is refreshed EXACTLY while it is a handful and no
   // sweep is under way: the cards' pages, the pages that draw them, the list
   // pages — at once, whatever stopped the run (the bakes have landed). A
-  // sweep (more cards than a batch of tags can name, or a run that follows
-  // one) expires every page once it is done, as before.
+  // RUN of more than that (a sweep in full flow), and the runs after it
+  // until the sweep is done, expire every page once it is done, as before —
+  // a slow sweep, each run a handful, is refreshed run by run.
   let purge: "cards" | "site" | null = null;
-  const exact = rebaked > 0 && rebaked <= EXACT_REBAKE_PURGE_MAX && !fresh.revalidatePending;
+  let exact = rebaked > 0 && rebaked <= EXACT_REBAKE_PURGE_MAX && !fresh.revalidatePending;
   if (exact) {
-    revalidateCards([...rebakedIds]);
-    purge = "cards";
+    try {
+      revalidateCards([...rebakedIds]);
+      purge = "cards";
+    } catch (err) {
+      // Never the run's state and lease lost to a refresh: the pages are
+      // owed the old way instead, everything once the sweep is done.
+      log(`[auto-rebake] exact refresh failed, owed as a full one: ${err instanceof Error ? err.message : String(err)}`);
+      exact = false;
+    }
   }
   let revalidatePending = fresh.revalidatePending || (rebaked > 0 && !exact);
   if (stop === "done" && revalidatePending) {

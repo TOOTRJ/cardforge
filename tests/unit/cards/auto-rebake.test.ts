@@ -434,6 +434,39 @@ describe("runAutoRebake — what a run refreshes", () => {
     await runAutoRebake(db.client, { billingEnabled: true }, deps());
     expect(revalidateCards.mock.calls).toEqual([[[id(1), id(2), id(3)]]]);
   });
+
+  it("a refresh that throws never costs the run its state or its lease: the pages are owed in full", async () => {
+    // The run stops early, so the fall-back is owed to the run that ends it.
+    script([{ processed: rebaked(1, 2), remaining: 40 }]);
+    runBatch.mockImplementationOnce(async () => {
+      t += 20_000;
+      db.row.yield_requested_at = new Date(t).toISOString();
+      return ok({ processed: rebaked(1, 2), remaining: 40 });
+    });
+    revalidateCards.mockImplementationOnce(() => {
+      throw new Error("cache unreachable");
+    });
+    const result = await runAutoRebake(db.client, { billingEnabled: true }, deps());
+    if (!result.ok || result.outcome !== "ran") throw new Error("expected a run");
+    expect(result.summary).toMatchObject({ stop: "yield", rebaked: 2 });
+    // Written and let go, as after any run — a run that died here would be
+    // read as dead by the next one, which strikes the batch it left.
+    expect(db.row).toMatchObject({ lease_holder: null, lease_token: null, revalidate_pending: true });
+    expect(logs.some((line) => /exact refresh failed, owed as a full one: cache unreachable/.test(line))).toBe(true);
+    expect(logs.at(-1)).not.toMatch(/purge=/);
+    expect(revalidate).not.toHaveBeenCalled();
+  });
+
+  it("…and a run that ends the work pays it at once", async () => {
+    script([{ processed: rebaked(1), remaining: 0 }, {}]);
+    revalidateCards.mockImplementationOnce(() => {
+      throw new Error("cache unreachable");
+    });
+    await runAutoRebake(db.client, { billingEnabled: true }, deps());
+    expect(revalidate).toHaveBeenCalledTimes(1);
+    expect(db.row.revalidate_pending).toBe(false);
+    expect(logs.at(-1)).toMatch(/ purge=site$/);
+  });
 });
 
 describe("runAutoRebake — handing over and stopping", () => {

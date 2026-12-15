@@ -92,7 +92,9 @@ export function rebakeCardsNamingSymbol(ownerId: string, code: string): void {
       console.error("[custom-symbols] rebake sweep failed", error);
     }
     expireProfileEmbeds([ownerId]);
-    // …and the re-baked cards' tiles on OTHER people's card pages.
-    expireRebakedCardPages(rebaked);
+    // …and the re-baked cards' tiles on OTHER people's card pages — the
+    // pages that only list them too (`listings`): a symbol replaced or
+    // removed, by its owner or by moderation, must not stay on a tile.
+    expireRebakedCardPages(rebaked, { listings: true });
   });
 }

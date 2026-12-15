@@ -246,10 +246,16 @@ export async function CardDetailContent({
     // (tests/unit/cache/card-page-embeds.test.ts).
     // The page's OWN rows: refreshed by every change of their cards.
     const ownTiles = [...moreFromOwner, ...topRemixes];
+    // A listed card whose bake has not landed is drawn as the LIVE preview —
+    // and the newest cards, which that row is, are the ones mid-bake. Its
+    // bake's expiry must reach this page (an embed's does, a listing's does
+    // not), or the page keeps the preview for the day it lives.
+    const unbakedListed = relatedCards.filter((tile) => !isStoredRenderUrl(tile.rendered_image_url));
     await tagStaticCardPage({
       cardId: card.id,
       cards: [
         ...ownTiles.map((tile) => tile.id),
+        ...unbakedListed.map((tile) => tile.id),
         // By the row's own pointers, readable today or not: a parent or a
         // back card that turns public tomorrow must reach this page too.
         card.parent_card_id,
@@ -260,7 +266,8 @@ export async function CardDetailContent({
       ],
       // Other people's newest cards of this type — the same six on every
       // page of the type, and the ones being edited right now: refreshed
-      // only when one may no longer be listed (lib/cache/card-page-embeds.ts).
+      // only when one may no longer be listed (lib/cache/card-page-embeds.ts;
+      // one named above as an embed keeps the embed's tag alone).
       listed: relatedCards.map((tile) => tile.id),
       decks: [...inDecks.map((deck) => deck.slug), ...deckTiles.map((deck) => deck.slug)],
       profiles: [

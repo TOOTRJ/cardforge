@@ -100,8 +100,10 @@ export function finishPipChange(
     // which the request did not expire (a tag it had expired would be
     // dropped in this callback). Lost with a function stopped mid-sweep; the
     // ten-minute cron then expires them by their new `rendered_at`
-    // (lib/cache/scheduled-purges.ts).
-    expireRebakedCardPages(rebaked);
+    // (lib/cache/scheduled-purges.ts). The pages that only LIST a card among
+    // other people's cards too (`listings`): a pip taken off a card — by
+    // its owner or by moderation — must not stay on a tile for a day.
+    expireRebakedCardPages(rebaked, { listings: true });
   });
 }
 

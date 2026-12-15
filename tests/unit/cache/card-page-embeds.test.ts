@@ -274,11 +274,31 @@ describe("the three ways a card's other pages are expired", () => {
     revalidateCardPaths("slug", "u", { visibility: "public", afterBake: true, cardId: "a" });
     expireRebakedCardPages(["a"]);
     expect(expired()).not.toContain(cardListedTag("a"));
-    for (const file of ["lib/cards/render-actions.ts", "lib/symbols/rebake.ts", "lib/pips/remove-pip.ts", "lib/cache/scheduled-purges.ts", "app/api/admin/rebake/route.ts"]) {
+    for (const file of ["lib/cards/render-actions.ts", "app/api/admin/rebake/route.ts"]) {
       const source = read(file);
-      expect(source, file).toContain("expireRebakedCardPages(");
+      expect(source, file).toMatch(/expireRebakedCardPages\((\[cardId\]|rebakedIdsOf\(result\))\);/);
       expect(source, file).not.toMatch(/expireCardEmbeds\(|expireCardListings\(/);
     }
+    // The safety net names a PUBLIC card's change the same way (its own
+    // tests hold what it does for one that left view).
+    expect(read("lib/cache/scheduled-purges.ts")).toContain("expireRebakedCardPages(cardIds, { max: SAFETY_NET_CARDS_MAX });");
+  });
+
+  it("…but something taken OFF a card leaves its listings too — a pip or a symbol removed", () => {
+    // By its owner or by moderation: the old picture must not stay on a
+    // tile for the day a listing page lives.
+    expireRebakedCardPages(["a"], { listings: true });
+    expect(expired().sort()).toEqual([cardBakeTag("a"), cardEmbedTag("a"), cardListedTag("a")].sort());
+    for (const file of ["lib/symbols/rebake.ts", "lib/pips/remove-pip.ts"]) {
+      expect(read(file), file).toContain("expireRebakedCardPages(rebaked, { listings: true });");
+    }
+  });
+
+  it("a caller's own limit decides when the cards are too many to name", () => {
+    const ids = Array.from({ length: EMBED_EXPIRY_BATCH_MAX + 1 }, (_, index) => `c${index}`);
+    expireRebakedCardPages(ids, { max: EMBED_EXPIRY_BATCH_MAX + 1 });
+    expect(calls.paths).toEqual([]);
+    expect(expired()).toHaveLength(2 * ids.length);
   });
 
   it("a renamed card expires the pages that list it in the request — its embeds wait for the bake", () => {
@@ -486,11 +506,16 @@ describe("the page and its twin", () => {
     // decks' owners — and the row of other people's cards, LISTED.
     expect(block).toContain("const ownTiles = [...moreFromOwner, ...topRemixes];");
     expect(block).toContain("listed: relatedCards.map((tile) => tile.id),");
-    // …which is in no other list: not an embed, and its makers not tagged
-    // (a tile shows a handle, and a new handle expires every card page).
-    expect(block.match(/relatedCards/g)).toHaveLength(1);
+    // …which is in no other list — its makers not tagged (a tile shows a
+    // handle, and a new handle expires every card page) and its cards no
+    // embeds, but the ones whose bake has not landed: drawn as the live
+    // preview, they are what the bake's expiry must reach, or a page built
+    // in those seconds keeps the preview for the day it lives.
+    expect(block).toContain("const unbakedListed = relatedCards.filter((tile) => !isStoredRenderUrl(tile.rendered_image_url));");
+    expect(block.match(/relatedCards/g)).toHaveLength(2);
     for (const read of [
       "ownTiles.map((tile) => tile.id)",
+      "unbakedListed.map((tile) => tile.id)",
       // By the row's own pointers, readable today or not.
       "card.parent_card_id,",
       "card.back_card_id,",
@@ -516,9 +541,9 @@ describe("a person's change", () => {
     ["onboarding's name and bio", "lib/onboarding/actions.ts", /revalidateProfileEmbeds\(user\.id\);/],
     // In the REQUEST: what a callback after the response expires is lost
     // with a stopped function, and the pages live a day.
-    ["a deleted account, in the request", "lib/account/actions.ts", /if \(cards\.length > 0\) revalidateHiddenCards\(cards\);\n\s+expireProfileEmbeds\(\[user\.id\]\);\n\s+if \(cards\.length > 0\) \{\n[^\n]*\n\s+after\(/],
+    ["a deleted account, in the request", "lib/account/actions.ts", /if \(cards\.length > 0\) revalidateHiddenCards\(cards\);\n(\s+\/\/.*\n)+\s+if \(!owned\.complete\) revalidateEveryCardPage\(\);\n\s+expireProfileEmbeds\(\[user\.id\]\);\n\s+if \(cards\.length > 0\) \{\n[^\n]*\n\s+after\(/],
     ["a pip, in the request", "lib/pips/remove-pip.ts", /revalidatePath\("\/settings"\);\n[\s\S]{0,500}expireProfileEmbeds\(\[ownerId\]\);\n\n\s+after\(async \(\) => \{/],
-    ["a symbol, once its sweep is over", "lib/symbols/rebake.ts", /console\.error\("\[custom-symbols\] rebake sweep failed", error\);\n\s+\}\n\s+expireProfileEmbeds\(\[ownerId\]\);\n[^\n]*\n\s+expireRebakedCardPages\(rebaked\);/],
+    ["a symbol, once its sweep is over", "lib/symbols/rebake.ts", /console\.error\("\[custom-symbols\] rebake sweep failed", error\);\n\s+\}\n\s+expireProfileEmbeds\(\[ownerId\]\);\n(\s+\/\/.*\n)+\s+expireRebakedCardPages\(rebaked, \{ listings: true \}\);/],
   ])("%s expires the card pages that show them", (_name, file, pattern) => {
     expect(read(file)).toMatch(pattern);
   });

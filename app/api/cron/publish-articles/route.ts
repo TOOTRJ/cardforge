@@ -50,6 +50,13 @@ export async function GET(request: Request) {
   let changedCards: Awaited<ReturnType<typeof expireRecentlyChangedCardPages>> | { error: string };
   try {
     changedCards = await expireRecentlyChangedCardPages(admin);
+    // One line a run that expired something: what the safety net names is
+    // otherwise only in a response nobody reads.
+    if (changedCards.cards > 0 || changedCards.hidden > 0 || changedCards.symbolOwners > 0) {
+      console.log(
+        `[scheduled-purges] changed cards: cards=${changedCards.cards} everyCardPage=${changedCards.everyCardPage} hidden=${changedCards.hidden} symbolOwners=${changedCards.symbolOwners}`,
+      );
+    }
   } catch (err) {
     changedCards = { error: err instanceof Error ? err.message : "Unknown error" };
     console.warn(`[scheduled-purges] changed cards: ${changedCards.error}`);

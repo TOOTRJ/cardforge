@@ -250,7 +250,7 @@ describe("cards the platform re-baked outside a save", () => {
   it("the automatic re-bake calls it for a handful and keeps the site-wide purge for a sweep", () => {
     const source = read("lib/cards/auto-rebake.ts");
     expect(source).toContain("const revalidateCards = deps.revalidateCards ?? revalidateRebakedCards;");
-    expect(source).toContain("const exact = rebaked > 0 && rebaked <= EXACT_REBAKE_PURGE_MAX && !fresh.revalidatePending;");
+    expect(source).toContain("let exact = rebaked > 0 && rebaked <= EXACT_REBAKE_PURGE_MAX && !fresh.revalidatePending;");
     // The one site-wide call left in it, behind the sweep's flag.
     expect(source.match(/revalidatePath\("\/", "layout"\)/g)).toHaveLength(1);
     expect(source).toMatch(/let revalidatePending = fresh\.revalidatePending \|\| \(rebaked > 0 && !exact\);/);

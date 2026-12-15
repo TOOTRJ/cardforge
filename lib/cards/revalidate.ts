@@ -145,15 +145,23 @@ export function revalidateCardPages(cards: readonly CardPageRef[]) {
  * expired — not the pages that only list them among other people's newest
  * cards (expireCardTiles: the card is where it was, and that row would
  * expire every page of its type). Called AFTER the bakes, never before them.
+ *
+ * `listings`: the old picture must not STAY anywhere — something was taken
+ * OFF the cards (a custom pip or symbol removed or replaced, by its owner or
+ * by moderation). The pages that list them are expired too.
  */
-export function expireRebakedCardPages(cardIds: readonly string[], max = EMBED_EXPIRY_BATCH_MAX) {
+export function expireRebakedCardPages(
+  cardIds: readonly string[],
+  options: { max?: number; listings?: boolean } = {},
+) {
   if (cardIds.length === 0) return;
-  if (cardIds.length > max) {
+  if (cardIds.length > (options.max ?? EMBED_EXPIRY_BATCH_MAX)) {
     revalidateEveryCardPage();
     return;
   }
   expireCardBakes(cardIds);
-  expireCardTiles(cardIds);
+  if (options.listings) expireCardEmbeds(cardIds);
+  else expireCardTiles(cardIds);
 }
 
 /**

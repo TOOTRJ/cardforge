@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/supabase";
 import { CHALLENGE_NAV_TAG } from "@/lib/challenges/queries";
 import { SITE_UPDATES_TAG } from "@/lib/updates/queries";
-import { expireProfileEmbeds } from "@/lib/cache/card-page-embeds";
+import { expireCardBakes, expireCardEmbeds, expireCardListings, expireProfileEmbeds } from "@/lib/cache/card-page-embeds";
 import { expireRebakedCardPages } from "@/lib/cards/revalidate";
 
 // ---------------------------------------------------------------------------
@@ -110,6 +110,9 @@ export type ChangedCardPurgeResult = {
   cards: number;
   /** Too many to name: every card page was expired once instead. */
   everyCardPage: boolean;
+  /** Cards that are PRIVATE now and whose row changed inside the look-back —
+   *  among them the ones that just left view. */
+  hidden: number;
   /** Owners whose own symbols changed inside the look-back. */
   symbolOwners: number;
 };
@@ -130,16 +133,27 @@ export type ChangedCardPurgeResult = {
  * pages after the response by design (lib/symbols/rebake.ts), behind a sweep
  * that can be stopped.
  *
+ * A card that LEFT VIEW is purged by its own request — but a request can be
+ * stopped between the write and the purge, and its page is someone's
+ * "nobody but me". So the private rows that changed are read too, and every
+ * tag a page could still hold one under is expired (its own page, its tile
+ * on its owner's pages, its place in a listing); a card that went unlisted
+ * loses its place in the listings the same way. Neither costs a rebuild
+ * unless a page really was left behind: no page built since names a private
+ * card, or lists an unlisted one. A draft is one of those rows (nothing says
+ * a private card was ever public), so this read never falls back to "every
+ * card page": past SAFETY_NET_HIDDEN_MAX the newest are named.
+ *
  * What it cannot see is a row that is GONE (a deleted card, a deleted
  * account, a symbol deleted for good): those writers expire in the request.
  * A read that fails is logged and left to the next run.
  */
 /** The cards that HAVE a static page, or a tile on someone else's: a private
- *  card has neither, and a card that just left view was purged in its own
- *  request. Without this the safety net counted every draft saved — the
- *  busiest writes of all — and past EMBED_EXPIRY_BATCH_MAX of them it expired
- *  EVERY card page, every ten minutes (seen on production the day it
- *  shipped, 2026-12-14). */
+ *  card has neither. Without this the safety net counted every draft saved —
+ *  the busiest writes of all — toward "too many to name", and past
+ *  EMBED_EXPIRY_BATCH_MAX of them it expired EVERY card page, every ten
+ *  minutes (production, the day it shipped, 2026-12-14). The private rows
+ *  are read apart, and never count toward that. */
 const PAGED_VISIBILITIES = ["public", "unlisted"];
 
 /** How many changed cards a run names by their tags (two tags a card).
@@ -147,6 +161,9 @@ const PAGED_VISIBILITIES = ["public", "unlisted"];
  *  measured hour), so what falls to "every card page" is a renderer sweep —
  *  which expires every page when it is done anyway. */
 export const SAFETY_NET_CARDS_MAX = 100;
+
+/** How many private cards a run names (three tags a card), newest first. */
+export const SAFETY_NET_HIDDEN_MAX = 100;
 
 export async function expireRecentlyChangedCardPages(
   admin: Client,
@@ -156,29 +173,53 @@ export async function expireRecentlyChangedCardPages(
   // One row past the limit says "too many to name" without reading them all.
   const limit = SAFETY_NET_CARDS_MAX + 1;
 
-  const [edited, baked, symbols] = await Promise.all([
-    admin.from("cards").select("id").in("visibility", PAGED_VISIBILITIES).gt("updated_at", since).limit(limit),
+  const [edited, baked, hidden, symbols] = await Promise.all([
+    admin
+      .from("cards")
+      .select("id, visibility")
+      .in("visibility", PAGED_VISIBILITIES)
+      .gt("updated_at", since)
+      .limit(limit),
     admin.from("cards").select("id").in("visibility", PAGED_VISIBILITIES).gt("rendered_at", since).limit(limit),
+    admin
+      .from("cards")
+      .select("id")
+      .eq("visibility", "private")
+      .gt("updated_at", since)
+      .order("updated_at", { ascending: false })
+      .limit(SAFETY_NET_HIDDEN_MAX),
     admin.from("custom_symbols").select("owner_id").gt("updated_at", since).limit(200),
   ]);
   for (const [name, answer] of [
     ["cards (edited)", edited],
     ["cards (baked)", baked],
+    ["cards (private)", hidden],
     ["custom_symbols", symbols],
   ] as const) {
     if (answer.error) console.warn(`[scheduled-purges] ${name} could not be read: ${answer.error.message}`);
   }
 
   const cardIds = [...new Set([...(edited.data ?? []), ...(baked.data ?? [])].map((row) => row.id))];
+  const everyCardPage = cardIds.length > SAFETY_NET_CARDS_MAX;
   // Past the limit it expires every card page once (expireRebakedCardPages).
-  expireRebakedCardPages(cardIds, SAFETY_NET_CARDS_MAX);
+  expireRebakedCardPages(cardIds, { max: SAFETY_NET_CARDS_MAX });
+
+  // The cards that may have LEFT a page behind (see above). With every card
+  // page expired there is none left to name.
+  const hiddenIds = [...new Set((hidden.data ?? []).map((row) => row.id))];
+  if (!everyCardPage) {
+    expireCardListings((edited.data ?? []).filter((row) => row.visibility === "unlisted").map((row) => row.id));
+    expireCardBakes(hiddenIds);
+    expireCardEmbeds(hiddenIds);
+  }
 
   const owners = [...new Set((symbols.data ?? []).map((row) => row.owner_id))];
   expireProfileEmbeds(owners);
 
   return {
     cards: cardIds.length,
-    everyCardPage: cardIds.length > SAFETY_NET_CARDS_MAX,
+    everyCardPage,
+    hidden: hiddenIds.length,
     symbolOwners: owners.length,
   };
 }

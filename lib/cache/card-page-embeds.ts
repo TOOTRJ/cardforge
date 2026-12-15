@@ -107,8 +107,10 @@ const distinct = (ids: Ids, not?: string): string[] => {
 export function cardPageEmbedTags(embeds: CardPageEmbeds): { tags: string[]; complete: boolean } {
   const cards = distinct(embeds.cards, embeds.cardId);
   // A card the page ALSO draws as its own (a listed card that is its remix's
-  // parent, or in one of its decks' fans) is the embed's: that tag is expired
-  // by everything the listing's is.
+  // parent, in one of its decks' fans, or still waiting for its bake) is the
+  // embed's: that tag is expired by everything the listing's is — a new
+  // slug excepted, where it follows the bake by seconds (revalidateCardPaths
+  // `addressMoved`).
   const drawn = new Set(cards);
   const all = [
     cardBakeTag(embeds.cardId),
