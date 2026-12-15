@@ -171,6 +171,7 @@ export function MyCardListRow({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <Link
           href={viewHref}
+          prefetch="tile"
           className="truncate text-sm font-semibold text-foreground hover:text-primary-bright focus-visible:outline-none focus-visible:underline"
         >
           {card.title}
@@ -276,6 +277,7 @@ export function LikedCardListRow({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <Link
           href={path}
+          prefetch="tile"
           className="truncate text-sm font-semibold text-foreground hover:text-primary-bright focus-visible:outline-none focus-visible:underline"
         >
           {card.title}

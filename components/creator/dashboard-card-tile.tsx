@@ -1,8 +1,8 @@
 "use client";
 
-import { type KeyboardEvent, type MouseEvent } from "react";
+import { useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { ownerVisibilityLabel } from "@/lib/moderation/lock";
-import Link from "@/components/ui/link";
+import Link, { useLinkIntent } from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { Check, Eye, Pencil } from "lucide-react";
 import { CardTile } from "@/components/cards/card-tile";
@@ -113,12 +113,14 @@ export function DashboardCardTile({
     router.push(viewHref);
   };
 
-  // The body is no <Link>, so it says by itself that its reader means it: the
-  // pointer or a finger reaches it, or the keyboard does — as
-  // components/ui/link.tsx does for every link.
-  const prefetchView = () => {
-    if (!selectMode) router.prefetch(viewHref);
-  };
+  // The body is no <Link>, so it loads the card's page by itself, on a link's
+  // own signals (components/ui/link.tsx) — once, not on every mouse move.
+  const prefetched = useRef<string | null>(null);
+  const viewIntent = useLinkIntent(() => {
+    if (selectMode || prefetched.current === viewHref) return;
+    prefetched.current = viewHref;
+    router.prefetch(viewHref);
+  });
 
   return (
     <div className="group/tile flex flex-col gap-2">
@@ -153,8 +155,7 @@ export function DashboardCardTile({
                   : `View ${card.title}`
               }
               onClick={handleBodyClick}
-              onPointerEnter={prefetchView}
-              onFocus={prefetchView}
+              {...viewIntent}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
@@ -210,7 +211,9 @@ export function DashboardCardTile({
               variant="secondary"
               className="pointer-events-none shadow-lg group-hover/tile:pointer-events-auto group-focus-within/tile:pointer-events-auto"
             >
-              <Link href={viewHref} aria-label={`View ${card.title}`}>
+              {/* "tile": on a phone this button never shows, and what it
+                  loads is what a tap on the body opens. */}
+              <Link href={viewHref} prefetch="tile" aria-label={`View ${card.title}`}>
                 <Eye className="h-3.5 w-3.5" aria-hidden />
                 View
               </Link>

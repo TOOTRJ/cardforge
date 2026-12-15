@@ -81,6 +81,7 @@ function browser(filter: "all" | "liked", canPrint: boolean) {
   render(
     <MyCardsBrowser
       cards={mine}
+      ownerUsername="forge_master"
       likedCards={liked}
       remixParents={{}}
       initialView="grid"

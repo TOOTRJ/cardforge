@@ -870,6 +870,7 @@ function ProfileCardTile({
         body={(slot) => (
           <Link
             href={buildCardPath({ slug: card.slug, owner: { username: ownerUsername } })}
+            prefetch="tile"
             aria-label={`Open ${card.title}`}
             {...slot}
           />

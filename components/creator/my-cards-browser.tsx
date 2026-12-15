@@ -142,7 +142,7 @@ function syncUrl(filter: MyCardsFilter, sort: MyCardsSort) {
 type MyCardsBrowserProps = {
   cards: DashboardCard[];
   /** The viewer's handle: their tiles link straight to the card's page. */
-  ownerUsername?: string | null;
+  ownerUsername: string | null;
   likedCards: CardWithStats[];
   /** "Remixed from" links keyed by PARENT card id. */
   remixParents: Record<string, RemixParentLink>;
@@ -163,7 +163,7 @@ type MyCardsBrowserProps = {
 
 export function MyCardsBrowser({
   cards,
-  ownerUsername = null,
+  ownerUsername,
   likedCards,
   remixParents,
   profileOverrides = null,

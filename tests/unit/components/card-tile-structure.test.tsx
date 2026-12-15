@@ -393,6 +393,27 @@ describe("every wrapper goes through CardTile (source scan)", () => {
     }
   });
 
+  // On a phone a tap is the first sign of intent, too late to load the card
+  // ahead: a tile's link says prefetch="tile" (components/ui/link.tsx).
+  it('every tile that links to a card loads it ahead on a phone (prefetch="tile")', () => {
+    const links = files.flatMap((path) => {
+      const source = read(path);
+      return /<CardTile\b/.test(source)
+        ? [...source.matchAll(/<Link\s(?:(?!<Link\s)[\s\S])*?\{(?:\.\.\.slot|slot\.children)\}/g)].map(([link]) => ({ path, link }))
+        : [];
+    });
+    expect(new Set(links.map(({ path }) => path)).size).toBeGreaterThanOrEqual(8);
+    const without = links.filter(({ link }) => !link.includes('prefetch="tile"')).map(({ path }) => path);
+    // Few visits, so nothing to win.
+    expect(without.sort()).toEqual([
+      "components/admin/profile-unlisted-cards.tsx",
+      "components/tools/re-art/reart-card-grid.tsx",
+    ]);
+    // My Cards' own tile (a role="button" over a View link) and both list rows.
+    expect(read("components/creator/dashboard-card-tile.tsx").match(/prefetch="tile"/g)).toHaveLength(1);
+    expect(read("components/creator/my-cards-list-row.tsx").match(/prefetch="tile"/g)).toHaveLength(2);
+  });
+
   it("CardTile is the only place that puts a picture inside the tilt", () => {
     const tilting = files.filter(
       (path) => path !== "components/cards/card-hover-effect.tsx" && /<CardHoverEffect\b/.test(read(path)),

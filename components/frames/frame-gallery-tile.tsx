@@ -40,6 +40,7 @@ export function FrameGalleryTile({ entry, example }: { entry: FrameGalleryEntry;
             body={(slot) => (
               <Link
                 href={example.path}
+                prefetch="tile"
                 aria-label={`Example on the ${entry.fullName} frame: ${example.title}${example.ownerUsername ? ` by @${example.ownerUsername}` : ""}`}
                 {...slot}
               />

@@ -31,6 +31,15 @@ import { Button } from "@/components/ui/button";
 
 const last = () => handed.prefetch.at(-1);
 
+let mouseAt = 100;
+/** A hand moving the mouse onto `el`: two places, the second on it. */
+const moveOnto = (el: HTMLElement) => {
+  mouseAt += 10;
+  fireEvent.pointerMove(document.body, { pointerType: "mouse", clientX: mouseAt - 3, clientY: mouseAt });
+  fireEvent.pointerEnter(el, { pointerType: "mouse", clientX: mouseAt, clientY: mouseAt });
+  fireEvent.pointerMove(el, { pointerType: "mouse", clientX: mouseAt, clientY: mouseAt });
+};
+
 beforeEach(() => {
   handed.prefetch = [];
 });
@@ -43,12 +52,32 @@ describe("Link prefetches on intent", () => {
   });
 
   it.each([
-    ["the pointer enters it", (el: HTMLElement) => fireEvent.mouseEnter(el)],
+    ["the mouse moves onto it", moveOnto],
     ["the keyboard focuses it", (el: HTMLElement) => fireEvent.focus(el)],
     ["a finger touches it", (el: HTMLElement) => fireEvent.touchStart(el)],
   ])("fetches once %s", (_name, act) => {
     render(<Link href="/about">About</Link>);
     act(screen.getByRole("link"));
+    expect(last()).toBe("auto");
+  });
+
+  // A wheel scroll slides links under a mouse nobody touched: every browser
+  // enters them, and WebKit sends a pointermove at the unchanged place too.
+  it("nothing when it scrolls under a resting mouse", () => {
+    render(
+      <>
+        <p>beside</p>
+        <Link href="/about">About</Link>
+      </>,
+    );
+    moveOnto(screen.getByText("beside"));
+    const link = screen.getByRole("link");
+    const still = { pointerType: "mouse", clientX: mouseAt, clientY: mouseAt };
+    fireEvent.pointerEnter(link, still);
+    fireEvent.mouseEnter(link);
+    fireEvent.pointerMove(link, still);
+    expect(handed.prefetch).toEqual([false]);
+    moveOnto(link);
     expect(last()).toBe("auto");
   });
 
@@ -60,7 +89,7 @@ describe("Link prefetches on intent", () => {
       </>,
     );
     handed.prefetch = [];
-    fireEvent.mouseEnter(screen.getByRole("link", { name: "About" }));
+    moveOnto(screen.getByRole("link", { name: "About" }));
     expect(handed.prefetch).toEqual(["auto"]);
   });
 
@@ -71,18 +100,55 @@ describe("Link prefetches on intent", () => {
       </Link>,
     );
     expect(last()).toBe(value);
-    fireEvent.mouseEnter(screen.getByRole("link"));
+    moveOnto(screen.getByRole("link"));
     expect(last()).toBe(value);
   });
 
+  describe('a card tile (prefetch="tile")', () => {
+    // A phone whose browser says it can hover is told by its coarse pointer.
+    const device = (touch: boolean) =>
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: touch && query.includes("(hover: none)") && query.includes("(pointer: coarse)"),
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+    afterEach(() => vi.unstubAllGlobals());
+    const tile = () =>
+      render(
+        <Link href="/card/a/b" prefetch="tile">
+          Card
+        </Link>,
+      );
+
+    it("loads when it comes into view on a touch device", () => {
+      device(true);
+      tile();
+      expect(last()).toBe("auto");
+    });
+
+    it("waits for intent where there is a mouse", () => {
+      device(false);
+      tile();
+      expect(handed.prefetch).toEqual([false]);
+      moveOnto(screen.getByRole("link"));
+      expect(last()).toBe("auto");
+    });
+
+    it("an ordinary link waits for intent on a phone too", () => {
+      device(true);
+      render(<Link href="/about">About</Link>);
+      expect(handed.prefetch).toEqual([false]);
+    });
+  });
+
   it("still calls the caller's own handlers and passes the rest on", () => {
-    const onMouseEnter = vi.fn();
+    const onPointerMove = vi.fn();
     const onFocus = vi.fn();
     const onTouchStart = vi.fn();
     render(
       <Link
         href="/about"
-        onMouseEnter={onMouseEnter}
+        onPointerMove={onPointerMove}
         onFocus={onFocus}
         onTouchStart={onTouchStart}
         aria-current="page"
@@ -91,10 +157,10 @@ describe("Link prefetches on intent", () => {
       </Link>,
     );
     const link = screen.getByRole("link");
-    fireEvent.mouseEnter(link);
+    moveOnto(link);
     fireEvent.focus(link);
     fireEvent.touchStart(link);
-    expect(onMouseEnter).toHaveBeenCalledOnce();
+    expect(onPointerMove).toHaveBeenCalledOnce();
     expect(onFocus).toHaveBeenCalledOnce();
     expect(onTouchStart).toHaveBeenCalledOnce();
     expect(link.getAttribute("aria-current")).toBe("page");
@@ -109,7 +175,7 @@ describe("Link prefetches on intent", () => {
     const link = screen.getByRole("link");
     expect(link.className).toContain("from-button");
     expect(last()).toBe(false);
-    fireEvent.mouseEnter(link);
+    moveOnto(link);
     expect(last()).toBe("auto");
   });
 });

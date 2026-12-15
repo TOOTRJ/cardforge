@@ -77,6 +77,7 @@ function browser(props: Partial<React.ComponentProps<typeof MyCardsBrowser>> = {
   return render(
     <MyCardsBrowser
       cards={[mine(1), mine(2), mine(3, { frame_preview: true, visibility: "private" })]}
+      ownerUsername="forge_master"
       likedCards={[liked(10, "public"), liked(11, "unlisted")]}
       remixParents={{}}
       initialView="grid"
@@ -98,6 +99,21 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   for (const fn of [...Object.values(actions), ...Object.values(router)]) fn.mockReset();
+});
+
+describe("My Cards — where a card opens", () => {
+  const slugged = [mine(1, { slug: "card-1" })];
+  it.each(["grid", "compact", "list"] as const)("the %s links straight to the card's page", (initialView) => {
+    browser({ cards: slugged, initialView });
+    expect(screen.getAllByRole("link", { name: "View Card 1" }).map((a) => a.getAttribute("href"))).toEqual([
+      "/card/forge_master/card-1",
+    ]);
+  });
+
+  it("by its id while the handle is unknown", () => {
+    browser({ cards: slugged, ownerUsername: null });
+    expect(screen.getByRole("link", { name: "View Card 1" }).getAttribute("href")).toBe(`/go/card/${id(1)}`);
+  });
 });
 
 describe("My Cards — a card's decks", () => {

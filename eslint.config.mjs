@@ -13,10 +13,14 @@ const eslintConfig = defineConfig([
         "error",
         {
           paths: [
-            {
-              name: "next/link",
+            ...["next/link", "next/link.js"].map((name) => ({
+              name,
               message:
                 'Import Link from "@/components/ui/link": it prefetches on hover, focus or touch, not on sight.',
+            })),
+            {
+              name: "next/form",
+              message: "It prefetches its target on sight, like next/link. Use a plain <form>.",
             },
           ],
         },

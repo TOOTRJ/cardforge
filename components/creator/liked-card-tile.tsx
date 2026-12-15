@@ -60,6 +60,7 @@ export function LikedCardTile({
           body={(slot) => (
             <Link
               href={buildCardPath(card)}
+              prefetch="tile"
               aria-label={selectMode ? `${selected ? "Deselect" : "Select"} ${card.title}` : `Open ${card.title}`}
               onClick={
                 selection

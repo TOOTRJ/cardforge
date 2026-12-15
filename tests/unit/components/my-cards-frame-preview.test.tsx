@@ -115,14 +115,25 @@ describe("the grid tile's body loads its card ahead of the click", () => {
   };
 
   // It is no <Link> (it opens OR selects), so components/ui/link.tsx can't.
-  it("once the pointer or the focus reaches it, not before", () => {
+  const move = (el: HTMLElement, at: number) =>
+    fireEvent.pointerMove(el, { pointerType: "mouse", clientX: at, clientY: at });
+
+  it("once the mouse moves on it — not at rest, and not again on every move", () => {
     const el = body(false);
-    expect(router.prefetch).not.toHaveBeenCalled();
+    move(document.body, 10);
     fireEvent.pointerEnter(el);
-    expect(router.prefetch).toHaveBeenLastCalledWith(`/go/card/${card().id}`);
-    router.prefetch.mockReset();
-    fireEvent.focus(el);
+    move(el, 10);
+    expect(router.prefetch).not.toHaveBeenCalled();
+    for (const at of [11, 12, 13]) move(el, at);
+    expect(router.prefetch.mock.calls).toEqual([[`/go/card/${card().id}`]]);
+  });
+
+  it("once the keyboard or a finger reaches it", () => {
+    fireEvent.focus(body(false));
     expect(router.prefetch).toHaveBeenCalledOnce();
+    cleanup();
+    fireEvent.touchStart(body(false));
+    expect(router.prefetch).toHaveBeenCalledTimes(2);
   });
 
   it("opens the card's own page when it knows the viewer's handle, with no redirect between", () => {
@@ -145,7 +156,8 @@ describe("the grid tile's body loads its card ahead of the click", () => {
 
   it("never in select mode, where a click only selects", () => {
     const el = body(true);
-    fireEvent.pointerEnter(el);
+    move(document.body, 10);
+    move(el, 11);
     fireEvent.focus(el);
     expect(router.prefetch).not.toHaveBeenCalled();
   });
