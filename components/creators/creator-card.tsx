@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import { BakedCardThumbnail } from "@/components/cards/baked-card-thumbnail";
 import type { FrameProfileOverridesMap } from "@/lib/cards/profile-override";

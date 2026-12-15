@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
@@ -141,6 +141,8 @@ function syncUrl(filter: MyCardsFilter, sort: MyCardsSort) {
 
 type MyCardsBrowserProps = {
   cards: DashboardCard[];
+  /** The viewer's handle: their tiles link straight to the card's page. */
+  ownerUsername?: string | null;
   likedCards: CardWithStats[];
   /** "Remixed from" links keyed by PARENT card id. */
   remixParents: Record<string, RemixParentLink>;
@@ -161,6 +163,7 @@ type MyCardsBrowserProps = {
 
 export function MyCardsBrowser({
   cards,
+  ownerUsername = null,
   likedCards,
   remixParents,
   profileOverrides = null,
@@ -515,6 +518,7 @@ export function MyCardsBrowser({
                 <MyCardListRow
                   key={card.id}
                   card={card}
+                  ownerUsername={ownerUsername}
                   profileOverrides={profileOverrides}
                   isSelected={selection.has(card.id)}
                   selectMode={selectMode}
@@ -542,6 +546,7 @@ export function MyCardsBrowser({
                   <DashboardCardTile
                     key={card.id}
                     card={card}
+                    ownerUsername={ownerUsername}
                     profileOverrides={profileOverrides}
                     isSelected={selection.has(card.id)}
                     selectMode={selectMode}

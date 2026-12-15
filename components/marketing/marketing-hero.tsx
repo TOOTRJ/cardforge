@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import Image from "next/image";
 import { FileDown, Sparkles, Type } from "lucide-react";
 import { Button } from "@/components/ui/button";

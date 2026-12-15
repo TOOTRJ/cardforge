@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Gift } from "lucide-react";
 import { normalizeReferralCode } from "@/lib/referrals/rules";
 import { readReferralShareInfo } from "@/lib/sharing/referral-share-client";

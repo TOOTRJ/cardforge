@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import { updateCardsVisibilityAction } from "@/lib/cards/actions";
 import { artlessSkippedLine, strongLanguageSkippedLine } from "@/lib/cards/bulk-visibility-copy";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import {
   HIDDEN_BY_MODERATION_LABEL,
   MODERATION_CONTACT_HREF,

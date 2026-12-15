@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { toast } from "sonner";
 import { Check, Loader2 } from "lucide-react";
 import { CardPip } from "@/components/cards/mana-cost-glyphs";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { FilePlus2 } from "lucide-react";
@@ -24,7 +24,7 @@ import {
   listMyCards,
   listRemixParentLinks,
 } from "@/lib/cards/queries";
-import { createClient, getCurrentUser } from "@/lib/supabase/server";
+import { createClient, getCurrentUser, getCurrentUsername } from "@/lib/supabase/server";
 import { getMyDeckCounts } from "@/lib/decks/membership-queries";
 import { getEntitlements } from "@/lib/billing/entitlements";
 import { getViewerTool } from "@/lib/tools/queries";
@@ -87,7 +87,7 @@ async function MyCardsLibrary({
   sort: MyCardsSort;
 }) {
   const viewer = await getCurrentUser();
-  const [profileOverrides, myCards, likedCards, entitlements, deckCounts, playExports] = await Promise.all([
+  const [profileOverrides, myCards, likedCards, entitlements, deckCounts, playExports, ownerUsername] = await Promise.all([
     getFrameProfileOverrides(),
     listMyCards(),
     viewer
@@ -102,12 +102,14 @@ async function MyCardsLibrary({
       : Promise.resolve(null),
     // The play-exports beta tool: the selection gains "Play online".
     viewer ? getViewerTool("play-exports") : Promise.resolve(null),
+    getCurrentUsername(),
   ]);
   const remixParents = await listRemixParentLinks(myCards);
 
   return (
     <MyCardsBrowser
       cards={myCards}
+      ownerUsername={ownerUsername}
       likedCards={likedCards}
       remixParents={remixParents}
       profileOverrides={profileOverrides}

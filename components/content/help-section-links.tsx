@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight } from "lucide-react";
 import { HelpSectionIcon } from "@/components/content/help-icons";
 import { HELP_SECTIONS, helpSectionEntries, helpSectionPath } from "@/lib/content/help";

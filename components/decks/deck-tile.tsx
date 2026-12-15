@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
 import { Eye, Heart } from "lucide-react";

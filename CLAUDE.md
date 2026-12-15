@@ -3771,6 +3771,17 @@ Rules and gotchas:
   (`refill:<user>:<period>%`), never the base row alone. The seeded e2e user
   is an ADMIN (unlocked) — billing specs sign in as the free `e2e_free` user
   (`signIn(page, { as: "free" })`).
+- Links: every in-app link is `Link` from `components/ui/link.tsx`, never
+  `next/link` (ESLint refuses it). next/link prefetches every link that comes
+  within 200 px of the screen, about four requests each: 1.89 of 3.12 million
+  production requests in six days, each through the proxy, for about 35,000
+  page views (2026-12-08 → 12-13). Ours prefetches once the reader means it —
+  hover, keyboard focus, touch. `prefetch="auto"` brings next/link's own
+  behaviour back, for a page's ONE most usual next step: the header's "Create
+  a card" and the owner's "Edit card" on their card page are the two. Never on
+  a link that repeats (a tile, a row), in the footer or in a menu. A control
+  that navigates with `router.push` calls `router.prefetch` on the same
+  signals itself (My Cards' tile body).
 - Browse surfaces: `/gallery` and `/decks` are static (ISR) LANDINGS — search
   box + hub chips on top, curated rows below — that never read
   `searchParams`. Every search/filter/sort/page control lives on the VISIBLE

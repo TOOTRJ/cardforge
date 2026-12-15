@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Crown } from "lucide-react";
 import { CardTile } from "@/components/cards/card-tile";
 import { CardPreviewSkeleton } from "@/components/cards/card-preview-skeleton";

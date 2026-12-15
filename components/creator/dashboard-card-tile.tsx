@@ -2,13 +2,14 @@
 
 import { type KeyboardEvent, type MouseEvent } from "react";
 import { ownerVisibilityLabel } from "@/lib/moderation/lock";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { Check, Eye, Pencil } from "lucide-react";
 import { CardTile } from "@/components/cards/card-tile";
 import { RenderUpdateBadge } from "@/components/cards/render-update";
 import { cardToPreviewData } from "@/lib/cards/preview-data";
 import { hasNewerLook } from "@/lib/cards/layout-version";
+import { myCardViewHref } from "@/lib/cards/utils";
 import type { FrameProfileOverridesMap } from "@/lib/cards/profile-override";
 import {
   FramePreviewCardBadge,
@@ -41,6 +42,9 @@ export type DashboardCard = Awaited<ReturnType<typeof listMyCards>>[number];
 type Props = {
   profileOverrides?: FrameProfileOverridesMap | null;
   card: DashboardCard;
+  /** The viewer's handle, for a link straight to the card's page. Absent =
+   *  the id redirect (/go/card), one more request and function run. */
+  ownerUsername?: string | null;
   isSelected: boolean;
   /** When true, a plain click toggles selection instead of navigating, and
    *  the checkbox is always visible. */
@@ -71,6 +75,7 @@ type Props = {
 
 export function DashboardCardTile({
   card,
+  ownerUsername = null,
   profileOverrides = null,
   isSelected,
   selectMode,
@@ -89,9 +94,7 @@ export function DashboardCardTile({
   // image predates the current renderer for its frame. Private cards never
   // carry a stored render, so there is nothing to update there.
   const needsRenderUpdate = hasNewerLook(card);
-  // The id→canonical redirect resolves the owner username server-side, so
-  // the tile doesn't need it in its props.
-  const viewHref = `/go/card/${card.id}`;
+  const viewHref = myCardViewHref(card, ownerUsername);
 
   const handleBodyClick = (event: MouseEvent | KeyboardEvent) => {
     if (
@@ -108,6 +111,13 @@ export function DashboardCardTile({
     // Plain activation outside select mode → View. Touch users have no
     // hover, so the body itself must stay a useful target.
     router.push(viewHref);
+  };
+
+  // The body is no <Link>, so it says by itself that its reader means it: the
+  // pointer or a finger reaches it, or the keyboard does — as
+  // components/ui/link.tsx does for every link.
+  const prefetchView = () => {
+    if (!selectMode) router.prefetch(viewHref);
   };
 
   return (
@@ -143,6 +153,8 @@ export function DashboardCardTile({
                   : `View ${card.title}`
               }
               onClick={handleBodyClick}
+              onPointerEnter={prefetchView}
+              onFocus={prefetchView}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();

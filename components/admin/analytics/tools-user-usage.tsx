@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { AdminLoadError } from "@/components/admin/admin-load-error";
 import { formatCount } from "@/lib/admin/analytics/series";
 import { toolNameOf, userToolLogHref, type UserToolUsageRow } from "@/lib/admin/analytics/tools-view";

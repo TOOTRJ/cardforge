@@ -14,7 +14,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
-const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }));
+const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: ReactNode } & Record<string, unknown>) => (
@@ -102,6 +102,52 @@ describe("the Frame preview badge in My Cards", () => {
     cleanup();
     row(card({ frame_preview: false, visibility: "public" }));
     expect(screen.queryByTestId("frame-preview-card-badge")).toBeNull();
+  });
+});
+
+describe("the grid tile's body loads its card ahead of the click", () => {
+  const body = (selectMode: boolean) => {
+    const { container } = render(
+      <DashboardCardTile card={card()} isSelected={false} selectMode={selectMode} onToggle={() => {}} />,
+    );
+    // The tile's checkbox is a <button> of the same name.
+    return container.querySelector<HTMLElement>('div[role="button"]')!;
+  };
+
+  // It is no <Link> (it opens OR selects), so components/ui/link.tsx can't.
+  it("once the pointer or the focus reaches it, not before", () => {
+    const el = body(false);
+    expect(router.prefetch).not.toHaveBeenCalled();
+    fireEvent.pointerEnter(el);
+    expect(router.prefetch).toHaveBeenLastCalledWith(`/go/card/${card().id}`);
+    router.prefetch.mockReset();
+    fireEvent.focus(el);
+    expect(router.prefetch).toHaveBeenCalledOnce();
+  });
+
+  it("opens the card's own page when it knows the viewer's handle, with no redirect between", () => {
+    const { container } = render(
+      <>
+        <DashboardCardTile card={card()} ownerUsername="forge_master" isSelected={false} selectMode={false} onToggle={() => {}} />
+        <ul>
+          <MyCardListRow card={card()} ownerUsername="forge_master" isSelected={false} selectMode={false} onToggle={() => {}} />
+        </ul>
+      </>,
+    );
+    fireEvent.click(container.querySelector<HTMLElement>('div[role="button"]')!);
+    expect(router.push).toHaveBeenCalledWith("/card/forge_master/walked-battle");
+    const views = screen.getAllByRole("link", { name: "View Walked Battle" });
+    expect(views.map((a) => a.getAttribute("href"))).toEqual([
+      "/card/forge_master/walked-battle",
+      "/card/forge_master/walked-battle",
+    ]);
+  });
+
+  it("never in select mode, where a click only selects", () => {
+    const el = body(true);
+    fireEvent.pointerEnter(el);
+    fireEvent.focus(el);
+    expect(router.prefetch).not.toHaveBeenCalled();
   });
 });
 

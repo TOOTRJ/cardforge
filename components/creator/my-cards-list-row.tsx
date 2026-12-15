@@ -2,7 +2,7 @@
 
 import { type MouseEvent } from "react";
 import { ownerVisibilityLabel } from "@/lib/moderation/lock";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Check, Eye, Heart, Pencil } from "lucide-react";
 import { BakedCardThumbnail } from "@/components/cards/baked-card-thumbnail";
 import { TwoFacesMark } from "@/components/cards/two-faces-mark";
@@ -21,7 +21,7 @@ import { buildTypeLine } from "@/lib/cards/card-display";
 import { cardToPreviewData } from "@/lib/cards/preview-data";
 import type { FrameProfileOverridesMap } from "@/lib/cards/profile-override";
 import type { CardWithStats } from "@/lib/cards/queries";
-import { buildCardPath } from "@/lib/cards/utils";
+import { buildCardPath, myCardViewHref } from "@/lib/cards/utils";
 import { DeckChipButton } from "@/components/decks/deck-chip-button";
 import { cn } from "@/lib/utils";
 
@@ -88,6 +88,8 @@ function EditedAt({ value, className }: { value: string; className?: string }) {
 
 type MyCardListRowProps = {
   card: DashboardCard;
+  /** The viewer's handle, as on the grid tile. */
+  ownerUsername?: string | null;
   profileOverrides?: FrameProfileOverridesMap | null;
   isSelected: boolean;
   selectMode: boolean;
@@ -103,6 +105,7 @@ type MyCardListRowProps = {
 
 export function MyCardListRow({
   card,
+  ownerUsername = null,
   profileOverrides = null,
   isSelected,
   selectMode,
@@ -111,7 +114,7 @@ export function MyCardListRow({
   onToggle,
 }: MyCardListRowProps) {
   const editHref = `/card/${card.slug}/edit`;
-  const viewHref = `/go/card/${card.id}`;
+  const viewHref = myCardViewHref(card, ownerUsername);
 
   const toggle = (event: MouseEvent) =>
     onToggle(card.id, {

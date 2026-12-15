@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Coins } from "lucide-react";
 import { useLiveCredits } from "@/components/billing/credits-bus";
 import { formatCredits } from "@/lib/billing/plans";

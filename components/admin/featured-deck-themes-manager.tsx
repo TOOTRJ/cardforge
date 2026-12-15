@@ -11,7 +11,7 @@
 
 import { useId, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Loader2, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { adminErrorToast } from "@/lib/admin/admin-toast";

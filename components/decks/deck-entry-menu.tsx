@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";

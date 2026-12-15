@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { tagSlug } from "@/lib/cards/tag-slug";
 import { isHubType, TYPE_HUB_MIN_CARDS } from "@/lib/cards/hubs";
 import {
@@ -475,7 +475,9 @@ export async function CardDetailContent({
             <div className="flex items-center gap-2 max-md:shrink-0 md:flex-wrap">
               {isOwner ? (
                 <Button asChild>
-                  <Link href={`/card/${card.slug}/edit`}>
+                  {/* Ahead of the tap: the owner's usual next step, and one
+                      link on a page only they see it on. */}
+                  <Link href={`/card/${card.slug}/edit`} prefetch="auto">
                     <Pencil className="h-4 w-4" aria-hidden /> Edit card
                   </Link>
                 </Button>

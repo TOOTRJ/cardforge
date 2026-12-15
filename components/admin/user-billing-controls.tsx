@@ -10,7 +10,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, RefreshCw, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { formatUtcDate, formatUtcDateTime } from "@/lib/format/dates";
 import { FREE_DAYS_UNIT_DAYS, MAX_FREE_DAYS_EXACT, MIN_ADMIN_BANK_DAYS } from "@/lib/billing/free-days";
 import type { BankEntryDetail } from "@/lib/billing/day-bank";

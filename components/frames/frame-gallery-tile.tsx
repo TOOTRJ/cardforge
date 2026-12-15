@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight } from "lucide-react";
 import { CARD_GRID_SIZES } from "@/components/cards/card-grid";
 import { CardTile } from "@/components/cards/card-tile";

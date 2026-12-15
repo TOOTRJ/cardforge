@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Repeat2, Sparkles } from "lucide-react";
 import { InDecksCount } from "@/components/cards/in-decks-count";
 import { CardTile } from "@/components/cards/card-tile";
