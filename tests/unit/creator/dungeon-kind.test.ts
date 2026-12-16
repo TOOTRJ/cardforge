@@ -75,6 +75,7 @@ describe("the dungeon kind (owner decision Q1)", () => {
       loyalty: "",
       defense: "",
       rarity: "common",
+      deck_id: "",
     });
     expect(frameColorKeyForKind("dungeon", "r")).toBe("c");
   });

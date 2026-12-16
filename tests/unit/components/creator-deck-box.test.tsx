@@ -309,6 +309,50 @@ describe("the creator's Add to a deck box (TODO DK9.3)", () => {
     expect(screen.queryByTestId("creator-deck-box")).toBeNull();
     expect(actions.getDeckPickerDataAction).not.toHaveBeenCalled();
   });
+
+  // TODO 4.86, owner decision Q9: a dungeon is not in decks in v1
+  // (cardCanJoinDeck) — no box on its edit, its remix, or a new card the
+  // maker turns into one, and the deck it had picked is not sent.
+  const DUNGEON_CARD = {
+    title: "The Drowned Archive",
+    card_type: "dungeon",
+    supertype: null,
+    subtypes: [],
+    cost: null,
+    power: null,
+    toughness: null,
+    color_identity: ["colorless"],
+    rarity: "common",
+    rules_text: "Gate — Scry 1. (Leads to: Vault)\nVault — Draw a card.",
+    frame_style: { template: "dungeon", finish: "regular" },
+  };
+  it("is never offered on a dungeon: its edit, its remix", () => {
+    renderForm("edit", { card: savedCard(DUNGEON_CARD), verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")] });
+    expect(screen.queryByTestId("creator-deck-box")).toBeNull();
+    cleanup();
+    renderForm("remix", { card: savedCard(DUNGEON_CARD), myDecks: MY_DECKS, verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")] });
+    expect(screen.queryByTestId("creator-deck-box")).toBeNull();
+    expect(actions.getDeckPickerDataAction).not.toHaveBeenCalled();
+  });
+
+  it("a new card turned into a dungeon loses its box and the deck it picked", async () => {
+    renderForm("create", { myDecks: MY_DECKS, verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")] });
+    await act(async () => {
+      fireEvent.change(deckSelect(), { target: { value: DECK } });
+    });
+    expect(deckSelect().value).toBe(DECK);
+    const kindChip = (name: RegExp) => within(screen.getByRole("radiogroup", { name: "Card type" })).getByRole("radio", { name });
+    await act(async () => {
+      fireEvent.click(kindChip(/^Dungeon/));
+    });
+    expect(screen.queryByTestId("creator-deck-box")).toBeNull();
+    // Back to a creature: the box again, with no deck — the dungeon's
+    // entry cleared it (DUNGEON_ENTRY_VALUES), so its save names none.
+    await act(async () => {
+      fireEvent.click(kindChip(/^Creature/));
+    });
+    expect(deckSelect().value).toBe("");
+  });
 });
 
 describe("a PRIVATE new card into a deck others can open (TODO DK0.13)", () => {

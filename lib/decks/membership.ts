@@ -5,6 +5,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { revalidateProfilePage } from "@/lib/profile/username";
 import { deckEntryLimitMessage } from "@/lib/decks/import-plan";
 import { isUuid } from "@/lib/ids";
+import { DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE, isDungeonNotInDecksError, type DungeonNotInDecks } from "@/lib/decks/deck-joinable";
 
 // ---------------------------------------------------------------------------
 // Deck membership helper for the card-create flow: dropping a freshly saved
@@ -103,6 +104,8 @@ export async function addCustomCardEntryToDeck(
    *  creator says so in its own words (deckFullMessage). */
   deckFull?: true;
   deckTitle?: string;
+  /** A dungeon (TODO 4.86, Q9): the typed refusal. */
+  code?: DungeonNotInDecks;
 }> {
   // Ownership pre-flight (the RPC and RLS enforce it too; this yields the
   // slug for revalidation, the title for a refusal, and a friendly failure).
@@ -117,6 +120,8 @@ export async function addCustomCardEntryToDeck(
 
   const { added, error } = await addCardEntryRpc(supabase, deckId, cardId, cardTitle, origin);
   if (error) {
+    // The database's own refusal of a dungeon (migration 0220's guard).
+    if (isDungeonNotInDecksError(error)) return { ok: false, error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS };
     const limit = deckEntryLimitMessage(error);
     return {
       ok: false,

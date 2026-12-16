@@ -60,6 +60,7 @@ import {
 } from "@/lib/cards/queries";
 import { bakeAndPersistCardRender } from "@/lib/cards/bake-render";
 import { addCustomCardEntryToDeck, type DeckEntryOrigin } from "@/lib/decks/membership";
+import { DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE, cardCanJoinDeck, type DungeonNotInDecks } from "@/lib/decks/deck-joinable";
 import { deckFullMessage } from "@/lib/decks/membership-copy";
 import {
   importProvenanceInsert,
@@ -175,6 +176,9 @@ type CreateCardSuccess = {
    *  join it — the deck is at its 500 entries, or is gone. The card IS
    *  saved; the creator says why the deck didn't take it. */
   deckEntryError?: string;
+  /** With deckEntryError: the typed refusal — a dungeon never joins a deck
+   *  in v1 (TODO 4.86, owner decision Q9; lib/decks/deck-joinable.ts). */
+  deckEntryErrorCode?: DungeonNotInDecks;
   /** Set only on a remix of another maker's card that names their symbols:
    *  which were copied into the remixer's set, and which codes the remixer
    *  already had (theirs is used) — the creator says so (new pips PR 5). */
@@ -830,7 +834,14 @@ async function createCard(
   // back as `deckEntryError` (TODO DK9.3: a deck at its 500 entries used to
   // fail in silence) — the card IS saved; the creator says so.
   let deckEntryError: string | undefined;
-  if (data.deck_id && !framePreview) {
+  let deckEntryErrorCode: DungeonNotInDecks | undefined;
+  if (data.deck_id && !framePreview && !cardCanJoinDeck({ card_type: data.card_type })) {
+    // A dungeon never joins a deck in v1 (TODO 4.86, Q9) — the creator
+    // offers no deck for one; a request that names one is refused here, the
+    // card saved.
+    deckEntryError = DUNGEON_NOT_IN_DECKS_MESSAGE;
+    deckEntryErrorCode = DUNGEON_NOT_IN_DECKS;
+  } else if (data.deck_id && !framePreview) {
     const added = await addCustomCardEntryToDeck(
       supabase,
       user.id,
@@ -843,6 +854,7 @@ async function createCard(
       deckEntryError = added.deckFull
         ? deckFullMessage(added.deckTitle)
         : (added.error ?? "The deck couldn't take it.");
+      if (added.code) deckEntryErrorCode = added.code;
     }
   }
 
@@ -914,6 +926,7 @@ async function createCard(
     slug: row.slug,
     ...(languageFields.length > 0 ? { forcedPrivate: { reason: "profanity" as const, fields: languageFields } } : {}),
     ...(deckEntryError ? { deckEntryError } : {}),
+    ...(deckEntryErrorCode ? { deckEntryErrorCode } : {}),
     ...(remixSymbols?.notice ? { remixSymbols: remixSymbols.notice } : {}),
   };
 }

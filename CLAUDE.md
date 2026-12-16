@@ -1035,8 +1035,15 @@ Rules and gotchas:
   amethyst b: the master, its floor and the `frame_reviews` tick —
   `dungeonMasterKey` / `dungeonGateColors`), never the card's colour.
   `buildTypeLine` says "Dungeon"; the card prints no type line. No AI on a
-  dungeon (Q10); decks are PR 5 (beside the tokens). `docs/FRAMES.md` "The
-  dungeon card".
+  dungeon (Q10). NOT IN DECKS in v1 (Q9; PR 5 lists them beside a deck's
+  tokens): ONE rule, `cardCanJoinDeck` (`lib/decks/deck-joinable.ts`) — every
+  surface that offers a deck hides it (the creator's box, My Cards' chips and
+  bulk bar, the card page's Add to deck / Build around, the add box's search)
+  and every server path refuses it, typed `DUNGEON_NOT_IN_DECKS` (the
+  creator's `deck_id`, the membership writer, `linkDeckCardAction`, a new
+  deck's first card), and 0220's `deck_cards_guard_dungeon` refuses a
+  dungeon's id on `deck_cards` for EVERY role. PR 5 lifts the helper and drops
+  that trigger. `docs/FRAMES.md` "The dungeon card".
 - Art windows (TODO 7.6, layout v35): every art slot covers its master's
   see-through window with 0.05 % to spare and every translucent part the art
   shows through (`lib/frames/art-window.ts`; CI checks every template ×

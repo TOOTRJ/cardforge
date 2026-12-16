@@ -484,6 +484,7 @@ import { isModerationLocked, moderationLockedSavedMessage } from "@/lib/moderati
 import { strongLanguageSavedMessage } from "@/lib/moderation/profanity";
 import { EXACT_COPY_SAVE_REASON, EXACT_COPY_UNLISTED_MESSAGE } from "@/lib/cards/exact-copy";
 import { ExactCopyNotice } from "@/components/creator/exact-copy-notice";
+import { cardCanJoinDeck } from "@/lib/decks/deck-joinable";
 import {
   isFramePreviewSave,
   withPreviewFramesParam,
@@ -6725,9 +6726,10 @@ export function CardCreatorForm({
   );
   // "Add to a deck" (TODO DK9.3): its own box under the live preview, on
   // every step. Never for a guest, nor an admin's frame preview (a test card
-  // never joins a deck — the save skips its deck_id too).
+  // never joins a deck — the save skips its deck_id too), nor a dungeon
+  // (TODO 4.86, owner decision Q9: not in decks in v1 — cardCanJoinDeck).
   const deckBox =
-    !userId || previewSave || (isEdit && card?.frame_preview === true) ? null : (
+    !userId || previewSave || (isEdit && card?.frame_preview === true) || !cardCanJoinDeck({ card_type: watched.card_type }) ? null : (
       <CreatorDeckBox
         mode={mode}
         cardId={isEdit ? (card?.id ?? null) : null}

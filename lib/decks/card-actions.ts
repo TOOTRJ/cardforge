@@ -8,6 +8,7 @@ import { DECK_BOARD_LABELS, DECK_BOARD_VALUES, isDeckBoard } from "@/types/deck"
 import { isUuid } from "@/lib/ids";
 import { revalidateProfilePage } from "@/lib/profile/username";
 import { bringsCard, canLinkIntoDeck } from "@/lib/decks/entry-status";
+import { DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE, cardCanJoinDeck, isDungeonNotInDecksError, type DungeonNotInDecks } from "@/lib/decks/deck-joinable";
 import { FEATURED_PICKS_MAX } from "@/lib/decks/featured";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { recordFunnelEvent } from "@/lib/analytics/funnel-server";
@@ -46,7 +47,12 @@ import {
 
 export type DeckCardActionResult =
   | { ok: true; deckCardId: string }
-  | { ok: false; error: string };
+  | {
+      ok: false;
+      error: string;
+      /** A dungeon (TODO 4.86, Q9): never linked into a deck in v1. */
+      code?: DungeonNotInDecks;
+    };
 
 type OwnedEntry = {
   id: string;
@@ -201,7 +207,7 @@ export async function linkDeckCardAction(
 
   const { data: card } = await supabase
     .from("cards")
-    .select("id, owner_id, visibility")
+    .select("id, owner_id, visibility, card_type")
     .eq("id", cardId)
     .maybeSingle();
   if (!card || !canLinkIntoDeck(card, user.id)) {
@@ -210,6 +216,9 @@ export async function linkDeckCardAction(
       error: "You can link your own cards, or another creator's public card.",
     };
   }
+  // A dungeon never joins a deck in v1 (TODO 4.86, owner decision Q9) —
+  // refused before anything is made public or written.
+  if (!cardCanJoinDeck(card)) return { ok: false, error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS };
 
   // "Make it public" (TODO DK0.13): the caller's own private card made
   // public FIRST, through the site's visibility change and every gate it
@@ -239,6 +248,7 @@ export async function linkDeckCardAction(
     // Made public on the way, then the link failed: both are said — never
     // the database's words.
     if (madePublic) return { ok: false, error: "Made public, but not linked: the deck couldn't save it. Try again." };
+    if (isDungeonNotInDecksError(error)) return { ok: false, error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS };
     return { ok: false, error: error.message };
   }
 

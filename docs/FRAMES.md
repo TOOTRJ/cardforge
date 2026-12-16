@@ -6534,8 +6534,13 @@ symbol or P/T is printed; no text alignment is offered.
 
 **No AI in v1** (Q10): a dungeon is neither a design type nor in the output
 enum (`AI_CARD_TYPES`), the creator shows no AI on one and the jobs route
-refuses a fill of one. **Not in decks in v1** (Q9): PR 5 lists a deck's
-dungeons beside its tokens. **Imports** are PR 3; the Undercity entry line
+refuses a fill of one. **Not in decks in v1** (Q9): ONE rule,
+`cardCanJoinDeck` (`lib/decks/deck-joinable.ts`) — every surface that offers
+a deck hides it for a dungeon, every server path refuses it typed
+`DUNGEON_NOT_IN_DECKS`, and migration 0220's `deck_cards_guard_dungeon`
+refuses a dungeon's id on `deck_cards` for every role. PR 5 lists a deck's
+dungeons beside its tokens: it lifts the helper and drops that trigger.
+**Imports** are PR 3; the Undercity entry line
 and one-line rooms PR 4. An addition: a new template, no stored card — no
 layout bump, no sweep.
 

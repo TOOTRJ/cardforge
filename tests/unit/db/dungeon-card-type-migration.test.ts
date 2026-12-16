@@ -41,8 +41,35 @@ describe("the dungeon card type migration", () => {
   it("replaces the constraint idempotently, in plain statements (no transaction, no lock), and touches nothing else", () => {
     expect(body).toMatch(/drop constraint if exists cards_card_type_valid/i);
     expect(body).toMatch(/add constraint cards_card_type_valid/i);
-    expect(body.match(/^\s*(grant|revoke|create|update|insert|delete|lock|begin|commit)\b/gim)).toBeNull();
-    expect(sql).toMatch(/Grants: none/);
+    // The statements outside the guard's function body: the CHECK, the
+    // guard's function, its revoke and its trigger — nothing else.
+    const outside = body.replace(/\$\$[\s\S]*?\$\$/g, "$$$$");
+    const statements = [...outside.matchAll(/^\s*(alter|grant|revoke|create|drop|update|insert|delete|lock|begin|commit)\b[^;]*/gim)].map((m) => m[0].trim().replace(/\s+/g, " ").toLowerCase());
+    expect(statements.map((st) => st.split(" ").slice(0, 3).join(" "))).toEqual([
+      "alter table public.cards",
+      "alter table public.cards",
+      "create or replace",
+      "revoke all on",
+      "drop trigger if",
+      "create trigger deck_cards_guard_dungeon",
+    ]);
+    expect(sql).toMatch(/Grants:/);
+  });
+
+  // TODO 4.86, owner decision Q9: a dungeon never joins a deck in v1 — the
+  // app's cardCanJoinDeck (lib/decks/deck-joinable.ts) and this guard, for
+  // every role, on every write that sets deck_cards.card_id.
+  it("guards deck_cards: a dungeon's id refused on insert or a changed link, from any role, its function a trigger's alone", () => {
+    expect(body).toMatch(/create or replace function public\.guard_deck_card_not_dungeon\(\)\s+returns trigger/i);
+    expect(body).toMatch(/before insert or update of card_id on public\.deck_cards\s+for each row execute function public\.guard_deck_card_not_dungeon\(\)/i);
+    const fn = /function public\.guard_deck_card_not_dungeon\(\)[\s\S]*?\$\$([\s\S]*?)\$\$/i.exec(body)?.[1] ?? "";
+    expect(fn).toMatch(/c\.card_type = 'dungeon'/);
+    expect(fn).toMatch(/raise exception 'dungeon_not_in_decks:/);
+    expect(fn).toMatch(/new\.card_id is not distinct from old\.card_id/);
+    // Every role: no current_user escape (0144's guard lets the service role through; this one doesn't).
+    expect(fn).not.toMatch(/current_user/);
+    expect(body).toMatch(/revoke all on function public\.guard_deck_card_not_dungeon\(\) from public, anon, authenticated/i);
+    expect(body).toMatch(/set search_path = ''/);
   });
 
   it("the shared schema accepts a dungeon", () => {

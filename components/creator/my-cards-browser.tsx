@@ -31,7 +31,9 @@ import { DashboardBulkBar } from "@/components/creator/dashboard-bulk-bar";
 import { PlayExportButton } from "@/components/tools/play-exports/play-export-button";
 import { MAX_PLAY_SELECTION } from "@/lib/tools/play-exports/model";
 import { PrintSelectionDialog } from "@/components/cards/print-selection-dialog";
+import { toast } from "sonner";
 import { AddToDeckDialog } from "@/components/decks/add-to-deck-dialog";
+import { DUNGEON_NOT_IN_DECKS_MESSAGE, cardCanJoinDeck } from "@/lib/decks/deck-joinable";
 import { isFramePreviewCard } from "@/components/creator/frame-preview-card-badge";
 import { useUpgradeModal } from "@/components/billing/upgrade-modal-provider";
 import { LikedCardTile } from "@/components/creator/liked-card-tile";
@@ -367,10 +369,11 @@ export function MyCardsBrowser({
     onOpen: () => setDeckCards([{ id: card.id, title: card.title }]),
   });
   // On the Liked tab: another creator's PUBLIC card only (D3) — an unlisted
-  // or private one can't join a deck.
-  const likedDecksFor = (card: CardWithStats) => (card.visibility === "public" ? decksFor(card) : undefined);
-  // An admin's frame preview never joins a deck.
-  const ownedDecksFor = (card: DashboardCard) => (isFramePreviewCard(card) ? undefined : decksFor(card));
+  // or private one can't join a deck. (Never a dungeon: not in decks in v1
+  // — TODO 4.86, owner decision Q9, cardCanJoinDeck.)
+  const likedDecksFor = (card: CardWithStats) => (card.visibility === "public" && cardCanJoinDeck(card) ? decksFor(card) : undefined);
+  // An admin's frame preview never joins a deck, nor does a dungeon.
+  const ownedDecksFor = (card: DashboardCard) => (isFramePreviewCard(card) || !cardCanJoinDeck(card) ? undefined : decksFor(card));
 
   const selectedIds = Array.from(selection);
   // The selection in DISPLAY order, for the print dialog (its copies list
@@ -579,13 +582,17 @@ export function MyCardsBrowser({
           onClear={clearSelection}
           onSuccess={exitSelectMode}
           ownedActions={!isLiked}
-          onAddToDeck={() =>
-            setDeckCards(
-              (isLiked ? likedResults : ownedResults)
-                .filter((card) => selection.has(card.id))
-                .map((card) => ({ id: card.id, title: card.title })),
-            )
-          }
+          onAddToDeck={() => {
+            // A selected dungeon is left out (not in decks in v1 — TODO
+            // 4.86, Q9); a selection of dungeons alone says so instead.
+            const picked = (isLiked ? likedResults : ownedResults).filter((card) => selection.has(card.id));
+            const joining = picked.filter((card) => cardCanJoinDeck(card));
+            if (joining.length === 0 && picked.length > 0) {
+              toast.info(DUNGEON_NOT_IN_DECKS_MESSAGE);
+              return;
+            }
+            setDeckCards(joining.map((card) => ({ id: card.id, title: card.title })));
+          }}
           onPrint={() => (canPrint ? setPrintOpen(true) : upgrade.open("batch_export"))}
           printLocked={!canPrint}
           playExport={

@@ -25,20 +25,33 @@
 --
 -- Nothing else here reads the value: the gallery's card-type filter
 -- (list_gallery_cards, 0086 / 0091) and the type hub counts (0108) take any
--- card_type as data, and card_capacity_for() (0104) counts every card. Decks
--- (TODO 4.86 PR 5: a deck lists its dungeons beside its tokens) need no
--- column here: deck_cards links any card.
+-- card_type as data, and card_capacity_for() (0104) counts every card.
+--
+-- NOT IN DECKS (owner decision Q9): a dungeon is never in a deck (CR 309.2),
+-- and v1 offers no way to put one there — TODO 4.86's PR 5 lists a deck's
+-- dungeons BESIDE its tokens. The app refuses it on every path
+-- (lib/decks/deck-joinable.ts cardCanJoinDeck, DUNGEON_NOT_IN_DECKS); the
+-- trigger below refuses it on public.deck_cards itself, for EVERY role — the
+-- API's own insert or link (0144's add_custom_deck_entry, import_deck_entries,
+-- clone_deck, a direct write) and the service role's alike: a dungeon's id
+-- never lands in deck_cards.card_id (`dungeon_not_in_decks`). Its own
+-- function and trigger beside 0144's guard_deck_card_link (left untouched), so
+-- PR 5 lifts it with one `drop trigger` + `drop function`. No row is
+-- affected: there is no dungeon before this migration.
 --
 -- NUMBERING: 0219 is the italic text's (#910). If a higher version merges
 -- first, this file is renumbered past it before merge — Supabase's branching
 -- refuses a migration older than one already applied.
 --
--- Grants: none. This migration only replaces a CHECK constraint. It creates
--- no table or function and changes no grant, so the API roles keep exactly
--- the privileges they have on public.cards (0097).
+-- Grants: the CHECK changes no grant — the API roles keep exactly the
+-- privileges they have on public.cards (0097). The trigger function
+-- guard_deck_card_not_dungeon() is a trigger's alone: EXECUTE revoked from
+-- public, anon and authenticated (0144's guard_deck_card_link the same); a
+-- trigger runs whatever its caller may execute. No table, view or policy.
 --
--- Idempotent: the constraint is dropped if present and added again, so a
--- second run ends in the same state.
+-- Idempotent: the constraint is dropped if present and added again, the
+-- function replaced and the trigger dropped if present and created again, so
+-- a second run ends in the same state.
 --
 -- Ships through a PR; never applied ad-hoc.
 
@@ -64,3 +77,41 @@ alter table public.cards
       'spell'
     )
   );
+
+-- ===========================================================================
+-- A dungeon never joins a deck (owner decision Q9, until TODO 4.86's PR 5)
+-- ===========================================================================
+
+create or replace function public.guard_deck_card_not_dungeon()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.card_id is null then
+    return new;
+  end if;
+  if tg_op = 'UPDATE' and new.card_id is not distinct from old.card_id then
+    return new;
+  end if;
+  -- SECURITY INVOKER: an API caller's RLS on cards applies — another
+  -- creator's card it can't see is refused by 0144's guard_deck_card_link.
+  if exists (
+    select 1
+    from public.cards c
+    where c.id = new.card_id
+      and c.card_type = 'dungeon'
+  ) then
+    raise exception 'dungeon_not_in_decks: a dungeon can''t be added to a deck yet'
+      using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.guard_deck_card_not_dungeon() from public, anon, authenticated;
+
+drop trigger if exists deck_cards_guard_dungeon on public.deck_cards;
+create trigger deck_cards_guard_dungeon
+  before insert or update of card_id on public.deck_cards
+  for each row execute function public.guard_deck_card_not_dungeon();
