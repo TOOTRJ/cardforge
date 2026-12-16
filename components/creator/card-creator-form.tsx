@@ -251,7 +251,13 @@ import {
   resolvePublishedFrame,
   type FrameResolution,
 } from "@/lib/creator/frame-resolve";
-import { walkerBackColorKeyOf, walkerFrontPick, walkerSwitchToast } from "@/lib/creator/walker-front-pair";
+import {
+  walkerBackColorKeyOf,
+  walkerColourBlocker,
+  walkerColourWords,
+  walkerFrontPick,
+  walkerSwitchToast,
+} from "@/lib/creator/walker-front-pair";
 import {
   loyaltyFromRulesText,
   keepsStoredMarker,
@@ -1467,9 +1473,10 @@ export function CardCreatorForm({
     [mode, prototypeDraftStore, prototypeFollow, partColorVerifiedKeys],
   );
   // An imported NEW card's border follows its printing onto a frame picked
-  // later (TODO 4.30d) until a Border pick or another card; never an edit
-  // or a remix.
-  const importedBorder = useImportedBorderFollow(methods, mode === "create");
+  // later (TODO 4.30d) until a Border pick or another card; an edit or a
+  // remix keeps its own border through an import, but never a white the
+  // frame draws only from another printing (TODO 4.30e).
+  const importedBorder = useImportedBorderFollow(methods, mode === "create" ? "printing" : "kept", defaults.frame_style);
   // A new card on a borderless frame starts with the nickname plate on
   // (TODO 6.3a) — a stored card's edit never switches it.
   useNicknamePlateFollow({ control, setValue }, mode !== "edit");
@@ -1978,9 +1985,10 @@ export function CardCreatorForm({
     prototypeDraftStore.set(null);
     prototypeFollow.reset();
   }, [forgetBorrowedWords, resetKey, prototypeDraftStore, prototypeFollow]);
-  // (…and the imported printing's border, TODO 4.30d: another card.)
+  // (…and the imported printing's border, TODO 4.30d: another card — and,
+  // revising, the card's own border is the form's default again, 4.30e.)
   useEffect(() => {
-    importedBorder.forget();
+    importedBorder.reset();
   }, [importedBorder, resetKey]);
 
   // The Types field (TODO 3b.16): a text the maker typed follows the other
@@ -3893,6 +3901,29 @@ export function CardCreatorForm({
           storedFamily: storedDfcFamily,
         })
     : undefined;
+  /** A card whose FRONT is a planeswalker body (TODO 5.13d) turns into a
+   *  planeswalker: its back is the walker back its family derives, in the
+   *  back's own colour or — following the front — the front's. A front
+   *  colour is on only where BOTH faces save there (#907's follow-up: the
+   *  pair rule the Front face's Planeswalker chip reads,
+   *  walkerColourBlocker) — on the chips (their words) and the cost
+   *  prompt's "Switch" (a sentence naming the colour). Null on any other
+   *  front (the blocker reads the template); undefined on an edit or a
+   *  remix (no Card step, no prompt: the colour is locked). */
+  const walkerColourRefusal =
+    !isRevise
+      ? (colorKey: string, named = false): string | null => {
+          const blocker = walkerColourBlocker({
+            front: watched.frame_style?.template,
+            family: watched.frame_style?.dfcIcon,
+            colorKey,
+            backColorKey: walkerBackColorKeyOf(kind, watched.back_face.card_type, watched.back_face.color_identity),
+            verifiedKeys: verifiedKeysForType(verifiedFrameSet, { cardType: watched.card_type, supertype: watched.supertype }),
+          });
+          return blocker ? walkerColourWords(blocker, named ? colorWord(colorKey) : undefined) : null;
+        }
+      : undefined;
+  const colorRefusalFor = walkerColourRefusal ? (colorKey: string) => walkerColourRefusal(colorKey) : undefined;
   // …and Colorless: a colourless back needs its Artifact word (the form's
   // own refusal, in a saga's words).
   const colorlessBackBody = colorOtherFaceFor?.(["colorless"]) ?? null;
@@ -3916,11 +3947,14 @@ export function CardCreatorForm({
       frameFor: colorPickFrameFor,
       neededFor: colorPickNeededFor,
       otherFaceFor: colorOtherFaceFor,
+      refusalFor: walkerColourRefusal ? (colorKey) => walkerColourRefusal(colorKey, true) : undefined,
       verifiedKeys: verifiedKeysForType(verifiedFrameSet, { cardType: watched.card_type, supertype: watched.supertype }),
       plainLandMaster: watched.frame_style?.plainLandMaster === true ? true : undefined,
     });
     if (!choice.refusedOn) return null;
-    const { frame, key, otherFace } = choice.refusedOn;
+    const { frame, key, otherFace, reason } = choice.refusedOn;
+    // (A walker front's pair: its own sentence, naming what blocks it.)
+    if (reason) return reason;
     // A two-faced saga's back wears the front's colour: another front frame
     // can't clear it — the back's own colour or one face can.
     return otherFace
@@ -4472,6 +4506,11 @@ export function CardCreatorForm({
       markPairTouched();
       // …and its border follows the printing onto a frame picked later
       // (TODO 4.30d): the landing above is the import's own.
+      importedBorder.noteImport(patch);
+    } else {
+      // A revise mode keeps the card's stored switches — and its border, but
+      // never a white the landing (or a frame picked later) draws only from
+      // another printing: the 1993 pair's is Unlimited's (TODO 4.30e).
       importedBorder.noteImport(patch);
     }
 
@@ -5507,8 +5546,8 @@ export function CardCreatorForm({
     // round 3): another card — the follow on again, no half-typed row.
     prototypeDraftStore.set(null);
     prototypeFollow.reset();
-    // …and the imported printing's border (TODO 4.30d).
-    importedBorder.forget();
+    // …and the imported printing's border (TODO 4.30d; 4.30e's own border).
+    importedBorder.reset();
     setRemixSource(null);
     openImportBaseline(null);
     setFrameSubstitution(null);
@@ -6849,6 +6888,7 @@ export function CardCreatorForm({
                 onColorPicked={prototypeFollow.markPicked}
                 colorFrameFor={colorPickFrameFor}
                 colorOtherFaceFor={colorOtherFaceFor}
+                colorRefusalFor={colorRefusalFor}
                 colorlessRefusal={sagaColorlessRefusal}
                 landMode={
                   watched.card_type === "land"
@@ -6945,7 +6985,7 @@ export function CardCreatorForm({
                 which={["twoColor", "border"]}
                 pairRow={false}
                 onPairTouched={markPairTouched}
-                onBorderPicked={importedBorder.forget}
+                onBorderPicked={importedBorder.borderPicked}
               />
             ) : null}
 
@@ -6965,6 +7005,16 @@ export function CardCreatorForm({
                     // or a walker front (owner Q3, TODO 5.13d, #904 Q2).
                     backFaceType={watched.back_face.card_type}
                     frontTemplate={watched.frame_style?.template}
+                    // A walker front's family picks its walker back: a family
+                    // whose back isn't verified in the colour the back wears
+                    // (the stored back's own, or the card's) is off — an
+                    // edit's family change re-derives the back, and the
+                    // save asks it unless it is the stored body again; a
+                    // remix is judged whole (#907's follow-up).
+                    colorKey={pickFrameColorKey(watched.color_identity)}
+                    backColorKey={walkerBackColorKeyOf(kind, watched.back_face.card_type, watched.back_face.color_identity)}
+                    verifiedKeys={verifiedFrameSet}
+                    storedBackBody={isEdit ? storedBackTemplate : null}
                     onChange={(next) => setValue("frame_style.dfcIcon", next, { shouldDirty: true })}
                     testId="dfc-icon-family-revise"
                   />
@@ -7088,6 +7138,7 @@ export function CardCreatorForm({
                       : null
                   }
                   onPairTouched={markPairTouched}
+                  onBorderPicked={importedBorder.borderPicked}
                 />
                 {/* An edit or a remix has the crown's switch alone (TODO
                     3b.17, owner 2026-10-12); where it can't show on a frame

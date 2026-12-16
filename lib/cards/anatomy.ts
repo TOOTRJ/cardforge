@@ -65,7 +65,7 @@
 // the import mapper all read these same functions.
 // ---------------------------------------------------------------------------
 
-import { supertypeHasWord } from "@/lib/cards/card-display";
+import { normalizeFrameTemplate, supertypeHasWord } from "@/lib/cards/card-display";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { isCollectorStyle, isCollectorSwitch, type CollectorSwitch } from "@/lib/cards/collector-line";
 import {
@@ -1522,6 +1522,30 @@ export function importedAnatomy(
         ? [...patch.color_identity]
         : undefined;
   return { style, colorIdentity };
+}
+
+/**
+ * The border a card KEEPS through an import in a revise mode (a remix's or
+ * an edit's — TODO 4.30e, owner-approved): such an import moves the card
+ * onto the printing's frame but keeps its stored switches, its border among
+ * them — the card's OWN border, `own`, on the frame it is the card's own on
+ * (`own.template`: as the card opened, or where the maker picked it). On any
+ * OTHER frame an import moves it to, a WHITE that frame draws only from
+ * another printing (WhiteBorderSlot.importedOnlyFrom: the 1993 pair's white
+ * is Unlimited's, 4.30b) is black, as an import (importedAnatomy) and a
+ * frame switch after one (4.30d) land it. Anything else is kept: black,
+ * gold, silver, a white every printing's white may be, and the card's own
+ * border on its own frame — a white card already on the 1993 frame keeps
+ * its white whatever it imports there (nothing moved). Pure.
+ */
+export function revisedImportBorder<B extends string>(
+  own: { border: B; template: FrameTemplate | string | null | undefined },
+  printing: Pick<ImportedAnatomyFacts, "printed_border_unlimited">,
+  landedTemplate: FrameTemplate | string | null | undefined,
+): B | "black" {
+  if (own.border !== "white") return own.border;
+  if (normalizeFrameTemplate(landedTemplate) === normalizeFrameTemplate(own.template)) return own.border;
+  return importedWhiteDrawn(getFrameProfile(String(landedTemplate ?? "")).whiteBorder, printing) ? own.border : "black";
 }
 
 /**

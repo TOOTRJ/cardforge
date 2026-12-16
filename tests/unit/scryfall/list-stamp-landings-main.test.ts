@@ -146,6 +146,26 @@ function asBefore430b(card: ScryfallCard, outcome: ReturnType<typeof everyList>)
   });
 }
 
+/** TODO 4.30c (#902's follow-up) moves exactly this, by design: a GOLD
+ *  printing of the 1993 frame — the Pro Tour Collector Set, in these
+ *  fixtures gold-border-printings.json's PTC BL1SB — lands as before, by
+ *  the same border gap, but names the later 1993 drawings' item (`4.30c`)
+ *  where main named gold's (`4.69`): owner 2026-12-10, the set is printed on
+ *  Fourth Edition's drawing and 4.69's 1993 part is closed unbuilt. Put
+ *  back, every outcome is main's hash for hash. */
+const isGold1993 = (card: ScryfallCard) => (card.border_color ?? "").toLowerCase() === "gold" && card.frame === "1993";
+function asBefore430cGold(card: ScryfallCard, outcome: ReturnType<typeof everyList>): ReturnType<typeof everyList> {
+  if (!isGold1993(card)) return outcome;
+  const put = outcome.map((o) => {
+    const imported = o.import as Record<string, unknown> & { frame_match?: Record<string, unknown> };
+    const match = imported.frame_match;
+    if (!match || match.blockedBy !== "4.30c" || !(match.gaps as string[] | undefined)?.includes("border")) return o;
+    return { ...o, import: { ...imported, frame_match: { ...match, blockedBy: "4.69" } } } as (typeof outcome)[number];
+  });
+  // (The very same outcome where nothing was put back: the blank cards.)
+  return put.every((o, i) => o === outcome[i]) ? outcome : put;
+}
+
 /** Re-art's choices (lib/tools/re-art/server.ts reartBulkChoices). */
 const REART_CHOICES: typeof DEFAULT_BULK_CHOICES = { ...DEFAULT_BULK_CHOICES, art: "ai", visibility: "private" };
 
@@ -276,6 +296,8 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const ubExtendedVehicleMoves: string[] = [];
     /** Extended-art Vehicles of the regular dress (isExtendedVehiclePrinting). */
     const extendedVehicleMoves: string[] = [];
+    /** Gold 1993-frame printings whose item asBefore430cGold put back. */
+    const gold1993: string[] = [];
     const strangers: string[] = [];
     const wrong: string[] = [];
     let list = 0;
@@ -284,7 +306,10 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const states = Object.keys(STATES);
     for (const [key, card] of printings) {
       const outcome = everyList(card);
-      if (hash(withoutListStampKeys(asBefore430b(card, outcome))) !== main.outcomes[key]) {
+      const before430c = asBefore430b(card, outcome);
+      const asMainOutcome = asBefore430cGold(card, before430c);
+      if (asMainOutcome !== before430c) gold1993.push(key);
+      if (hash(withoutListStampKeys(asMainOutcome)) !== main.outcomes[key]) {
         const asMain = isClassCaseCard(card) ? hash(withoutListStampKeys(Object.values(STATES).map((verified) => mainClassCaseOutcomeOf(card, verified)))) : null;
         const asMainFuse = isFuseCard(card) ? hash(withoutListStampKeys(Object.values(STATES).map((verified) => mainFuseOutcomeOf(card, verified)))) : null;
         if (asMain === main.outcomes[key]) classCaseMoves.push(key);
@@ -380,6 +405,9 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // reference-printings.json — every one's answer moved, its landing
     // nowhere but on the new frame.)
     expect(extendedVehicleMoves.length).toBe(49);
+    // (The fixtures' one gold 1993-frame printing, whose item moved to
+    // 4.30c — asBefore430cGold puts main's back — and nothing else of it.)
+    expect(gold1993).toEqual(["tests/unit/scryfall/fixtures/gold-border-printings.json#ptc-bl1sb"]);
     expect(strangers).toEqual([]);
     expect(wrong).toEqual([]);
     // Every List printing the fixtures hold (fixtures/list-stamp-printings.json

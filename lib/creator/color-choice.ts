@@ -10,7 +10,11 @@
 // gated in (frameGateColors: a two-colour Expedition's plain land master) —
 // and, where ANOTHER face wears the colour too (a two-faced saga's back with
 // no colour of its own, TODO 5.5 (b)), where that face's body is verified in
-// it as well (the back's save gate, resolveDfcBackFace). Pure and
+// it as well (the back's save gate, resolveDfcBackFace). And where a rule
+// the frames' verification can't say refuses a colour — a card whose front
+// is a planeswalker body keeps a colour its walker back saves in too (#907's
+// follow-up, lib/creator/walker-front-pair.ts walkerColourBlocker) — the
+// caller's `refusalFor` names it, and its words are the refusal's. Pure and
 // client-safe.
 // ---------------------------------------------------------------------------
 
@@ -30,8 +34,9 @@ export type ColorChoice = {
   /** What refuses the pick (null: open) — the frame the colour would need
    *  and the key it is checked in, for the words that say why. */
   /** `otherFace`: refused by a two-faced saga's BACK (the frame named is
-   *  the back's body), which another front frame can't clear. */
-  refusedOn: { frame: FrameTemplate; key: string; otherFace?: true } | null;
+   *  the back's body), which another front frame can't clear. `reason`:
+   *  refused by the caller's `refusalFor` — its words, said as they are. */
+  refusedOn: { frame: FrameTemplate; key: string; otherFace?: true; reason?: string } | null;
 };
 
 export function colorChoiceOf(input: {
@@ -52,6 +57,11 @@ export function colorChoiceOf(input: {
    *  wear in it (a two-faced saga's back with no colour of its own); null:
    *  none. Never asked for the card's own colour. */
   otherFaceFor?: (colors: readonly ColorIdentity[]) => FrameTemplate | null;
+  /** Why the card can't wear a colour for a reason the frames' verification
+   *  doesn't say — a planeswalker front's walker back (walkerColourBlocker)
+   *  — in words; null: none. Never asked for the card's own colour. Its
+   *  words win over the frame's refusal (they name what blocks it). */
+  refusalFor?: (colorKey: string) => string | null;
   verifiedKeys: ReadonlySet<string>;
   /** The card's `frame_style.plainLandMaster`. */
   plainLandMaster?: true;
@@ -74,5 +84,7 @@ export function colorChoiceOf(input: {
     const other = input.otherFaceFor?.(input.colors) ?? null;
     if (other !== null && !isFrameComboAvailable(other, key, input.verifiedKeys)) refusedOn = { frame: other, key, otherFace: true };
   }
+  const reason = own ? null : (input.refusalFor?.(key) ?? null);
+  if (reason !== null) refusedOn = { ...(refusedOn ?? { frame: frame ?? input.template, key: drawnKey }), reason };
   return { frame, drawnKey, reachable: refusedOn === null, refusedOn };
 }

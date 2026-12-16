@@ -116,7 +116,12 @@ export type FrameMatch = {
    *  (lib/creator/frame-resolve.ts) leaves a printing on its OWN frame where
    *  that one is verified in the colour and its art fits it. `reason` is
    *  what the match says after the swap — null keeps the reason it had (a
-   *  gap named before the plate: the nickname line). `overOwnFrame`: the
+   *  gap named before the plate: the nickname line). Where the match names
+   *  a frame once verified that would be EXACT (`onceVerified` +
+   *  `onceVerifiedMatch` exact: the extended-art Vehicle frames, TODO 4.5f)
+   *  the stand-in waits only for that frame's tick, so the swapped match is
+   *  marked `unverified` (the request log's "Not yet verified", never
+   *  "Missing frames"). `overOwnFrame`: the
    *  landing replaces the printing's own frame too, verified or not — the
    *  station frame's stand-in (TODO 4.27a step 2, owner Round 66): the
    *  extended-art frame draws a Spacecraft's tiers as plain lines, so a
@@ -846,13 +851,21 @@ export type BlockedBy = string | ((template: FrameTemplate | null) => string);
 
 /** A gap's TODO item for this printing: the gap's own, but a GOLD or SILVER
  *  border's gap names that colour's own item, never the white border's 4.30
- *  — gold's TODO 4.69 (what is left of it: the 1993 frame, after 4.30b's
- *  ask-first), silver's 4.78 (the frames it isn't drawn on yet: tokens,
- *  walkers, the other 2015 skins). */
-function gapItemFor(gap: GapKey | null | undefined, item: BlockedBy | undefined, border: string): BlockedBy | undefined {
+ *  — gold's TODO 4.69, silver's 4.78 (the frames it isn't drawn on yet:
+ *  tokens, walkers, the other 2015 skins). A gold printing of the 1993
+ *  FRAME names 4.30c (owner 2026-12-10): the Pro Tour Collector Set, the
+ *  1993 frame's only gold, is printed on Fourth Edition's drawing — its gold
+ *  comes with that drawing's masters, and 4.69's 1993 part is closed unbuilt
+ *  (TODO 4.30c / 4.69; #902's follow-up). */
+function gapItemFor(gap: GapKey | null | undefined, item: BlockedBy | undefined, ctx: Pick<Ctx, "border" | "frame">): BlockedBy | undefined {
   if (gap !== "border") return item;
-  return border === "gold" ? "4.69" : border === "silver" ? "4.78" : item;
+  if (ctx.border === "gold") return ctx.frame === "1993" ? "4.30c" : "4.69";
+  return ctx.border === "silver" ? "4.78" : item;
 }
+
+/** The `era/1993+border` gap's item, whatever the 1993 printing lands on
+ *  (the rule's `withGaps` override: TODO 4.30c). */
+const ERA_1993_BORDER_ITEM: BlockedBy = () => "4.30c";
 
 /** `blockedBy` for the frame a match landed on. */
 export function blockedByOn(item: BlockedBy | undefined, template: FrameTemplate | null): string | undefined {
@@ -1879,7 +1892,8 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   // m15land, and since 4.30b white on the 1993 frame (Unlimited's: a later
   // white drawing there keeps the `later-white-1993` gap) — no gap there
   // (gapDrawnBy) — and nowhere else yet (the 1993 frame's gold, the Pro Tour
-  // Collector Set, is 4.69's); yellow is 4.15's.
+  // Collector Set on Fourth Edition's drawing, is 4.30c's: gapItemFor);
+  // yellow is 4.15's.
   border: {
     match: { borders: Object.keys(BORDER_WORD) },
     reason: ({ border }) =>
@@ -2411,6 +2425,15 @@ const vehicleStandIn = (dress: string): NonNullable<Outcome["landOnOnceVerified"
   match: BROWN_PLATE_VEHICLE,
   gap: "vehicle",
   reason: `this printing is ${dress}, and PipGlyph draws the Vehicle plate on its bordered Vehicle frame only`,
+});
+
+/** …and the stand-in of a rule whose OWN Vehicle dress exists and only
+ *  waits for its tick in the card's colour (the extended-art Vehicle frames,
+ *  TODO 4.5f): the same landing, its words saying so — the request log's
+ *  "Not yet verified" (withVerification marks it). `frame` names the dress. */
+const vehicleDressStandIn = (frame: string): NonNullable<Outcome["landOnOnceVerified"]> => ({
+  ...vehicleStandIn("extended art"),
+  reason: `PipGlyph's ${frame} frame isn't verified in this colour yet, so the card lands on the bordered Vehicle frame for now`,
 });
 
 /** Where a station printing in a dress lands when that dress has no
@@ -4446,7 +4469,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       template: { family: "extended" },
       onceVerified: "extendedartubvehicle",
       exactOnceVerified: true,
-      landOnOnceVerified: vehicleStandIn("extended art"),
+      landOnOnceVerified: vehicleDressStandIn("Universes Beyond extended-art Vehicle"),
       reason: "PipGlyph's Universes Beyond extended-art Vehicle frame isn't verified yet",
       blockedBy: "4.25",
     },
@@ -4531,7 +4554,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       template: { family: "extended" },
       onceVerified: "extendedartvehicle",
       exactOnceVerified: true,
-      landOnOnceVerified: vehicleStandIn("extended art"),
+      landOnOnceVerified: vehicleDressStandIn("extended-art Vehicle"),
       reason: "PipGlyph's extended-art Vehicle frame isn't verified yet",
       blockedBy: "4.5f",
     },
@@ -5040,6 +5063,16 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       outcome: { status: "exact", template: { family: "alpha" } },
     },
     ["border", "later-white-1993", "marks", "two-line-footer"],
+    // A border the 1993 frame doesn't draw waits on the later 1993 drawings
+    // (4.30c): the Pro Tour Collector Set's gold, on Fourth Edition's drawing
+    // (owner 2026-12-10), and the Revised-era whites logged under this key
+    // before 4.30b gave them their own gap — so the request log's item for an
+    // `era/1993+border` row is 4.30c, not the white border's done 4.30. An
+    // item of the landing (a function), never the string form: a string
+    // override reads "waits on another item" and keeps the gap undrawn on the
+    // rule's own frames (gapDrawnOnOwnFrame), which would re-open the 2ED
+    // rows the pair draws.
+    { border: ERA_1993_BORDER_ITEM },
   ),
   {
     key: "era/1997/planeswalker",
@@ -5592,7 +5625,7 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   let status = rule.outcome.status;
   let reason = status === "exact" ? null : textOf(rule.outcome.reason, ctx);
   const ownGapKey = rule.key.includes("+") ? (rule.key.slice(rule.key.indexOf("+") + 1) as GapKey) : null;
-  let blockedBy = blockedByOn(gapItemFor(ownGapKey, rule.outcome.blockedBy, ctx.border), template);
+  let blockedBy = blockedByOn(gapItemFor(ownGapKey, rule.outcome.blockedBy, ctx), template);
   let landOn: FrameTemplate | undefined;
 
   // A gap rule whose own gap the rule names `undrawnGaps` for the frame it
@@ -5681,8 +5714,9 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   // its own frame and status (a borderless or extended-art Vehicle on the
   // bordered Vehicle frame): only for the printings the rule names, only a
   // frame that dresses this card as it stands and holds the cropped art.
+  // (Its words: `standInSpeaks`, below.)
   const standIn = rule.outcome.landOnOnceVerified;
-  const landOnOnceVerified =
+  const standInLanding =
     standIn &&
     status !== "exact" &&
     standIn.template !== (landOn ?? template) &&
@@ -5691,7 +5725,6 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
     !artReachesCardEdge(getFrameProfile(standIn.template))
       ? {
           template: standIn.template,
-          reason: rule.gaps?.[0] === standIn.gap ? textOf(standIn.reason, ctx) : null,
           ...(standIn.overOwnFrame ? { overOwnFrame: true as const } : {}),
         }
       : undefined;
@@ -5722,7 +5755,7 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
       onceVerifiedMatch = {
         status: "nearest",
         reason: textOf(first.reason, ctx),
-        blockedBy: blockedByOn(gapItemFor(laterGaps[0], rule.gapBlockedBy?.[laterGaps[0]!] ?? first.blockedBy, ctx.border), onceVerified),
+        blockedBy: blockedByOn(gapItemFor(laterGaps[0], rule.gapBlockedBy?.[laterGaps[0]!] ?? first.blockedBy, ctx), onceVerified),
         gaps: laterGaps,
       };
     } else if (isBorderPending(onceVerified, colorKeyOf(facts))) {
@@ -5774,7 +5807,7 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
         match: {
           status: "nearest",
           reason: textOf(first.reason, ctx),
-          blockedBy: blockedByOn(gapItemFor(plainGaps[0], rule.gapBlockedBy?.[plainGaps[0]!] ?? first.blockedBy, ctx.border), plain),
+          blockedBy: blockedByOn(gapItemFor(plainGaps[0], rule.gapBlockedBy?.[plainGaps[0]!] ?? first.blockedBy, ctx), plain),
           gaps: plainGaps,
         },
         // A fallback the RULE names stands in for a frame that is built and
@@ -5806,6 +5839,20 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
       }
     }
   }
+
+  // The stand-in's words replace the match's where the piece it draws is
+  // what the match is about: a gap rule's own gap — or, on a rule that is no
+  // gap rule, the frame it names once verified (`onceVerified`, the frame
+  // withVerification reads), where the match would be EXACT: that frame
+  // only waits for its tick (the extended-art Vehicles' `extendedart/vehicle`
+  // and `ub/extendedart/vehicle`, TODO 4.5f — their stand-in says so, as the
+  // request log's "Not yet verified" does). A gap named before the piece
+  // keeps its own reason (null: the nickname line), and so does a match
+  // still nearest on its own frame (a hybrid Vehicle: that frame is no
+  // answer to it either).
+  const standInSpeaks = rule.gaps ? rule.gaps[0] === standIn?.gap : onceVerifiedMatch?.status === "exact";
+  const landOnOnceVerified: FrameMatch["landOnOnceVerified"] =
+    standIn && standInLanding ? { ...standInLanding, reason: standInSpeaks ? textOf(standIn.reason, ctx) : null } : undefined;
 
   return {
     status,
