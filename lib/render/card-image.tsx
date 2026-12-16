@@ -2337,6 +2337,13 @@ function bandWidth(slot: TextSlot, cardWidth: number): number {
 // `roomPx` (the band less whatever shares it; 0 = don't judge): past that
 // the node shrinks and ellipsizes, and the margin would let it run over the
 // band. Start-aligned lines keep the plain style.
+/** A centred kerned run's right margin (StatSlot.kernedRun): its kerned
+ *  width less Satori's advance-sum box — nothing when they agree. */
+function kernedRunMargin(value: string, fontPx: number, slot: StatSlot): { marginRight?: number } {
+  const { box, ink } = displayRunPx(value, fontPx, 0, slotFace(slot).id);
+  return box === ink ? {} : { marginRight: ink - box };
+}
+
 function alignedText(
   slot: TextSlot,
   line: string,
@@ -4226,6 +4233,10 @@ function StatBake({
         // sum, so it is moved by the run's kerning — the browser's box is
         // the kerned run already.
         ...(slot.align === "end" && slot.endKerned ? { marginRight: statKernEm(value, slot.font) * size } : {}),
+        // A centred value set as one kerned run (StatSlot.kernedRun, a
+        // dungeon room's name): the flex item the kerned width, as
+        // alignedText makes a band's.
+        ...(slot.kernedRun && slot.align !== "end" && slot.align !== "start" ? kernedRunMargin(value, size, slot) : {}),
         // Same nudge as the preview's translate(${valueDxEm}em, ${valueDyEm}em);
         // computed in px here since Satori doesn't resolve em in transforms.
         ...(slot.valueDxEm || slot.valueDyEm

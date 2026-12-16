@@ -7,6 +7,7 @@ import oracle from "@/tests/unit/cards/fixtures/dungeon-oracle.json";
 import { DUNGEON } from "@/lib/cards/dungeon";
 import { dungeonLayout } from "@/lib/cards/dungeon-layout";
 import { getFrameProfile } from "@/lib/cards/template-layout";
+import { LINE_FACE_METRICS } from "@/lib/cards/font-metrics";
 import { renderCardImage, type RenderPreset } from "@/lib/render/card-image";
 import { haveBucketMasters, serveBucketMasters, type ServedBucketMasters } from "@/tests/stubs/bucket-masters";
 
@@ -155,6 +156,28 @@ describe.skipIf(!haveMasters)("the dungeon, baked", () => {
     // is the frame's (decision Q6).
     const floorOnly = await bake(card(TOMB, { frameStyle: moss, artistCredit: "Ada Lovelace" }), "moss-tomb-floor-artist");
     expect(light(floorOnly), "the floor credits no one").toBe(0);
+  }, 120_000);
+
+  it("centres a kerned name as the browser does (StatSlot.kernedRun)", async () => {
+    // "Jester’s Mask": Beleren kerns ’ + s by −224/2048 em — Satori's box
+    // alone set the ink ≈ 4 px left of the preview's at HD.
+    const text = "Jester’s Mask — Scry 1. (Leads to: Vault)\nVault — Draw a card.";
+    const hd = await bake(card(text, { title: "Kerning" }), "stone-kerned-name");
+    const laid = dungeonLayout(getFrameProfile("dungeon"), { rulesText: text });
+    const room = laid.rooms[0]!;
+    // The name's ink, row by row, inside the room's padding.
+    let [l, r] = [Infinity, -Infinity];
+    for (let y = room.nameTop; y < room.nameTop + laid.nameSizePx; y++) {
+      for (let x = room.box.x0 + 20; x < room.box.x1 - 20; x++) {
+        if (luma(px(hd, x, y)) < 70) [l, r] = [Math.min(l, x), Math.max(r, x)];
+      }
+    }
+    // The kerned run is centred on the room's centre (750); its ink's
+    // centre sits off that by half the difference of J's left and k's right
+    // side bearings (Beleren's own numbers, lib/cards/font-metrics.ts).
+    const { statGlyphs, unitsPerEm } = LINE_FACE_METRICS.display;
+    const bearings = ((statGlyphs.J![1] - statGlyphs.k![2]) / 2) * (laid.nameSizePx / unitsPerEm);
+    expect(Math.abs((l + r + 1) / 2 - (750 + bearings)), `ink ${l}–${r}`).toBeLessThanOrEqual(1.5);
   }, 120_000);
 
   it("draws the same map at the 750 px bake", async () => {

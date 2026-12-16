@@ -250,3 +250,13 @@ describe("the stat fit reads a display line's no-break space as a space (the nam
     expect(statInkEm("Cave Entrance", "display")).toEqual(statInkEm("Cave Entrance", "display"));
   });
 });
+
+describe("the names as the stat fit draws them", () => {
+  it("every name line is ONE display-face run, centred as the browser centres it (kernedRun)", () => {
+    const laid = dungeonLayout(getFrameProfile("dungeon"), { rulesText: "Jester’s Mask — Scry 1. (Leads to: Vault)\nVault — Draw a card." });
+    const { values } = dungeonDrawing(laid, "c");
+    expect(values.map((v) => v.value)).toEqual(["Jester’s Mask", "Vault"]);
+    for (const v of values) expect(v.slot).toMatchObject({ font: "display", weight: 700, kernedRun: true });
+    expect(values.every((v) => v.slot.align === undefined)).toBe(true);
+  });
+});

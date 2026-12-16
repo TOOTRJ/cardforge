@@ -362,6 +362,15 @@ export type StatSlot = {
    *  the prints end every value at one px). Not set on the transform front's
    *  reverse P/T (5.1a), whose bakes keep Satori's own box. Code-owned. */
   endKerned?: true;
+  /** A CENTRED display-face value set as ONE kerned run (a dungeon room's
+   *  name, TODO 4.86: words joined by displayLine's no-break spaces): Satori
+   *  centres a box the sum of its advances wide and draws the run kerned
+   *  from its left, so the ink lands left of the browser's by half the
+   *  run's kerning ("Copyist’s Cell": Beleren kerns ’ + s by −224/2048 em).
+   *  The bake makes the value's flex item the kerned width (displayRunPx),
+   *  as alignedText does for a band; the preview's box is the kerned run
+   *  already. Code-owned. */
+  kernedRun?: true;
   /** Plate PNG template, {color} → frame color key. Renders behind the value
    *  (M15 P/T plate). */
   plateAssetPathTemplate?: string;
@@ -3086,7 +3095,6 @@ const DUNGEON_PROFILE: FrameProfile = {
     endPct: (1404 / 1500) * 100,
     baselinePct: (2014 / 2100) * 100,
     sizePct: DUNGEON_FOOTER_SIZE_PCT,
-    font: "display",
     colorHex: INK_LIGHT,
     maxWidthPct: 0.4,
   },

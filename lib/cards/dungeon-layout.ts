@@ -365,6 +365,8 @@ function nameValue(line: string, box: DungeonBox, top: number, sizePx: number, i
       colorHex: ink,
       weight: 700,
       font: "display",
+      // Centred as the browser centres the kerned run (the bake's margin).
+      kernedRun: true,
     },
   };
 }
