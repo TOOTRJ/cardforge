@@ -154,3 +154,16 @@ describe("an edit's tone travels on frame_anatomy (lib/creator/revise.ts)", () =
     expect(frameAnatomyPatchFor(stored({}), values({}))).toBeUndefined();
   });
 });
+
+describe("the compare tool's pin check on a dungeon row (its stone, never a colour)", () => {
+  it("takes any dungeon printing on any tone's row, and refuses anything else", async () => {
+    const { validateReferenceForCombo } = await import("@/lib/cards/frame-reference-validation");
+    const { scryfallCardSchema } = await import("@/lib/scryfall/client");
+    const printing = (over: Record<string, unknown>) =>
+      scryfallCardSchema.parse({ id: "00000000-0000-4000-8000-000000000001", name: "Probe", layout: "token", set: "tafr", frame: "2015", border_color: "black", colors: [], color_identity: [], ...over });
+    const dungeon = printing({ name: "Tomb of Annihilation", type_line: "Dungeon" });
+    for (const key of ["c", "u", "g", "b"]) expect(validateReferenceForCombo(dungeon, "dungeon", key).errors, key).toEqual([]);
+    const bear = printing({ name: "Grizzly Bears", layout: "normal", type_line: "Creature — Bear", colors: ["G"], color_identity: ["G"] });
+    expect(validateReferenceForCombo(bear, "dungeon", "g").errors).toEqual(["Grizzly Bears isn't a dungeon; the Dungeon frame verifies against a dungeon printing only."]);
+  });
+});
