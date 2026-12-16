@@ -44,6 +44,13 @@ describe("a stand-in landing's request-log cause", () => {
         // The creator's: the route's finalized patch, logged against the list again.
         const twice = frameRequestFromImport(finalized, { artImported: false, source: "import", verifiedKeys: verified, landedTemplate: finalized.frame_template });
         expect(twice?.cause, key).toBe(row?.cause);
+        // …and finalizing twice is finalizing once: the same landing and
+        // the same words (the stand-in's answer, never "not yet verified in
+        // <colour>" on a second pass).
+        const again = finalizeImportMatch(finalized, verified);
+        expect(again.frame_template, key).toBe(finalized.frame_template);
+        expect(again.frame_match?.reason, key).toBe(finalized.frame_match?.reason);
+        expect(again.frame_match?.unverified, key).toBe(finalized.frame_match?.unverified);
         const at = `${list} | ${match.signature} → ${standIn}: ${row?.cause ?? "none"}`;
         table[at] = (table[at] ?? 0) + 1;
         // …and what it SAYS: the stand-in's words where the plate or the

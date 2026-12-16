@@ -1451,7 +1451,7 @@ export function CardCreatorForm({
   // later (TODO 4.30d) until a Border pick or another card; an edit or a
   // remix keeps its own border through an import, but never a white the
   // frame draws only from another printing (TODO 4.30e).
-  const importedBorder = useImportedBorderFollow(methods, mode === "create" ? "printing" : "kept");
+  const importedBorder = useImportedBorderFollow(methods, mode === "create" ? "printing" : "kept", defaults.frame_style);
   // A new card on a borderless frame starts with the nickname plate on
   // (TODO 6.3a) — a stored card's edit never switches it.
   useNicknamePlateFollow({ control, setValue }, mode !== "edit");
@@ -1960,9 +1960,10 @@ export function CardCreatorForm({
     prototypeDraftStore.set(null);
     prototypeFollow.reset();
   }, [forgetBorrowedWords, resetKey, prototypeDraftStore, prototypeFollow]);
-  // (…and the imported printing's border, TODO 4.30d: another card.)
+  // (…and the imported printing's border, TODO 4.30d: another card — and,
+  // revising, the card's own border is the form's default again, 4.30e.)
   useEffect(() => {
-    importedBorder.forget();
+    importedBorder.reset();
   }, [importedBorder, resetKey]);
 
   // The Types field (TODO 3b.16): a text the maker typed follows the other
@@ -5494,8 +5495,8 @@ export function CardCreatorForm({
     // round 3): another card — the follow on again, no half-typed row.
     prototypeDraftStore.set(null);
     prototypeFollow.reset();
-    // …and the imported printing's border (TODO 4.30d).
-    importedBorder.forget();
+    // …and the imported printing's border (TODO 4.30d; 4.30e's own border).
+    importedBorder.reset();
     setRemixSource(null);
     openImportBaseline(null);
     setFrameSubstitution(null);
@@ -6919,7 +6920,7 @@ export function CardCreatorForm({
                 which={["twoColor", "border"]}
                 pairRow={false}
                 onPairTouched={markPairTouched}
-                onBorderPicked={importedBorder.forget}
+                onBorderPicked={importedBorder.borderPicked}
               />
             ) : null}
 
@@ -7062,6 +7063,7 @@ export function CardCreatorForm({
                       : null
                   }
                   onPairTouched={markPairTouched}
+                  onBorderPicked={importedBorder.borderPicked}
                 />
                 {/* An edit or a remix has the crown's switch alone (TODO
                     3b.17, owner 2026-10-12); where it can't show on a frame

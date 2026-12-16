@@ -9,12 +9,15 @@ import { allFixturePrintings } from "../scryfall/fixture-printings";
 
 // ---------------------------------------------------------------------------
 // TODO 4.30e (owner-approved): an import in a REVISE mode (a remix, an edit)
-// keeps the card's own border — its stored switch — but never a white the
-// frame it lands on draws only from ANOTHER printing (WhiteBorderSlot
+// keeps the card's own border — its stored switch, on the frame it is the
+// card's own on — but on any OTHER frame the import moves it to, never a
+// white that frame draws only from ANOTHER printing (WhiteBorderSlot
 // .importedOnlyFrom: the 1993 pair's white is Unlimited's, 4.30b): black
-// there, as an import and a frame switch land it. Which cards it moves:
-// a WHITE card whose import lands on the 1993 pair from any printing but
-// Unlimited — nothing else (every fixture printing, below).
+// there, as an import and a frame switch land it. Which cards it moves: a
+// WHITE card that is not on the 1993 pair, whose import moves it there from
+// any printing but Unlimited — nothing else (every fixture printing, below).
+// A white card already on the pair keeps its white (nothing moved: the #916
+// check).
 // ---------------------------------------------------------------------------
 
 const BORDERS = ["black", "white", "gold", "silver"] as const;
@@ -25,23 +28,35 @@ describe("revisedImportBorder", () => {
     expect(own).toEqual(["agclassic", "alphaland"]);
   });
 
-  it("a white on the 1993 pair from a printing that isn't Unlimited: black — from Unlimited: white", () => {
+  it("a white moved onto the 1993 pair from a printing that isn't Unlimited: black — from Unlimited: white", () => {
     for (const template of ["agclassic", "alphaland"]) {
-      expect(revisedImportBorder("white", {}, template), template).toBe("black");
-      expect(revisedImportBorder("white", { printed_border_unlimited: true }, template), template).toBe("white");
+      for (const from of ["retro", "modern", "m15", null]) {
+        expect(revisedImportBorder({ border: "white", template: from }, {}, template), `${from} → ${template}`).toBe("black");
+        expect(revisedImportBorder({ border: "white", template: from }, { printed_border_unlimited: true }, template), `${from} → ${template}`).toBe("white");
+      }
+    }
+    // (…and from one of the pair onto the other: a move.)
+    expect(revisedImportBorder({ border: "white", template: "agclassic" }, {}, "alphaland")).toBe("black");
+  });
+
+  it("a white card ALREADY on the frame keeps its white: nothing moved", () => {
+    for (const template of ["agclassic", "alphaland"]) {
+      expect(revisedImportBorder({ border: "white", template }, {}, template), template).toBe("white");
     }
   });
 
   it("every other border, and a white on any other frame, is kept", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
-      for (const kept of BORDERS) {
-        if (kept === "white" && (template === "agclassic" || template === "alphaland")) continue;
-        expect(revisedImportBorder(kept, {}, template), `${kept} on ${template}`).toBe(kept);
-        expect(revisedImportBorder(kept, { printed_border_unlimited: true }, template), `${kept} on ${template}`).toBe(kept);
+      for (const border of BORDERS) {
+        if (border === "white" && (template === "agclassic" || template === "alphaland")) continue;
+        for (const from of ["retro", "agclassic", null]) {
+          expect(revisedImportBorder({ border, template: from }, {}, template), `${border} ${from} → ${template}`).toBe(border);
+          expect(revisedImportBorder({ border, template: from }, { printed_border_unlimited: true }, template), `${border} ${from} → ${template}`).toBe(border);
+        }
       }
     }
-    // (No frame yet: the default profile.)
-    expect(revisedImportBorder("white", {}, null)).toBe("white");
+    // (No frame yet: the default frame, m15.)
+    expect(revisedImportBorder({ border: "white", template: "retro" }, {}, null)).toBe("white");
   });
 
   it("over every fixture printing: only a white card whose import lands on the 1993 pair, from anything but Unlimited, moves — to black", () => {
@@ -57,7 +72,10 @@ describe("revisedImportBorder", () => {
       const onPair = landed === "agclassic" || landed === "alphaland";
       const unlimited = (card.set ?? "").toLowerCase() === "2ed";
       for (const kept of BORDERS) {
-        const after = revisedImportBorder(kept, patch, landed);
+        // A card on the 1997 frame (the common case 4.30e names) — and the
+        // same card already on the landing, which never moves.
+        expect(revisedImportBorder({ border: kept, template: landed }, patch, landed), key).toBe(kept);
+        const after = revisedImportBorder({ border: kept, template: "retro" }, patch, landed);
         if (kept === "white" && onPair && unlimited) unlimitedKept += 1;
         if (after === kept) {
           // …and never kept where it should move.

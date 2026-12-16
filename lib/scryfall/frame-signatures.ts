@@ -863,6 +863,10 @@ function gapItemFor(gap: GapKey | null | undefined, item: BlockedBy | undefined,
   return ctx.border === "silver" ? "4.78" : item;
 }
 
+/** The `era/1993+border` gap's item, whatever the 1993 printing lands on
+ *  (the rule's `withGaps` override: TODO 4.30c). */
+const ERA_1993_BORDER_ITEM: BlockedBy = () => "4.30c";
+
 /** `blockedBy` for the frame a match landed on. */
 export function blockedByOn(item: BlockedBy | undefined, template: FrameTemplate | null): string | undefined {
   return typeof item === "function" ? item(template) : item;
@@ -2421,6 +2425,15 @@ const vehicleStandIn = (dress: string): NonNullable<Outcome["landOnOnceVerified"
   match: BROWN_PLATE_VEHICLE,
   gap: "vehicle",
   reason: `this printing is ${dress}, and PipGlyph draws the Vehicle plate on its bordered Vehicle frame only`,
+});
+
+/** …and the stand-in of a rule whose OWN Vehicle dress exists and only
+ *  waits for its tick in the card's colour (the extended-art Vehicle frames,
+ *  TODO 4.5f): the same landing, its words saying so — the request log's
+ *  "Not yet verified" (withVerification marks it). `frame` names the dress. */
+const vehicleDressStandIn = (frame: string): NonNullable<Outcome["landOnOnceVerified"]> => ({
+  ...vehicleStandIn("extended art"),
+  reason: `PipGlyph's ${frame} frame isn't verified in this colour yet, so the card lands on the bordered Vehicle frame for now`,
 });
 
 /** Where a station printing in a dress lands when that dress has no
@@ -4456,7 +4469,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       template: { family: "extended" },
       onceVerified: "extendedartubvehicle",
       exactOnceVerified: true,
-      landOnOnceVerified: vehicleStandIn("extended art"),
+      landOnOnceVerified: vehicleDressStandIn("Universes Beyond extended-art Vehicle"),
       reason: "PipGlyph's Universes Beyond extended-art Vehicle frame isn't verified yet",
       blockedBy: "4.25",
     },
@@ -4541,7 +4554,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       template: { family: "extended" },
       onceVerified: "extendedartvehicle",
       exactOnceVerified: true,
-      landOnOnceVerified: vehicleStandIn("extended art"),
+      landOnOnceVerified: vehicleDressStandIn("extended-art Vehicle"),
       reason: "PipGlyph's extended-art Vehicle frame isn't verified yet",
       blockedBy: "4.5f",
     },
@@ -5050,6 +5063,16 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       outcome: { status: "exact", template: { family: "alpha" } },
     },
     ["border", "later-white-1993", "marks", "two-line-footer"],
+    // A border the 1993 frame doesn't draw waits on the later 1993 drawings
+    // (4.30c): the Pro Tour Collector Set's gold, on Fourth Edition's drawing
+    // (owner 2026-12-10), and the Revised-era whites logged under this key
+    // before 4.30b gave them their own gap — so the request log's item for an
+    // `era/1993+border` row is 4.30c, not the white border's done 4.30. An
+    // item of the landing (a function), never the string form: a string
+    // override reads "waits on another item" and keeps the gap undrawn on the
+    // rule's own frames (gapDrawnOnOwnFrame), which would re-open the 2ED
+    // rows the pair draws.
+    { border: ERA_1993_BORDER_ITEM },
   ),
   {
     key: "era/1997/planeswalker",
@@ -5691,18 +5714,9 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   // its own frame and status (a borderless or extended-art Vehicle on the
   // bordered Vehicle frame): only for the printings the rule names, only a
   // frame that dresses this card as it stands and holds the cropped art.
-  // Its words replace the match's where the piece it draws is what the match
-  // is about: a gap rule's own gap — or, on a rule that is no gap rule, the
-  // piece of the frame it names once verified, exact there, which waits for
-  // its tick (the extended-art Vehicles' `extendedart/vehicle` and
-  // `ub/extendedart/vehicle`, TODO 4.5f: their stand-in says why the card
-  // sits on the bordered Vehicle frame, as the `+vehicle` gap's did). A gap
-  // named before the piece keeps its own reason (null: the nickname line).
+  // (Its words: `standInSpeaks`, below.)
   const standIn = rule.outcome.landOnOnceVerified;
-  const standInSpeaks = rule.gaps
-    ? rule.gaps[0] === standIn?.gap
-    : later !== undefined && rule.outcome.exactOnceVerified === true;
-  const landOnOnceVerified =
+  const standInLanding =
     standIn &&
     status !== "exact" &&
     standIn.template !== (landOn ?? template) &&
@@ -5711,7 +5725,6 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
     !artReachesCardEdge(getFrameProfile(standIn.template))
       ? {
           template: standIn.template,
-          reason: standInSpeaks ? textOf(standIn.reason, ctx) : null,
           ...(standIn.overOwnFrame ? { overOwnFrame: true as const } : {}),
         }
       : undefined;
@@ -5826,6 +5839,20 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
       }
     }
   }
+
+  // The stand-in's words replace the match's where the piece it draws is
+  // what the match is about: a gap rule's own gap — or, on a rule that is no
+  // gap rule, the frame it names once verified (`onceVerified`, the frame
+  // withVerification reads), where the match would be EXACT: that frame
+  // only waits for its tick (the extended-art Vehicles' `extendedart/vehicle`
+  // and `ub/extendedart/vehicle`, TODO 4.5f — their stand-in says so, as the
+  // request log's "Not yet verified" does). A gap named before the piece
+  // keeps its own reason (null: the nickname line), and so does a match
+  // still nearest on its own frame (a hybrid Vehicle: that frame is no
+  // answer to it either).
+  const standInSpeaks = rule.gaps ? rule.gaps[0] === standIn?.gap : onceVerifiedMatch?.status === "exact";
+  const landOnOnceVerified: FrameMatch["landOnOnceVerified"] =
+    standIn && standInLanding ? { ...standInLanding, reason: standInSpeaks ? textOf(standIn.reason, ctx) : null } : undefined;
 
   return {
     status,

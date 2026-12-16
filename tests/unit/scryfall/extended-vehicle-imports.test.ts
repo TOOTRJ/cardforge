@@ -84,9 +84,9 @@ const TRIANGLE = [
   "acr-167", "fic-116",
 ];
 
-/** What the bordered Vehicle frame stand-in says (vehicleStandIn,
- *  lib/scryfall/frame-signatures.ts). */
-const STAND_IN_REASON = "this printing is extended art, and PipGlyph draws the Vehicle plate on its bordered Vehicle frame only";
+/** What the bordered Vehicle frame stand-in says while the rule's own frame
+ *  waits for its tick (vehicleDressStandIn, lib/scryfall/frame-signatures.ts). */
+const STAND_IN_REASON = "PipGlyph's extended-art Vehicle frame isn't verified in this colour yet, so the card lands on the bordered Vehicle frame for now";
 
 const colourOf = (card: ScryfallCard) => {
   const colours = card.colors ?? [];
@@ -149,7 +149,9 @@ describe("the registry's extendedart/vehicle rule", () => {
     // (the request log's "Not yet verified"), in ONE pass as in two.
     const standIn = withVerification(match, colour, vehicleOnly);
     expect(standIn).toMatchObject({ status: "nearest", template: "extendedart", landOn: "m15vehicle", reason: STAND_IN_REASON, unverified: true });
-    expect(withVerification(standIn, colour, vehicleOnly)).toMatchObject({ status: "nearest", landOn: "m15vehicle", unverified: true });
+    // A second pass (the creator's request log, a remix re-finalizing)
+    // reads the very same answer, words included.
+    expect(withVerification(standIn, colour, vehicleOnly)).toEqual(standIn);
     // Ticked in the colour: exact (the floating crown, the split, the stamp
     // and the collector line are drawn).
     const ticked = withVerification(match, colour, STATES["prod+xvehicle"]!);
@@ -306,7 +308,9 @@ describe("the frame request log", () => {
     const hybrid = scryfallCardSchema.parse({ ...base, id: "00000000-0000-4000-8000-0000000004a8", collector_number: "9418", mana_cost: "{1}{U/R}{U/R}" }) as ScryfallCard;
     const vehicleOnly = new Set([...PROD].filter((k) => !k.startsWith("extendedart/")));
     const after = withVerification(frameMatchFromScryfall(hybrid), "m", vehicleOnly);
-    expect(after).toMatchObject({ status: "nearest", landOn: "m15vehicle", reason: STAND_IN_REASON });
+    // (…its rule's own words: the extended-art Vehicle frame is no answer to
+    // it either — never "isn't verified in this colour yet".)
+    expect(after).toMatchObject({ status: "nearest", landOn: "m15vehicle", reason: "PipGlyph's extended-art Vehicle frame isn't verified yet" });
     expect(after.unverified).toBeUndefined();
     expect(frameRequestFromImport(mapScryfallToFormPatch(hybrid), { artImported: false, source: "import", verifiedKeys: vehicleOnly })).toMatchObject({ cause: "missing", template: "m15vehicle" });
   });

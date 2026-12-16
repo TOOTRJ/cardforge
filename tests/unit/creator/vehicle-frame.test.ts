@@ -40,9 +40,10 @@ const keys = (...pairs: Array<[string, string]>) => new Set(pairs.map(([t, c]) =
 const EVERY = new Set(FRAME_TEMPLATE_VALUES.flatMap((t) => FRAME_COLOR_KEYS.map((k) => frameComboKey(t, k))));
 /** Captured printings (tests/unit/cards/fixtures/reference-printings.json). */
 const COPTER = "kld-235";
-/** What the bordered Vehicle frame stand-in says of an extended-art printing
- *  (vehicleStandIn, lib/scryfall/frame-signatures.ts). */
-const STAND_IN_REASON = "this printing is extended art, and PipGlyph draws the Vehicle plate on its bordered Vehicle frame only";
+/** What the bordered Vehicle frame stand-in says of an extended-art Vehicle
+ *  while its own frame waits for its tick (vehicleDressStandIn,
+ *  lib/scryfall/frame-signatures.ts). */
+const STAND_IN_REASON = "PipGlyph's extended-art Vehicle frame isn't verified in this colour yet, so the card lands on the bordered Vehicle frame for now";
 const byName = (name: string) => {
   const found = Object.values(printings).find((p) => (p as { name: string }).name === name);
   if (!found) throw new Error(`no captured printing named ${name}`);

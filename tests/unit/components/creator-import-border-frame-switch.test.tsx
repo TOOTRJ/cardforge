@@ -607,13 +607,138 @@ describe("a REMIX keeps its own border through an import — never a white the 1
   });
 });
 
+describe("a REMIX's own border survives a chain of imports (the #916 check, finding 1)", () => {
+  // The card's OWN border is the form's as the remix opened (or the maker's
+  // Border pick) — never the black a first import put on the 1993 frame.
+  it("3ED #40, then 5ED #239: back on the 1997 frame, White; saved retro white (as main)", { timeout: 60_000 }, async () => {
+    await remixOf(storedWhiteRetroCard());
+    await dialogImport(w1993("3ed-40"));
+    expect(shownBorder()).toBe("Black");
+    await dialogImport(white("5ed-239"));
+    expect(shownBorder()).toBe("White");
+    const payload = await saveRemix();
+    expect(savedTemplate(payload)).toBe("retro");
+    expect(savedBorder(payload)).toBe("white");
+  });
+
+  it("3ED #40, then 2ED #40 (Unlimited): White on the 1993 frame; saved agclassic white (as main)", { timeout: 60_000 }, async () => {
+    await remixOf(storedWhiteRetroCard());
+    await dialogImport(w1993("3ed-40"));
+    expect(shownBorder()).toBe("Black");
+    await dialogImport(w1993("2ed-40"));
+    expect(shownBorder()).toBe("White");
+    const payload = await saveRemix();
+    expect(savedTemplate(payload)).toBe("agclassic");
+    expect(savedBorder(payload)).toBe("white");
+  });
+
+  it("an idea that names the card between the two imports doesn't lose it", { timeout: 60_000 }, async () => {
+    await remixOf(storedWhiteRetroCard());
+    await dialogImport(w1993("3ed-40"));
+    await act(async () => {
+      dialogs.onIdea!({ title: "Dawnwing Sentinel" });
+    });
+    await settle();
+    await dialogImport(white("5ed-239"));
+    expect(shownBorder()).toBe("White");
+    const payload = await saveRemix();
+    expect(savedBorder(payload)).toBe("white");
+  });
+
+  it("a Border pick is the card's own from then on: White picked on the 1993 frame stays White through a second Revised import", { timeout: 60_000 }, async () => {
+    await remixOf(storedWhiteRetroCard());
+    await dialogImport(w1993("3ed-40"));
+    await pickBorder("White");
+    await dialogImport(w1993("4ed-50"));
+    expect(shownBorder()).toBe("White");
+    const payload = await saveRemix();
+    expect(savedTemplate(payload)).toBe("agclassic");
+    expect(savedBorder(payload)).toBe("white");
+  });
+
+  it("Reset forgets a pick: the card's own border is the remix's again (White on the 1997 frame)", { timeout: 60_000 }, async () => {
+    await remixOf(storedWhiteRetroCard());
+    await dialogImport(w1993("2ed-40"));
+    await pickBorder("Black");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /^Reset$/ }));
+    });
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Reset/ }));
+    });
+    await settle();
+    await dialogImport(white("5ed-239"));
+    expect(shownBorder()).toBe("White");
+  });
+
+  it("…and Black picked on the 1993 frame stays Black on the 1997 frame", { timeout: 60_000 }, async () => {
+    await remixOf(storedWhiteRetroCard());
+    await dialogImport(w1993("2ed-40"));
+    expect(shownBorder()).toBe("White");
+    await pickBorder("Black");
+    await dialogImport(white("5ed-239"));
+    expect(shownBorder()).toBe("Black");
+    const payload = await saveRemix();
+    expect(savedBorder(payload)).toBe("black");
+  });
+});
+
+/** The same white card, stored on the 1993 frame. */
+const storedWhiteAlphaCard = (): Card => ({ ...storedWhiteRetroCard(), frame_style: { finish: "regular", template: "agclassic", border: "white" } }) as unknown as Card;
+
+describe("a card ALREADY on the 1993 frame keeps its white: nothing moved (the #916 check, finding 2)", () => {
+  it("a remix of a white agclassic card imports Alpha (LEA #255): White, saved agclassic white (as main)", { timeout: 60_000 }, async () => {
+    await remixOf(storedWhiteAlphaCard());
+    await dialogImport(fixture(importPrintings, "lea-255"));
+    expect(shownBorder()).toBe("White");
+    const payload = await saveRemix();
+    expect(savedTemplate(payload)).toBe("agclassic");
+    expect(savedBorder(payload)).toBe("white");
+  });
+
+  it("…and moved off it (5ED, the 1997 frame) and back (3ED): White again on its own frame", { timeout: 60_000 }, async () => {
+    await remixOf(storedWhiteAlphaCard());
+    await dialogImport(white("5ed-239"));
+    expect(shownBorder()).toBe("White");
+    await dialogImport(w1993("3ed-40"));
+    expect(shownBorder()).toBe("White");
+  });
+
+  it("an EDIT of it that imports Revised (3ED #40) sends no frame_anatomy (as main)", { timeout: 60_000 }, async () => {
+    stubFetch(null);
+    actions.updateCardAction.mockResolvedValue({ ok: true, cardId: "22222222-2222-4222-8222-222222222222", slug: "kesh" });
+    window.history.replaceState(null, "", "/card/kesh/edit?step=identity");
+    render(
+      <CardCreatorForm
+        mode="edit"
+        card={storedWhiteAlphaCard()}
+        userId={USER}
+        ownerUsername="tester"
+        gameSystems={GAME_SYSTEMS}
+        aiConfigured
+        verifiedFrameKeys={[...EVERYTHING]}
+      />,
+    );
+    await settle();
+    await dialogImport(w1993("3ed-40"));
+    expect(shownBorder()).toBe("White");
+    const save = screen.getByRole("button", { name: /^Save$/ }) as HTMLButtonElement;
+    await act(async () => {
+      fireEvent.click(save);
+    });
+    await waitFor(() => expect(actions.updateCardAction).toHaveBeenCalledTimes(1));
+    const payload = actions.updateCardAction.mock.calls[0][1] as Record<string, unknown>;
+    expect(payload.frame_anatomy).toBeUndefined();
+    window.history.replaceState(null, "", "/");
+  });
+});
+
 describe("the follow's two modes: a new card follows the printing, a revise mode keeps its own border", () => {
   function harness(mode: "printing" | "kept", border?: "white" | "gold") {
     return renderHook(() => {
-      const methods = useForm<FormValues>({
-        defaultValues: { frame_style: { template: "retro", ...(border ? { border } : {}) } } as unknown as FormValues,
-      });
-      const follow = useImportedBorderFollow(methods, mode);
+      const opened = { template: "retro", ...(border ? { border } : {}) };
+      const methods = useForm<FormValues>({ defaultValues: { frame_style: opened } as unknown as FormValues });
+      const follow = useImportedBorderFollow(methods, mode, opened);
       return { methods, follow };
     });
   }
