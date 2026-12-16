@@ -583,7 +583,10 @@ export function importFrameColorKey(
  *     landing's reason — but only in place of a STAND-IN landing: a
  *     printing on its own frame, verified in the colour with no other
  *     landing (an extended-art Vehicle the day the extended-art frame is
- *     verified), stays there.
+ *     verified), stays there. Where the match also names a frame once
+ *     verified that would be exact (the extended-art Vehicle frames, TODO
+ *     4.5f), the stand-in only waits for that frame's tick: marked
+ *     `unverified`, as the last step marks an exact frame.
  * Nearest and unsupported matches otherwise pass through unchanged. Pure.
  */
 export function withVerification<
@@ -640,10 +643,20 @@ export function withVerification<
     if (!onOwnFrame) {
       const rest: Partial<FrameMatch> = { ...match };
       delete rest.landOnOnceVerified;
+      // The frame named once verified exists and would be exact, but isn't
+      // verified in the colour (it isn't: `ownVerified`): the stand-in waits
+      // for its tick, so the answer is filed under the request log's "Not
+      // yet verified" (TODO 1.6, D1), never "Missing frames" — the
+      // extended-art Vehicles on the Vehicle frame while neither extended-art
+      // frame is ticked in the colour (TODO 4.5f, #909's check). A match
+      // still nearest there (a gap that frame doesn't draw either) keeps its
+      // cause, as the branch below does.
+      const waitsForTick = match.onceVerified !== undefined && match.onceVerifiedMatch?.status === "exact";
       return {
         ...rest,
         landOn: landing.template,
         ...(landing.reason ? { reason: landing.reason } : {}),
+        ...(waitsForTick ? { unverified: true as const } : {}),
       } as unknown as T;
     }
   }
@@ -682,6 +695,13 @@ export function withVerification<
     // tick): the stand-in keeps the landing, and the answer says what's
     // left — "not yet verified", filed under the request log's "Not yet
     // verified" (TODO 1.6, D1) like any unverified exact frame.
+    // A match a pass before already answered so on a stand-in landing
+    // (`landOn`, marked `unverified`: the extended-art Vehicles on the
+    // Vehicle frame, and the extended-art Spacecraft — `extendedart+station`,
+    // EOC #34, EOE #346 — on the bordered Station frame) keeps that answer,
+    // its words included: a second pass (the creator's request log, a remix
+    // re-finalizing) says the same.
+    if (match.unverified === true && match.landOn !== undefined) return match;
     const base: Partial<FrameMatch> = { ...match };
     delete base.blockedBy;
     return {
