@@ -123,7 +123,10 @@ describe("the slot the arch profiles draw (ARCH_TOKEN_CROWN)", () => {
   });
 });
 
-describe("the published band (frames bucket)", () => {
+// sharp decodes and re-encodes whole bands here — about 1.5 s on a laptop for
+// the WebP check, past vitest's 5 s default on a busy CI runner (#917's full
+// run, 2026-12-16). CPU, not network: the files are on disk.
+describe("the published band (frames bucket)", { timeout: 30_000 }, () => {
   const band = real("m15tokencrown/m.png");
   const parent = real("m20tokencrown/m.png");
 
