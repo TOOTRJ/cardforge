@@ -330,16 +330,115 @@ export function writeStyled(text: string, styled: readonly boolean[]): string {
   return writeLine(text, styled).text;
 }
 
+/** The largest table restyleOnto aligns (the middle the two texts do not
+ *  share). */
+const RESTYLE_MAX_CELLS = 1_000_000;
+
+/**
+ * A one-line styled text's STYLE carried onto `words` — the same words
+ * REWRITTEN (print typography: a quote curled, ` - ` or `--` set as one
+ * dash, a word capitalised). Each character the rewrite kept keeps its
+ * style; in a run of changed characters, the ones it put in take the
+ * styles of the ones it removed, one for one (`'"` → `‘“`), the last
+ * removed one's past them, and a pure insertion the style of the character
+ * before it; letters are compared in one case, so a re-cased word keeps
+ * each letter's style (`*WIZARD* a` → `*Wizard* A`). Written with
+ * the fewest stars (writeStyled), so the result strips to `words` exactly —
+ * null where it would not (a printed star of the words pairing with the new
+ * ones), or the texts are more than one line or too long to align.
+ *
+ * Why: a display twin and its words converted separately go out of step
+ * wherever a rule reads a word whole and a star splits it (`*Fire -* Ice`,
+ * `'T*is*` — the twin's `‘`, the words' `’`), and a stale twin is dropped.
+ * Converting the WORDS and carrying the style onto them never can
+ * (lib/validation/print-typography.ts twinTypography). Pure.
+ */
+export function restyleOnto(styled: string, words: string): string | null {
+  if (styled.includes("\n") || words.includes("\n")) return null;
+  const { text, styled: flags } = markupMask(styled);
+  const b = words;
+  // Compared letter by letter in one case: a word print typography
+  // re-cased (`WIZARD` → `Wizard`, `goblin` → `Goblin`) is the same
+  // letters, each keeping its own style.
+  const lower = (s: string) => Array.from(s.split(""), (ch) => (ch.toLowerCase().length === 1 ? ch.toLowerCase() : ch)).join("");
+  const a = lower(text);
+  const fold = lower(b);
+  const out = new Array<boolean>(b.length).fill(false);
+  const shorter = Math.min(a.length, b.length);
+  let head = 0;
+  while (head < shorter && a[head] === fold[head]) {
+    out[head] = flags[head];
+    head += 1;
+  }
+  let tail = 0;
+  while (tail < shorter - head && a[a.length - 1 - tail] === fold[fold.length - 1 - tail]) {
+    out[b.length - 1 - tail] = flags[a.length - 1 - tail];
+    tail += 1;
+  }
+  const n = a.length - head - tail;
+  const m = b.length - head - tail;
+  if (m > 0) {
+    if ((n + 1) * (m + 1) > RESTYLE_MAX_CELLS) return null;
+    // Longest common subsequence of the middles, from their ends; one walk
+    // keeps every shared character, a replaced one's removal before what
+    // replaces it (lib/creator/selection-map.ts's walk).
+    const width = m + 1;
+    const lcs = new Uint32Array((n + 1) * width);
+    for (let i = n - 1; i >= 0; i -= 1) {
+      for (let j = m - 1; j >= 0; j -= 1) {
+        lcs[i * width + j] =
+          a[head + i] === fold[head + j] ? lcs[(i + 1) * width + j + 1] + 1 : Math.max(lcs[(i + 1) * width + j], lcs[i * width + j + 1]);
+      }
+    }
+    // A run of changed characters between two kept ones: the characters it
+    // removed, in order, and how many it has put in. The n-th character put
+    // in takes the style of the n-th removed (a curled quote the quote's, a
+    // re-cased letter its letter's); past them, the last removed one's; a
+    // pure insertion, the character before it.
+    let i = 0;
+    let j = 0;
+    let removed: boolean[] = [];
+    let putIn = 0;
+    let before = head > 0 ? out[head - 1] : false;
+    while (i < n || j < m) {
+      if (i < n && j < m && a[head + i] === fold[head + j]) {
+        out[head + j] = flags[head + i];
+        before = out[head + j];
+        removed = [];
+        putIn = 0;
+        i += 1;
+        j += 1;
+      } else if (i < n && (j >= m || lcs[(i + 1) * width + j] >= lcs[i * width + j + 1])) {
+        removed.push(flags[head + i]);
+        i += 1;
+      } else {
+        out[head + j] = putIn < removed.length ? removed[putIn] : removed.length > 0 ? removed[removed.length - 1] : before;
+        before = out[head + j];
+        putIn += 1;
+        j += 1;
+      }
+    }
+  }
+  const written = writeStyled(b, out);
+  return stripTextMarkup(written) === b ? written : null;
+}
+
 /** A line's printed characters written back with the fewest stars: one pair
  *  round each run of styled characters, the run's edge spaces left outside
  *  it. `starts[i]` = where character i lands. A printed `*` is written as it
  *  is (it may break a span it sits in: it prints, then, as typed). */
+/** One character of the grammar's spaces (MARKUP_SPACE_CLASS — JS's `\s`
+ *  and NEL): a span never opens or closes on one, so the writer leaves
+ *  them outside its stars. */
+const MARKUP_SPACE = new RegExp(`^[${MARKUP_SPACE_CLASS}]$`);
+const isMarkupSpace = (ch: string) => MARKUP_SPACE.test(ch);
+
 function writeLine(text: string, styled: readonly boolean[]): { text: string; starts: number[] } {
   let out = "";
   const starts: number[] = [];
   let i = 0;
   while (i < text.length) {
-    if (!styled[i] || /\s/.test(text[i])) {
+    if (!styled[i] || isMarkupSpace(text[i])) {
       starts.push(out.length);
       out += text[i];
       i += 1;
@@ -348,9 +447,9 @@ function writeLine(text: string, styled: readonly boolean[]): { text: string; st
     // A styled run: up to the next unstyled character; spaces at its end
     // go back outside it.
     let j = i;
-    while (j < text.length && (styled[j] || /\s/.test(text[j]))) j += 1;
+    while (j < text.length && (styled[j] || isMarkupSpace(text[j]))) j += 1;
     let k = j;
-    while (k > i && /\s/.test(text[k - 1])) k -= 1;
+    while (k > i && isMarkupSpace(text[k - 1])) k -= 1;
     out += "*";
     for (let n = i; n < k; n += 1) {
       starts.push(out.length);

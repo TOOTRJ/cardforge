@@ -205,15 +205,20 @@ export function selfReferenceFor(cardType: string | null | undefined, subtypes: 
 }
 
 /** A stored card's rules text as its page shows it, its frame read from
- *  the row (the nickname counts only where the frame prints it). */
-export function storedRulesTextWithSelfName(card: {
-  title: string;
-  nickname?: string | null;
-  rules_text: string | null;
-  frame_style?: unknown;
-}): string | null {
+ *  the row (the nickname counts only where the frame prints it). `drawn`:
+ *  the copy that keeps its italic spans (the page's text block — the
+ *  name's own stars as LITERAL_STAR, withSelfNames' rule). */
+export function storedRulesTextWithSelfName(
+  card: {
+    title: string;
+    nickname?: string | null;
+    rules_text: string | null;
+    frame_style?: unknown;
+  },
+  drawn = false,
+): string | null {
   const template = (card.frame_style as { template?: string } | null | undefined)?.template;
-  return rulesTextWithSelfName(card, getFrameProfile(normalizeFrameTemplate(template, { rulesText: card.rules_text })));
+  return rulesTextWithSelfName(card, getFrameProfile(normalizeFrameTemplate(template, { rulesText: card.rules_text })), drawn);
 }
 
 /** A stored card's rules text as its page shows it (the description, the
@@ -221,8 +226,10 @@ export function storedRulesTextWithSelfName(card: {
 export function rulesTextWithSelfName(
   card: { title: string; nickname?: string | null; rules_text: string | null; frame_style?: unknown },
   layout: { nickname?: NicknameSlot } | null,
+  drawn = false,
 ): string | null {
   const frameStyle = (card.frame_style ?? null) as ({ selfName?: string } & NicknamePlateStyle) | null;
   if (!selfNameOn(frameStyle)) return card.rules_text;
-  return withSelfName(card.rules_text, selfNameOf(card, layout, frameStyle));
+  const name = selfNameOf(card, layout, frameStyle);
+  return withSelfName(card.rules_text, drawn ? literalStars(name) : name);
 }

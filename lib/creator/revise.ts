@@ -26,6 +26,11 @@ export const REVISABLE_FIELDS = [
   "title",
   // The name's italic twin (migration 0219): its STYLING, like the title.
   "title_markup",
+  // The subtypes' italic twin (TODO 6.31 follow-up): their STYLING alone —
+  // the words (`subtypes_text`) stay locked; the Subtypes field is read-only
+  // on a revise and its Italic button changes only the stars, and the server
+  // takes a twin only of the STORED words (lib/cards/markup-twins.ts).
+  "subtypes_markup",
   // The nickname (TODO 6.3): a printed name like the title.
   "nickname",
   // The PRINTED words of the type line (TODO 3b.16, owner 2026-10-09: "an
@@ -91,6 +96,8 @@ export function isRevisableField(name: string): name is RevisableField {
 export const REVISABLE_PAYLOAD_KEYS = [
   "title",
   "title_markup",
+  // The subtypes' styling only (never `subtypes`): see REVISABLE_FIELDS.
+  "printed_subtypes",
   "nickname",
   "printed_types",
   "rarity",

@@ -85,6 +85,14 @@ describe("revise contract", () => {
     }
   });
 
+  it("the subtypes' STYLING is revisable, their words are not (TODO 6.31 follow-up)", () => {
+    expect(isRevisableField("subtypes_markup")).toBe(true);
+    expect(isRevisableField("subtypes_text")).toBe(false);
+    expect(REVISABLE_PAYLOAD_KEYS).toContain("printed_subtypes");
+    expect(REVISABLE_PAYLOAD_KEYS as readonly string[]).not.toContain("subtypes");
+    expect(pickRevisablePayload({ subtypes: ["Elf"], printed_subtypes: "*Elf*" })).toEqual({ printed_subtypes: "*Elf*" });
+  });
+
   it("counts visibility as a change on edit but not on remix", () => {
     expect(hasMeaningfulChange(["visibility"], "edit")).toBe(true);
     expect(hasMeaningfulChange(["visibility"], "remix")).toBe(false);
