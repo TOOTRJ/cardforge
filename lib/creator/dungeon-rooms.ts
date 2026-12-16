@@ -53,6 +53,7 @@ import {
   type DungeonProblem,
 } from "@/lib/cards/dungeon";
 import { dungeonKeptBoxesOf, dungeonRoomTypography, dungeonRulesTypography } from "@/lib/validation/print-typography";
+import { listPhrase } from "@/lib/creator/save-needs";
 
 // ---------------------------------------------------------------------------
 // The doc
@@ -617,6 +618,67 @@ export function canRemoveDungeonRoom(view: DungeonEditorView, key: string): bool
 export function canRemoveDungeonLevel(view: DungeonEditorView, level: number): boolean {
   const row = view.levels.find((l) => l.level === level);
   return Boolean(row && !row.start && !row.end);
+}
+
+/**
+ * What a removal RE-WIRED (removeDungeonRoom's path kept through the room):
+ * every link one of the remaining rooms gained, compared before and after —
+ * never a second re-wiring rule. In words, the rooms by what the editor now
+ * calls them, in its order: the rooms that now lead somewhere new ("“Gate”
+ * now leads to “Crypt”"; "now also leads to" when a room kept a way out of
+ * its own), then the rooms now reached from somewhere new ("“Crypt” is now
+ * reached from “Gate”"; "is now also reached from" when another room still
+ * led there) — rooms with the same change named together ("“A” and “B” are
+ * now reached from “Gate”"). Empty when the removal re-wired nothing (a link
+ * lost with the room is no change of another room's).
+ */
+export function dungeonRewiring(before: DungeonEditorDoc, after: DungeonEditorDoc): string[] {
+  const roomLinks = (room: DungeonEditorRoom) => new Set(room.links.flatMap((l) => (l.kind === "room" ? [l.key] : [])));
+  const was = new Map(before.rooms.map((room) => [room.key, roomLinks(room)]));
+  const now = new Map(after.rooms.map((room) => [room.key, roomLinks(room)]));
+  const view = dungeonEditorView(after);
+  // The editor's order: levels top to bottom, then the rooms nothing reaches.
+  const order = [...view.levels.flatMap((level) => level.rooms), ...view.unreached].map((at) => at.key);
+  const label = (key: string) => q(view.rooms.get(key)?.label ?? "");
+  const gained = new Map<string, string[]>();
+  const reachedFrom = new Map<string, string[]>();
+  for (const from of order) {
+    const old = was.get(from);
+    if (!old) continue;
+    for (const to of order) {
+      if (!now.get(from)?.has(to) || old.has(to)) continue;
+      gained.set(from, [...(gained.get(from) ?? []), to]);
+      reachedFrom.set(to, [...(reachedFrom.get(to) ?? []), from]);
+    }
+  }
+  /** Rooms with the same change, together (in the order first met). */
+  const grouped = (changes: Map<string, string[]>, also: (key: string, others: string[]) => boolean) => {
+    const groups = new Map<string, { rooms: string[]; others: string[]; also: boolean }>();
+    for (const [key, others] of changes) {
+      const isAlso = also(key, others);
+      const id = `${isAlso}|${others.join(",")}`;
+      const group = groups.get(id) ?? { rooms: [], others, also: isAlso };
+      group.rooms.push(key);
+      groups.set(id, group);
+    }
+    return [...groups.values()];
+  };
+  const leads = grouped(gained, (from, tos) => (now.get(from)?.size ?? 0) > tos.length).map((g) => {
+    const one = g.rooms.length === 1;
+    return `${listPhrase(g.rooms.map(label))} now ${g.also ? "also " : ""}${one ? "leads" : "lead"} to ${listPhrase(g.others.map(label))}`;
+  });
+  const reached = grouped(reachedFrom, (to, froms) => order.filter((key) => now.get(key)?.has(to)).length > froms.length).map((g) => {
+    const one = g.rooms.length === 1;
+    return `${listPhrase(g.rooms.map(label))} ${one ? "is" : "are"} now ${g.also ? "also " : ""}reached from ${listPhrase(g.others.map(label))}`;
+  });
+  return [...leads, ...reached];
+}
+
+/** The editor's note after a removal (`what`: "“Hall”", "level 2"), or
+ *  null when it re-wired nothing (dungeonRewiring). */
+export function dungeonRemovalNote(what: string, before: DungeonEditorDoc, after: DungeonEditorDoc): string | null {
+  const changes = dungeonRewiring(before, after);
+  return changes.length > 0 ? `Removing ${what}: ${changes.join("; ")}.` : null;
 }
 
 // ---------------------------------------------------------------------------

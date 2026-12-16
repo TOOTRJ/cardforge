@@ -17,6 +17,7 @@ import {
   type DungeonDraftStore,
 } from "@/lib/creator/dungeon-rooms";
 import { DUNGEON_SAMPLES } from "@/tests/visual/matrix";
+import oracle from "../cards/fixtures/dungeon-oracle.json";
 
 // ---------------------------------------------------------------------------
 // TODO 4.86 PR 2 — the dungeon's ROOM EDITOR: a view of the one rules text
@@ -332,6 +333,67 @@ describe("adding and removing", () => {
     expect(lines(latest.rules)).toEqual(["Gate — Scry 1. (Leads to: Hall, Cell)", ...lines(text).slice(1)]);
     expect(screen.queryByRole("group", { name: "Not reached yet" })).toBeNull();
     expect(within(level("Level 2")).getAllByRole("textbox", { name: "Name" }).map((el) => (el as HTMLInputElement).value)).toEqual(["Hall", "Cell"]);
+  });
+});
+
+describe("a removal says what it re-wired (#920: the owner's note)", () => {
+  const LOST_MINE = oracle.dungeons.find((d) => d.name === "Lost Mine of Phandelver")!.oracle_text;
+  const rewired = () => screen.getByTestId("dungeon-rewired");
+  const removeFocused = async (name: string) => {
+    const remove = screen.getByRole("button", { name });
+    await act(async () => {
+      remove.focus();
+    });
+    await click(remove);
+  };
+  it("Remove room on a map it re-wires: a polite status beside the checks names each change; the focus is the hand-off's", async () => {
+    show(SHORT);
+    // (There from the start, empty: a screen reader hears its words once.)
+    expect(rewired().getAttribute("role")).toBe("status");
+    expect(rewired().textContent).toBe("");
+    await removeFocused("Remove Ink-Black Pool");
+    expect(rewired().textContent).toBe(
+      "Removing “Ink-Black Pool”: “Flooded Stair” now also leads to “Shelf of Drowned Names”; “Shelf of Drowned Names” is now reached from “Flooded Stair”.",
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+    // useRowFocus's hand-off, unchanged: the next Remove, never <body>.
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Remove Reading Room" }));
+    expect(lines(latest.rules)[0]).toBe("Flooded Stair — Scry 1. (Leads to: Reading Room, Shelf of Drowned Names)");
+  });
+  it("the next change to the rooms ends it — a tick", async () => {
+    show(SHORT);
+    await removeFocused("Remove Ink-Black Pool");
+    expect(rewired().textContent).not.toBe("");
+    const bell = box(roomNamed("Reading Room"), /^Bell Chamber/);
+    expect(bell.checked).toBe(true);
+    await click(bell);
+    expect(lines(latest.rules)[1]).toBe("Reading Room — Draw a card, then discard a card. (Leads to: Copyist’s Cell)");
+    expect(rewired().textContent).toBe("");
+  });
+  it("…a name typed, and a new removal (which re-wires nothing: nothing said)", async () => {
+    show(SHORT);
+    await removeFocused("Remove Ink-Black Pool");
+    await change(nameBox("Reading Room"), "Reading Hall");
+    expect(rewired().textContent).toBe("");
+    await removeFocused("Remove level 2");
+    expect(rewired().textContent).toContain("Removing level 2: “Flooded Stair” now leads to");
+    await removeFocused("Remove Bell Chamber");
+    expect(rewired().textContent).toBe("");
+  });
+  it("a removal that re-wires nothing says nothing: Lost Mine's Storeroom", async () => {
+    show(LOST_MINE);
+    await removeFocused("Remove Storeroom");
+    expect(latest.rules).not.toContain("Storeroom —");
+    expect(rewired().textContent).toBe("");
+    expect(document.activeElement?.hasAttribute("data-row-remove")).toBe(true);
+  });
+  it("Remove level re-wiring several rooms: Lost Mine's second level", async () => {
+    show(LOST_MINE);
+    await removeFocused("Remove level 2");
+    expect(rewired().textContent).toBe(
+      "Removing level 2: “Cave Entrance” now leads to “Storeroom”, “Dark Pool” and “Fungi Cavern”; “Storeroom”, “Dark Pool” and “Fungi Cavern” are now reached from “Cave Entrance”.",
+    );
+    expect(document.activeElement?.hasAttribute("data-row-remove")).toBe(true);
   });
 });
 

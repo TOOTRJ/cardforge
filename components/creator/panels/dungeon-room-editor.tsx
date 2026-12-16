@@ -51,6 +51,7 @@ import {
   dungeonLevelAnchor,
   dungeonLinkChoices,
   dungeonNameGaps,
+  dungeonRemovalNote,
   dungeonRoomAnchor,
   dungeonRoomEffectNote,
   dungeonRoomNameNote,
@@ -197,6 +198,12 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
   const choicesOf = useMemo(() => new Map(doc.rooms.map((room) => [room.key, dungeonLinkChoices(doc, view, room.key)])), [doc, view]);
   const lastAdded = useRef<string | null>(null);
 
+  // What the last removal re-wired (dungeonRemovalNote), with the doc it
+  // made: said while the rooms are still that doc — the next change of any
+  // kind (an edit, a tick, an add, a removal, the plain text) ends it.
+  const [rewired, setRewired] = useState<{ note: string; doc: DungeonEditorDoc } | null>(null);
+  const rewiredNote = rewired && draft === rewired.doc ? rewired.note : null;
+
   const error = fieldState.error?.message ?? null;
   const errorAt = useMemo(() => dungeonErrorField(rulesText, error, draft), [rulesText, error, draft]);
   const errorFor = (anchor: string | undefined) => (error && anchor && anchor === errorAt ? error : undefined);
@@ -209,6 +216,7 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
     fallback: HeldFocus["fallback"] = null,
   ) => {
     holdFocus(focusFrom, fallback);
+    setRewired(null);
     // (The form's doc first: the validation the text's write sets off reads
     // the name boxes.)
     store.set(next);
@@ -223,6 +231,14 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
   };
   /** The remove buttons in the editor, in the page's order (useRowFocus). */
   const removes = () => Array.from(rootRef.current?.querySelectorAll<HTMLElement>("[data-row-remove]") ?? []);
+  /** A room or a level removed (`what`: what the note calls it): the text
+   *  written, and what the removal re-wired said — a status beside the
+   *  checks, never an alert; the focus is the remove button's hand-off. */
+  const remove = (next: DungeonEditorDoc, what: string) => {
+    write(next);
+    const note = dungeonRemovalNote(what, doc, next);
+    if (note) setRewired({ note, doc: next });
+  };
 
   const selfReference = selfReferenceFor(cardType, parseSubtypes(subtypesText ?? ""));
   // A new dungeon's empty text: its start takes the anchor of the first room
@@ -403,7 +419,7 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
             aria-label={`Remove ${at.label}`}
             onClick={(event) => {
               const index = removes().indexOf(event.currentTarget);
-              write(removeDungeonRoom(doc, room.key));
+              remove(removeDungeonRoom(doc, room.key), `“${at.label}”`);
               focusRow(index);
             }}
           >
@@ -482,7 +498,7 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
                 onClick={(event) => {
                   const group = event.currentTarget.closest("[role='group']");
                   const index = removes().findIndex((el) => group?.contains(el));
-                  write(removeDungeonLevel(doc, level.level));
+                  remove(removeDungeonLevel(doc, level.level), `level ${n}`);
                   focusRow(index);
                 }}
               >
@@ -570,6 +586,13 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
           </Button>
         )}
       </div>
+
+      {/* What the last removal re-wired: a polite status, there from the
+          start so a screen reader hears its words once (never an alert,
+          never a field's error), gone at the next change of the rooms. */}
+      <p role="status" data-testid="dungeon-rewired" className={rewiredNote ? "text-xs text-muted" : "sr-only"}>
+        {rewiredNote}
+      </p>
 
       {/* What keeps the map from being saved — or that it is ready. Notes,
           never alerts: a blocked save says the first one where it is fixed. */}

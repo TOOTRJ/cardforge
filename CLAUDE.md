@@ -1033,7 +1033,8 @@ Rules and gotchas:
   `lib/creator/dungeon-rooms.ts`) is a VIEW of that one text, as the
   station's tier editor is — the levels `dungeonMap`'s, each room's links
   checkboxes (one the map can't draw `aria-disabled`, its reason in its
-  name), a change rewriting only its rooms' lines, the plain text one fold
+  name), a change rewriting only its rooms' lines (a removal says what it
+  re-wired: `dungeonRewiring`, a polite status), the plain text one fold
   away. ONE typography rule for a room, editor and server alike
   (`dungeonRulesTypography` over `mapDungeonRooms`): its name set as a NAME
   (never a list bullet; "--" an unspaced dash), its effect as rules text,

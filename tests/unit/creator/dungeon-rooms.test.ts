@@ -22,6 +22,8 @@ import {
   dungeonErrorField,
   dungeonLevelAnchor,
   dungeonLinkChoices,
+  dungeonRemovalNote,
+  dungeonRewiring,
   dungeonRoomAnchor,
   dungeonRoomEffectNote,
   dungeonRoomNameNote,
@@ -334,6 +336,73 @@ describe("adding and removing rooms and levels", () => {
     const mage = dungeonDocOf(MAD_MAGE);
     // A level of one room: the room goes with its level.
     expect(canRemoveDungeonRoom(dungeonEditorView(mage), keyOf(mage, "Dungeon Level"))).toBe(false);
+  });
+});
+
+describe("what a removal re-wired, said in words (#920: the owner's note)", () => {
+  const removed = (text: string, name: string) => {
+    const doc = dungeonDocOf(text);
+    return { doc, next: removeDungeonRoom(doc, keyOf(doc, name)) };
+  };
+  it("a room that led only to the removed room now leads where it led; the room below is reached from it", () => {
+    const { doc, next } = removed(
+      ["Gate — Scry 1. (Leads to: Hall)", "Hall — Draw a card. (Leads to: Crypt)", "Crypt — Scry 2. (Leads to: End)", "End — Win."].join("\n"),
+      "Hall",
+    );
+    expect(dungeonRewiring(doc, next)).toEqual(["“Gate” now leads to “Crypt”", "“Crypt” is now reached from “Gate”"]);
+    expect(dungeonRemovalNote("“Hall”", doc, next)).toBe("Removing “Hall”: “Gate” now leads to “Crypt”; “Crypt” is now reached from “Gate”.");
+  });
+  it("a parent re-wired: the room below is ALSO reached from another room", () => {
+    const { doc, next } = removed(
+      [
+        "Gate — Scry 1. (Leads to: A, B)",
+        "A — Scry 1. (Leads to: Hall)",
+        "B — Scry 1. (Leads to: Crypt)",
+        "Hall — Draw a card. (Leads to: Crypt)",
+        "Crypt — Scry 2. (Leads to: End)",
+        "End — Win.",
+      ].join("\n"),
+      "Hall",
+    );
+    expect(dungeonRewiring(doc, next)).toEqual(["“A” now leads to “Crypt”", "“Crypt” is now also reached from “A”"]);
+  });
+  it("a child re-wired: Tomb's Sandfall Cell, reached only through Veils of Fear, is reached from the entry — which keeps its other way", () => {
+    const { doc, next } = removed(TOMB, "Veils of Fear");
+    expect(dungeonRemovalNote("“Veils of Fear”", doc, next)).toBe(
+      "Removing “Veils of Fear”: “Trapped Entry” now also leads to “Sandfall Cell”; “Sandfall Cell” is now reached from “Trapped Entry”.",
+    );
+  });
+  it("several parents given the same room: named together", () => {
+    const { doc, next } = removed(
+      [
+        "Gate — Scry 1. (Leads to: A, B)",
+        "A — Scry 1. (Leads to: Hall)",
+        "B — Scry 1. (Leads to: Hall)",
+        "Hall — Draw a card. (Leads to: Crypt)",
+        "Crypt — Scry 2. (Leads to: End)",
+        "End — Win.",
+      ].join("\n"),
+      "Hall",
+    );
+    expect(dungeonRewiring(doc, next)).toEqual(["“A” and “B” now lead to “Crypt”", "“Crypt” is now reached from “A” and “B”"]);
+  });
+  it("a level removed re-wires several rooms: Lost Mine's second level", () => {
+    const doc = dungeonDocOf(LOST_MINE);
+    expect(dungeonRemovalNote("level 2", doc, removeDungeonLevel(doc, 1))).toBe(
+      "Removing level 2: “Cave Entrance” now leads to “Storeroom”, “Dark Pool” and “Fungi Cavern”; “Storeroom”, “Dark Pool” and “Fungi Cavern” are now reached from “Cave Entrance”.",
+    );
+  });
+  it("a removal that re-wires nothing says nothing: Lost Mine's Storeroom", () => {
+    const { doc, next } = removed(LOST_MINE, "Storeroom");
+    expect(dungeonRewiring(doc, next)).toEqual([]);
+    expect(dungeonRemovalNote("“Storeroom”", doc, next)).toBeNull();
+  });
+  it("an unnamed room is called what the editor calls it", () => {
+    const doc = dungeonDocOf(["Gate — Scry 1. (Leads to: Hall)", "Hall — Draw a card. (Leads to: End)", "End — Win."].join("\n"));
+    const unnamed = renameDungeonRoom(doc, keyOf(doc, "End"), "");
+    const next = removeDungeonRoom(unnamed, keyOf(doc, "Hall"));
+    // (The end's box is empty: the text keeps “End”, the editor names it.)
+    expect(dungeonRewiring(unnamed, next)).toEqual(["“Gate” now leads to “Room 2”", "“Room 2” is now reached from “Gate”"]);
   });
 });
 
