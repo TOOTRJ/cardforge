@@ -190,6 +190,11 @@ type CardSetupPanelProps = {
    *  picked colours — a colour that body isn't verified in is off, as the
    *  back's save gate refuses it. Absent / null: none. */
   colorOtherFaceFor?: (colors: readonly ColorIdentity[]) => FrameTemplate | null;
+  /** Why a colour is off for a reason the frames' verification doesn't say
+   *  (a card whose front is a planeswalker body: its walker back must save
+   *  in the colour too — #907's follow-up, walkerColourBlocker), in the
+   *  chip's words; absent / null: none. */
+  colorRefusalFor?: (colorKey: string) => string | null;
   /** Why Colorless is off for a reason the panel can't see (a two-faced
    *  saga whose back takes the front's colour, TODO 3b.39) — wins over the
    *  panel's own; absent / null: the panel's. */
@@ -259,6 +264,7 @@ export function CardSetupPanel({
   onColorPicked,
   colorFrameFor,
   colorOtherFaceFor,
+  colorRefusalFor,
   colorlessRefusal = null,
   landMode,
   landBasicDisabledReason = null,
@@ -448,6 +454,12 @@ export function CardSetupPanel({
               // land front (TODO 5.13d) or a walker front (#904, owner Q2).
               backFaceType={backFaceType}
               frontTemplate={watchedTemplate}
+              // A walker front's back body is the family's: a family whose
+              // walker back isn't verified in the colour the back wears is
+              // off (#907's follow-up, walkerFamilyRefusal).
+              colorKey={colorKey as FrameColorKey}
+              backColorKey={walkerBackColorKey}
+              verifiedKeys={verifiedKeys}
               onChange={(next) => {
                 clearErrors("frame_style");
                 setValue("frame_style.dfcIcon", next, { shouldDirty: true });
@@ -975,6 +987,7 @@ export function CardSetupPanel({
             frameType={frameType}
             frameFor={colorFrameFor}
             otherFaceFor={colorOtherFaceFor}
+            refusalFor={colorRefusalFor}
             plainLandMaster={plainLandMaster === true ? true : undefined}
           />
         )}
