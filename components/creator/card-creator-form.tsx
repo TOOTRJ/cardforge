@@ -492,7 +492,8 @@ import { EXACT_COPY_SAVE_REASON, EXACT_COPY_UNLISTED_MESSAGE } from "@/lib/cards
 import { ExactCopyNotice } from "@/components/creator/exact-copy-notice";
 import { cardCanJoinDeck } from "@/lib/decks/deck-joinable";
 import { frontHasPicture } from "@/lib/cards/card-picture";
-import { dungeonRowTone } from "@/lib/cards/dungeon-row";
+import { dungeonRowTone, isDungeonFrame } from "@/lib/cards/dungeon-row";
+import { dungeonErrorField, dungeonTextTypeset } from "@/lib/creator/dungeon-rooms";
 import { DUNGEON_TONE_LABELS, dungeonToneForKey } from "@/lib/cards/dungeon";
 import { dungeonMasterKey } from "@/lib/cards/frame-color-key";
 import {
@@ -7849,10 +7850,15 @@ export function CardCreatorForm({
     // Mutate line and the box below it — an edit converts the part it
     // changed against the text the card OPENED with, never the other one.
     const opened = isEdit && field === "rules" && name === "rules_text" ? defaults.rules_text : null;
+    // …and a dungeon's (TODO 4.86, PR 2): each line a room, a field of the
+    // room editor — an edit converts the lines it changed, never one the
+    // card opened with.
     const next =
       typeof opened === "string" && isMutateFrame(getValues("frame_style.template"))
         ? mutatePartsTypeset(value, opened)
-        : printTypography(value, field);
+        : typeof opened === "string" && isDungeonFrame(getValues("frame_style.template"))
+          ? dungeonTextTypeset(value, opened)
+          : printTypography(value, field);
     if (next !== value) setValue(path, next as never, { shouldDirty: true });
   };
 
@@ -7889,9 +7895,17 @@ export function CardCreatorForm({
       // puts the message under it (classCaseBlocked).
       const classSections = first === "rules_text" ? classFrameSections(getValues("frame_style.template")) : null;
       const classBlocked = classSections ? classCaseBlocked(classSections, getValues("rules_text")) : null;
+      // …and a dungeon's rooms (TODO 4.86, PR 2): the room editor's part
+      // that fixes the map's first problem — a room's name, effect or ways
+      // out, a level — else the plain text box (dungeonErrorField).
+      const dungeonField =
+        first === "rules_text" && isDungeonFrame(getValues("frame_style.template"))
+          ? dungeonErrorField(getValues("rules_text"), formErrors.rules_text?.message)
+          : null;
       if (sagaRow !== undefined) goToField(sagaNumeralsField(sagaRow));
       else if (prototypeHold && formErrors.rules_text?.message === prototypeHold.message) goToField(prototypeHold.field);
       else if (classBlocked && formErrors.rules_text?.message === classBlocked.message) goToField(classBlocked.field);
+      else if (dungeonField) goToField(dungeonField);
       else if (first) showField(first);
     },
   );

@@ -54,6 +54,8 @@ import { classFrameSections } from "@/lib/cards/class-frame";
 import { mapLevelerParts } from "@/lib/cards/leveler";
 import { mapMutateParts } from "@/lib/cards/mutate";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
+import { isDungeonFrame } from "@/lib/cards/dungeon-row";
+import { dungeonLineHead, mapDungeonLineHeads } from "@/lib/cards/dungeon";
 import { mapPrototypeParts } from "@/lib/cards/prototype";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 import { dfcBodyOf } from "@/lib/cards/dfc";
@@ -535,6 +537,11 @@ function storedRowTexts(stored: StoredTypographyText | null): Set<string> {
       return part;
     });
   }
+  // A dungeon's rooms (TODO 4.86, PR 2): each line's name and effect (its
+  // head — the part before its "(Leads to: …)"), a room of the room editor.
+  if (stored?.rules_text && isDungeonFrame(storedTemplateOf(stored))) {
+    for (const line of stored.rules_text.split(/\r\n|\r|\n/)) if (line.trim()) texts.add(asResent(dungeonLineHead(line)));
+  }
   // A prototype's box (TODO 4.7): every line but the Prototype line — the
   // abilities box of the Prototype editor; the line is the band's row.
   if (stored?.rules_text && storedKindOf(stored) === "prototype") {
@@ -618,6 +625,13 @@ function plainTextRows(
   // write) and the box's text below it. A part the stored card already
   // holds keeps its characters; only an edited one is converted.
   if (isMutateFrame(storedTemplateOf(stored))) return mapMutateParts(text, (part) => row(part, RULES_MAX));
+  // A dungeon (TODO 4.86, PR 2): its text is the room editor's rooms, one a
+  // line. A room whose name and effect the stored card already holds keeps
+  // its characters; only an edited room's are converted, and a "(Leads to:
+  // …)" never is by itself — it names rooms (lib/cards/dungeon.ts
+  // mapDungeonLineHeads; lib/creator/dungeon-rooms.ts dungeonTextTypeset,
+  // the editor's blur).
+  if (isDungeonFrame(storedTemplateOf(stored))) return mapDungeonLineHeads(text, (head) => row(head, RULES_MAX));
   if (kind === "planeswalker") {
     const rows = loyaltyFromRulesText(text);
     if (rows.length === 0 || serializeLoyalty(rows) !== text) return null;

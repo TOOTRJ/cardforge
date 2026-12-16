@@ -9,8 +9,8 @@
 // mutate-fit.ts).
 //
 // PR 2's room editor is a VIEW of the same one rules text (the station tier
-// editor's pattern, lib/creator/station-rows.ts): parseDungeonText /
-// serializeDungeonText are its seam, and these notes its messages.
+// editor's pattern; lib/creator/dungeon-rooms.ts, components/creator/
+// panels/dungeon-room-editor.tsx), and these notes its live checks.
 // Pure: no form, no React.
 // ---------------------------------------------------------------------------
 

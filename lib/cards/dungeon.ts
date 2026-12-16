@@ -176,6 +176,30 @@ export function dungeonRoomLine(room: Pick<DungeonRoom, "name" | "effect" | "lea
   return links.length > 0 ? `${head} (${DUNGEON_LEADS_TO}: ${links.join(", ")})` : head;
 }
 
+/** A room's line without its "(Leads to: …)" — its name, dash and effect as
+ *  typed. The room editor (PR 2, lib/creator/dungeon-rooms.ts) rewrites a
+ *  room's links and keeps the rest of its line's characters. */
+export function dungeonLineHead(text: string): string {
+  const leads = LEADS_TO.exec(text);
+  return (leads ? text.slice(0, leads.index) : text).replace(/\s+$/, "");
+}
+
+/** Each line's HEAD (its name, dash and effect: what comes before its
+ *  "(Leads to: …)") through `fn`, every other character as it is — print
+ *  typography of an edited room, in the room editor and on the server
+ *  (lib/validation/print-typography.ts): a link names a room, and is never
+ *  re-set apart from that room's own name. A blank line is left alone. */
+export function mapDungeonLineHeads(text: string, fn: (head: string) => string): string {
+  return text
+    .split("\n")
+    .map((line) => {
+      if (!line.trim()) return line;
+      const leads = LEADS_TO.exec(line);
+      return leads ? fn(line.slice(0, leads.index)) + line.slice(leads.index) : fn(line);
+    })
+    .join("\n");
+}
+
 /** Rooms → the canonical rules text (one line per room, no blank lines) —
  *  what the room editor (PR 2) writes for a new card; parseDungeonText's
  *  inverse for every text it wrote. */

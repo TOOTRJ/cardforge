@@ -102,6 +102,10 @@ type PipTextEditorProps = {
   /** Where a blocked save puts the focus (`data-field-anchor`,
    *  lib/creator/focus-field.ts) when this box is the one to fix. */
   fieldAnchor?: string;
+  /** ONE line of text (a dungeon room's effect, TODO 4.86 — a line break
+   *  there would start the next room): Enter adds nothing, a pasted or
+   *  dropped line break is a space, and the box is not multi-line. */
+  singleLine?: boolean;
   "aria-label"?: string;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
@@ -596,6 +600,7 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
       id,
       name,
       fieldAnchor,
+      singleLine = false,
       "aria-label": ariaLabel,
       "aria-invalid": ariaInvalid,
       "aria-describedby": ariaDescribedBy,
@@ -737,13 +742,13 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
     const insertPlainText = useCallback(
       (text: string) => {
         const nodes: Node[] = [];
-        text.split("\n").forEach((line, i) => {
+        (singleLine ? text.replace(/\s*(?:\r\n|\r|\n)\s*/g, " ") : text).split("\n").forEach((line, i) => {
           if (i > 0) nodes.push(makeBreak());
           if (line) nodes.push(document.createTextNode(line));
         });
         insertNodes(nodes);
       },
-      [insertNodes],
+      [insertNodes, singleLine],
     );
 
     // Italic text (see the header): the selected words' `*…*` switched, as
@@ -855,7 +860,7 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
         }
         if (event.inputType === "insertParagraph" || event.inputType === "insertLineBreak") {
           event.preventDefault();
-          insertNodes([makeBreak()]);
+          if (!singleLine) insertNodes([makeBreak()]);
         } else if (event.inputType === "insertText" && event.data?.includes("\n")) {
           event.preventDefault();
           insertPlainText(event.data);
@@ -863,7 +868,7 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
       };
       root.addEventListener("beforeinput", onBeforeInput);
       return () => root.removeEventListener("beforeinput", onBeforeInput);
-    }, [insertNodes, insertPlainText, deleteBesideCaret, noteEdit, stepHistory, toggleMarkupNow]);
+    }, [insertNodes, insertPlainText, deleteBesideCaret, noteEdit, stepHistory, toggleMarkupNow, singleLine]);
 
     // selectionchange is announced a task late; the click and the next key
     // (below) lift the caret themselves so a fast key is never lost.
@@ -902,7 +907,7 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
         ref={rootRef}
         id={id}
         role="textbox"
-        aria-multiline="true"
+        aria-multiline={singleLine ? "false" : "true"}
         aria-label={ariaLabel}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
@@ -962,7 +967,7 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
           }
           if (event.key === "Enter" && !event.nativeEvent.isComposing) {
             event.preventDefault();
-            insertNodes([makeBreak()]);
+            if (!singleLine) insertNodes([makeBreak()]);
             return;
           }
           // Cmd+Backspace / Cmd+Delete clear to the line's edge: the browser's.

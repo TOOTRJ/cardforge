@@ -1028,7 +1028,14 @@ Rules and gotchas:
   one line per room, the last with no "Leads to" (no `face_content`) — read
   ONLY through `lib/cards/dungeon.ts` (`dungeonMap`: levels, the stretched
   room, spans, doors and the typed problems; the caps 4 a level / 12 rooms /
-  8 levels and the 2-cell door rule, measured). Both renderers only draw
+  8 levels and the 2-cell door rule, measured). The creator's ROOM EDITOR
+  (PR 2: `components/creator/panels/dungeon-room-editor.tsx`, its data
+  `lib/creator/dungeon-rooms.ts`) is a VIEW of that one text, as the
+  station's tier editor is — the levels `dungeonMap`'s, each room's links
+  checkboxes (one the map can't draw `aria-disabled`, its reason in its
+  name), a change rewriting only its rooms' lines, the plain text one fold
+  away, an edit's typography only the rooms it changed
+  (`mapDungeonLineHeads`, editor and server alike). Both renderers only draw
   `lib/cards/dungeon-layout.ts` (one size for every room, the walls ONE
   inline SVG, `lib/cards/dungeon-art.ts`) through the station's contract. The
   stone is FRAME data, `frame_style.dungeonTone` (stone c, slate u, moss g,
