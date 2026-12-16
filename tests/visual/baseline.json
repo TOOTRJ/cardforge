@@ -20,7 +20,7 @@
       "public/fonts/mplantin-italic.ttf": "e81d83608cfa12d5",
       "public/fonts/Montserrat-Medium.ttf": "4a5a218d2b8efa4f"
     },
-    "manifest": "37fd5fd9db54fa02"
+    "manifest": "7e996510b192bf0f"
   },
   "cases": {
     "adventure/b/adventure-long": "79ea512d1db3721e:42614af9",
@@ -522,6 +522,20 @@
     "doublefeatureland/wu/land-short@stamp-pair-split": "15588df528b9e0b6:914ea056",
     "doublefeatureland/wub/land-long": "9e6036b4559adcc6:79227655",
     "doublefeatureland/wub/land-short": "f987e34036c7d59d:10854a23",
+    "dungeon/b/dungeon-long": "02336f4c60ce06f0:b7e10799",
+    "dungeon/b/dungeon-short": "c7b23ad31f5c5775:d1fdfd45",
+    "dungeon/b/dungeon-short@pastfloor": "54c3649fc3c8feb0:5a9f341b",
+    "dungeon/c/dungeon-long": "e5133dc997bf5fa7:47ca6edc",
+    "dungeon/c/dungeon-short": "9d94a352f6df90b7:2280a76f",
+    "dungeon/c/dungeon-short@etched": "c408f3e814cbfda3:e5f1254f",
+    "dungeon/c/dungeon-short@hd": "9481c796cbaa0749:899576f5",
+    "dungeon/c/dungeon-short@wide": "0b91ba1e78c66e61:9d64e503",
+    "dungeon/g/dungeon-long": "005b8d4824247a07:69c74b1e",
+    "dungeon/g/dungeon-long@own-art": "318ad4416e053f7b:4decbf66",
+    "dungeon/g/dungeon-short": "0c2fd9e7bb59f07c:a19d2bc5",
+    "dungeon/u/dungeon-long": "4f3f26019ca0b372:183ff92c",
+    "dungeon/u/dungeon-short": "c299ae24c4029950:59ff4280",
+    "dungeon/u/dungeon-short@foil": "b94802c465c79eb6:ceabb5fd",
     "emblem/b/emblem-long": "4f62438d193a15f7:662e9350",
     "emblem/b/emblem-short": "07a071bd8fea3fb6:7a105451",
     "emblem/c/emblem-long": "79b73e7fd7e5747e:e26035cf",
