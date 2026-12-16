@@ -140,14 +140,15 @@ export async function buildFrameWalkthrough(
   // snow artifact on m15snow (Replicating Ring KHM #244) isn't in the
   // Artifact gallery, but it saves and walks as the artifact it is.
   const referenceKind = patch.kind;
-  // A printing the import gives no card type (a dungeon until TODO 4.86's
-  // PR 3 — its frame match "unsupported") would seed no card at all: the
-  // form would keep whatever it held, a creature on the frame under test.
-  // Walk the frame's own kind with sample content, as for a refused kind.
-  if (!patch.card_type || !referenceKind) {
+  // A printing the import can't land as any card — no card type, its frame
+  // match "unsupported" (a dungeon until TODO 4.86's PR 3: "no-card-type")
+  // — would seed no card at all: the form would keep whatever it held, a
+  // creature on the frame under test. Walk the frame's own kind with sample
+  // content, as for a refused kind.
+  if (patch.frame_match?.status === "unsupported" && (!patch.card_type || !referenceKind)) {
     return sample(`PipGlyph doesn't import ${payload.cardName}'s card type yet`);
   }
-  if (templateRefusesKind(cardTemplate, referenceKind)) {
+  if (referenceKind && templateRefusesKind(cardTemplate, referenceKind)) {
     const label = KIND_DEFS[referenceKind].label.toLowerCase();
     return sample(
       `${payload.cardName} is ${/^[aeiou]/.test(label) ? "an" : "a"} ${label}, which this frame doesn't dress`,
