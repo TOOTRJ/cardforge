@@ -76,8 +76,11 @@ test.describe("the Types field", () => {
     await expect(page.getByTestId("locked-summary")).toContainText(/Goblin\s+—\s+Wizard/);
     await expect(typesField(page)).toHaveValue("Goblin");
     await expect(previewTypeLine(page)).toHaveText(/^Goblin\s+—\s+Wizard$/);
-    // On a saved card the type is locked; the printed line is not.
-    await expect(subtypesField(page)).toHaveCount(0);
+    // On a saved card the type is locked; the printed line is not. The
+    // Subtypes field stays in view to set its words in italic (TODO 6.31
+    // follow-up), read-only: its words cannot change there.
+    await expect(subtypesField(page)).toHaveValue("Wizard");
+    await expect(subtypesField(page)).not.toBeEditable();
 
     // Re-worded on the edit, saved, read back; Reset is the built line.
     await typesField(page).fill("goblin king");
