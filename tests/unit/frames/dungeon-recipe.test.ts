@@ -58,7 +58,12 @@ describe("the recipe's data", () => {
   });
   it("the grid's darkness and the floor's gains are print's measures", () => {
     expect(GRID_ALPHA).toEqual({ c: 0.55, u: 0.6, g: 1.2, b: 0.55 });
-    for (const key of DUNGEON_KEYS) for (const g of FLOOR_GAIN[key]) expect(g).toBeGreaterThan(0.9), expect(g).toBeLessThan(1.1);
+    for (const key of DUNGEON_KEYS) {
+      for (const g of FLOOR_GAIN[key]) {
+        expect(g).toBeGreaterThan(0.9);
+        expect(g).toBeLessThan(1.1);
+      }
+    }
   });
 });
 

@@ -140,7 +140,7 @@ import { cardBorderDataUrl, cardBorderFrameDyPx, cardBorderRectIn, resolveCardBo
 import { listStampDataUrl, resolveListStamp, withoutListStamp } from "@/lib/cards/list-stamp";
 import { cardStationLayout, stationDrawing, type StationDrawing, type StationPiece } from "@/lib/cards/station-layout";
 import { cardClassCase } from "@/lib/cards/class-layout";
-import { cardDungeon, dungeonFloorPath } from "@/lib/cards/dungeon-layout";
+import { dungeonDrawing, dungeonLayout, dungeonFloorPath } from "@/lib/cards/dungeon-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
 import { cardMutate } from "@/lib/cards/mutate-layout";
 import { cardPrototypeLayout, prototypeBoxRulesText, prototypeDrawing, type PrototypeLayout } from "@/lib/cards/prototype-layout";
@@ -1398,10 +1398,9 @@ function CardFace({
   // …or the DUNGEON's map (TODO 4.86; lib/cards/dungeon-layout.ts) — the
   // bake's twin: its walls ONE frame piece, each room's name a value, each
   // effect a rules box.
-  const dungeonBox = useMemo(
-    () => (textless ? null : cardDungeon(layout, face, masterKey)),
-    [textless, layout, face, masterKey],
-  );
+  const dungeonLaid = useMemo(() => (textless || !layout.dungeon ? null : dungeonLayout(layout, face)), [textless, layout, face]);
+  const dungeonBox =
+    dungeonLaid && layout.dungeon ? { layout: dungeonLaid, drawing: dungeonDrawing(dungeonLaid, masterKey, layout.dungeon.textColorHex) } : null;
   const station = stationLaid
     ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) }
     : (levelerBox ?? (classCase ? { layout: classCase, drawing: classCase.drawing } : null) ?? mutateBox ?? prototypeBand ?? dungeonBox);
