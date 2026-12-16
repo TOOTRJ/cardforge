@@ -18923,10 +18923,19 @@ the words, and an edit sends `printed_subtypes` only when the styling
 changed (`printedSubtypesBaseline`, the name's rule; null takes it off).
 The update action takes it ONLY as the stars of the STORED words
 (`printedSubtypesEditRefusal`, `lib/cards/markup-twins.ts`): a twin of other
-words, or one beside subtypes that change them, is refused with the typed
-field error `SUBTYPES_WORDS_LOCKED` (never stored as null, and the plain
-`subtypes` column is written by nothing on that path); print typography
-leaves such a twin's characters as the stored words' (`restylesStoredSubtypes`).
+words, or one beside subtypes that differ from the stored ones ITEM BY ITEM
+(a regroup joins to the same words), is refused with the typed field error
+`SUBTYPES_WORDS_LOCKED` — never stored as null, and a twin's save never
+changes the `subtypes` array (the server never locked `subtypes` on an edit
+otherwise). The words are compared as the CHECK's `array_to_string` reads
+them: a stored row with a blank, padded or null entry (written outside the
+app — the schema trims and refuses empties) is refused in words that say so
+(a remix's subtypes are tidied). Print typography leaves a twin that only
+restyles its column's stored words as it is (`restylesStoredSubtypes`, and
+`restylesStoredTitle` for the name: curling "Urza's *Tower*" under an
+unchanged "Urza's Tower" made it stale, stored as null), and a patch poured
+into the form converts the twins WITH their words (`printTypographyPatch`:
+a remix of `goblin *wizard*` opens `Goblin, *Wizard*`).
 A back face's / second part's subtypes are editable on an edit and travel
 with it, their twin judged as on a new card. Every plain reader
 strips (`stripTextMarkup`, `plainRulesText` — which keeps a flagged card's

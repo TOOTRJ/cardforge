@@ -14,6 +14,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/supabase-chain";
 import { importEditStateOf, importFingerprintOf } from "@/lib/cards/import-fingerprint";
+import { printTypographyPatch } from "@/lib/validation/print-typography";
 
 const USER = "11111111-1111-4111-8111-111111111111";
 const CARD = "22222222-2222-4222-8222-222222222222";
@@ -164,6 +165,74 @@ describe("updateCardAction — the subtypes' styling on an edit", () => {
     const result = await updateCardAction(CARD, { printed_subtypes: "*urza's* Mine" });
     expect(result).toMatchObject({ ok: true });
     expect(updateOf(stub).printed_subtypes).toBe("*urza's* Mine");
+  });
+});
+
+describe("the independent check (2026-12-16)", () => {
+  it("a twin beside subtypes REGROUPED (the same words joined) is refused — the twin path never changes the array", async () => {
+    state.existing = row({ subtypes: ["Time Lord", "Doctor"] });
+    const stub = db();
+    const result = await updateCardAction(CARD, { subtypes: ["Time", "Lord Doctor"], printed_subtypes: "*Time* Lord Doctor" });
+    expect(result).toMatchObject({ ok: false, code: "SUBTYPES_WORDS_LOCKED" });
+    expect(cardWrites(stub)).toHaveLength(0);
+  });
+
+  it("beside the stored subtypes item by item, a restyle of old-style words keeps its characters", async () => {
+    state.existing = row({ subtypes: ["urza's"] });
+    const stub = db();
+    const result = await updateCardAction(CARD, { subtypes: ["urza's"], printed_subtypes: "*urza's*" });
+    expect(result).toMatchObject({ ok: true });
+    expect(updateOf(stub).printed_subtypes).toBe("*urza's*");
+  });
+
+  it.each([
+    ["a blank entry", ["Goblin", "", "Wizard"], "*Goblin* Wizard"],
+    ["a space-padded entry", [" Goblin", "Wizard"], "*Goblin* Wizard"],
+    ["a null entry", ["Goblin", null, "Wizard"], "*Goblin* Wizard"],
+  ])("a stored row with %s (written outside the app: the CHECK joins it otherwise) is refused in words that say why — never a raw database error", async (_case, subtypes, twin) => {
+    state.existing = row({ subtypes });
+    const stub = db();
+    const result = await updateCardAction(CARD, { printed_subtypes: twin });
+    expect(result).toMatchObject({ ok: false, code: "SUBTYPES_WORDS_LOCKED" });
+    expect((result as { fieldErrors?: Record<string, string> }).fieldErrors?.printed_subtypes).toMatch(/blank or space-padded entry/);
+    expect(cardWrites(stub)).toHaveLength(0);
+  });
+
+  it("the NAME: a restyle of a stored title with a straight quote keeps its characters (was stored as null, \"Changes saved\")", async () => {
+    state.existing = row({ title: "Urza's Tower", title_markup: null });
+    const stub = db();
+    const result = await updateCardAction(CARD, { title: "Urza's Tower", title_markup: "Urza's *Tower*" });
+    expect(result).toMatchObject({ ok: true });
+    const update = updateOf(stub);
+    expect(update.title_markup).toBe("Urza's *Tower*");
+    // (Its title resent as stored, unconverted.)
+    expect(update.title).toBe("Urza's Tower");
+  });
+
+  it("…while a RENAME converts the twin with its title, as ever", async () => {
+    state.existing = row({ title: "Urza's Tower", title_markup: null });
+    const stub = db();
+    await updateCardAction(CARD, { title: "Urza's Mine", title_markup: "Urza's *Mine*" });
+    const update = updateOf(stub);
+    expect(update.title).toBe("Urza\u2019s Mine");
+    expect(update.title_markup).toBe("Urza\u2019s *Mine*");
+  });
+
+  it("a patch poured into the form (a remix's opening values) converts the twins WITH their words, so they stay in step", () => {
+    const patch = printTypographyPatch({
+      title: "urza's tower",
+      title_markup: "urza's *tower*",
+      subtypes_text: "goblin, wizard",
+      subtypes_markup: "goblin, *wizard*",
+      back_face: { title: "ice's edge", title_markup: "*ice's* edge", subtypes_text: "arcane", subtypes_markup: "*arcane*" },
+    });
+    expect(patch).toMatchObject({
+      title: "urza\u2019s tower",
+      title_markup: "urza\u2019s *tower*",
+      subtypes_text: "Goblin, Wizard",
+      subtypes_markup: "Goblin, *Wizard*",
+      back_face: { title: "ice\u2019s edge", title_markup: "*ice\u2019s* edge", subtypes_text: "Arcane", subtypes_markup: "*Arcane*" },
+    });
   });
 });
 

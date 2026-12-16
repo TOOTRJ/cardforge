@@ -58,7 +58,7 @@ import { mapPrototypeParts } from "@/lib/cards/prototype";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 import { dfcBodyOf } from "@/lib/cards/dfc";
 import { loyaltyLineParts } from "@/lib/cards/card-display";
-import { restylesStoredSubtypes } from "@/lib/cards/markup-twins";
+import { restylesStoredSubtypes, restylesStoredTitle } from "@/lib/cards/markup-twins";
 
 /** How a field is read: a card name, a type-line part (supertype, subtype),
  *  rules-style text (rules, a loyalty row, a saga's intro and chapters) or
@@ -260,6 +260,12 @@ export function typographyFieldOf(name: string): TypographyField | null {
 
 type TextPatch = {
   title?: string;
+  /** The creator's display twins (italic text): the name / the Subtypes
+   *  field's text WITH its spans — converted with their words, so a twin
+   *  stays the twin of the words it styles (a remix of "goblin *wizard*"
+   *  opens "Goblin *Wizard*" over "Goblin, Wizard", never a stale twin). */
+  title_markup?: string;
+  subtypes_markup?: string;
   nickname?: string;
   supertype?: string;
   printed_types?: string | null;
@@ -271,6 +277,8 @@ type TextPatch = {
 function textPatch<T extends TextPatch>(patch: T): T {
   const out = { ...patch };
   if (typeof out.title === "string") out.title = printTypography(out.title, "name");
+  if (typeof out.title_markup === "string") out.title_markup = printTypography(out.title_markup, "name");
+  if (typeof out.subtypes_markup === "string") out.subtypes_markup = printTypography(out.subtypes_markup, "type");
   if (typeof out.nickname === "string") out.nickname = printTypography(out.nickname, "name");
   if (typeof out.supertype === "string") out.supertype = printTypography(out.supertype, "type");
   if (typeof out.printed_types === "string") out.printed_types = printTypography(out.printed_types, "type");
@@ -407,15 +415,20 @@ function faceText<T extends FaceText>(face: T, stored: StoredTypographyText | nu
   if (typeof out.nickname === "string" && changed(out.nickname, stored?.nickname)) {
     out.nickname = printTypography(out.nickname, "name");
   }
-  if (typeof out.title_markup === "string" && changed(out.title_markup, stored?.title_markup)) {
+  // A display twin is converted as its column is (quotes read through the
+  // stars) — but an edit's RESTYLE of the stored words is not: its words ARE
+  // the stored ones, character for character (an unchanged title is not
+  // converted; locked subtypes are never sent), and a quote or a capital set
+  // as print sets it would make it the twin of other words (stale: stored
+  // as null, never drawn). Its stars are the edit, not its characters
+  // (lib/cards/markup-twins.ts restylesStoredTitle / restylesStoredSubtypes).
+  if (
+    typeof out.title_markup === "string" &&
+    changed(out.title_markup, stored?.title_markup) &&
+    !(stored && restylesStoredTitle(out, stored))
+  ) {
     out.title_markup = printTypography(out.title_markup, "name");
   }
-  // …but an edit's restyling of the subtypes it does NOT send (they are
-  // locked there — lib/cards/markup-twins.ts printedSubtypesEditRefusal):
-  // its words ARE the stored words, character for character, and a quote
-  // or a capital set as print sets it would make it a twin of other words
-  // (stale: never stored, never drawn). Its stars are the edit, not its
-  // characters.
   if (
     typeof out.printed_subtypes === "string" &&
     changed(out.printed_subtypes, stored?.printed_subtypes) &&

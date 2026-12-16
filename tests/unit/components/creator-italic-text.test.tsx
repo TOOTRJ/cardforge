@@ -498,6 +498,61 @@ describe("the Subtypes field on an edit: the words locked, their stars not", () 
     expect(payload.printed_subtypes).toBe("*Dwarf* *Artificer*");
   });
 
+  it("a session: style, save, take it off, save again — the second save sends null (the baseline follows the first save)", async () => {
+    renderForm("edit", savedCard());
+    select("subtypes_text", 0, 5);
+    await pressItalic("subtypes_text");
+    await save();
+    await waitFor(() => expect(actions.updateCardAction).toHaveBeenCalledTimes(1));
+    expect((actions.updateCardAction.mock.calls[0][1] as Record<string, unknown>).printed_subtypes).toBe("*Dwarf*");
+    select("subtypes_text", 1, 6);
+    await pressItalic("subtypes_text");
+    expect(typedInto("subtypes_text")).toBe("Dwarf");
+    await save();
+    await waitFor(() => expect(actions.updateCardAction).toHaveBeenCalledTimes(2));
+    expect(actions.updateCardAction.mock.calls[1][1] as Record<string, unknown>).toHaveProperty("printed_subtypes", null);
+  });
+
+  it("an EMBLEM's Subtype: the same read-only field, its fold opened by itself", async () => {
+    renderForm(
+      "edit",
+      savedCard({
+        title: "Kaito, Cunning Infiltrator",
+        card_type: "emblem",
+        supertype: null,
+        subtypes: ["Kaito"],
+        cost: null,
+        color_identity: [],
+        power: null,
+        toughness: null,
+        rarity: "common",
+        rules_text: "Whenever a player casts a spell, you create a 1/1 blue Ninja creature token.",
+        frame_style: { finish: "regular", template: "emblem" },
+      }),
+    );
+    const input = field("subtypes_text") as HTMLInputElement;
+    expect(input.readOnly).toBe(true);
+    await waitFor(() => expect(input.closest("details")?.open).toBe(true));
+    select("subtypes_text", 0, 5);
+    await pressItalic("subtypes_text");
+    expect(input.value).toBe("*Kaito*");
+    expect((await sentUpdate()).printed_subtypes).toBe("*Kaito*");
+  });
+
+  it("a REMIX of a card whose stored words are old-style (`goblin *wizard*`) opens WITH its styling: the twin is set as print sets it, with its words", () => {
+    renderForm(
+      "remix",
+      savedCard({
+        title: "urza's tower",
+        title_markup: "urza's *tower*",
+        subtypes: ["goblin", "wizard"],
+        printed_subtypes: "goblin *wizard*",
+      }),
+    );
+    expect(typedInto("subtypes_text")).toBe("Goblin, *Wizard*");
+    expect(typedInto("title")).toBe("urza\u2019s *tower* (remix)");
+  });
+
   it("a second part's Subtypes stay editable on an edit (they are sent with the part): styled there, its twin travels with it", async () => {
     renderForm(
       "edit",

@@ -93,46 +93,93 @@ export function withMarkupTwinsUpdate<T extends TwinFace & { back_face?: TwinFac
 // lib/creator/revise.ts), but their STYLING is display only — so an edit may
 // send `printed_subtypes`, the stars of the STORED words and nothing else.
 // The server holds it to that: a twin whose words (stripTextMarkup) are not
-// the stored subtypes', or one sent beside subtypes that change them, is
-// REFUSED with a typed field error — never stored as null (the maker asked
-// for italic words, and a save that quietly dropped them is a card they did
-// not make), and never a way to change the words: the plain `subtypes`
-// column is written by nothing here. Null (or a blank) takes the styling
-// off and is always accepted. A back face / second part is sent whole with
-// its subtypes (they are editable there), so its twin is judged against
-// the words it carries, as on a new card (backFaceTwins).
+// the stored subtypes', or one sent beside subtypes that differ from the
+// stored ones ITEM BY ITEM (a regroup — ["Time", "Lord Doctor"] for
+// ["Time Lord", "Doctor"] — joins to the same words), is REFUSED with a
+// typed field error — never stored as null (the maker asked for italic
+// words, and a save that quietly dropped them is a card they did not make),
+// and never a way to change the words: a twin's save leaves `subtypes` as
+// stored. Null (or a blank) takes the styling off and is always accepted.
+//
+// The words are compared as the database's CHECK reads them
+// (`cards_printed_subtypes_twin`, 0219: `array_to_string(subtypes, ' ')`,
+// nothing dropped, nothing trimmed). The app only ever stores trimmed,
+// non-empty subtypes (cardSubtypesBaseSchema) — for those `joined` is that
+// string exactly; a row written outside the app with a blank, padded or
+// null entry is refused in words that say so (no edit can fix it: the
+// subtypes are locked; a remix's are tidied).
+//
+// A back face / second part is sent whole with its subtypes (they are
+// editable there), so its twin is judged against the words it carries, as
+// on a new card (backFaceTwins).
 // ---------------------------------------------------------------------------
 
 export const SUBTYPES_WORDS_LOCKED_CODE = "SUBTYPES_WORDS_LOCKED";
 export const SUBTYPES_WORDS_LOCKED_MESSAGE =
   "An edit can set the subtypes' words in italic, never change them — they are the card's own. Reload the card and try again.";
+export const SUBTYPES_UNTIDY_MESSAGE =
+  "This card's subtypes were saved with a blank or space-padded entry, so an edit can't set them in italic. A remix of the card can.";
 
-/** Whether an edit's `printed_subtypes` restyles the STORED subtypes (its
- *  words exactly theirs) and sends no subtypes of its own. */
+/** Whether two subtype lists are the same, item by item. */
+function sameItems(a: readonly string[] | null | undefined, b: readonly string[] | null | undefined): boolean {
+  const x = a ?? [];
+  const y = b ?? [];
+  return x.length === y.length && x.every((item, i) => item === y[i]);
+}
+
+/** Whether every stored subtype is what the app writes: a non-empty,
+ *  trimmed text (so `joined` is the CHECK's `array_to_string` exactly). */
+function tidyItems(items: readonly (string | null)[] | null | undefined): boolean {
+  return (items ?? []).every((item) => typeof item === "string" && item !== "" && item === item.trim());
+}
+
+/** Whether an edit's `printed_subtypes` restyles the STORED subtypes: its
+ *  words exactly theirs, and no other subtypes sent (none, or the stored
+ *  ones item by item). Print typography leaves such a twin's characters
+ *  alone (lib/validation/print-typography.ts). */
 export function restylesStoredSubtypes(
   data: Pick<TwinFace, "subtypes" | "printed_subtypes">,
   stored: Pick<TwinFace, "subtypes">,
 ): boolean {
   return (
-    data.subtypes === undefined &&
+    (data.subtypes === undefined || sameItems(data.subtypes, stored.subtypes)) &&
     typeof data.printed_subtypes === "string" &&
     stripTextMarkup(data.printed_subtypes).trim() === joined(stored.subtypes).trim()
   );
 }
 
+/** Whether an edit's `title_markup` restyles the STORED title: the title
+ *  not renamed (unsent, or sent as stored) and the twin's words exactly
+ *  the stored title's. Print typography leaves such a twin's characters
+ *  alone — curling a quote of "Urza's *Tower*" under an unchanged
+ *  "Urza's Tower" made it the twin of other words, stored as null. */
+export function restylesStoredTitle(
+  data: { title?: string | null; title_markup?: string | null },
+  stored: { title?: string | null },
+): boolean {
+  if (typeof data.title_markup !== "string") return false;
+  const storedTitle = (stored.title ?? "").trim();
+  if (typeof data.title === "string" && data.title.trim() !== storedTitle) return false;
+  return stripTextMarkup(data.title_markup).trim() === storedTitle;
+}
+
 /** The refusal an edit's `printed_subtypes` meets, or null when the save may
  *  go on: none sent, a clear (null / blank), or the stars of the stored
- *  words — never a twin of other words, and never one beside subtypes that
- *  change them. */
+ *  words — never a twin of other words, never one beside subtypes that
+ *  differ item by item, never one over subtypes the CHECK reads otherwise. */
 export function printedSubtypesEditRefusal(
   data: Pick<TwinFace, "subtypes" | "printed_subtypes">,
-  stored: Pick<TwinFace, "subtypes">,
+  stored: { subtypes?: readonly (string | null)[] | null },
 ): string | null {
   const twin = data.printed_subtypes;
   if (twin === undefined || twin === null || twin.trim() === "") return null;
-  const storedWords = joined(stored.subtypes).trim();
-  if (data.subtypes !== undefined && joined(data.subtypes).trim() !== storedWords) return SUBTYPES_WORDS_LOCKED_MESSAGE;
-  return stripTextMarkup(twin).trim() === storedWords ? null : SUBTYPES_WORDS_LOCKED_MESSAGE;
+  if (!tidyItems(stored.subtypes)) return SUBTYPES_UNTIDY_MESSAGE;
+  if (data.subtypes !== undefined && !sameItems(data.subtypes, stored.subtypes as readonly string[] | null | undefined)) {
+    return SUBTYPES_WORDS_LOCKED_MESSAGE;
+  }
+  return stripTextMarkup(twin).trim() === joined(stored.subtypes as readonly string[] | null | undefined).trim()
+    ? null
+    : SUBTYPES_WORDS_LOCKED_MESSAGE;
 }
 
 // ---------------------------------------------------------------------------

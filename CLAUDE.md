@@ -2779,7 +2779,10 @@ Rules and gotchas:
   land converted through `printTypographyPatch`) and on the server in BOTH
   card actions: a new card whole, an EDIT only in the fields whose text the
   save changes (`withPrintTypographyUpdate` — a stored card never changes
-  where it wasn't edited; never a migration, bump or sweep). A character it
+  where it wasn't edited; never a migration, bump or sweep) — but never an
+  italic twin that only RESTYLES its column's stored words
+  (`restylesStoredTitle` / `restylesStoredSubtypes`: converted, it would
+  style other words; a patch's twins convert WITH their words). A character it
   may introduce is listed in `PRINT_TYPOGRAPHY_CHARACTERS` and must have INK
   in every face that draws that field (a test reads the font files) — so no
   U+2212: MPlantin's is an EMPTY glyph, rules text sets it as a hyphen. A new
@@ -2894,7 +2897,9 @@ Rules and gotchas:
   never the words, an edit sends `printed_subtypes` only when the styling
   changed, and the update action takes it ONLY as the stars of the STORED
   subtypes (`printedSubtypesEditRefusal`: else the typed field error
-  `SUBTYPES_WORDS_LOCKED`; `subtypes` is never written there); the I button
+  `SUBTYPES_WORDS_LOCKED` — a twin beside `subtypes` that differ from the
+  stored ones ITEM BY ITEM too, so a twin's save never changes the array;
+  the server never locked `subtypes` otherwise); the I button
   (`markup-button.tsx`: NAMED for its field — "Italic, Title", "Italic,
   Rules text", flavour's "Upright, Flavor text" — aria-keyshortcuts, the
   field's focus kept; a keyboard press

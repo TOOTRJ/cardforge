@@ -159,6 +159,52 @@ describe("Card details draws the italic words", () => {
     expect(typeCell(part)).toContain('<em class="italic">Arcane</em>');
     expect(part).toContain('<em class="italic"><span><span>permanent</span></span></em>');
   });
+
+  it("a 0219-flagged two-part card: its second part's stars print as typed too", () => {
+    const out = html({
+      title: "Fire",
+      card_type: "instant",
+      supertype: null,
+      subtypes: [],
+      power: null,
+      toughness: null,
+      rules_text: "Fire deals 2 damage.",
+      frame_style: { template: "split", markup: "literal" },
+      back_face: { title: "Ice", card_type: "instant", cost: "{1}{U}", subtypes: [], rules_text: "Tap target *permanent*." },
+    });
+    const part = block(out, "card-second-part");
+    expect(part).not.toContain("<em");
+    expect(text(part)).toContain("Tap target *permanent*.");
+  });
+
+  it("a transform card's BACK face: its own name's twin, its type line and its rules' spans", () => {
+    const out = html({
+      title: "Village Elder",
+      cost: "{1}{G}",
+      subtypes: ["Human", "Werewolf"],
+      supertype: null,
+      color_identity: ["green"],
+      frame_style: { template: "m15dfcfront", finish: "regular" },
+      back_face: {
+        title: "Elder Wolf",
+        title_markup: "Elder *Wolf*",
+        cost: null,
+        card_type: "creature",
+        supertype: null,
+        subtypes: ["Wolf"],
+        printed_subtypes: "*Wolf*",
+        rules_text: "*Trample*",
+        power: "4",
+        toughness: "4",
+        frame_style: { template: "m15dfcback" },
+        color_identity: ["green"],
+      },
+    });
+    const back = block(out, "card-back-details");
+    expect(nameCell(back)).toContain('<span>Elder </span><em class="italic">Wolf</em>');
+    expect(typeCell(back)).toContain('<em class="italic">Wolf</em>');
+    expect(back).toContain('<em class="italic"><span><span>Trample</span></span></em>');
+  });
 });
 
 describe("plain text stays plain", () => {
