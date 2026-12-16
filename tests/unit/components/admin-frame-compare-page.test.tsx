@@ -156,7 +156,7 @@ describe("/admin/frame-compare — the reference lookup", () => {
   it("renders the printing when the lookup answers", async () => {
     payloads.build.mockResolvedValue({ preview: { title: "From Scryfall" }, scanUrl: SCAN });
     await renderPage({ template: "m15", color: "w" });
-    expect(payloads.build).toHaveBeenCalledWith(REFERENCE.scryfallId, "m15", "front");
+    expect(payloads.build).toHaveBeenCalledWith(REFERENCE.scryfallId, "m15", "front", expect.any(String));
     expect(screen.getByText(new RegExp(`^Reference: ${REFERENCE.name}`))).toBeTruthy();
     const compare = screen.getByTestId("frame-compare");
     expect(compare.textContent).toBe("From Scryfall");
@@ -191,7 +191,7 @@ describe("/admin/frame-compare — the reference lookup", () => {
       ],
     ]);
     await renderPage({ template: "split", color: "m" });
-    expect(payloads.build).toHaveBeenCalledWith(alternate.scryfallId, "split", "front");
+    expect(payloads.build).toHaveBeenCalledWith(alternate.scryfallId, "split", "front", expect.any(String));
     const line = screen.getByText(/^Reference: Collision \/\/ Colossus \(RNA\) — admin-pinned\./);
     expect(line.textContent).toContain("Compare the RIM and BARS of the gold half only — Colossus");
   });
@@ -279,7 +279,7 @@ describe("/admin/frame-compare — the face compared (TODO 5.0b)", () => {
       hasBackScan: false,
     });
     await renderPage({ template: "m15", color: "w" });
-    expect(payloads.build).toHaveBeenCalledWith(REFERENCE.scryfallId, "m15", "front");
+    expect(payloads.build).toHaveBeenCalledWith(REFERENCE.scryfallId, "m15", "front", expect.any(String));
     expect(screen.queryByTestId("face-switcher")).toBeNull();
     expect(screen.getByTestId("frame-compare").dataset.face).toBe("front");
     expect(screen.getByText(`Reference: ${REFERENCE.name} (${REFERENCE.set.toUpperCase()}).`)).toBeTruthy();
@@ -294,7 +294,7 @@ describe("/admin/frame-compare — the face compared (TODO 5.0b)", () => {
       hasBackScan: true,
     });
     await renderPage({ template: "m15", color: "w", face: "back" });
-    expect(payloads.build).toHaveBeenCalledWith(REFERENCE.scryfallId, "m15", "back");
+    expect(payloads.build).toHaveBeenCalledWith(REFERENCE.scryfallId, "m15", "back", expect.any(String));
     const compare = screen.getByTestId("frame-compare");
     expect(compare.textContent).toBe("Avacyn, the Purifier");
     expect(compare.dataset.scan).toBe(BACK_SCAN);
@@ -351,7 +351,7 @@ describe("/admin/frame-compare — the face compared (TODO 5.0b)", () => {
   it("a value that names no face is the front", async () => {
     payloads.build.mockResolvedValue({ preview: { title: "x" }, scanUrl: SCAN, face: "front", faceName: null, hasBackScan: false });
     await renderPage({ template: "m15", color: "w", face: "sideways" });
-    expect(payloads.build).toHaveBeenCalledWith(REFERENCE.scryfallId, "m15", "front");
+    expect(payloads.build).toHaveBeenCalledWith(REFERENCE.scryfallId, "m15", "front", expect.any(String));
   });
 
   it("the walk link carries the registry alternate on screen (?ref=) and the face, so the walk seeds from the SAME printing", async () => {
@@ -369,7 +369,7 @@ describe("/admin/frame-compare — the face compared (TODO 5.0b)", () => {
       hasBackScan: true,
     });
     await renderPage({ template: "extendedart", color: "w", ref: glyphbridge.scryfallId, face: "back" });
-    expect(payloads.build).toHaveBeenCalledWith(glyphbridge.scryfallId, "extendedart", "back");
+    expect(payloads.build).toHaveBeenCalledWith(glyphbridge.scryfallId, "extendedart", "back", expect.any(String));
     const walk = screen.getByText(/^Walk the stepper on extendedart\/w \(back face\)/).closest("a");
     const href = new URL(walk!.getAttribute("href")!, "https://pipglyph.test");
     expect(href.pathname).toBe("/create");
@@ -639,7 +639,7 @@ describe("/admin/frame-compare — the page and the Score button are handed ONE 
     const grub = crownReferenceFor("m15dfcback", "r");
     expect(`${grub?.set} #${grub?.collectorNumber}`).toBe("ecl #105");
     await renderPage({ template: "m15dfcback", color: "r", legendary: "1" });
-    expect(payloads.build).toHaveBeenCalledWith(grub!.scryfallId, "m15dfcback", "back");
+    expect(payloads.build).toHaveBeenCalledWith(grub!.scryfallId, "m15dfcback", "back", expect.any(String));
     const back = compare.preview as CardPreviewData;
     expect(back.title).toBe("Grub, Notorious Auntie");
     expect(back.frameStyle).toMatchObject({ template: "m15dfcback", crown: true });

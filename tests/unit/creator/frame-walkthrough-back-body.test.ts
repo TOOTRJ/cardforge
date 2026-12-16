@@ -55,7 +55,8 @@ describe("a back body's walk", () => {
       },
     };
     const walk = await buildFrameWalkthrough({ template: "m15artifact", color: "w", seed: "reference", face: "front" });
-    expect(state.lookups).toEqual([{ id: reference.scryfallId, template: "m15artifact", face: undefined }]);
+    // (The front payload, named — and the row's key travels with it, TODO 4.86.)
+    expect(state.lookups).toEqual([{ id: reference.scryfallId, template: "m15artifact", face: "front" }]);
     expect(walk).toMatchObject({
       template: "m15artifact",
       cardTemplate: "m15dfcfront",

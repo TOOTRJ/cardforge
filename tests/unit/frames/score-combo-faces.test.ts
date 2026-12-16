@@ -92,7 +92,7 @@ describe("which face is scored", () => {
       state.payload.mockClear();
       state.fetchScan.mockClear();
       const result = await scoreFrameCombo({ template: "m15artifact", color: "w", face });
-      expect(state.payload).toHaveBeenCalledWith(reference.scryfallId, "m15artifact", "back");
+      expect(state.payload).toHaveBeenCalledWith(reference.scryfallId, "m15artifact", "back", expect.any(String));
       expect(state.fetchScan).toHaveBeenCalledWith(SCAN_URL("back"));
       expect(result).toMatchObject({ ok: true, referenceId: reference.scryfallId, face: "back" });
     }
@@ -101,11 +101,11 @@ describe("which face is scored", () => {
   it("any other template scores the face the view shows: the front by default, the back on request", async () => {
     const reference = FRAME_REFERENCES.m15.w!;
     const front = await scoreFrameCombo({ template: "m15", color: "w" });
-    expect(state.payload).toHaveBeenLastCalledWith(reference.scryfallId, "m15", "front");
+    expect(state.payload).toHaveBeenLastCalledWith(reference.scryfallId, "m15", "front", expect.any(String));
     expect(front).toMatchObject({ ok: true, face: "front" });
 
     const back = await scoreFrameCombo({ template: "m15", color: "w", face: "back" });
-    expect(state.payload).toHaveBeenLastCalledWith(reference.scryfallId, "m15", "back");
+    expect(state.payload).toHaveBeenLastCalledWith(reference.scryfallId, "m15", "back", expect.any(String));
     expect(state.fetchScan).toHaveBeenLastCalledWith(SCAN_URL("back"));
     expect(back).toMatchObject({ ok: true, face: "back" });
   });

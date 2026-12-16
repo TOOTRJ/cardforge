@@ -119,7 +119,7 @@ describe("the tick on a front template", () => {
 
     // The real scoreFrameCombo asked the payload builder for the FRONT.
     expect(state.payload).toHaveBeenCalledTimes(1);
-    expect(state.payload).toHaveBeenCalledWith(REF, "m15", "front");
+    expect(state.payload).toHaveBeenCalledWith(REF, "m15", "front", expect.any(String));
 
     const upsert = payloadOf(stub.forTable("frame_reviews")[0].calls, "upsert") as Record<string, unknown>;
     expect(Object.keys(upsert).some((key) => /face/i.test(key))).toBe(false);
@@ -139,7 +139,7 @@ describe("the sign-off's score record", () => {
     const stub = db();
     const result = await scoreAndRecordCombo({ template: "m15", colorKey: "w", actorId: ADMIN, referenceId: REF });
     expect(result).toMatchObject({ ok: true, overall: 7.5, referenceId: REF });
-    expect(state.payload).toHaveBeenCalledWith(REF, "m15", "front");
+    expect(state.payload).toHaveBeenCalledWith(REF, "m15", "front", expect.any(String));
     const event = payloadOf(stub.forTable("frame_review_events")[0].calls, "insert") as Record<string, unknown>;
     expect(event).toMatchObject({ action: "score", reference_scryfall_id: REF });
     expect(Object.keys(event).some((key) => /face/i.test(key))).toBe(false);
