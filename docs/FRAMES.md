@@ -6456,6 +6456,149 @@ printing). The AI is taught them with the plain frames (PR 4, above):
 (`classText`), offered in one colour each, and a new AI Class / Case starts
 on them where verified.
 
+### The dungeon card (4.86)
+
+A dungeon (CR 309: Adventures in the Forgotten Realms 2021, Commander Legends:
+Battle for Baldur's Gate 2022) is a nontraditional card — never in a deck,
+no cost, colour, P/T or rarity, no type line printed — whose whole face is a
+MAP of rooms. Owner decisions 2026-12-16 (Q1–Q12, TODO 4.86); PR 1 builds the
+card, its frame and the automatic map.
+
+**Data.** `cards.card_type = 'dungeon'` (migration 0220), the `dungeon`
+kind (its own chip; exclusive: the `dungeon` template dresses it alone and
+it wears nothing else — `TREATMENT_KINDS`, `EXCLUSIVE_KINDS`), saved
+colourless with no cost, supertype, printed types or stats
+(`withEmblemShape`, the emblem's fixed fields) and common with the rarity
+chips hidden. The ROOMS are the ONE `rules_text`, in Scryfall's Oracle shape,
+one line per room in reading order:
+
+```
+Cave Entrance — Scry 1. (Leads to: Goblin Lair, Mine Tunnels)
+…
+Temple of Dumathoin — Draw a card.
+```
+
+`lib/cards/dungeon.ts` is the grammar and the map — parse, serialize (the
+room editor's seam, PR 2) and `dungeonMap`: each room's LEVEL is the longest
+path from the first room (links lead to a room listed LATER, so text order is
+topological), a room whose every way out skips a level STRETCHES down to the
+row above its nearest child (Oubliette), a row's own rooms share its free
+cells in text order (16 · 8 + 8 · 5 + 6 + 5 · 4 × 4 — `dungeonSplitCells`; a
+room stretching into it keeps its columns), and a door sits on the wall under
+its room's last row, centred on the two rooms' common columns (print's rule:
+Lost Mine's doors at 4 / 12, 2.5 / 6.5 / 9.5 / 13.5, 2.5 / 8 / 13.5 cells).
+Its problems are typed (`DungeonProblem`, worded by `dungeonProblemMessage`):
+the first room is the start and every other needs a way in; the last is the
+end and every other needs a way out; a link names a later room by its name
+(unique, case and print's quotes aside); one level down or a skip of one,
+never both from a room; the **door rule** — two rooms a link joins share at
+least **2 cells** (160 px) of wall: print's doorway is 156 px, narrowed on a
+2-cell overlap to what leaves a 10 px wall end each side, never under 96 px
+(the ▽ and 20 px of floor either side); and the caps. The creator lists the
+problems under the field and a new or edited save waits for the first;
+the map is drawn whatever they are.
+
+**The caps**, measured at the rules layout's floor (42 px, 5 pt) with
+print's own room text (the four official dungeons' 30 rooms cycled, every
+window of them — `tests/unit/cards/dungeon-layout.test.ts`): **4 rooms a
+level** (a 4-room level holds every window; a 5-room level's 3-cell rooms are
+a 182 px column and print's "battlefield." / "graveyard." / "deathtouch."
+are 189–218 px at the floor — 4 of 30 windows fit); **8 levels** (eight
+one-room levels hold every window, nine 20 of 30); **12 rooms** (every
+12-room shape of up to eight levels holds print's text from its first room;
+fourteen rooms hold under a fifth of the windows).
+
+**The layout** (`lib/cards/dungeon-layout.ts`, owner Q3 / Q7): ONE size for
+every room's effect, the ladder from `RULES_SIZE_PX.dungeon` (62 px — AFR's
+≈ 61) down to the floor, the largest at which every effect fits its column at
+both bake targets and every row its text; the names in Beleren Bold at 1.16 ×
+that (print's ≈ 71 over ≈ 61, ≤ 72 px), broken on words at the stat fit's own
+measure; each row its tallest room's text and air (≥ 160 px, a stretched
+room's text shared by its rows), the rest of the 1520 px map shared equally.
+Past the floor the rows share the map by their text and the layout says
+`clipped`: the creator's "too much text" note — nothing is blocked (every
+frame's overflow policy). The map is drawn through the station's drawing
+contract: the walls, doorways and ▽ arrows are ONE inline SVG over the whole
+card (`lib/cards/dungeon-art.ts`: the same `data:` URL in the preview, the
+bake and both finish masks; fills only — walls 26 px across a grid line, the
+outer wall 40 px across the map's edge with its entry and exit gaps, the ▽
+56 × 30 white in a 3 px keyline, each tone's stone), each name line a value
+in the display face (one run with no-break spaces: Satori starts a word after
+a space at the unkerned advances before it), each effect a centred rules box.
+Every room box, text box and name line is even in HD px. The walls' SVG is
+NOT all even: an inner wall sits centred on a grid line (110 + 80k ± 13, so
+a vertical wall's edges are odd) and its keyline and edge stripes are
+print's 3 px — at the 750 px bake those edges fall on half pixels and are
+anti-aliased, identically in both renderers (the same `data:` URL; preview
+parity holds). Making them even would move print's measured widths.
+
+**`~` / CARDNAME** (TODO 6.2) names the card in a room's drawn name and
+effect only: the map — rooms, links, levels, doors and its problems — is read
+ONCE from the text as typed (`withSelfNames` leaves a dungeon's text alone;
+`dungeonLayout` substitutes per room), so a title with a comma or a bracket,
+or a room called what the card is, never changes it. The creator's notes,
+the save's check and both renderers read that one parse.
+
+**The frame.** `dungeon/<c u g b>`: Card Conjurer's dungeon pack (pinned
+commit; its neutral `b.png` — the dark pill and black bands are print's —
+for every tone), its stone toned onto each print by a per-channel gain down
+the card (`scripts/lib/dungeon-2021.mjs` `STONE_ANCHORS`: print's median ÷
+the pack's at 74 / 251 / 400 / 800 / 1200 / 1600 / 1740 / 1875 px) and its
+grid's darkness onto print's (`GRID_ALPHA`); `dungeon/floor/<c u g b>`: the
+pack's floor cut to the art slot (108–1392 × 287–1811) and toned onto each
+print's floor. Built by `scripts/build-dungeon-frames.mjs` into
+`.frames-build/`, bucket only. **The tone** is frame data,
+`frame_style.dungeonTone` (absent = stone): stone `c`, slate `u`, moss `g`,
+amethyst `b` (`DUNGEON_TONE_KEY`) — the colour keys `frame_reviews` already
+allows, so the owner ticks `dungeon/<key>` per tone; stone is the key a
+colourless card resolves to on its own. `frameMasterKey` paints the tone's
+master and `frameGateColors` gates the card in it (`dungeonMasterKey`,
+`dungeonGateColors`); the card itself stays colourless. An edit may change
+the tone (`frame_anatomy.dungeonTone`), gated as a colour change is.
+
+**The picture** (owner Q6): with none, the art slot paints the tone's floor
+(`FrameProfile.dungeon.floorPathTemplate`, preloaded by
+`frameAssetPathsFor`); the maker's own picture replaces it under the master's
+grid, the rooms washed light behind their text (the SVG's washes), and only
+then is the artist credited — bottom left in the black border, where print's
+collector line starts (`footer.noArtist: "omit"`; the © slot at the right,
+where print's "™ & ©" ends: the mark and a clean download's footer text).
+A foil dungeon's sheen is masked by the frame alone (the floor is not in the
+foil art layers — a known limit). The floor IS the card's picture for "no
+artwork → no gallery" (`frontHasPicture`, `lib/cards/card-picture.ts`: the
+creator's save needs, the submit, both card actions, the stored pre-flight
+of bulk publish): a floor-only dungeon may be public.
+
+**The rows** (the compare tool, the sign-off's side-by-side, the
+walkthrough) draw each key's stone: `buildFrameComparePayload` takes the
+row's key and `withDungeonRowTone` (`lib/cards/dungeon-row.ts`) sets the
+tone; `sampleFramePreview` has a dungeon of PipGlyph's own rooms on the
+row's tone; the walkthrough sets `frame_style.dungeonTone` from its key.
+
+**On the server**: the kind gate refuses a dungeon on every other frame,
+layout frames included (the emblem's rule, `frameKindGateError`); both card
+actions check the rooms' rules and caps on a new or changed text
+(`dungeonTextError`, a `rules_text` field error; an untouched edit is never
+asked); an edit never turns a card in a deck into a dungeon (typed
+`DUNGEON_NOT_IN_DECKS`, and 0220's `cards_guard_dungeon_in_deck` for every
+deck); Re-art never paints one.
+
+**The title** is white Beleren small caps (capitals 86 px, lower-case at
+0.77: CLB #20's 61 / 47 px) centred in the pill; no type line, cost, set
+symbol or P/T is printed; no text alignment is offered.
+
+**No AI in v1** (Q10): a dungeon is neither a design type nor in the output
+enum (`AI_CARD_TYPES`), the creator shows no AI on one and the jobs route
+refuses a fill of one. **Not in decks in v1** (Q9): ONE rule,
+`cardCanJoinDeck` (`lib/decks/deck-joinable.ts`) — every surface that offers
+a deck hides it for a dungeon, every server path refuses it typed
+`DUNGEON_NOT_IN_DECKS`, and migration 0220's `deck_cards_guard_dungeon`
+refuses a dungeon's id on `deck_cards` for every role. PR 5 lists a deck's
+dungeons beside its tokens: it lifts the helper and drops that trigger.
+**Imports** are PR 3; the Undercity entry line
+and one-line rooms PR 4. An addition: a new template, no stored card — no
+layout bump, no sweep.
+
 ### The mutate frame (4.7's mutate)
 
 TODO 4.7's mutate (owner answers 1–13, 2026-12-04; research in

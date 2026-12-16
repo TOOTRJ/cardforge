@@ -150,7 +150,8 @@
   { "template": "m15pwmdfcback", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows"], "reason": "TODO 5.13c: a NEW template — the MODAL walker BACK body (the published m15pw masters, their bars darkened as the modal back darkens its own, with the published m15mdfcback housing and light strip grafted in): m15pw's walker anatomy on a modal back; never a card's own template. An addition: no stored card sits on it." },
   { "template": "m15pwtall", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows"], "reason": "TODO 4.7's tall walker (4.7-tall of the double-faced walker plan, owner 2026-12-09): a NEW template — the bordered planeswalker's TALL box (Card Conjurer 'Tall', frames bucket only): m15pw's profile with the type bar and the box's top 138 px higher — the walker's capabilities. The Planeswalker kind's alone; m15pw's row twin (WALKER_ROW_TWINS: the rows pick it, never a pick of its own). An addition: no stored card sits on it." },
   { "template": "extendedartubvehicle", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.25 follow-up (2026-12-10): a NEW template — the extended-art Universes Beyond Vehicle (Card Conjurer's Universes Beyond extended pack's 'Vehicle Frame' under extendedartub's bars, m15ubvehicle's brown P/T plate with white digits): extendedartub's slots, so it draws a P/T. An addition: no stored card sits on it; a card wears it only by its maker's pick or an import." },
-  { "template": "extendedartvehicle", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.5f (2026-12-10): a NEW template — the extended-art Vehicle in the regular dress (Card Conjurer's extended pack's 'Vehicle Frame' under extendedart's bars, m15vehicle's brown P/T plate with white digits): extendedart's slots, so it draws a P/T. An addition: no stored card sits on it; a card wears it only by its maker's pick or an import." }
+  { "template": "extendedartvehicle", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.5f (2026-12-10): a NEW template — the extended-art Vehicle in the regular dress (Card Conjurer's extended pack's 'Vehicle Frame' under extendedart's bars, m15vehicle's brown P/T plate with white digits): extendedart's slots, so it draws a P/T. An addition: no stored card sits on it; a card wears it only by its maker's pick or an import." },
+  { "template": "dungeon", "change": "new-template", "capabilities": [], "reason": "TODO 4.86 (2026-12-16): a NEW template — the dungeon card (AFR 2021, CLB 2022): the whole card a map, its rooms laid out from the rules text (FrameProfile.dungeon); no P/T, loyalty, defense, chapters or second face. The dungeon kind's alone (TREATMENT_KINDS + EXCLUSIVE_KINDS). An addition: no stored card sits on it." }
  ],
  "capabilities": {
   "m15": ["pt"],
@@ -242,6 +243,7 @@
   "m15mutate": ["pt"],
   "prototype": ["pt", "prototype"],
   "room": ["landscape", "secondFace"],
+  "dungeon": [],
   "class": [],
   "case": [],
   "classnyx": [],

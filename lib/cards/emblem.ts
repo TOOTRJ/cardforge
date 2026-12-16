@@ -39,10 +39,21 @@ type EmblemShaped = {
   defense?: string | null;
 };
 
-/** A create payload with an emblem's fixed fields enforced (unchanged for
- *  any other card type). */
+/** The card types whose fixed fields are an emblem's: the emblem (CR 114)
+ *  and the DUNGEON (TODO 4.86; CR 202.1b / 309: a nontraditional card with
+ *  no colour, mana cost, supertype or P/T — its tone is frame data,
+ *  FrameStyle.dungeonTone, never its colour). */
+const FIXED_SHAPE_TYPES: ReadonlySet<string> = new Set(["emblem", "dungeon"]);
+
+/** True when a card of this type stores the emblem's fixed fields. */
+export function hasEmblemShape(cardType: string | null | undefined): boolean {
+  return typeof cardType === "string" && FIXED_SHAPE_TYPES.has(cardType);
+}
+
+/** A create payload with an emblem's (or a dungeon's) fixed fields enforced
+ *  (unchanged for any other card type). */
 export function withEmblemShape<T extends EmblemShaped>(data: T): T {
-  if (data.card_type !== "emblem") return data;
+  if (!hasEmblemShape(data.card_type)) return data;
   return { ...data, ...EMBLEM_FIXED_FIELDS, color_identity: [...EMBLEM_FIXED_FIELDS.color_identity] };
 }
 
@@ -58,8 +69,8 @@ export function withEmblemUpdateShape<T extends EmblemShaped>(
   storedCardType: string | null | undefined,
 ): T {
   const cardType = data.card_type !== undefined ? data.card_type : storedCardType;
-  if (cardType !== "emblem") return data;
-  const becoming = data.card_type === "emblem" && storedCardType !== "emblem";
+  if (!hasEmblemShape(cardType)) return data;
+  const becoming = hasEmblemShape(data.card_type) && data.card_type !== storedCardType;
   const out: EmblemShaped = { ...data };
   for (const key of Object.keys(EMBLEM_FIXED_FIELDS) as EmblemFixedKey[]) {
     if (!becoming && data[key] === undefined) continue;
@@ -75,7 +86,8 @@ export function withEmblemUpdateShape<T extends EmblemShaped>(
  * Card details and its JSON-LD (caption, keywords) leave the rarity out.
  */
 export function cardTypeHasRarity(cardType: string | null | undefined): boolean {
-  return cardType !== "emblem";
+  // …nor has a dungeon (TODO 4.86: its "common" is stored, never printed).
+  return cardType !== "emblem" && cardType !== "dungeon";
 }
 
 /** The faces a card's page name may join (TODO 5.3): the card's FRONT
@@ -117,6 +129,9 @@ export function cardPageName(
 }
 
 function emblemPageName(title: string | null | undefined, cardType: string | null | undefined): string {
+  // A dungeon (TODO 4.86) goes by its own name, as Scryfall names one ("Lost
+  // Mine of Phandelver"); one with no name yet is "Dungeon".
+  if (cardType === "dungeon") return (title ?? "").trim().replace(/\s+/g, " ") || "Dungeon";
   if (cardType !== "emblem") return title ?? "";
   const name = (title ?? "").trim().replace(/\s+/g, " ");
   if (!name) return "Emblem";

@@ -5616,6 +5616,70 @@
       "m": null
     }
   },
+  "dungeon": {
+    "note": "The dungeon (TODO 4.86): one frame in print's four stones, keyed by tone (frame_style.dungeonTone) — c Stone (Lost Mine of Phandelver), u Slate (Dungeon of the Mad Mage), g Moss (Tomb of Annihilation), b Amethyst (Undercity, its FRONT face). A dungeon is colourless: w, r and m have no master. Compare the stone surround, the title pill and the floor's tone; the map (walls, doorways, arrows, room text) is laid out from the rules text, so compare a dungeon whose rooms are the reference's Oracle text. Undercity's entry line (its reminder band) is PR 4.",
+    "colors": {
+      "w": null,
+      "u": [
+        {
+          "name": "Dungeon of the Mad Mage",
+          "set": "tafr",
+          "scryfallId": "6f509dbe-6ec7-4438-ab36-e20be46c9922",
+          "curated": true
+        },
+        {
+          "name": "Dungeon of the Mad Mage",
+          "set": "oafr",
+          "scryfallId": "0202cf00-cbdd-499f-809d-cb0b8c085550",
+          "tier": 2
+        }
+      ],
+      "b": [
+        {
+          "name": "Undercity",
+          "set": "tclb",
+          "scryfallId": "2c65185b-6cf0-451d-985e-56aa45d9a57d",
+          "curated": true
+        },
+        {
+          "name": "Undercity",
+          "set": "oclb",
+          "scryfallId": "d34a7671-3c47-4172-ace5-a77e6633c1e9",
+          "tier": 2
+        }
+      ],
+      "r": null,
+      "g": [
+        {
+          "name": "Tomb of Annihilation",
+          "set": "tafr",
+          "scryfallId": "70b284bd-7a8f-4b60-8238-f746bdc5b236",
+          "curated": true
+        },
+        {
+          "name": "Tomb of Annihilation",
+          "set": "oafr",
+          "scryfallId": "cd019600-9c91-4a23-a337-c50237aa2950",
+          "tier": 2
+        }
+      ],
+      "c": [
+        {
+          "name": "Lost Mine of Phandelver",
+          "set": "tafr",
+          "scryfallId": "59b11ff8-f118-4978-87dd-509dc0c8c932",
+          "curated": true
+        },
+        {
+          "name": "Lost Mine of Phandelver",
+          "set": "oafr",
+          "scryfallId": "1a9f4382-38fc-4fc7-b177-dc6e643738c2",
+          "tier": 2
+        }
+      ],
+      "m": null
+    }
+  },
   "flip": {
     "note": "Two M15-frame flip printings exist, both 2015-frame reprints of Champions of Kamigawa cards: C18 #134 Budoka Gardener (green) and CM2 #71 Nezumi Graverobber (black) — the references for flip/g and flip/b (TODO 4.21a; every other printed flip is a 2003-frame Kamigawa card, listed as sample content with the era warning). flip/c (CC’s see-through colourless frame) and flip/m have no printing and stay unverified until one appears (owner decision 2026-09-29).",
     "colors": {

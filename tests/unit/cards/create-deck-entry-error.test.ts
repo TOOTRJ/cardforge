@@ -29,7 +29,7 @@ vi.mock("@/lib/supabase/server", () => ({
   getCurrentProfile: async () => ({ id: USER, is_admin: false }),
 }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({}), isAdminConfigured: () => false }));
-vi.mock("@/lib/cards/frame-reviews", () => ({ getVerifiedFrameKeys: async () => ["m15/r"] }));
+vi.mock("@/lib/cards/frame-reviews", () => ({ getVerifiedFrameKeys: async () => ["m15/r", "dungeon/c"] }));
 vi.mock("@/lib/cards/queries", () => ({
   getCardById: async () => null,
   isSlugTakenForCurrentUser: async () => false,
@@ -56,6 +56,7 @@ vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 import { createCardAction } from "@/lib/cards/actions";
+import { DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE } from "@/lib/decks/deck-joinable";
 
 function db() {
   const stub = chainClient((table): ChainAnswer =>
@@ -109,5 +110,24 @@ describe("createCardAction — the deck that didn't take the card", () => {
     expect(await createCardAction(payload({ deck_id: DECK }))).toEqual({ ok: true, cardId: CARD, slug: "bolt" });
     expect(await createCardAction(payload())).toEqual({ ok: true, cardId: CARD, slug: "bolt" });
     expect(state.deckCalls).toBe(1);
+  });
+});
+
+// A dungeon never joins a deck in v1 (TODO 4.86, owner decision Q9;
+// lib/decks/deck-joinable.ts): a save naming a deck is refused before the
+// deck is touched — the card IS saved, the result says why, typed.
+describe("createCardAction — a dungeon and a deck", () => {
+  const ROOMS = "Gate — Scry 1. (Leads to: Vault)\nVault — Draw a card.";
+  it("names the refusal and never calls the deck", async () => {
+    const result = await createCardAction(
+      payload({ title: "The Vault", card_type: "dungeon", color_identity: ["colorless"], frame_style: { template: "dungeon" }, rules_text: ROOMS, deck_id: DECK }),
+    );
+    expect(result).toMatchObject({ ok: true, deckEntryError: DUNGEON_NOT_IN_DECKS_MESSAGE, deckEntryErrorCode: DUNGEON_NOT_IN_DECKS });
+    expect(state.deckCalls).toBe(0);
+  });
+  it("carries the database's typed refusal through", async () => {
+    state.deckAnswer = { ok: false, error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS };
+    const result = await createCardAction(payload({ deck_id: DECK }));
+    expect(result).toMatchObject({ ok: true, deckEntryError: DUNGEON_NOT_IN_DECKS_MESSAGE, deckEntryErrorCode: DUNGEON_NOT_IN_DECKS });
   });
 });

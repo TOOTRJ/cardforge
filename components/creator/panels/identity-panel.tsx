@@ -34,6 +34,10 @@ type IdentityPanelProps = {
    *  an emblem has no supertype — only the optional subtype ("Emblem —
    *  Kaito", the 2014–19 and AFR style) is offered. */
   emblem?: boolean;
+  /** The dungeon kind (TODO 4.86): its name prints in the title pill; a
+   *  dungeon prints no type line, so no Types or subtype field is offered
+   *  (and no nickname: the pill holds the name alone). */
+  dungeon?: boolean;
   /** Whether the card's frame prints the nickname plate (TODO 6.3,
    *  lib/cards/nickname.ts frameDrawsNickname): the field's helper says
    *  where the nickname goes, or that this frame prints none. */
@@ -56,6 +60,7 @@ export function IdentityPanel({
   revise = false,
   token = false,
   emblem = false,
+  dungeon = false,
   nicknamePrinted = false,
   nicknamePlateSwitch = null,
   layoutTypes = null,
@@ -88,12 +93,14 @@ export function IdentityPanel({
         helper={
           emblem
             ? "The planeswalker the emblem comes from — its name prints in the title bar."
-            : "The card's name. It also becomes the card's web address."
+            : dungeon
+              ? "The dungeon's name — it prints in the title bar, in small capitals. It also becomes the card's web address."
+              : "The card's name. It also becomes the card's web address."
         }
         error={errors.title?.message}
         paths={{ text: "title", twin: "title_markup" }}
         kind="name"
-        placeholder={emblem ? "Kaito, Cunning Infiltrator" : "Emberbound Wyrm"}
+        placeholder={emblem ? "Kaito, Cunning Infiltrator" : dungeon ? "The Drowned Archive" : "Emberbound Wyrm"}
         className={inputClass(Boolean(errors.title))}
       />
 
@@ -101,7 +108,7 @@ export function IdentityPanel({
           with the card's own name in small type under it, as Universes
           Beyond printings do. Folded away until it holds a value — never on
           an emblem, which prints its walker's name. */}
-      {emblem ? null : (
+      {emblem || dungeon ? null : (
         <MoreOptions
           summary="More options — nickname"
           openWhen={Boolean(errors.nickname)}
@@ -168,7 +175,7 @@ export function IdentityPanel({
           optional subtype is offered. On an edit or a remix the card's type
           words and subtypes are locked (LockedSummary): the field then
           changes the PRINTED words alone. */}
-      {emblem ? (
+      {dungeon ? null : emblem ? (
         revise && !lockedSubtypes ? null : (
         <MoreOptions
           summary="More options — subtype"

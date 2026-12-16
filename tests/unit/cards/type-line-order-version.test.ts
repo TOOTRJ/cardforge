@@ -112,7 +112,9 @@ describe(`v${V} — the type line in its printed order + a land creature's P/T (
 
   it("the scope is exactly the faces whose printed line or P/T changes — every card type × supertype", () => {
     let changed = 0;
-    for (const cardType of CARD_TYPE_VALUES) {
+    // (A card type added after v50 — TODO 4.86's dungeon, migration 0220 —
+    // had no stored card for the frozen scope to judge.)
+    for (const cardType of CARD_TYPE_VALUES.filter((type) => type !== "dungeon")) {
       for (const supertype of SUPERTYPES) {
         for (const subtypes of [[], ["Forest", "Dryad"], ["Vehicle"]]) {
           for (const power of [null, "1"]) {

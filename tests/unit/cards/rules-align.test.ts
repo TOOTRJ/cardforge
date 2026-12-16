@@ -111,7 +111,9 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       // …or the Class and Case frames' columns (TODO 4.5e), which opt out.
       // …and the mutate frame's band and box (TODO 4.7's mutate), and the
       // Prototype frame's band over its box (TODO 4.7).
-      expect(Boolean(p.chapters || p.loyaltyRows || p.textless || p.tiers || p.levels || p.classText || p.mutate || p.prototype), t).toBe(true);
+      // …and the dungeon's map (TODO 4.86): its rooms centred by its own
+      // layout, never a plain box.
+      expect(Boolean(p.chapters || p.loyaltyRows || p.textless || p.tiers || p.levels || p.classText || p.mutate || p.prototype || p.dungeon), t).toBe(true);
     }
     expect(without).toEqual(expect.arrayContaining(["saga", "m15pw", "m15borderlesspw", "m15borderlesspwtall", "m20token", "m20tokenartifact"]));
     for (const t of ["m15", "m15land", "split", "aftermath", "flip", "adventure", "battle", "emblem", "m15token", "m15tokentext", "m15dfcfront", "m15dfcback", "m15mdfcfront", "retro", "alpha"] as FrameTemplate[]) {
@@ -129,8 +131,10 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // …and the Prototype frame (TODO 4.7, owner decision 9): its band and
     // the box under it keep print's left alignment.
     // (…and their textured looks, TODO 4.5e PR 3: the same columns.)
-    expect(optedOut).toEqual(["m15station", "m15stationland", "m15borderlessstation", "class", "case", "classnyx", "casenyx", "extendedartstation", "m15leveler", "m15mutate", "prototype"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
-    for (const t of optedOut) expect(getFrameProfile(t).tiers ?? getFrameProfile(t).levels ?? getFrameProfile(t).classText ?? getFrameProfile(t).mutate ?? getFrameProfile(t).prototype, t).toBeDefined();
+    // …and the dungeon (TODO 4.86): every room's text is centred by the
+    // map's own layout, as print sets it.
+    expect(optedOut).toEqual(["m15station", "m15stationland", "m15borderlessstation", "class", "case", "classnyx", "casenyx", "extendedartstation", "m15leveler", "m15mutate", "prototype", "dungeon"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
+    for (const t of optedOut) expect(getFrameProfile(t).tiers ?? getFrameProfile(t).levels ?? getFrameProfile(t).classText ?? getFrameProfile(t).mutate ?? getFrameProfile(t).prototype ?? getFrameProfile(t).dungeon, t).toBeDefined();
     expect(profileOffersRulesAlign({ ...getFrameProfile("m15"), rulesAlignSwitch: false })).toBe(false);
     for (const t of FRAME_TEMPLATE_VALUES) expect(frameAnatomyOf(t).rulesAlign, t).toBe(profileOffersRulesAlign(getFrameProfile(t)));
   });
@@ -186,6 +190,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       "futuretextless",
       // The modal walker bodies (TODO 5.13c): the walker's rows.
       "m15pwmdfcfront", "m15pwmdfcback",
+      // The dungeon (TODO 4.86): its rooms centred by the map's own layout.
+      "dungeon",
     ].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
     // (…and 4.40 / 4.41's three older full-art basics offer it: a basic
     // prints no rules, but the switch is harmless on a frame that draws none.)

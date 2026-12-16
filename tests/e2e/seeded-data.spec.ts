@@ -19,13 +19,25 @@ test.describe("seeded dev data renders", () => {
   test("gallery lists the seeded public cards — and never the private ones", async ({
     page,
   }) => {
-    await page.goto("/gallery/browse?sort=newest");
+    // Each card is looked up by NAME: a page in date order is no place to
+    // find a seeded card — every new public seed moves it (4.86's dungeon
+    // pushed the 60-day-old Cinderwing Matriarch onto page 2).
+    await page.goto("/gallery/browse?q=cinderwing+matriarch");
     await expect(
       page.getByRole("link", { name: /cinderwing matriarch/i }).first(),
     ).toBeVisible();
-    // A seeded DRAFT and a seeded UNLISTED card must not leak into the gallery.
-    await expect(page.getByRole("link", { name: /untitled dragon idea/i })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /void tithe/i })).toHaveCount(0);
+    // The seeded PUBLIC dungeon (TODO 4.86): a dungeon's tile is listed too.
+    await page.goto("/gallery/browse?q=the+drowned+archive");
+    await expect(
+      page.getByRole("link", { name: /the drowned archive/i }).first(),
+    ).toBeVisible();
+    // A seeded DRAFT and a seeded UNLISTED card must not leak into the
+    // gallery — not even when searched for by name (search ANDs the words).
+    for (const name of ["untitled dragon idea", "void tithe"]) {
+      await page.goto(`/gallery/browse?q=${encodeURIComponent(name)}`);
+      await expect(page.getByText("No cards match")).toBeVisible();
+      await expect(page.getByRole("link", { name: new RegExp(name, "i") })).toHaveCount(0);
+    }
   });
 
   test("a seeded creator's public profile shows PUBLIC cards only", async ({ page }) => {
@@ -38,12 +50,13 @@ test.describe("seeded dev data renders", () => {
     ).toBeVisible();
     // "Void Tithe" is seeded UNLISTED: reachable by link, never listed here —
     // and not counted in the cards section's "N public cards" (dev_artist has
-    // 15 public cards: 14, plus Veyra's emblem since 6.23's seed), nor in the
-    // hero's "Cards" stat, which links to that section.
+    // 16 public cards: 14, plus Veyra's emblem since 6.23's seed, plus The
+    // Drowned Archive since 4.86's — its two other dungeons are unlisted),
+    // nor in the hero's "Cards" stat, which links to that section.
     await expect(page.getByRole("link", { name: /void tithe/i })).toHaveCount(0);
-    await expect(page.getByText(/^15 public cards$/)).toBeVisible();
+    await expect(page.getByText(/^16 public cards$/)).toBeVisible();
     await expect(
-      page.getByRole("list", { name: "Stats" }).getByRole("link", { name: /^15\s*cards$/i }),
+      page.getByRole("list", { name: "Stats" }).getByRole("link", { name: /^16\s*cards$/i }),
     ).toBeVisible();
   });
 

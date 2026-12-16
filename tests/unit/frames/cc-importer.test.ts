@@ -2244,6 +2244,11 @@ describe("provenance and hygiene", () => {
         // (scripts/build-room-frames.mjs) of the published split masters;
         // its own test: tests/unit/frames/room-recipe.test.ts.
         "room",
+        // …and the dungeon (TODO 4.86): PipGlyph's tone (scripts/build-
+        // dungeon-frames.mjs) of Card Conjurer's dungeon pack at the pinned
+        // commit onto print's four stones; its own test:
+        // tests/unit/frames/dungeon-recipe.test.ts.
+        "dungeon",
         // …and the saga creature (TODO 4.5d): PipGlyph's own composite
         // (scripts/build-saga-creature-frames.mjs) of Card Conjurer's
         // textured saga and the published m15nyx masters; its own test:

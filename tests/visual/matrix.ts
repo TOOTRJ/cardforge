@@ -172,6 +172,8 @@ const KIND_COLOUR: Record<CardKind, VisualColour> = {
   token: "w",
   // An emblem is colourless (CR 114); its frame hosts no other kind.
   emblem: "c",
+  // A dungeon is colourless (CR 202.1b); its tone is frame data (TODO 4.86).
+  dungeon: "c",
   saga: "r",
   adventure: "g",
   // A Prepare card (TODO 4.27): SOS #109's red.
@@ -208,8 +210,61 @@ type Fields = Partial<CardRowForBake>;
 const stationReminder = (word: "Spacecraft" | "Planet", creatureAt: number | null) =>
   `Station (Tap another creature you control: Put charge counters equal to its power on this ${word}. Station only as a sorcery.${creatureAt ? ` It's an artifact creature at ${creatureAt}+.` : ""})`;
 
+/** The dungeon's sample maps (TODO 4.86) — PipGlyph's own rooms, never a
+ *  printed dungeon's: short = a 1-2-3-1 map (Lost Mine's shape), long = a
+ *  room that STRETCHES down a level (Oubliette's) beside a level of two. */
+export const DUNGEON_SAMPLES = {
+  short: [
+    "Flooded Stair — Scry 1. (Leads to: Ink-Black Pool, Reading Room)",
+    "Ink-Black Pool — Each opponent mills two cards. (Leads to: Shelf of Drowned Names, Bell Chamber)",
+    "Reading Room — Draw a card, then discard a card. (Leads to: Bell Chamber, Copyist’s Cell)",
+    "Shelf of Drowned Names — Return target creature card from your graveyard to your hand. (Leads to: The Silent Index)",
+    "Bell Chamber — Tap target creature. It doesn’t untap during its controller’s next untap step. (Leads to: The Silent Index)",
+    "Copyist’s Cell — Create a 1/1 blue Spirit creature token with flying. (Leads to: The Silent Index)",
+    "The Silent Index — Draw two cards. You gain 2 life.",
+  ].join("\n"),
+  long: [
+    "Ossuary Gate — Surveil 1. (Leads to: Choir Loft, Bone Garden)",
+    "Choir Loft — Each opponent loses 1 life. (Leads to: Reliquary, Crypt of Echoes)",
+    "Bone Garden — Create a 2/2 black Zombie creature token. Then if you control three or more Zombies, draw a card. (Leads to: Hall of the Last Hymn)",
+    "Reliquary — Return target artifact card from your graveyard to your hand. (Leads to: Hall of the Last Hymn)",
+    "Crypt of Echoes — Each player mills three cards. (Leads to: Hall of the Last Hymn)",
+    "Hall of the Last Hymn — Return up to two target creature cards from your graveyard to your hand. Each opponent loses 2 life and you gain 2 life.",
+  ].join("\n"),
+  /** A level at the cap (DUNGEON.maxRoomsPerLevel: four rooms of 4 cells). */
+  wide: [
+    "Tide Gate — Scry 1. (Leads to: West Cistern, Coral Hall, Brine Pit, East Cistern)",
+    "West Cistern — Create a Treasure token. (Leads to: Drowned Throne)",
+    "Coral Hall — Put a +1/+1 counter on target creature. (Leads to: Drowned Throne)",
+    "Brine Pit — Each opponent loses 2 life. (Leads to: Drowned Throne)",
+    "East Cistern — Draw a card, then discard a card. (Leads to: Drowned Throne)",
+    "Drowned Throne — Return target creature card from your graveyard to the battlefield.",
+  ].join("\n"),
+  /** Past the floor: more text than the map holds at 42 px (the effects
+   *  clip; the creator says so). */
+  tooMuch: [
+    "Gate of Teeth — Each player discards a card, then draws a card. Each opponent loses 1 life for each card discarded this way. (Leads to: West Ossuary, Bone Choir, Red Well, East Ossuary)",
+    "West Ossuary — Create two 1/1 black Skeleton creature tokens with “This creature can’t block.” Then you may sacrifice a creature. (Leads to: Hollow Nave)",
+    "Bone Choir — Return target creature card with mana value 3 or less from your graveyard to the battlefield. It gains haste. (Leads to: Sunken Apse)",
+    "Red Well — Each opponent sacrifices a creature of their choice, then discards a card at random and loses 3 life. (Leads to: Ash Gallery)",
+    "East Ossuary — You may sacrifice an artifact or creature. If you do, draw two cards and create a Treasure token. (Leads to: Mirror Vault)",
+    "Hollow Nave — Put two +1/+1 counters on each creature you control. Creatures you control gain menace until your next turn. (Leads to: Throne of the Hollow King)",
+    "Sunken Apse — Exile the top three cards of your library. Until the end of your next turn, you may play those cards. (Leads to: Throne of the Hollow King)",
+    "Ash Gallery — Destroy target artifact or enchantment an opponent controls. Its controller creates a Treasure token. (Leads to: Throne of the Hollow King)",
+    "Mirror Vault — Create a token that’s a copy of target creature you control, except it isn’t legendary and has haste. (Leads to: Throne of the Hollow King)",
+    "Throne of the Hollow King — Reveal the top ten cards of your library. Put any number of creature cards from among them onto the battlefield with two +1/+1 counters on each of them. They gain hexproof and indestructible until your next turn. Put the rest on the bottom of your library in a random order.",
+  ].join("\n"),
+} as const;
+
+/** A dungeon's row (TODO 4.86): colourless, no cost, common — its rooms the
+ *  rules text. */
+function dungeonContent(rules: string, title: string): Fields {
+  return { title, card_type: "dungeon", supertype: null, subtypes: [], cost: null, rarity: "common", color_identity: ["colorless"], rules_text: rules, flavor_text: null };
+}
+
 function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, template?: FrameTemplate): Fields {
   const long = shape === "long";
+  if (kind === "dungeon") return dungeonContent(long ? DUNGEON_SAMPLES.long : DUNGEON_SAMPLES.short, long ? "Catacombs of the Pale Choir" : "The Drowned Archive");
   const key = frameKeyOf(colour);
   // A subtype dress's cards ARE its subtype (TODO 4.27a): every case on the
   // station frame is a Spacecraft (two tiers, the P/T on the last) or a
@@ -2014,6 +2069,9 @@ export function visualCases(): VisualCase[] {
     // The modal walker bodies (TODO 5.13c) dress planeswalker faces only:
     // their own block below.
     if (MDFC_WALKER_BODIES.includes(template)) continue;
+    // The dungeon (TODO 4.86) paints its TONE's master whatever the card's
+    // colour (a dungeon is colourless): its own block below.
+    if (template === "dungeon") continue;
     // (The transform walker front, TODO 5.13b: no `c` master.)
     const walkerBody = Boolean(dfcBodyOf(template)?.walker);
     const kinds = hosted.get(template) ?? ["creature"];
@@ -2026,6 +2084,23 @@ export function visualCases(): VisualCase[] {
     // The stored bake's own size.
     add(template, primary, "g", "long", { preset: "hd", suffix: "@hd" });
   }
+  // TODO 4.86: the DUNGEON — every case new (no stored card is one). Each
+  // tone (FrameStyle.dungeonTone; its master's key is the case's colour:
+  // stone c, slate u, moss g, amethyst b) with its floor, short and long
+  // (the stretched room); the stored bake's size; the maker's own picture
+  // under the rooms' washes with its credit; a level at the cap; past the
+  // floor; foil and etched over the walls piece.
+  for (const [tone, colour] of [["stone", "c"], ["slate", "u"], ["moss", "g"], ["amethyst", "b"]] as const) {
+    const style = tone === "stone" ? undefined : { dungeonTone: tone };
+    add("dungeon", "dungeon", colour, "short", { noArt: true, ...(style ? { style } : {}) });
+    add("dungeon", "dungeon", colour, "long", { noArt: true, ...(style ? { style } : {}) });
+  }
+  add("dungeon", "dungeon", "c", "short", { noArt: true, preset: "hd", suffix: "@hd" });
+  add("dungeon", "dungeon", "g", "long", { suffix: "@own-art", style: { dungeonTone: "moss" } });
+  add("dungeon", "dungeon", "c", "short", { noArt: true, suffix: "@wide", row: { rules_text: DUNGEON_SAMPLES.wide, title: "The Sunken Vaults" } });
+  add("dungeon", "dungeon", "b", "short", { noArt: true, suffix: "@pastfloor", style: { dungeonTone: "amethyst" }, row: { rules_text: DUNGEON_SAMPLES.tooMuch, title: "Maw of the Hollow King" } });
+  add("dungeon", "dungeon", "u", "short", { noArt: true, finish: "foil", suffix: "@foil", style: { dungeonTone: "slate" } });
+  add("dungeon", "dungeon", "c", "short", { noArt: true, finish: "etched", suffix: "@etched" });
   for (const template of FINISH_TEMPLATES) {
     const primary = (hosted.get(template) ?? ["creature"])[0];
     add(template, primary, "r", "short", { finish: "foil", suffix: "@foil" });

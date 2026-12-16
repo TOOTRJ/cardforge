@@ -317,6 +317,22 @@ export const KNOWN_DIFFERENCES: readonly KnownDifference[] = [
     tilesIn: "stat",
     why: "The worst tile of the same card is the P/T's (hd-kerned-pt-centre: the digits 6 px apart): 66.8 on macOS, over the 65 limit by that tile alone — scoped to it (`tilesIn`: every tile over the limit touches the P/T's region; one anywhere else fails the run).",
   },
+  // --- TODO 4.86: the dungeon with no picture of its maker's prints no
+  // artist line (decision Q6), so its © slot's pipglyph.com mark is the
+  // footer band's ONLY ink — the first parity cases where it is. Measured
+  // the same on darwin and CI's linux (2026-12-16): +3 / 0 at HD, 0 at 750;
+  // the own-picture case (its credit in the band) reads 0 / 0. -------------
+  {
+    name: "hd-dungeon-mark-alone",
+    size: "hd",
+    cases: /^dungeon\/(b\/dungeon-long|c\/dungeon-short|c\/dungeon-short@wide)$/,
+    regions: ["footer"],
+    metric: "dx",
+    min: 3,
+    max: 4,
+    why:
+      "The © slot's pipglyph.com mark (end-aligned at 93.6 %W, MPlantin's slot, the mark's own face) is NARROWER in the preview at HD: the right end agrees within a pixel, the star starts 4 px further right (darwin: ink 1185–1400 in the bake, 1189–1401 in the preview). It is the width difference 750-collector-mark-line-1 describes on the collector line's mark — the same mark text, here at the dungeon's 28.5 px — seen because nothing else is in the band. Not traced to a constant; not the dungeon's own drawing (its names and rooms are inside every limit).",
+  },
   // The source-material frame's on-art outline (TODO 4.36): a black outline
   // under white text turns two places the renderers set a text differently
   // on EVERY frame into regions over their limits — never the outline's

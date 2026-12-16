@@ -91,7 +91,9 @@ export function sampleWalkthroughPatch(
     supertype: sample.supertype ?? "",
     subtypes_text: sample.subtypes.join(" "),
     rarity: sample.rarity as Rarity,
-    color_identity: [colorIdentityForKey(colorKey)],
+    // (A dungeon is colourless — its key is its stone's tone, which the
+    // walk sets on the form: lib/cards/dungeon-row.ts.)
+    color_identity: [sample.cardType === "dungeon" ? "colorless" : colorIdentityForKey(colorKey)],
     rules_text: sample.rulesText ?? "",
     flavor_text: sample.flavorText ?? "",
     power: sample.power ?? "",

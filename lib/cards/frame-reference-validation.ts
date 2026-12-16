@@ -28,6 +28,7 @@ import {
 import { IXALAN_LAND_BACK_BODY, colorlessFaceFits, dfcBodyOf, dfcIconFamilyFromEffects, dfcLookOf, isDeclaredDfcBody, isDfcBackBody, ixalanLandBackBodyFor, sagaBackBodyFor, sagaCreatureBackBodyFor, templateHasBackFace, transformBackBodyFor } from "@/lib/cards/dfc";
 import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
 import { eraForTemplate } from "@/lib/creator/frame-picker";
+import { getFrameProfile } from "@/lib/cards/template-layout";
 import { eraGroupFrameLabel } from "@/lib/creator/frame-resolve";
 import { FRAME_TEMPLATE_LABELS, type FrameTemplate } from "@/types/card";
 import type { FrameMatch } from "@/lib/scryfall/frame-signatures";
@@ -373,12 +374,23 @@ export function validateReferenceForCombo(
   }
 
   const cardColor = pickFrameColorKey(importColorsFromScryfall(card));
+  // The dungeon (TODO 4.86, decision Q5): its rows are its stone's TONES —
+  // c Stone, u Slate, g Moss, b Amethyst (FrameStyle.dungeonTone) — never
+  // a colour: every dungeon prints colourless. Any dungeon printing is a
+  // reference for the row its stone is (the registry's note names which),
+  // and nothing but a dungeon is; the printing IS the dungeon kind (its
+  // import is PR 3), so no kind rule below applies.
+  const dungeonRow = Boolean(getFrameProfile(template).dungeon);
   // A frame drawn in each part's colour (split, aftermath, the Room, the
   // MH2 sketch aftermath: PART_BY_PART_REFERENCE_TEMPLATES) is verified part
   // by part: a two-part printing references the colour of either part (its
   // note names the part) — when it is a printing of EXACTLY that frame.
   const partColours = PART_BY_PART_REFERENCE_TEMPLATES.has(template) ? partColourKeysOf(card) : [];
-  if (cardColor !== colorKey && partColours.includes(colorKey) && !exactOnTemplate(signature, template)) {
+  if (dungeonRow) {
+    if (!/^Dungeon\b/.test(card.card_faces?.[0]?.type_line ?? card.type_line ?? "")) {
+      errors.push(`${card.name} isn't a dungeon; the ${label} frame verifies against a dungeon printing only.`);
+    }
+  } else if (cardColor !== colorKey && partColours.includes(colorKey) && !exactOnTemplate(signature, template)) {
     errors.push(
       `${card.name}'s ${COLOR_WORD[colorKey] ?? colorKey} part verifies the ${label} frame only on a printing of exactly that frame; this printing is the ${signature.exactLabel}${onTemplate?.reason ? ` (${onTemplate.reason})` : signature.reason ? ` (${signature.reason})` : ""}.`,
     );
@@ -406,7 +418,9 @@ export function validateReferenceForCombo(
     importedKind && dfcLayoutForKind(importedKind) && !dfcBodyOf(template)
       ? kindFromCard(parseTypeLine(card.card_faces?.[0]?.type_line ?? card.type_line).card_type, undefined)
       : importedKind;
-  if (!kind) {
+  if (dungeonRow) {
+    // (Judged above: a dungeon printing.)
+  } else if (!kind) {
     warnings.push(
       `Couldn't tell what kind of card ${card.name} is — the render may not match the frame.`,
     );

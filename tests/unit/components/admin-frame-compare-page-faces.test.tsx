@@ -150,7 +150,7 @@ describe("the compare view of a back body", () => {
       cleanup();
       payloads.build.mockClear();
       await renderPage({ template: "m15artifact", color: "w", ...(face ? { face } : {}) });
-      expect(payloads.build).toHaveBeenCalledWith(reference.scryfallId, "m15artifact", "back");
+      expect(payloads.build).toHaveBeenCalledWith(reference.scryfallId, "m15artifact", "back", expect.any(String));
       const compare = screen.getByTestId("frame-compare");
       expect(compare.dataset.face).toBe("back");
       expect(compare.dataset.scan).toBe("https://cards.scryfall.io/png/back/x/y/scan.png");
@@ -177,7 +177,7 @@ describe("the compare view of a back body", () => {
       hasBackScan: true,
     });
     await renderPage({ template: "m15", color: "w" });
-    expect(payloads.build).toHaveBeenCalledWith(FRAME_REFERENCES.m15.w!.scryfallId, "m15", "front");
+    expect(payloads.build).toHaveBeenCalledWith(FRAME_REFERENCES.m15.w!.scryfallId, "m15", "front", expect.any(String));
     expect(picker.face).toBe("front");
     expect(screen.getByTestId("face-switcher").querySelectorAll("a")).toHaveLength(2);
   });

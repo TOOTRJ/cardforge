@@ -110,8 +110,13 @@ export function backRulesTextWithSelfName(
  * the front's nickname). The very same object when there is nothing to
  * substitute — every card without a token, every flagged card.
  */
-export function withSelfNames<T extends CardPreviewData>(card: T, layout: { nickname?: NicknameSlot } | null): T {
+export function withSelfNames<T extends CardPreviewData>(card: T, layout: { nickname?: NicknameSlot; dungeon?: unknown } | null): T {
   if (!selfNameOn(card.frameStyle)) return card;
+  // A dungeon's text is its MAP (TODO 4.86): its rooms and links are read
+  // from the text as typed, and only each room's drawn name and effect name
+  // the card (lib/cards/dungeon-layout.ts) — a title with a comma or a
+  // bracket, or a room called what the card is, never changes the map.
+  if (layout?.dungeon) return card;
   // The PLAIN name (`title`, never its styled twin — the name's own `*…*`
   // spans never reach the rules), its own stars as LITERAL_STAR so they
   // print as typed whatever span of the rules text the name lands in

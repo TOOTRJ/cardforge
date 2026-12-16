@@ -57,6 +57,11 @@ export const CARD_TYPE_VALUES = [
   // or rarity. Reached from the token kind's picker (the emblem kind); it
   // prints "Emblem" on the emblem frame (4.52).
   "emblem",
+  // TODO 4.86 (migration 0220): a dungeon is a nontraditional card (CR
+  // 309) — no colour, cost, P/T or rarity, no type line printed — whose
+  // rooms are its rules text (lib/cards/dungeon.ts). Its own kind chip, the
+  // dungeon frame alone.
+  "dungeon",
   // Legacy value kept for backward compatibility with existing saved cards.
   // New cards should use 'instant' or 'sorcery' directly.
   "spell",
@@ -75,6 +80,7 @@ export const CARD_TYPE_LABELS: Record<CardType, string> = {
   battle: "Battle",
   token: "Token",
   emblem: "Emblem",
+  dungeon: "Dungeon",
   spell: "Spell (legacy)",
 };
 
@@ -687,6 +693,13 @@ export const FRAME_TEMPLATE_VALUES = [
   // PipGlyph's own derivation of the split masters
   // (scripts/build-room-frames.mjs). An addition: no stored card changes.
   "room",
+  // The DUNGEON (TODO 4.86, AFR 2021 / CLB 2022): the whole card a map — a
+  // tinted stone surround, a dark title pill, rooms between drawn walls
+  // with doorways and ▽ arrows, laid out from the rules text
+  // (lib/cards/dungeon-layout.ts). Card Conjurer's dungeon pack toned onto
+  // print's four stones (scripts/build-dungeon-frames.mjs; masters keyed
+  // c u g b by tone). The dungeon kind's one frame; an addition.
+  "dungeon",
   // The Class and Case frames (TODO 4.5e: AFR 2021 → today, MKM 2024 →
   // today): ONE body — the art in a tall column on the left, the text in a
   // column on the right — under two templates: `class` draws the level
@@ -1050,6 +1063,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   fuse: "Fuse",
   aftermath: "Aftermath",
   room: "Room",
+  dungeon: "Dungeon",
   class: "Class",
   case: "Case",
   classnyx: "Class (textured)",
@@ -1292,6 +1306,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   fuse: "m15",
   aftermath: "m15",
   room: "m15",
+  dungeon: "m15",
   class: "m15",
   case: "m15",
   classnyx: "m15",
@@ -1526,6 +1541,8 @@ export const ERA_TYPE_FRAME: Partial<
     // TODO 6.23 / 4.52: the emblem kind's one frame; no other era prints
     // today's emblem (the 2003 plaque and the 2014–19 "EMBLEM" bar are P3).
     emblem: "emblem",
+    // TODO 4.86: the dungeon kind's one frame (no era but M15's prints one).
+    dungeon: "dungeon",
     planeswalker: "m15pw",
     battle: "battle",
   },
@@ -1785,6 +1802,16 @@ export type FrameStyle = {
    *  remix keeps its parent's; every save drops it on a frame that declares
    *  none (normalizeAnatomy). */
   listStamp?: boolean;
+  /** The DUNGEON's stone (TODO 4.86, owner decision Q5): one of print's four
+   *  tones — "stone" (Lost Mine), "slate" (Mad Mage), "moss" (Tomb),
+   *  "amethyst" (Undercity). Frame data, never the card's colour (a dungeon
+   *  is colourless): the master the frame paints and the frame_reviews tick
+   *  it is gated on are the tone's key (lib/cards/dungeon.ts
+   *  DUNGEON_TONE_KEY: stone c, slate u, moss g, amethyst b). Stored only
+   *  for a tone other than stone (absent = stone; the creator's form and an
+   *  edit's patch also say "stone", never stored), on the dungeon frame
+   *  only (normalizeAnatomy drops it elsewhere). */
+  dungeonTone?: "stone" | "slate" | "moss" | "amethyst";
 };
 
 // ---------------------------------------------------------------------------

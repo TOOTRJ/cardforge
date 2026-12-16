@@ -49,6 +49,7 @@ vi.mock("@/lib/decks/membership-actions", () => actions);
 import { MyCardsBrowser } from "@/components/creator/my-cards-browser";
 import type { DashboardCard } from "@/components/creator/dashboard-card-tile";
 import type { CardWithStats } from "@/lib/cards/queries";
+import { DUNGEON_NOT_IN_DECKS_MESSAGE } from "@/lib/decks/deck-joinable";
 
 const id = (n: number) => `aaaaaaaa-aaaa-4aaa-8aaa-${String(n).padStart(12, "0")}`;
 const DECK = "33333333-3333-4333-8333-333333333333";
@@ -174,5 +175,42 @@ describe("My Cards — a card's decks", () => {
     expect(screen.queryByRole("button", { name: /Make public/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Add to deck…" }));
     await screen.findByRole("dialog", { name: "Add “Card 10” to a deck" });
+  });
+});
+
+// TODO 4.86, owner decision Q9: a dungeon is not in decks in v1
+// (cardCanJoinDeck) — no chip on it, on either tab, and the bulk bar leaves
+// it out (a selection of dungeons alone says so instead of opening the
+// picker).
+describe("My Cards — a dungeon and decks", () => {
+  const dungeon = (n: number) => mine(n, { card_type: "dungeon", title: `Dungeon ${n}` });
+
+  it("no chip on a dungeon, in the grid, the list or the Liked tab", () => {
+    browser({ cards: [mine(1), dungeon(4)], likedCards: [{ ...liked(10, "public"), card_type: "dungeon" } as unknown as CardWithStats, liked(12, "public")] });
+    expect(screen.getAllByTestId("deck-chip").map((chip) => chip.getAttribute("aria-label"))).toEqual(["In 2 decks: Card 1"]);
+    cleanup();
+    browser({ cards: [mine(1), dungeon(4)], initialView: "list" });
+    expect(screen.getAllByTestId("deck-chip")).toHaveLength(1);
+    cleanup();
+    browser({ likedCards: [{ ...liked(10, "public"), card_type: "dungeon" } as unknown as CardWithStats, liked(12, "public")], initialFilter: "liked" });
+    expect(screen.getAllByTestId("deck-chip").map((chip) => chip.getAttribute("aria-label"))).toEqual(["Add to deck: Card 12"]);
+  });
+
+  it("the bulk bar leaves a selected dungeon out — and a selection of dungeons alone says why", async () => {
+    browser({ cards: [mine(1), dungeon(4)] });
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Select Card 1" })[0]!);
+    fireEvent.click(screen.getAllByRole("button", { name: "Select Dungeon 4" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Add to deck…" }));
+    await screen.findByRole("dialog", { name: "Add “Card 1” to a deck" });
+    expect(actions.getDeckPickerDataAction).toHaveBeenCalledWith([id(1)]);
+    cleanup();
+    const { toast } = await import("sonner");
+    browser({ cards: [mine(1), dungeon(4)] });
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Select Dungeon 4" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Add to deck…" }));
+    expect(toast.info).toHaveBeenCalledWith(DUNGEON_NOT_IN_DECKS_MESSAGE);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

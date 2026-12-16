@@ -6,6 +6,7 @@ import { basicLandNameForColorKey } from "@/lib/cards/watermark";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
 import referencesData from "@/lib/cards/frame-references.json";
 import { CASE_SOLVE_REMINDER, CLASS_REMINDER } from "@/lib/cards/class-case";
+import { DEFAULT_DUNGEON_TONE, dungeonToneForKey } from "@/lib/cards/dungeon";
 
 // ---------------------------------------------------------------------------
 // Frame reference registry — real printed cards per (template, colour)
@@ -342,6 +343,14 @@ function sampleBackFace(template: FrameTemplate, colorKey: FrameColorKey) {
 // as broken. Multicolor land references are nonbasic (Command Tower), so
 // "m" keeps sample rules text.
 
+/** The dungeon sample's rooms: a 1-2-1 map (PipGlyph's own words). */
+export const DUNGEON_SAMPLE_ROOMS = [
+  "Sample Gate — Scry 1. (Leads to: West Hall, East Hall)",
+  "West Hall — Draw a card. (Leads to: Sample Vault)",
+  "East Hall — Each opponent loses 1 life. (Leads to: Sample Vault)",
+  "Sample Vault — Create a Treasure token.",
+].join("\n");
+
 /** The sample's frame style: the template, with the collector line switched
  *  on where the template has its slot (TODO 4.9b: the walk-through and the
  *  compare tool show the line a new card prints). */
@@ -382,6 +391,31 @@ export function sampleFramePreview(template: FrameTemplate, colorKey: FrameColor
       artistCredit: "Sample Artist",
       artUrl: null,
       frameStyle: sampleFrameStyle(template),
+    };
+  }
+  // A dungeon sample is a dungeon (TODO 4.86): PipGlyph's own four rooms in
+  // the room grammar (lib/cards/dungeon.ts), colourless, on the row's STONE
+  // — the colour key is its tone (stone c, slate u, moss g, amethyst b), so
+  // each row draws its own master and floor.
+  if (template === "dungeon") {
+    const tone = dungeonToneForKey(colorKey);
+    return {
+      title: "Sample Dungeon",
+      cost: null,
+      cardType: "dungeon",
+      supertype: null,
+      subtypes: [],
+      rarity: "common",
+      colorIdentity: ["colorless"],
+      rulesText: DUNGEON_SAMPLE_ROOMS,
+      flavorText: null,
+      power: null,
+      toughness: null,
+      loyalty: null,
+      defense: null,
+      artistCredit: "Sample Artist",
+      artUrl: null,
+      frameStyle: { ...sampleFrameStyle(template), ...(tone && tone !== DEFAULT_DUNGEON_TONE ? { dungeonTone: tone } : {}) },
     };
   }
   // An emblem sample is an emblem (TODO 6.23 / 4.52): the walker's name, no

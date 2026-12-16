@@ -629,22 +629,24 @@ describe("frames with no walker or battle anatomy (TODO 4.5a)", () => {
     expect(leaks).toEqual([]);
   });
 
-  it("refuses exactly planeswalker, battle, the layout kinds (the two double-faced kinds among them, 5.1a / 5.2; the Prepare and Omen kinds and the Room, 4.27; the Leveler, 4.5e; the Prototype, 4.7) and the emblem on the eight — 120 pairs — and keeps every standard kind", () => {
+  it("refuses exactly planeswalker, battle, the layout kinds (the two double-faced kinds among them, 5.1a / 5.2; the Prepare and Omen kinds and the Room, 4.27; the Leveler, 4.5e; the Prototype, 4.7) and the emblem and the dungeon (4.86) on the eight — 128 pairs — and keeps every standard kind", () => {
     const refused: string[] = [];
     for (const template of STAT_LESS_SHOWCASES) {
       for (const kind of CARD_KIND_VALUES) {
-        // The emblem wears its own frame and nothing else (TODO 6.23).
+        // The emblem wears its own frame and nothing else (TODO 6.23) — and
+        // so does the dungeon (TODO 4.86).
         const standard =
           KIND_DEFS[kind].layoutTemplates === null &&
           kind !== "planeswalker" &&
           kind !== "battle" &&
-          kind !== "emblem";
+          kind !== "emblem" &&
+          kind !== "dungeon";
         expect(templateRefusesKind(template, kind), `${template}/${kind}`).toBe(!standard);
         expect(templateSupportsKind(template, kind), `${template}/${kind}`).toBe(standard);
         if (!standard) refused.push(`${template}/${kind}`);
       }
     }
-    expect(refused).toHaveLength(120);
+    expect(refused).toHaveLength(128);
   });
 
   it("drops them from the planeswalker and battle galleries only", () => {

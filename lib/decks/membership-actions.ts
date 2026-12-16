@@ -9,6 +9,7 @@ import { isDeckBoard } from "@/types/deck";
 import { revalidateProfilePage } from "@/lib/profile/username";
 import { addCardEntryRpc } from "@/lib/decks/membership";
 import { bringsCard, canLinkIntoDeck } from "@/lib/decks/entry-status";
+import { DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE, cardCanJoinDeck, isDungeonNotInDecksError } from "@/lib/decks/deck-joinable";
 import { listDeckMemberships, listPickerDecks } from "@/lib/decks/membership-queries";
 import { chunkIds } from "@/lib/supabase/select-all-rows";
 import { readVisibilityPreflight, type VisibilityPreflightRow } from "@/lib/cards/visibility-preflight";
@@ -127,7 +128,7 @@ const membershipSchema = z
     { message: "Only a card being added can be made public here." },
   );
 
-type CardRow = { id: string; title: string; owner_id: string; visibility: string; frame_preview: boolean | null };
+type CardRow = { id: string; title: string; owner_id: string; visibility: string; frame_preview: boolean | null; card_type?: string | null };
 type EntryRow = { id: string; deck_id: string; card_id: string | null; board: string; quantity: number };
 type RemovableEntry = { id: string; card_id: string | null; scryfall_id: string | null; source?: string | null };
 
@@ -207,7 +208,7 @@ export async function changeDeckMembershipAction(payload: unknown): Promise<Deck
   for (const ids of chunkIds(addIds)) {
     const { data } = await supabase
       .from("cards")
-      .select("id, title, owner_id, visibility, frame_preview")
+      .select("id, title, owner_id, visibility, frame_preview, card_type")
       .in("id", ids);
     for (const card of (data ?? []) as CardRow[]) cardById.set(card.id.toLowerCase(), card);
   }
@@ -217,7 +218,12 @@ export async function changeDeckMembershipAction(payload: unknown): Promise<Deck
     supabase,
     user.id,
     deck.visibility,
-    addIds.filter((cardId) => asking || publishIds.has(cardId)).flatMap((cardId) => cardById.get(cardId) ?? []),
+    // (A dungeon is refused below, before anything: never offered, never
+    // made public on the way — TODO 4.86, Q9.)
+    addIds
+      .filter((cardId) => asking || publishIds.has(cardId))
+      .flatMap((cardId) => cardById.get(cardId) ?? [])
+      .filter((card) => cardCanJoinDeck(card)),
   );
   const published = new Set<string>();
   /** The publish's refusal, for every card it was asked for. */
@@ -267,6 +273,12 @@ export async function changeDeckMembershipAction(payload: unknown): Promise<Deck
       results.push({ cardId, status: "refused", error: FRAME_PREVIEW_MESSAGE });
       continue;
     }
+    // A dungeon never joins a deck in v1 (TODO 4.86, owner decision Q9):
+    // refused before the RPC — the database's guard says the same.
+    if (!cardCanJoinDeck(card)) {
+      results.push({ cardId, status: "refused", error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS, ...publishedFlag });
+      continue;
+    }
     if (!canLinkIntoDeck(card, user.id)) {
       results.push({ cardId, status: "refused", error: NOT_LINKABLE_MESSAGE });
       continue;
@@ -295,6 +307,8 @@ export async function changeDeckMembershipAction(payload: unknown): Promise<Deck
       if (error.message.includes("deck_entry_limit")) {
         full = true;
         results.push({ cardId, status: "deck_full", error: deckFullMessage(deck.title), ...publishedFlag });
+      } else if (isDungeonNotInDecksError(error)) {
+        results.push({ cardId, status: "refused", error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS, ...publishedFlag });
       } else if (error.message.includes("deck_card_not_linkable")) {
         results.push({ cardId, status: "refused", error: NOT_LINKABLE_MESSAGE, ...publishedFlag });
       } else {

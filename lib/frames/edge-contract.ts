@@ -411,6 +411,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // The Room (TODO 4.27): the split masters' own black border, whole (its
   // build moves the halves inside it).
   room: ALL_BORDER,
+  // The dungeon (TODO 4.86, CC's dungeon pack toned onto print): the black
+  // border all round (its masters' bottom curve is inside it).
+  dungeon: ALL_BORDER,
   // The Class and Case frames (TODO 4.5e): Card Conjurer's class pack's
   // black border, whole (the importer only rounds its corners).
   class: ALL_BORDER,

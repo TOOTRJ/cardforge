@@ -81,6 +81,9 @@ export const KIND_REQUIRES: Readonly<Record<CardKind, readonly AnatomyCapability
   battle: ["defense", "landscape"],
   token: [],
   emblem: [],
+  // The dungeon (TODO 4.86): its frame is its own (EXCLUSIVE_KINDS), so no
+  // body is judged for it.
+  dungeon: [],
   saga: ["chapters"],
   adventure: ["adventure"],
   // The Prepare card's spell is a page of the same anatomy (TODO 4.27); the

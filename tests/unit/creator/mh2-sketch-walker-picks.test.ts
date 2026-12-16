@@ -98,8 +98,10 @@ describe("the MH2 sketch walker's art slot", () => {
     // see-through `c` is one picture centred on the opaque divider, so the
     // check is told the window is the column —
     // tests/unit/frames/class-nyx-and-see-through.test.ts) and the bordered
-    // tall walker (TODO 4.7's tall walker: the same seed, the same reason).
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).artWindowSeed).sort()).toEqual(["case", "m15pwtall", "mh2sketchpw"]);
+    // tall walker (TODO 4.7's tall walker: the same seed, the same reason)
+    // and the dungeon (TODO 4.86: the slot's centre is on a grid line of the
+    // floor's window, so the check is told a cell's middle).
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).artWindowSeed).sort()).toEqual(["case", "dungeon", "m15pwtall", "mh2sketchpw"]);
     expect(getFrameProfile("m15pwtall").artWindowSeed).toEqual(sketch.artWindowSeed);
   });
 });

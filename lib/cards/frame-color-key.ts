@@ -1,3 +1,4 @@
+import { DUNGEON_TONE_KEY, dungeonToneOf } from "@/lib/cards/dungeon";
 import type { ColorIdentity } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -43,4 +44,25 @@ export function plainLandMasterDrawn(
   colors: readonly ColorIdentity[] | null | undefined,
 ): boolean {
   return profile.plainLandStandIn === true && frameStyle?.plainLandMaster === true && pickFrameColorKey(colors) === "m";
+}
+
+/** The colour each dungeon master key is gated in (frameGateColors). */
+const DUNGEON_KEY_COLOR: Readonly<Record<string, ColorIdentity>> = { c: "colorless", u: "blue", g: "green", b: "black" };
+
+/**
+ * The master a DUNGEON paints (TODO 4.86, owner decision Q5): its stone's
+ * tone's key (lib/cards/dungeon.ts DUNGEON_TONE_KEY — stone `c`, slate `u`,
+ * moss `g`, amethyst `b`), read from FrameStyle.dungeonTone (absent =
+ * stone), never from its colour: a dungeon is colourless. The ONE answer the
+ * renderers (components/cards/frame-layer.tsx frameMasterKey) and the gate
+ * (dungeonGateColors) read.
+ */
+export function dungeonMasterKey(frameStyle: { dungeonTone?: unknown } | null | undefined): "c" | "u" | "g" | "b" {
+  return DUNGEON_TONE_KEY[dungeonToneOf(frameStyle)];
+}
+
+/** The colour a dungeon's frame is gated and verified in: its tone's key
+ *  as a colour (frame_reviews ticks `dungeon/<key>` per tone). */
+export function dungeonGateColors(frameStyle: { dungeonTone?: unknown } | null | undefined): ColorIdentity[] {
+  return [DUNGEON_KEY_COLOR[dungeonMasterKey(frameStyle)]!];
 }
