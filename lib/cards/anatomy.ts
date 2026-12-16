@@ -1525,6 +1525,25 @@ export function importedAnatomy(
 }
 
 /**
+ * The border a card KEEPS through an import in a revise mode (a remix's or
+ * an edit's — TODO 4.30e, owner-approved): such an import moves the card
+ * onto the printing's frame but keeps its stored switches, its border among
+ * them — but never a WHITE the frame draws only from another printing
+ * (WhiteBorderSlot.importedOnlyFrom: the 1993 pair's white is Unlimited's,
+ * 4.30b): black there, as an import (importedAnatomy) and a frame switch
+ * after one (4.30d) land it. Any other border — black, gold, silver, a white
+ * every printing's white may be — is the card's own and stays. Pure.
+ */
+export function revisedImportBorder<B extends string>(
+  kept: B,
+  printing: Pick<ImportedAnatomyFacts, "printed_border_unlimited">,
+  landedTemplate: FrameTemplate | string | null | undefined,
+): B | "black" {
+  if (kept !== "white") return kept;
+  return importedWhiteDrawn(getFrameProfile(String(landedTemplate ?? "")).whiteBorder, printing) ? kept : "black";
+}
+
+/**
  * The switches a NEW card's creator form holds after an import: the
  * printing's (importedAnatomy's `style`), and NEW_CARD_ANATOMY for a switch
  * the printing names none for — whatever an earlier import or toggle left

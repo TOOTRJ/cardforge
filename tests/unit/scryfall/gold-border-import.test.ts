@@ -105,9 +105,12 @@ describe("what doesn't change", () => {
     expect(savedBorder(P["wc02-bk128"], "split")).toBeUndefined();
   });
 
-  it("the 1993 frame (the Pro Tour Collector Set): nearest on its border gap, and the save drops the border", () => {
+  it("the 1993 frame (the Pro Tour Collector Set): nearest on its border gap — 4.30c's, Fourth Edition's drawing — and the save drops the border", () => {
     const m = frameMatchFromScryfall(P["ptc-bl1sb"]);
-    expect(m).toMatchObject({ status: "nearest", template: "agclassic", blockedBy: "4.69" });
+    // (Owner 2026-12-10: the set is printed on Fourth Edition's drawing; its
+    // gold comes with that drawing's masters, TODO 4.30c — 4.69's 1993 part
+    // is closed unbuilt. #902's follow-up.)
+    expect(m).toMatchObject({ status: "nearest", template: "agclassic", blockedBy: "4.30c" });
     expect(m.gaps).toContain("border");
     expect(mapScryfallToFormPatch(P["ptc-bl1sb"]).printed_border).toBe("gold");
     expect(savedBorder(P["ptc-bl1sb"], "agclassic")).toBeUndefined();

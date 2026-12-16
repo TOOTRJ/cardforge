@@ -1448,9 +1448,10 @@ export function CardCreatorForm({
     [mode, prototypeDraftStore, prototypeFollow, partColorVerifiedKeys],
   );
   // An imported NEW card's border follows its printing onto a frame picked
-  // later (TODO 4.30d) until a Border pick or another card; never an edit
-  // or a remix.
-  const importedBorder = useImportedBorderFollow(methods, mode === "create");
+  // later (TODO 4.30d) until a Border pick or another card; an edit or a
+  // remix keeps its own border through an import, but never a white the
+  // frame draws only from another printing (TODO 4.30e).
+  const importedBorder = useImportedBorderFollow(methods, mode === "create" ? "printing" : "kept");
   // A new card on a borderless frame starts with the nickname plate on
   // (TODO 6.3a) — a stored card's edit never switches it.
   useNicknamePlateFollow({ control, setValue }, mode !== "edit");
@@ -4453,6 +4454,11 @@ export function CardCreatorForm({
       markPairTouched();
       // …and its border follows the printing onto a frame picked later
       // (TODO 4.30d): the landing above is the import's own.
+      importedBorder.noteImport(patch);
+    } else {
+      // A revise mode keeps the card's stored switches — and its border, but
+      // never a white the landing (or a frame picked later) draws only from
+      // another printing: the 1993 pair's is Unlimited's (TODO 4.30e).
       importedBorder.noteImport(patch);
     }
 

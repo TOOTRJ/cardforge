@@ -1488,7 +1488,21 @@ badges to Exact the moment its `frame_reviews` row is ticked.
   verified in the card's colour, for the printings its `match` holds on (a
   borderless or extended-art Vehicle on `m15vehicle`, "The Vehicle frame").
   `withVerification` applies it, and only in place of a stand-in landing: a
-  printing on its own verified frame stays there.
+  printing on its own verified frame stays there. The match says the
+  stand-in's words (`vehicleStandIn`'s "this printing is extended art, and
+  PipGlyph draws the Vehicle plate on its bordered Vehicle frame only")
+  where the plate is what it is about: a gap rule's own gap, or a rule that
+  names its own frame once verified, exact there (the extended-art
+  Vehicles). And where that frame exists and only waits for its tick
+  (`onceVerified` + `onceVerifiedMatch` exact: `extendedart/vehicle`,
+  `ub/extendedart/vehicle`, `extendedart+station`) the stand-in landing is
+  marked `unverified` — "Not yet verified" in the request log, never a
+  frame to build — in ONE pass of `withVerification` as in the creator's
+  two (the 4.5f follow-up, 2026-12-15: a single pass logged "missing").
+  A stand-in with no frame of its own to wait for (the borderless and
+  Double Feature Vehicles, the borderless station dresses) stays "missing".
+  `tests/unit/scryfall/stand-in-cause.test.ts` holds every fixture
+  printing to it.
 - **The mapper's landing is STATIC** (`patch.frame_template`,
   `frame_match`): both rules above are applied by `finalizeImportMatch`
   with the database's verified combos, and EVERY reader that lands a
@@ -4117,8 +4131,11 @@ printed). Until then it lands exactly where main landed it — the
 extended-art frame, nearest, and where THAT isn't verified in the colour
 the bordered Vehicle frame once it is (`landOnOnceVerified:
 vehicleStandIn("extended art")`, kept) — its answer "PipGlyph's
-extended-art Vehicle frame isn't verified yet", `unverified` in the request
-log ("Not yet verified"). No printing reaches `extendedart+vehicle` any
+extended-art Vehicle frame isn't verified yet" (on the Vehicle frame
+stand-in the stand-in's own words, "this printing is extended art, …"),
+`unverified` in the request log ("Not yet verified") on either landing
+(the 4.5f follow-up, 2026-12-15: the stand-in was logged "missing" by a
+single pass and its words dropped; `ub/extendedart/vehicle` the same). No printing reaches `extendedart+vehicle` any
 more: its old rows are answered once the frame is verified in every colour
 (`TAKEN_OVER`, `lib/frames/frame-requests.ts`). NEO #497 Mechtitan Core, an
 extended-art Vehicle, is also `extendedart/c`'s second reference: it now
@@ -14490,14 +14507,28 @@ addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
   a NEW card keeps the printing's two facts from the import and, on every
   frame move (a Frame-step pick, a kind change), sets the border
   `importedAnatomy` gives the new frame (through `frameStyleWithPick`) —
-  never at the landing itself (an untouched import stays the import), never
-  on an edit or a remix; a pick on the Border row (it sticks), Start over,
-  another card, an idea or AI fill that names the card and the next import
-  forget it. A logged `era/1993+border`
+  never at the landing itself (an untouched import stays the import); a
+  pick on the Border row (it sticks), Start over, another card, an idea or
+  AI fill that names the card and the next import forget it. An EDIT or a
+  REMIX keeps its own border through an import — its stored switch — but
+  never a white the frame it lands on (or moves to after it) draws only
+  from another printing (TODO 4.30e, `revisedImportBorder` in
+  `lib/cards/anatomy.ts`, the follow's `kept` mode): a white 1997-frame
+  card's remix that imports a Revised (or Alpha, Fourth Edition…) printing
+  lands on the 1993 frame BLACK — main kept Unlimited's white there — while
+  an Unlimited import keeps it, and a black, gold or silver card, or a
+  white one on any other frame, keeps its own (`revised-import-border
+  .test.ts` names every fixture printing it moves: the 1993-frame ones but
+  Unlimited's). A revise mode has no Card step, so in practice only the
+  import moves its frame — and the creator's import dialog is opened only
+  from /create's start hero, which a remix or an edit page doesn't render.
+  A logged `era/1993+border`
   row from 2ED reads answered on the admin page; Revised's and later stay
   open. The 1993 frame's GOLD (the Pro Tour Collector Set) is not built
   (owner 2026-12-10): the set prints Fourth Edition's drawing, not the
-  Alpha drawing these masters are — it comes with 4.30c's masters.
+  Alpha drawing these masters are — it comes with 4.30c's masters, and its
+  import's border gap names 4.30c (`gapItemFor`, 2026-12-15; it named
+  4.69, whose 1993 part is closed unbuilt).
 - **Tests:** `white-border-1993.test.ts` (the slot against the proof's data
   and the masters in git, the drawing, the © slot's ink and box, every
   text slot inside the moved frame), `white-border-1993-bake.test.tsx`
@@ -14535,7 +14566,8 @@ no sweep, no badge.
   Set prints gold on it — Collectors' and International Edition are
   black-bordered on Scryfall; not built, owner 2026-12-10: the set prints
   Fourth Edition's drawing, not the Alpha drawing of these masters — 4.30c;
-  the border gap still names 4.69 there)
+  the border gap names 4.30c there since 2026-12-15, `gapItemFor`: a gold
+  printing of the 1993 FRAME, 4.69 everywhere else)
   and not the reprint
   look (`retroreprint`, `retrolandreprint`: no reprint prints a coloured
   border).

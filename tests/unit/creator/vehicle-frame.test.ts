@@ -40,6 +40,9 @@ const keys = (...pairs: Array<[string, string]>) => new Set(pairs.map(([t, c]) =
 const EVERY = new Set(FRAME_TEMPLATE_VALUES.flatMap((t) => FRAME_COLOR_KEYS.map((k) => frameComboKey(t, k))));
 /** Captured printings (tests/unit/cards/fixtures/reference-printings.json). */
 const COPTER = "kld-235";
+/** What the bordered Vehicle frame stand-in says of an extended-art printing
+ *  (vehicleStandIn, lib/scryfall/frame-signatures.ts). */
+const STAND_IN_REASON = "this printing is extended art, and PipGlyph draws the Vehicle plate on its bordered Vehicle frame only";
 const byName = (name: string) => {
   const found = Object.values(printings).find((p) => (p as { name: string }).name === name);
   if (!found) throw new Error(`no captured printing named ${name}`);
@@ -387,16 +390,20 @@ describe("borderless and extended-art Vehicles land on the Vehicle frame, neares
       status: "nearest",
       template: "extendedart",
       onceVerified: "extendedartvehicle",
-      landOnOnceVerified: { template: "m15vehicle", reason: null },
+      landOnOnceVerified: { template: "m15vehicle", reason: STAND_IN_REASON },
     });
     expect(match.landOn).toBeUndefined();
     expect(withVerification(match, "u", production("u"))).toMatchObject({ status: "nearest", template: "extendedart", unverified: true });
     expect(withVerification(match, "u", production("u")).landOn).toBeUndefined();
+    // On the stand-in: the stand-in's words, waiting for the extended-art
+    // Vehicle frame's tick (the TODO 4.5f follow-up: main said the rule's
+    // words and logged a frame to build).
     expect(withVerification(match, "u", withVehicle("u"))).toMatchObject({
       status: "nearest",
       template: "extendedart",
       landOn: "m15vehicle",
-      reason: "PipGlyph's extended-art Vehicle frame isn't verified yet",
+      reason: STAND_IN_REASON,
+      unverified: true,
     });
     expect(finalizeImportMatch(mapScryfallToFormPatch(extended), withVehicle("u")).frame_template).toBe("m15vehicle");
     // The printing's OWN frame, verified in the colour, is never taken away.
