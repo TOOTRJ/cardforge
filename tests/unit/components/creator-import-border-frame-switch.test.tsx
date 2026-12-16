@@ -704,6 +704,38 @@ describe("a card ALREADY on the 1993 frame keeps its white: nothing moved (the #
     expect(shownBorder()).toBe("White");
   });
 
+  it("another card in the SAME form forgets a pick (the edit page doesn't key the form per card): card B's own white on the 1997 frame", { timeout: 60_000 }, async () => {
+    stubFetch(null);
+    window.history.replaceState(null, "", "/card/kesh/edit?step=identity");
+    const edit = (card: Card) => (
+      <CardCreatorForm
+        mode="edit"
+        card={card}
+        userId={USER}
+        ownerUsername="tester"
+        gameSystems={GAME_SYSTEMS}
+        aiConfigured
+        verifiedFrameKeys={[...EVERYTHING]}
+      />
+    );
+    const { rerender } = render(edit(storedWhiteRetroCard()));
+    await settle();
+    // Card A: Unlimited's white on the 1993 frame, then the maker's Black
+    // there — card A's own border from now on.
+    await dialogImport(w1993("2ed-40"));
+    expect(shownBorder()).toBe("White");
+    await pickBorder("Black");
+    // Card B (another id: a new `resetKey`), white on the 1997 frame, in the
+    // very same form.
+    const cardB = { ...storedWhiteRetroCard(), id: "33333333-3333-4333-8333-333333333334", slug: "kesh-b", title: "Kesh, Second Warden" } as unknown as Card;
+    rerender(edit(cardB));
+    await settle();
+    await dialogImport(white("5ed-239"));
+    // Card A's pick (Black, on the 1993 frame) would read as card B's own.
+    expect(shownBorder()).toBe("White");
+    window.history.replaceState(null, "", "/");
+  });
+
   it("an EDIT of it that imports Revised (3ED #40) sends no frame_anatomy (as main)", { timeout: 60_000 }, async () => {
     stubFetch(null);
     actions.updateCardAction.mockResolvedValue({ ok: true, cardId: "22222222-2222-4222-8222-222222222222", slug: "kesh" });

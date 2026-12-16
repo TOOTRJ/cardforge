@@ -695,10 +695,12 @@ export function withVerification<
     // tick): the stand-in keeps the landing, and the answer says what's
     // left — "not yet verified", filed under the request log's "Not yet
     // verified" (TODO 1.6, D1) like any unverified exact frame.
-    // A match a pass before already answered so on a stand-in landing (the
-    // extended-art Vehicles on the Vehicle frame: `landOn`, marked
-    // `unverified`) keeps that answer, its words included: a second pass
-    // (the creator's request log, a remix re-finalizing) says the same.
+    // A match a pass before already answered so on a stand-in landing
+    // (`landOn`, marked `unverified`: the extended-art Vehicles on the
+    // Vehicle frame, and the extended-art Spacecraft — `extendedart+station`,
+    // EOC #34, EOE #346 — on the bordered Station frame) keeps that answer,
+    // its words included: a second pass (the creator's request log, a remix
+    // re-finalizing) says the same.
     if (match.unverified === true && match.landOn !== undefined) return match;
     const base: Partial<FrameMatch> = { ...match };
     delete base.blockedBy;
