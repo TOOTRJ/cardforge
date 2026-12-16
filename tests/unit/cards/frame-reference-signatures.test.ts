@@ -98,6 +98,17 @@ const ALLOWLIST: Record<string, string> = {
   "m15pwdfcfront/u#0": "ECL #61 Oko, Lorwyn Liege: a walker front — the import drops the walker face until 5.13e; the blue walker front's one mono print",
   "m15pwdfcfront/g#0": "V17 #9 Garruk Relentless: a walker front (the sun) — the import drops the walker face until 5.13e",
   "m15pwdfcfront/g#1": "INR #197 Garruk Relentless: a walker front (the ▲) — the import drops the walker face until 5.13e",
+  // The dungeon (TODO 4.86): a dungeon printing has no import before PR 3
+  // (no signature names the frame yet: TEMPLATES_WITHOUT_PRINTED_SIGNATURE);
+  // each is the print its stone's tone is verified against.
+  "dungeon/c#0": "Lost Mine of Phandelver: the Stone tone's print (TAFR/TCLB) — no dungeon import until PR 3",
+  "dungeon/c#1": "Lost Mine of Phandelver: the Stone tone's print (OAFR/OCLB) — no dungeon import until PR 3",
+  "dungeon/u#0": "Dungeon of the Mad Mage: the Slate tone's print (TAFR/TCLB) — no dungeon import until PR 3",
+  "dungeon/u#1": "Dungeon of the Mad Mage: the Slate tone's print (OAFR/OCLB) — no dungeon import until PR 3",
+  "dungeon/g#0": "Tomb of Annihilation: the Moss tone's print (TAFR/TCLB) — no dungeon import until PR 3",
+  "dungeon/g#1": "Tomb of Annihilation: the Moss tone's print (OAFR/OCLB) — no dungeon import until PR 3",
+  "dungeon/b#0": "Undercity (its front face): the Amethyst tone's print (TAFR/TCLB) — no dungeon import until PR 3",
+  "dungeon/b#1": "Undercity (its front face): the Amethyst tone's print (OAFR/OCLB) — no dungeon import until PR 3",
 };
 
 type Row = { combo: string; template: FrameTemplate; colour: string; ref: Ref };
