@@ -1,4 +1,4 @@
-import { hasTextMarkup, twinMarkup } from "@/lib/cards/text-markup";
+import { hasTextMarkup, stripTextMarkup, twinMarkup } from "@/lib/cards/text-markup";
 
 // ---------------------------------------------------------------------------
 // What a save stores of italic text's DISPLAY TWINS (migration 0219,
@@ -85,6 +85,54 @@ export function withMarkupTwinsUpdate<T extends TwinFace & { back_face?: TwinFac
   }
   if (out.back_face) out.back_face = backFaceTwins(out.back_face);
   return out;
+}
+
+// ---------------------------------------------------------------------------
+// An EDIT's styled subtypes (TODO 6.31 follow-up). A saved card's subtypes
+// are LOCKED on an edit (the creator never sends `subtypes` there:
+// lib/creator/revise.ts), but their STYLING is display only — so an edit may
+// send `printed_subtypes`, the stars of the STORED words and nothing else.
+// The server holds it to that: a twin whose words (stripTextMarkup) are not
+// the stored subtypes', or one sent beside subtypes that change them, is
+// REFUSED with a typed field error — never stored as null (the maker asked
+// for italic words, and a save that quietly dropped them is a card they did
+// not make), and never a way to change the words: the plain `subtypes`
+// column is written by nothing here. Null (or a blank) takes the styling
+// off and is always accepted. A back face / second part is sent whole with
+// its subtypes (they are editable there), so its twin is judged against
+// the words it carries, as on a new card (backFaceTwins).
+// ---------------------------------------------------------------------------
+
+export const SUBTYPES_WORDS_LOCKED_CODE = "SUBTYPES_WORDS_LOCKED";
+export const SUBTYPES_WORDS_LOCKED_MESSAGE =
+  "An edit can set the subtypes' words in italic, never change them — they are the card's own. Reload the card and try again.";
+
+/** Whether an edit's `printed_subtypes` restyles the STORED subtypes (its
+ *  words exactly theirs) and sends no subtypes of its own. */
+export function restylesStoredSubtypes(
+  data: Pick<TwinFace, "subtypes" | "printed_subtypes">,
+  stored: Pick<TwinFace, "subtypes">,
+): boolean {
+  return (
+    data.subtypes === undefined &&
+    typeof data.printed_subtypes === "string" &&
+    stripTextMarkup(data.printed_subtypes).trim() === joined(stored.subtypes).trim()
+  );
+}
+
+/** The refusal an edit's `printed_subtypes` meets, or null when the save may
+ *  go on: none sent, a clear (null / blank), or the stars of the stored
+ *  words — never a twin of other words, and never one beside subtypes that
+ *  change them. */
+export function printedSubtypesEditRefusal(
+  data: Pick<TwinFace, "subtypes" | "printed_subtypes">,
+  stored: Pick<TwinFace, "subtypes">,
+): string | null {
+  const twin = data.printed_subtypes;
+  if (twin === undefined || twin === null || twin.trim() === "") return null;
+  const storedWords = joined(stored.subtypes).trim();
+  if (data.subtypes !== undefined && joined(data.subtypes).trim() !== storedWords) return SUBTYPES_WORDS_LOCKED_MESSAGE;
+  return stripTextMarkup(twin).trim() === storedWords ? null : SUBTYPES_WORDS_LOCKED_MESSAGE;
 }
 
 // ---------------------------------------------------------------------------

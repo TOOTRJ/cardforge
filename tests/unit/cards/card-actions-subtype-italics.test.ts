@@ -1,0 +1,219 @@
+// ---------------------------------------------------------------------------
+// A subtype's italics on an EDIT (TODO 6.31 follow-up; lib/cards/
+// markup-twins.ts printedSubtypesEditRefusal). The subtypes are locked on an
+// edit — the creator never sends `subtypes` there — but their styling is a
+// display twin (`cards.printed_subtypes`, migration 0219), so an edit may
+// send it: ONLY as the stars of the STORED words. A twin of other words, or
+// one sent beside subtypes that change them, is refused with a typed field
+// error (never stored as null, never a way to change the words); null takes
+// the styling off. Print typography never rewrites the stored words' twin
+// (a curled quote or a capital would make it the twin of other words).
+// Styling an import's subtypes makes it Edited (the twin is fingerprinted
+// since #910): it may go public.
+// ---------------------------------------------------------------------------
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/supabase-chain";
+import { importEditStateOf, importFingerprintOf } from "@/lib/cards/import-fingerprint";
+
+const USER = "11111111-1111-4111-8111-111111111111";
+const CARD = "22222222-2222-4222-8222-222222222222";
+const SOURCE = "581b7327-3215-4a4f-b4ae-d9d4002ba882";
+
+const state = vi.hoisted(() => ({
+  existing: null as unknown,
+  client: null as unknown,
+}));
+
+vi.mock("@/lib/supabase/env", () => ({ isSupabaseConfigured: () => true }));
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => state.client,
+  getCurrentUser: async () => ({ id: USER }),
+  getCurrentUsername: async () => "tester",
+  getCurrentProfile: async () => ({ id: USER, is_admin: false }),
+}));
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: () => ({}),
+  isAdminConfigured: () => false,
+}));
+vi.mock("@/lib/cards/frame-reviews", () => ({
+  getVerifiedFrameKeys: async () => ["m15/w", "m15/g"],
+}));
+vi.mock("@/lib/cards/queries", () => ({
+  getCardById: async () => state.existing,
+  isSlugTakenForCurrentUser: async () => false,
+}));
+vi.mock("@/lib/billing/entitlements", () => ({
+  getEntitlements: async () => ({ premiumFrames: true, removeWatermark: true, cardCapacity: -1 }),
+}));
+vi.mock("@/lib/cards/bake-render", () => ({ bakeAndPersistCardRender: vi.fn() }));
+vi.mock("@/lib/decks/membership", () => ({ addCustomCardEntryToDeck: async () => undefined }));
+vi.mock("@/lib/analytics/funnel-server", () => ({ recordActivity: async () => undefined }));
+vi.mock("@/lib/cards/revalidate", () => ({
+  purgeHiddenCard: vi.fn(),
+  purgeHiddenCards: vi.fn(),
+  revalidateCardListSurfaces: vi.fn(),
+  revalidateCardPages: vi.fn(),
+  revalidateCardPaths: vi.fn(),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/server", () => ({ after: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+
+import { updateCardAction } from "@/lib/cards/actions";
+
+function db() {
+  const stub = chainClient((table): ChainAnswer =>
+    table === "cards" ? { data: { id: CARD, slug: "grim" }, error: null } : { error: null },
+  );
+  state.client = stub.client;
+  return stub;
+}
+const cardWrites = (stub: ReturnType<typeof chainClient>) => stub.forTable("cards").filter((entry) => called(entry.calls, "update"));
+const updateOf = (stub: ReturnType<typeof chainClient>) => payloadOf(cardWrites(stub).at(-1)!.calls, "update") as Record<string, unknown>;
+
+const row = (overrides: Record<string, unknown> = {}) => ({
+  id: CARD,
+  owner_id: USER,
+  slug: "grim",
+  title: "Grim Tidings",
+  card_type: "creature",
+  supertype: null,
+  subtypes: ["Human", "Wizard"],
+  printed_subtypes: null,
+  rules_text: "Flying",
+  flavor_text: null,
+  tags: [],
+  color_identity: ["white"],
+  frame_style: { template: "m15" },
+  visibility: "public",
+  art_url: "https://example.com/art.png",
+  back_face: null,
+  ...overrides,
+});
+
+beforeEach(() => {
+  state.existing = null;
+});
+
+describe("updateCardAction — the subtypes' styling on an edit", () => {
+  it("the stars of the STORED words: stored as sent, and `subtypes` is never written", async () => {
+    state.existing = row();
+    const stub = db();
+    const result = await updateCardAction(CARD, { printed_subtypes: "*Human* Wizard" });
+    expect(result).toMatchObject({ ok: true });
+    const update = updateOf(stub);
+    expect(update.printed_subtypes).toBe("*Human* Wizard");
+    expect(update).not.toHaveProperty("subtypes");
+  });
+
+  it.each([
+    ["other words", "*Elf* Wizard"],
+    ["a word dropped", "*Human*"],
+    ["a word added", "*Human* Wizard Shaman"],
+    ["the words reordered", "*Wizard* Human"],
+  ])("a twin of %s is REFUSED with a typed field error — nothing written", async (_case, twin) => {
+    state.existing = row();
+    const stub = db();
+    const result = await updateCardAction(CARD, { printed_subtypes: twin });
+    expect(result).toMatchObject({ ok: false, code: "SUBTYPES_WORDS_LOCKED" });
+    expect((result as { fieldErrors?: Record<string, string> }).fieldErrors?.printed_subtypes).toMatch(/never change them/);
+    expect(cardWrites(stub)).toHaveLength(0);
+  });
+
+  it("a twin sent beside subtypes that change them is refused — even when it is the new words' (the twin is no way to reword)", async () => {
+    state.existing = row();
+    const stub = db();
+    for (const payload of [
+      { subtypes: ["Elf"], printed_subtypes: "*Elf*" },
+      { subtypes: ["Elf"], printed_subtypes: "*Human* Wizard" },
+    ]) {
+      const result = await updateCardAction(CARD, payload);
+      expect(result, JSON.stringify(payload)).toMatchObject({ ok: false, code: "SUBTYPES_WORDS_LOCKED" });
+    }
+    expect(cardWrites(stub)).toHaveLength(0);
+  });
+
+  it("…but beside the SAME subtypes, it is the stars of the stored words", async () => {
+    state.existing = row();
+    const stub = db();
+    const result = await updateCardAction(CARD, { subtypes: ["Human", "Wizard"], printed_subtypes: "Human *Wizard*" });
+    expect(result).toMatchObject({ ok: true });
+    expect(updateOf(stub).printed_subtypes).toBe("Human *Wizard*");
+  });
+
+  it("null — or a blank — takes the styling off", async () => {
+    for (const off of [null, ""]) {
+      state.existing = row({ printed_subtypes: "*Human* Wizard" });
+      const stub = db();
+      const result = await updateCardAction(CARD, { printed_subtypes: off });
+      expect(result, String(off)).toMatchObject({ ok: true });
+      expect(updateOf(stub).printed_subtypes, String(off)).toBe(null);
+    }
+  });
+
+  it("an edit that names no twin leaves the stored one alone", async () => {
+    state.existing = row({ printed_subtypes: "*Human* Wizard" });
+    const stub = db();
+    await updateCardAction(CARD, { flavor_text: "Hold." });
+    expect(updateOf(stub)).not.toHaveProperty("printed_subtypes");
+  });
+
+  it("print typography never rewrites the stored words' twin (a straight quote and a lower-case word kept)", async () => {
+    state.existing = row({ subtypes: ["urza's", "Mine"] });
+    const stub = db();
+    const result = await updateCardAction(CARD, { printed_subtypes: "*urza's* Mine" });
+    expect(result).toMatchObject({ ok: true });
+    expect(updateOf(stub).printed_subtypes).toBe("*urza's* Mine");
+  });
+});
+
+describe("styling an import's subtypes on an edit makes it the maker's own (the twin is fingerprinted)", () => {
+  function storedExactCopy(): Record<string, unknown> {
+    const stored: Record<string, unknown> = {
+      id: CARD,
+      owner_id: USER,
+      title: "Llanowar Elves",
+      slug: "llanowar-elves",
+      color_identity: ["green"],
+      card_type: "creature",
+      supertype: null,
+      subtypes: ["Elf", "Druid"],
+      cost: "{G}",
+      rules_text: "{T}: Add {G}.",
+      power: "1",
+      toughness: "1",
+      visibility: "unlisted",
+      art_url: "https://example.supabase.co/storage/v1/object/public/card-art/u/a.png",
+      back_face: null,
+      frame_preview: false,
+      frame_style: { template: "m15", finish: "regular" },
+      printed_types: null,
+      footer_text: null,
+      lang: "en",
+      source_scryfall_id: SOURCE,
+      import_scryfall_id: SOURCE,
+    };
+    stored.import_fingerprint = importFingerprintOf(stored);
+    return stored;
+  }
+
+  it("still the import, asked for public: unlisted (the control)", async () => {
+    state.existing = storedExactCopy();
+    const stub = db();
+    const result = await updateCardAction(CARD, { visibility: "public" });
+    expect(updateOf(stub).visibility).toBe("unlisted");
+    expect(result).toMatchObject({ ok: true, exactCopyUnlisted: true });
+  });
+
+  it("its subtypes styled: Edited, and public as asked", async () => {
+    const existing = storedExactCopy();
+    state.existing = existing;
+    const stub = db();
+    const result = await updateCardAction(CARD, { visibility: "public", printed_subtypes: "*Elf* Druid" });
+    const update = updateOf(stub);
+    expect(update.printed_subtypes).toBe("*Elf* Druid");
+    expect(update.visibility).toBe("public");
+    expect(result).not.toHaveProperty("exactCopyUnlisted");
+    expect(importEditStateOf({ ...existing, ...update } as never)).toBe("edited");
+  });
+});

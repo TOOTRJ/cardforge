@@ -370,3 +370,160 @@ describe("a card stored with a span (migration 0219's flag)", () => {
     expect(screen.queryByTestId("markup-literal-note")).toBeNull();
   });
 });
+
+// ---------------------------------------------------------------------------
+// TODO 6.31 follow-up: a subtype's italics on an EDIT (and a remix). The
+// words are locked there; their styling is not — the Subtypes field is
+// READ-ONLY, its Italic button and Ctrl / ⌘ I change only the stars, and an
+// edit sends `printed_subtypes` only when the styling changed (never
+// `subtypes`). lib/cards/markup-twins.ts holds the server to the same rule
+// (tests/unit/cards/card-actions-subtype-italics.test.ts).
+// ---------------------------------------------------------------------------
+
+describe("the Subtypes field on an edit: the words locked, their stars not", () => {
+  const sentCreate = async () => {
+    await save();
+    await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
+    return actions.createCardAction.mock.calls[0][0] as Record<string, unknown>;
+  };
+
+  it("is shown READ-ONLY, named for its caption, described by what it allows, with its own Italic", () => {
+    renderForm("edit", savedCard({ subtypes: ["Dwarf", "Artificer"] }));
+    const input = field("subtypes_text") as HTMLInputElement;
+    expect(input.readOnly).toBe(true);
+    expect(input.value).toBe("Dwarf, Artificer");
+    expect(screen.getByRole("textbox", { name: "Subtypes" })).toBe(input);
+    const note = document.getElementById(input.getAttribute("aria-describedby") ?? "")?.textContent ?? "";
+    expect(note).toMatch(/words stay as they are/);
+    expect(note).toMatch(/Italic/);
+    const italic = screen.getByRole("button", { name: "Italic, Subtypes" });
+    expect(italic.getAttribute("aria-keyshortcuts")).toBe("Control+I Meta+I");
+  });
+
+  it("Ctrl+I on the selected words styles them; the save sends the twin of the SAME words and never `subtypes`", async () => {
+    renderForm("edit", savedCard({ subtypes: ["Dwarf", "Artificer"] }));
+    select("subtypes_text", 7, 16);
+    await pressItalic("subtypes_text");
+    expect(typedInto("subtypes_text")).toBe("Dwarf, *Artificer*");
+    expect(document.activeElement).toBe(field("subtypes_text"));
+    const payload = await sentUpdate();
+    expect(payload.printed_subtypes).toBe("Dwarf *Artificer*");
+    expect(payload).not.toHaveProperty("subtypes");
+  });
+
+  it("the I button beside it does the same (a mouse press keeps the field's selection)", async () => {
+    renderForm("edit", savedCard());
+    const italic = screen.getByRole("button", { name: "Italic, Subtypes" });
+    select("subtypes_text", 0, 5);
+    await act(async () => {
+      fireEvent.mouseDown(italic);
+      fireEvent.click(italic);
+    });
+    expect(typedInto("subtypes_text")).toBe("*Dwarf*");
+    const payload = await sentUpdate();
+    expect(payload.printed_subtypes).toBe("*Dwarf*");
+  });
+
+  it("its words never change: a typed value is ignored, nothing is sent for the subtypes", async () => {
+    renderForm("edit", savedCard());
+    await type("subtypes_text", "*Elf*, Warrior");
+    expect(typedInto("subtypes_text")).toBe("Dwarf");
+    await goTo("Text & stats");
+    await type("flavor_text", "Hold the gate.");
+    const payload = await sentUpdate();
+    expect(payload).not.toHaveProperty("printed_subtypes");
+    expect(payload).not.toHaveProperty("subtypes");
+  });
+
+  it("leaving the field sets nothing as print does (its locked words keep their characters)", async () => {
+    renderForm("edit", savedCard({ subtypes: ["urza's"] }));
+    select("subtypes_text", 0, 6);
+    await pressItalic("subtypes_text");
+    await act(async () => {
+      fireEvent.blur(field("subtypes_text"));
+    });
+    expect(typedInto("subtypes_text")).toBe("*urza's*");
+    const payload = await sentUpdate();
+    expect(payload.printed_subtypes).toBe("*urza's*");
+  });
+
+  it("an untouched edit of a card with styled subtypes sends nothing for them; taking the stars off sends null", async () => {
+    const STYLED = { subtypes: ["Dwarf", "Artificer"], printed_subtypes: "*Dwarf* Artificer" };
+    renderForm("edit", savedCard(STYLED));
+    expect(typedInto("subtypes_text")).toBe("*Dwarf*, Artificer");
+    await goTo("Text & stats");
+    await type("flavor_text", "Hold the gate.");
+    expect(await sentUpdate()).not.toHaveProperty("printed_subtypes");
+    cleanup();
+    actions.updateCardAction.mockClear();
+    renderForm("edit", savedCard(STYLED));
+    select("subtypes_text", 1, 6);
+    await pressItalic("subtypes_text");
+    expect(typedInto("subtypes_text")).toBe("Dwarf, Artificer");
+    expect((await sentUpdate()).printed_subtypes).toBe(null);
+  });
+
+  it("a card with no subtypes has no field to style (nothing to select)", () => {
+    renderForm("edit", savedCard({ subtypes: [] }));
+    expect(document.querySelector('[name="subtypes_text"]')).toBeNull();
+    expect(screen.queryByRole("button", { name: "Italic, Subtypes" })).toBeNull();
+  });
+
+  it("the server's refusal lands on the Subtypes field", async () => {
+    actions.updateCardAction.mockResolvedValue({
+      ok: false,
+      code: "SUBTYPES_WORDS_LOCKED",
+      fieldErrors: { printed_subtypes: "An edit can set the subtypes' words in italic, never change them." },
+    });
+    renderForm("edit", savedCard());
+    select("subtypes_text", 0, 5);
+    await pressItalic("subtypes_text");
+    await sentUpdate();
+    const input = field("subtypes_text") as HTMLInputElement;
+    await waitFor(() => expect(input.getAttribute("aria-invalid")).toBe("true"));
+    const note = document.getElementById(input.getAttribute("aria-describedby") ?? "")?.textContent ?? "";
+    expect(note).toMatch(/never change them/);
+  });
+
+  it("a REMIX: the same read-only field; the new card carries the parent's words and the new styling", async () => {
+    renderForm("remix", savedCard({ subtypes: ["Dwarf", "Artificer"], printed_subtypes: "*Dwarf* Artificer" }));
+    const input = field("subtypes_text") as HTMLInputElement;
+    expect(input.readOnly).toBe(true);
+    expect(input.value).toBe("*Dwarf*, Artificer");
+    select("subtypes_text", 9, 18);
+    await pressItalic("subtypes_text");
+    expect(input.value).toBe("*Dwarf*, *Artificer*");
+    const payload = await sentCreate();
+    expect(payload.subtypes).toEqual(["Dwarf", "Artificer"]);
+    expect(payload.printed_subtypes).toBe("*Dwarf* *Artificer*");
+  });
+
+  it("a second part's Subtypes stay editable on an edit (they are sent with the part): styled there, its twin travels with it", async () => {
+    renderForm(
+      "edit",
+      savedCard({
+        title: "Fire",
+        cost: "{1}{R}",
+        card_type: "instant",
+        supertype: null,
+        subtypes: [],
+        power: null,
+        toughness: null,
+        rules_text: "Fire deals 2 damage.",
+        frame_style: { finish: "regular", template: "split" },
+        back_face: { title: "Ice", card_type: "instant", cost: "{1}{U}", subtypes: ["Arcane"], rules_text: "Tap target permanent." },
+      }),
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole("tab", { name: /^Right half/ }));
+    });
+    const input = field("back_face.subtypes_text") as HTMLInputElement;
+    expect(input.readOnly).toBe(false);
+    select("back_face.subtypes_text", 0, 6);
+    await pressItalic("back_face.subtypes_text");
+    expect(input.value).toBe("*Arcane*");
+    const payload = await sentUpdate();
+    expect((payload.back_face as Record<string, unknown>).printed_subtypes).toBe("*Arcane*");
+    expect((payload.back_face as Record<string, unknown>).subtypes).toEqual(["Arcane"]);
+  });
+});

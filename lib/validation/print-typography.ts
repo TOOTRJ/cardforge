@@ -58,6 +58,7 @@ import { mapPrototypeParts } from "@/lib/cards/prototype";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 import { dfcBodyOf } from "@/lib/cards/dfc";
 import { loyaltyLineParts } from "@/lib/cards/card-display";
+import { restylesStoredSubtypes } from "@/lib/cards/markup-twins";
 
 /** How a field is read: a card name, a type-line part (supertype, subtype),
  *  rules-style text (rules, a loyalty row, a saga's intro and chapters) or
@@ -409,7 +410,17 @@ function faceText<T extends FaceText>(face: T, stored: StoredTypographyText | nu
   if (typeof out.title_markup === "string" && changed(out.title_markup, stored?.title_markup)) {
     out.title_markup = printTypography(out.title_markup, "name");
   }
-  if (typeof out.printed_subtypes === "string" && changed(out.printed_subtypes, stored?.printed_subtypes)) {
+  // …but an edit's restyling of the subtypes it does NOT send (they are
+  // locked there — lib/cards/markup-twins.ts printedSubtypesEditRefusal):
+  // its words ARE the stored words, character for character, and a quote
+  // or a capital set as print sets it would make it a twin of other words
+  // (stale: never stored, never drawn). Its stars are the edit, not its
+  // characters.
+  if (
+    typeof out.printed_subtypes === "string" &&
+    changed(out.printed_subtypes, stored?.printed_subtypes) &&
+    !(stored && restylesStoredSubtypes(out, stored))
+  ) {
     out.printed_subtypes = printTypography(out.printed_subtypes, "type");
   }
   if (typeof out.supertype === "string" && changed(out.supertype, stored?.supertype)) {

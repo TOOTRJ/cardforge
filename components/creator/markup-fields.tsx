@@ -24,6 +24,14 @@ import { printTypography } from "@/lib/validation/print-typography";
 // Leaving the field sets its text as print sets it (TODO 6.11) — the styled
 // text and the words alike, so they stay one another's; the form's own
 // blur conversion then finds the words already set.
+//
+// LOCKED (the Subtypes of an edit or a remix, TODO 6.31 follow-up): the
+// words are the card's own and stay as they are, but their styling is
+// display only — so the field is READ-ONLY (focusable, its words selectable
+// by mouse, touch or Shift + arrows, announced "read only") and its Italic
+// button and Ctrl / ⌘ I change the stars of the selection, nothing else: a
+// write whose words differ is ignored — a typed value, and the print
+// typography of leaving the field (it would change the locked words).
 // ---------------------------------------------------------------------------
 
 type Paths =
@@ -42,8 +50,16 @@ type FieldProps = {
 };
 
 /** A Name / Subtypes field — its FieldGroup, the view input, and the Italic
- *  button beside it (outside the field's <label>: it names the input alone). */
-export function MarkupTwinField({ paths, kind, placeholder, className, ...group }: FieldProps & { paths: Paths; kind: "name" | "subtypes" }) {
+ *  button beside it (outside the field's <label>: it names the input alone).
+ *  `locked`: the words stay, only their stars change (see the header). */
+export function MarkupTwinField({
+  paths,
+  kind,
+  placeholder,
+  className,
+  locked = false,
+  ...group
+}: FieldProps & { paths: Paths; kind: "name" | "subtypes"; locked?: boolean }) {
   const { control, getValues, setValue } = useFormContext<FormValues>();
   const { field } = useController({ control, name: paths.text as FieldPath<FormValues> });
   const twin = useWatch({ control, name: paths.twin as FieldPath<FormValues> }) as string | undefined;
@@ -53,6 +69,8 @@ export function MarkupTwinField({ paths, kind, placeholder, className, ...group 
 
   const write = (typed: string) => {
     const next = kind === "name" ? typedName(typed) : typedSubtypes(typed);
+    // Locked words: a write that would change them is no write at all.
+    if (locked && next.text !== text) return;
     if (next.text !== text) field.onChange(next.text);
     if (next.twin !== (getValues(paths.twin as FieldPath<FormValues>) ?? "")) {
       setValue(paths.twin as FieldPath<FormValues>, next.twin as never, { shouldDirty: true });
@@ -71,10 +89,12 @@ export function MarkupTwinField({ paths, kind, placeholder, className, ...group 
           }}
           name={field.name}
           value={shown}
+          readOnly={locked}
           onChange={(event) => write(event.target.value)}
           onKeyDown={onKeyDown}
           onBlur={() => {
-            // The styled text as print sets it, with its words (see the header).
+            // The styled text as print sets it, with its words (see the
+            // header; a write never changes locked words).
             if (shown !== text) {
               const set = printTypography(shown, kind === "name" ? "name" : "type");
               if (set !== shown) write(set);

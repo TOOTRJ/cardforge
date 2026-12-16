@@ -17,12 +17,14 @@ import { MarkupTwinField } from "@/components/creator/markup-fields";
 import { SwitchRow } from "@/components/creator/panels/anatomy-panel";
 import { ChipGroup } from "@/components/ui/chip-group";
 import type { FormValues } from "@/lib/creator/form-types";
+import { cn } from "@/lib/utils";
 import type { CardType } from "@/types/card";
 
 type IdentityPanelProps = {
   /** Edit / remix: the card's type words and subtypes are locked (see
-   *  LockedSummary) — the Types field edits the PRINTED words only and the
-   *  subtypes are not offered. */
+   *  LockedSummary) — the Types field edits the PRINTED words only, and the
+   *  Subtypes field (shown while the card has any) is read-only: its Italic
+   *  button changes the stars, never the words (TODO 6.31 follow-up). */
   revise?: boolean;
   /** The token kind: "Token" is a fixed prefix beside the field, whose
    *  words are the token's types (the Card step's "Token type" toggles
@@ -67,6 +69,10 @@ export function IdentityPanel({
   const nickname = useWatch({ control, name: "nickname" });
   const nicknamePlate = useWatch({ control, name: "frame_style.nicknamePlate" });
   const cardType = useWatch({ control, name: "card_type" });
+  const subtypesText = useWatch({ control, name: "subtypes_text" }) ?? "";
+  // A revise's Subtypes field is read-only — offered only while there are
+  // words to style (an empty locked field would hold nothing to select).
+  const lockedSubtypes = revise && subtypesText.trim() !== "";
 
   return (
     <>
@@ -163,19 +169,25 @@ export function IdentityPanel({
           words and subtypes are locked (LockedSummary): the field then
           changes the PRINTED words alone. */}
       {emblem ? (
-        revise ? null : (
+        revise && !lockedSubtypes ? null : (
         <MoreOptions
           summary="More options — subtype"
           openWhen={Boolean(errors.subtypes_text)}
+          expandWhen={lockedSubtypes}
         >
           <MarkupTwinField
             label="Subtype"
-            helper="Optional — prints “Emblem — Kaito”, the 2014–19 style. Leave it empty for today’s “Emblem”."
+            helper={
+              lockedSubtypes
+                ? LOCKED_SUBTYPES_HELPER
+                : "Optional — prints “Emblem — Kaito”, the 2014–19 style. Leave it empty for today’s “Emblem”."
+            }
             error={errors.subtypes_text?.message}
             paths={{ text: "subtypes_text", twin: "subtypes_markup" }}
             kind="subtypes"
+            locked={lockedSubtypes}
             placeholder="Kaito"
-            className={inputClass(Boolean(errors.subtypes_text))}
+            className={lockedClass(inputClass(Boolean(errors.subtypes_text)), lockedSubtypes)}
           />
         </MoreOptions>
         )
@@ -187,21 +199,32 @@ export function IdentityPanel({
             label={revise ? "Type line" : "Types"}
             placeholder={token ? "Creature" : undefined}
           />
-          {revise ? null : (
+          {revise && !lockedSubtypes ? null : (
             <MarkupTwinField
               label="Subtypes"
-              helper="After the dash. Comma-separated, up to 10 — e.g. Goblin, Wizard."
+              helper={lockedSubtypes ? LOCKED_SUBTYPES_HELPER : "After the dash. Comma-separated, up to 10 — e.g. Goblin, Wizard."}
               error={errors.subtypes_text?.message}
               paths={{ text: "subtypes_text", twin: "subtypes_markup" }}
               kind="subtypes"
+              locked={lockedSubtypes}
               placeholder="Dragon, Elder"
-              className={inputClass(Boolean(errors.subtypes_text))}
+              className={lockedClass(inputClass(Boolean(errors.subtypes_text)), lockedSubtypes)}
             />
           )}
         </div>
       )}
     </>
   );
+}
+
+/** The read-only Subtypes field's note on an edit or a remix (TODO 6.31
+ *  follow-up): what can change there, and how. */
+export const LOCKED_SUBTYPES_HELPER =
+  "The words stay as they are. Select some and press Italic (Ctrl+I / ⌘I) to set them in italic, or again to set them upright.";
+
+/** A locked field's look: the input's, on the locked summary's ground. */
+function lockedClass(base: string, locked: boolean): string {
+  return locked ? cn(base, "bg-elevated/30") : base;
 }
 
 /** The Nickname field's words — true in every state of the frame and its

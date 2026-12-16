@@ -822,6 +822,11 @@ function SaveBlockedRowsLine({
   );
 }
 
+/** A server action's field-error key → the form field that shows it, where
+ *  the two differ: the subtypes' styled twin (`printed_subtypes`, refused by
+ *  an edit's markup-twins.ts check) is the Subtypes field's. */
+const SERVER_FIELD_ALIASES: Readonly<Record<string, string>> = { printed_subtypes: "subtypes_text" };
+
 /** The first message in a (nested) react-hook-form errors object, or in a
  *  server action's flat `fieldErrors` map. */
 function firstErrorMessage(errors: unknown): string | null {
@@ -1382,6 +1387,20 @@ export function CardCreatorForm({
   }));
   if (titleMarkupBaseline.key !== resetKey) {
     setTitleMarkupBaseline({ key: resetKey, text: titleMarkupOut(defaults.title, defaults.title_markup) });
+  }
+  // …and the subtypes' (TODO 6.31 follow-up): their words are locked on an
+  // edit, their styling is not — the same rule (an edit sends it only when
+  // it differs; null takes it off). Read as the save reads it
+  // (printedSubtypesOut), so an untouched card never carries the key.
+  const [printedSubtypesBaseline, setPrintedSubtypesBaseline] = useState(() => ({
+    key: resetKey,
+    text: printedSubtypesOut(defaults.subtypes_markup, parseSubtypes(defaults.subtypes_text)),
+  }));
+  if (printedSubtypesBaseline.key !== resetKey) {
+    setPrintedSubtypesBaseline({
+      key: resetKey,
+      text: printedSubtypesOut(defaults.subtypes_markup, parseSubtypes(defaults.subtypes_text)),
+    });
   }
   // A remix's one nickname clear (owner N3, "Clear once"): spent by the
   // first rename — by hand (clearRemixNicknameOnRename), an idea or a fill.
@@ -5791,11 +5810,13 @@ export function CardCreatorForm({
         ? { nickname: nicknameOut }
         : {};
     // Italic text's display twins (migration 0219, lib/creator/
-    // markup-fields.ts): the name's — a new card (a remix too) sends one
-    // only when it has one, an edit only when it differs from what the row
-    // holds (titleMarkupBaseline; null takes it off) — and the subtypes',
-    // a NEW card's only (an edit's subtypes are locked). A card without
-    // italic words never carries either key.
+    // markup-fields.ts): a new card (a remix too) sends each only when it
+    // has one, an edit only when it differs from what the row holds
+    // (titleMarkupBaseline / printedSubtypesBaseline; null takes it off).
+    // An edit's subtypes are locked, their STYLING is not (TODO 6.31
+    // follow-up): the twin of the same words, which the server takes only
+    // as the stars of the stored subtypes. A card without italic words
+    // never carries either key.
     const titleMarkupNow = titleMarkupOut(values.title, values.title_markup);
     const titleMarkupPayload: { title_markup?: string | null } = isEdit
       ? titleMarkupNow === titleMarkupBaseline.text
@@ -5804,12 +5825,19 @@ export function CardCreatorForm({
       : titleMarkupNow
         ? { title_markup: titleMarkupNow }
         : {};
-    const printedSubtypesNow = isEdit ? null : printedSubtypesOut(values.subtypes_markup, submitSubtypes);
+    const printedSubtypesNow = printedSubtypesOut(values.subtypes_markup, submitSubtypes);
+    const printedSubtypesPayload: { printed_subtypes?: string | null } = isEdit
+      ? printedSubtypesNow === printedSubtypesBaseline.text
+        ? {}
+        : { printed_subtypes: printedSubtypesNow }
+      : printedSubtypesNow
+        ? { printed_subtypes: printedSubtypesNow }
+        : {};
     const payload = {
       title: values.title.trim(),
       ...nicknamePayload,
       ...titleMarkupPayload,
-      ...(printedSubtypesNow ? { printed_subtypes: printedSubtypesNow } : {}),
+      ...printedSubtypesPayload,
       game_system_id: values.game_system_id,
       cost: values.cost.trim() || emptied,
       color_identity: values.color_identity,
@@ -5919,8 +5947,11 @@ export function CardCreatorForm({
         const rendered = buildFieldToStep(steps);
         let firstErrorField: string | null = null;
         const unrendered: string[] = [];
-        for (const [name, message] of Object.entries(fieldErrors)) {
+        for (const [key, message] of Object.entries(fieldErrors)) {
           if (!message) continue;
+          // A payload key the form holds under another name: the
+          // subtypes' styled twin is the Subtypes field's.
+          const name = SERVER_FIELD_ALIASES[key] ?? key;
           const root = name.split(".")[0] as keyof FormValues;
           if (rendered.has(root)) {
             setError(name as keyof FormValues, { message });
@@ -6147,6 +6178,7 @@ export function CardCreatorForm({
       // …and its nickname (TODO 6.3), when this save sent one.
       if ("nickname" in payload) setNicknameBaseline({ key: resetKey, text: payload.nickname ?? "" });
       if ("title_markup" in payload) setTitleMarkupBaseline({ key: resetKey, text: payload.title_markup ?? null });
+      if ("printed_subtypes" in payload) setPrintedSubtypesBaseline({ key: resetKey, text: payload.printed_subtypes ?? null });
       // …and its rows may no longer be the rows the card opened with (the
       // payload's face_content, above).
       setSavedUnderKey(resetKey);
