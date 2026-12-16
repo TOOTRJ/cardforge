@@ -361,3 +361,55 @@ describe("every colour side by side", () => {
     expect(payloads.build).toHaveBeenCalledTimes(4);
   });
 });
+
+// TODO 4.86 — the re-check of #918: on the dungeon frame a row's colour key
+// is its stone's TONE. The sign-off's side-by-side asks each row's lookup
+// for ITS key (and memoizes per key): without it every row came back on
+// stone, as the compare page did before the fix.
+describe("the sign-off side-by-side on the dungeon frame", () => {
+  it("asks each row's printing on its own key — and one printing under two keys is two lookups", async () => {
+    payloads.build.mockImplementation(async (id: string, _t: string, _f: string, key: string) => ({
+      preview: { title: `${id} on ${key}` },
+      scanUrl: `https://cards.scryfall.io/png/${id}.png`,
+    }));
+    const element = await FrameSignOffSideBySide({
+      template: "dungeon",
+      references: new Map([
+        ["c", { name: "Lost Mine", set: "tafr", scryfallId: "ref-c" }],
+        ["u", { name: "Mad Mage", set: "tafr", scryfallId: "ref-u" }],
+        ["g", { name: "Shared", set: "tafr", scryfallId: "ref-shared" }],
+        ["b", { name: "Shared", set: "tafr", scryfallId: "ref-shared" }],
+      ]) as never,
+      overrides: {} as never,
+      scores: new Map(),
+    });
+    render(element);
+    expect(payloads.build.mock.calls.map((call) => [call[0], call[3]]).sort()).toEqual([
+      ["ref-c", "c"],
+      ["ref-shared", "b"],
+      ["ref-shared", "g"],
+      ["ref-u", "u"],
+    ]);
+    expect(screen.getByTestId("side-by-side-g").textContent).toMatch(/ref-shared on g/);
+    expect(screen.getByTestId("side-by-side-b").textContent).toMatch(/ref-shared on b/);
+  });
+
+  it("the memo is per key: a printing remembered on one row is never another row's", async () => {
+    payloads.build.mockImplementation(async (id: string, _t: string, _f: string, key: string) => ({
+      preview: { title: `${id} on ${key}` },
+      scanUrl: `https://cards.scryfall.io/png/${id}.png`,
+    }));
+    const signOff = (key: string) =>
+      FrameSignOffSideBySide({
+        template: "dungeon",
+        references: new Map([[key, { name: "Shared", set: "tafr", scryfallId: "ref-shared" }]]) as never,
+        overrides: {} as never,
+        scores: new Map(),
+      });
+    render(await signOff("g"));
+    cleanup();
+    render(await signOff("b"));
+    expect(screen.getByTestId("side-by-side-b").textContent).toMatch(/ref-shared on b/);
+    expect(payloads.build).toHaveBeenCalledTimes(2);
+  });
+});

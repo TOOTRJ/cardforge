@@ -251,7 +251,13 @@ import {
   resolvePublishedFrame,
   type FrameResolution,
 } from "@/lib/creator/frame-resolve";
-import { walkerBackColorKeyOf, walkerFrontPick, walkerSwitchToast } from "@/lib/creator/walker-front-pair";
+import {
+  walkerBackColorKeyOf,
+  walkerColourBlocker,
+  walkerColourWords,
+  walkerFrontPick,
+  walkerSwitchToast,
+} from "@/lib/creator/walker-front-pair";
 import {
   loyaltyFromRulesText,
   keepsStoredMarker,
@@ -378,6 +384,7 @@ import { dfcAdoptionOffer } from "@/lib/cards/dfc-adopt";
 // The emblem kind (TODO 6.23): its entry values and the hidden rarity chips.
 import {
   EMBLEM_ENTRY_VALUES,
+  DUNGEON_ENTRY_VALUES,
   colorlessFrameFits,
   frameColorKeyForKind,
   isPlainSagaLook,
@@ -483,6 +490,11 @@ import { isModerationLocked, moderationLockedSavedMessage } from "@/lib/moderati
 import { strongLanguageSavedMessage } from "@/lib/moderation/profanity";
 import { EXACT_COPY_SAVE_REASON, EXACT_COPY_UNLISTED_MESSAGE } from "@/lib/cards/exact-copy";
 import { ExactCopyNotice } from "@/components/creator/exact-copy-notice";
+import { cardCanJoinDeck } from "@/lib/decks/deck-joinable";
+import { frontHasPicture } from "@/lib/cards/card-picture";
+import { dungeonRowTone } from "@/lib/cards/dungeon-row";
+import { DUNGEON_TONE_LABELS, dungeonToneForKey } from "@/lib/cards/dungeon";
+import { dungeonMasterKey } from "@/lib/cards/frame-color-key";
 import {
   isFramePreviewSave,
   withPreviewFramesParam,
@@ -821,6 +833,11 @@ function SaveBlockedRowsLine({
     </div>
   );
 }
+
+/** A server action's field-error key → the form field that shows it, where
+ *  the two differ: the subtypes' styled twin (`printed_subtypes`, refused by
+ *  an edit's markup-twins.ts check) is the Subtypes field's. */
+const SERVER_FIELD_ALIASES: Readonly<Record<string, string>> = { printed_subtypes: "subtypes_text" };
 
 /** The first message in a (nested) react-hook-form errors object, or in a
  *  server action's flat `fieldErrors` map. */
@@ -1383,6 +1400,20 @@ export function CardCreatorForm({
   if (titleMarkupBaseline.key !== resetKey) {
     setTitleMarkupBaseline({ key: resetKey, text: titleMarkupOut(defaults.title, defaults.title_markup) });
   }
+  // …and the subtypes' (TODO 6.31 follow-up): their words are locked on an
+  // edit, their styling is not — the same rule (an edit sends it only when
+  // it differs; null takes it off). Read as the save reads it
+  // (printedSubtypesOut), so an untouched card never carries the key.
+  const [printedSubtypesBaseline, setPrintedSubtypesBaseline] = useState(() => ({
+    key: resetKey,
+    text: printedSubtypesOut(defaults.subtypes_markup, parseSubtypes(defaults.subtypes_text)),
+  }));
+  if (printedSubtypesBaseline.key !== resetKey) {
+    setPrintedSubtypesBaseline({
+      key: resetKey,
+      text: printedSubtypesOut(defaults.subtypes_markup, parseSubtypes(defaults.subtypes_text)),
+    });
+  }
   // A remix's one nickname clear (owner N3, "Clear once"): spent by the
   // first rename — by hand (clearRemixNicknameOnRename), an idea or a fill.
   const remixNicknameClearedRef = useRef(false);
@@ -1448,9 +1479,10 @@ export function CardCreatorForm({
     [mode, prototypeDraftStore, prototypeFollow, partColorVerifiedKeys],
   );
   // An imported NEW card's border follows its printing onto a frame picked
-  // later (TODO 4.30d) until a Border pick or another card; never an edit
-  // or a remix.
-  const importedBorder = useImportedBorderFollow(methods, mode === "create");
+  // later (TODO 4.30d) until a Border pick or another card; an edit or a
+  // remix keeps its own border through an import, but never a white the
+  // frame draws only from another printing (TODO 4.30e).
+  const importedBorder = useImportedBorderFollow(methods, mode === "create" ? "printing" : "kept", defaults.frame_style);
   // A new card on a borderless frame starts with the nickname plate on
   // (TODO 6.3a) — a stored card's edit never switches it.
   useNicknamePlateFollow({ control, setValue }, mode !== "edit");
@@ -1807,6 +1839,7 @@ export function CardCreatorForm({
   const saveNeeds = saveNeedsOf({
     title: watched.title,
     artUrl: watched.art_url,
+    template: watched.frame_style?.template,
     hasBackFace: watched.has_back_face,
     backFace: watched.back_face,
     savesAsDraft,
@@ -1959,9 +1992,10 @@ export function CardCreatorForm({
     prototypeDraftStore.set(null);
     prototypeFollow.reset();
   }, [forgetBorrowedWords, resetKey, prototypeDraftStore, prototypeFollow]);
-  // (…and the imported printing's border, TODO 4.30d: another card.)
+  // (…and the imported printing's border, TODO 4.30d: another card — and,
+  // revising, the card's own border is the form's default again, 4.30e.)
   useEffect(() => {
-    importedBorder.forget();
+    importedBorder.reset();
   }, [importedBorder, resetKey]);
 
   // The Types field (TODO 3b.16): a text the maker typed follows the other
@@ -3227,10 +3261,14 @@ export function CardCreatorForm({
     // and said so, a moment before the import set its own colour. Short of
     // that, the form's colour as before.
     const importKey = importColors ? frameColorKeyForKind(kind, importFrameColorKey(patch.template, importColors)) : null;
+    // (A dungeon is judged in its stone's TONE — TODO 4.86: its key — never
+    // a colour.)
     const currentColorKey =
-      importKey && isFrameComboAvailable(patch.template, importKey, verifiedKeys)
-        ? importKey
-        : frameColorKeyForKind(kind, pickFrameColorKey(getValues("color_identity")) as FrameColorKey);
+      kind === "dungeon"
+        ? (dungeonMasterKey(getValues("frame_style")) as FrameColorKey)
+        : importKey && isFrameComboAvailable(patch.template, importKey, verifiedKeys)
+          ? importKey
+          : frameColorKeyForKind(kind, pickFrameColorKey(getValues("color_identity")) as FrameColorKey);
     const resolution = resolvePublishedFrame({
       kind,
       candidates: [patch.template],
@@ -3284,6 +3322,15 @@ export function CardCreatorForm({
     if (resolution.status === "frame-switched") {
       toast.info(
         `${describeFrame(resolution.fromTemplate)} isn't available in ${colorWord(currentColorKey)} yet — using ${describeFrame(template)}.`,
+      );
+    } else if (resolution.status === "colour-switched" && kindFromCard(patch.card_type, template) === "dungeon") {
+      // A dungeon's "colour" is its stone (TODO 4.86): the first verified
+      // tone, said in its words; the card stays colourless.
+      const tone = dungeonToneForKey(resolution.colorKey);
+      if (tone) setValue("frame_style.dungeonTone", tone, { shouldDirty: true });
+      const fromTone = dungeonToneForKey(resolution.fromColorKey);
+      toast.info(
+        `${fromTone ? DUNGEON_TONE_LABELS[fromTone] : "That stone"} isn't available yet — switched the stone to ${tone ? DUNGEON_TONE_LABELS[tone] : "another"}.`,
       );
     } else if (resolution.status === "colour-switched") {
       setValue("color_identity", [colorIdentityForKey(resolution.colorKey)], {
@@ -3459,6 +3506,16 @@ export function CardCreatorForm({
       if (kept !== title) setValue("title", kept, { shouldDirty: true });
       autoTokenTitleRef.current = null;
       for (const [field, value] of Object.entries(EMBLEM_ENTRY_VALUES)) {
+        setValue(field as keyof FormValues, (Array.isArray(value) ? [...value] : value) as never, {
+          shouldDirty: true,
+        });
+      }
+    }
+    // A dungeon (TODO 4.86) has no colour (its stone is its tone), cost,
+    // supertype, printed subtype, stats or rarity: they clear on the way in;
+    // the name, the rooms (its rules text), the art and the artist stay.
+    if (nextKind === "dungeon" && prevKind !== "dungeon") {
+      for (const [field, value] of Object.entries(DUNGEON_ENTRY_VALUES)) {
         setValue(field as keyof FormValues, (Array.isArray(value) ? [...value] : value) as never, {
           shouldDirty: true,
         });
@@ -3874,6 +3931,29 @@ export function CardCreatorForm({
           storedFamily: storedDfcFamily,
         })
     : undefined;
+  /** A card whose FRONT is a planeswalker body (TODO 5.13d) turns into a
+   *  planeswalker: its back is the walker back its family derives, in the
+   *  back's own colour or — following the front — the front's. A front
+   *  colour is on only where BOTH faces save there (#907's follow-up: the
+   *  pair rule the Front face's Planeswalker chip reads,
+   *  walkerColourBlocker) — on the chips (their words) and the cost
+   *  prompt's "Switch" (a sentence naming the colour). Null on any other
+   *  front (the blocker reads the template); undefined on an edit or a
+   *  remix (no Card step, no prompt: the colour is locked). */
+  const walkerColourRefusal =
+    !isRevise
+      ? (colorKey: string, named = false): string | null => {
+          const blocker = walkerColourBlocker({
+            front: watched.frame_style?.template,
+            family: watched.frame_style?.dfcIcon,
+            colorKey,
+            backColorKey: walkerBackColorKeyOf(kind, watched.back_face.card_type, watched.back_face.color_identity),
+            verifiedKeys: verifiedKeysForType(verifiedFrameSet, { cardType: watched.card_type, supertype: watched.supertype }),
+          });
+          return blocker ? walkerColourWords(blocker, named ? colorWord(colorKey) : undefined) : null;
+        }
+      : undefined;
+  const colorRefusalFor = walkerColourRefusal ? (colorKey: string) => walkerColourRefusal(colorKey) : undefined;
   // …and Colorless: a colourless back needs its Artifact word (the form's
   // own refusal, in a saga's words).
   const colorlessBackBody = colorOtherFaceFor?.(["colorless"]) ?? null;
@@ -3897,11 +3977,14 @@ export function CardCreatorForm({
       frameFor: colorPickFrameFor,
       neededFor: colorPickNeededFor,
       otherFaceFor: colorOtherFaceFor,
+      refusalFor: walkerColourRefusal ? (colorKey) => walkerColourRefusal(colorKey, true) : undefined,
       verifiedKeys: verifiedKeysForType(verifiedFrameSet, { cardType: watched.card_type, supertype: watched.supertype }),
       plainLandMaster: watched.frame_style?.plainLandMaster === true ? true : undefined,
     });
     if (!choice.refusedOn) return null;
-    const { frame, key, otherFace } = choice.refusedOn;
+    const { frame, key, otherFace, reason } = choice.refusedOn;
+    // (A walker front's pair: its own sentence, naming what blocks it.)
+    if (reason) return reason;
     // A two-faced saga's back wears the front's colour: another front frame
     // can't clear it — the back's own colour or one face can.
     return otherFace
@@ -4454,6 +4537,11 @@ export function CardCreatorForm({
       // …and its border follows the printing onto a frame picked later
       // (TODO 4.30d): the landing above is the import's own.
       importedBorder.noteImport(patch);
+    } else {
+      // A revise mode keeps the card's stored switches — and its border, but
+      // never a white the landing (or a frame picked later) draws only from
+      // another printing: the 1993 pair's is Unlimited's (TODO 4.30e).
+      importedBorder.noteImport(patch);
     }
 
     if (importedArtUrl) {
@@ -4716,6 +4804,14 @@ export function CardCreatorForm({
       // left family's) and the back's colour under test, so the live
       // preview draws the body under test on its own colour (TODO 5.2).
       setValue("frame_style.template", walkthrough.cardTemplate, { shouldDirty: true });
+      // A dungeon's row is its stone's TONE (TODO 4.86, lib/cards/
+      // dungeon-row.ts): the walk draws that tone's master, the card
+      // colourless.
+      const walkTone = dungeonRowTone(walkthrough.cardTemplate, walkthrough.colorKey);
+      if (walkTone) {
+        setValue("frame_style.dungeonTone", walkTone, { shouldDirty: true });
+        setValue("color_identity", ["colorless"], { shouldDirty: true });
+      }
       if (isDfcBackBody(walkthrough.template)) {
         const family = dfcIconFamilyForBackBody(walkthrough.template);
         if (family) setValue("frame_style.dfcIcon", family, { shouldDirty: true });
@@ -4731,7 +4827,10 @@ export function CardCreatorForm({
       // A reference printing is validated against its colour when pinned
       // (0.8); say so if this one still lands elsewhere rather than walking
       // another combination silently.
-      const landedKey = pickFrameColorKey(getValues("color_identity"));
+      // (The key the frame is drawn in: a dungeon's tone's, else the colour.)
+      const landedKey = walkTone
+        ? pickFrameColorKey(frameGateColors(walkthrough.cardTemplate, getValues("frame_style"), getValues("color_identity")))
+        : pickFrameColorKey(getValues("color_identity"));
       if (landedKey !== walkthrough.colorKey) {
         toast.info(
           `The reference is ${colorWord(landedKey)}, not ${colorWord(walkthrough.colorKey)} — pick the colour on the Card step to walk ${walkthrough.template}/${walkthrough.colorKey}.`,
@@ -5488,8 +5587,8 @@ export function CardCreatorForm({
     // round 3): another card — the follow on again, no half-typed row.
     prototypeDraftStore.set(null);
     prototypeFollow.reset();
-    // …and the imported printing's border (TODO 4.30d).
-    importedBorder.forget();
+    // …and the imported printing's border (TODO 4.30d; 4.30e's own border).
+    importedBorder.reset();
     setRemixSource(null);
     openImportBaseline(null);
     setFrameSubstitution(null);
@@ -5551,7 +5650,7 @@ export function CardCreatorForm({
     const languageFields = creatorLanguageFields(values, chosenVisibility, languageContextFor(values));
     // …and so does the moderation lock (an edit of a card moderation hid).
     const finalVisibility =
-      moderationLocked || languageFields.length > 0 || (chosenVisibility === "public" && !values.art_url.trim())
+      moderationLocked || languageFields.length > 0 || (chosenVisibility === "public" && !frontHasPicture(values.art_url, values.frame_style?.template))
         ? "private"
         : chosenVisibility;
 
@@ -5791,11 +5890,13 @@ export function CardCreatorForm({
         ? { nickname: nicknameOut }
         : {};
     // Italic text's display twins (migration 0219, lib/creator/
-    // markup-fields.ts): the name's — a new card (a remix too) sends one
-    // only when it has one, an edit only when it differs from what the row
-    // holds (titleMarkupBaseline; null takes it off) — and the subtypes',
-    // a NEW card's only (an edit's subtypes are locked). A card without
-    // italic words never carries either key.
+    // markup-fields.ts): a new card (a remix too) sends each only when it
+    // has one, an edit only when it differs from what the row holds
+    // (titleMarkupBaseline / printedSubtypesBaseline; null takes it off).
+    // An edit's subtypes are locked, their STYLING is not (TODO 6.31
+    // follow-up): the twin of the same words, which the server takes only
+    // as the stars of the stored subtypes. A card without italic words
+    // never carries either key.
     const titleMarkupNow = titleMarkupOut(values.title, values.title_markup);
     const titleMarkupPayload: { title_markup?: string | null } = isEdit
       ? titleMarkupNow === titleMarkupBaseline.text
@@ -5804,12 +5905,19 @@ export function CardCreatorForm({
       : titleMarkupNow
         ? { title_markup: titleMarkupNow }
         : {};
-    const printedSubtypesNow = isEdit ? null : printedSubtypesOut(values.subtypes_markup, submitSubtypes);
+    const printedSubtypesNow = printedSubtypesOut(values.subtypes_markup, submitSubtypes);
+    const printedSubtypesPayload: { printed_subtypes?: string | null } = isEdit
+      ? printedSubtypesNow === printedSubtypesBaseline.text
+        ? {}
+        : { printed_subtypes: printedSubtypesNow }
+      : printedSubtypesNow
+        ? { printed_subtypes: printedSubtypesNow }
+        : {};
     const payload = {
       title: values.title.trim(),
       ...nicknamePayload,
       ...titleMarkupPayload,
-      ...(printedSubtypesNow ? { printed_subtypes: printedSubtypesNow } : {}),
+      ...printedSubtypesPayload,
       game_system_id: values.game_system_id,
       cost: values.cost.trim() || emptied,
       color_identity: values.color_identity,
@@ -5919,8 +6027,11 @@ export function CardCreatorForm({
         const rendered = buildFieldToStep(steps);
         let firstErrorField: string | null = null;
         const unrendered: string[] = [];
-        for (const [name, message] of Object.entries(fieldErrors)) {
+        for (const [key, message] of Object.entries(fieldErrors)) {
           if (!message) continue;
+          // A payload key the form holds under another name: the
+          // subtypes' styled twin is the Subtypes field's.
+          const name = SERVER_FIELD_ALIASES[key] ?? key;
           const root = name.split(".")[0] as keyof FormValues;
           if (rendered.has(root)) {
             setError(name as keyof FormValues, { message });
@@ -6147,6 +6258,7 @@ export function CardCreatorForm({
       // …and its nickname (TODO 6.3), when this save sent one.
       if ("nickname" in payload) setNicknameBaseline({ key: resetKey, text: payload.nickname ?? "" });
       if ("title_markup" in payload) setTitleMarkupBaseline({ key: resetKey, text: payload.title_markup ?? null });
+      if ("printed_subtypes" in payload) setPrintedSubtypesBaseline({ key: resetKey, text: payload.printed_subtypes ?? null });
       // …and its rows may no longer be the rows the card opened with (the
       // payload's face_content, above).
       setSavedUnderKey(resetKey);
@@ -6714,9 +6826,10 @@ export function CardCreatorForm({
   );
   // "Add to a deck" (TODO DK9.3): its own box under the live preview, on
   // every step. Never for a guest, nor an admin's frame preview (a test card
-  // never joins a deck — the save skips its deck_id too).
+  // never joins a deck — the save skips its deck_id too), nor a dungeon
+  // (TODO 4.86, owner decision Q9: not in decks in v1 — cardCanJoinDeck).
   const deckBox =
-    !userId || previewSave || (isEdit && card?.frame_preview === true) ? null : (
+    !userId || previewSave || (isEdit && card?.frame_preview === true) || !cardCanJoinDeck({ card_type: watched.card_type }) ? null : (
       <CreatorDeckBox
         mode={mode}
         cardId={isEdit ? (card?.id ?? null) : null}
@@ -6817,6 +6930,7 @@ export function CardCreatorForm({
                 onColorPicked={prototypeFollow.markPicked}
                 colorFrameFor={colorPickFrameFor}
                 colorOtherFaceFor={colorOtherFaceFor}
+                colorRefusalFor={colorRefusalFor}
                 colorlessRefusal={sagaColorlessRefusal}
                 landMode={
                   watched.card_type === "land"
@@ -6913,7 +7027,7 @@ export function CardCreatorForm({
                 which={["twoColor", "border"]}
                 pairRow={false}
                 onPairTouched={markPairTouched}
-                onBorderPicked={importedBorder.forget}
+                onBorderPicked={importedBorder.borderPicked}
               />
             ) : null}
 
@@ -6933,6 +7047,16 @@ export function CardCreatorForm({
                     // or a walker front (owner Q3, TODO 5.13d, #904 Q2).
                     backFaceType={watched.back_face.card_type}
                     frontTemplate={watched.frame_style?.template}
+                    // A walker front's family picks its walker back: a family
+                    // whose back isn't verified in the colour the back wears
+                    // (the stored back's own, or the card's) is off — an
+                    // edit's family change re-derives the back, and the
+                    // save asks it unless it is the stored body again; a
+                    // remix is judged whole (#907's follow-up).
+                    colorKey={pickFrameColorKey(watched.color_identity)}
+                    backColorKey={walkerBackColorKeyOf(kind, watched.back_face.card_type, watched.back_face.color_identity)}
+                    verifiedKeys={verifiedFrameSet}
+                    storedBackBody={isEdit ? storedBackTemplate : null}
                     onChange={(next) => setValue("frame_style.dfcIcon", next, { shouldDirty: true })}
                     testId="dfc-icon-family-revise"
                   />
@@ -7022,6 +7146,7 @@ export function CardCreatorForm({
                   revise={isRevise}
                   token={kind === "token"}
                   emblem={kind === "emblem"}
+                  dungeon={kind === "dungeon"}
                   layoutTypes={layoutTypeChoice}
                   nicknamePrinted={frameDrawsNickname(
                     resolveFrameProfile(normalizeFrameTemplate(watched.frame_style?.template), profileOverrides),
@@ -7056,6 +7181,7 @@ export function CardCreatorForm({
                       : null
                   }
                   onPairTouched={markPairTouched}
+                  onBorderPicked={importedBorder.borderPicked}
                 />
                 {/* An edit or a remix has the crown's switch alone (TODO
                     3b.17, owner 2026-10-12); where it can't show on a frame
@@ -7073,11 +7199,16 @@ export function CardCreatorForm({
                   secondPartOnTab={partTabs}
                   backFaceOnTab={twoFaces}
                   aiSlot={
+                    // No AI on a dungeon in v1 (TODO 4.86, owner decision
+                    // Q10): the AI designs no dungeon, and its picture is
+                    // the maker's own.
+                    kind === "dungeon" ? null : (
                     <AiFillButton
                       label="Generate AI artwork and title"
                       disabled={(!userId && !guestEditing) || !aiConfigured || fillPhase !== null}
                       onClick={() => openFill(FILL_PRESETS.artAndTitle)}
                     />
+                    )
                   }
                   // The one-click move of an imported double-faced card
                   // onto the real frames (TODO 5.2, owner Q3): a stored
@@ -7219,8 +7350,9 @@ export function CardCreatorForm({
                 )}
                 <AbilitiesPanel statVis={statVis} />
                 {/* AI last — below the stats. Hidden on basic lands: the
-                    step is icon-only there. */}
-                {!landBasicKey ? (
+                    step is icon-only there — and on a dungeon (TODO 4.86,
+                    Q10: no AI in v1). */}
+                {!landBasicKey && kind !== "dungeon" ? (
                   // (The Prototype frame's rules text too since the frame's AI
                   // PR, TODO 4.7: a fill keeps the card's own Prototype line
                   // and writes the box under it — `prototype_text` — and a

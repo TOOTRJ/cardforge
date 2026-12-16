@@ -105,6 +105,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import { createDeckAction } from "@/lib/decks/actions";
+import { DUNGEON_NOT_IN_DECKS_MESSAGE } from "@/lib/decks/deck-joinable";
 
 beforeEach(() => {
   s.user = { id: USER };
@@ -289,5 +290,17 @@ describe("createDeckAction — signed out", () => {
       code: "AUTH_REQUIRED",
       formError: "You must be signed in to do that.",
     });
+  });
+});
+
+// TODO 4.86, owner decision Q9: a dungeon never joins a deck in v1 — the
+// card page offers no "Build a deck around" for one, and a request that
+// names one makes the deck without it, in words.
+describe("createDeckAction — a dungeon as the first card", () => {
+  it("makes the deck, adds nothing, and says why", async () => {
+    s.card = { id: CARD, title: "The Drowned Archive", card_type: "dungeon" };
+    const result = await createDeckAction({ title: "Around a dungeon" }, { surface: "dialog", firstCardId: CARD });
+    expect(result).toMatchObject({ ok: true, firstCardError: DUNGEON_NOT_IN_DECKS_MESSAGE });
+    expect(s.addCalls).toEqual([]);
   });
 });

@@ -4,6 +4,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { DECK_PAGE_CARD_COLUMNS, readDeckPageCardRows, type DeckPageCard } from "@/lib/decks/queries";
 import { ADD_RESULTS_PER_SECTION, ADD_SEARCH_MIN_CHARS, normalizeAddQuery, typedFoldPattern } from "@/lib/decks/add-search";
 import { readOwnerSymbolsOf } from "@/lib/pips/queries";
+import { cardCanJoinDeck } from "@/lib/decks/deck-joinable";
 import { costNamesCustomSymbol, type OwnerSymbols } from "@/lib/symbols/symbol-token";
 
 // ---------------------------------------------------------------------------
@@ -56,7 +57,8 @@ export async function searchDeckAddCards(
 
   const mineOf = async (column: "title" | "nickname" | null) =>
     (await readDeckPageCardRows((columns) => {
-      let read = supabase.from("cards").select(columns).eq("owner_id", userId).not("frame_preview", "is", true);
+      // (Never a dungeon: it doesn't join a deck in v1 — TODO 4.86, Q9.)
+      let read = supabase.from("cards").select(columns).eq("owner_id", userId).not("frame_preview", "is", true).neq("card_type", "dungeon");
       if (column) read = read.filter(column, "imatch", typedFoldPattern(query));
       return read.order("updated_at", { ascending: false }).limit(ADD_RESULTS_PER_SECTION * 2);
     })) ?? [];
@@ -69,7 +71,11 @@ export async function searchDeckAddCards(
     query.length >= ADD_SEARCH_MIN_CHARS
       ? supabase
           .rpc("list_gallery_cards", { p_search: query, p_sort: "discover", p_limit: ADD_RESULTS_PER_SECTION * 3 })
-          .then(({ data }) => ((data ?? []) as Array<Record<string, unknown>>).filter((row) => row.owner_id !== userId))
+          .then(({ data }) =>
+            ((data ?? []) as Array<Record<string, unknown>>).filter(
+              (row) => row.owner_id !== userId && cardCanJoinDeck(row as { card_type?: string | null }),
+            ),
+          )
       : Promise.resolve([] as Array<Record<string, unknown>>),
   ]);
 
@@ -77,6 +83,7 @@ export async function searchDeckAddCards(
   const lower = query.toLowerCase();
   const starts = (card: DeckPageCard) => Number(Boolean(lower) && card.title.toLowerCase().startsWith(lower));
   const mine = [...byTitle, ...byNickname]
+    .filter((card) => cardCanJoinDeck(card))
     .filter((card) => (seen.has(card.id) ? false : (seen.add(card.id), true)))
     .sort((a, b) => starts(b) - starts(a))
     .slice(0, ADD_RESULTS_PER_SECTION)

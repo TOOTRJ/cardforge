@@ -123,6 +123,9 @@ describe("what each entry becomes", () => {
   it("emblems (own or printed), the maybeboard, a gone card and a placeholder are left alone", () => {
     expect(classifyReartEntry({ ...base, cardId: "c3", card: { owner_id: ME, card_type: "emblem" } })).toMatchObject({ reason: "emblem" });
     expect(classifyReartEntry({ ...base, typeLine: "Emblem — Kaito" })).toMatchObject({ reason: "emblem" });
+    // …and a dungeon (TODO 4.86: it keeps its own floor or picture).
+    expect(classifyReartEntry({ ...base, cardId: "c5", card: { owner_id: ME, card_type: "dungeon" } })).toMatchObject({ kind: "skip", reason: "dungeon" });
+    expect(classifyReartEntry({ ...base, typeLine: "Dungeon — Undercity" })).toMatchObject({ kind: "skip", reason: "dungeon" });
     expect(classifyReartEntry({ ...base, board: "maybe" })).toMatchObject({ reason: "maybeboard" });
     expect(classifyReartEntry({ ...base, cardId: "c4", card: null })).toMatchObject({ reason: "gone" });
     expect(classifyReartEntry({ ...base, scryfallId: null })).toMatchObject({ reason: "not_real" });

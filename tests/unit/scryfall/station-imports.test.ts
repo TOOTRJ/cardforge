@@ -167,6 +167,15 @@ describe("the other dresses (TODO 4.27a step 2): their own rule and the station 
       const standIn = withVerification(found, colour, withStation);
       expect(standIn, key).toMatchObject({ status: "nearest", template: "extendedart", landOn: "m15station" });
       expect(standIn.reason, key).toMatch(/extended art/);
+      // …which only waits for the extended-art station frame's tick: "Not
+      // yet verified" in the request log, never a frame to build (the TODO
+      // 4.5f follow-up — the stand-in rule every rule with a frame named
+      // once verified, exact there, shares).
+      expect(standIn.unverified, key).toBe(true);
+      expect(
+        frameRequestFromImport(mapScryfallToFormPatch(printing(key)), { artImported: false, source: "import", verifiedKeys: withStation }),
+        key,
+      ).toMatchObject({ signature: "extendedart+station", status: "nearest", cause: "unverified", template: "m15station" });
       // Production's own list of 2026-10-14 (the bordered pair ticked) is that state.
       expect(land(withVerification(found, colour, PROD_RECORDED)), key).toBe("m15station");
       // The plain extended-art frame ticked in the colour too (owner Round

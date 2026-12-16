@@ -222,7 +222,7 @@ export function stationLayout(
  *  bitmap (the Prototype frame's cost box, TODO 4.7): each renderer resolves
  *  its `href` from the path (the bake's preloaded data URL, the preview's
  *  frame URL) — `href` is "" until then. */
-export type StationPiece = { kind: "band" | "badge" | "plate" | "header" | "bar" | "box"; href: string; rect: Rect; path?: string };
+export type StationPiece = { kind: "band" | "badge" | "plate" | "header" | "bar" | "box" | "map"; href: string; rect: Rect; path?: string };
 /** A value set by the stat fit in `slot` (StatBake / StatOverlay). */
 export type StationValue = { slot: StatSlot; value: string };
 /** A mana cost drawn as the cost row draws one (its discs and their hard

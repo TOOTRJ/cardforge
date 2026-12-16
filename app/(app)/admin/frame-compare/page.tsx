@@ -369,7 +369,7 @@ export default async function AdminFrameComparePage({
     let faceMissing: string | null = null;
     if (reference) {
       try {
-        payload = await buildFrameComparePayload(reference.scryfallId, template, face);
+        payload = await buildFrameComparePayload(reference.scryfallId, template, face, color);
       } catch (error: unknown) {
         if (error instanceof FrameCompareFaceError) {
           faceMissing = error.message;

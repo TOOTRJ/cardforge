@@ -46,8 +46,8 @@ const LOOKUP_MEMO_MAX = 256;
 type Lookup = { preview: CardPreviewData; scanUrl: string | null };
 const lookups = new Map<string, { at: number; lookup: Lookup }>();
 
-async function lookUp(scryfallId: string, template: FrameTemplate, face: CardFace): Promise<Lookup | null> {
-  const key = `${template}:${scryfallId}:${face}`;
+async function lookUp(scryfallId: string, template: FrameTemplate, face: CardFace, colorKey: FrameColorKey): Promise<Lookup | null> {
+  const key = `${template}:${scryfallId}:${face}:${colorKey}`;
   const hit = lookups.get(key);
   if (hit && Date.now() - hit.at < LOOKUP_TTL_MS) return hit.lookup;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -55,7 +55,7 @@ async function lookUp(scryfallId: string, template: FrameTemplate, face: CardFac
     timer = setTimeout(() => resolve(null), LOOKUP_TIMEOUT_MS);
   });
   const payload = await Promise.race([
-    buildFrameComparePayload(scryfallId, template, face).catch(() => null),
+    buildFrameComparePayload(scryfallId, template, face, colorKey).catch(() => null),
     timedOut,
   ]).finally(() => clearTimeout(timer));
   if (!payload) return null;
@@ -91,7 +91,7 @@ export async function FrameSignOffSideBySide({
   const colours: SideBySideColour[] = await Promise.all(
     FRAME_COLOR_KEYS.map(async (colorKey): Promise<SideBySideColour> => {
       const reference = references.get(colorKey) ?? null;
-      const payload = reference ? await lookUp(reference.scryfallId, template, face) : null;
+      const payload = reference ? await lookUp(reference.scryfallId, template, face, colorKey) : null;
       const base = payload?.preview ?? (sampleFramePreview(template, colorKey) as CardPreviewData);
       return {
         colorKey,

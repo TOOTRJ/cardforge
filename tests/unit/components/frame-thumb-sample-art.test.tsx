@@ -261,7 +261,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   extendedartub's opaque frame with the bronze field, no sample).
     // + the extended-art Vehicle (TODO 4.5f: extendedart's opaque artifact
     //   bars with the bronze field, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(145);
+    // + the dungeon (TODO 4.86: its map's window holds the floor, not a
+    //   picture — no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(146);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

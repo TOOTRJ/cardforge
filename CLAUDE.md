@@ -1020,6 +1020,36 @@ Rules and gotchas:
   of the AI's design types AND its output enum (`designedCardsSchema`: a
   fill may only PIN one); the lint errors on an emblem's cost or colour.
   An emblem names no rarity on its card page (`cardTypeHasRarity`).
+- Dungeons (TODO 4.86, migration 0220): `card_type` 'dungeon' and the
+  `dungeon` kind (its own chip, exclusive: the `dungeon` frame alone, both
+  ways), saved like an emblem (`withEmblemShape`: colourless, no cost,
+  supertype or stats; common, chips hidden; no rarity named). Its ROOMS are
+  the one `rules_text` in Oracle's shape — `Name — effect (Leads to: A, B)`,
+  one line per room, the last with no "Leads to" (no `face_content`) — read
+  ONLY through `lib/cards/dungeon.ts` (`dungeonMap`: levels, the stretched
+  room, spans, doors and the typed problems; the caps 4 a level / 12 rooms /
+  8 levels and the 2-cell door rule, measured). Both renderers only draw
+  `lib/cards/dungeon-layout.ts` (one size for every room, the walls ONE
+  inline SVG, `lib/cards/dungeon-art.ts`) through the station's contract. The
+  stone is FRAME data, `frame_style.dungeonTone` (stone c, slate u, moss g,
+  amethyst b: the master, its floor and the `frame_reviews` tick —
+  `dungeonMasterKey` / `dungeonGateColors`), never the card's colour.
+  `buildTypeLine` says "Dungeon"; the card prints no type line. No AI on a
+  dungeon (Q10). NOT IN DECKS in v1 (Q9; PR 5 lists them beside a deck's
+  tokens): ONE rule, `cardCanJoinDeck` (`lib/decks/deck-joinable.ts`) — every
+  surface that offers a deck hides it (the creator's box, My Cards' chips and
+  bulk bar, the card page's Add to deck / Build around, the add box's search)
+  and every server path refuses it, typed `DUNGEON_NOT_IN_DECKS` (the
+  creator's `deck_id`, the membership writer, `linkDeckCardAction`, a new
+  deck's first card), and 0220's `deck_cards_guard_dungeon` refuses a
+  dungeon's id on `deck_cards` for EVERY role. PR 5 lifts the helper and drops
+  that trigger (and `cards_guard_dungeon_in_deck`: a card in a deck never
+  becomes one). `~` names the card in a room's DRAWN name / effect only —
+  the map is read once from the typed text. The stone floor is the card's
+  picture (`frontHasPicture`, `lib/cards/card-picture.ts`): a floor-only
+  dungeon may be public. A frame row's key is its tone in the compare tool,
+  sign-off and walkthrough (`withDungeonRowTone`). `docs/FRAMES.md` "The
+  dungeon card".
 - Art windows (TODO 7.6, layout v35): every art slot covers its master's
   see-through window with 0.05 % to spare and every translucent part the art
   shows through (`lib/frames/art-window.ts`; CI checks every template ×
@@ -2779,7 +2809,11 @@ Rules and gotchas:
   land converted through `printTypographyPatch`) and on the server in BOTH
   card actions: a new card whole, an EDIT only in the fields whose text the
   save changes (`withPrintTypographyUpdate` — a stored card never changes
-  where it wasn't edited; never a migration, bump or sweep). A character it
+  where it wasn't edited; never a migration, bump or sweep); an italic twin
+  is never converted on its own but WITH its words (`twinTypography`: the
+  words converted, the twin's style carried onto them by `restyleOnto`, so
+  it always strips back to them — the server, a patch and the field's blur
+  alike; words left as they were leave its characters too). A character it
   may introduce is listed in `PRINT_TYPOGRAPHY_CHARACTERS` and must have INK
   in every face that draws that field (a test reads the font files) — so no
   U+2212: MPlantin's is an EMPTY glyph, rules text sets it as a hyphen. A new
@@ -2873,9 +2907,11 @@ Rules and gotchas:
   BEHAVIOUR NEVER SEES A STAR: rules, flavour, rows and the Types words
   (`printed_types`, display only) keep their spans inline and every plain
   reader strips them (`stripTextMarkup` / `plainRulesText`: the card page's
-  details, meta and JSON-LD, search's vector, tags, keywords, tokens,
+  meta, JSON-LD and `<title>`, search's vector, tags, keywords, tokens,
   exports, the AI's reading, the profanity detector — restyling a word is
-  no edit of it; `typeLineWords` /
+  no edit of it; the page's "Card details" block alone DRAWS them, from
+  `cardTextFacesOf`'s `styled` texts — every other field of a face stays
+  plain — by the same grammar, `<em>` / upright inside reminder text; `typeLineWords` /
   `buildTypeLine` and the Types derivations read the words, the renderers
   `buildTypeLineMarkup`); the NAME and the SUBTYPES never hold one — their
   styled forms are DISPLAY TWINS (`cards.title_markup`,
@@ -2887,7 +2923,14 @@ Rules and gotchas:
   (`subtypes`, `supertype`-built words) print their stars as typed
   (`buildTypeLineMarkup`'s literalStars). The creator's Name / Subtypes
   fields are VIEWS of the words and the twin
-  (`components/creator/markup-fields.tsx`); the I button
+  (`components/creator/markup-fields.tsx`); on an edit or a remix the
+  Subtypes field is READ-ONLY (`locked`): its I button changes the stars,
+  never the words, an edit sends `printed_subtypes` only when the styling
+  changed, and the update action takes it ONLY as the stars of the STORED
+  subtypes (`printedSubtypesEditRefusal`: else the typed field error
+  `SUBTYPES_WORDS_LOCKED` — a twin beside `subtypes` that differ from the
+  stored ones ITEM BY ITEM too, so a twin's save never changes the array;
+  the server never locked `subtypes` otherwise); the I button
   (`markup-button.tsx`: NAMED for its field — "Italic, Title", "Italic,
   Rules text", flavour's "Upright, Flavor text" — aria-keyshortcuts, the
   field's focus kept; a keyboard press

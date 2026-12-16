@@ -17,6 +17,7 @@
 // ---------------------------------------------------------------------------
 
 import { missingSecondFaceName } from "@/lib/cards/second-face-name";
+import { frontHasPicture } from "@/lib/cards/card-picture";
 import type { SecondPartWords } from "@/lib/creator/second-part";
 import type { Visibility } from "@/types/card";
 
@@ -40,6 +41,9 @@ export function listPhrase(parts: readonly string[]): string {
 type SaveNeedsInput = {
   title: string;
   artUrl: string;
+  /** The card's template: a frame that paints its own picture (the
+   *  dungeon's floor, lib/cards/card-picture.ts) needs no artwork. */
+  template?: string | null;
   hasBackFace: boolean;
   backFace: { title?: string | null; art_url?: string | null };
   /** A private draft, or an admin's frame preview (saved private). */
@@ -70,7 +74,7 @@ export function saveNeedsOf(input: SaveNeedsInput): SaveNeed[] {
 function needsAt(input: SaveNeedsInput, savesAsDraft: boolean): SaveNeed[] {
   const needs: SaveNeed[] = [];
   if (!input.title.trim()) needs.push({ id: "title", label: "a title", field: "title" });
-  if (!savesAsDraft && !input.artUrl.trim()) {
+  if (!savesAsDraft && !frontHasPicture(input.artUrl, input.template)) {
     needs.push({ id: "art", label: "artwork", field: "art_url" });
   }
   if (!savesAsDraft && input.doubleFaced && !(input.backFace.art_url ?? "").trim()) {

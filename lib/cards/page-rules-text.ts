@@ -1,7 +1,8 @@
 import { serializeLoyalty, serializeSaga } from "@/lib/cards/face-content";
 import { storedRulesTextWithSelfName } from "@/lib/cards/self-name";
 import { serializeStation } from "@/lib/cards/station";
-import { plainRulesText } from "@/lib/cards/text-markup";
+import { markupLiteral } from "@/lib/cards/markup-card";
+import { literalStars, plainRulesText } from "@/lib/cards/text-markup";
 import type { FaceContent } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -36,4 +37,24 @@ export function cardPageRulesText(card: {
   // …its words as printed: an italic span's stars are never words
   // (lib/cards/text-markup.ts; a card flagged by 0219 prints them).
   return plainRulesText(storedRulesTextWithSelfName({ ...card, rules_text: rulesText }), card.frame_style);
+}
+
+/** The same rules WITH their italic spans (lib/cards/text-markup.ts) — only
+ *  for the page's text block, which draws them (components/cards/
+ *  card-text-block.tsx; TODO 6.31 follow-up), never for a plain surface
+ *  (the description, the JSON-LD, search, exports: cardPageRulesText). As
+ *  the renderers read it: the name `~` stands for keeps its own stars as
+ *  typed (LITERAL_STAR — withSelfNames' rule), and a card migration 0219
+ *  flagged (`frame_style.markup: "literal"`) prints every star as typed
+ *  (withLiteralMarkup's rule). */
+export function cardPageRulesMarkup(card: {
+  title: string;
+  nickname?: string | null;
+  rules_text: string | null;
+  frame_style?: unknown;
+  face_content?: unknown;
+}): string | null {
+  const rulesText = rulesTextOfRows(card.rules_text, (card.face_content ?? null) as FaceContent | null);
+  const drawn = storedRulesTextWithSelfName({ ...card, rules_text: rulesText }, true);
+  return markupLiteral(card.frame_style as { markup?: "literal" | "italic" } | null) ? literalStars(drawn) : drawn;
 }

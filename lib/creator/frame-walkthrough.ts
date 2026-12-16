@@ -114,7 +114,7 @@ export async function buildFrameWalkthrough(
 
   // The seed is the printing's PATCH (both faces), the same for either
   // face: the front payload is enough, and says whether a back exists.
-  const payload = await buildFrameComparePayload(reference.scryfallId, template);
+  const payload = await buildFrameComparePayload(reference.scryfallId, template, "front", color);
   if (!payload) {
     return sample(`the lookup of ${reference.name} failed (reload to retry)`);
   }
@@ -140,6 +140,14 @@ export async function buildFrameWalkthrough(
   // snow artifact on m15snow (Replicating Ring KHM #244) isn't in the
   // Artifact gallery, but it saves and walks as the artifact it is.
   const referenceKind = patch.kind;
+  // A printing the import can't land as any card — no card type, its frame
+  // match "unsupported" (a dungeon until TODO 4.86's PR 3: "no-card-type")
+  // — would seed no card at all: the form would keep whatever it held, a
+  // creature on the frame under test. Walk the frame's own kind with sample
+  // content, as for a refused kind.
+  if (patch.frame_match?.status === "unsupported" && (!patch.card_type || !referenceKind)) {
+    return sample(`PipGlyph doesn't import ${payload.cardName}'s card type yet`);
+  }
   if (referenceKind && templateRefusesKind(cardTemplate, referenceKind)) {
     const label = KIND_DEFS[referenceKind].label.toLowerCase();
     return sample(

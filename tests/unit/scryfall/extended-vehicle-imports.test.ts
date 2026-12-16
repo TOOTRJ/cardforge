@@ -84,6 +84,10 @@ const TRIANGLE = [
   "acr-167", "fic-116",
 ];
 
+/** What the bordered Vehicle frame stand-in says while the rule's own frame
+ *  waits for its tick (vehicleDressStandIn, lib/scryfall/frame-signatures.ts). */
+const STAND_IN_REASON = "PipGlyph's extended-art Vehicle frame isn't verified in this colour yet, so the card lands on the bordered Vehicle frame for now";
+
 const colourOf = (card: ScryfallCard) => {
   const colours = card.colors ?? [];
   return colours.length === 0 ? "c" : colours.length > 1 ? "m" : colours[0]!.toLowerCase();
@@ -119,8 +123,10 @@ describe("the registry's extendedart/vehicle rule", () => {
       blockedBy: "4.5f",
       onceVerified: "extendedartvehicle",
       onceVerifiedMatch: { status: "exact", reason: null },
-      // The extended-art Vehicles' stand-in, as the extended-art rule names it.
-      landOnOnceVerified: { template: "m15vehicle", reason: null },
+      // The extended-art Vehicles' stand-in, as the extended-art rule names
+      // it — with its own words (main's `+vehicle` gap said them; #909's
+      // rule had dropped them, the TODO 4.5f follow-up).
+      landOnOnceVerified: { template: "m15vehicle", reason: STAND_IN_REASON },
     });
     expect(match.onceVerifiedFallback).toBeUndefined();
     // Production's list and the dev database's (the extended-art frame
@@ -139,6 +145,13 @@ describe("the registry's extendedart/vehicle rule", () => {
     // the Vehicle frame (the stand-in), as main.
     const vehicleOnly = new Set([...PROD].filter((k) => !k.startsWith("extendedart/")));
     expect(finalizeImportMatch(mapScryfallToFormPatch(card), vehicleOnly).frame_template).toBe("m15vehicle");
+    // …saying why, and waiting for the extended-art Vehicle frame's tick
+    // (the request log's "Not yet verified"), in ONE pass as in two.
+    const standIn = withVerification(match, colour, vehicleOnly);
+    expect(standIn).toMatchObject({ status: "nearest", template: "extendedart", landOn: "m15vehicle", reason: STAND_IN_REASON, unverified: true });
+    // A second pass (the creator's request log, a remix re-finalizing)
+    // reads the very same answer, words included.
+    expect(withVerification(standIn, colour, vehicleOnly)).toEqual(standIn);
     // Ticked in the colour: exact (the floating crown, the split, the stamp
     // and the collector line are drawn).
     const ticked = withVerification(match, colour, STATES["prod+xvehicle"]!);
@@ -262,6 +275,44 @@ describe("the frame request log", () => {
       // Ticked in its colour: exact, nothing to log.
       expect(frameRequestFromImport(patch, { artImported: false, source: "import", verifiedKeys: TICKED }), key).toBeNull();
     }
+  });
+
+  it("logs a printing on the Vehicle frame stand-in as 'Not yet verified' too — the import's own patch and the creator's", () => {
+    // The extended-art frame not ticked in the colour, the Vehicle frame is
+    // (TODO 4.5f, #909's check: main logged it as a frame to build — a
+    // 'missing' row — from the importer's patch).
+    const vehicleOnly = new Set([...PROD].filter((k) => !k.startsWith("extendedart/")));
+    for (const key of EXTENDED) {
+      const patch = mapScryfallToFormPatch(printing(key));
+      const expected = { signature: "extendedart/vehicle", status: "nearest", cause: "unverified", template: "m15vehicle" };
+      expect(frameRequestFromImport(patch, { artImported: false, source: "import", verifiedKeys: vehicleOnly }), key).toMatchObject(expected);
+      // /api/scryfall/named finalizes the patch and the creator logs it
+      // against the list again (finalizing twice).
+      const named = finalizeImportMatch(patch, vehicleOnly);
+      expect(named.frame_match, key).toMatchObject({ landOn: "m15vehicle", reason: STAND_IN_REASON, unverified: true });
+      expect(
+        frameRequestFromImport(named, { artImported: false, source: "import", verifiedKeys: vehicleOnly, landedTemplate: named.frame_template }),
+        key,
+      ).toMatchObject(expected);
+      // The extended-art Vehicle frame ticked in another colour only: still waiting.
+      const other = colourOf(printing(key)) === "r" ? "w" : "r";
+      expect(
+        frameRequestFromImport(patch, { artImported: false, source: "import", verifiedKeys: new Set([...vehicleOnly, frameComboKey("extendedartvehicle", other)]) }),
+        key,
+      ).toMatchObject(expected);
+    }
+  });
+
+  it("…but a printing the extended-art Vehicle frame would draw only NEAREST stays a frame to build on the stand-in (a hybrid Vehicle, none printed)", () => {
+    const base = printing("mkm-417");
+    const hybrid = scryfallCardSchema.parse({ ...base, id: "00000000-0000-4000-8000-0000000004a8", collector_number: "9418", mana_cost: "{1}{U/R}{U/R}" }) as ScryfallCard;
+    const vehicleOnly = new Set([...PROD].filter((k) => !k.startsWith("extendedart/")));
+    const after = withVerification(frameMatchFromScryfall(hybrid), "m", vehicleOnly);
+    // (…its rule's own words: the extended-art Vehicle frame is no answer to
+    // it either — never "isn't verified in this colour yet".)
+    expect(after).toMatchObject({ status: "nearest", landOn: "m15vehicle", reason: "PipGlyph's extended-art Vehicle frame isn't verified yet" });
+    expect(after.unverified).toBeUndefined();
+    expect(frameRequestFromImport(mapScryfallToFormPatch(hybrid), { artImported: false, source: "import", verifiedKeys: vehicleOnly })).toMatchObject({ cause: "missing", template: "m15vehicle" });
   });
 
   it("answers the old extendedart+vehicle rows once the frame is verified in every printed colour", () => {

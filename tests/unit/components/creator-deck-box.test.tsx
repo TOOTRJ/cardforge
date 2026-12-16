@@ -309,6 +309,50 @@ describe("the creator's Add to a deck box (TODO DK9.3)", () => {
     expect(screen.queryByTestId("creator-deck-box")).toBeNull();
     expect(actions.getDeckPickerDataAction).not.toHaveBeenCalled();
   });
+
+  // TODO 4.86, owner decision Q9: a dungeon is not in decks in v1
+  // (cardCanJoinDeck) — no box on its edit, its remix, or a new card the
+  // maker turns into one, and the deck it had picked is not sent.
+  const DUNGEON_CARD = {
+    title: "The Drowned Archive",
+    card_type: "dungeon",
+    supertype: null,
+    subtypes: [],
+    cost: null,
+    power: null,
+    toughness: null,
+    color_identity: ["colorless"],
+    rarity: "common",
+    rules_text: "Gate — Scry 1. (Leads to: Vault)\nVault — Draw a card.",
+    frame_style: { template: "dungeon", finish: "regular" },
+  };
+  it("is never offered on a dungeon: its edit, its remix", () => {
+    renderForm("edit", { card: savedCard(DUNGEON_CARD), verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")] });
+    expect(screen.queryByTestId("creator-deck-box")).toBeNull();
+    cleanup();
+    renderForm("remix", { card: savedCard(DUNGEON_CARD), myDecks: MY_DECKS, verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")] });
+    expect(screen.queryByTestId("creator-deck-box")).toBeNull();
+    expect(actions.getDeckPickerDataAction).not.toHaveBeenCalled();
+  });
+
+  it("a new card turned into a dungeon loses its box and the deck it picked", async () => {
+    renderForm("create", { myDecks: MY_DECKS, verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")] });
+    await act(async () => {
+      fireEvent.change(deckSelect(), { target: { value: DECK } });
+    });
+    expect(deckSelect().value).toBe(DECK);
+    const kindChip = (name: RegExp) => within(screen.getByRole("radiogroup", { name: "Card type" })).getByRole("radio", { name });
+    await act(async () => {
+      fireEvent.click(kindChip(/^Dungeon/));
+    });
+    expect(screen.queryByTestId("creator-deck-box")).toBeNull();
+    // Back to a creature: the box again, with no deck — the dungeon's
+    // entry cleared it (DUNGEON_ENTRY_VALUES), so its save names none.
+    await act(async () => {
+      fireEvent.click(kindChip(/^Creature/));
+    });
+    expect(deckSelect().value).toBe("");
+  });
 });
 
 describe("a PRIVATE new card into a deck others can open (TODO DK0.13)", () => {
@@ -413,5 +457,105 @@ describe("an edit's box: the private-card question names the card (TODO DK0.13)"
       fireEvent.click(burn);
     });
     expect(screen.getByRole("dialog", { name: "Add “Kesh, Emberforge Warden” to “Burn”?" })).toBeTruthy();
+  });
+});
+
+// TODO 4.86, decision Q6 (the independent check's finding 2): the stone
+// floor IS a dungeon's picture — Save asks it for no artwork and the save
+// stays public (lib/cards/card-picture.ts frontHasPicture). (Here for this
+// file's form harness.)
+describe("a dungeon on its floor saves public", () => {
+  const STORED_DUNGEON = {
+    title: "The Drowned Archive",
+    card_type: "dungeon",
+    supertype: null,
+    subtypes: [],
+    cost: null,
+    power: null,
+    toughness: null,
+    color_identity: ["colorless"],
+    rarity: "common",
+    rules_text: "Gate — Scry 1. (Leads to: Vault)\nVault — Draw a card.",
+    frame_style: { template: "dungeon", finish: "regular" },
+    art_url: null,
+    artist_credit: null,
+    visibility: "public",
+  };
+
+  // (The independent check's finding 9: the map's notes describe the
+  // rules field — its aria-describedby names them, and they are there.)
+  it("the rules field is described by the map's notes", async () => {
+    renderForm("edit", { card: savedCard({ ...STORED_DUNGEON, rules_text: "Gate — Scry 1. (Leads to: Nowhere)\nVault — Draw a card." }), verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")] });
+    await goTo("Text & stats");
+    const rules = document.querySelector<HTMLElement>("[data-field='rules_text']")!;
+    const ids = (rules.getAttribute("aria-describedby") ?? "").split(" ");
+    expect(ids).toContain("dungeon-notes");
+    expect(document.getElementById("dungeon-notes")?.textContent).toMatch(/Nowhere/);
+  });
+
+  it("Save is on with no artwork, and the edit sends public", async () => {
+    renderForm("edit", {
+      card: savedCard({
+        title: "The Drowned Archive",
+        card_type: "dungeon",
+        supertype: null,
+        subtypes: [],
+        cost: null,
+        power: null,
+        toughness: null,
+        color_identity: ["colorless"],
+        rarity: "common",
+        rules_text: "Gate — Scry 1. (Leads to: Vault)\nVault — Draw a card.",
+        frame_style: { template: "dungeon", finish: "regular" },
+        art_url: null,
+        artist_credit: null,
+        visibility: "public",
+      }),
+      verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")],
+    });
+    await act(async () => {
+      fireEvent.change(document.querySelector('[name="title"]')!, { target: { value: "The Drowned Vault" } });
+    });
+    expect(screen.getByRole("button", { name: /^Save$/ }).hasAttribute("disabled")).toBe(false);
+    await save();
+    await waitFor(() => expect(actions.updateCardAction).toHaveBeenCalledTimes(1));
+    const sent = actions.updateCardAction.mock.calls[0]![1] as Record<string, unknown>;
+    expect(sent.visibility).toBe("public");
+  });
+});
+
+// The re-check of #918: entering the Dungeon kind is judged in the STONE —
+// its tone's key (card-creator-form.tsx resolveKindPatchFrame), never a
+// colour — and a stone not yet verified switches to one that is, said in
+// stone words, the card colourless.
+describe("entering the Dungeon kind: judged by its stone", () => {
+  const kindChip = (name: RegExp) => within(screen.getByRole("radiogroup", { name: "Card type" })).getByRole("radio", { name });
+  const stoneChecked = () =>
+    within(screen.getByRole("radiogroup", { name: "Dungeon stone" }))
+      .getAllByRole("radio")
+      .find((chip) => chip.getAttribute("aria-checked") === "true")
+      ?.textContent?.split(/(?=Grey|Blue|Green|Purple)/)[0];
+
+  it("an unverified stone switches to a verified one in stone words; a tone picked is kept when the kind comes back", async () => {
+    renderForm("create", { verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "u"), frameComboKey("dungeon", "g")] });
+    await act(async () => {
+      fireEvent.click(kindChip(/^Dungeon/));
+    });
+    expect(toast.info).toHaveBeenCalledWith("Stone isn't available yet — switched the stone to Slate.");
+    expect(stoneChecked()).toBe("Slate");
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole("radiogroup", { name: "Dungeon stone" })).getByRole("radio", { name: /^Moss/ }));
+    });
+    expect(stoneChecked()).toBe("Moss");
+    toast.info.mockClear();
+    await act(async () => {
+      fireEvent.click(kindChip(/^Creature/));
+    });
+    await act(async () => {
+      fireEvent.click(kindChip(/^Dungeon/));
+    });
+    // Moss is verified: judged in moss, nothing switches.
+    expect(toast.info).not.toHaveBeenCalled();
+    expect(stoneChecked()).toBe("Moss");
   });
 });

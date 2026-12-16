@@ -76,6 +76,9 @@ const DOCUMENTED_NULLS = new Set([
   // The emblem (TODO 4.52): colourless by rule (CR 114) — every printed one
   // is on the one silver frame, so only `c` has printings.
   "emblem/w", "emblem/u", "emblem/b", "emblem/r", "emblem/g", "emblem/m",
+  // The dungeon (TODO 4.86): colourless, its four stones keyed c u g b —
+  // w, r and m have no master.
+  "dungeon/w", "dungeon/r", "dungeon/m",
   // The full-art tokens (4.48 / 4.50; heights measured on the prints,
   // Scryfall 2026-09-29): no red, colourless or three-colour tall token
   // outside a legend; no black (T40K #14 prints its own layout), green or

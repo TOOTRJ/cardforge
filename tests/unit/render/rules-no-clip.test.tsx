@@ -43,6 +43,9 @@ import stationOracle from "@/tests/unit/cards/fixtures/station-oracle.json";
 import classCaseOracle from "@/tests/unit/cards/fixtures/class-case-oracle.json";
 import { cardClassCase, type ClassLayout } from "@/lib/cards/class-layout";
 import { CLASS_REMINDER } from "@/lib/cards/class-case";
+import dungeonOracle from "@/tests/unit/cards/fixtures/dungeon-oracle.json";
+import { dungeonLayout, type DungeonLayout } from "@/lib/cards/dungeon-layout";
+import { DUNGEON_SAMPLES } from "@/tests/visual/matrix";
 import { getFrameProfile, profileOffersRulesAlign, type FrameProfile } from "@/lib/cards/template-layout";
 import { RULES_HD_WIDTH, RULES_SIZE_PX } from "@/lib/cards/typography";
 import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
@@ -1338,6 +1341,66 @@ describe("the Class and Case columns (TODO 4.5e)", () => {
       }
     }
   });
+});
+
+// The dungeon's map (TODO 4.86; lib/cards/dungeon-layout.ts): the four
+// official dungeons' rooms (their Oracle text), the visual matrix's sample
+// maps, and every matrix text dealt into a 1-2-3-1 map's rooms — each room's
+// effect drawn inside its own box, line for line, at both bake targets, at
+// ONE size for every room; a map whose text no size holds says so
+// (`clipped`: the creator's "too much text"), never silently.
+describe("the dungeon's rooms (TODO 4.86)", () => {
+  const DUNGEON_PROFILE = getFrameProfile("dungeon");
+  const official = dungeonOracle.dungeons.map((d): [string, DungeonLayout] => [
+    d.name,
+    dungeonLayout(DUNGEON_PROFILE, { rulesText: d.name === "Undercity" ? d.oracle_text.split("\n").slice(1).join("\n") : d.oracle_text }),
+  ]);
+  const samples = Object.entries(DUNGEON_SAMPLES).map(([name, text]): [string, DungeonLayout] => [`sample · ${name}`, dungeonLayout(DUNGEON_PROFILE, { rulesText: text })]);
+  /** A matrix text in each of a 1-2-3-1 map's six rooms below the start
+   *  (one paragraph a room: a line break would start another room). */
+  const dealt = (text: RulesCase): DungeonLayout => {
+    const effect = (text.rules ?? "Draw a card.").replace(/\s*\n+\s*/g, " ").trim() || "Draw a card.";
+    return dungeonLayout(DUNGEON_PROFILE, {
+      rulesText: [
+        "Gate — Scry 1. (Leads to: West, East)",
+        `West — ${effect} (Leads to: A, B)`,
+        `East — ${effect} (Leads to: B, C)`,
+        `A — ${effect} (Leads to: End)`,
+        `B — ${effect} (Leads to: End)`,
+        `C — ${effect} (Leads to: End)`,
+        `End — ${effect}`,
+      ].join("\n"),
+    });
+  };
+  const matrix = RULES_MATRIX.map((text): [string, DungeonLayout] => [`matrix · ${text.name}`, dealt(text)]);
+  const maps = (): [string, DungeonLayout][] => [...official, ...samples, ...matrix];
+
+  it("fits every official dungeon and the samples but the past-the-floor one, one size for every room", () => {
+    for (const [name, laid] of [...official, ...samples]) {
+      expect(laid.clipped, name).toBe(name === "sample · tooMuch");
+    }
+    for (const [name, laid] of maps()) {
+      const sizes = new Set(laid.rooms.flatMap((r) => (r.effect ? [r.effect.sizePx] : [])));
+      expect(sizes.size, name).toBeLessThanOrEqual(1);
+    }
+    // A matrix text too long for any size is said, never hidden.
+    for (const [name, laid] of matrix) if (laid.rooms.some((r) => r.effect?.clipped)) expect(laid.clipped, name).toBe(true);
+  });
+
+  for (const target of ["default", "hd"] as const) {
+    it(`draws every fitted room's effect inside its box, line for line (${target})`, async () => {
+      let boxes = 0;
+      for (const [name, laid] of maps()) {
+        if (laid.clipped) continue;
+        for (const room of laid.rooms) {
+          if (!room.effect || room.effect.blocks.every((b) => b.lines.length === 0)) continue;
+          await checkDrawn(room.effect, target, `${name} · room ${room.index}`);
+          boxes += 1;
+        }
+      }
+      expect(boxes).toBeGreaterThan(target === "hd" ? 30 : 30);
+    }, 300_000);
+  }
 });
 
 describe("the mutate box — the band and the box at ONE size (TODO 4.7's mutate)", () => {

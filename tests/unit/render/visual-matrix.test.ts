@@ -54,6 +54,12 @@ describe("visual-regression matrix", () => {
           expect(mine.filter((c) => c.colour === colour), `${template}/c`).toEqual([]);
           continue;
         }
+        // (The dungeon, TODO 4.86, paints its TONE's master — c u g b — and
+        // never the card's colour: its cases are its four tones.)
+        if (template === "dungeon" && !["c", "u", "g", "b"].includes(colour)) {
+          expect(mine.filter((c) => c.colour === colour), `${template}/${colour}`).toEqual([]);
+          continue;
+        }
         expect(mine.filter((c) => c.colour === colour).map((c) => c.shape).sort(), `${template}/${colour}`).toEqual(
           expect.arrayContaining(["long", "short"]),
         );
@@ -73,7 +79,7 @@ describe("visual-regression matrix", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) {
       expect(id).toMatch(
-        /^[a-z0-9]+\/(w|u|b|r|g|c|wu|wub)\/[a-z]+-(short|long|edge)(@(hd|foil|etched|square|noart|notext|nofuse|creature|land|artifact|vehicle|wide|star|spacecraft|nopt|nodefense|dense|longpage|stack3(-hd)?|prodshape|six(-hd)?|stack5(-tight)?|stack6|combined|badges|longintro|grownintro|pastfloor|introonly|legacy8|emptytab|legacyback|legacyland|sunmoon|moon|compass|spark|fan(-(hd|nopt|wide-pt))?|saga(-creature)?|ixalan|stripequipment|stripgod|stripenchantment|striptibalt|strip-(u|w|a|m|l|g|c)(-hd)?|crown(-(hd|foil|etched|square|battle|artifact|silver))?|back(-(hd|nopt))?|battle(-(nopt|hd))?|pair(-(hybrid(-bg)?|foil|etched|hd|square|br|gw|ub))?(-crown(-hd)?)?|centred(-(hd|back))?|white(-(hd|foil|etched|square|pair))?|gold(-(hd|foil|etched|square|pair))?|silver(-(hd|foil|etched|square|pair))?|collector(-2015)?(-(noplate|star|foil|etched|lang|empty|artist|hd|square))?|stamp(-(c|m|always|arch|hd|foil|etched|square|token|crown|triangle|collector-(hd|2015)|auto-common|auto-uncommon|matte-hd|pair-(split|hybrid|crown|hd|foil)))?|tiers-(one|three|none|wide|star)|large-pips-hd|flavor-upright(-hd)?|phyrexian-cost-(3|5)(-hd)?|nyx-(wide|artifact|silver)|token-nyx(-(hd|aura|artifact))?|two-sided(-(front|hd))?|nickname(-(pair|long|hd|foil|etched))?|nickname-plate(-(pair|long|foil|off|crown(-(pair|hd|foil|off))?))?|selfname(-(nickname|literal))?|italic-(rules(-hd)?|literal|name(-hd)?|type|nickname|part)|part-(u|b|m|r|w|g|wb|ub|gw-h)(-stamp)?(-(foil|etched|hd))?|pair-part-(hybrid|r|w|wu)|pair-hybrid-part|plain-land(-watermark)?|long-artist(-hd)?|masthead-(chevron|shift(-(foil|etched))?|past-print)|list(-(hd|foil|etched|square|collector|stamp))?|tall-rows(-(hd|five))?))?$/,
+        /^[a-z0-9]+\/(w|u|b|r|g|c|wu|wub)\/[a-z]+-(short|long|edge)(@(hd|foil|etched|square|noart|notext|nofuse|creature|land|artifact|vehicle|wide|star|spacecraft|nopt|nodefense|dense|longpage|stack3(-hd)?|prodshape|six(-hd)?|stack5(-tight)?|stack6|combined|badges|longintro|grownintro|pastfloor|introonly|legacy8|emptytab|legacyback|legacyland|sunmoon|moon|compass|spark|fan(-(hd|nopt|wide-pt))?|saga(-creature)?|ixalan|stripequipment|stripgod|stripenchantment|striptibalt|strip-(u|w|a|m|l|g|c)(-hd)?|crown(-(hd|foil|etched|square|battle|artifact|silver))?|back(-(hd|nopt))?|battle(-(nopt|hd))?|pair(-(hybrid(-bg)?|foil|etched|hd|square|br|gw|ub))?(-crown(-hd)?)?|centred(-(hd|back))?|white(-(hd|foil|etched|square|pair))?|gold(-(hd|foil|etched|square|pair))?|silver(-(hd|foil|etched|square|pair))?|collector(-2015)?(-(noplate|star|foil|etched|lang|empty|artist|hd|square))?|stamp(-(c|m|always|arch|hd|foil|etched|square|token|crown|triangle|collector-(hd|2015)|auto-common|auto-uncommon|matte-hd|pair-(split|hybrid|crown|hd|foil)))?|tiers-(one|three|none|wide|star)|large-pips-hd|flavor-upright(-hd)?|phyrexian-cost-(3|5)(-hd)?|nyx-(wide|artifact|silver)|token-nyx(-(hd|aura|artifact))?|two-sided(-(front|hd))?|nickname(-(pair|long|hd|foil|etched))?|nickname-plate(-(pair|long|foil|off|crown(-(pair|hd|foil|off))?))?|selfname(-(nickname|literal))?|italic-(rules(-hd)?|literal|name(-hd)?|type|nickname|part)|part-(u|b|m|r|w|g|wb|ub|gw-h)(-stamp)?(-(foil|etched|hd))?|pair-part-(hybrid|r|w|wu)|pair-hybrid-part|plain-land(-watermark)?|long-artist(-hd)?|masthead-(chevron|shift(-(foil|etched))?|past-print)|list(-(hd|foil|etched|square|collector|stamp))?|tall-rows(-(hd|five))?|own-art))?$/,
       );
     }
     expect(ids).toEqual([...ids].sort());
@@ -438,6 +444,11 @@ describe("visual-regression matrix", () => {
       // cases that name it.
       if (/@plain-land(-watermark)?$/.test(c.id)) {
         expect(keys, c.id).toEqual(["finish", "plainLandMaster", "template"]);
+        continue;
+      }
+      // A dungeon's stone other than stone (TODO 4.86): its tone's cases.
+      if (c.template === "dungeon" && keys.includes("dungeonTone")) {
+        expect(keys, c.id).toEqual(["dungeonTone", "finish", "template"]);
         continue;
       }
       expect(keys, c.id).toEqual(["finish", "template"]);

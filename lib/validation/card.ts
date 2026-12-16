@@ -27,6 +27,7 @@ import {
   VISIBILITY_VALUES,
   type DfcIconFamily,
 } from "@/types/card";
+import { DUNGEON_TONE_VALUES } from "@/lib/cards/dungeon";
 
 /** The families a save takes, as a zod enum's tuple (lib/cards/walker-faces.ts). */
 const SAVED_DFC_ICON_FAMILIES = SAVED_DFC_ICON_FAMILY_VALUES as unknown as [DfcIconFamily, ...DfcIconFamily[]];
@@ -394,6 +395,10 @@ const frameStyleBaseSchema = z
     // save stores `true` only, and only on a frame that declares the stamp
     // (normalizeAnatomy).
     listStamp: z.boolean().optional(),
+    // The dungeon's stone (TODO 4.86, lib/cards/dungeon.ts): one of the four
+    // tones; the save stores a tone other than stone only, and only on the
+    // dungeon frame (normalizeAnatomy).
+    dungeonTone: z.enum(DUNGEON_TONE_VALUES).optional(),
   })
   .strict();
 
@@ -447,6 +452,9 @@ export const frameAnatomyPatchSchema = z
     // The List's stamp (TODO 4.76): `true`, or `false` to take a stored one
     // off.
     listStamp: z.boolean().optional(),
+    // The dungeon's stone (TODO 4.86): a tone, or "stone" to take a stored
+    // one off; the card action gates the new tone's master (frameGateColors).
+    dungeonTone: z.enum(DUNGEON_TONE_VALUES).optional(),
     pair: z
       .tuple([pairColorSchema, pairColorSchema])
       .refine(([a, b]) => a !== b, "Pick two different colours.")

@@ -25,11 +25,11 @@ describe("the emblem card type migration", () => {
     .map((line) => line.replace(/--.*$/, ""))
     .join("\n");
 
-  it("the CHECK names exactly CARD_TYPE_VALUES, emblem included", () => {
+  it("the CHECK names CARD_TYPE_VALUES as they stood, emblem included (0220 adds the dungeon: tests/unit/db/dungeon-card-type-migration.test.ts)", () => {
     const list = /card_type\s+in\s*\(([^)]*)\)/i.exec(body)?.[1] ?? "";
     const values = [...list.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
     expect(values).toContain("emblem");
-    expect([...values].sort()).toEqual([...CARD_TYPE_VALUES].sort());
+    expect([...values].sort()).toEqual(CARD_TYPE_VALUES.filter((type) => type !== "dungeon").sort());
   });
 
   it("replaces the constraint idempotently and touches nothing else", () => {
