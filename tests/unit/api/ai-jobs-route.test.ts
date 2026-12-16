@@ -252,6 +252,29 @@ describe("POST /api/ai/jobs — an emblem's per-field fill", () => {
   });
 });
 
+// TODO 4.86 (owner decision Q10): no AI on a dungeon in v1 — a fill of an
+// open dungeon is refused before any job or credit; a dungeon is never a
+// design type.
+describe("POST /api/ai/jobs — no AI on a dungeon", () => {
+  it("refuses a fill whose pinned card type or frame is the dungeon's, and never designs one", async () => {
+    for (const body of [
+      { kind: "card_fill", want: ["art"], locked: { card_type: "dungeon", title: "The Drowned Archive" } },
+      { kind: "card_fill", want: ["rules_text"], locked: { card_type: "dungeon" } },
+      { kind: "card_fill", want: ["art"], locked: {}, art_frame: "dungeon" },
+    ]) {
+      const refused = await post(body);
+      expect(refused.status, JSON.stringify(body)).toBe(400);
+      expect(String(refused.json.error)).toContain("doesn't make dungeons");
+    }
+    expect(s.created).toHaveLength(0);
+    const steered = await post({ kind: "card_fill", want: ["card_type"], steer: { card_type: "dungeon" } });
+    expect(steered.status).toBe(400);
+    const designed = await post({ kind: "card", card_type: "dungeon" });
+    expect(designed.status).toBe(400);
+    expect(s.created).toHaveLength(0);
+  });
+});
+
 // Owner 2026-10-14: a station card's per-field fill whose empty tier came
 // back empty is refused at plan time — the route passes the refusal on with
 // its code (no job, no credit) for the fill dialog's message.

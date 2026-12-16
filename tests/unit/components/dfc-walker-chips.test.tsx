@@ -8,7 +8,13 @@ import {
   DfcFaceTypeSection,
   DfcIconFamilySection,
 } from "@/components/creator/panels/dfc-setup-sections";
-import { WALKER_BACK_COLOURLESS, WALKER_BACK_NOT_IN_BACK_COLOUR, walkerSwitchChipWords } from "@/lib/creator/walker-front-pair";
+import {
+  WALKER_BACK_COLOURLESS,
+  WALKER_BACK_NOT_IN_BACK_COLOUR,
+  WALKER_FAMILY_BACK_NOT_IN_BACK_COLOUR,
+  WALKER_FAMILY_BACK_NOT_IN_CARD_COLOUR,
+  walkerSwitchChipWords,
+} from "@/lib/creator/walker-front-pair";
 import { BACK_WALKER_AWAITING, BackFaceLockedRows, BackFaceTypeSection } from "@/components/creator/panels/back-face-panels";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { DFC_SAGA_FRONT_NO_WALKER_BACK, DFC_WALKER_FRONT_NEEDS_WALKER_BACK } from "@/lib/cards/dfc-gate";
@@ -284,5 +290,99 @@ describe("the Front face's Planeswalker chip asks the walker back body too (#904
     render(<DfcFaceTypeSection kind="transform" cardType="planeswalker" colorKey="g" verifiedKeys={keys([["m15pwdfcfront", "g"]])} />);
     expect(front().getAttribute("aria-checked")).toBe("true");
     expect(chipOff(front())).toBe(false);
+  });
+});
+
+describe("the Transform icons row on a walker front keeps a verified walker back (#907's follow-up)", () => {
+  const keys = (pairs: [string, string][]) => new Set(pairs.map(([t, k]) => frameComboKey(t as never, k)));
+  const family = (name: RegExp) => chip("Transform icon family", name);
+  const LEFT = [/^Sun \/ moon/, /^Moon \/ Emrakul/, /^Compass \/ land/, /^Fans/];
+
+  it("a family whose walker back isn't verified in the card's colour is off, inert, with its reason; the families whose back is, on", () => {
+    const onChange = vi.fn();
+    // The ▼ walker back ticked in green, the 2016–22 left back nowhere.
+    render(
+      <DfcIconFamilySection
+        family="arrows"
+        onChange={onChange}
+        backFaceType="planeswalker"
+        frontTemplate="m15pwdfcfront"
+        colorKey="g"
+        verifiedKeys={keys([["m15pwdfcfront", "g"], ["m15pwdfcback", "g"]])}
+      />,
+    );
+    for (const name of LEFT) {
+      expect(chipOff(family(name)), String(name)).toBe(true);
+      expect(family(name).textContent, String(name)).toContain(WALKER_FAMILY_BACK_NOT_IN_CARD_COLOUR);
+      family(name).click();
+    }
+    expect(onChange).not.toHaveBeenCalled();
+    expect(chipOff(family(/^Arrows/))).toBe(false);
+    cleanup();
+    // The left back ticked in green too: every family on, with its own words.
+    render(
+      <DfcIconFamilySection
+        family="arrows"
+        onChange={onChange}
+        backFaceType="planeswalker"
+        frontTemplate="m15pwdfcfront"
+        colorKey="g"
+        verifiedKeys={keys([["m15pwdfcfront", "g"], ["m15pwdfcback", "g"], ["m15pwdfcbackleft", "g"]])}
+      />,
+    );
+    for (const name of LEFT) expect(chipOff(family(name)), String(name)).toBe(false);
+    family(/^Sun \/ moon/).click();
+    expect(onChange).toHaveBeenCalledWith("sunmoon");
+  });
+
+  it("a back with its own colour is asked in it, and the chip names the back face's colour", () => {
+    const leftInBlue = keys([["m15pwdfcfront", "g"], ["m15pwdfcback", "u"], ["m15pwdfcbackleft", "u"]]);
+    render(<DfcIconFamilySection family="arrows" onChange={vi.fn()} backFaceType="planeswalker" frontTemplate="m15pwdfcfront" colorKey="g" backColorKey="u" verifiedKeys={leftInBlue} />);
+    expect(chipOff(family(/^Sun \/ moon/))).toBe(false);
+    cleanup();
+    render(<DfcIconFamilySection family="arrows" onChange={vi.fn()} backFaceType="planeswalker" frontTemplate="m15pwdfcfront" colorKey="g" backColorKey="r" verifiedKeys={leftInBlue} />);
+    expect(chipOff(family(/^Sun \/ moon/))).toBe(true);
+    expect(family(/^Sun \/ moon/).textContent).toContain(WALKER_FAMILY_BACK_NOT_IN_BACK_COLOUR);
+  });
+
+  it("the family already picked stays — a stored card keeps its back as stored", () => {
+    // Stored on the sun / moon, whose left back isn't ticked (any more).
+    render(
+      <DfcIconFamilySection
+        family="sunmoon"
+        onChange={vi.fn()}
+        backFaceType="planeswalker"
+        frontTemplate="m15pwdfcfront"
+        colorKey="g"
+        backColorKey="g"
+        verifiedKeys={keys([["m15pwdfcfront", "g"], ["m15pwdfcback", "g"]])}
+      />,
+    );
+    expect(family(/^Sun \/ moon/).getAttribute("aria-checked")).toBe("true");
+    expect(chipOff(family(/^Sun \/ moon/))).toBe(false);
+    expect(chipOff(family(/^Arrows/))).toBe(false);
+    expect(chipOff(family(/^Fans/))).toBe(true);
+  });
+
+  it("an edit's stored back body: a family that derives it again is on, ticked or not (the save keeps an unchanged body)", () => {
+    render(
+      <DfcIconFamilySection
+        family="sunmoon"
+        onChange={vi.fn()}
+        backFaceType="planeswalker"
+        frontTemplate="m15pwdfcfront"
+        colorKey="g"
+        backColorKey="g"
+        verifiedKeys={keys([["m15pwdfcfront", "g"], ["m15pwdfcback", "g"]])}
+        storedBackBody="m15pwdfcbackleft"
+      />,
+    );
+    for (const name of LEFT) expect(chipOff(family(name)), String(name)).toBe(false);
+    expect(chipOff(family(/^Arrows/))).toBe(false);
+  });
+
+  it("any other front: nothing asked — a spell front's families are as before", () => {
+    render(<DfcIconFamilySection family="arrows" onChange={vi.fn()} backFaceType="planeswalker" frontTemplate="m15dfcfront" colorKey="g" verifiedKeys={new Set()} />);
+    for (const name of [/^Arrows/, ...LEFT, /^Spark/]) expect(chipOff(family(name)), String(name)).toBe(false);
   });
 });

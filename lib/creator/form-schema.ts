@@ -21,6 +21,8 @@ import { stationTiersProblem } from "@/lib/creator/station-rows";
 import { prototypeBlocked, type PrototypeRowValues } from "@/lib/creator/prototype-rows";
 import { classFrameSections } from "@/lib/cards/class-frame";
 import { classCaseBlocked } from "@/lib/creator/class-rows";
+import { dungeonSaveProblem } from "@/lib/creator/dungeon-notes";
+import { frontHasPicture } from "@/lib/cards/card-picture";
 import { z } from "zod";
 import { cardSymbolFields } from "@/lib/validation/card-glyphs";
 import { getFrameProfile } from "@/lib/cards/template-layout";
@@ -292,7 +294,7 @@ export function cardFormSchemaFor(
       // which the server never refuses for the name either.
       const sentVisibility = values.save_as_draft
         ? "private"
-        : values.visibility === "public" && !values.art_url.trim()
+        : values.visibility === "public" && !frontHasPicture(values.art_url, values.frame_style?.template)
           ? "private"
           : values.visibility;
       if (back.title.trim()) {
@@ -549,6 +551,18 @@ export function cardFormSchemaFor(
       // blocked save moves to: lib/creator/class-rows.ts classCaseBlocked.)
       const blocked = untouched ? null : classCaseBlocked(classSections, values.rules_text);
       if (blocked) ctx.addIssue({ code: "custom", path: ["rules_text"], message: blocked.message });
+    }
+    // A dungeon's rooms (TODO 4.86, decision Q4): a new or edited text whose
+    // map breaks a rule — one start, one end, every room reachable and with
+    // a way out, links down one level or skipping one, a door between the
+    // rooms each link joins, the caps — waits, and says the first problem
+    // (the notes under the field list them all: lib/creator/dungeon-notes
+    // .ts). Never asked of an untouched edit: that save keeps the stored
+    // text as it is. Too much text is a note, never this.
+    if (getFrameProfile(normalizeFrameTemplate(values.frame_style?.template)).dungeon) {
+      const untouched = opened !== null && opened.rules_text === values.rules_text;
+      const problem = untouched ? null : dungeonSaveProblem(values.rules_text);
+      if (problem) ctx.addIssue({ code: "custom", path: ["rules_text"], message: problem });
     }
     // The owner's own symbols (PR 3): a `{*CODE}` the owner has no symbol
     // for would draw a blank disc for every viewer — the field says so, on

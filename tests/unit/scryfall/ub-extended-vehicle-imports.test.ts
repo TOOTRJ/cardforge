@@ -71,6 +71,10 @@ const EXTENDED = [
   "acr-167", "fic-116",
 ].sort();
 
+/** What the bordered Vehicle frame stand-in says while the rule's own frame
+ *  waits for its tick (vehicleDressStandIn, lib/scryfall/frame-signatures.ts). */
+const STAND_IN_REASON = "PipGlyph's Universes Beyond extended-art Vehicle frame isn't verified in this colour yet, so the card lands on the bordered Vehicle frame for now";
+
 const colourOf = (card: ScryfallCard) => {
   const colours = card.colors ?? [];
   return colours.length === 0 ? "c" : colours.length > 1 ? "m" : colours[0]!.toLowerCase();
@@ -107,8 +111,9 @@ describe("the registry's ub/extendedart/vehicle rule", () => {
       blockedBy: "4.25",
       onceVerified: "extendedartubvehicle",
       onceVerifiedMatch: { status: "exact", reason: null },
-      // The extended-art Vehicles' stand-in, as the extended-art rule names it.
-      landOnOnceVerified: { template: "m15vehicle", reason: null },
+      // The extended-art Vehicles' stand-in, as the extended-art rule names
+      // it — with its own words (the TODO 4.5f follow-up).
+      landOnOnceVerified: { template: "m15vehicle", reason: STAND_IN_REASON },
     });
     expect(match.onceVerifiedFallback).toBeUndefined();
     // Production's list (the extended-art frame ticked): the extended-art
@@ -124,6 +129,12 @@ describe("the registry's ub/extendedart/vehicle rule", () => {
     // the Vehicle frame (the stand-in), as main.
     const vehicleOnly = new Set([...PROD].filter((k) => !k.startsWith("extendedart/")));
     expect(finalizeImportMatch(mapScryfallToFormPatch(card), vehicleOnly).frame_template).toBe("m15vehicle");
+    // …saying why, and waiting for the Universes Beyond extended-art Vehicle
+    // frame's tick (the request log's "Not yet verified").
+    const standIn = withVerification(match, colour, vehicleOnly);
+    expect(standIn).toMatchObject({ status: "nearest", landOn: "m15vehicle", reason: STAND_IN_REASON, unverified: true });
+    // A second pass reads the very same answer, words included.
+    expect(withVerification(standIn, colour, vehicleOnly)).toEqual(standIn);
     // Ticked in the colour: exact (the floating crown, the split and the stamp are drawn).
     const ticked = withVerification(match, colour, STATES["prod+ubxvehicle"]!);
     expect(ticked).toMatchObject({ status: "exact", template: "extendedartubvehicle", reason: null });
@@ -180,6 +191,23 @@ describe("the frame request log", () => {
       });
       // Ticked in its colour: exact, nothing to log.
       expect(frameRequestFromImport(patch, { artImported: false, source: "import", verifiedKeys: TICKED }), key).toBeNull();
+    }
+  });
+
+  it("logs a printing on the Vehicle frame stand-in as 'Not yet verified' too — the import's own patch and the creator's", () => {
+    // The extended-art frame not ticked in the colour, the Vehicle frame is
+    // (TODO 4.5f, #909's check: main logged it as a frame to build).
+    const vehicleOnly = new Set([...PROD].filter((k) => !k.startsWith("extendedart/")));
+    for (const key of EXTENDED) {
+      const patch = mapScryfallToFormPatch(printing(key));
+      const expected = { signature: "ub/extendedart/vehicle", status: "nearest", cause: "unverified", template: "m15vehicle" };
+      expect(frameRequestFromImport(patch, { artImported: false, source: "import", verifiedKeys: vehicleOnly }), key).toMatchObject(expected);
+      const named = finalizeImportMatch(patch, vehicleOnly);
+      expect(named.frame_match, key).toMatchObject({ landOn: "m15vehicle", reason: STAND_IN_REASON, unverified: true });
+      expect(
+        frameRequestFromImport(named, { artImported: false, source: "import", verifiedKeys: vehicleOnly, landedTemplate: named.frame_template }),
+        key,
+      ).toMatchObject(expected);
     }
   });
 });

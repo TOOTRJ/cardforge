@@ -76,6 +76,7 @@ vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 import { createCardAction, updateCardAction } from "@/lib/cards/actions";
+import { DUNGEON_IN_DECK_MESSAGE, DUNGEON_NOT_IN_DECKS } from "@/lib/decks/deck-joinable";
 
 function db() {
   const stub = chainClient((table): ChainAnswer =>
@@ -416,5 +417,214 @@ describe("a frame list that can't be read", () => {
     // A changed family re-derives the back's body: the gate checks it.
     expect(await updateCardAction(CARD, { frame_anatomy: { dfcIcon: "moon" } })).toEqual(unavailable);
     expect(cardWrites(stub)).toHaveLength(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// TODO 4.86 — the dungeon on the server (the independent check of #918):
+//   • its stone's TONE is what the frame is gated in (decision Q5): a create
+//     or an edit onto an unverified tone is refused, a verified one saves;
+//   • the floor is its picture (Q6): a public dungeon with no art of its own
+//     stays public (every other card's rule unchanged);
+//   • its rooms keep the map's rules and caps on a new or changed text (an
+//     untouched edit is never asked);
+//   • a card in a deck never becomes one (Q9), typed DUNGEON_NOT_IN_DECKS —
+//     the decks the caller reads, and the database's guard for the rest.
+// ---------------------------------------------------------------------------
+
+const ROOMS = "Gate — Scry 1. (Leads to: Vault)\nVault — Draw a card.";
+function dungeonPayload(overrides: Record<string, unknown> = {}) {
+  const out: Record<string, unknown> = payload({
+    title: "The Vault",
+    card_type: "dungeon",
+    color_identity: ["colorless"],
+    subtypes: [],
+    rules_text: ROOMS,
+    frame_style: { template: "dungeon" },
+    art_url: undefined,
+    ...overrides,
+  });
+  // (A dungeon has no P/T: the creature payload's are left out.)
+  delete out.power;
+  delete out.toughness;
+  return out;
+}
+function storedDungeon(overrides: Record<string, unknown> = {}) {
+  return storedRow({
+    title: "The Vault",
+    card_type: "dungeon",
+    subtypes: [],
+    power: null,
+    toughness: null,
+    color_identity: ["colorless"],
+    rules_text: ROOMS,
+    frame_style: { template: "dungeon" },
+    art_url: null,
+    ...overrides,
+  });
+}
+/** A stub whose deck_cards read names `entries` rows, and whose cards
+ *  write answers `cardsError`. */
+function dbWith({ entries = [] as unknown[], cardsError = null as null | { message: string }, entriesError = null as null | { message: string } } = {}) {
+  const stub = chainClient((table): ChainAnswer =>
+    table === "cards"
+      ? cardsError
+        ? { data: null, error: cardsError }
+        : { data: { id: CARD, slug: "test" }, error: null }
+      : table === "deck_cards"
+        ? entriesError
+          ? { data: null, error: entriesError }
+          : { data: entries, error: null }
+        : { error: null },
+  );
+  state.client = stub.client;
+  return stub;
+}
+const insertOf = (stub: ReturnType<typeof chainClient>) =>
+  payloadOf(stub.forTable("cards").at(-1)!.calls, "insert") as Record<string, unknown>;
+
+describe("a dungeon's stone is gated (TODO 4.86, Q5)", () => {
+  beforeEach(() => {
+    state.verified = ["dungeon/c", "dungeon/g"];
+  });
+  it("a create on an unverified tone is refused; on a verified one it saves", async () => {
+    const stub = dbWith();
+    expect(await createCardAction(dungeonPayload({ frame_style: { template: "dungeon", dungeonTone: "slate" } }))).toMatchObject({
+      ok: false,
+      fieldErrors: { frame_style: expect.stringMatching(/isn't available/) },
+    });
+    expect(cardWrites(stub)).toHaveLength(0);
+    expect(await createCardAction(dungeonPayload({ frame_style: { template: "dungeon", dungeonTone: "moss" } }))).toMatchObject({ ok: true });
+  });
+  it("an edit to an unverified tone is refused; to a verified one it saves the tone", async () => {
+    state.existing = storedDungeon();
+    let stub = dbWith();
+    expect(await updateCardAction(CARD, { frame_anatomy: { dungeonTone: "amethyst" } })).toMatchObject({
+      ok: false,
+      fieldErrors: { frame_style: expect.stringMatching(/isn't available/) },
+    });
+    expect(stub.forTable("cards").some((e) => e.calls.some((c) => c.method === "update"))).toBe(false);
+    stub = dbWith();
+    expect(await updateCardAction(CARD, { frame_anatomy: { dungeonTone: "moss" } })).toMatchObject({ ok: true });
+    expect(updateOf(stub).frame_style).toMatchObject({ template: "dungeon", dungeonTone: "moss" });
+  });
+});
+
+describe("a dungeon's floor is its picture (TODO 4.86, Q6)", () => {
+  beforeEach(() => {
+    state.verified = ["dungeon/c", "m15/w"];
+  });
+  it("a public dungeon with no art of its own is stored public — a card with no art still lands private", async () => {
+    let stub = dbWith();
+    expect(await createCardAction(dungeonPayload())).toMatchObject({ ok: true });
+    expect(insertOf(stub).visibility).toBe("public");
+    stub = dbWith();
+    expect(await createCardAction(payload({ art_url: undefined }))).toMatchObject({ ok: true });
+    expect(insertOf(stub).visibility).toBe("private");
+  });
+  it("an edit leaves an artless public dungeon public", async () => {
+    state.existing = storedDungeon({ visibility: "private" });
+    const stub = dbWith();
+    expect(await updateCardAction(CARD, { visibility: "public" })).toMatchObject({ ok: true });
+    expect(updateOf(stub).visibility).toBe("public");
+  });
+});
+
+describe("a dungeon's rooms keep the map's rules on the server (TODO 4.86, Q4)", () => {
+  beforeEach(() => {
+    state.verified = ["dungeon/c"];
+  });
+  it("a new dungeon whose map breaks a rule is refused on the rules field", async () => {
+    const stub = dbWith();
+    expect(await createCardAction(dungeonPayload({ rules_text: "Gate — Scry 1. (Leads to: Nowhere)\nVault — Draw a card." }))).toMatchObject({
+      ok: false,
+      fieldErrors: { rules_text: expect.stringMatching(/Nowhere/) },
+    });
+    expect(cardWrites(stub)).toHaveLength(0);
+  });
+
+  // The caps, in texts the schema's 4,000 characters let through (the map's
+  // own rule refuses them, nothing before it).
+  it("the caps: 13 short rooms, or 5 rooms on one level, are refused on the rules field", async () => {
+    const stub = dbWith();
+    // 1-4-4-3-1: five levels of at most four rooms, thirteen in all.
+    const level = (names: string[], next: string[]) => names.map((name) => `${name} — Scry 1. (Leads to: ${next.join(", ")})`);
+    const thirteen = [
+      ...level(["Gate"], ["A1", "A2", "A3", "A4"]),
+      ...level(["A1", "A2", "A3", "A4"], ["B1", "B2", "B3", "B4"]),
+      ...level(["B1", "B2", "B3", "B4"], ["C1", "C2", "C3"]),
+      ...level(["C1", "C2", "C3"], ["End"]),
+      "End — Draw a card.",
+    ].join("\n");
+    expect(thirteen.length).toBeLessThan(4000);
+    expect(await createCardAction(dungeonPayload({ rules_text: thirteen }))).toMatchObject({
+      ok: false,
+      fieldErrors: { rules_text: "The dungeon has 13 rooms: it holds at most 12." },
+    });
+    const fiveWide = [...level(["Gate"], ["A1", "A2", "A3", "A4", "A5"]), ...level(["A1", "A2", "A3", "A4", "A5"], ["End"]), "End — Draw a card."].join("\n");
+    expect(await createCardAction(dungeonPayload({ rules_text: fiveWide }))).toMatchObject({
+      ok: false,
+      fieldErrors: { rules_text: "Level 2 has 5 rooms: a level holds at most 4." },
+    });
+    expect(cardWrites(stub)).toHaveLength(0);
+  });
+
+  it("a 600-room text is refused too — by the schema's 4,000-character cap, before the map is read", async () => {
+    dbWith();
+    const many = Array.from({ length: 600 }, (_, i) => (i === 599 ? `R${i} — Scry 1.` : `R${i} — Scry 1. (Leads to: R${i + 1})`)).join("\n");
+    expect(many.length).toBeGreaterThan(4000);
+    expect(await createCardAction(dungeonPayload({ rules_text: many }))).toMatchObject({ ok: false, fieldErrors: { rules_text: expect.any(String) } });
+  });
+  it("an edit that changes the rooms is asked; an untouched one never is", async () => {
+    const broken = "Gate — Scry 1.\nVault — Draw a card.";
+    state.existing = storedDungeon({ rules_text: broken });
+    let stub = dbWith();
+    expect(await updateCardAction(CARD, { title: "The Old Vault", rules_text: broken })).toMatchObject({ ok: true });
+    expect(updateOf(stub).title).toBe("The Old Vault");
+    stub = dbWith();
+    expect(await updateCardAction(CARD, { rules_text: `${broken}\nCellar — Scry 2.` })).toMatchObject({
+      ok: false,
+      fieldErrors: { rules_text: expect.any(String) },
+    });
+  });
+});
+
+describe("a card in a deck never becomes a dungeon (TODO 4.86, Q9)", () => {
+  beforeEach(() => {
+    state.verified = ["dungeon/c", "m15/w"];
+    state.existing = storedRow({ color_identity: ["white"], frame_style: { template: "m15" } });
+  });
+  const toDungeon = { card_type: "dungeon", rules_text: ROOMS, frame_style: { template: "dungeon" }, color_identity: ["colorless"], subtypes: [] };
+  it("refused, typed, while a deck the caller reads links it — and nothing is written", async () => {
+    const stub = dbWith({ entries: [{ id: "e1" }] });
+    expect(await updateCardAction(CARD, toDungeon)).toEqual({ ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE });
+    expect(stub.forTable("cards").some((e) => e.calls.some((c) => c.method === "update"))).toBe(false);
+  });
+  it("the database's guard (another creator's deck) reads as the same refusal", async () => {
+    dbWith({ cardsError: { message: "dungeon_not_in_decks: a card in a deck can't become a dungeon yet" } });
+    expect(await updateCardAction(CARD, toDungeon)).toEqual({ ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE });
+  });
+  it("a deck read that FAILS is logged, never passed off as \"in no deck\" — the database's guard decides", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    dbWith({ entriesError: { message: "connection reset" }, cardsError: { message: "dungeon_not_in_decks: a card in a deck can't become a dungeon yet" } });
+    expect(await updateCardAction(CARD, toDungeon)).toEqual({ ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE });
+    expect(warn.mock.calls.some((call) => String(call[0]).includes("couldn't be read") && String(call[1]).includes("connection reset"))).toBe(true);
+    warn.mockRestore();
+  });
+
+  it("in no deck, it may", async () => {
+    dbWith();
+    expect(await updateCardAction(CARD, toDungeon)).toMatchObject({ ok: true });
+  });
+
+  // The re-check: a card BECOMING a dungeon has its text read as rooms even
+  // when the edit leaves the text alone — "Flying" is no map.
+  it("a card that becomes a dungeon with its old text unchanged is asked for rooms", async () => {
+    state.existing = storedRow({ color_identity: ["white"], frame_style: { template: "m15" }, rules_text: "Flying" });
+    const stub = dbWith();
+    const sameText: Record<string, unknown> = { ...toDungeon };
+    delete sameText.rules_text;
+    expect(await updateCardAction(CARD, sameText)).toMatchObject({ ok: false, fieldErrors: { rules_text: expect.any(String) } });
+    expect(stub.forTable("cards").some((e) => e.calls.some((c) => c.method === "update"))).toBe(false);
   });
 });

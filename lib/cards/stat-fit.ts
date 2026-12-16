@@ -62,7 +62,10 @@ export const STAT_KERNING: Readonly<Record<string, number>> = LINE_FACE_METRICS.
 
 /** Any other character counts a full em with no bearings: wider than every
  *  glyph above but W, so an unexpected symbol errs toward shrinking. */
-const glyph = (ch: string, face: LineFaceMetrics) => face.statGlyphs[ch] ?? ([face.unitsPerEm, 0, 0] as const);
+/** A display line's word gap (lib/cards/card-display.ts displayLine — the
+ *  dungeon's room names, TODO 4.86): the space's own glyph in both faces. */
+const NO_BREAK_SPACE = "\u00a0";
+const glyph = (ch: string, face: LineFaceMetrics) => face.statGlyphs[ch === NO_BREAK_SPACE ? " " : ch] ?? ([face.unitsPerEm, 0, 0] as const);
 
 /** A value's laid-out width in em — the sum of its advance widths, the box
  *  Satori centres (and wraps, when it is wider than the rect) — in the face

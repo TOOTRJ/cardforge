@@ -99,11 +99,17 @@ export function clampedText(max: number, min = 1) {
  * The card types a design may come back as. An emblem (TODO 6.23) only when
  * a slot asks for one — a per-field fill on an open emblem pins it; emblems
  * stay out of the AI's type lists otherwise (a random card, a deck, a set
- * of cards), so a fresh design never lands on the emblem kind.
+ * of cards), so a fresh design never lands on the emblem kind. A DUNGEON
+ * never (TODO 4.86, owner decision Q10: no AI in v1) — not even pinned: the
+ * jobs route refuses a fill of one (app/api/ai/jobs/route.ts).
  */
 export const DESIGNABLE_CARD_TYPES = CARD_TYPE_VALUES.filter(
-  (type) => type !== "emblem",
+  (type) => type !== "emblem" && type !== "dungeon",
 ) as [CardType, ...CardType[]];
+
+/** Every card type a design may hold at all (an emblem pinned): never a
+ *  dungeon (TODO 4.86, Q10). */
+export const AI_CARD_TYPES = CARD_TYPE_VALUES.filter((type) => type !== "dungeon") as [CardType, ...CardType[]];
 
 const designedCardSchema = z
   .object({
@@ -115,7 +121,7 @@ const designedCardSchema = z
       .min(1)
       .max(40)
       .describe("Curly-brace mana cost (e.g. {2}{R}{R}). Use '—' for lands."),
-    card_type: z.enum(CARD_TYPE_VALUES),
+    card_type: z.enum(AI_CARD_TYPES),
     supertype: clampedText(64, 0)
       .nullable()
       .describe(

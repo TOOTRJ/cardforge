@@ -83,7 +83,8 @@ describe("TextSlot.smallCaps", () => {
     const withSmallCaps = (FRAME_TEMPLATE_VALUES as readonly string[]).filter((t) => getFrameProfile(t).title.smallCaps);
     // (…and the arch's tall box, TODO 4.55: the same arch, the same name.)
     // (…and the Ixalan parchment land back, TODO 5.8: its centred name.)
-    expect(withSmallCaps.sort()).toEqual(["ixalanlandback", "m15token", "m15tokenartifact", "m15tokenartifacttall", "m15tokenartifacttext", "m15tokentall", "m15tokentext"]);
+    // (…and the dungeon, TODO 4.86: its name in the pill, as print.)
+    expect(withSmallCaps.sort()).toEqual(["dungeon", "ixalanlandback", "m15token", "m15tokenartifact", "m15tokenartifacttall", "m15tokenartifacttext", "m15tokentall", "m15tokentext"]);
     for (const t of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(t);
       expect(p.type.smallCaps, `${t} type line`).toBeUndefined();

@@ -336,6 +336,15 @@ const PICKS: readonly Pick[] = [
     why: "class: the reminder taken off — no band, no bar; level 1 from the column's top",
     row: (row) => ({ rules_text: (row.rules_text ?? "").split("\n").slice(1).join("\n") }),
   },
+  // The DUNGEON (TODO 4.86): the map laid out from the rules text — the
+  // walls, doorways and ▽ arrows ONE inline SVG (the same data URL in both
+  // renderers), each room's name a value in the display face (one run, no-
+  // break spaces), each effect a centred rules box at the card's ONE size;
+  // the stone floor in the art slot, or the maker's picture under washes.
+  { from: "dungeon/c/dungeon-short", why: "dungeon: a 1-2-3-1 map on the stone, its floor, nine doors centred on the overlaps, every room at one size" },
+  { from: "dungeon/c/dungeon-short@wide", why: "dungeon: a level at the cap — four rooms of 4 cells, the text stepped down" },
+  { from: "dungeon/b/dungeon-long", why: "dungeon: a room stretched down a level (no wall across it), the amethyst stone" },
+  { from: "dungeon/g/dungeon-long@own-art", why: "dungeon: the maker's picture behind the map, the rooms' washes, the artist in the border" },
   // The mutate frame (TODO 4.7's mutate): the Mutate line in the see-through
   // band, the rest in the box under it, both at ONE size; the art ONE
   // picture under the window and the see-through bars.

@@ -97,6 +97,8 @@ import {
 // The emblem (TODO 6.23): a choice inside the token kind, not a kind chip.
 import { KIND_PICKER_KINDS, kindPickerChip } from "@/lib/creator/card-kinds";
 import { EmblemChoice } from "@/components/creator/panels/emblem-choice";
+// The dungeon's stone (TODO 4.86): in place of the colours.
+import { DungeonToneSection } from "@/components/creator/panels/dungeon-tone";
 import { isFrameComboAvailable, verifiedKeysForType } from "@/lib/cards/frame-availability";
 import { walkerBackColorKeyOf } from "@/lib/creator/walker-front-pair";
 import { walkerTallAvailable } from "@/lib/creator/walker-tall";
@@ -190,6 +192,11 @@ type CardSetupPanelProps = {
    *  picked colours — a colour that body isn't verified in is off, as the
    *  back's save gate refuses it. Absent / null: none. */
   colorOtherFaceFor?: (colors: readonly ColorIdentity[]) => FrameTemplate | null;
+  /** Why a colour is off for a reason the frames' verification doesn't say
+   *  (a card whose front is a planeswalker body: its walker back must save
+   *  in the colour too — #907's follow-up, walkerColourBlocker), in the
+   *  chip's words; absent / null: none. */
+  colorRefusalFor?: (colorKey: string) => string | null;
   /** Why Colorless is off for a reason the panel can't see (a two-faced
    *  saga whose back takes the front's colour, TODO 3b.39) — wins over the
    *  panel's own; absent / null: the panel's. */
@@ -259,6 +266,7 @@ export function CardSetupPanel({
   onColorPicked,
   colorFrameFor,
   colorOtherFaceFor,
+  colorRefusalFor,
   colorlessRefusal = null,
   landMode,
   landBasicDisabledReason = null,
@@ -279,9 +287,9 @@ export function CardSetupPanel({
   // Basic-only frames (the full-art basic land) can't draw a nonbasic's
   // rules, so their chips are disabled unless the card IS one basic land —
   // the same rule the renderers and the server gate read.
-  const [cardType, title, supertype, subtypesText, rulesText, cost, twoColorOn, dfcIcon, plainLandMaster, printedTypes] = useWatch({
+  const [cardType, title, supertype, subtypesText, rulesText, cost, twoColorOn, dfcIcon, plainLandMaster, printedTypes, dungeonTone] = useWatch({
     control,
-    name: ["card_type", "title", "supertype", "subtypes_text", "rules_text", "cost", "frame_style.twoColor", "frame_style.dfcIcon", "frame_style.plainLandMaster", "printed_types"],
+    name: ["card_type", "title", "supertype", "subtypes_text", "rules_text", "cost", "frame_style.twoColor", "frame_style.dfcIcon", "frame_style.plainLandMaster", "printed_types", "frame_style.dungeonTone"],
   });
   // The published combos as they read for THIS card's type: an artifact
   // sees a frame that dresses its colour as the artifact master (Double
@@ -314,7 +322,8 @@ export function CardSetupPanel({
   // two-colour Expedition's plain land master `c` (TODO 4.11,
   // frameGateColors — the save's rule).
   const gateKeyFor = (template: FrameTemplate) =>
-    pickFrameColorKey(frameGateColors(template, { plainLandMaster: plainLandMaster === true ? true : undefined }, colorIdentity));
+    // (…and a dungeon's, TODO 4.86: its stone's tone.)
+    pickFrameColorKey(frameGateColors(template, { plainLandMaster: plainLandMaster === true ? true : undefined, dungeonTone }, colorIdentity));
   // The Variations section's Legendary entry (TODO 3b.17): the crown
   // switch's state, for the section's summary — the chip reads the same.
   const legendary = useLegendaryVariation();
@@ -448,6 +457,12 @@ export function CardSetupPanel({
               // land front (TODO 5.13d) or a walker front (#904, owner Q2).
               backFaceType={backFaceType}
               frontTemplate={watchedTemplate}
+              // A walker front's back body is the family's: a family whose
+              // walker back isn't verified in the colour the back wears is
+              // off (#907's follow-up, walkerFamilyRefusal).
+              colorKey={colorKey as FrameColorKey}
+              backColorKey={walkerBackColorKey}
+              verifiedKeys={verifiedKeys}
               onChange={(next) => {
                 clearErrors("frame_style");
                 setValue("frame_style.dfcIcon", next, { shouldDirty: true });
@@ -929,8 +944,11 @@ export function CardSetupPanel({
       />
 
       {/* 3 · Color — last on purpose (pure PNG swap; never moves layout).
-          An emblem has none (TODO 6.23): its frame is silver. */}
-      {kind === "emblem" ? null : backFace ? (
+          An emblem has none (TODO 6.23): its frame is silver. A dungeon
+          has none either (TODO 4.86): its STONE is picked instead. */}
+      {kind === "emblem" ? null : kind === "dungeon" ? (
+        <DungeonToneSection verifiedKeys={verifiedKeys} />
+      ) : backFace ? (
         backFace.color
       ) : (
       <Controller
@@ -975,6 +993,7 @@ export function CardSetupPanel({
             frameType={frameType}
             frameFor={colorFrameFor}
             otherFaceFor={colorOtherFaceFor}
+            refusalFor={colorRefusalFor}
             plainLandMaster={plainLandMaster === true ? true : undefined}
           />
         )}

@@ -903,12 +903,15 @@ export type ReartEntryKind = "printing" | "own" | "skip";
 export type ReartClassified =
   | { kind: "printing" }
   | { kind: "own" }
-  | { kind: "skip"; reason: "maybeboard" | "other_creator" | "emblem" | "gone" | "not_real"; message: string };
+  | { kind: "skip"; reason: "maybeboard" | "other_creator" | "emblem" | "dungeon" | "gone" | "not_real"; message: string };
 
 export const REART_SKIP_COPY = {
   maybeboard: "On the maybeboard — not part of the deck.",
   other_creator: "Another creator's card keeps its own art.",
   emblem: "Emblems keep their art.",
+  // (A dungeon is never in a deck in v1 — TODO 4.86, Q9 — and keeps its
+  // own floor or picture: never re-painted, whatever reaches here.)
+  dungeon: "Dungeons keep their own picture.",
   gone: "No longer available.",
   not_real: "Not a real card yet — pick its printing or make it first.",
 } as const;
@@ -934,10 +937,12 @@ export function classifyReartEntry(input: {
     if (!input.card) return skip("gone");
     if (input.card.owner_id !== input.ownerId) return skip("other_creator");
     if (input.card.card_type === "emblem") return skip("emblem");
+    if (input.card.card_type === "dungeon") return skip("dungeon");
     return { kind: "own" };
   }
   if (!input.scryfallId || !/^[0-9a-f-]{8,64}$/i.test(input.scryfallId)) return skip("not_real");
   if (/\bemblem\b/i.test(input.typeLine ?? "")) return skip("emblem");
+  if (/^\s*dungeon\b/i.test(input.typeLine ?? "")) return skip("dungeon");
   return { kind: "printing" };
 }
 

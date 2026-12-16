@@ -245,6 +245,7 @@ export const LIST_STAMP_LEFT_OUT: Readonly<Partial<Record<FrameTemplate, string>
   split: "landscape: the stamp turns with the card (not built)",
   fuse: "landscape: the stamp turns with the card (not built)",
   room: "landscape: the stamp turns with the card (not built)",
+  dungeon: "a dungeon: The List prints none (TODO 4.86)",
   m15dfcback: "a back face: print stamps the front only",
   m15dfcbackleft: "a back face",
   m15dfclandback: "a back face",

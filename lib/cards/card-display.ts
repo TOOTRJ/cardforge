@@ -261,7 +261,7 @@ export function showsPowerToughness(
   supertype?: string | null,
 ): boolean {
   if (cardType === "creature") return true;
-  if (cardType !== "emblem" && supertypeHasWord(supertype, "Creature")) return true;
+  if (cardType !== "emblem" && cardType !== "dungeon" && supertypeHasWord(supertype, "Creature")) return true;
   return (subtypes ?? []).some((s) => PT_SUBTYPES.has(s.trim().toLowerCase()));
 }
 
@@ -464,6 +464,11 @@ function typeLineWordsOf({
   printedTypes?: string | null;
 }): string[] {
   if (cardType === "emblem") return ["Emblem"];
+  // A dungeon (TODO 4.86): "Dungeon" (+ its optional subtype, "Dungeon —
+  // Undercity"), Scryfall's type line — what its page, lists and exports
+  // say. Its CARD prints no type line (the renderers hide the band on the
+  // dungeon frame), and it has no supertypes (CR 309).
+  if (cardType === "dungeon") return ["Dungeon"];
   if (typeof printedTypes === "string") {
     const typed = supertypeWords(printedTypes);
     return cardType === "token" ? ["Token", ...typed] : typed;

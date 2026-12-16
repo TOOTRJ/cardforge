@@ -8,6 +8,7 @@ import { selectAllRows } from "@/lib/supabase/select-all-rows";
 import { addTargetEntry, cardElsewhere, MAX_ADD_BATCH, type AddPick } from "@/lib/decks/add-search";
 import { restoreStagingKeys, rowMergeKey } from "@/lib/decks/entry-batch";
 import { changeDeckMembershipAction } from "@/lib/decks/membership-actions";
+import type { DungeonNotInDecks } from "@/lib/decks/deck-joinable";
 import { commitImportLines } from "@/lib/decks/import-commit";
 import { revalidateDeckEntryChange } from "@/lib/decks/revalidate";
 import { MAX_ENTRY_QUANTITY } from "@/lib/decks/parse-decklist";
@@ -66,6 +67,8 @@ export type DeckAddResult =
       error: string;
       /** The PipGlyph card is already in the deck, on another board. */
       elsewhere?: { entryId: string; board: DeckBoard };
+      /** A dungeon (TODO 4.86, Q9): never in a deck in v1. */
+      code?: DungeonNotInDecks;
     };
 
 const pickSchema = z.discriminatedUnion("kind", [
@@ -228,7 +231,7 @@ export async function addToDeckAction(payload: unknown): Promise<DeckAddResult> 
     }
     const entry = result.entries.find((row) => row.cardId.toLowerCase() === pick.cardId.toLowerCase());
     if (!outcome || (outcome.status !== "added" && outcome.status !== "already") || !entry) {
-      return { ok: false, error: outcome?.error ?? "Couldn't add the card. Try again." };
+      return { ok: false, error: outcome?.error ?? "Couldn't add the card. Try again.", ...(outcome?.code ? { code: outcome.code } : {}) };
     }
     let landed: DeckBoard = entry.board;
     if (outcome.status === "added" && entry.board !== board) {
@@ -339,7 +342,7 @@ export async function addManyToDeckAction(payload: unknown): Promise<DeckAddMany
           continue;
         }
         if (!outcome || (outcome.status !== "added" && outcome.status !== "already") || !entry) {
-          results[index] = { ok: false, error: outcome?.error ?? "Couldn't add the card. Try again." };
+          results[index] = { ok: false, error: outcome?.error ?? "Couldn't add the card. Try again.", ...(outcome?.code ? { code: outcome.code } : {}) };
           continue;
         }
         if (outcome.status === "added") changed = true;

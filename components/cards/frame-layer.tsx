@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { frameUrl } from "@/lib/frames/frame-url";
 import { canonicalColorSequence } from "@/lib/cards/mana-order";
-import { COLOR_KEY_LETTER, pickFrameColorKey, plainLandMasterDrawn } from "@/lib/cards/frame-color-key";
+import { COLOR_KEY_LETTER, dungeonMasterKey, pickFrameColorKey, plainLandMasterDrawn } from "@/lib/cards/frame-color-key";
 import type { FrameMasterKey, PartColorSeam, Rect, TwoColorDress, TwoColorSplit } from "@/lib/cards/template-layout";
 import { type FrameAnatomyStyle, type FrameTypeInfo, type PartFacts, type ResolvedFrameOverlay, anatomyOn, crownedMasterKey, isArtifactFrameType, isPartColorList, resolveTwoColor } from "@/lib/cards/anatomy";
 import type { MastheadPiece } from "@/lib/cards/masthead";
@@ -305,6 +305,9 @@ type MasterDress = {
   crownMasters?: true;
   /** The plain-land stand-in (TODO 4.11; plainLandMasterDrawn). */
   plainLandStandIn?: true;
+  /** The dungeon's map (TODO 4.86): its master is its TONE's
+   *  (dungeonMasterKey), never the card's colour. */
+  dungeon?: unknown;
 };
 
 /** The frame master (public/frames/{template}/{key}.png) a card of frame
@@ -349,6 +352,10 @@ export function frameMasterKey(
     cost: type?.cost,
     cardType: type?.cardType,
   });
+  // The dungeon (TODO 4.86, decision Q5): the master of its stone's tone
+  // (FrameStyle.dungeonTone: stone c, slate u, moss g, amethyst b) — the
+  // card is colourless in its data.
+  if (profile.dungeon) return dungeonMasterKey(style);
   // A two-colour Expedition (TODO 4.11, owner 2026-10-22): the plain land
   // master `c` (FrameStyle.plainLandMaster), the card gold in its data.
   const master = look

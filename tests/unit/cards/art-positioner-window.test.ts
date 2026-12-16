@@ -154,6 +154,7 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // window and the translucent bar and band under it; the right door has
   // none of its own.
   room: { front: [1818, 830] },
+  dungeon: { front: [1284, 1524] },
   // The Class and Case frames (TODO 4.5e): the saga's window mirrored.
   class: { front: [636, 1526] },
   // TODO 4.5e PR 3: the see-through colourless Case is ONE picture under the
@@ -400,7 +401,8 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // the front's 1331 × 1716.)
     // (+2: the modal walker bodies, TODO 5.13c — m15pw's slot, 1296 × 1716.)
     // (+1: the bordered tall walker, TODO 4.7's — m15pw's slot, 1296 × 1716.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(72);
+    // (+1: the dungeon, TODO 4.86 — its map's window, 1284 × 1524.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(73);
   });
 });
 

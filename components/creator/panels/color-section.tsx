@@ -49,6 +49,7 @@ export function ColorSection({
   frameType,
   frameFor,
   otherFaceFor,
+  refusalFor,
   colorlessDisabledReason = null,
   plainLandMaster,
   pairsOn,
@@ -78,6 +79,10 @@ export function ColorSection({
    *  back with no colour of its own): the body it would wear in it — a
    *  colour that body isn't verified in is off (colorChoiceOf). */
   otherFaceFor?: (colors: readonly ColorIdentity[]) => FrameTemplate | null;
+  /** Why a colour is off for a reason the frames' verification doesn't say
+   *  (a planeswalker front's walker back, #907's follow-up — colorChoiceOf's
+   *  `refusalFor`): the chip is off with these words, no Soon badge. */
+  refusalFor?: (colorKey: string) => string | null;
   /** Why the Colorless chip is disabled on this face (a double-faced back
    *  whose `c` is the artifact stand-in — design D2), else null. */
   colorlessDisabledReason?: string | null;
@@ -127,20 +132,23 @@ export function ColorSection({
       // changes nothing); another colour, the frame a pick lands on — the
       // cost prompt's "Switch" reads the same rule (colorChoiceOf, TODO
       // 3b.39).
-      const choice = colorChoiceOf({ template, selection, colors: [color], frameFor, otherFaceFor, verifiedKeys, plainLandMaster });
+      const choice = colorChoiceOf({ template, selection, colors: [color], frameFor, otherFaceFor, refusalFor, verifiedKeys, plainLandMaster });
       const there = choice.frame;
       const refused = color === "colorless" && colorlessDisabledReason !== null;
       const drawn = choice.drawnKey;
       const reachable = !refused && choice.reachable;
+      // (A refusal with words of its own — a walker front's back — says
+      // them in the chip's name, as the Colorless chip's reason does.)
+      const reason = refused ? colorlessDisabledReason : (choice.refusedOn?.reason ?? null);
       return {
         value: color,
         label: color,
-        description: refused ? colorlessDisabledReason ?? undefined : undefined,
+        description: reason ?? undefined,
         leading: (
           <FrameThumb template={there ?? template} colorKey={drawn} type={frameType} />
         ),
         disabled: !reachable,
-        badge: reachable || refused ? undefined : <SoonBadge />,
+        badge: reachable || reason !== null ? undefined : <SoonBadge />,
         activeClass: "border-foreground/50 bg-elevated text-foreground",
       };
     },

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cardCanJoinDeck } from "@/lib/decks/deck-joinable";
 import { tagSlug } from "@/lib/cards/tag-slug";
 import { isHubType, TYPE_HUB_MIN_CARDS } from "@/lib/cards/hubs";
 import {
@@ -283,7 +284,8 @@ export async function CardDetailContent({
   }
   // "Build a deck around this card" (TODO DK8.3): where the card may join
   // the viewer's new deck — a PUBLIC card (anyone's, D3), or their own.
-  const canBuildAround = card.visibility === "public" || isOwner;
+  // (Never around a dungeon: not in decks in v1 — TODO 4.86, Q9.)
+  const canBuildAround = (card.visibility === "public" || isOwner) && cardCanJoinDeck(card);
   // The stat counts every deck the list stands for (it shows the newest few);
   // unread (a database 0149 hasn't reached), the list's own length.
   const deckCount = publicDeckCount ?? inDecks.length;
@@ -505,10 +507,11 @@ export async function CardDetailContent({
               <RemixButton
                 cardId={card.id}
                 requiresSignIn={!user}
-                label={!isOwner && card.visibility !== "public" ? "Remix into a deck" : undefined}
+                label={!isOwner && card.visibility !== "public" && cardCanJoinDeck(card) ? "Remix into a deck" : undefined}
                 unavailableReason={isModerationLocked(card) ? MODERATION_LOCKED_REMIX_MESSAGE : undefined}
               />
-              {!isOwner && card.visibility === "public" ? (
+              {/* (Never a dungeon: not in decks in v1 — TODO 4.86, Q9.) */}
+              {!isOwner && card.visibility === "public" && cardCanJoinDeck(card) ? (
                 <AddToDeckButton
                   cardId={card.id}
                   cardTitle={card.title}
@@ -670,6 +673,7 @@ const TYPE_HUB_CRUMBS: Record<CardType, string> = {
   battle: "Battles",
   token: "Tokens",
   emblem: "Emblems",
+  dungeon: "Dungeons",
   spell: "Spells",
 };
 

@@ -39,6 +39,26 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 
 const fixtures = vi.hoisted(() => ({ byId: new Map<string, unknown>() }));
 
+/** TAFR #22 Tomb of Annihilation, the moss row's reference (frame-references.json). */
+const TOMB_PNG = "https://cards.scryfall.io/png/front/7/0/70b284bd-7a8f-4b60-8238-f746bdc5b236.png";
+const TOMB = {
+  id: "70b284bd-7a8f-4b60-8238-f746bdc5b236",
+  name: "Tomb of Annihilation",
+  layout: "token",
+  set: "tafr",
+  set_type: "token",
+  collector_number: "22",
+  rarity: "common",
+  frame: "2015",
+  border_color: "black",
+  type_line: "Dungeon",
+  oracle_text: "Trapped Entry — Each player loses 1 life. (Leads to: Oubliette)\nOubliette — Discard a card.",
+  colors: [],
+  color_identity: [],
+  image_status: "highres_scan",
+  image_uris: { png: TOMB_PNG, normal: TOMB_PNG, large: TOMB_PNG, art_crop: TOMB_PNG },
+};
+
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/cards/frame-reviews", () => ({
   getFrameReviews: async () => new Map(),
@@ -93,7 +113,8 @@ vi.mock("@/components/creator/card-ideas-dialog", () => ({ CardIdeasDialog: () =
 vi.mock("@/components/cards/card-preview", () => ({
   CardPreview: (props: {
     title?: string;
-    frameStyle?: { template?: string };
+    frameStyle?: { template?: string; dungeonTone?: string };
+    cardType?: string;
     colorIdentity?: string[];
     backFace?: { title?: string } | null;
   }) => (
@@ -101,6 +122,8 @@ vi.mock("@/components/cards/card-preview", () => ({
       data-testid="card-preview"
       data-title={props.title ?? ""}
       data-template={props.frameStyle?.template ?? ""}
+      data-dungeon-tone={props.frameStyle?.dungeonTone ?? ""}
+      data-card-type={props.cardType ?? ""}
       data-colors={(props.colorIdentity ?? []).join(",")}
       data-back-title={props.backFace?.title ?? ""}
     />
@@ -239,5 +262,59 @@ describe("walking a layout frame from its real reference printing", () => {
     expect(toast.info).not.toHaveBeenCalled();
     // The save is a frame preview (the walk's rule).
     expect(screen.getByTestId("frame-preview-save")).toBeTruthy();
+  });
+});
+
+// TODO 4.86 — the independent check's finding 1: a dungeon row's colour key
+// is its stone's TONE. Walked, the card is colourless on that tone's master
+// (the preview's frame_style.dungeonTone), never on stone with a colour.
+describe("walking the dungeon frame", () => {
+  // The re-check: the DEFAULT walk seeds from the reference printing — Tomb
+  // of Annihilation for moss — which the import gives no card type until
+  // PR 3. It walks the sample instead (lib/creator/frame-walkthrough.ts),
+  // never the form's default creature on the dungeon frame.
+  it("from its reference printing (no card type to import yet): the sample, a dungeon on its stone", async () => {
+    fixtures.byId.set(TOMB.id, TOMB);
+    const walkthrough = await buildFrameWalkthrough({ template: "dungeon", color: "g", seed: "reference" });
+    expect(walkthrough?.seed?.fromReference).toBe(false);
+    expect(walkthrough?.seed?.patch.card_type).toBe("dungeon");
+    expect(walkthrough?.note).toMatch(/doesn't import Tomb of Annihilation's card type yet/);
+    render(
+      <CardCreatorForm
+        mode="create"
+        userId={USER}
+        ownerUsername="tester"
+        gameSystems={[{ id: GAME, slug: "mtg", name: "Magic" } as unknown as GameSystem]}
+        aiConfigured
+        verifiedFrameKeys={ALL_KEYS}
+        framePreview={{ param: "all", publishedKeys: PUBLISHED, walkthrough }}
+      />,
+    );
+    await waitFor(() => expect(screen.getAllByTestId("card-preview")[0]!.dataset.dungeonTone).toBe("moss"));
+    const el = screen.getAllByTestId("card-preview")[0]!;
+    expect(el.dataset.cardType).toBe("dungeon");
+    expect(el.dataset.template).toBe("dungeon");
+    expect(toast.info).not.toHaveBeenCalled();
+  });
+
+  it.each([["u", "slate"], ["g", "moss"], ["b", "amethyst"]] as const)("dungeon/%s → the %s stone, colourless", async (colorKey, tone) => {
+    const walkthrough = await buildFrameWalkthrough({ template: "dungeon", color: colorKey, seed: "sample" });
+    render(
+      <CardCreatorForm
+        mode="create"
+        userId={USER}
+        ownerUsername="tester"
+        gameSystems={[{ id: GAME, slug: "mtg", name: "Magic" } as unknown as GameSystem]}
+        aiConfigured
+        verifiedFrameKeys={ALL_KEYS}
+        framePreview={{ param: "all", publishedKeys: PUBLISHED, walkthrough }}
+      />,
+    );
+    await waitFor(() => expect(screen.getAllByTestId("card-preview")[0]!.dataset.dungeonTone).toBe(tone));
+    const el = screen.getAllByTestId("card-preview")[0]!;
+    expect(el.dataset.template).toBe("dungeon");
+    expect(el.dataset.colors).toBe("colorless");
+    // The walk names no other "colour".
+    expect(toast.info).not.toHaveBeenCalled();
   });
 });

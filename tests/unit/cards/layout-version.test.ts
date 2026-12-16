@@ -502,6 +502,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "sourcematerial",
   // TODO 4.27's Room frame.
   "room",
+  // TODO 4.86's dungeon.
+  "dungeon",
   // TODO 4.5e's leveler frame.
   "m15leveler",
   // TODO 4.5e's Class and Case frames (and PR 3's textured looks).
@@ -630,6 +632,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "sourcematerial",
   // TODO 4.27's Room frame.
   "room",
+  // TODO 4.86's dungeon.
+  "dungeon",
   // TODO 4.5e's leveler frame.
   "m15leveler",
   // TODO 4.5e's Class and Case frames (and PR 3's textured looks).
@@ -3409,7 +3413,11 @@ describe("v59 — the 2014–19 arch token on its prints (TODO 4.53)", () => {
     // (0.75 — the parchment's prints), a new template, no card owes v59.
     expect(getFrameProfile("ixalanlandback").title.smallCaps).toBe(0.75);
     expect(isRenderStale(V - 1, "ixalanlandback", undefined, V)).toBe(false);
-    for (const t of FRAME_TEMPLATE_VALUES) if (!ARCH.includes(t) && !TALL.includes(t) && t !== "ixalanlandback") expect(getFrameProfile(t).title.smallCaps, t).toBeUndefined();
+    // …and the dungeon's name (TODO 4.86): print's own small caps (0.77 —
+    // CLB #20), a new template, no card owes v59.
+    expect(getFrameProfile("dungeon").title.smallCaps).toBe(0.77);
+    expect(isRenderStale(V - 1, "dungeon", undefined, V)).toBe(false);
+    for (const t of FRAME_TEMPLATE_VALUES) if (!ARCH.includes(t) && !TALL.includes(t) && t !== "ixalanlandback" && t !== "dungeon") expect(getFrameProfile(t).title.smallCaps, t).toBeUndefined();
   });
 });
 

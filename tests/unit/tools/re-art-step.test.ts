@@ -613,6 +613,11 @@ describe("the maker's own card", () => {
     expect((await run(planOf())).status).toBe("failed");
     m.rows.cards = { ...OWN_CARD, card_type: "emblem" };
     expect((await run(planOf())).status).toBe("failed");
+    // …nor a dungeon (TODO 4.86).
+    m.rows.cards = { ...OWN_CARD, card_type: "dungeon" };
+    const dungeon = await run(planOf());
+    expect(dungeon.status).toBe("failed");
+    expect(dungeon.error).toBe("Dungeons keep their own picture.");
     expect(m.credited).not.toHaveBeenCalled();
     expect(m.update).not.toHaveBeenCalled();
   });

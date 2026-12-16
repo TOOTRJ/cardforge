@@ -149,6 +149,11 @@ export const TYPE_HUB_COPY: Record<CardType, TypeHubCopy> = {
       "Emblems are what a planeswalker's ultimate leaves behind: a lasting effect with no colour, cost or stats, printed on a silver frame with the planeswalker's name on top. These public custom emblems were made with PipGlyph's emblem frame.",
     guide: { href: "/articles/designing-custom-mtg-tokens", label: "Designing custom MTG tokens and emblems" },
   },
+  dungeon: {
+    title: "Custom MTG dungeon cards",
+    intro:
+      "Dungeons are the maps you venture into: a start room, an end room and the paths between them, each room an effect that happens when you enter it. These public custom dungeons were made with PipGlyph's dungeon frame, which lays out the map from the rooms.",
+  },
   spell: { title: "Custom MTG spells", intro: "" },
 };
 

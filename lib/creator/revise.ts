@@ -7,6 +7,7 @@
 // Kept React-free so the form, the server payload builder and the unit
 // tests all agree on the same list.
 
+import { dungeonToneOf, isDungeonTone } from "@/lib/cards/dungeon";
 import type { FormValues } from "@/lib/creator/form-types";
 import { CARD_TITLE_MAX } from "@/lib/validation/card";
 import {
@@ -26,6 +27,11 @@ export const REVISABLE_FIELDS = [
   "title",
   // The name's italic twin (migration 0219): its STYLING, like the title.
   "title_markup",
+  // The subtypes' italic twin (TODO 6.31 follow-up): their STYLING alone —
+  // the words (`subtypes_text`) stay locked; the Subtypes field is read-only
+  // on a revise and its Italic button changes only the stars, and the server
+  // takes a twin only of the STORED words (lib/cards/markup-twins.ts).
+  "subtypes_markup",
   // The nickname (TODO 6.3): a printed name like the title.
   "nickname",
   // The PRINTED words of the type line (TODO 3b.16, owner 2026-10-09: "an
@@ -91,6 +97,8 @@ export function isRevisableField(name: string): name is RevisableField {
 export const REVISABLE_PAYLOAD_KEYS = [
   "title",
   "title_markup",
+  // The subtypes' styling only (never `subtypes`): see REVISABLE_FIELDS.
+  "printed_subtypes",
   "nickname",
   "printed_types",
   "rarity",
@@ -215,6 +223,13 @@ export function frameAnatomyPatchFor(
   // `false` is sent only to take a stored `true` off.
   const listed = values.frame_style.listStamp === true;
   if (listed !== (storedStyle.listStamp === true)) patch.listStamp = listed;
+  // The dungeon's stone (TODO 4.86): the stored key is a tone other than
+  // stone or absent — "stone" is sent only to take a stored tone off. Only
+  // on the dungeon frame (on any other the form never holds one).
+  if (isDungeonTone(values.frame_style.dungeonTone) || isDungeonTone(storedStyle.dungeonTone)) {
+    const tone = dungeonToneOf(values.frame_style);
+    if (tone !== dungeonToneOf(storedStyle)) patch.dungeonTone = tone;
+  }
   // CARDNAME / `~` (TODO 6.2): a flagged card (migration 0142) whose owner
   // switched the name on — the form dropped the key; one way only.
   if (storedStyle.selfName === "literal" && values.frame_style.selfName !== "literal") patch.selfName = "name";

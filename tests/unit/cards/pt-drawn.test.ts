@@ -59,6 +59,8 @@ const NO_PT_SLOT: FrameTemplate[] = [
   "aftermath",
   // The Room (TODO 4.27): an enchantment's two doors — no slot.
   "room",
+  // The dungeon (TODO 4.86): no P/T, cost or type line (CR 309).
+  "dungeon",
   // The Class and Case frames (TODO 4.5e): enchantments — no slot.
   "class",
   "case",

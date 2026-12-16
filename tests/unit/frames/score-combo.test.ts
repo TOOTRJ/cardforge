@@ -263,7 +263,8 @@ describe("scoreFrameCombo — what is scored", () => {
   it("scores the pinned printing, fetching its scan and naming it in the result", async () => {
     state.reviews.set("lotr/u", { referenceScryfallId: PINNED, referenceName: "Pinned", referenceSet: "ltr" });
     const result = await scoreFrameCombo({ template: "lotr", color: "u" });
-    expect(state.payload).toHaveBeenCalledWith(PINNED, "lotr", "front");
+    // (…and the row's key: on the dungeon frame its stone, TODO 4.86.)
+    expect(state.payload).toHaveBeenCalledWith(PINNED, "lotr", "front", "u");
     expect(state.fetchScan).toHaveBeenCalledWith(SCAN_URL);
     expect(result).toMatchObject({ ok: true, referenceId: PINNED });
   });
@@ -272,7 +273,7 @@ describe("scoreFrameCombo — what is scored", () => {
     state.reviews.set("lotr/u", { referenceScryfallId: PINNED, referenceName: "Pinned", referenceSet: "ltr" });
     const result = await scoreFrameCombo({ template: "lotr", color: "u", referenceId: LOTR_U_ALT.scryfallId });
     expect(state.reviewReads).toBe(0);
-    expect(state.payload).toHaveBeenCalledWith(LOTR_U_ALT.scryfallId, "lotr", "front");
+    expect(state.payload).toHaveBeenCalledWith(LOTR_U_ALT.scryfallId, "lotr", "front", "u");
     expect(result).toMatchObject({ ok: true, referenceId: LOTR_U_ALT.scryfallId });
   });
 

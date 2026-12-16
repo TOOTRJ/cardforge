@@ -162,6 +162,11 @@ describe("frame reference registry", () => {
       // The Room (TODO 4.27): no gold or colourless Room is printed.
       "room/m",
       "room/c",
+      // The dungeon (TODO 4.86): colourless, its four stones keyed c u g b —
+      // w, r and m have no master.
+      "dungeon/w",
+      "dungeon/r",
+      "dungeon/m",
       // The leveler frame (TODO 4.5e): no black, red, gold or colourless
       // leveler on the 2015 frame (black and red only on the 2003 frame).
       "m15leveler/b",
@@ -337,7 +342,8 @@ describe("frame reference registry", () => {
     // + the extended-art Universes Beyond Vehicle (a 4.25 follow-up; no
     //   blue or green print — the documented nulls).
     // + 4.5f's extended-art Vehicle (every colour referenced).
-    expect(m15Templates.length).toBe(104);
+    // + 4.86's dungeon (its four tones referenced; w, r, m have no master).
+    expect(m15Templates.length).toBe(105);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

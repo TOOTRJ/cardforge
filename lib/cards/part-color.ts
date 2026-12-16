@@ -21,7 +21,7 @@
 import { canonicalColorSequence } from "@/lib/cards/mana-order";
 import { anatomyOn, frameAnatomyOf, isPartColorList, pairColorIdentity, twoColorFromCost, type FrameAnatomyStyle, type TwoColorPair } from "@/lib/cards/anatomy";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
-import { pickFrameColorKey, plainLandMasterDrawn } from "@/lib/cards/frame-color-key";
+import { dungeonGateColors, pickFrameColorKey, plainLandMasterDrawn } from "@/lib/cards/frame-color-key";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import type { ColorIdentity, FrameTemplate } from "@/types/card";
@@ -96,6 +96,10 @@ export function frameGateColors(
   colors: readonly ColorIdentity[] | null | undefined,
 ): readonly ColorIdentity[] | null | undefined {
   const profile = getFrameProfile(template ?? undefined);
+  // A dungeon (TODO 4.86, decision Q5): its frame is drawn, gated and
+  // verified in its stone's tone (dungeonGateColors: stone `c`, slate `u`,
+  // moss `g`, amethyst `b`) — the card is colourless in its data.
+  if (profile.dungeon) return dungeonGateColors(frameStyle);
   // A two-colour Expedition's plain-land frame (TODO 4.11, owner
   // 2026-10-22): the frame paints — and is gated and verified in — its
   // plain land master `c`; the card stays gold in its data.

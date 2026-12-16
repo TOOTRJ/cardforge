@@ -1,7 +1,8 @@
-import { buildTypeLine, normalizeFrameTemplate, printsPowerToughness } from "@/lib/cards/card-display";
+import { buildTypeLine, buildTypeLineMarkup, normalizeFrameTemplate, printsPowerToughness } from "@/lib/cards/card-display";
 import { cardTypeHasRarity } from "@/lib/cards/emblem";
 import { rowHasBakedBack } from "@/lib/cards/faces";
-import { cardPageRulesText } from "@/lib/cards/page-rules-text";
+import { cardPageRulesMarkup, cardPageRulesText } from "@/lib/cards/page-rules-text";
+import { markupLiteral } from "@/lib/cards/markup-card";
 import { frontDrawsPowerToughness, secondFaceDrawsPowerToughness } from "@/lib/cards/pt-drawn";
 import { backRulesTextWithSelfName } from "@/lib/cards/self-name";
 import { getFrameProfile } from "@/lib/cards/template-layout";
@@ -16,7 +17,7 @@ import {
   type FaceContent,
   type Rarity,
 } from "@/types/card";
-import { plainRulesText } from "@/lib/cards/text-markup";
+import { hasTextMarkup, literalStars, plainRulesText, stripTextMarkup, twinMarkup } from "@/lib/cards/text-markup";
 
 // ---------------------------------------------------------------------------
 // A stored card's faces as TEXT, the way its picture prints them (TODO
@@ -34,6 +35,15 @@ import { plainRulesText } from "@/lib/cards/text-markup";
 //               adventure, flip, Prepare: templatePaintsSecondFace) with a
 //               second part that says something, named in its own words
 //               (`partWords`, "Right half").
+//
+// Every field is PLAIN words (an italic span's stars are never words —
+// lib/cards/text-markup.ts): what the exports, the meta description and the
+// JSON-LD read. The page's text block alone draws the spans (TODO 6.31
+// follow-up): `styled` holds the texts WITH them, read as the renderers read
+// them — the name and the subtypes from their display twins (twinMarkup: a
+// stale twin is none), the Types words and the rules with their spans, a
+// card migration 0219 flagged with every star as typed — and only where they
+// say more than the plain field (a card without italic words has none).
 // Pure: no rendering, no I/O.
 // ---------------------------------------------------------------------------
 
@@ -51,7 +61,51 @@ export type CardTextFace = {
   artist: string | null;
   /** A back face's colour in words ("Green") — the colour its body is drawn in. */
   colorLine?: string | null;
+  /** The texts WITH their italic spans, for the page's text block alone
+   *  (see the header) — each key only where it says more than its plain
+   *  field; absent on a face without italic words. */
+  styled?: CardTextStyled;
 };
+
+/** A face's texts with their `*…*` spans (lib/cards/text-markup.ts; a
+ *  printed star as LITERAL_STAR): the name, the type line, the rules. */
+export type CardTextStyled = { name?: string; typeLine?: string; rulesText?: string };
+
+const textOf = (value: unknown): string | null => (typeof value === "string" ? value : null);
+
+/** The styled texts that say more than their plain fields: a span, or a
+ *  star the plain field leaves out (a flagged card's Types words). Null
+ *  when none does. */
+function styledOf(texts: Array<[keyof CardTextStyled, string | null | undefined, string | null]>): CardTextStyled | null {
+  const out: CardTextStyled = {};
+  for (const [key, markup, plain] of texts) {
+    if (!markup) continue;
+    if (hasTextMarkup(markup) || stripTextMarkup(markup) !== (plain ?? "")) out[key] = markup;
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+/** A face's type line as the renderers draw it (buildTypeLineMarkup): the
+ *  Types words with their spans — every star as typed on a flagged card —
+ *  and the subtypes' live twin. */
+function typeLineMarkupOf(
+  face: {
+    supertype?: string | null;
+    card_type?: string | null;
+    subtypes?: readonly string[] | null;
+    printed_types?: string | null;
+    printed_subtypes?: string | null;
+  },
+  literal: boolean,
+): string {
+  return buildTypeLineMarkup({
+    supertype: face.supertype,
+    cardType: (face.card_type ?? null) as CardType | null,
+    subtypes: face.subtypes ?? [],
+    printedTypes: literal ? literalStars(face.printed_types) : face.printed_types,
+    printedSubtypes: face.printed_subtypes,
+  });
+}
 
 /** The stored columns the text faces read — a `Card` has them all. */
 export type CardTextColumns = {
@@ -62,6 +116,11 @@ export type CardTextColumns = {
   printed_types?: string | null;
   nickname?: string | null;
   subtypes: string[] | null;
+  /** The name's and the subtypes' display twins (migration 0219): drawn by
+   *  the page's text block only while live. (`unknown`: a row read for an
+   *  export may not name them — a string, else none.) */
+  title_markup?: unknown;
+  printed_subtypes?: unknown;
   rarity: string | null;
   color_identity: string[] | null;
   power: string | null;
@@ -145,6 +204,13 @@ export function cardTextFacesOf(card: CardTextColumns): CardTextFaces {
     stats: faceStats(frontDrawsPowerToughness(frontTemplate, { rulesText: card.rules_text ?? null, faceContent }), card),
     artist: card.artist_credit?.trim() || null,
   };
+  const literal = markupLiteral(card.frame_style as { markup?: "literal" | "italic" } | null);
+  const frontStyled = styledOf([
+    ["name", twinMarkup(textOf(card.title_markup), card.title), front.name],
+    ["typeLine", typeLineMarkupOf({ ...card, printed_subtypes: textOf(card.printed_subtypes) }, literal), front.typeLine],
+    ["rulesText", cardPageRulesMarkup({ ...card, rules_text: card.rules_text ?? null }), front.rulesText],
+  ]);
+  if (frontStyled) front.styled = frontStyled;
 
   // The back face with a body of its own (lib/cards/faces.ts): never a
   // legacy back's (the page flips to it, but the bake and the downloads are
@@ -182,6 +248,10 @@ export function cardTextFacesOf(card: CardTextColumns): CardTextFaces {
         colorLine: colorWords(backRow.color_identity ?? colors) || "Colorless",
       }
     : null;
+  if (back && backRow) {
+    const backStyled = partStyledOf(backRow, back, selfName, literal);
+    if (backStyled) back.styled = backStyled;
+  }
 
   // A two-part card that is ONE picture (templatePaintsSecondFace): the
   // second part the frame draws, in its own words — its name, cost, type
@@ -221,5 +291,26 @@ export function cardTextFacesOf(card: CardTextColumns): CardTextFaces {
         }
       : null;
 
+  if (secondPart && second) {
+    const partStyled = partStyledOf(second, secondPart, selfName, literal);
+    if (partStyled) secondPart.styled = partStyled;
+  }
+
   return { front, back, secondPart: secondPart && partWords ? secondPart : null, partWords: secondPart ? partWords : null };
+}
+
+/** A back face's / second part's styled texts (see the header): its own
+ *  name's twin, its type line, its rules with `~` as ITS name. */
+function partStyledOf(
+  row: CardBackFace,
+  face: CardTextFace,
+  selfName: { selfName?: string } | null,
+  literal: boolean,
+): CardTextStyled | null {
+  const rules = backRulesTextWithSelfName(row, selfName, true) ?? null;
+  return styledOf([
+    ["name", twinMarkup(row.title_markup, row.title), face.name],
+    ["typeLine", typeLineMarkupOf(row, literal), face.typeLine],
+    ["rulesText", literal ? literalStars(rules) : rules, face.rulesText],
+  ]);
 }
