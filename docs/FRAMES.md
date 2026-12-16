@@ -17361,10 +17361,37 @@ admin's `?previewFrames=` lights them for a check).
   (a colourless back: `WALKER_BACK_COLOURLESS`, `DFC_COLORLESS_WALKER`'s
   words said of the back face), no Soon badge. Nothing a walker may wear
   holds them: off, "Frames awaiting verification" and the Soon badge. The
-  chip already picked stays. Not covered (a follow-up): after the pick,
-  the colour row and the Transform icons can still move the card onto a
-  colour or family whose walker back isn't ticked (`colorOtherFaceFor` is
-  the saga's alone; the family chips ask nothing).
+  chip already picked stays.
+- **After the pick, the Color and Transform icons rows keep the walker back**
+  (#907's follow-up, `fix/walker-colour-guard`; the same pair rule,
+  `walkerFacesSave` in `lib/creator/walker-front-pair.ts` — `walkerFrontPick`
+  reads it too). On a card whose FRONT is a walker body a Color chip is on
+  only where BOTH faces save in that colour: the walker front there, and the
+  walker back its family derives (`walkerBackBehind`) in the back's own
+  colour or, following the front, there too; never colourless
+  (`walkerColourBlocker`, handed to `colorChoiceOf` as `refusalFor`, so the
+  cost prompt's "Switch" holds the same rule — its reason names the colour,
+  "The planeswalker back isn't verified in blue yet."). An off chip says
+  what blocks it, with no Soon badge: the front, the back or both
+  (`walkerColourWords`, #907's words without "picking it switches"), or the
+  back's OWN colour (`WALKER_BACK_NOT_IN_BACK_COLOUR` /
+  `WALKER_BACK_COLOURLESS`: no front colour helps there, so the other front
+  colours stay off until the back's colour is changed — the Planeswalker
+  chip's rule). A back with its own colour verified never blocks a front
+  colour. A Transform icons chip is on only where the walker back THAT
+  family derives is verified in the colour the back wears
+  (`walkerFamilyRefusal`: "The planeswalker back with these icons isn't
+  verified in the card's colour yet" / "…in the back face's colour yet";
+  colourless: off); the front never moves with the family, so it is never
+  the reason. The family already picked stays on: a stored card keeps its
+  back as stored and stays editable. An edit and a remix have no Card step
+  and no cost prompt (the colour is locked); their Identity step's icons ask
+  the stored back's colour, as the save does when a family change
+  re-derives the back — on an EDIT a family that derives the stored back
+  body again stays on, ticked or not (the save re-checks only a changed
+  body or colour); a remix is a create, judged whole. Creator only: the
+  save refused both moves already (no server, renderer, bump or migration
+  change).
 - **The crowding note on both faces** (`walkerBadgesCollide` on the face's
   own profile): the modal walker bodies' rows end at the strip (Q6), so the
   note comes at 5 one-line rows there, 6 on the transform bodies.
@@ -17391,7 +17418,9 @@ admin's `?previewFrames=` lights them for a check).
 - **Tests.** `tests/unit/cards/dfc-walker-open.test.ts` (every crafted save
   of #895's check and the never-printed refusals through the real actions),
   `tests/unit/components/creator-dfc-walker-editor.test.tsx` and
-  `dfc-walker-chips.test.tsx` (the editor), `tests/unit/creator/
+  `dfc-walker-chips.test.tsx` (the editor; the rows after the pick),
+  `tests/unit/creator/walker-front-pair.test.ts` (the pair rule, the pick,
+  the colour and family refusals), `tests/unit/creator/
   back-walker-rows.test.ts` (the view), `mdfc-walker-not-offered.test.ts`
   (the modal bodies offered by the editor alone), the e2e walk in
   `tests/e2e/dfc-editor.spec.ts` (admin preview, no `frame_reviews` write).
