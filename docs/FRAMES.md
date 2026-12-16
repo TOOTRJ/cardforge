@@ -18915,15 +18915,41 @@ A twin is stored only while it holds a span AND strips to its column
 only while it still does; a rename that leaves it stale clears it. The DB's
 `cards_title_markup_twin` / `cards_printed_subtypes_twin` CHECKs are a floor
 deliberately weaker than the app's rule (the twin differs from its column by
-stars alone), so they never refuse a write the app makes. Every plain reader
+stars alone), so they never refuse a write the app makes. The subtypes are
+locked on an edit and a remix, their STYLING is not (TODO 6.31 follow-up):
+the Subtypes field is shown READ-ONLY there (while the card has any), its
+Italic button and Ctrl / ⌘ I change the stars of the selection and never
+the words, and an edit sends `printed_subtypes` only when the styling
+changed (`printedSubtypesBaseline`, the name's rule; null takes it off).
+The update action takes it ONLY as the stars of the STORED words
+(`printedSubtypesEditRefusal`, `lib/cards/markup-twins.ts`): a twin of other
+words, or one beside subtypes that change them, is refused with the typed
+field error `SUBTYPES_WORDS_LOCKED` (never stored as null, and the plain
+`subtypes` column is written by nothing on that path); print typography
+leaves such a twin's characters as the stored words' (`restylesStoredSubtypes`).
+A back face's / second part's subtypes are editable on an edit and travel
+with it, their twin judged as on a new card. Every plain reader
 strips (`stripTextMarkup`, `plainRulesText` — which keeps a flagged card's
-stars, the words it prints): the card page's "Card details", meta description
+stars, the words it prints): the card page's meta description
 and JSON-LD, the search vector (0219 drops the rules' and flavour's stars), the
 type line's words (`typeLineWords`, `buildTypeLine`, the Types field's
 derivations — a rewritten word keeps its stars), auto tags, deck keywords and
 tokens, play exports, the AI's reading of a card, the profanity detector. The
+card page's "Card details" text block DRAWS the spans (TODO 6.31 follow-up):
+`cardTextFacesOf` keeps every field plain (the exports read them) and adds a
+face's `styled` texts — the name and subtypes from their live twins, the
+Types words and the rules with their spans (`cardPageRulesMarkup`: `~` as
+the name with its own stars as typed), a flagged card's stars as
+`LITERAL_STAR` — only where they say more than the plain field;
+`components/cards/card-text-block.tsx` draws them by the same grammar
+(`markupSegments` / `markupMask`): an `<em>` in upright text, upright inside
+reminder text (flavour's spans as before; the block sets no ability word
+italic — it never did — so a span there reads italic on the page). The
+page's `<title>`, H1, meta
+description, JSON-LD and OG text stay plain. The
 import fingerprint is v2: the twins are fingerprinted (a styled name is an
-edit); a stored v1 still matches a card with no twin.
+edit — and so are styled subtypes, on an edit too); a stored v1 still
+matches a card with no twin.
 
 **Rendering.** The rules tokenizer (`lib/cards/rules-text.ts`) reads the spans
 as one more emphasis (`"markup"`): both renderers draw and MEASURE an item
