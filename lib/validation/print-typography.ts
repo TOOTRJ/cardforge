@@ -55,7 +55,7 @@ import { mapLevelerParts } from "@/lib/cards/leveler";
 import { mapMutateParts } from "@/lib/cards/mutate";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { isDungeonFrame } from "@/lib/cards/dungeon-row";
-import { dungeonLineHead, mapDungeonLineHeads } from "@/lib/cards/dungeon";
+import { dungeonLineHead, mapDungeonRooms } from "@/lib/cards/dungeon";
 import { mapPrototypeParts } from "@/lib/cards/prototype";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 import { dfcBodyOf } from "@/lib/cards/dfc";
@@ -230,6 +230,28 @@ function within(text: string, field: TypographyField, max: number): string {
   return converted.length > max && converted.length > text.length ? text : converted;
 }
 
+/** A dungeon room's words as print sets them (TODO 4.86) — the ONE rule for
+ *  a room, on both sides: its NAME as a name ("--" an unspaced dash — a
+ *  spaced one would part it from its effect — and never a list bullet: a
+ *  "* Vault" stays a "* Vault"), its EFFECT as rules text. The room editor's
+ *  blur (lib/creator/dungeon-rooms.ts tidyDungeonRoom) and every pass over a
+ *  dungeon's text (dungeonRulesTypography) read it. */
+export function dungeonRoomTypography(room: { name: string; effect: string }): { name: string; effect: string } {
+  return { name: printTypography(room.name, "name"), effect: printTypography(room.effect, "rules") };
+}
+
+/** A dungeon's rules text as print sets it: room by room
+ *  (dungeonRoomTypography) — never the whole text as rules text, which
+ *  would set a "* Vault" as a list item and part a "Mind--Flayer Den" in
+ *  two — and every link that named a room follows its name
+ *  (lib/cards/dungeon.ts mapDungeonRooms). `keep(head)`: a room left whole
+ *  (an edit's room the maker did not touch: its name, dash and effect as
+ *  the text holds them). The plain text box's blur (dungeonTextTypeset)
+ *  and the server's pass (`apply`, below). */
+export function dungeonRulesTypography(text: string, keep: (head: string) => boolean = () => false): string {
+  return mapDungeonRooms(text, (room) => (keep(room.head) ? null : dungeonRoomTypography(room)));
+}
+
 // ---------------------------------------------------------------------------
 // Matching — a search reads typed and printed characters as the same
 // ---------------------------------------------------------------------------
@@ -398,6 +420,9 @@ type FaceText = {
 export type TypographyPayload = FaceText & {
   back_face?: FaceText | null;
   face_content?: FaceContentText | null;
+  /** Its template: a new dungeon's text is set room by room (an edit's is
+   *  read from the stored row's when the patch names none). */
+  frame_style?: unknown;
 };
 
 /** The same text of a stored row. */
@@ -537,11 +562,6 @@ function storedRowTexts(stored: StoredTypographyText | null): Set<string> {
       return part;
     });
   }
-  // A dungeon's rooms (TODO 4.86, PR 2): each line's name and effect (its
-  // head — the part before its "(Leads to: …)"), a room of the room editor.
-  if (stored?.rules_text && isDungeonFrame(storedTemplateOf(stored))) {
-    for (const line of stored.rules_text.split(/\r\n|\r|\n/)) if (line.trim()) texts.add(asResent(dungeonLineHead(line)));
-  }
   // A prototype's box (TODO 4.7): every line but the Prototype line — the
   // abilities box of the Prototype editor; the line is the band's row.
   if (stored?.rules_text && storedKindOf(stored) === "prototype") {
@@ -625,13 +645,6 @@ function plainTextRows(
   // write) and the box's text below it. A part the stored card already
   // holds keeps its characters; only an edited one is converted.
   if (isMutateFrame(storedTemplateOf(stored))) return mapMutateParts(text, (part) => row(part, RULES_MAX));
-  // A dungeon (TODO 4.86, PR 2): its text is the room editor's rooms, one a
-  // line. A room whose name and effect the stored card already holds keeps
-  // its characters; only an edited room's are converted, and a "(Leads to:
-  // …)" never is by itself — it names rooms (lib/cards/dungeon.ts
-  // mapDungeonLineHeads; lib/creator/dungeon-rooms.ts dungeonTextTypeset,
-  // the editor's blur).
-  if (isDungeonFrame(storedTemplateOf(stored))) return mapDungeonLineHeads(text, (head) => row(head, RULES_MAX));
   if (kind === "planeswalker") {
     const rows = loyaltyFromRulesText(text);
     if (rows.length === 0 || serializeLoyalty(rows) !== text) return null;
@@ -659,7 +672,12 @@ function storedKindOf(stored: StoredTypographyText): ReturnType<typeof kindFromC
 
 /** The stored card's frame template, or null. */
 function storedTemplateOf(stored: StoredTypographyText): string | null {
-  const template = (stored.frame_style as { template?: unknown } | null | undefined)?.template;
+  return templateOf(stored.frame_style);
+}
+
+/** A frame_style's template (a payload's or a stored row's), or null. */
+function templateOf(frameStyle: unknown): string | null {
+  const template = (frameStyle as { template?: unknown } | null | undefined)?.template;
   return typeof template === "string" ? template : null;
 }
 
@@ -710,7 +728,24 @@ function apply<T extends TypographyPayload>(data: T, stored: StoredTypographyTex
     out = { ...out, face_content: face };
   }
 
-  if (typeof out.rules_text === "string" && changed(out.rules_text, stored?.rules_text)) {
+  // A dungeon (TODO 4.86): its text is the room editor's rooms, one a line —
+  // set room by room, a name as a name, a link following its room
+  // (dungeonRulesTypography: the editor's own rule). On an edit a room whose
+  // name and effect the stored card already holds keeps its characters;
+  // only an edited room's are set. A new card's every room is.
+  const dungeon = isDungeonFrame(templateOf(data.frame_style) ?? (stored ? storedTemplateOf(stored) : null));
+  if (dungeon && typeof out.rules_text === "string" && changed(out.rules_text, stored?.rules_text)) {
+    const heads = new Set(
+      (stored?.rules_text ?? "")
+        .split(/\r\n|\r|\n/)
+        .filter((line) => line.trim())
+        .map((line) => asResent(dungeonLineHead(line))),
+    );
+    const typed = out.rules_text;
+    const set = dungeonRulesTypography(typed, (head) => !changed(head, heads.has(asResent(head)) ? head : null));
+    // (Never a save refused on a length the maker did not type: `within`.)
+    out.rules_text = set.length > RULES_MAX && set.length > typed.length ? typed : set;
+  } else if (typeof out.rules_text === "string" && changed(out.rules_text, stored?.rules_text)) {
     // A walker's or a saga's rules_text is the creator's serialized copy of
     // its rows: it follows the ROWS (a kept row stays kept in the copy too),
     // never a second reading of the joined text.

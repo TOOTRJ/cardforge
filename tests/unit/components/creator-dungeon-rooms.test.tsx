@@ -37,8 +37,11 @@ function Probe() {
   return null;
 }
 
-function Harness({ rules, opened = null }: { rules: string; opened?: string | null }) {
+function Harness({ rules, opened = null, pending = false }: { rules: string; opened?: string | null; pending?: boolean }) {
   const form = useForm<FormValues>({
+    // `pending`: the form's validation never answers (the creator's zod
+    // resolver is async: an error stays as it was until it does).
+    ...(pending ? { resolver: () => new Promise<never>(() => {}) } : {}),
     defaultValues: {
       ...defaultValuesFor(undefined, []),
       title: "The Drowned Archive",
@@ -61,8 +64,8 @@ function Harness({ rules, opened = null }: { rules: string; opened?: string | nu
   );
 }
 
-const show = (rules: string, opened: string | null = null) => {
-  render(<Harness rules={rules} opened={opened} />);
+const show = (rules: string, opened: string | null = null, { pending = false } = {}) => {
+  render(<Harness rules={rules} opened={opened} pending={pending} />);
   latest.rules = rules;
 };
 const level = (name: string | RegExp) => screen.getByRole("group", { name });
@@ -370,5 +373,152 @@ describe("the checks and the text", () => {
     const text = screen.getByRole("textbox", { name: "Rules text" });
     expect(text.getAttribute("aria-invalid")).toBe("true");
     expect(screen.getByText(DUNGEON_TEXT_SUMMARY).closest("details")?.open).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The independent review's round (#920): each of these failed on 2a2404041.
+// ---------------------------------------------------------------------------
+
+const nameBox = (title: string) => within(roomNamed(title)).getByRole("textbox", { name: "Name" }) as HTMLInputElement;
+const fold = () => screen.getByText(DUNGEON_TEXT_SUMMARY).closest("details") as HTMLDetailsElement;
+/** Typing, as a keyboard does: into whatever has the focus. */
+const typeKeys = async (word: string) => {
+  for (let i = 1; i <= word.length; i++) {
+    const active = document.activeElement as HTMLInputElement;
+    expect(active.tagName, `the focus after “${word.slice(0, i - 1)}”`).toBe("INPUT");
+    await change(active, word.slice(0, i));
+  }
+};
+
+describe("a rename never captures a link by the way (review 1)", () => {
+  const STORED = ["Gate — Scry 1. (Leads to: Crypt)", "Crypt — Draw a card. (Leads to: End)", "Other — Scry 2. (Leads to: End)", "End — Win."];
+  // The maker writes a link to a room no room is called yet, in the text.
+  const TYPED = ["Gate — Scry 1. (Leads to: Crypt, Hall)", ...STORED.slice(1)];
+  const start = async () => {
+    show(STORED.join("\n"));
+    await typeRich(screen.getByRole("textbox", { name: "Rules text" }), TYPED.join("\n"));
+    expect(within(screen.getByRole("group", { name: "Not reached yet" })).getByRole("group", { name: /^Room / })).toBe(roomNamed("Other"));
+    await act(async () => {
+      nameBox("Other").focus();
+    });
+  };
+  it("typed key by key past the dangling name: the box keeps the focus and the linking room's line is left as typed", async () => {
+    await start();
+    await typeKeys("Hallway");
+    expect(lines(latest.rules)).toEqual([TYPED[0], TYPED[1], "Hallway — Scry 2. (Leads to: End)", TYPED[3]]);
+    expect(screen.getByRole("group", { name: "Not reached yet" }).contains(document.activeElement)).toBe(true);
+  });
+  it("the name left AS the dangling name: the link is that room's once the maker leaves the box — and the focus moves on with the room", async () => {
+    await start();
+    await typeKeys("Hall");
+    // Still where it was while typing.
+    expect((document.activeElement as HTMLInputElement).value).toBe("Hall");
+    expect(screen.getByRole("group", { name: "Not reached yet" }).contains(document.activeElement)).toBe(true);
+    // Tab to its own "When you enter": the room moves to level 2 as it goes.
+    const name = document.activeElement as HTMLInputElement;
+    const effect = within(name.closest("fieldset") as HTMLElement).getByRole("textbox", { name: "When you enter" });
+    await act(async () => {
+      fireEvent.blur(name, { relatedTarget: effect });
+    });
+    expect(screen.queryByRole("group", { name: "Not reached yet" })).toBeNull();
+    const moved = roomNamed("Hall");
+    expect(level("Level 2").contains(moved)).toBe(true);
+    expect(document.activeElement).toBe(within(moved).getByRole("textbox", { name: "When you enter" }));
+    expect(lines(latest.rules)).toEqual([TYPED[0], TYPED[1], "Hall — Scry 2. (Leads to: End)", TYPED[3]]);
+  });
+});
+
+describe("a box unticked that goes hands the focus on (review 2)", () => {
+  const untick = async (input: HTMLInputElement) => {
+    await act(async () => {
+      input.focus();
+    });
+    await click(input);
+  };
+  it("to the next box of the room, else the one before", async () => {
+    show("Gate — Scry 1. (Leads to: Nowhere, Elsewhere, Throne)\nThrone — Win.");
+    await untick(box(roomNamed("Gate"), "Nowhere"));
+    expect(document.activeElement).toBe(box(roomNamed("Gate"), "Elsewhere"));
+    await untick(box(roomNamed("Gate"), "Elsewhere"));
+    expect(document.activeElement).toBe(box(roomNamed("Gate"), "Throne"));
+    expect(latest.rules).toBe("Gate — Scry 1. (Leads to: Throne)\nThrone — Win.");
+  });
+  it("a link that skipped too far: to the box before it", async () => {
+    show("A — x. (Leads to: B, D)\nB — x. (Leads to: C)\nC — x. (Leads to: D)\nD — x.");
+    const far = box(roomNamed("A"), /^D/);
+    expect(far.checked).toBe(true);
+    await untick(far);
+    expect(within(linksOf(roomNamed("A"))).queryByRole("checkbox", { name: /^D/ })).toBeNull();
+    expect(document.activeElement).toBe(box(roomNamed("A"), /^C/));
+  });
+  it("the room's last box: to its name", async () => {
+    show("Gate — Scry 1. (Leads to: Throne)\nThrone — Win. (Leads to: Nowhere)");
+    await untick(box(roomNamed("Throne"), "Nowhere"));
+    expect(document.activeElement).toBe(nameBox("Throne"));
+  });
+});
+
+describe("an error the form has not read again stays out of the text's fold (review 3)", () => {
+  it("fixed in the editor before the form validates again: the fold stays shut", async () => {
+    const text = "Gate — Scry 1. (Leads to: Nowhere, Throne)\nThrone — Win.";
+    show(text, null, { pending: true });
+    const message = dungeonTextError(text)!;
+    await act(async () => {
+      held.form!.setError("rules_text", { message });
+    });
+    expect(fold().open).toBe(false);
+    await click(box(roomNamed("Gate"), "Nowhere"));
+    expect(latest.rules).toBe("Gate — Scry 1. (Leads to: Throne)\nThrone — Win.");
+    // (The form still holds the old message: it has not validated again.)
+    expect(held.form!.getFieldState("rules_text").error?.message).toBe(message);
+    expect(fold().open).toBe(false);
+    expect(screen.getByRole("textbox", { name: "Rules text" }).getAttribute("aria-invalid")).not.toBe("true");
+  });
+});
+
+describe("a name emptied or the same as another's keeps the room's links (review 5)", () => {
+  const TEXT = "Gate — Scry 1. (Leads to: Hall, Crypt)\nHall — Draw a card. (Leads to: End)\nCrypt — Scry 2. (Leads to: End)\nEnd — Win.";
+  it("emptied: the card keeps the name it had, and says so; across a step and back, nothing is lost", async () => {
+    show(TEXT);
+    await change(nameBox("Hall"), "");
+    expect(latest.rules).toBe(TEXT);
+    const empty = screen.getAllByRole("textbox", { name: "Name" }).find((el) => (el as HTMLInputElement).value === "")!;
+    expect(described(empty)).toContain("keeps “Hall”");
+    // Another step and back: the panel mounts again from the text.
+    cleanup();
+    show(latest.rules);
+    expect(box(roomNamed("Gate"), "Hall").checked).toBe(true);
+    // A new name: the link follows it.
+    await change(nameBox("Hall"), "Hall Annex");
+    expect(lines(latest.rules).slice(0, 2)).toEqual(["Gate — Scry 1. (Leads to: Hall Annex, Crypt)", "Hall Annex — Draw a card. (Leads to: End)"]);
+  });
+  it("emptied and named again in the same visit: the links were never lost", async () => {
+    show(TEXT);
+    await change(nameBox("Hall"), "");
+    const empty = screen.getAllByRole("textbox", { name: "Name" }).find((el) => (el as HTMLInputElement).value === "")!;
+    await change(empty, "Hall");
+    expect(latest.rules).toBe(TEXT);
+    expect(box(roomNamed("Gate"), "Hall").checked).toBe(true);
+  });
+  it("the same as another room's: the card keeps the name it had until the room has one of its own", async () => {
+    show(TEXT);
+    const hall = nameBox("Hall");
+    await change(hall, "Crypt");
+    expect(latest.rules).toBe(TEXT);
+    expect(described(hall)).toContain("keeps “Hall”");
+    cleanup();
+    show(latest.rules);
+    expect(box(roomNamed("Gate"), "Hall").checked).toBe(true);
+    expect(box(roomNamed("Gate"), "Crypt").checked).toBe(true);
+    await change(nameBox("Hall"), "Crypt Annex");
+    expect(lines(latest.rules).slice(0, 2)).toEqual(["Gate — Scry 1. (Leads to: Crypt Annex, Crypt)", "Crypt Annex — Draw a card. (Leads to: End)"]);
+  });
+});
+
+describe("the toolbar's words on a dungeon (review 7)", () => {
+  it("“this dungeon”, never “this creature”", () => {
+    show(SHORT);
+    expect(screen.getByRole("button", { name: "Insert “this dungeon”" })).toBeTruthy();
   });
 });

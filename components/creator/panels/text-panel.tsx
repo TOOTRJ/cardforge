@@ -39,10 +39,6 @@ import { parseSubtypes } from "@/lib/creator/card-fields";
 import type { RulesAlign } from "@/types/card";
 import { FLAVOR_MARKUP_HINT } from "@/lib/cards/flavor-markup";
 
-// The dungeon's notes (TODO 4.86) live beside its room editor; re-exported
-// for the importers that read them here.
-export { DUNGEON_NOTES_ID, DungeonNotesLines } from "@/components/creator/panels/dungeon-notes-lines";
-
 /** Said on the Text step when the frame is textless (FrameProfile.textless,
  *  TODO 3.24): the card keeps its text and prints it on any other frame. */
 export const TEXTLESS_FRAME_NOTE =

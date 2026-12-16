@@ -273,6 +273,29 @@ describe("an edit of a dungeon through the room editor", () => {
     ]);
     expect(lines(afterServer(sent, card).rules_text)).toEqual(lines(sent.rules_text));
   });
+  it("a room renamed “* Bell Chamber”: the server sets a name as the editor does — never a list bullet (review 4)", async () => {
+    const card = dungeon(STORED);
+    await open(card);
+    const name = within(roomNamed("Bell Chamber")).getByRole("textbox", { name: "Name" });
+    await act(async () => {
+      fireEvent.change(name, { target: { value: "* Bell Chamber" } });
+    });
+    await focusAndBlur(within(roomNamed("* Bell Chamber")).getByRole("textbox", { name: "Name" }));
+    const sent = await sentUpdate();
+    expect(lines(sent.rules_text)).toEqual([
+      lines(STORED)[0],
+      "Ink-Black Pool — Each opponent mills two cards. (Leads to: Shelf of Drowned Names, * Bell Chamber)",
+      "Reading Room — Draw a card, then discard a card. (Leads to: * Bell Chamber, Copyist's Cell)",
+      lines(STORED)[3],
+      // (Its words set as print's: the room was edited.)
+      "* Bell Chamber — Tap target creature. It doesn’t untap during its controller’s next untap step. (Leads to: The Silent Index)",
+      ...lines(STORED).slice(5),
+    ]);
+    expect(dungeonTextError(String(sent.rules_text))).toBeNull();
+    const out = String(afterServer(sent, card).rules_text);
+    expect(dungeonTextError(out)).toBeNull();
+    expect(out).toBe(sent.rules_text);
+  });
   it("a blocked save focuses the part that fixes the map's first problem, and says it there", async () => {
     await open(dungeon(STORED));
     // Shelf of Drowned Names is reached only from Ink-Black Pool: unticked,

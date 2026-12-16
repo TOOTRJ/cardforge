@@ -1034,8 +1034,14 @@ Rules and gotchas:
   station's tier editor is — the levels `dungeonMap`'s, each room's links
   checkboxes (one the map can't draw `aria-disabled`, its reason in its
   name), a change rewriting only its rooms' lines, the plain text one fold
-  away, an edit's typography only the rooms it changed
-  (`mapDungeonLineHeads`, editor and server alike). Both renderers only draw
+  away. ONE typography rule for a room, editor and server alike
+  (`dungeonRulesTypography` over `mapDungeonRooms`): its name set as a NAME
+  (never a list bullet; "--" an unspaced dash), its effect as rules text,
+  every link following a name it changes, an edit's only the rooms it
+  changed. A typed name takes a link to a name no room had only when its
+  box is left (`commitDungeonRoom`), and the text keeps a room's last name
+  of its own while its box is empty or another room's (`dungeonTextNames`).
+  Both renderers only draw
   `lib/cards/dungeon-layout.ts` (one size for every room, the walls ONE
   inline SVG, `lib/cards/dungeon-art.ts`) through the station's contract. The
   stone is FRAME data, `frame_style.dungeonTone` (stone c, slate u, moss g,

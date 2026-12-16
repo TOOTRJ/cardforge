@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import oracle from "../cards/fixtures/dungeon-oracle.json";
-import { DUNGEON, dungeonMap, dungeonProblemMessage, parseDungeonText } from "@/lib/cards/dungeon";
+import { DUNGEON, dungeonMap, dungeonProblemMessage, isDungeonProblemMessage, parseDungeonText, type DungeonProblem } from "@/lib/cards/dungeon";
 import {
   DUNGEON_EDITOR_ANCHOR,
   DUNGEON_EFFECT_LEADS_TO_NOTE,
@@ -33,10 +33,11 @@ import {
   setDungeonRoomEffect,
   dungeonTextTypeset,
   tidyDungeonRoom,
-  tidiedDungeonRoom,
+  commitDungeonRoom,
   type DungeonEditorDoc,
 } from "@/lib/creator/dungeon-rooms";
 import { DUNGEON_SAMPLES } from "@/tests/visual/matrix";
+import { dungeonRoomTypography } from "@/lib/validation/print-typography";
 
 // The dungeon's room editor, its data (TODO 4.86, PR 2): the rooms are a
 // VIEW of the one rules text — read from it, every change written back, a
@@ -119,12 +120,22 @@ describe("a change rewrites only the lines it is about", () => {
       expect(dungeonEditorView(renameDungeonRoom(doc, lair, name)).levels.map((l) => l.rooms.map((r) => r.key))).toEqual(before);
     }
   });
-  it("a link that named no room becomes a link to the room that takes the name", () => {
+  it("a link that named no room becomes a link to the room that takes the name — when the maker leaves its box, never as it is typed (#920 review 1)", () => {
     const doc = dungeonDocOf("Gate — Scry 1. (Leads to: Hall)\nThrone — Win.");
     expect(doc.rooms[0]!.links).toEqual([{ kind: "name", name: "Hall" }]);
-    const next = renameDungeonRoom(doc, doc.rooms[1]!.key, "Hall");
-    expect(next.rooms[0]!.links).toEqual([{ kind: "room", key: doc.rooms[1]!.key }]);
+    const throne = doc.rooms[1]!.key;
+    // Typed: "Hall" on the way to "Hallway" takes nothing.
+    const typed = renameDungeonRoom(doc, throne, "Hall");
+    expect(typed.rooms[0]!.links).toEqual([{ kind: "name", name: "Hall" }]);
+    const on = renameDungeonRoom(typed, throne, "Hallway");
+    expect(on.rooms[0]!.links).toEqual([{ kind: "name", name: "Hall" }]);
+    expect(composeDungeonText(on)).toBe("Gate — Scry 1. (Leads to: Hall)\nHallway — Win.");
+    // Left with the name: the link is the room's.
+    const next = commitDungeonRoom(typed, throne, null);
+    expect(next.rooms[0]!.links).toEqual([{ kind: "room", key: throne }]);
     expect(composeDungeonText(next)).toBe("Gate — Scry 1. (Leads to: Hall)\nHall — Win.");
+    // …and nothing to take: the same doc.
+    expect(commitDungeonRoom(on, throne, null)).toBe(on);
   });
 });
 
@@ -365,12 +376,14 @@ describe("a room's own words", () => {
     expect(dungeonRoomEffectNote("Scry 1. (Leads to: Hall)", false)).toBe(DUNGEON_EFFECT_LEADS_TO_NOTE);
   });
   it("print typography: the name a name's, the effect rules text's", () => {
-    expect(tidiedDungeonRoom({ name: "Muiral's Graveyard", effect: 'Target creature can\'t block - "Run!"' })).toEqual({
+    expect(dungeonRoomTypography({ name: "Muiral's Graveyard", effect: 'Target creature can\'t block - "Run!"' })).toEqual({
       name: "Muiral’s Graveyard",
       effect: "Target creature can’t block — “Run!”",
     });
     // Two hyphens in a name: an unspaced dash (a spaced one would part it).
-    expect(tidiedDungeonRoom({ name: "Hall--East", effect: "" }).name).toBe("Hall—East");
+    expect(dungeonRoomTypography({ name: "Hall--East", effect: "" }).name).toBe("Hall—East");
+    // A leading "* " / "- " is a name's, never a list bullet.
+    expect(dungeonRoomTypography({ name: "* Vault", effect: "" }).name).toBe("* Vault");
   });
 });
 
@@ -427,5 +440,41 @@ describe("a blocked save: the part that fixes its first problem", () => {
     const text = "Gate — Scry 1. (Leads to: Nowhere, Throne)\nThrone — Win.";
     expect(dungeonErrorField(text, blocked(text)!.message)).toBe(dungeonRoomAnchor(0, "links"));
     expect(dungeonErrorField(text, null)).toBeNull();
+  });
+});
+
+describe("the review's round (#920)", () => {
+  it("a map problem of a text that is no longer this one is routed nowhere — never to the text's fold (review 3)", () => {
+    const text = "Gate — Scry 1. (Leads to: Nowhere, Throne)\nThrone — Win.";
+    const stale = dungeonBlocked(text)!.message;
+    const fixed = "Gate — Scry 1. (Leads to: Throne)\nThrone — Win.";
+    expect(dungeonErrorField(fixed, stale)).toBeNull();
+    // …nor while another of the map's problems is the text's first.
+    const other = "Gate — Scry 1. (Leads to: Throne)\nThrone — Win.\nCell — Scry 2.";
+    expect(dungeonBlocked(other)!.message).not.toBe(stale);
+    expect(dungeonErrorField(other, stale)).toBeNull();
+    expect(dungeonErrorField(other, dungeonBlocked(other)!.message)).toBe(dungeonBlocked(other)!.field);
+    // An error the map never makes still goes to the text.
+    expect(dungeonErrorField(fixed, "Up to 4000 characters.")).toBe(DUNGEON_TEXT_ANCHOR);
+  });
+  it("every message of the map is known as the map's, whatever its rooms and numbers; nothing else is", () => {
+    const problems: DungeonProblem[] = [
+      { kind: "empty" },
+      { kind: "missing_name", line: 3 },
+      { kind: "missing_effect", room: "Hall (East)" },
+      { kind: "duplicate_name", room: "Mind—Flayer Den" },
+      { kind: "unknown_room", from: "Gate", to: "Nowhere $&" },
+      { kind: "leads_up", from: "A", to: "B" },
+      { kind: "no_way_in", room: "Cell" },
+      { kind: "no_way_out", room: "Cell" },
+      { kind: "skips_too_far", from: "A", to: "D" },
+      { kind: "mixed_skip", from: "A", to: "C" },
+      { kind: "no_door", from: "A", to: "C" },
+      { kind: "level_too_wide", level: 2, count: 5 },
+      { kind: "too_many_levels", count: 9 },
+      { kind: "too_many_rooms", count: 13 },
+    ];
+    for (const problem of problems) expect(isDungeonProblemMessage(dungeonProblemMessage(problem)), problem.kind).toBe(true);
+    for (const other of ["Up to 4000 characters.", "Required", "", "“Gate” leads"]) expect(isDungeonProblemMessage(other)).toBe(false);
   });
 });

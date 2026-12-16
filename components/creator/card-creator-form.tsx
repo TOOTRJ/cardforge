@@ -7850,13 +7850,15 @@ export function CardCreatorForm({
     // Mutate line and the box below it — an edit converts the part it
     // changed against the text the card OPENED with, never the other one.
     const opened = isEdit && field === "rules" && name === "rules_text" ? defaults.rules_text : null;
-    // …and a dungeon's (TODO 4.86, PR 2): each line a room, a field of the
-    // room editor — an edit converts the lines it changed, never one the
-    // card opened with.
+    // …and a dungeon's (TODO 4.86): each line a room, a field of the room
+    // editor, set as the server sets it — a name as a name, every link
+    // following it — and an edit converts the rooms it changed, never one
+    // the card opened with (a new card's: every room).
+    const template = getValues("frame_style.template");
     const next =
-      typeof opened === "string" && isMutateFrame(getValues("frame_style.template"))
+      typeof opened === "string" && isMutateFrame(template)
         ? mutatePartsTypeset(value, opened)
-        : typeof opened === "string" && isDungeonFrame(getValues("frame_style.template"))
+        : name === "rules_text" && isDungeonFrame(template)
           ? dungeonTextTypeset(value, opened)
           : printTypography(value, field);
     if (next !== value) setValue(path, next as never, { shouldDirty: true });

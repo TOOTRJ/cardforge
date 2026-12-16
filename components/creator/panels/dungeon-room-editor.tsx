@@ -17,7 +17,7 @@
 // text"): what the editor can't show as a room (a line with no room in it)
 // is kept, and edited there.
 
-import { useCallback, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useController, useFormContext, useWatch } from "react-hook-form";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,12 +41,14 @@ import {
   addDungeonRoom,
   canRemoveDungeonLevel,
   canRemoveDungeonRoom,
+  commitDungeonRoom,
   composeDungeonText,
   dungeonDocOf,
   dungeonEditorView,
   dungeonErrorField,
   dungeonLevelAnchor,
   dungeonLinkChoices,
+  dungeonNameKeptNote,
   dungeonRoomAnchor,
   dungeonRoomEffectNote,
   dungeonRoomNameNote,
@@ -56,7 +58,6 @@ import {
   renameDungeonRoom,
   setDungeonLink,
   setDungeonRoomEffect,
-  tidyDungeonRoom,
   type DungeonEditorDoc,
   type DungeonLevelView,
   type DungeonLinkChoice,
@@ -72,6 +73,74 @@ const END_LEADS_NOWHERE = "The end leads nowhere: reaching it completes the dung
 const NOTHING_BELOW = "No room below to lead to yet — add a level.";
 
 const CAPTION_CLASS = "text-xs font-semibold uppercase tracking-wider text-subtle";
+
+// Where the focus goes when a change re-draws the control that has it. A
+// room is drawn in its level (or under "Not reached yet"), so a change that
+// moves it to another level draws its boxes anew there — and a ticked box
+// the maker unticks may go with its link (a link to no room, one the map
+// can't draw). Every control the focus can be in carries a FOCUS ID: what
+// the change was made from is held (useHeldFocus) and, if its control is
+// gone, the focus goes to the control with the same id, else — an unticked
+// box gone for good — to the next box of the room's "Leads to", else the
+// one before, else the room's name (CLAUDE.md: a control that removes
+// itself hands the focus on). Never while the focus is somewhere else.
+const FOCUS_ID = "data-dungeon-focus";
+const LINKS_OF = "data-dungeon-links";
+
+type HeldFocus = {
+  /** The control the focus was in (or was going to), and its focus id. */
+  node: Element | null;
+  id: string | null;
+  /** A name box's selection, put back with it. */
+  caret: readonly [number, number] | null;
+  /** An unticked box: the room and its place among the room's boxes. */
+  fallback: { room: string; index: number } | null;
+};
+
+const byAttr = (root: HTMLElement, attr: string, value: string) =>
+  Array.from(root.querySelectorAll<HTMLElement>(`[${attr}]`)).find((el) => el.getAttribute(attr) === value) ?? null;
+
+function useHeldFocus(rootRef: React.RefObject<HTMLDivElement | null>) {
+  const held = useRef<HeldFocus | null>(null);
+  const hold = (target: EventTarget | null | undefined, fallback: HeldFocus["fallback"] = null) => {
+    const root = rootRef.current;
+    const node = target instanceof Element && root?.contains(target) ? target : null;
+    const id = node?.closest(`[${FOCUS_ID}]`)?.getAttribute(FOCUS_ID) ?? null;
+    const caret =
+      node instanceof HTMLInputElement && node.type === "text" && node.selectionStart !== null
+        ? ([node.selectionStart, node.selectionEnd ?? node.selectionStart] as const)
+        : null;
+    held.current = id || fallback ? { node, id, caret, fallback } : null;
+  };
+  // Every render: a held focus is settled at once (layout: before paint).
+  useLayoutEffect(() => {
+    const want = held.current;
+    const root = rootRef.current;
+    held.current = null;
+    if (!want || !root) return;
+    const active = document.activeElement;
+    // Someone has the focus — or the control is still there (the focus is
+    // on its way to it): nothing to do.
+    if (active && active !== document.body && active.isConnected) return;
+    if (want.node?.isConnected) return;
+    let target = want.id ? byAttr(root, FOCUS_ID, want.id) : null;
+    let caret = want.caret;
+    if (!target && want.fallback) {
+      const group = byAttr(root, LINKS_OF, want.fallback.room);
+      const boxes = Array.from(group?.querySelectorAll<HTMLElement>("input[type='checkbox']") ?? []);
+      const i = want.fallback.index;
+      target = boxes[i] ?? boxes[i - 1] ?? byAttr(root, FOCUS_ID, `${want.fallback.room}:name`);
+      caret = null;
+    }
+    if (!target) return;
+    const control = target.matches("input, [contenteditable='true']")
+      ? target
+      : target.querySelector<HTMLElement>("[contenteditable='true'], [role='textbox'], input");
+    control?.focus();
+    if (caret && control instanceof HTMLInputElement) control.setSelectionRange(caret[0], caret[1]);
+  });
+  return hold;
+}
 
 type DungeonRoomEditorProps = {
   rulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
@@ -92,6 +161,7 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
   const id = useId();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const focusRow = useRowFocus(rootRef);
+  const holdFocus = useHeldFocus(rootRef);
 
   // The toolbar acts on the box the maker was last in — before any, the
   // start room's "When you enter".
@@ -118,13 +188,23 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
   const errorAt = useMemo(() => dungeonErrorField(rulesText, error), [rulesText, error]);
   const errorFor = (anchor: string | undefined) => (error && anchor && anchor === errorAt ? error : undefined);
 
-  const write = (next: DungeonEditorDoc) => {
+  /** A change written into the text. `focusFrom`: the control the focus
+   *  is in, or on its way to (a blur's) — kept through the re-draw. */
+  const write = (
+    next: DungeonEditorDoc,
+    focusFrom: EventTarget | null = document.activeElement,
+    fallback: HeldFocus["fallback"] = null,
+  ) => {
+    holdFocus(focusFrom, fallback);
     setDraft(next);
     setValue("rules_text", composeDungeonText(next), { shouldDirty: true, shouldValidate: Boolean(error) });
   };
-  const tidy = (key: string) => {
-    const next = tidyDungeonRoom(doc, key, openedRulesText);
-    if (next !== doc) write(next);
+  /** The maker leaves a room's box: its words in print's typography, and a
+   *  link to a name no room had becomes the room's that now has it
+   *  (commitDungeonRoom) — the room may move to its level as it does. */
+  const commit = (key: string, focusTo: EventTarget | null) => {
+    const next = commitDungeonRoom(doc, key, openedRulesText);
+    if (next !== doc) write(next, focusTo);
   };
   /** The remove buttons in the editor, in the page's order (useRowFocus). */
   const removes = () => Array.from(rootRef.current?.querySelectorAll<HTMLElement>("[data-row-remove]") ?? []);
@@ -146,14 +226,19 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
     const effectError = errorFor(anchor("effect"));
     const linksError = errorFor(anchor("links"));
     const nameNote = dungeonRoomNameNote(room.name);
+    const keptNote = dungeonNameKeptNote(doc, room.key);
     const effectNote = dungeonRoomEffectNote(room.effect, room.links.length > 0);
     const choices = choicesOf.get(room.key) ?? [];
     const role = at.start && at.end ? "the start and the end" : at.start ? "the start" : at.end ? "the end" : null;
     const removable = canRemoveDungeonRoom(view, room.key);
     const linksHelp = at.end && choices.length === 0 ? END_LEADS_NOWHERE : choices.length === 0 ? NOTHING_BELOW : null;
-    const toggle = (choice: DungeonLinkChoice, on: boolean) => {
-      if (choice.to === null) write(removeDungeonNameLink(doc, room.key, choice.label));
-      else write(setDungeonLink(doc, room.key, choice.to, on));
+    const toggle = (choice: DungeonLinkChoice, input: HTMLInputElement) => {
+      // A box unticked may go with its link: the focus goes on to the next
+      // box (useHeldFocus) — only if the box had it.
+      const boxes = Array.from(input.closest(`[${LINKS_OF}]`)?.querySelectorAll("input[type='checkbox']") ?? []);
+      const fallback = document.activeElement === input ? { room: room.key, index: boxes.indexOf(input) } : null;
+      if (choice.to === null) write(removeDungeonNameLink(doc, room.key, choice.label), document.activeElement, fallback);
+      else write(setDungeonLink(doc, room.key, choice.to, input.checked), document.activeElement, fallback);
     };
     return (
       <fieldset
@@ -176,8 +261,9 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
               <input
                 type="text"
                 {...aria}
-                aria-describedby={joinIds(aria["aria-describedby"], nameNote ? `${rid}-name-note` : null)}
+                aria-describedby={joinIds(aria["aria-describedby"], nameNote ? `${rid}-name-note` : null, keptNote ? `${rid}-name-kept` : null)}
                 data-field-anchor={anchor("name")}
+                {...{ [FOCUS_ID]: `${room.key}:name` }}
                 value={room.name}
                 placeholder={at.start ? "Flooded Stair" : at.end ? "The Silent Index" : "Reading Room"}
                 ref={(node) => {
@@ -187,8 +273,8 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
                     node.select();
                   }
                 }}
-                onChange={(event) => write(renameDungeonRoom(doc, room.key, event.target.value))}
-                onBlur={() => tidy(room.key)}
+                onChange={(event) => write(renameDungeonRoom(doc, room.key, event.target.value), event.target)}
+                onBlur={(event) => commit(room.key, event.relatedTarget)}
                 className={inputClass(Boolean(nameError))}
               />
             )}
@@ -198,10 +284,21 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
               {nameNote}
             </p>
           ) : null}
+          {keptNote ? (
+            <p id={`${rid}-name-kept`} className="text-xs text-muted">
+              {keptNote}
+            </p>
+          ) : null}
         </div>
         <FieldGroup kind="control" label="When you enter" error={effectError}>
           {(aria) => (
-            <div className="flex flex-col gap-1">
+            <div
+              className="flex flex-col gap-1"
+              {...{ [FOCUS_ID]: `${room.key}:effect` }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) commit(room.key, event.relatedTarget);
+              }}
+            >
               <PipTextEditor
                 {...boxes.box(room.key, at.start ? (handle) => (startEffect.current = handle) : undefined)}
                 singleLine
@@ -209,7 +306,6 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
                 fieldAnchor={anchor("effect")}
                 value={room.effect}
                 onChange={(next) => write(setDungeonRoomEffect(doc, room.key, next))}
-                onBlur={() => tidy(room.key)}
                 aria-label="When you enter"
                 aria-describedby={joinIds(aria["aria-describedby"], effectNote ? `${rid}-effect-note` : null)}
                 aria-invalid={Boolean(effectError)}
@@ -235,6 +331,7 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
           data-field-anchor={anchor("links")}
           tabIndex={anchor("links") ? -1 : undefined}
           data-testid="dungeon-room-links"
+          {...{ [LINKS_OF]: room.key }}
           className="flex flex-col gap-1.5"
         >
           <span id={`${rid}-leads`} className={CAPTION_CLASS}>
@@ -253,7 +350,8 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
                   <input
                     type="checkbox"
                     checked={choice.ticked}
-                    {...(off ? { "aria-disabled": true, readOnly: true } : { onChange: (event: React.ChangeEvent<HTMLInputElement>) => toggle(choice, event.target.checked) })}
+                    {...(off ? { "aria-disabled": true, readOnly: true } : { onChange: (event: React.ChangeEvent<HTMLInputElement>) => toggle(choice, event.currentTarget) })}
+                    {...{ [FOCUS_ID]: `${room.key}:to:${choice.to ?? `@${choice.label}`}` }}
                     aria-describedby={choice.problem ? `${cid}-problem` : undefined}
                     aria-invalid={choice.problem ? true : undefined}
                     className="h-4 w-4 shrink-0 accent-[var(--color-primary)]"

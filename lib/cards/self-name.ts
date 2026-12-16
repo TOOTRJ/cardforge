@@ -204,6 +204,9 @@ export function selfReferenceFor(cardType: string | null | undefined, subtypes: 
       return `this ${cardType}`;
     case "token":
       return "this token";
+    // A dungeon (TODO 4.86) — its rooms say "this dungeon".
+    case "dungeon":
+      return "this dungeon";
     default:
       return "this creature";
   }
