@@ -1,0 +1,404 @@
+import { blockHeightPx, layoutRulesAt, type RulesLayout, type RulesLayoutInput } from "@/lib/cards/rules-layout";
+import { DUNGEON, dungeonMap, dungeonRoomLabel, type DungeonMap } from "@/lib/cards/dungeon";
+import { dungeonWallsArt, type DungeonBox, type DungeonWallGeometry } from "@/lib/cards/dungeon-art";
+import { statInkEm } from "@/lib/cards/stat-fit";
+import { displayLine } from "@/lib/cards/card-display";
+import type { StationDrawing, StationPiece, StationValue } from "@/lib/cards/station-layout";
+import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
+import type { SymbolStyle } from "@/lib/cards/symbol-style";
+import { RULES_HD_WIDTH, RULES_SIZE_PX, rulesPxToPct } from "@/lib/cards/typography";
+
+// ---------------------------------------------------------------------------
+// The DUNGEON card's map laid out (TODO 4.86; owner decisions Q3 / Q7) —
+// FrameProfile.dungeon. ONE layout for the whole map, at both bake targets,
+// which both renderers only DRAW through the station's drawing contract
+// (StationDrawing: `pieces` — the ONE walls SVG, lib/cards/dungeon-art.ts —
+// `values` — each line of each room's NAME, set by the stat fit in the
+// display face — and `texts` — each room's EFFECT, a box of the ONE rules
+// layout, centred):
+//
+//   the map   — lib/cards/dungeon.ts dungeonMap: rows by level, spans on the
+//               16-cell grid, a room that skips a level stretched down, one
+//               door per drawable link centred on the common columns;
+//   the size  — ONE size for every room's effect (owner Q3: as rooms are
+//               added the text shrinks), the ladder from RULES_SIZE_PX
+//               .dungeon (62 px, AFR's ≈ 61) down to the floor (42), the
+//               largest at which every room's lines fit their column and
+//               every row its text; the names at NAME_RATIO of it (print's
+//               ≈ 71 px over ≈ 61), broken on words to the room's width;
+//   the rows  — each row its tallest room's text and air (a stretched room's
+//               shared by its rows), never under MIN_ROW_PX; what the map
+//               has left shared EQUALLY (the station's "same air"; print's
+//               rows: Lost Mine 331 / 404 / 490 / 295 px);
+//   past the floor — the rows share the map by their text, the effects
+//               clip (`clipped`: the creator says "too much text", nothing
+//               is blocked — the rules-overflow policy of every frame).
+// Every box is EVEN in HD px (whole px at the 750 px target).
+//
+// Pure and isomorphic. No renderer import.
+// ---------------------------------------------------------------------------
+
+const HD_W = RULES_HD_WIDTH.portrait;
+const HD_H = 2100;
+const ASPECT = 7 / 5;
+
+const pct = (x0: number, y0: number, x1: number, y1: number): Rect => ({
+  leftPct: (x0 / HD_W) * 100,
+  topPct: (y0 / HD_H) * 100,
+  widthPct: ((x1 - x0) / HD_W) * 100,
+  heightPct: ((y1 - y0) / HD_H) * 100,
+});
+const even = (px: number) => 2 * Math.round(px / 2);
+const evenDown = (px: number) => 2 * Math.floor(px / 2);
+const evenUp = (px: number) => 2 * Math.ceil(px / 2);
+
+/** The layout's constants, HD px (measured on AFR #20–22 at 1500 × 2100). */
+export const DUNGEON_LAYOUT = {
+  /** The effects' ladder: RULES_SIZE_PX.dungeon down to the floor. */
+  ceilingPx: RULES_SIZE_PX.dungeon,
+  floorPx: RULES_SIZE_PX.floor,
+  /** A name's size ÷ its card's effect size (print: ≈ 71 px names over
+   *  ≈ 61 px effects), on even px, never past `nameCeilingPx`. */
+  nameRatio: 1.16,
+  nameCeilingPx: 72,
+  /** A name's line pitch, em of the name size (print: "Fungi / Cavern",
+   *  70 px apart at ≈ 70 px). */
+  namePitchEm: 1,
+  /** Name to effect: print's "Goblin Lair" baseline to the first effect
+   *  baseline is ≈ 66 px at 71 / 61 px type — the line boxes touch. */
+  nameGapPx: 0,
+  /** Text to a wall's inner edge, sideways and up / down (print: 12–16 px
+   *  sideways; the ▽ pokes 4 px under its wall). */
+  padXPx: 16,
+  padYPx: 18,
+  /** The shortest row (print: Mad Mage's two-cell rows, 159–174 px). */
+  minRowPx: 160,
+} as const;
+
+/** A room laid out, HD px. */
+export type DungeonRoomLayout = {
+  index: number;
+  /** The room's floor inside its walls. */
+  box: DungeonBox;
+  /** Its name's lines as drawn. */
+  nameLines: string[];
+  /** A line of its name too wide for the room even alone (the stat fit
+   *  shrinks that line). */
+  nameShrunk: boolean;
+  /** The first name line's top (its em box), HD px. */
+  nameTop: number;
+  effect: RulesLayout | null;
+};
+
+export type DungeonLayout = {
+  map: DungeonMap;
+  /** The effects' size, and the names', HD px. */
+  sizePx: number;
+  nameSizePx: number;
+  /** Each row's top and bottom (the grid lines its walls sit on), HD px. */
+  rows: { y0: number; y1: number }[];
+  rooms: DungeonRoomLayout[];
+  /** True when no size holds every room's text (the floor is drawn, some
+   *  effect cut) — or a name is too wide for its room at the floor. */
+  clipped: boolean;
+  geometry: DungeonWallGeometry;
+};
+
+/** The card fields the map reads: its rooms (the rules text as drawn — `~`
+ *  already the name, withSelfNames) and whether the maker's own picture is
+ *  behind the map (decision Q6: the rooms' washes). */
+export type DungeonCard = { rulesText?: string | null; artUrl?: string | null };
+
+type Profile = Pick<FrameProfile, "dungeon" | "symbolStyle">;
+
+const inkDark = "#111111";
+
+/** The x-range of a room's floor: its span inside the walls (the outer
+ *  wall's half is 20 px, an interior one's 13), on even px inward (the
+ *  walls sit on the grid's lines, which are odd at x 110 + 80k ± 13; the
+ *  text boxes are even — whole px at the 750 px bake). */
+function columnOf(span: readonly [number, number]): { x0: number; x1: number } {
+  const { map, cellPx, cols, wallPx, outerWallPx } = DUNGEON;
+  const left = map.x0 + span[0] * cellPx + (span[0] === 0 ? outerWallPx / 2 : wallPx / 2);
+  const right = map.x0 + span[1] * cellPx - (span[1] === cols ? outerWallPx / 2 : wallPx / 2);
+  return { x0: evenUp(left), x1: evenDown(right) };
+}
+
+/** A row edge's wall half: the outer wall's at the map's top and bottom. */
+const wallHalf = (row: number, rows: number, side: "top" | "bottom") =>
+  (side === "top" ? row === 0 : row === rows - 1) ? DUNGEON.outerWallPx / 2 : DUNGEON.wallPx / 2;
+
+/** True when `line` set at `sizePx` in the display face inks no further
+ *  than `widthPx` centred — the stat fit's own test (fitStatSizePct), so a
+ *  line the layout keeps whole is drawn at exactly its size. */
+export function dungeonNameFits(line: string, sizePx: number, widthPx: number): boolean {
+  const ink = statInkEm(line, "display");
+  return ink.left * sizePx <= widthPx / 2 && ink.right * sizePx <= widthPx / 2;
+}
+
+/** A name broken on its words into the lines that fit `widthPx` at
+ *  `sizePx` (a word too wide alone keeps its own line). */
+export function dungeonNameLines(name: string, sizePx: number, widthPx: number): { lines: string[]; shrunk: boolean } {
+  const words = dungeonRoomLabel(name).split(" ").filter(Boolean);
+  if (words.length === 0) return { lines: [], shrunk: false };
+  const lines: string[] = [];
+  let shrunk = false;
+  let line = "";
+  for (const word of words) {
+    const tried = line ? `${line} ${word}` : word;
+    if (!line || dungeonNameFits(tried, sizePx, widthPx)) {
+      line = tried;
+      continue;
+    }
+    lines.push(line);
+    line = word;
+  }
+  lines.push(line);
+  for (const l of lines) if (!dungeonNameFits(l, sizePx, widthPx)) shrunk = true;
+  return { lines, shrunk };
+}
+
+function effectInput(profile: Profile, text: string, col: { x0: number; x1: number }, y0: number, y1: number, sizePx: number): RulesLayoutInput {
+  return {
+    rulesText: text,
+    flavorText: null,
+    rect: pct(col.x0, y0, col.x1, y1),
+    aspect: ASPECT,
+    sizePct: rulesPxToPct(sizePx),
+    padPx: { x: DUNGEON_LAYOUT.padXPx, y: 0 },
+    vAlign: "start",
+    align: "center",
+    divider: false,
+    ...(profile.symbolStyle ? { symbolStyle: profile.symbolStyle as SymbolStyle } : {}),
+  };
+}
+
+/** An effect's height at a size, at both targets (the 750 px bake's in HD
+ *  px), laid out in a box tall enough never to clip; null when a run is
+ *  wider than the column (a word that can't fit at this size). */
+function effectHeightAt(profile: Profile, text: string, col: { x0: number; x1: number }, sizePx: number): number | null {
+  if (!text.trim()) return 0;
+  const lay = layoutRulesAt(effectInput(profile, text, col, 0, HD_H, sizePx), sizePx);
+  if (lay.checks.hd.overwideRun || lay.checks.default.overwideRun) return null;
+  return Math.ceil(Math.max(blockHeightPx(lay, "hd"), blockHeightPx(lay, "default") * 2));
+}
+
+type RoomNeed = { nameLines: string[]; nameShrunk: boolean; nameH: number; effectH: number; content: number; fits: boolean };
+
+function roomNeed(profile: Profile, name: string, effect: string, span: readonly [number, number], sizePx: number, nameSizePx: number): RoomNeed {
+  const col = columnOf(span);
+  const width = col.x1 - col.x0 - 2 * DUNGEON_LAYOUT.padXPx;
+  const { lines, shrunk } = dungeonNameLines(name, nameSizePx, width);
+  const nameH = lines.length * even(nameSizePx * DUNGEON_LAYOUT.namePitchEm);
+  const eh = effectHeightAt(profile, effect, col, sizePx);
+  const effectH = eh ?? 0;
+  const content = nameH + (nameH > 0 && effectH > 0 ? DUNGEON_LAYOUT.nameGapPx : 0) + effectH;
+  return { nameLines: lines, nameShrunk: shrunk, nameH, effectH, content, fits: eh !== null };
+}
+
+/** The row heights for `needs` (per room: its content + padding), or null
+ *  when the map can't hold them. Equal extra per row. */
+function rowHeights(map: DungeonMap, needs: RoomNeed[], share: boolean): { heights: number[]; fits: boolean } {
+  const rows = map.levels;
+  const total = DUNGEON.map.y1 - DUNGEON.map.y0;
+  const need = Array.from({ length: rows }, (_, r) => {
+    const own = map.rooms.filter((room) => room.level === r && room.lastRow === r);
+    const tallest = Math.max(0, ...own.map((room) => needs[room.index]!.content));
+    const pads = 2 * DUNGEON_LAYOUT.padYPx + wallHalf(r, rows, "top") + wallHalf(r, rows, "bottom");
+    return Math.max(DUNGEON_LAYOUT.minRowPx, tallest + pads);
+  });
+  // A stretched room's text is shared by the rows it covers.
+  for (const room of map.rooms) {
+    if (room.lastRow === room.level) continue;
+    const covered = need.slice(room.level, room.lastRow + 1).reduce((s, h) => s + h, 0);
+    const want = needs[room.index]!.content + 2 * DUNGEON_LAYOUT.padYPx + wallHalf(room.level, rows, "top") + wallHalf(room.lastRow, rows, "bottom");
+    if (want > covered) {
+      const add = (want - covered) / (room.lastRow - room.level + 1);
+      for (let r = room.level; r <= room.lastRow; r++) need[r]! += add;
+    }
+  }
+  const sum = need.reduce((s, h) => s + h, 0);
+  if (sum <= total) {
+    const extra = (total - sum) / rows;
+    return { heights: evenRows(need.map((h) => h + extra), total), fits: true };
+  }
+  if (!share) return { heights: [], fits: false };
+  // Past the floor: the rows share the map by their text.
+  return { heights: evenRows(need.map((h) => (h / sum) * total), total), fits: false };
+}
+
+/** Heights on even px that add up to `total` exactly (the last row takes the
+ *  rounding). */
+function evenRows(heights: number[], total: number): number[] {
+  const out: number[] = [];
+  let at = 0;
+  heights.forEach((h, i) => {
+    if (i === heights.length - 1) {
+      out.push(total - at);
+      return;
+    }
+    const y = even(at + h);
+    out.push(y - at);
+    at = y;
+  });
+  return out;
+}
+
+function namePx(sizePx: number): number {
+  return Math.min(DUNGEON_LAYOUT.nameCeilingPx, even(sizePx * DUNGEON_LAYOUT.nameRatio));
+}
+
+/** The ladder of effect sizes, largest first. */
+function ladder(): number[] {
+  const out: number[] = [];
+  for (let s = DUNGEON_LAYOUT.ceilingPx; s >= DUNGEON_LAYOUT.floorPx; s -= RULES_SIZE_PX.stepPx) out.push(s);
+  return out;
+}
+
+/** The map's walls and doors for row edges `edges` (rows' y0 … y1). */
+function wallsOf(map: DungeonMap, edges: number[], washes: DungeonBox[] | null): DungeonWallGeometry {
+  const { map: m, cellPx, wallPx, door } = DUNGEON;
+  const h = wallPx / 2;
+  const x = (cell: number) => m.x0 + cell * cellPx;
+  const hWalls: DungeonBox[] = [];
+  const vWalls: DungeonBox[] = [];
+  const arrows: { cx: number; top: number }[] = [];
+  // Vertical walls: each room's sides inside the map, down its rows.
+  for (const room of map.rooms) {
+    const y0 = edges[room.level]!;
+    const y1 = edges[room.lastRow + 1]!;
+    for (const c of [room.span[0], room.span[1]]) {
+      if (c <= 0 || c >= DUNGEON.cols) continue;
+      vWalls.push({ x0: x(c) - h, y0, x1: x(c) + h, y1 });
+    }
+  }
+  // Horizontal walls: every row edge inside the map, but across a room that
+  // runs on through it, and with a doorway at each door on it.
+  for (let r = 0; r + 1 < map.levels; r++) {
+    const y = edges[r + 1]!;
+    const through = map.rooms.filter((room) => room.level <= r && room.lastRow > r).map((room) => room.span);
+    const gaps = map.doors
+      .filter((d) => d.row === r)
+      .map((d) => {
+        const [a, b] = d.overlap;
+        const edgeHalf = (cell: number) => (cell === 0 || cell === DUNGEON.cols ? DUNGEON.outerWallPx / 2 : h);
+        const room = (b - a) * cellPx - edgeHalf(a) - edgeHalf(b) - 2 * door.minStubPx;
+        const g = Math.max(door.minGapPx, Math.min(door.gapPx, evenDown(room)));
+        const cx = x(d.centre);
+        arrows.push({ cx, top: y - h });
+        return [cx - g / 2, cx + g / 2] as const;
+      });
+    // The edge's runs: the map's width less the rooms running through.
+    const blocked = [...through.map(([a, b]) => [x(a) + h, x(b) - h] as const), ...gaps].sort((p, q) => p[0] - q[0]);
+    let at: number = m.x0;
+    for (const [a, b] of blocked) {
+      if (a > at) hWalls.push({ x0: at, y0: y - h, x1: a, y1: y + h });
+      at = Math.max(at, b);
+    }
+    if (at < m.x1) hWalls.push({ x0: at, y0: y - h, x1: m.x1, y1: y + h });
+  }
+  return { hWalls, vWalls, arrows, washes };
+}
+
+function layAt(profile: Profile, card: DungeonCard, map: DungeonMap, sizePx: number, share: boolean): DungeonLayout | null {
+  const nameSizePx = namePx(sizePx);
+  const needs = map.rooms.map((room) => roomNeed(profile, room.name, room.effect, room.span, sizePx, nameSizePx));
+  const wordsFit = needs.every((n) => n.fits);
+  if (!wordsFit && !share) return null;
+  const { heights, fits } = rowHeights(map, needs, share);
+  if (!fits && !share) return null;
+  const edges: number[] = [DUNGEON.map.y0];
+  for (const hgt of heights) edges.push(edges[edges.length - 1]! + hgt);
+  const rows = heights.map((_, r) => ({ y0: edges[r]!, y1: edges[r + 1]! }));
+  let clipped = !fits || !wordsFit;
+  const rooms: DungeonRoomLayout[] = map.rooms.map((room) => {
+    const need = needs[room.index]!;
+    const col = columnOf(room.span);
+    const box: DungeonBox = {
+      x0: col.x0,
+      x1: col.x1,
+      y0: evenUp(edges[room.level]! + wallHalf(room.level, map.levels, "top")),
+      y1: evenDown(edges[room.lastRow + 1]! - wallHalf(room.lastRow, map.levels, "bottom")),
+    };
+    const inner = { y0: box.y0 + DUNGEON_LAYOUT.padYPx, y1: box.y1 - DUNGEON_LAYOUT.padYPx };
+    const room_h = Math.max(0, inner.y1 - inner.y0);
+    const content = Math.min(need.content, room_h);
+    const top = even(inner.y0 + (room_h - content) / 2);
+    const effTop = top + need.nameH + (need.nameH > 0 && need.effectH > 0 ? DUNGEON_LAYOUT.nameGapPx : 0);
+    const effBottom = Math.max(effTop + 2, Math.min(inner.y1, even(effTop + need.effectH)));
+    let effect: RulesLayout | null = null;
+    if (room.effect.trim()) {
+      effect = layoutRulesAt(effectInput(profile, room.effect, col, effTop, effBottom, sizePx), sizePx);
+      if (effect.clipped) clipped = true;
+    }
+    if (need.nameShrunk) clipped = true;
+    return { index: room.index, box, nameLines: need.nameLines, nameShrunk: need.nameShrunk, nameTop: top, effect };
+  });
+  const washes = card.artUrl ? rooms.map((r) => r.box) : null;
+  return { map, sizePx, nameSizePx, rows, rooms, clipped, geometry: wallsOf(map, edges, washes) };
+}
+
+/** The map of a card's text laid out: the largest size at which every
+ *  room's text fits (both targets), else the floor's layout, `clipped`. */
+export function dungeonLayout(profile: Profile, card: DungeonCard): DungeonLayout {
+  const map = dungeonMap(card.rulesText);
+  for (const sizePx of ladder()) {
+    const laid = layAt(profile, card, map, sizePx, false);
+    if (laid && !laid.clipped) return laid;
+  }
+  return layAt(profile, card, map, DUNGEON_LAYOUT.floorPx, true)!;
+}
+
+/** The value slot of one line of a room's name: the display face, bold,
+ *  centred on the room's column, its em box `top`…`top + size`. */
+function nameValue(line: string, box: DungeonBox, top: number, sizePx: number, ink: string): StationValue {
+  const x0 = box.x0 + DUNGEON_LAYOUT.padXPx;
+  const x1 = box.x1 - DUNGEON_LAYOUT.padXPx;
+  return {
+    // One run with no-break spaces (displayLine): Satori starts a word after
+    // a space at the unkerned advances of the words before it — the gap of
+    // "Cave Entrance" baked half an em wide.
+    value: displayLine(line),
+    slot: {
+      rect: pct(x0, top, x1, top + sizePx),
+      sizePct: sizePx / HD_W,
+      colorHex: ink,
+      weight: 700,
+      font: "display",
+    },
+  };
+}
+
+/** The station drawing contract of a laid-out map, for master `key`: the
+ *  walls piece (the whole card), every name line a value, every effect a
+ *  text. */
+export function dungeonDrawing(layout: DungeonLayout, key: string, ink: string = inkDark): StationDrawing {
+  const pieces: StationPiece[] = [{ kind: "map", href: dungeonWallsArt(layout.geometry, key), rect: pct(0, 0, HD_W, HD_H) }];
+  const values: StationValue[] = [];
+  const texts: RulesLayout[] = [];
+  const pitch = even(layout.nameSizePx * DUNGEON_LAYOUT.namePitchEm);
+  for (const room of layout.rooms) {
+    room.nameLines.forEach((line, i) => values.push(nameValue(line, room.box, room.nameTop + i * pitch, layout.nameSizePx, ink)));
+    if (room.effect) texts.push(room.effect);
+  }
+  return { pieces, values, texts, textColorHex: ink };
+}
+
+/**
+ * The dungeon map of a card on `profile`, laid out and ready to draw — null
+ * on every frame without `dungeon`. What BOTH renderers call (beside
+ * cardStation), with the card's rules text as they draw it and the master
+ * key the frame paints (the tone's: its walls' stone).
+ */
+export function cardDungeon(profile: Profile, card: DungeonCard, masterKey: string): { layout: DungeonLayout; drawing: StationDrawing } | null {
+  if (!profile.dungeon) return null;
+  const layout = dungeonLayout(profile, card);
+  return { layout, drawing: dungeonDrawing(layout, masterKey, profile.dungeon.textColorHex) };
+}
+
+/** The stone floor a dungeon with no picture of the maker's paints in its
+ *  art slot (FrameProfile.dungeon.floorPathTemplate): the frames-bucket
+ *  bitmap of the master's key — the tone's. Null on any other frame. */
+export function dungeonFloorPath(profile: Pick<FrameProfile, "dungeon">, masterKey: string): string | null {
+  return profile.dungeon ? profile.dungeon.floorPathTemplate.replace("{key}", masterKey) : null;
+}

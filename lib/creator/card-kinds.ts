@@ -91,6 +91,9 @@ export const CARD_KIND_VALUES = [
   // chip of its own in the kind picker (KIND_PICKER_KINDS), stored as its
   // own card type.
   "emblem",
+  // The dungeon (TODO 4.86, owner decision Q1): a chip of its own, stored as
+  // its own card type, on the dungeon frame alone.
+  "dungeon",
   // Layout kinds — structural M15 layouts promoted to first-class picks.
   "saga",
   "adventure",
@@ -220,6 +223,14 @@ const RAW_KIND_DEFS: Record<CardKind, Omit<KindDef, "inlineSecondFace">> = {
     cardType: "emblem",
     layoutTemplates: null,
     previewTemplate: "emblem",
+  },
+  // The dungeon (TODO 4.86): like the emblem, the M15 era's one frame
+  // (ERA_TYPE_FRAME.m15.dungeon) and nothing else.
+  dungeon: {
+    label: "Dungeon",
+    cardType: "dungeon",
+    layoutTemplates: null,
+    previewTemplate: "dungeon",
   },
   saga: {
     label: "Saga",
@@ -545,10 +556,10 @@ export function kindPickerChip(kind: CardKind): CardKind {
 
 /** The token and emblem kinds hide the rarity chips (owner 2026-09-29): a
  *  token prints a black set symbol and a T, an emblem an E (4.9), never a
- *  rarity. A new one (and a remix) saves as common; a stored one keeps its
- *  rarity. */
+ *  rarity — nor does a dungeon (TODO 4.86: no rarity, no set symbol). A new
+ *  one (and a remix) saves as common; a stored one keeps its rarity. */
 export function kindHidesRarity(kind: CardKind): boolean {
-  return kind === "token" || kind === "emblem";
+  return kind === "token" || kind === "emblem" || kind === "dungeon";
 }
 
 /** What a card becomes on entering the emblem kind (TODO 6.23): an emblem
@@ -558,6 +569,23 @@ export function kindHidesRarity(kind: CardKind): boolean {
  *  "Soldier" would print "Emblem — Soldier". The name, rules, art and set
  *  icon stay. */
 export const EMBLEM_ENTRY_VALUES = {
+  color_identity: ["colorless"],
+  cost: "",
+  supertype: "",
+  subtypes_text: "",
+  power: "",
+  toughness: "",
+  loyalty: "",
+  defense: "",
+  rarity: "common",
+} as const;
+
+/** What a card becomes on entering the dungeon kind (TODO 4.86): a dungeon
+ *  has no colour (its stone's tone is frame data, FrameStyle.dungeonTone),
+ *  cost, supertype, subtype printed, stats or rarity (CR 202.1b, 309; common,
+ *  the chips hidden). The name, rules, art and artist stay; the rules text
+ *  is its rooms (lib/cards/dungeon.ts). */
+export const DUNGEON_ENTRY_VALUES = {
   color_identity: ["colorless"],
   cost: "",
   supertype: "",
@@ -597,7 +625,9 @@ export function titleEnteringEmblem(input: {
  *  emblem kind resolves in `c` — entering it from a red token is no "isn't
  *  available in red" colour switch. Every other kind keeps the card's. */
 export function frameColorKeyForKind(kind: CardKind, colorKey: FrameColorKey): FrameColorKey {
-  return kind === "emblem" ? "c" : colorKey;
+  // (A dungeon too, TODO 4.86: colourless — its stone is its tone's, which
+  // the Card step's tone row picks; stone is `c`.)
+  return kind === "emblem" || kind === "dungeon" ? "c" : colorKey;
 }
 
 // ---------------------------------------------------------------------------
@@ -782,6 +812,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // plates for one; no print has one.
   enchantingtales: ["enchantment", "creature"],
   emblem: ["emblem"],
+  // The dungeon frame (TODO 4.86) dresses the dungeon alone, and the
+  // dungeon wears it alone (EXCLUSIVE_KINDS).
+  dungeon: ["dungeon"],
   // The Vehicle frame (TODO 4.5c) is new — no legacy card sits on it — and
   // dresses an artifact whose subtype says Vehicle (SUBTYPE_DRESSES, below,
   // is the per-card half: the Artifact kind covers every artifact).
@@ -911,7 +944,7 @@ export function extendedArtDressFor(kind: CardKind, template: FrameTemplate): Fr
 }
 
 /** Kinds that wear ONLY a template whose trade dress names them. */
-const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "prepare", "omen", "room", "leveler", "prototype"]);
+const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "dungeon", "prepare", "omen", "room", "leveler", "prototype"]);
 
 /** True for a kind that wears only its own templates (EXCLUSIVE_KINDS: the
  *  emblem, the Prepare creature, the Omen creature, the Room): no resolve

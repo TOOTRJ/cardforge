@@ -670,6 +670,7 @@ const TYPE_HUB_CRUMBS: Record<CardType, string> = {
   battle: "Battles",
   token: "Tokens",
   emblem: "Emblems",
+  dungeon: "Dungeons",
   spell: "Spells",
 };
 

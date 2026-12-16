@@ -140,6 +140,7 @@ import { cardBorderDataUrl, cardBorderFrameDyPx, cardBorderRectIn, resolveCardBo
 import { listStampDataUrl, resolveListStamp, withoutListStamp } from "@/lib/cards/list-stamp";
 import { cardStationLayout, stationDrawing, type StationDrawing, type StationPiece } from "@/lib/cards/station-layout";
 import { cardClassCase } from "@/lib/cards/class-layout";
+import { cardDungeon, dungeonFloorPath } from "@/lib/cards/dungeon-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
 import { cardMutate } from "@/lib/cards/mutate-layout";
 import { cardPrototypeLayout, prototypeBoxRulesText, prototypeDrawing, type PrototypeLayout } from "@/lib/cards/prototype-layout";
@@ -1111,7 +1112,9 @@ function CardFace({
   // the full-art token's textless height keeps its type line (4.48,
   // FrameProfile.textlessTypeLine).
   const textless = Boolean(layout.textless);
-  const hidesTypeLine = textless && !layout.textlessTypeLine;
+  // …and a DUNGEON prints none at all (TODO 4.86: the word "Dungeon" is
+  // never printed; its data still says it — buildTypeLine).
+  const hidesTypeLine = (textless && !layout.textlessTypeLine) || Boolean(layout.dungeon);
   // The set symbol's size and drawn width (lib/cards/set-symbol-size.ts) —
   // the bake's twin: the same box, glyph fit and width in both renderers.
   const setSymbol = setSymbolSize(layout, setSymbolSource(setIconUrl, setIconCode));
@@ -1121,7 +1124,9 @@ function CardFace({
   const footerInkResolved = layout.footer ? footerInk(layout.footer, masterKey, layout) : null;
   // The artist line, or null: a footer that omits the credit of a card with
   // no artist (TextSlot.noArtist, the 1993 frame) draws no footer line.
-  const footerArtist = footerArtistLine(layout.footer, face.artistCredit);
+  // (A dungeon credits the maker's own picture only — TODO 4.86, Q6: its
+  // stone floor is the frame's.)
+  const footerArtist = footerArtistLine(layout.footer, layout.dungeon && !face.artUrl ? null : face.artistCredit);
   // …and the name's and type line's (the text spans only, not the pips or
   // the set symbol) — the bake's bandTextStyle() twins.
   const titleInk = bandTextStyle(layout.title, masterKey);
@@ -1390,9 +1395,16 @@ function CardFace({
   // piece, its `path` resolved here as every frame image) and its P/T.
   const prototypeLaid = useMemo(() => (textless ? null : cardPrototypeLayout(layout, face)), [textless, layout, face]);
   const prototypeBand = prototypeLaid ? prototypePreviewDrawing(prototypeLaid, layout, masterKey) : null;
+  // …or the DUNGEON's map (TODO 4.86; lib/cards/dungeon-layout.ts) — the
+  // bake's twin: its walls ONE frame piece, each room's name a value, each
+  // effect a rules box.
+  const dungeonBox = useMemo(
+    () => (textless ? null : cardDungeon(layout, face, masterKey)),
+    [textless, layout, face, masterKey],
+  );
   const station = stationLaid
     ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) }
-    : (levelerBox ?? (classCase ? { layout: classCase, drawing: classCase.drawing } : null) ?? mutateBox ?? prototypeBand);
+    : (levelerBox ?? (classCase ? { layout: classCase, drawing: classCase.drawing } : null) ?? mutateBox ?? prototypeBand ?? dungeonBox);
   const stationPieces = station?.drawing.pieces ?? NO_STATION_PIECES;
   // The nickname plate (TODO 6.3): a frame piece under both finishes, as
   // the station's — the bake's twin.
@@ -1412,6 +1424,7 @@ function CardFace({
     !layout.classText &&
     !layout.levels &&
     !layout.mutate &&
+    !layout.dungeon &&
     !(layout.loyaltyRows && (loyaltyAbilities.length > 0 || (usesLoyaltyRows && staticInEditor)));
   // (Memoised: a long text's fit takes a millisecond or two, and a face
   // re-renders on every flip and hover.)
@@ -1509,6 +1522,8 @@ function CardFace({
   // bake's rects).
   const artLayers = artLayersFor(layout, masterKey, Boolean(face.artUrl));
   const underArtRect = artLayers.under;
+  // The dungeon's floor when the card has no picture (TODO 4.86).
+  const dungeonFloor = face.artUrl ? null : dungeonFloorPath(layout, masterKey);
 
   return (
     <SymbolStyleContext.Provider value={symbols}>
@@ -1537,6 +1552,12 @@ function CardFace({
             scale={scale}
             alt={`Artwork for ${cardName}`}
           />
+        ) : dungeonFloor ? (
+          // The dungeon's stone floor (TODO 4.86, decision Q6): the art
+          // slot's default, a frames-bucket bitmap the slot's own size —
+          // the bake's twin.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img alt="" data-dungeon-floor="" src={frameOverlayImageUrl(dungeonFloor)} className="block h-full w-full" style={{ objectFit: "fill" }} />
         ) : (
           <div
             className="flex h-full w-full items-center justify-center"
@@ -1766,7 +1787,7 @@ function CardFace({
               colorKey={plateKey}
               masterKey={masterKey}
               orientation={orientationFromAspect(aspect)}
-              testId={classCase ? "class-level-value" : i === station.drawing.values.length - 1 && "plate" in station.layout && station.layout.plate ? "station-plate-value" : "station-badge-value"}
+              testId={classCase ? "class-level-value" : dungeonBox && station === dungeonBox ? "dungeon-room-name" : i === station.drawing.values.length - 1 && "plate" in station.layout && station.layout.plate ? "station-plate-value" : "station-badge-value"}
             />
           ))
         : null}

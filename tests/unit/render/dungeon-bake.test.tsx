@@ -1,0 +1,167 @@
+import fs from "node:fs";
+import path from "node:path";
+import sharp from "sharp";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { CardPreviewData } from "@/components/cards/card-preview";
+import oracle from "@/tests/unit/cards/fixtures/dungeon-oracle.json";
+import { DUNGEON } from "@/lib/cards/dungeon";
+import { dungeonLayout } from "@/lib/cards/dungeon-layout";
+import { getFrameProfile } from "@/lib/cards/template-layout";
+import { renderCardImage, type RenderPreset } from "@/lib/render/card-image";
+import { haveBucketMasters, serveBucketMasters, type ServedBucketMasters } from "@/tests/stubs/bucket-masters";
+
+// ---------------------------------------------------------------------------
+// TODO 4.86 — the DUNGEON in the Satori BAKE, on the REAL published masters
+// (dungeon/<c u g b> and the floors dungeon/floor/<c u g b> at the
+// manifest's sha256 — FRAMES_BUILD_DIR, else .frames-build; CI fetches
+// them):
+//   • the tone's master (FrameStyle.dungeonTone), its floor in the map when
+//     the card has no picture, the maker's picture there when it has one;
+//   • the walls, doorways and ▽ arrows the layout draws (one SVG piece);
+//   • each room's name and effect where the layout puts them;
+//   • the 750 px bake draws the same at half size.
+// DUNGEON_BAKE_SAVE_DIR keeps the PNGs (local use only).
+// ---------------------------------------------------------------------------
+
+const KEYS = ["c", "u", "g", "b"].flatMap((k) => [`dungeon/${k}.png`, `dungeon/floor/${k}.png`]);
+const SAVE_DIR = process.env.DUNGEON_BAKE_SAVE_DIR ?? null;
+const haveMasters = haveBucketMasters(KEYS);
+let served: ServedBucketMasters | null = null;
+beforeAll(() => {
+  if (!haveMasters) return;
+  served = serveBucketMasters(KEYS);
+  if (SAVE_DIR) fs.mkdirSync(SAVE_DIR, { recursive: true });
+});
+afterAll(() => served?.restore());
+
+const byName = (name: string) => oracle.dungeons.find((d) => d.name === name)!.oracle_text;
+const LOST_MINE = byName("Lost Mine of Phandelver");
+const TOMB = byName("Tomb of Annihilation");
+
+let redArt: string | null = null;
+async function redArtUrl(): Promise<string> {
+  redArt ??= `data:image/png;base64,${(await sharp({ create: { width: 64, height: 64, channels: 3, background: { r: 200, g: 40, b: 40 } } }).png().toBuffer()).toString("base64")}`;
+  return redArt;
+}
+
+function card(rulesText: string, over: Partial<CardPreviewData> = {}): CardPreviewData {
+  return {
+    title: "Lost Mine of Phandelver",
+    cost: null,
+    cardType: "dungeon",
+    supertype: null,
+    subtypes: [],
+    rarity: "common",
+    colorIdentity: ["colorless"],
+    rulesText,
+    flavorText: null,
+    power: null,
+    toughness: null,
+    loyalty: null,
+    defense: null,
+    artistCredit: null,
+    artUrl: null,
+    artPosition: {},
+    frameStyle: { template: "dungeon", finish: "regular" },
+    setIconUrl: null,
+    setIconCode: null,
+    faceContent: null,
+    watermark: null,
+    ...over,
+  } as unknown as CardPreviewData;
+}
+
+type Baked = { data: Buffer; width: number; height: number };
+async function bake(source: CardPreviewData, name: string, preset: RenderPreset = "hd"): Promise<Baked> {
+  const res = await renderCardImage(source, preset, { brandMark: false, watermarkText: null, corners: "square" });
+  const png = Buffer.from(await res.arrayBuffer());
+  if (SAVE_DIR) fs.writeFileSync(path.join(SAVE_DIR, `${name}.png`), png);
+  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return { data, width: info.width, height: info.height };
+}
+const px = (img: Baked, x: number, y: number): [number, number, number] => {
+  const k = img.width / 1500;
+  const i = (Math.round(y * k) * img.width + Math.round(x * k)) * 4;
+  return [img.data[i]!, img.data[i + 1]!, img.data[i + 2]!];
+};
+const luma = ([r, g, b]: readonly number[]) => 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+function dark(img: Baked, x0: number, y0: number, x1: number, y1: number): number {
+  const k = img.width / 1500;
+  let n = 0;
+  for (let y = Math.round(y0 * k); y < Math.round(y1 * k); y++)
+    for (let x = Math.round(x0 * k); x < Math.round(x1 * k); x++) {
+      const i = (y * img.width + x) * 4;
+      if (luma([img.data[i]!, img.data[i + 1]!, img.data[i + 2]!]) < 70) n++;
+    }
+  return n;
+}
+
+describe.skipIf(!haveMasters)("the dungeon, baked", () => {
+  it("draws Lost Mine on its stone: the floor, the walls and doors where the layout puts them, every room's text", async () => {
+    const hd = await bake(card(LOST_MINE), "stone-lost-mine");
+    expect([hd.width, hd.height]).toEqual([1500, 2100]);
+    const laid = dungeonLayout(getFrameProfile("dungeon"), { rulesText: LOST_MINE });
+    // The floor in the map: light stone where no wall or text is.
+    expect(luma(px(hd, 140, 330))).toBeGreaterThan(140);
+    // A wall: dark across the row edge under the first row, away from doors.
+    const edge = laid.rows[0]!.y1;
+    expect(luma(px(hd, 600, edge))).toBeLessThan(80);
+    // Each door: the white ▽ in the gap.
+    for (const arrow of laid.geometry.arrows) expect(luma(px(hd, arrow.cx, arrow.top + 8)), `▽ at ${arrow.cx}`).toBeGreaterThan(220);
+    // Every room's name and effect: ink inside its box.
+    for (const room of laid.rooms) {
+      expect(dark(hd, room.box.x0, room.box.y0 + 10, room.box.x1, room.box.y1 - 10), `room ${room.index}`).toBeGreaterThan(800);
+    }
+    // The outer wall's entry gap at the top centre: floor, no wall.
+    expect(luma(px(hd, 750, DUNGEON.map.y0))).toBeGreaterThan(110);
+  }, 120_000);
+
+  it("paints each tone's own master and floor", async () => {
+    const stone = await bake(card(LOST_MINE), "stone-plain");
+    const slate = await bake(card(LOST_MINE, { frameStyle: { template: "dungeon", finish: "regular", dungeonTone: "slate" } }), "slate-plain");
+    const amethyst = await bake(card(LOST_MINE, { frameStyle: { template: "dungeon", finish: "regular", dungeonTone: "amethyst" } }), "amethyst-plain");
+    // The surround beside the map, mid-card: slate bluer than stone, amethyst purpler.
+    const [sr, , sb] = px(stone, 72, 1000);
+    const [ur, , ub] = px(slate, 72, 1000);
+    const [ar, ag, ab] = px(amethyst, 72, 1000);
+    expect(ub - ur).toBeGreaterThan(sb - sr);
+    expect(ab).toBeGreaterThan(ag);
+    expect(ar).toBeGreaterThan(ag);
+  }, 120_000);
+
+  it("draws the maker's picture in the map instead of the floor, under washes behind the rooms", async () => {
+    const moss = { template: "dungeon", finish: "regular", dungeonTone: "moss" } as const;
+    const hd = await bake(card(TOMB, { title: "Tomb of Annihilation", frameStyle: moss, artUrl: await redArtUrl(), artistCredit: "Ada Lovelace" }), "moss-tomb-art");
+    const laid = dungeonLayout(getFrameProfile("dungeon"), { rulesText: TOMB, artUrl: "x" });
+    // In a doorway beside its ▽ the picture shows as it is…
+    const arrow = laid.geometry.arrows[0]!;
+    const [dr, dg] = px(hd, arrow.cx - 55, arrow.top + 13);
+    expect(dr - dg, "the picture in a doorway").toBeGreaterThan(100);
+    // …and in a room under its wash: lighter, still red.
+    const room = laid.rooms[0]!.box;
+    const [r, g] = px(hd, room.x0 + 12, room.y0 + 12);
+    expect(r - g, "the picture under a room's wash").toBeGreaterThan(20);
+    expect(g, "the wash lightens it").toBeGreaterThan(100);
+    // The artist's credit in the border, bottom left: light ink on black.
+    const plain = await bake(card(TOMB, { frameStyle: moss, artUrl: await redArtUrl() }), "moss-tomb-art-no-artist");
+    const light = (img: Baked) => {
+      let n = 0;
+      for (let y = 1990; y < 2050; y++) for (let x = 92; x < 700; x++) if (luma(px(img, x, y)) > 150) n++;
+      return n;
+    };
+    expect(light(hd), "the credit").toBeGreaterThan(500);
+    expect(light(plain), "no artist, no credit").toBe(0);
+    // …and no picture, no credit, whatever the artist field says: the floor
+    // is the frame's (decision Q6).
+    const floorOnly = await bake(card(TOMB, { frameStyle: moss, artistCredit: "Ada Lovelace" }), "moss-tomb-floor-artist");
+    expect(light(floorOnly), "the floor credits no one").toBe(0);
+  }, 120_000);
+
+  it("draws the same map at the 750 px bake", async () => {
+    const small = await bake(card(LOST_MINE), "stone-lost-mine-750", "default");
+    expect([small.width, small.height]).toEqual([750, 1050]);
+    const laid = dungeonLayout(getFrameProfile("dungeon"), { rulesText: LOST_MINE });
+    expect(luma(px(small, 600, laid.rows[0]!.y1))).toBeLessThan(90);
+    for (const room of laid.rooms) expect(dark(small, room.box.x0, room.box.y0 + 10, room.box.x1, room.box.y1 - 10)).toBeGreaterThan(150);
+  }, 120_000);
+});

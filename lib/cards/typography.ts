@@ -84,6 +84,14 @@ export const TYPE_SIZE_PCT = 0.0453;
 // through Satori as the bake sets them, their ink against the prints' —
 // median 1.001, mean 0.999 at 0.047 em (0.035 before the kerning was
 // counted; kerned, 0.035 left the names 2 % narrow).
+/** The DUNGEON's name (TODO 4.86): white Beleren small caps centred in the
+ *  dark pill — the capitals 61 px tall on CLB #20 (Undercity), so 86 px
+ *  type, its lower-case letters as capitals at 0.77 of it (47 px; the arch
+ *  token's 0.78 — TOKEN_ARCH_SMALL_CAP_EM). */
+export const DUNGEON_TITLE_SIZE_PCT = 86 / 1500;
+/** The dungeon's footer (its artist, when the maker's picture is on the
+ *  map; its © slot): M15's footer size, 28.5 px at HD. */
+export const DUNGEON_FOOTER_SIZE_PCT = 0.019;
 /** The arch token's name, capital size — 90 px at HD. */
 export const TOKEN_ARCH_TITLE_SIZE_PCT = 90 / 1500;
 /** Its lower-case letters as capitals at this fraction of the capital size. */
@@ -570,6 +578,11 @@ export const RULES_SIZE_PX = {
    *  of them (56–63 in all), 61–62 px at the ladder's 0.98 em — 62, the
    *  even px over it (lib/cards/mutate.ts MUTATE.ceilingPx). */
   mutate: 62,
+  /** The DUNGEON card's room effects (TODO 4.86): one size for every room
+   *  of a card, from this ceiling down — AFR's dungeons set theirs at a
+   *  ≈ 60 px pitch (≈ 61 px type, TAFR #20–22), Undercity's fuller rooms at
+   *  ≈ 52 px; 62, the even px over AFR's (lib/cards/dungeon-layout.ts). */
+  dungeon: 62,
   /** The fit's last step: 5 pt (41.7 px) at the bake's whole px. Text that
    *  doesn't fit here clips (the box keeps `overflow: hidden`). */
   floor: 42,

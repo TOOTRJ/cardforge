@@ -101,7 +101,7 @@ describe("the Transform kind (TODO 5.1a)", () => {
       expect(frameKindGateError(back, cardFieldsFace({ card_type: "land", title: "Cooking Campsite" })), back).not.toBeNull();
     }
     for (const front of FRONTS) {
-      for (const kind of CARD_KIND_VALUES) expect(templateRefusesKind(front, kind), `${front}/${kind}`).toBe(kind === "emblem" || kind === "prepare" || kind === "omen" || kind === "room" || kind === "leveler" || kind === "prototype");
+      for (const kind of CARD_KIND_VALUES) expect(templateRefusesKind(front, kind), `${front}/${kind}`).toBe(kind === "emblem" || kind === "dungeon" || kind === "prepare" || kind === "omen" || kind === "room" || kind === "leveler" || kind === "prototype");
       expect(frameKindGateError(front, cardFieldsFace({ card_type: "creature", title: "Delver of Secrets" })), front).toBeNull();
     }
     // A patch that moves a stored card onto a back body is refused; one

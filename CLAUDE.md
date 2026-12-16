@@ -1020,6 +1020,23 @@ Rules and gotchas:
   of the AI's design types AND its output enum (`designedCardsSchema`: a
   fill may only PIN one); the lint errors on an emblem's cost or colour.
   An emblem names no rarity on its card page (`cardTypeHasRarity`).
+- Dungeons (TODO 4.86, migration 0220): `card_type` 'dungeon' and the
+  `dungeon` kind (its own chip, exclusive: the `dungeon` frame alone, both
+  ways), saved like an emblem (`withEmblemShape`: colourless, no cost,
+  supertype or stats; common, chips hidden; no rarity named). Its ROOMS are
+  the one `rules_text` in Oracle's shape — `Name — effect (Leads to: A, B)`,
+  one line per room, the last with no "Leads to" (no `face_content`) — read
+  ONLY through `lib/cards/dungeon.ts` (`dungeonMap`: levels, the stretched
+  room, spans, doors and the typed problems; the caps 4 a level / 12 rooms /
+  8 levels and the 2-cell door rule, measured). Both renderers only draw
+  `lib/cards/dungeon-layout.ts` (one size for every room, the walls ONE
+  inline SVG, `lib/cards/dungeon-art.ts`) through the station's contract. The
+  stone is FRAME data, `frame_style.dungeonTone` (stone c, slate u, moss g,
+  amethyst b: the master, its floor and the `frame_reviews` tick —
+  `dungeonMasterKey` / `dungeonGateColors`), never the card's colour.
+  `buildTypeLine` says "Dungeon"; the card prints no type line. No AI on a
+  dungeon (Q10); decks are PR 5 (beside the tokens). `docs/FRAMES.md` "The
+  dungeon card".
 - Art windows (TODO 7.6, layout v35): every art slot covers its master's
   see-through window with 0.05 % to spare and every translucent part the art
   shows through (`lib/frames/art-window.ts`; CI checks every template ×

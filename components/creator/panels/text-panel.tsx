@@ -37,6 +37,9 @@ import { FlavorMarkupField } from "@/components/creator/markup-fields";
 import { parseSubtypes } from "@/lib/creator/card-fields";
 import type { RulesAlign } from "@/types/card";
 import { FLAVOR_MARKUP_HINT } from "@/lib/cards/flavor-markup";
+import { useMemo } from "react";
+import { dungeonProblemMessage } from "@/lib/cards/dungeon";
+import { DUNGEON_RULES_HELP, DUNGEON_RULES_PLACEHOLDER, DUNGEON_TOO_MUCH_TEXT, dungeonNotesOf } from "@/lib/creator/dungeon-notes";
 
 /** Said on the Text step when the frame is textless (FrameProfile.textless,
  *  TODO 3.24): the card keeps its text and prints it on any other frame. */
@@ -105,6 +108,11 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
   // first line the band's Mutate line — with the Mutate cost control and the
   // reminder tick above it (views of that line) and a note when a part cuts.
   const mutate = Boolean(profile.mutate) && !textless;
+  // The dungeon (TODO 4.86): its rules text is its rooms — the field's
+  // helper shows the format, the map's problems and a "too much text" note
+  // sit under it (PR 2's room editor will be a view of the same text). No
+  // flavour text: a dungeon prints none.
+  const dungeon = Boolean(profile.dungeon);
   // The words row (TODO 6.2): the card's "this …" from its type and subtypes.
   const cardType = useWatch({ control, name: "card_type" });
   const subtypesText = useWatch({ control, name: "subtypes_text" });
@@ -135,7 +143,7 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
         kind="control"
         label="Rules text"
         error={fieldState.error?.message}
-        helper={RULES_TEXT_HELP}
+        helper={dungeon ? DUNGEON_RULES_HELP : RULES_TEXT_HELP}
       >
         {(aria) => (
           <div className="flex flex-col gap-2">
@@ -156,11 +164,12 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
               aria-label={faceLabel ? `${faceLabel} rules text` : "Rules text"}
               aria-describedby={aria["aria-describedby"]}
               aria-invalid={Boolean(fieldState.error)}
-              placeholder="Add text and rules here."
+              placeholder={dungeon ? DUNGEON_RULES_PLACEHOLDER : "Add text and rules here."}
               rows={6}
               className={textareaClass(Boolean(fieldState.error))}
             />
             {mutate ? <MutateCutNoteLine /> : null}
+            {dungeon ? <DungeonNotesLines /> : null}
           </div>
         )}
       </FieldGroup>
@@ -168,6 +177,7 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
 
       <RulesAlignChoice />
 
+      {dungeon ? null : (
       <FlavorMarkupField
         label="Flavor text"
         error={errors.flavor_text?.message}
@@ -177,7 +187,42 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
         rows={3}
         className={textareaClass(Boolean(errors.flavor_text))}
       />
+      )}
     </>
+  );
+}
+
+/** The dungeon's notes under its rules field (TODO 4.86): what keeps the map
+ *  from being saved, each in the maker's words, and "too much text" past
+ *  the smallest size — read from the one layout (lib/creator/
+ *  dungeon-notes.ts). Notes, never alerts: a blocked save says the first
+ *  one as the field's error. */
+export function DungeonNotesLines() {
+  const { control } = useFormContext<FormValues>();
+  const [rulesText, title, frameStyle, artUrl] = useWatch({ control, name: ["rules_text", "title", "frame_style", "art_url"] });
+  const key = JSON.stringify([rulesText, title, frameStyle?.selfName, Boolean(artUrl)]);
+  const notes = useMemo(
+    () => dungeonNotesOf({ rulesText, title, artUrl: artUrl || null, frameStyle: frameStyle ?? null }),
+    // (The values by their JSON: the watched objects are new every render.)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key],
+  );
+  if (notes.problems.length === 0 && !notes.cut) return null;
+  return (
+    <div className="flex flex-col gap-1" data-testid="dungeon-notes">
+      {notes.problems.length > 0 ? (
+        <ul className="list-disc pl-5 text-xs leading-5 text-muted" data-testid="dungeon-problems">
+          {notes.problems.map((problem, i) => (
+            <li key={i}>{dungeonProblemMessage(problem)}</li>
+          ))}
+        </ul>
+      ) : null}
+      {notes.cut ? (
+        <p className="text-xs text-danger" data-testid="dungeon-too-much-text">
+          {DUNGEON_TOO_MUCH_TEXT}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

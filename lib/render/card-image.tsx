@@ -23,6 +23,7 @@ import type { CardCorners } from "@/lib/cards/output-corners";
 import { foilMaskSource, imageNaturalSize, resolveRenderableImage } from "@/lib/render/art-source";
 import { cardStation } from "@/lib/cards/station-layout";
 import { cardClassCase } from "@/lib/cards/class-layout";
+import { cardDungeon, dungeonFloorPath } from "@/lib/cards/dungeon-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
 import { cardMutate } from "@/lib/cards/mutate-layout";
 import { cardPrototype, cardPrototypeLayout, prototypeBoxRulesText, prototypeCostPiecePath } from "@/lib/cards/prototype-layout";
@@ -565,7 +566,9 @@ function CardImage({
   // the full-art token's textless height keeps its type line (4.48,
   // FrameProfile.textlessTypeLine).
   const textless = Boolean(layout.textless);
-  const hidesTypeLine = textless && !layout.textlessTypeLine;
+  // …and a DUNGEON prints none at all (TODO 4.86: the word "Dungeon" is
+  // never printed; its data still says it — buildTypeLine).
+  const hidesTypeLine = (textless && !layout.textlessTypeLine) || Boolean(layout.dungeon);
   const finish = card.frameStyle?.finish ?? "regular";
   const isFoil = finish === "foil";
   const isEtched = finish === "etched";
@@ -672,7 +675,9 @@ function CardImage({
   const footerInkResolved = layout.footer ? footerInk(layout.footer, masterKey, layout) : null;
   // The artist line, or null: a footer that omits the credit of a card with
   // no artist (TextSlot.noArtist, the 1993 frame) draws no footer line.
-  const footerArtist = footerArtistLine(layout.footer, card.artistCredit);
+  // (A dungeon credits the maker's own picture only — TODO 4.86, Q6: its
+  // stone floor is the frame's.)
+  const footerArtist = footerArtistLine(layout.footer, layout.dungeon && !card.artUrl ? null : card.artistCredit);
   // …and the name's and type line's (the text spans only, not the pips or
   // the set symbol) — the preview's bandTextStyle() twins.
   const titleInk = bakeBandTextStyle(bandTextStyle(layout.title, masterKey), width);
@@ -950,6 +955,7 @@ function CardImage({
     !layout.classText &&
     !layout.levels &&
     !layout.mutate &&
+    !layout.dungeon &&
     !(layout.loyaltyRows && loyaltyAbilities.length > 0);
   // The station frame's tiers (TODO 4.27a; lib/cards/station-layout.ts): the
   // whole text box laid out once — bands, badges, plate, every band's lines
@@ -973,8 +979,17 @@ function CardImage({
   // the box, one size, the box's lines out of the drawn plate and arch.
   const mutateCard = textless || stationCard || classCase ? null : cardMutate(layout, card, drawnStats);
   const prototypeBand = textless || stationCard || classCase || mutateCard ? null : cardPrototype(layout, card, masterKey);
+  // …or the DUNGEON's map (TODO 4.86; lib/cards/dungeon-layout.ts): its
+  // walls, doorways and arrows ONE frame piece (our own inline SVG), each
+  // room's name ink set by the stat fit, each effect a rules box — the
+  // preview's twin.
+  const dungeonCard = textless || stationCard || classCase || mutateCard || prototypeBand ? null : cardDungeon(layout, card, masterKey);
   const station =
-    stationCard ?? (classCase ? { drawing: classCase.drawing } : null) ?? mutateCard ?? (prototypeBand ? { drawing: prototypeBand.drawing } : null);
+    stationCard ??
+    (classCase ? { drawing: classCase.drawing } : null) ??
+    mutateCard ??
+    (prototypeBand ? { drawing: prototypeBand.drawing } : null) ??
+    (dungeonCard ? { drawing: dungeonCard.drawing } : null);
   // (A piece with a bucket `path` — the prototype's cost box — draws its
   // preloaded data URL; one that isn't warmed is left out.)
   const stationPieces = (station?.drawing.pieces ?? []).flatMap((piece) => {
@@ -1012,6 +1027,9 @@ function CardImage({
   const underArtRect = artLayers.under;
   const artSlot = artLayers.slot;
   const artW = Math.round((artSlot.widthPct / 100) * width);
+  // The dungeon's floor when the card has no picture (TODO 4.86).
+  const dungeonFloor = card.artUrl ? null : dungeonFloorPath(layout, masterKey);
+  const dungeonFloorHref = dungeonFloor ? getFrameOverlayDataUrl(dungeonFloor) : null;
   const artH = Math.round((artSlot.heightPct / 100) * height);
 
   // Split's right-half art (back-face art in the second art window).
@@ -1144,6 +1162,12 @@ function CardImage({
               }}
             />
           )
+        ) : dungeonFloorHref ? (
+          // The dungeon's stone floor (TODO 4.86, decision Q6): the art
+          // slot's default — a frames-bucket bitmap the slot's own size,
+          // preloaded (frameAssetPathsFor) — the preview's twin.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={dungeonFloorHref} width={artW} height={artH} alt="" style={{ width: "100%", height: "100%", objectFit: "fill" }} />
         ) : (
           <div
             style={{
@@ -5230,6 +5254,12 @@ export function frameAssetPathsFor(source: CardPreviewData): string[] {
       ),
     ),
   );
+  // The dungeon's stone floor (TODO 4.86) — the art slot's default, read
+  // synchronously, only on a dungeon with no picture of its maker's.
+  if (layout.dungeon && !card.artUrl) {
+    const floor = dungeonFloorPath(layout, frameMasterKey(layout, card.colorIdentity as ColorIdentity[] | undefined, card, card.frameStyle));
+    if (floor) paths.push(floor);
+  }
   // A symbol style's own pip IMAGES (TODO 4.10c: the 1993 frame's five
   // colour symbols) — ManaGem reads them synchronously, so every one the
   // card's text names is warmed: its cost, its rules text, its second

@@ -101,6 +101,8 @@ import {
   TITLE_SIZE_PCT,
   TOKEN_ARCH_SMALL_CAP_EM,
   TOKEN_ARCH_TITLE_SIZE_PCT,
+  DUNGEON_FOOTER_SIZE_PCT,
+  DUNGEON_TITLE_SIZE_PCT,
   TOKEN_ARCH_TITLE_TRACKING_EM,
   ALPHA_ARTIST_SIZE_PCT,
   ALPHA_COPYRIGHT_SIZE_PCT,
@@ -990,6 +992,20 @@ export type FrameProfile = {
    *  CLASS_LAYOUT's (measured on the prints); the profile holds the ink.
    *  Code-owned: not in the override schema. */
   classText?: { sections: "levels" | "solve"; textColorHex: string };
+  /** The DUNGEON card's map (TODO 4.86; lib/cards/dungeon.ts is the text's
+   *  grammar and the map, lib/cards/dungeon-layout.ts its layout): the
+   *  whole window is a map of rooms laid out from the rules text — each
+   *  room's name (the display face) and effect (the ONE rules layout, one
+   *  size for every room) between walls, doorways and ▽ arrows the layout
+   *  draws as ONE inline SVG (lib/cards/dungeon-art.ts). A frame that
+   *  declares it sets ALL its rules text there — both renderers only draw,
+   *  through the station's drawing contract — and with no picture of the
+   *  maker's own paints its stone FLOOR in the art slot: the bucket bitmap
+   *  `floorPathTemplate` with `{key}` the master's (the tone's,
+   *  FrameStyle.dungeonTone). Such a frame has no `pt` slot, prints no type
+   *  line and offers no text alignment. Code-owned: not in the override
+   *  schema. */
+  dungeon?: { textColorHex: string; floorPathTemplate: string };
   /** The LEVELER frame's text box (TODO 4.5e; lib/cards/leveler-layout.ts):
    *  three FIXED bands the master paints — the top band, then two LEVEL
    *  bands, each with its "LEVEL N-M" arrow and a P/T plate (print's rule:
@@ -2968,6 +2984,112 @@ const EMBLEM: FrameProfile = {
   // line sits at 1995–2030 px); the brand mark keeps its default place,
   // bottom right in the same border.
   footer: M15.footer,
+};
+
+// ---------------------------------------------------------------------------
+// The DUNGEON — TODO 4.86 (owner decisions 2026-12-16, Q1–Q12): AFR's
+// dungeons (TAFR #20–22, 2021) and CLB's Undercity (TCLB #20, 2022). The
+// whole card is a map: a stone surround in one of print's four tones
+// (FrameStyle.dungeonTone: the masters dungeon/<c u g b>, Card Conjurer's
+// dungeon pack toned onto the prints — scripts/build-dungeon-frames.mjs), a
+// dark title pill with the name in white small caps, and under it a 16 × 19
+// grid of 80 px cells (110–1390 × 289–1809, the masters' window) holding the
+// rooms, laid out from the rules text (lib/cards/dungeon-layout.ts). No type
+// line, cost, set symbol, P/T or rarity is printed.
+// ---------------------------------------------------------------------------
+
+/** The map's art slot: the masters' window (110–1390 × 289–1809, Card
+ *  Conjurer's interior — the grid's) with 2 px to spare each side (TODO
+ *  7.6: a slot covers its window), on even px: 108–1392 × 287–1811. The
+ *  stone floor (FrameProfile.dungeon.floorPathTemplate) is drawn here, the
+ *  same size, when the card has no picture. */
+export const DUNGEON_ART_SLOT_PX = { x0: 108, y0: 287, x1: 1392, y1: 1811 } as const;
+/** The dark title pill (Card Conjurer's frame.svg: 78–1422 × 89–233). */
+export const DUNGEON_PILL_PX = { x0: 78, y0: 89, x1: 1422, y1: 233 } as const;
+const DUNGEON_INK = "#111111";
+const DUNGEON_PROFILE: FrameProfile = {
+  label: "Dungeon",
+  // A dungeon has no cost, P/T, set symbol or rarity (CR 202.1b, 309).
+  hideCost: true,
+  noSetSymbol: true,
+  rulesAlignSwitch: false,
+  artSlot: {
+    leftPct: (DUNGEON_ART_SLOT_PX.x0 / 1500) * 100,
+    topPct: (DUNGEON_ART_SLOT_PX.y0 / 2100) * 100,
+    widthPct: ((DUNGEON_ART_SLOT_PX.x1 - DUNGEON_ART_SLOT_PX.x0) / 1500) * 100,
+    heightPct: ((DUNGEON_ART_SLOT_PX.y1 - DUNGEON_ART_SLOT_PX.y0) / 2100) * 100,
+  },
+  // The art-window check's seed: a cell's middle (790, 1049 px) — the
+  // slot's centre is on the grid line at x 750, where the master's window
+  // is the grid's translucent ink, not clear.
+  artWindowSeed: { leftPct: (790 / 1500) * 100, topPct: (1049 / 2100) * 100 },
+  // The name, white Beleren small caps (TextSlot.smallCaps: capitals at
+  // 86 px, the lower-case letters at 0.77 of them — CLB #20's 61 / 47 px),
+  // centred in the pill (its rounded ends 28 px in) on print's baseline
+  // (191 px on CLB #20; the band rule centres the line in the pill and
+  // `dy` puts it there).
+  title: {
+    rect: {
+      leftPct: ((DUNGEON_PILL_PX.x0 + 34) / 1500) * 100,
+      topPct: (DUNGEON_PILL_PX.y0 / 2100) * 100,
+      widthPct: ((DUNGEON_PILL_PX.x1 - DUNGEON_PILL_PX.x0 - 68) / 1500) * 100,
+      heightPct: ((DUNGEON_PILL_PX.y1 - DUNGEON_PILL_PX.y0) / 2100) * 100,
+    },
+    sizePct: DUNGEON_TITLE_SIZE_PCT,
+    fit: "measured",
+    colorHex: "#ffffff",
+    weight: 600,
+    align: "center",
+    font: "display",
+    letterSpacingEm: TOKEN_ARCH_TITLE_TRACKING_EM,
+    smallCaps: 0.77,
+  },
+  // No type line is printed (Tabak: the word "Dungeon" never appears): the
+  // renderers hide the band on a dungeon (hidesTypeLine), so this draws
+  // nothing — its rect the stone under the map (1840–1894 px), where the
+  // parity suite's "type" region finds the frame alone.
+  type: {
+    rect: { topPct: (1840 / 2100) * 100, leftPct: 8.54, widthPct: 82.92, heightPct: (54 / 2100) * 100 },
+    sizePct: TYPE_SIZE_PCT,
+    colorHex: DUNGEON_INK,
+    weight: 600,
+    font: "display",
+  },
+  // The rooms' text: the map's layout sets every room's effect through the
+  // ONE rules layout from this ceiling down (RULES_SIZE_PX.dungeon); the slot
+  // itself draws nothing (FrameProfile.dungeon).
+  rules: {
+    rect: { leftPct: (110 / 1500) * 100, topPct: (289 / 2100) * 100, widthPct: (1280 / 1500) * 100, heightPct: (1520 / 2100) * 100 },
+    sizePct: rulesPxToPct(RULES_SIZE_PX.dungeon),
+    colorHex: DUNGEON_INK,
+    font: "body",
+  },
+  dungeon: { textColorHex: DUNGEON_INK, floorPathTemplate: "/frames/dungeon/floor/{key}.png" },
+  // The artist — only of the maker's own picture (decision Q6: print's
+  // maps credit no one): white in the black border under the stone, at the
+  // left where print's collector line starts ("021 T" at 92 px); no line
+  // without an artist. The © slot at the right, where print's "™ & ©"
+  // line ends (1404 px): the pipglyph.com mark, a clean download's footer
+  // text.
+  footer: {
+    // (Its band centred 10 px above M15's, so the line sits on the © slot's
+    // baseline.)
+    rect: { topPct: 94.1, leftPct: (92 / 1500) * 100, widthPct: 52, heightPct: 3.2 },
+    sizePct: DUNGEON_FOOTER_SIZE_PCT,
+    colorHex: INK_LIGHT,
+    letterSpacingEm: 0.04,
+    font: "display",
+    noArtist: "omit",
+  },
+  copyrightSlot: {
+    centerPct: 75,
+    endPct: (1404 / 1500) * 100,
+    baselinePct: (2014 / 2100) * 100,
+    sizePct: DUNGEON_FOOTER_SIZE_PCT,
+    font: "display",
+    colorHex: INK_LIGHT,
+    maxWidthPct: 0.4,
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -11834,6 +11956,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // The Room (TODO 4.27): its own derivation of the split masters, each
   // door in its own colour past the gutter's seam.
   room: { ...ROOM, partColorSeam: ROOM_PART_SEAM },
+  dungeon: DUNGEON_PROFILE,
   // The Class and Case frames (TODO 4.5e): the collector line on M15's rows
   // (every BLB / BLC / MKM / TMT print sets it there: line 1 ink 1965–1988,
   // line 2 1999–2027, from x 97–99), opt-in per card. No crown (no legendary

@@ -417,7 +417,13 @@ async function createCard(
       data.frame_style?.template,
       frameGateColors(
         data.frame_style?.template,
-        { partColor: data.frame_style?.partColor ?? true, firstPartColor: data.frame_style?.firstPartColor, plainLandMaster: data.frame_style?.plainLandMaster },
+        {
+          partColor: data.frame_style?.partColor ?? true,
+          firstPartColor: data.frame_style?.firstPartColor,
+          plainLandMaster: data.frame_style?.plainLandMaster,
+          // A dungeon (TODO 4.86) is gated in its stone's tone.
+          dungeonTone: data.frame_style?.dungeonTone,
+        },
         data.color_identity,
       ),
       await verifiedKeysOf(),
@@ -1049,11 +1055,19 @@ async function updateCard(
     // where the flip changes the colour the frame draws in (the first
     // part's own, or the card's): gated in the colour it will draw, as a
     // frame change is — a flip that draws the same masters stays editable.
-    const storedStyle = (existing.frame_style ?? {}) as { partColor?: boolean; firstPartColor?: ColorIdentity[]; plainLandMaster?: true };
+    const storedStyle = (existing.frame_style ?? {}) as {
+      partColor?: boolean;
+      firstPartColor?: ColorIdentity[];
+      plainLandMaster?: true;
+      dungeonTone?: "stone" | "slate" | "moss" | "amethyst";
+    };
     const nextPartColor = data.frame_anatomy?.partColor ?? storedStyle.partColor;
+    // A dungeon's stone (TODO 4.86): an edit may pick another tone — gated
+    // in the tone it will draw, as a colour change is.
+    const nextDungeonTone = data.frame_anatomy?.dungeonTone ?? storedStyle.dungeonTone;
     const gateColorsAfter = frameGateColors(
       nextTemplate ?? existingTemplate,
-      { partColor: nextPartColor, firstPartColor: storedStyle.firstPartColor, plainLandMaster: storedStyle.plainLandMaster },
+      { partColor: nextPartColor, firstPartColor: storedStyle.firstPartColor, plainLandMaster: storedStyle.plainLandMaster, dungeonTone: nextDungeonTone },
       data.color_identity ?? existing.color_identity,
     );
     const gateColorsBefore = frameGateColors(existingTemplate, storedStyle, existing.color_identity);
@@ -1080,7 +1094,10 @@ async function updateCard(
       wasArtifact &&
       !isArtifactFrameType(typeAfter) &&
       lilacReviewKey(nextTemplate ?? existingTemplate, pickFrameColorKey(gateColorsAfter), typeAfter) !== null;
-    if (templateChanged || colorChanged || partSwitchMovesFrame || becomesArtifact || becomesLilac) {
+    const toneMovesFrame =
+      data.frame_anatomy?.dungeonTone !== undefined &&
+      JSON.stringify(gateColorsAfter ?? []) !== JSON.stringify(gateColorsBefore ?? []);
+    if (templateChanged || colorChanged || partSwitchMovesFrame || becomesArtifact || becomesLilac || toneMovesFrame) {
       const gateError = frameGateError(nextTemplate ?? existingTemplate, gateColorsAfter, await verifiedKeysOf(), typeAfter);
       if (gateError) {
         if (!(await previewAllowed())) {

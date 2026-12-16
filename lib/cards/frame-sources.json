@@ -2785,6 +2785,79 @@
       "each tint's arch toned onto its pinline's print colour as the file loads (DBL_PRINT_TONES.stamp: the pixels where the piece differs from the spell piece); the glow, the capture and the cut as the spell notch's"
     ]
   },
+  "dungeon": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-dungeon-frames.mjs",
+    "derivedFrom": "Card Conjurer's dungeon pack (packDungeon.js: img/frames/dungeon/regular/b.png — its neutral dress, the same for every tone — and floor.png), the stone (frame.svg's region) toned onto each tone's print and the grid's darkness onto print's (scripts/lib/dungeon-2021.mjs); the floors the pack's floor cut to the art slot and toned onto each print's floor",
+    "output": "masters 1500x2100 with the card corners; floors 1284x1524 opaque; webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "tones": {
+        "c": "stone",
+        "u": "slate",
+        "g": "moss",
+        "b": "amethyst"
+      },
+      "stone": "× a per-channel gain down the card through 74 / 251 / 400 / 800 / 1200 / 1600 / 1740 / 1875 px (print's median ÷ the pack's; scripts/lib/dungeon-2021.mjs STONE_ANCHORS), weighted by frame.svg's alpha",
+      "grid": "the window (110–1390 × 289–1809) alpha × {\"c\":0.55,\"u\":0.6,\"g\":1.2,\"b\":0.55}",
+      "floor": "floor.png cut to 108–1392 × 287–1811 × {\"c\":[1.027,0.989,0.973],\"u\":[0.962,0.951,0.94],\"g\":[1,0.973,1.038],\"b\":[0.989,0.956,0.973]}"
+    },
+    "colors": {
+      "c": [
+        "cc:img/frames/dungeon/regular/b.png@658369bfd19e (stone)"
+      ],
+      "floor/c": [
+        "cc:img/frames/dungeon/regular/floor.png@5e6a88197af5 (stone)"
+      ],
+      "u": [
+        "cc:img/frames/dungeon/regular/b.png@658369bfd19e (slate)"
+      ],
+      "floor/u": [
+        "cc:img/frames/dungeon/regular/floor.png@5e6a88197af5 (slate)"
+      ],
+      "g": [
+        "cc:img/frames/dungeon/regular/b.png@658369bfd19e (moss)"
+      ],
+      "floor/g": [
+        "cc:img/frames/dungeon/regular/floor.png@5e6a88197af5 (moss)"
+      ],
+      "b": [
+        "cc:img/frames/dungeon/regular/b.png@658369bfd19e (amethyst)"
+      ],
+      "floor/b": [
+        "cc:img/frames/dungeon/regular/floor.png@5e6a88197af5 (amethyst)"
+      ]
+    },
+    "changedPixels": {
+      "c": {
+        "stone": 291557,
+        "grid": 824876
+      },
+      "u": {
+        "stone": 291557,
+        "grid": 824876
+      },
+      "g": {
+        "stone": 291557,
+        "grid": 777260
+      },
+      "b": {
+        "stone": 291557,
+        "grid": 824876
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/dungeon/regular/b.png",
+      "cc:img/frames/dungeon/regular/floor.png",
+      "cc:img/frames/dungeon/regular/frame.svg"
+    ],
+    "notes": [
+      "TODO 4.86: the dungeon card (AFR 2021, CLB 2022): one frame in print's four stones; the tone is FrameStyle.dungeonTone, its key the master's (stone c, slate u, moss g, amethyst b)",
+      "the walls, doorways and ▽ arrows are PipGlyph's own inline SVG (lib/cards/dungeon-art.ts), never a bucket object",
+      "no w / r / m master: a dungeon is colourless and its tone picks the master"
+    ]
+  },
   "emblem": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

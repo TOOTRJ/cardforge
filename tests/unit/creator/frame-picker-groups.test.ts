@@ -329,6 +329,11 @@ const STATION_DRESSES: readonly string[] = [
   // Prepare's; pinned in tests/unit/creator/room-kind.test.ts and
   // tests/unit/scryfall/room-imports.test.ts.
   "room",
+  // …and the dungeon frame AND kind (TODO 4.86): a new template and a new
+  // kind, each the other's alone — every row naming either dropped, as the
+  // Room's; pinned in tests/unit/creator/dungeon-kind.test.ts (no import
+  // lands there before PR 3).
+  "dungeon",
   // …and the leveler frame AND kind (TODO 4.5e): a new template and a new
   // kind, each the other's alone — every row naming either dropped, as the
   // Room's; pinned in tests/unit/cards/leveler.test.ts and

@@ -163,10 +163,12 @@ describe("the footer — the printed credit, one line with the P/T", () => {
     expect(new Set(["w", "u", "b", "r", "g", "c", "m"].map((k) => footerInk(land.footer!, k).colorHex))).toEqual(new Set(["#b0b4b4"]));
   });
 
-  it("`noArtist: \"omit\"` is the 1993 pair's alone, and only on a footer whose custom text has its own slot", () => {
+  it("`noArtist: \"omit\"` is the 1993 pair's and the dungeon's alone, and only on a footer whose custom text has its own slot", () => {
+    // (The dungeon, TODO 4.86: print's maps credit no one; its artist line
+    // is the maker's own picture's — decision Q6.)
     for (const t of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(t);
-      expect(p.footer?.noArtist, t).toBe(t === "agclassic" || t === "alphaland" ? "omit" : undefined);
+      expect(p.footer?.noArtist, t).toBe(t === "agclassic" || t === "alphaland" || t === "dungeon" ? "omit" : undefined);
       // A footer that carried a clean download's text at its end would
       // lose it with the line.
       if (p.footer?.noArtist) expect(p.copyrightSlot, t).toBeDefined();
@@ -247,10 +249,11 @@ describe("the © slot — the black border under the frame", () => {
   it("`endPct` is the 1993 pair's and the landscape pair's turned slot (layout v77): the 1997 slot stays centred, the 2003 slot starts at its left end", () => {
     // (…and the Room's, TODO 4.27: the landscape pair's turned slot — and
     // the futureshifted frame's, set against the P/T plate on the right as
-    // its artist line is, TODO 4.15.)
+    // its artist line is, TODO 4.15 — and the dungeon's, TODO 4.86: the
+    // black border's right end, where print's "™ & ©" line ends.)
     for (const t of FRAME_TEMPLATE_VALUES) {
       const slot = getFrameProfile(t).copyrightSlot;
-      if (slot) expect(slot.endPct !== undefined, t).toBe(["agclassic", "alphaland", "split", "fuse", "battle", "room", "future", "futureland", "futuretextless", "futurereprint", "futurelandreprint"].includes(t));
+      if (slot) expect(slot.endPct !== undefined, t).toBe(["agclassic", "alphaland", "split", "fuse", "battle", "room", "future", "futureland", "futuretextless", "futurereprint", "futurelandreprint", "dungeon"].includes(t));
     }
   });
 });

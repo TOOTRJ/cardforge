@@ -103,6 +103,7 @@ import {
 import { dfcIconGlyph, type DfcIconRole } from "@/lib/cards/dfc-icons";
 import { isCardBorderColor, profileBorderColors, profileDrawsBorder, type CardBorderColor } from "@/lib/cards/card-border";
 import { wantsListStamp } from "@/lib/cards/list-stamp";
+import { DEFAULT_DUNGEON_TONE, isDungeonTone } from "@/lib/cards/dungeon";
 import { importedWhiteDrawn } from "@/lib/cards/white-border";
 
 /** The transform family a card wears when it names none (lib/cards/dfc.ts
@@ -177,7 +178,7 @@ export function frameStyleWithPick<T extends object>(style: T, key: ImplicitAnat
  *  do: the save's normalisation, a remix, an import). …and the plain-land
  *  stand-in (TODO 4.11: FrameStyle.plainLandMaster — frame data, not a
  *  switch, riding the same way). */
-export type FrameAnatomyStyle = Pick<FrameStyle, FrameAnatomyKey | "firstPartColor" | "plainLandMaster">;
+export type FrameAnatomyStyle = Pick<FrameStyle, FrameAnatomyKey | "firstPartColor" | "plainLandMaster" | "dungeonTone">;
 
 const COLOR_WORDS: ReadonlySet<string> = new Set(["white", "blue", "black", "red", "green", "colorless", "multicolor"]);
 
@@ -508,6 +509,14 @@ export function normalizeAnatomy<T extends FrameAnatomyStyle>(
     out = { ...out };
     delete out.plainLandMaster;
   }
+  // The dungeon's stone (TODO 4.86, decision Q5) only on a frame that
+  // draws the map (FrameProfile.dungeon), and only a tone other than stone
+  // (absent IS stone: the form's "stone" — and anything that is no tone —
+  // is never stored).
+  if ("dungeonTone" in out && (!profile.dungeon || !isDungeonTone(out.dungeonTone) || out.dungeonTone === DEFAULT_DUNGEON_TONE)) {
+    out = { ...out };
+    delete out.dungeonTone;
+  }
   // A stamp naming the other shape on a frame that draws only its own (a
   // triangle printing on a borderless frame, owner Round 70): "none".
   if ("stamp" in out) {
@@ -575,6 +584,7 @@ export function storedAnatomyOf(frameStyle: unknown): FrameAnatomyStyle {
   if (stored.listStamp === true) out.listStamp = true;
   if (isPartColorList(stored.firstPartColor)) out.firstPartColor = [...stored.firstPartColor];
   if (stored.plainLandMaster === true) out.plainLandMaster = true;
+  if (isDungeonTone(stored.dungeonTone) && stored.dungeonTone !== DEFAULT_DUNGEON_TONE) out.dungeonTone = stored.dungeonTone;
   return out;
 }
 
@@ -1292,6 +1302,11 @@ export type FrameAnatomyPatch = {
    *  one off (the stored key is `true` or absent); the save drops it on a
    *  frame that declares none. */
   listStamp?: boolean;
+  /** The dungeon's stone (TODO 4.86): a tone sets it, "stone" takes a
+   *  stored one off (the stored key is another tone or absent); the save
+   *  drops it on any frame but the dungeon's. The new tone's verification
+   *  is the card action's gate (frameGateColors). */
+  dungeonTone?: "stone" | "slate" | "moss" | "amethyst";
   /** The colour pair a stored multicolour card is given when its owner
    *  switches the two-colour frame on — pre-filled from the cost in the
    *  editor, confirmed by the owner. */
@@ -1344,6 +1359,10 @@ export function applyFrameAnatomyPatch(
   else if (patch.border === "black") delete merged.border;
   if (patch.listStamp === true) merged.listStamp = true;
   else if (patch.listStamp === false) delete merged.listStamp;
+  if (isDungeonTone(patch.dungeonTone)) {
+    if (patch.dungeonTone === DEFAULT_DUNGEON_TONE) delete merged.dungeonTone;
+    else merged.dungeonTone = patch.dungeonTone;
+  }
   // CARDNAME / `~` (TODO 6.2): "name" takes migration 0142's flag off.
   if (patch.selfName === "name") delete merged.selfName;
   // Italic text: "italic" takes migration 0219's flag off.

@@ -5084,6 +5084,118 @@
       "width": 200,
       "height": 103
     },
+    "dungeon/b.png": {
+      "hash": "95288e09ee26",
+      "sha256": "95288e09ee26fffd7b95b54da14cfee2d2668267e6276a1e0f1cca385d4942b0",
+      "bytes": 920227,
+      "width": 1500,
+      "height": 2100
+    },
+    "dungeon/b.webp": {
+      "hash": "e5f24d7e5b39",
+      "sha256": "e5f24d7e5b39555beb8b1533e7a7545e385e66d9c72bd4a6bb0de0f9e916a34e",
+      "bytes": 100690,
+      "width": 1500,
+      "height": 2100
+    },
+    "dungeon/c.png": {
+      "hash": "e597a5c2a573",
+      "sha256": "e597a5c2a573cb49612b2ece7254e37dc29a86bc890d954687d8a6514a7d0d67",
+      "bytes": 952413,
+      "width": 1500,
+      "height": 2100
+    },
+    "dungeon/c.webp": {
+      "hash": "2c9c177374a9",
+      "sha256": "2c9c177374a9846d448fea6d4ed897e3858eee07d6bc3b1e1b73fd3b00888a81",
+      "bytes": 107316,
+      "width": 1500,
+      "height": 2100
+    },
+    "dungeon/floor/b.png": {
+      "hash": "8ed56058e871",
+      "sha256": "8ed56058e8719b73307a31e9f8c5dd8d7ae44af180d596f36d603017510637f7",
+      "bytes": 1351678,
+      "width": 1284,
+      "height": 1524
+    },
+    "dungeon/floor/b.webp": {
+      "hash": "a9e8f03c0f09",
+      "sha256": "a9e8f03c0f092870e76f9db7974eb220a3260154eadcbb189f77840bac200f7b",
+      "bytes": 207706,
+      "width": 1284,
+      "height": 1524
+    },
+    "dungeon/floor/c.png": {
+      "hash": "7699d0e89c7d",
+      "sha256": "7699d0e89c7dd13ac209fc4019c8bde7cc88e568619ea1196aac59387f787071",
+      "bytes": 1351887,
+      "width": 1284,
+      "height": 1524
+    },
+    "dungeon/floor/c.webp": {
+      "hash": "ac73e17de7ec",
+      "sha256": "ac73e17de7ec17cc2cfec810c511f82f74402387dc070c17dc2756aa452a9ae7",
+      "bytes": 209954,
+      "width": 1284,
+      "height": 1524
+    },
+    "dungeon/floor/g.png": {
+      "hash": "099e11ff5356",
+      "sha256": "099e11ff53563511a24b35f652dfc58914fabe4af5023359807753eb38c3af9c",
+      "bytes": 1351986,
+      "width": 1284,
+      "height": 1524
+    },
+    "dungeon/floor/g.webp": {
+      "hash": "3272ac16f67c",
+      "sha256": "3272ac16f67c75e0e17179a9c61cce08110dcc400976bcc8d5e7bcbdcd393419",
+      "bytes": 211586,
+      "width": 1284,
+      "height": 1524
+    },
+    "dungeon/floor/u.png": {
+      "hash": "66ef9269710a",
+      "sha256": "66ef9269710addc715059210f43687b2515e095c46ac5f48678a44e1fb9c32f2",
+      "bytes": 1360319,
+      "width": 1284,
+      "height": 1524
+    },
+    "dungeon/floor/u.webp": {
+      "hash": "01090b8e8b58",
+      "sha256": "01090b8e8b58f468f484fc69fa1738973496c57f6820411a040e36cd6b9db7fd",
+      "bytes": 206522,
+      "width": 1284,
+      "height": 1524
+    },
+    "dungeon/g.png": {
+      "hash": "bbc917e0ba0e",
+      "sha256": "bbc917e0ba0e2171dda987f469a065476a3f80b7d062d39e8fca0bdd9c57bc3c",
+      "bytes": 970242,
+      "width": 1500,
+      "height": 2100
+    },
+    "dungeon/g.webp": {
+      "hash": "2c7ec6c2dd67",
+      "sha256": "2c7ec6c2dd6720dab050f8a6f609f759af24003091dc585694e49d1430d9da23",
+      "bytes": 109066,
+      "width": 1500,
+      "height": 2100
+    },
+    "dungeon/u.png": {
+      "hash": "5b1d2238c349",
+      "sha256": "5b1d2238c349f659bf295cce4f1fb0da75b06ee70e6335ebc10b16c779589814",
+      "bytes": 967869,
+      "width": 1500,
+      "height": 2100
+    },
+    "dungeon/u.webp": {
+      "hash": "12ad57babe0e",
+      "sha256": "12ad57babe0e9124f83d2e7d8146fdfcdb8f4e70772a8573ac3228751ca423e6",
+      "bytes": 107828,
+      "width": 1500,
+      "height": 2100
+    },
     "emblem/b.png": {
       "hash": "2adb45cd9c81",
       "sha256": "2adb45cd9c81e8e31e90639301fb988c029c34faf7d3a491237411d6438c2937",

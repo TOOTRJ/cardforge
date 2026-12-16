@@ -64,6 +64,13 @@ import { recordToolEvent } from "@/lib/tools/events";
 // deployments where images aren't credit-charged.
 // ---------------------------------------------------------------------------
 
+/** A fill aimed at a dungeon (TODO 4.86, Q10): its pinned card type says
+ *  so, or the frame it paints for is the dungeon's. */
+function isDungeonFill(raw: unknown, data: { art_frame?: string; layout_skin?: string; frame?: string }): boolean {
+  const locked = (raw as { locked?: { card_type?: unknown } } | null)?.locked;
+  return locked?.card_type === "dungeon" || data.art_frame === "dungeon" || data.layout_skin === "dungeon" || data.frame === "dungeon";
+}
+
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
@@ -376,6 +383,18 @@ export async function POST(request: Request) {
     );
     return NextResponse.json(
       { ok: false, error: "This generation request couldn't be read — reload the page and try again. No credits were used." },
+      { status: 400 },
+    );
+  }
+
+  // No AI on a dungeon in v1 (TODO 4.86, owner decision Q10): a fill of an
+  // open dungeon — its pinned card type, or its frame — is refused here,
+  // before the rate limit and any credit (the creator shows no AI on one;
+  // a stale or crafted request lands here). The pin's own schema drops an
+  // unknown type, so the RAW body is read.
+  if (parsed.data.kind === "card_fill" && isDungeonFill(body, parsed.data)) {
+    return NextResponse.json(
+      { ok: false, error: "The AI doesn't make dungeons yet. No credits were used." },
       { status: 400 },
     );
   }

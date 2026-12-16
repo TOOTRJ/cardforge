@@ -378,6 +378,7 @@ import { dfcAdoptionOffer } from "@/lib/cards/dfc-adopt";
 // The emblem kind (TODO 6.23): its entry values and the hidden rarity chips.
 import {
   EMBLEM_ENTRY_VALUES,
+  DUNGEON_ENTRY_VALUES,
   colorlessFrameFits,
   frameColorKeyForKind,
   isPlainSagaLook,
@@ -3459,6 +3460,16 @@ export function CardCreatorForm({
       if (kept !== title) setValue("title", kept, { shouldDirty: true });
       autoTokenTitleRef.current = null;
       for (const [field, value] of Object.entries(EMBLEM_ENTRY_VALUES)) {
+        setValue(field as keyof FormValues, (Array.isArray(value) ? [...value] : value) as never, {
+          shouldDirty: true,
+        });
+      }
+    }
+    // A dungeon (TODO 4.86) has no colour (its stone is its tone), cost,
+    // supertype, printed subtype, stats or rarity: they clear on the way in;
+    // the name, the rooms (its rules text), the art and the artist stay.
+    if (nextKind === "dungeon" && prevKind !== "dungeon") {
+      for (const [field, value] of Object.entries(DUNGEON_ENTRY_VALUES)) {
         setValue(field as keyof FormValues, (Array.isArray(value) ? [...value] : value) as never, {
           shouldDirty: true,
         });
@@ -7022,6 +7033,7 @@ export function CardCreatorForm({
                   revise={isRevise}
                   token={kind === "token"}
                   emblem={kind === "emblem"}
+                  dungeon={kind === "dungeon"}
                   layoutTypes={layoutTypeChoice}
                   nicknamePrinted={frameDrawsNickname(
                     resolveFrameProfile(normalizeFrameTemplate(watched.frame_style?.template), profileOverrides),
@@ -7073,11 +7085,16 @@ export function CardCreatorForm({
                   secondPartOnTab={partTabs}
                   backFaceOnTab={twoFaces}
                   aiSlot={
+                    // No AI on a dungeon in v1 (TODO 4.86, owner decision
+                    // Q10): the AI designs no dungeon, and its picture is
+                    // the maker's own.
+                    kind === "dungeon" ? null : (
                     <AiFillButton
                       label="Generate AI artwork and title"
                       disabled={(!userId && !guestEditing) || !aiConfigured || fillPhase !== null}
                       onClick={() => openFill(FILL_PRESETS.artAndTitle)}
                     />
+                    )
                   }
                   // The one-click move of an imported double-faced card
                   // onto the real frames (TODO 5.2, owner Q3): a stored
@@ -7219,8 +7236,9 @@ export function CardCreatorForm({
                 )}
                 <AbilitiesPanel statVis={statVis} />
                 {/* AI last — below the stats. Hidden on basic lands: the
-                    step is icon-only there. */}
-                {!landBasicKey ? (
+                    step is icon-only there — and on a dungeon (TODO 4.86,
+                    Q10: no AI in v1). */}
+                {!landBasicKey && kind !== "dungeon" ? (
                   // (The Prototype frame's rules text too since the frame's AI
                   // PR, TODO 4.7: a fill keeps the card's own Prototype line
                   // and writes the box under it — `prototype_text` — and a
