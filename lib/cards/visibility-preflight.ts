@@ -1,6 +1,7 @@
 import type { createClient } from "@/lib/supabase/server";
 import { languageForcesPrivate, type ProfanityField } from "@/lib/moderation/profanity";
 import { dfcBackArtMissing } from "@/lib/cards/dfc-gate";
+import { frontHasPicture } from "@/lib/cards/card-picture";
 import type { Visibility } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -112,7 +113,8 @@ export function storedLanguageBlocks(row: VisibilityPreflightRow, visibility: Vi
  *  would be demoted to a draft, null when it may go. Unlisted is never held
  *  back by it. */
 export function storedArtMissing(row: VisibilityPreflightRow): "front" | "back" | null {
-  if (!row.art_url) return "front";
+  // (A frame that paints its own picture — the dungeon's floor — has one.)
+  if (!frontHasPicture(row.art_url, row.frame_style?.template)) return "front";
   const back = (row.back_face ?? null) as Parameters<typeof dfcBackArtMissing>[1];
   if (dfcBackArtMissing(row.frame_style?.template ?? null, back)) return "back";
   return null;

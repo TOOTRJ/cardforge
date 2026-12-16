@@ -22,6 +22,7 @@ import { prototypeBlocked, type PrototypeRowValues } from "@/lib/creator/prototy
 import { classFrameSections } from "@/lib/cards/class-frame";
 import { classCaseBlocked } from "@/lib/creator/class-rows";
 import { dungeonSaveProblem } from "@/lib/creator/dungeon-notes";
+import { frontHasPicture } from "@/lib/cards/card-picture";
 import { z } from "zod";
 import { cardSymbolFields } from "@/lib/validation/card-glyphs";
 import { getFrameProfile } from "@/lib/cards/template-layout";
@@ -293,7 +294,7 @@ export function cardFormSchemaFor(
       // which the server never refuses for the name either.
       const sentVisibility = values.save_as_draft
         ? "private"
-        : values.visibility === "public" && !values.art_url.trim()
+        : values.visibility === "public" && !frontHasPicture(values.art_url, values.frame_style?.template)
           ? "private"
           : values.visibility;
       if (back.title.trim()) {

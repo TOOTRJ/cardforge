@@ -104,6 +104,11 @@ export function frameKindGateError(
   if (face.cardType === "emblem" && kind !== "emblem" && templateRefusesKind(resolved, "emblem")) {
     return `The ${describeFrame(resolved)} frame doesn't dress ${KIND_DEFS.emblem.label} cards — pick another frame.`;
   }
+  // …and so is a dungeon the dungeon kind on every template (TODO 4.86: it
+  // wears the dungeon frame alone).
+  if (face.cardType === "dungeon" && kind !== "dungeon" && templateRefusesKind(resolved, "dungeon")) {
+    return `The ${describeFrame(resolved)} frame doesn't dress ${KIND_DEFS.dungeon.label} cards — pick another frame.`;
+  }
   const refusedType = layoutFrameRefusedCardType(resolved, face.cardType as CardType | null | undefined);
   if (refusedType) {
     const label = KIND_DEFS[refusedType as CardKind]?.label ?? refusedType;

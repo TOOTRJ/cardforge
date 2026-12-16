@@ -485,6 +485,10 @@ import { strongLanguageSavedMessage } from "@/lib/moderation/profanity";
 import { EXACT_COPY_SAVE_REASON, EXACT_COPY_UNLISTED_MESSAGE } from "@/lib/cards/exact-copy";
 import { ExactCopyNotice } from "@/components/creator/exact-copy-notice";
 import { cardCanJoinDeck } from "@/lib/decks/deck-joinable";
+import { frontHasPicture } from "@/lib/cards/card-picture";
+import { dungeonRowTone } from "@/lib/cards/dungeon-row";
+import { DUNGEON_TONE_LABELS, dungeonToneForKey } from "@/lib/cards/dungeon";
+import { dungeonMasterKey } from "@/lib/cards/frame-color-key";
 import {
   isFramePreviewSave,
   withPreviewFramesParam,
@@ -1809,6 +1813,7 @@ export function CardCreatorForm({
   const saveNeeds = saveNeedsOf({
     title: watched.title,
     artUrl: watched.art_url,
+    template: watched.frame_style?.template,
     hasBackFace: watched.has_back_face,
     backFace: watched.back_face,
     savesAsDraft,
@@ -3229,10 +3234,14 @@ export function CardCreatorForm({
     // and said so, a moment before the import set its own colour. Short of
     // that, the form's colour as before.
     const importKey = importColors ? frameColorKeyForKind(kind, importFrameColorKey(patch.template, importColors)) : null;
+    // (A dungeon is judged in its stone's TONE — TODO 4.86: its key — never
+    // a colour.)
     const currentColorKey =
-      importKey && isFrameComboAvailable(patch.template, importKey, verifiedKeys)
-        ? importKey
-        : frameColorKeyForKind(kind, pickFrameColorKey(getValues("color_identity")) as FrameColorKey);
+      kind === "dungeon"
+        ? (dungeonMasterKey(getValues("frame_style")) as FrameColorKey)
+        : importKey && isFrameComboAvailable(patch.template, importKey, verifiedKeys)
+          ? importKey
+          : frameColorKeyForKind(kind, pickFrameColorKey(getValues("color_identity")) as FrameColorKey);
     const resolution = resolvePublishedFrame({
       kind,
       candidates: [patch.template],
@@ -3286,6 +3295,15 @@ export function CardCreatorForm({
     if (resolution.status === "frame-switched") {
       toast.info(
         `${describeFrame(resolution.fromTemplate)} isn't available in ${colorWord(currentColorKey)} yet — using ${describeFrame(template)}.`,
+      );
+    } else if (resolution.status === "colour-switched" && kindFromCard(patch.card_type, template) === "dungeon") {
+      // A dungeon's "colour" is its stone (TODO 4.86): the first verified
+      // tone, said in its words; the card stays colourless.
+      const tone = dungeonToneForKey(resolution.colorKey);
+      if (tone) setValue("frame_style.dungeonTone", tone, { shouldDirty: true });
+      const fromTone = dungeonToneForKey(resolution.fromColorKey);
+      toast.info(
+        `${fromTone ? DUNGEON_TONE_LABELS[fromTone] : "That stone"} isn't available yet — switched the stone to ${tone ? DUNGEON_TONE_LABELS[tone] : "another"}.`,
       );
     } else if (resolution.status === "colour-switched") {
       setValue("color_identity", [colorIdentityForKey(resolution.colorKey)], {
@@ -4728,6 +4746,14 @@ export function CardCreatorForm({
       // left family's) and the back's colour under test, so the live
       // preview draws the body under test on its own colour (TODO 5.2).
       setValue("frame_style.template", walkthrough.cardTemplate, { shouldDirty: true });
+      // A dungeon's row is its stone's TONE (TODO 4.86, lib/cards/
+      // dungeon-row.ts): the walk draws that tone's master, the card
+      // colourless.
+      const walkTone = dungeonRowTone(walkthrough.cardTemplate, walkthrough.colorKey);
+      if (walkTone) {
+        setValue("frame_style.dungeonTone", walkTone, { shouldDirty: true });
+        setValue("color_identity", ["colorless"], { shouldDirty: true });
+      }
       if (isDfcBackBody(walkthrough.template)) {
         const family = dfcIconFamilyForBackBody(walkthrough.template);
         if (family) setValue("frame_style.dfcIcon", family, { shouldDirty: true });
@@ -4743,7 +4769,10 @@ export function CardCreatorForm({
       // A reference printing is validated against its colour when pinned
       // (0.8); say so if this one still lands elsewhere rather than walking
       // another combination silently.
-      const landedKey = pickFrameColorKey(getValues("color_identity"));
+      // (The key the frame is drawn in: a dungeon's tone's, else the colour.)
+      const landedKey = walkTone
+        ? pickFrameColorKey(frameGateColors(walkthrough.cardTemplate, getValues("frame_style"), getValues("color_identity")))
+        : pickFrameColorKey(getValues("color_identity"));
       if (landedKey !== walkthrough.colorKey) {
         toast.info(
           `The reference is ${colorWord(landedKey)}, not ${colorWord(walkthrough.colorKey)} — pick the colour on the Card step to walk ${walkthrough.template}/${walkthrough.colorKey}.`,
@@ -5563,7 +5592,7 @@ export function CardCreatorForm({
     const languageFields = creatorLanguageFields(values, chosenVisibility, languageContextFor(values));
     // …and so does the moderation lock (an edit of a card moderation hid).
     const finalVisibility =
-      moderationLocked || languageFields.length > 0 || (chosenVisibility === "public" && !values.art_url.trim())
+      moderationLocked || languageFields.length > 0 || (chosenVisibility === "public" && !frontHasPicture(values.art_url, values.frame_style?.template))
         ? "private"
         : chosenVisibility;
 

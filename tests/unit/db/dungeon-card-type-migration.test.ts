@@ -52,6 +52,10 @@ describe("the dungeon card type migration", () => {
       "revoke all on",
       "drop trigger if",
       "create trigger deck_cards_guard_dungeon",
+      "create or replace",
+      "revoke all on",
+      "drop trigger if",
+      "create trigger cards_guard_dungeon_in_deck",
     ]);
     expect(sql).toMatch(/Grants:/);
   });
@@ -70,6 +74,16 @@ describe("the dungeon card type migration", () => {
     expect(fn).not.toMatch(/current_user/);
     expect(body).toMatch(/revoke all on function public\.guard_deck_card_not_dungeon\(\) from public, anon, authenticated/i);
     expect(body).toMatch(/set search_path = ''/);
+  });
+
+  it("guards cards: a card any deck links never becomes a dungeon — every deck's (security definer), its function a trigger's alone", () => {
+    expect(body).toMatch(/before update of card_type on public\.cards\s+for each row execute function public\.guard_card_dungeon_in_deck\(\)/i);
+    const fn = /function public\.guard_card_dungeon_in_deck\(\)([\s\S]*?)\$\$([\s\S]*?)\$\$/i.exec(body);
+    expect(fn?.[1]).toMatch(/security definer\s+set search_path = ''/i);
+    expect(fn?.[2]).toMatch(/new\.card_type is distinct from 'dungeon' or old\.card_type is not distinct from 'dungeon'/);
+    expect(fn?.[2]).toMatch(/from public\.deck_cards dc where dc\.card_id = new\.id/);
+    expect(fn?.[2]).toMatch(/raise exception 'dungeon_not_in_decks:/);
+    expect(body).toMatch(/revoke all on function public\.guard_card_dungeon_in_deck\(\) from public, anon, authenticated/i);
   });
 
   it("the shared schema accepts a dungeon", () => {

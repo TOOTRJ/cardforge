@@ -60,7 +60,9 @@ import {
 } from "@/lib/cards/queries";
 import { bakeAndPersistCardRender } from "@/lib/cards/bake-render";
 import { addCustomCardEntryToDeck, type DeckEntryOrigin } from "@/lib/decks/membership";
-import { DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE, cardCanJoinDeck, type DungeonNotInDecks } from "@/lib/decks/deck-joinable";
+import { DUNGEON_IN_DECK_MESSAGE, DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE, cardCanJoinDeck, isDungeonNotInDecksError, type DungeonNotInDecks } from "@/lib/decks/deck-joinable";
+import { dungeonTextError } from "@/lib/cards/dungeon";
+import { frontHasPicture } from "@/lib/cards/card-picture";
 import { deckFullMessage } from "@/lib/decks/membership-copy";
 import {
   importProvenanceInsert,
@@ -466,6 +468,14 @@ async function createCard(
     }
   }
 
+  // A dungeon's rooms (TODO 4.86, decision Q4): the map's rules and caps,
+  // as the creator asks them — a crafted save can't store a map the frame
+  // can't draw.
+  if (data.card_type === "dungeon") {
+    const roomsError = dungeonTextError(data.rules_text);
+    if (roomsError) return { ok: false, fieldErrors: { rules_text: roomsError } };
+  }
+
   // The visibility the row is stored with. No artwork → no gallery: a
   // public save without art lands as a draft (private) so test/unfinished
   // cards never occupy gallery space; the creator predicts this client-side
@@ -477,7 +487,7 @@ async function createCard(
   const storedVisibility: Visibility = framePreview
     ? "private"
     : data.visibility === "public" &&
-        (!data.art_url || dfcBackArtMissing(data.frame_style?.template, data.back_face))
+        (!frontHasPicture(data.art_url, data.frame_style?.template) || dfcBackArtMissing(data.frame_style?.template, data.back_face))
       ? "private"
       : data.visibility;
 
@@ -1173,6 +1183,30 @@ async function updateCard(
     }
   }
 
+  // A dungeon (TODO 4.86). Its rooms, on a NEW or CHANGED text — or a card
+  // that becomes one — keep the map's rules and caps (an untouched edit is
+  // never asked: the create's rule). And a card in a deck never becomes one
+  // (owner decision Q9: not in decks in v1) — the entries the caller can
+  // read are asked here; the database's guard (migration 0220,
+  // cards_guard_dungeon_in_deck) asks every deck's.
+  {
+    const nextCardType = data.card_type !== undefined ? data.card_type : existing.card_type;
+    const becomesDungeon = nextCardType === "dungeon" && existing.card_type !== "dungeon";
+    if (nextCardType === "dungeon") {
+      const nextRules = data.rules_text !== undefined ? data.rules_text : existing.rules_text;
+      if (becomesDungeon || (nextRules ?? null) !== (existing.rules_text ?? null)) {
+        const roomsError = dungeonTextError(nextRules);
+        if (roomsError) return { ok: false, fieldErrors: { rules_text: roomsError } };
+      }
+    }
+    if (becomesDungeon) {
+      const { data: inDeck } = await supabase.from("deck_cards").select("id").eq("card_id", cardId).limit(1);
+      if ((inDeck ?? []).length > 0) {
+        return { ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE };
+      }
+    }
+  }
+
   // Premium frame/finish gate (our own tech only — never WotC trade dress).
   if (data.frame_style !== undefined) {
     const entitlements = await getEntitlements();
@@ -1445,7 +1479,7 @@ async function updateCard(
     const effectiveBack =
       update.back_face !== undefined ? (update.back_face as DfcBackFacePayload | null) : storedBackFace;
     if (
-      (!effectiveArt || dfcBackArtMissing(nextFrontTemplate, effectiveBack)) &&
+      (!frontHasPicture(effectiveArt, nextFrontTemplate) || dfcBackArtMissing(nextFrontTemplate, effectiveBack)) &&
       effectiveVisibility === "public"
     ) {
       update.visibility = "private";
@@ -1612,6 +1646,11 @@ async function updateCard(
   // A styled name / subtypes before migration 0219 (as the create).
   if (isMissingTwinColumn(error)) {
     return { ok: false, code: ITALIC_TWINS_UNAVAILABLE_CODE, formError: ITALIC_TWINS_UNAVAILABLE_MESSAGE };
+  }
+  // Migration 0220: a card in a deck (one the caller can't read included)
+  // made a dungeon (TODO 4.86, Q9).
+  if (isDungeonNotInDecksError(error)) {
+    return { ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE };
   }
   if (error || !row) {
     return {

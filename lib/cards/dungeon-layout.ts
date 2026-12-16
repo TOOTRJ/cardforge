@@ -3,6 +3,8 @@ import { DUNGEON, dungeonMap, dungeonRoomLabel, type DungeonMap } from "@/lib/ca
 import { dungeonWallsArt, type DungeonBox, type DungeonWallGeometry } from "@/lib/cards/dungeon-art";
 import { statInkEm } from "@/lib/cards/stat-fit";
 import { displayLine } from "@/lib/cards/card-display";
+import { selfNameOf, selfNameOn, withSelfName } from "@/lib/cards/self-name";
+import { literalStars } from "@/lib/cards/text-markup";
 import type { StationDrawing, StationPiece, StationValue } from "@/lib/cards/station-layout";
 import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 import type { SymbolStyle } from "@/lib/cards/symbol-style";
@@ -107,7 +109,17 @@ export type DungeonLayout = {
 /** The card fields the map reads: its rooms (the rules text as drawn — `~`
  *  already the name, withSelfNames) and whether the maker's own picture is
  *  behind the map (decision Q6: the rooms' washes). */
-export type DungeonCard = { rulesText?: string | null; artUrl?: string | null };
+export type DungeonCard = {
+  rulesText?: string | null;
+  artUrl?: string | null;
+  /** The name `~` / CARDNAME draws as (TODO 6.2): the card's title —
+   *  substituted in each room's DRAWN name and effect only, never before the
+   *  map is read (withSelfNames leaves a dungeon's text as typed). */
+  title?: string | null;
+  /** A flagged card (`selfName: "literal"`, migration 0142) draws `~` as
+   *  typed. */
+  frameStyle?: { selfName?: string } | null;
+};
 
 type Profile = Pick<FrameProfile, "dungeon" | "symbolStyle">;
 
@@ -338,10 +350,30 @@ function layAt(profile: Profile, card: DungeonCard, map: DungeonMap, sizePx: num
   return { map, sizePx, nameSizePx, rows, rooms, clipped, geometry: wallsOf(map, edges, washes) };
 }
 
+/** The map read from the text AS TYPED, its rooms' names and effects as
+ *  drawn: `~` / CARDNAME as the card's name (a dungeon prints no nickname);
+ *  the effect's copy with the name's own stars literal (withSelfNames' rule
+ *  for rules text). The structure — levels, spans, doors, problems — is the
+ *  typed text's alone. */
+function drawnRooms(map: DungeonMap, card: DungeonCard): DungeonMap {
+  const name = selfNameOn(card.frameStyle) ? selfNameOf({ title: card.title }, null) : null;
+  if (name === null) return map;
+  const starred = literalStars(name);
+  let changed = false;
+  const rooms = map.rooms.map((room) => {
+    const shownName = withSelfName(room.name, name);
+    const shownEffect = withSelfName(room.effect, starred);
+    if (shownName === room.name && shownEffect === room.effect) return room;
+    changed = true;
+    return { ...room, name: shownName, effect: shownEffect };
+  });
+  return changed ? { ...map, rooms } : map;
+}
+
 /** The map of a card's text laid out: the largest size at which every
  *  room's text fits (both targets), else the floor's layout, `clipped`. */
 export function dungeonLayout(profile: Profile, card: DungeonCard): DungeonLayout {
-  const map = dungeonMap(card.rulesText);
+  const map = drawnRooms(dungeonMap(card.rulesText), card);
   for (const sizePx of ladder()) {
     const laid = layAt(profile, card, map, sizePx, false);
     if (laid && !laid.clipped) return laid;

@@ -1043,7 +1043,13 @@ Rules and gotchas:
   creator's `deck_id`, the membership writer, `linkDeckCardAction`, a new
   deck's first card), and 0220's `deck_cards_guard_dungeon` refuses a
   dungeon's id on `deck_cards` for EVERY role. PR 5 lifts the helper and drops
-  that trigger. `docs/FRAMES.md` "The dungeon card".
+  that trigger (and `cards_guard_dungeon_in_deck`: a card in a deck never
+  becomes one). `~` names the card in a room's DRAWN name / effect only —
+  the map is read once from the typed text. The stone floor is the card's
+  picture (`frontHasPicture`, `lib/cards/card-picture.ts`): a floor-only
+  dungeon may be public. A frame row's key is its tone in the compare tool,
+  sign-off and walkthrough (`withDungeonRowTone`). `docs/FRAMES.md` "The
+  dungeon card".
 - Art windows (TODO 7.6, layout v35): every art slot covers its master's
   see-through window with 0.05 % to spare and every translucent part the art
   shows through (`lib/frames/art-window.ts`; CI checks every template ×

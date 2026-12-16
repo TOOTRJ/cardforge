@@ -168,3 +168,17 @@ describe("the compare tool's pin check on a dungeon row (its stone, never a colo
     expect(validateReferenceForCombo(bear, "dungeon", "g").errors).toEqual(["Grizzly Bears isn't a dungeon; the Dungeon frame verifies against a dungeon printing only."]);
   });
 });
+
+// The independent check's finding 5: a layout template names its kind
+// whatever the card type (kindFromCard), so the plain rule never saw a
+// dungeon on the saga, adventure or split frame. A dungeon is the dungeon
+// kind on EVERY template — the emblem's rule (frameKindGateError).
+describe("the server's kind gate: a dungeon on any other frame", () => {
+  it("is refused, layout frames included; on its own frame it passes", async () => {
+    const { frameKindGateError } = await import("@/lib/cards/frame-kind-gate");
+    for (const template of ["saga", "adventure", "split", "m15", "room", "class", "prepare"]) {
+      expect(frameKindGateError(template, { cardType: "dungeon", title: "The Vault" }), template).toMatch(/doesn't dress Dungeon cards/);
+    }
+    expect(frameKindGateError("dungeon", { cardType: "dungeon", title: "The Vault" })).toBeNull();
+  });
+});

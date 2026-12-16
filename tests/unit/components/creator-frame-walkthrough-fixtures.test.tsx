@@ -93,7 +93,7 @@ vi.mock("@/components/creator/card-ideas-dialog", () => ({ CardIdeasDialog: () =
 vi.mock("@/components/cards/card-preview", () => ({
   CardPreview: (props: {
     title?: string;
-    frameStyle?: { template?: string };
+    frameStyle?: { template?: string; dungeonTone?: string };
     colorIdentity?: string[];
     backFace?: { title?: string } | null;
   }) => (
@@ -101,6 +101,7 @@ vi.mock("@/components/cards/card-preview", () => ({
       data-testid="card-preview"
       data-title={props.title ?? ""}
       data-template={props.frameStyle?.template ?? ""}
+      data-dungeon-tone={props.frameStyle?.dungeonTone ?? ""}
       data-colors={(props.colorIdentity ?? []).join(",")}
       data-back-title={props.backFace?.title ?? ""}
     />
@@ -239,5 +240,31 @@ describe("walking a layout frame from its real reference printing", () => {
     expect(toast.info).not.toHaveBeenCalled();
     // The save is a frame preview (the walk's rule).
     expect(screen.getByTestId("frame-preview-save")).toBeTruthy();
+  });
+});
+
+// TODO 4.86 — the independent check's finding 1: a dungeon row's colour key
+// is its stone's TONE. Walked, the card is colourless on that tone's master
+// (the preview's frame_style.dungeonTone), never on stone with a colour.
+describe("walking the dungeon frame", () => {
+  it.each([["u", "slate"], ["g", "moss"], ["b", "amethyst"]] as const)("dungeon/%s → the %s stone, colourless", async (colorKey, tone) => {
+    const walkthrough = await buildFrameWalkthrough({ template: "dungeon", color: colorKey, seed: "sample" });
+    render(
+      <CardCreatorForm
+        mode="create"
+        userId={USER}
+        ownerUsername="tester"
+        gameSystems={[{ id: GAME, slug: "mtg", name: "Magic" } as unknown as GameSystem]}
+        aiConfigured
+        verifiedFrameKeys={ALL_KEYS}
+        framePreview={{ param: "all", publishedKeys: PUBLISHED, walkthrough }}
+      />,
+    );
+    await waitFor(() => expect(screen.getAllByTestId("card-preview")[0]!.dataset.dungeonTone).toBe(tone));
+    const el = screen.getAllByTestId("card-preview")[0]!;
+    expect(el.dataset.template).toBe("dungeon");
+    expect(el.dataset.colors).toBe("colorless");
+    // The walk names no other "colour".
+    expect(toast.info).not.toHaveBeenCalled();
   });
 });

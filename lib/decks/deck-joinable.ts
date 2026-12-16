@@ -23,6 +23,10 @@ export type DungeonNotInDecks = typeof DUNGEON_NOT_IN_DECKS;
 /** Its words, wherever it is said. */
 export const DUNGEON_NOT_IN_DECKS_MESSAGE = "Dungeons can't be added to decks yet.";
 
+/** …and an edit that would turn a card in a deck into a dungeon. */
+export const DUNGEON_IN_DECK_MESSAGE =
+  "This card is in a deck, and dungeons can't be in decks yet — take it out of its decks first, or keep its card type.";
+
 /** Whether a card may join a deck: anything but a dungeon. A row read
  *  without its card type (undefined) is not refused here — the database's
  *  guard still is. */

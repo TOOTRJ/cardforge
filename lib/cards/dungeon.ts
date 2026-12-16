@@ -526,3 +526,13 @@ export function dungeonToneOf(frameStyle: { dungeonTone?: unknown } | null | und
 export function dungeonToneForKey(key: string): DungeonTone | null {
   return DUNGEON_TONE_VALUES.find((tone) => DUNGEON_TONE_KEY[tone] === key) ?? null;
 }
+
+/** The first problem a NEW or CHANGED dungeon text has, in the maker's
+ *  words — null when the map can draw it. ONE rule for the creator's save
+ *  (lib/creator/dungeon-notes.ts dungeonSaveProblem) and both card actions
+ *  (lib/cards/actions.ts: a crafted save of 600 rooms would bake for
+ *  seconds and draw outside the map). An untouched edit is never asked. */
+export function dungeonTextError(rulesText: string | null | undefined): string | null {
+  const problems = dungeonMap(rulesText).problems;
+  return problems.length > 0 ? dungeonProblemMessage(problems[0]!) : null;
+}

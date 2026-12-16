@@ -459,3 +459,67 @@ describe("an edit's box: the private-card question names the card (TODO DK0.13)"
     expect(screen.getByRole("dialog", { name: "Add “Kesh, Emberforge Warden” to “Burn”?" })).toBeTruthy();
   });
 });
+
+// TODO 4.86, decision Q6 (the independent check's finding 2): the stone
+// floor IS a dungeon's picture — Save asks it for no artwork and the save
+// stays public (lib/cards/card-picture.ts frontHasPicture). (Here for this
+// file's form harness.)
+describe("a dungeon on its floor saves public", () => {
+  const STORED_DUNGEON = {
+    title: "The Drowned Archive",
+    card_type: "dungeon",
+    supertype: null,
+    subtypes: [],
+    cost: null,
+    power: null,
+    toughness: null,
+    color_identity: ["colorless"],
+    rarity: "common",
+    rules_text: "Gate — Scry 1. (Leads to: Vault)\nVault — Draw a card.",
+    frame_style: { template: "dungeon", finish: "regular" },
+    art_url: null,
+    artist_credit: null,
+    visibility: "public",
+  };
+
+  // (The independent check's finding 9: the map's notes describe the
+  // rules field — its aria-describedby names them, and they are there.)
+  it("the rules field is described by the map's notes", async () => {
+    renderForm("edit", { card: savedCard({ ...STORED_DUNGEON, rules_text: "Gate — Scry 1. (Leads to: Nowhere)\nVault — Draw a card." }), verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")] });
+    await goTo("Text & stats");
+    const rules = document.querySelector<HTMLElement>("[data-field='rules_text']")!;
+    const ids = (rules.getAttribute("aria-describedby") ?? "").split(" ");
+    expect(ids).toContain("dungeon-notes");
+    expect(document.getElementById("dungeon-notes")?.textContent).toMatch(/Nowhere/);
+  });
+
+  it("Save is on with no artwork, and the edit sends public", async () => {
+    renderForm("edit", {
+      card: savedCard({
+        title: "The Drowned Archive",
+        card_type: "dungeon",
+        supertype: null,
+        subtypes: [],
+        cost: null,
+        power: null,
+        toughness: null,
+        color_identity: ["colorless"],
+        rarity: "common",
+        rules_text: "Gate — Scry 1. (Leads to: Vault)\nVault — Draw a card.",
+        frame_style: { template: "dungeon", finish: "regular" },
+        art_url: null,
+        artist_credit: null,
+        visibility: "public",
+      }),
+      verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")],
+    });
+    await act(async () => {
+      fireEvent.change(document.querySelector('[name="title"]')!, { target: { value: "The Drowned Vault" } });
+    });
+    expect(screen.getByRole("button", { name: /^Save$/ }).hasAttribute("disabled")).toBe(false);
+    await save();
+    await waitFor(() => expect(actions.updateCardAction).toHaveBeenCalledTimes(1));
+    const sent = actions.updateCardAction.mock.calls[0]![1] as Record<string, unknown>;
+    expect(sent.visibility).toBe("public");
+  });
+});

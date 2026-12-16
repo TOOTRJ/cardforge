@@ -14,9 +14,8 @@
 // Pure: no form, no React.
 // ---------------------------------------------------------------------------
 
-import { dungeonMap, dungeonProblemMessage, type DungeonProblem } from "@/lib/cards/dungeon";
+import { dungeonMap, dungeonTextError, type DungeonProblem } from "@/lib/cards/dungeon";
 import { dungeonLayout } from "@/lib/cards/dungeon-layout";
-import { withSelfNames } from "@/lib/cards/self-name";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import type { CardPreviewData } from "@/components/cards/card-preview";
 
@@ -41,17 +40,18 @@ export type DungeonNotes = { problems: DungeonProblem[]; cut: boolean };
 
 /** The notes of the text as the card draws it (`~` as the name). */
 export function dungeonNotesOf(input: { rulesText: string | null | undefined; title?: string | null; artUrl?: string | null; frameStyle?: CardPreviewData["frameStyle"] }): DungeonNotes {
-  const profile = getFrameProfile("dungeon");
-  const drawn = withSelfNames({ title: input.title ?? "", rulesText: input.rulesText ?? "", frameStyle: input.frameStyle ?? null } as unknown as CardPreviewData, profile);
+  // The map as both renderers read it: the text as typed (its problems),
+  // each room drawn with `~` as the card's name (what the fit measures).
   const problems = dungeonMap(input.rulesText).problems;
   // Only a text with rooms is measured: an empty one is its problem.
-  const cut = problems.some((p) => p.kind === "empty") ? false : dungeonLayout(profile, { rulesText: drawn.rulesText, artUrl: input.artUrl }).clipped;
+  const cut = problems.some((p) => p.kind === "empty")
+    ? false
+    : dungeonLayout(getFrameProfile("dungeon"), { rulesText: input.rulesText, artUrl: input.artUrl, title: input.title, frameStyle: input.frameStyle }).clipped;
   return { problems, cut };
 }
 
 /** The first problem a save waits for, in the maker's words — null when
  *  the text is a dungeon the map can draw. */
 export function dungeonSaveProblem(rulesText: string | null | undefined): string | null {
-  const problems = dungeonMap(rulesText).problems;
-  return problems.length > 0 ? dungeonProblemMessage(problems[0]!) : null;
+  return dungeonTextError(rulesText);
 }

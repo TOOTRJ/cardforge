@@ -6499,7 +6499,19 @@ outer wall 40 px across the map's edge with its entry and exit gaps, the ▽
 56 × 30 white in a 3 px keyline, each tone's stone), each name line a value
 in the display face (one run with no-break spaces: Satori starts a word after
 a space at the unkerned advances before it), each effect a centred rules box.
-Text boxes are even in HD px (the walls sit on the grid's lines, 110 + 80k).
+Every room box, text box and name line is even in HD px. The walls' SVG is
+NOT all even: an inner wall sits centred on a grid line (110 + 80k ± 13, so
+a vertical wall's edges are odd) and its keyline and edge stripes are
+print's 3 px — at the 750 px bake those edges fall on half pixels and are
+anti-aliased, identically in both renderers (the same `data:` URL; preview
+parity holds). Making them even would move print's measured widths.
+
+**`~` / CARDNAME** (TODO 6.2) names the card in a room's drawn name and
+effect only: the map — rooms, links, levels, doors and its problems — is read
+ONCE from the text as typed (`withSelfNames` leaves a dungeon's text alone;
+`dungeonLayout` substitutes per room), so a title with a comma or a bracket,
+or a room called what the card is, never changes it. The creator's notes,
+the save's check and both renderers read that one parse.
 
 **The frame.** `dungeon/<c u g b>`: Card Conjurer's dungeon pack (pinned
 commit; its neutral `b.png` — the dark pill and black bands are print's —
@@ -6526,7 +6538,24 @@ then is the artist credited — bottom left in the black border, where print's
 collector line starts (`footer.noArtist: "omit"`; the © slot at the right,
 where print's "™ & ©" ends: the mark and a clean download's footer text).
 A foil dungeon's sheen is masked by the frame alone (the floor is not in the
-foil art layers — a known limit).
+foil art layers — a known limit). The floor IS the card's picture for "no
+artwork → no gallery" (`frontHasPicture`, `lib/cards/card-picture.ts`: the
+creator's save needs, the submit, both card actions, the stored pre-flight
+of bulk publish): a floor-only dungeon may be public.
+
+**The rows** (the compare tool, the sign-off's side-by-side, the
+walkthrough) draw each key's stone: `buildFrameComparePayload` takes the
+row's key and `withDungeonRowTone` (`lib/cards/dungeon-row.ts`) sets the
+tone; `sampleFramePreview` has a dungeon of PipGlyph's own rooms on the
+row's tone; the walkthrough sets `frame_style.dungeonTone` from its key.
+
+**On the server**: the kind gate refuses a dungeon on every other frame,
+layout frames included (the emblem's rule, `frameKindGateError`); both card
+actions check the rooms' rules and caps on a new or changed text
+(`dungeonTextError`, a `rules_text` field error; an untouched edit is never
+asked); an edit never turns a card in a deck into a dungeon (typed
+`DUNGEON_NOT_IN_DECKS`, and 0220's `cards_guard_dungeon_in_deck` for every
+deck); Re-art never paints one.
 
 **The title** is white Beleren small caps (capitals 86 px, lower-case at
 0.77: CLB #20's 61 / 47 px) centred in the pill; no type line, cost, set

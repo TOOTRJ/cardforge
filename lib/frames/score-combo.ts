@@ -141,7 +141,7 @@ export async function scoreFrameCombo(input: {
 
   let payload: Awaited<ReturnType<typeof buildFrameComparePayload>>;
   try {
-    payload = await buildFrameComparePayload(scryfallId, template, face);
+    payload = await buildFrameComparePayload(scryfallId, template, face, color);
   } catch (error) {
     if (error instanceof FrameCompareFaceError) {
       return { ok: false, error: error.message, status: 404 };

@@ -11,6 +11,7 @@ import {
 } from "@/lib/scryfall/import-mapper";
 import { previewFromImportPatch } from "@/lib/scryfall/preview-from-patch";
 import { withRoomDoorTexts } from "@/lib/cards/room";
+import { withDungeonRowTone } from "@/lib/cards/dungeon-row";
 import { frameAnatomyOf } from "@/lib/cards/anatomy";
 import { scryfallFaceIndex, type CardFace } from "@/lib/cards/card-face";
 import {
@@ -185,6 +186,10 @@ export async function buildFrameComparePayload(
   scryfallId: string,
   template: FrameTemplate,
   face: CardFace = "front",
+  /** The row's colour key: on the dungeon frame its stone's tone (TODO
+   *  4.86, withDungeonRowTone) — every other frame draws the printing's own
+   *  colours, as before. */
+  colorKey?: string | null,
 ): Promise<FrameComparePayload | null> {
   const card = await getCardById(scryfallId);
   if (!card) return null;
@@ -229,7 +234,7 @@ export async function buildFrameComparePayload(
       // The front as every renderer is handed it (TODO 5.0d): with its
       // cross-face block on a double-faced front body, the card itself on
       // any other template (frontPreviewData returns its input there).
-      preview: frontPreviewData(withComparedBack(storedOn(template), card, walkerBack)),
+      preview: withDungeonRowTone(frontPreviewData(withComparedBack(storedOn(template), card, walkerBack)), template, colorKey),
       scanUrl: pickPrintImageUrl(card),
       cardName: card.name,
       patch,

@@ -114,7 +114,7 @@ export async function buildFrameWalkthrough(
 
   // The seed is the printing's PATCH (both faces), the same for either
   // face: the front payload is enough, and says whether a back exists.
-  const payload = await buildFrameComparePayload(reference.scryfallId, template);
+  const payload = await buildFrameComparePayload(reference.scryfallId, template, "front", color);
   if (!payload) {
     return sample(`the lookup of ${reference.name} failed (reload to retry)`);
   }

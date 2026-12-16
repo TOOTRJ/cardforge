@@ -513,6 +513,7 @@ async function paintOwnCard(
   if (!card) return failed(step, REART_SKIP_COPY.gone);
   if (card.owner_id !== userId) return failed(step, REART_SKIP_COPY.other_creator);
   if (card.card_type === "emblem") return failed(step, REART_SKIP_COPY.emblem);
+  if (card.card_type === "dungeon") return failed(step, REART_SKIP_COPY.dungeon);
 
   const painted = await readPaintedCardAdmin(userId, plan.deck_id, card.id);
   // The plan's own answer (planReartRun), asked again now: a card painted

@@ -5,6 +5,10 @@ import { DUNGEON_LAYOUT, dungeonDrawing, dungeonLayout, dungeonNameFits, dungeon
 import { dungeonWallsSvg } from "@/lib/cards/dungeon-art";
 import { getFrameProfile, type Rect } from "@/lib/cards/template-layout";
 import { rulesTextWidthEm } from "@/lib/cards/rules-metrics";
+import { dungeonTextError } from "@/lib/cards/dungeon";
+import { dungeonNotesOf } from "@/lib/creator/dungeon-notes";
+import { withSelfNames } from "@/lib/cards/self-name";
+import type { CardPreviewData } from "@/components/cards/card-preview";
 
 // ---------------------------------------------------------------------------
 // TODO 4.86 — the dungeon's ONE layout (lib/cards/dungeon-layout.ts), which
@@ -258,5 +262,61 @@ describe("the names as the stat fit draws them", () => {
     expect(values.map((v) => v.value)).toEqual(["Jester’s Mask", "Vault"]);
     for (const v of values) expect(v.slot).toMatchObject({ font: "display", weight: 700, kernedRun: true });
     expect(values.every((v) => v.slot.align === undefined)).toBe(true);
+  });
+});
+
+// The independent check's finding 4: `~` / CARDNAME and the map. The map is
+// read ONCE from the text as typed — rooms, links, levels, doors, problems
+// — and `~` names the card only in each room's DRAWN name and effect, so a
+// title with a comma or a bracket, or a room called what the card is, never
+// changes it. The creator's notes, the save (dungeonTextError on the typed
+// text) and both renderers (withSelfNames leaves a dungeon's text as typed;
+// dungeonLayout substitutes) read that one parse.
+describe("the map never depends on the card's name", () => {
+  const PROFILE = getFrameProfile("dungeon");
+  const drawnNames = (laid: DungeonLayout) => laid.rooms.map((room) => room.nameLines.join(" "));
+  const doors = (laid: DungeonLayout) => laid.map.doors.length;
+
+  it("a title with a comma: (Leads to: ~) still leads to the room called ~", () => {
+    const text = "Gate — Scry 1. (Leads to: ~)\n~ — Draw a card.";
+    const laid = dungeonLayout(PROFILE, { rulesText: text, title: "Vault, Lower" });
+    expect(laid.map.problems).toEqual([]);
+    expect(doors(laid)).toBe(1);
+    expect(drawnNames(laid)).toEqual(["Gate", "Vault, Lower"]);
+    expect(dungeonNotesOf({ rulesText: text, title: "Vault, Lower" }).problems).toEqual([]);
+    expect(dungeonTextError(text)).toBeNull();
+  });
+
+  it("a room called what the card is: two rooms drawn \"Hall\", still two rooms", () => {
+    const text = "Gate — Scry 1. (Leads to: ~, Hall)\n~ — Draw a card. (Leads to: End)\nHall — Scry 2. (Leads to: End)\nEnd — Draw two cards.";
+    const laid = dungeonLayout(PROFILE, { rulesText: text, title: "Hall" });
+    expect(laid.map.problems).toEqual([]);
+    expect(doors(laid)).toBe(4);
+    expect(drawnNames(laid)).toEqual(["Gate", "Hall", "Hall", "End"]);
+  });
+
+  it("a title with a bracket: the Leads to is still read", () => {
+    const text = "Gate — Scry 1. (Leads to: ~)\n~ — Draw a card.";
+    const laid = dungeonLayout(PROFILE, { rulesText: text, title: "Vault (Lower)" });
+    expect(laid.map.problems).toEqual([]);
+    expect(doors(laid)).toBe(1);
+    expect(drawnNames(laid)).toEqual(["Gate", "Vault (Lower)"]);
+  });
+
+  it("an effect names the card; a flagged card (selfName literal) draws ~ as typed", () => {
+    const text = "Gate — Put ~ on top of your library. (Leads to: Vault)\nVault — Draw a card.";
+    const effectOf = (laid: DungeonLayout) => JSON.stringify(laid.rooms[0]!.effect);
+    expect(effectOf(dungeonLayout(PROFILE, { rulesText: text, title: "The Crypt" }))).toContain("Crypt");
+    const literal = effectOf(dungeonLayout(PROFILE, { rulesText: text, title: "The Crypt", frameStyle: { selfName: "literal" } }));
+    expect(literal).toContain("~");
+    expect(literal).not.toContain("Crypt");
+  });
+
+  it("both renderers' copy: withSelfNames leaves a dungeon's text as typed (the layout substitutes)", () => {
+    const card = { title: "Vault, Lower", rulesText: "Gate — Scry 1. (Leads to: ~)\n~ — Draw a card.", frameStyle: { template: "dungeon" } } as unknown as CardPreviewData;
+    expect(withSelfNames(card, PROFILE)).toBe(card);
+    // Any other frame substitutes as before.
+    const m15 = { ...card, frameStyle: { template: "m15" } } as unknown as CardPreviewData;
+    expect(withSelfNames(m15, getFrameProfile("m15")).rulesText).toBe("Gate — Scry 1. (Leads to: Vault, Lower)\nVault, Lower — Draw a card.");
   });
 });

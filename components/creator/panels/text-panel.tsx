@@ -162,7 +162,9 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
               onChange={field.onChange}
               onBlur={field.onBlur}
               aria-label={faceLabel ? `${faceLabel} rules text` : "Rules text"}
-              aria-describedby={aria["aria-describedby"]}
+              // (A dungeon's notes describe the field too: the map's problems
+              // and "too much text" — DungeonNotesLines, always mounted.)
+              aria-describedby={[aria["aria-describedby"], dungeon ? DUNGEON_NOTES_ID : null].filter(Boolean).join(" ") || undefined}
               aria-invalid={Boolean(fieldState.error)}
               placeholder={dungeon ? DUNGEON_RULES_PLACEHOLDER : "Add text and rules here."}
               rows={6}
@@ -197,6 +199,8 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
  *  the smallest size — read from the one layout (lib/creator/
  *  dungeon-notes.ts). Notes, never alerts: a blocked save says the first
  *  one as the field's error. */
+export const DUNGEON_NOTES_ID = "dungeon-notes";
+
 export function DungeonNotesLines() {
   const { control } = useFormContext<FormValues>();
   const [rulesText, title, frameStyle, artUrl] = useWatch({ control, name: ["rules_text", "title", "frame_style", "art_url"] });
@@ -207,9 +211,11 @@ export function DungeonNotesLines() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key],
   );
-  if (notes.problems.length === 0 && !notes.cut) return null;
+  // The wrapper is always there: the rules field names it in its
+  // aria-describedby (an id that points at nothing is a broken reference).
+  if (notes.problems.length === 0 && !notes.cut) return <div id={DUNGEON_NOTES_ID} />;
   return (
-    <div className="flex flex-col gap-1" data-testid="dungeon-notes">
+    <div id={DUNGEON_NOTES_ID} className="flex flex-col gap-1" data-testid="dungeon-notes">
       {notes.problems.length > 0 ? (
         <ul className="list-disc pl-5 text-xs leading-5 text-muted" data-testid="dungeon-problems">
           {notes.problems.map((problem, i) => (
