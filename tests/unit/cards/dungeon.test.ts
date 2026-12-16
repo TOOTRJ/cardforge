@@ -151,6 +151,13 @@ describe("dungeonMap — the rules (Q4), each a typed problem", () => {
     // A → D skips two levels (B, C in between on the longest path).
     const text = "A — Scry 1. (Leads to: B, D)\nB — Scry 1. (Leads to: C)\nC — Scry 1. (Leads to: D)\nD — Draw a card.";
     expect(kinds(dungeonProblems(text))).toContain("skips_too_far");
+    // …and a room whose ONLY way out skips two levels: drawn (it stretches)
+    // and still refused — print's Oubliette skips one.
+    const far = "S — Scry 1. (Leads to: A, B)\nA — Scry 1. (Leads to: C)\nC — Scry 1. (Leads to: E)\nE — Scry 1. (Leads to: D)\nB — Scry 1. (Leads to: D)\nD — Draw a card.";
+    expect(dungeonProblems(far)).toEqual([{ kind: "skips_too_far", from: "B", to: "D" }]);
+    // One level skipped is print's rule, and no problem.
+    const one = "S — Scry 1. (Leads to: A, B)\nA — Scry 1. (Leads to: C)\nC — Scry 1. (Leads to: D)\nB — Scry 1. (Leads to: D)\nD — Draw a card.";
+    expect(dungeonProblems(one)).toEqual([]);
   });
   it("a room that skips a level skips with every way out", () => {
     const text = "A — Scry 1. (Leads to: B, C)\nB — Scry 1. (Leads to: C, D)\nC — Scry 1. (Leads to: D)\nD — Draw a card.";
