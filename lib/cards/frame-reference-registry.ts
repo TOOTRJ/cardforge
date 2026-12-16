@@ -343,9 +343,6 @@ function sampleBackFace(template: FrameTemplate, colorKey: FrameColorKey) {
 // as broken. Multicolor land references are nonbasic (Command Tower), so
 // "m" keeps sample rules text.
 
-/** The sample's frame style: the template, with the collector line switched
- *  on where the template has its slot (TODO 4.9b: the walk-through and the
- *  compare tool show the line a new card prints). */
 /** The dungeon sample's rooms: a 1-2-1 map (PipGlyph's own words). */
 export const DUNGEON_SAMPLE_ROOMS = [
   "Sample Gate — Scry 1. (Leads to: West Hall, East Hall)",
@@ -354,6 +351,9 @@ export const DUNGEON_SAMPLE_ROOMS = [
   "Sample Vault — Create a Treasure token.",
 ].join("\n");
 
+/** The sample's frame style: the template, with the collector line switched
+ *  on where the template has its slot (TODO 4.9b: the walk-through and the
+ *  compare tool show the line a new card prints). */
 function sampleFrameStyle(template: FrameTemplate): { template: FrameTemplate; collector?: "2023" } {
   return (COLLECTOR_TEMPLATES as readonly string[]).includes(template)
     ? { template, collector: "2023" }

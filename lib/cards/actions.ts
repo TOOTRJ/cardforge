@@ -1200,7 +1200,10 @@ async function updateCard(
       }
     }
     if (becomesDungeon) {
-      const { data: inDeck } = await supabase.from("deck_cards").select("id").eq("card_id", cardId).limit(1);
+      const { data: inDeck, error: inDeckError } = await supabase.from("deck_cards").select("id").eq("card_id", cardId).limit(1);
+      // A read that FAILS is said, never passed off as "in no deck" (the
+      // database's guard still refuses such an edit below).
+      if (inDeckError) console.warn(`[cards] deck entries of ${cardId} couldn't be read before it became a dungeon:`, inDeckError.message);
       if ((inDeck ?? []).length > 0) {
         return { ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE };
       }

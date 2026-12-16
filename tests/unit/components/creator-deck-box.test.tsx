@@ -523,3 +523,39 @@ describe("a dungeon on its floor saves public", () => {
     expect(sent.visibility).toBe("public");
   });
 });
+
+// The re-check of #918: entering the Dungeon kind is judged in the STONE —
+// its tone's key (card-creator-form.tsx resolveKindPatchFrame), never a
+// colour — and a stone not yet verified switches to one that is, said in
+// stone words, the card colourless.
+describe("entering the Dungeon kind: judged by its stone", () => {
+  const kindChip = (name: RegExp) => within(screen.getByRole("radiogroup", { name: "Card type" })).getByRole("radio", { name });
+  const stoneChecked = () =>
+    within(screen.getByRole("radiogroup", { name: "Dungeon stone" }))
+      .getAllByRole("radio")
+      .find((chip) => chip.getAttribute("aria-checked") === "true")
+      ?.textContent?.split(/(?=Grey|Blue|Green|Purple)/)[0];
+
+  it("an unverified stone switches to a verified one in stone words; a tone picked is kept when the kind comes back", async () => {
+    renderForm("create", { verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "u"), frameComboKey("dungeon", "g")] });
+    await act(async () => {
+      fireEvent.click(kindChip(/^Dungeon/));
+    });
+    expect(toast.info).toHaveBeenCalledWith("Stone isn't available yet — switched the stone to Slate.");
+    expect(stoneChecked()).toBe("Slate");
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole("radiogroup", { name: "Dungeon stone" })).getByRole("radio", { name: /^Moss/ }));
+    });
+    expect(stoneChecked()).toBe("Moss");
+    toast.info.mockClear();
+    await act(async () => {
+      fireEvent.click(kindChip(/^Creature/));
+    });
+    await act(async () => {
+      fireEvent.click(kindChip(/^Dungeon/));
+    });
+    // Moss is verified: judged in moss, nothing switches.
+    expect(toast.info).not.toHaveBeenCalled();
+    expect(stoneChecked()).toBe("Moss");
+  });
+});

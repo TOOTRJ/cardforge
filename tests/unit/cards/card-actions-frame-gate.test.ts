@@ -465,14 +465,16 @@ function storedDungeon(overrides: Record<string, unknown> = {}) {
 }
 /** A stub whose deck_cards read names `entries` rows, and whose cards
  *  write answers `cardsError`. */
-function dbWith({ entries = [] as unknown[], cardsError = null as null | { message: string } } = {}) {
+function dbWith({ entries = [] as unknown[], cardsError = null as null | { message: string }, entriesError = null as null | { message: string } } = {}) {
   const stub = chainClient((table): ChainAnswer =>
     table === "cards"
       ? cardsError
         ? { data: null, error: cardsError }
         : { data: { id: CARD, slug: "test" }, error: null }
       : table === "deck_cards"
-        ? { data: entries, error: null }
+        ? entriesError
+          ? { data: null, error: entriesError }
+          : { data: entries, error: null }
         : { error: null },
   );
   state.client = stub.client;
@@ -532,15 +534,46 @@ describe("a dungeon's rooms keep the map's rules on the server (TODO 4.86, Q4)",
   beforeEach(() => {
     state.verified = ["dungeon/c"];
   });
-  it("a new dungeon whose map breaks a rule, or the caps, is refused on the rules field", async () => {
+  it("a new dungeon whose map breaks a rule is refused on the rules field", async () => {
     const stub = dbWith();
     expect(await createCardAction(dungeonPayload({ rules_text: "Gate — Scry 1. (Leads to: Nowhere)\nVault — Draw a card." }))).toMatchObject({
       ok: false,
       fieldErrors: { rules_text: expect.stringMatching(/Nowhere/) },
     });
-    const many = Array.from({ length: 600 }, (_, i) => (i === 599 ? `R${i} — Scry 1.` : `R${i} — Scry 1. (Leads to: R${i + 1})`)).join("\n");
-    expect(await createCardAction(dungeonPayload({ rules_text: many }))).toMatchObject({ ok: false, fieldErrors: { rules_text: expect.any(String) } });
     expect(cardWrites(stub)).toHaveLength(0);
+  });
+
+  // The caps, in texts the schema's 4,000 characters let through (the map's
+  // own rule refuses them, nothing before it).
+  it("the caps: 13 short rooms, or 5 rooms on one level, are refused on the rules field", async () => {
+    const stub = dbWith();
+    // 1-4-4-3-1: five levels of at most four rooms, thirteen in all.
+    const level = (names: string[], next: string[]) => names.map((name) => `${name} — Scry 1. (Leads to: ${next.join(", ")})`);
+    const thirteen = [
+      ...level(["Gate"], ["A1", "A2", "A3", "A4"]),
+      ...level(["A1", "A2", "A3", "A4"], ["B1", "B2", "B3", "B4"]),
+      ...level(["B1", "B2", "B3", "B4"], ["C1", "C2", "C3"]),
+      ...level(["C1", "C2", "C3"], ["End"]),
+      "End — Draw a card.",
+    ].join("\n");
+    expect(thirteen.length).toBeLessThan(4000);
+    expect(await createCardAction(dungeonPayload({ rules_text: thirteen }))).toMatchObject({
+      ok: false,
+      fieldErrors: { rules_text: "The dungeon has 13 rooms: it holds at most 12." },
+    });
+    const fiveWide = [...level(["Gate"], ["A1", "A2", "A3", "A4", "A5"]), ...level(["A1", "A2", "A3", "A4", "A5"], ["End"]), "End — Draw a card."].join("\n");
+    expect(await createCardAction(dungeonPayload({ rules_text: fiveWide }))).toMatchObject({
+      ok: false,
+      fieldErrors: { rules_text: "Level 2 has 5 rooms: a level holds at most 4." },
+    });
+    expect(cardWrites(stub)).toHaveLength(0);
+  });
+
+  it("a 600-room text is refused too — by the schema's 4,000-character cap, before the map is read", async () => {
+    dbWith();
+    const many = Array.from({ length: 600 }, (_, i) => (i === 599 ? `R${i} — Scry 1.` : `R${i} — Scry 1. (Leads to: R${i + 1})`)).join("\n");
+    expect(many.length).toBeGreaterThan(4000);
+    expect(await createCardAction(dungeonPayload({ rules_text: many }))).toMatchObject({ ok: false, fieldErrors: { rules_text: expect.any(String) } });
   });
   it("an edit that changes the rooms is asked; an untouched one never is", async () => {
     const broken = "Gate — Scry 1.\nVault — Draw a card.";
@@ -571,8 +604,27 @@ describe("a card in a deck never becomes a dungeon (TODO 4.86, Q9)", () => {
     dbWith({ cardsError: { message: "dungeon_not_in_decks: a card in a deck can't become a dungeon yet" } });
     expect(await updateCardAction(CARD, toDungeon)).toEqual({ ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE });
   });
+  it("a deck read that FAILS is logged, never passed off as \"in no deck\" — the database's guard decides", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    dbWith({ entriesError: { message: "connection reset" }, cardsError: { message: "dungeon_not_in_decks: a card in a deck can't become a dungeon yet" } });
+    expect(await updateCardAction(CARD, toDungeon)).toEqual({ ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE });
+    expect(warn.mock.calls.some((call) => String(call[0]).includes("couldn't be read") && String(call[1]).includes("connection reset"))).toBe(true);
+    warn.mockRestore();
+  });
+
   it("in no deck, it may", async () => {
     dbWith();
     expect(await updateCardAction(CARD, toDungeon)).toMatchObject({ ok: true });
+  });
+
+  // The re-check: a card BECOMING a dungeon has its text read as rooms even
+  // when the edit leaves the text alone — "Flying" is no map.
+  it("a card that becomes a dungeon with its old text unchanged is asked for rooms", async () => {
+    state.existing = storedRow({ color_identity: ["white"], frame_style: { template: "m15" }, rules_text: "Flying" });
+    const stub = dbWith();
+    const sameText: Record<string, unknown> = { ...toDungeon };
+    delete sameText.rules_text;
+    expect(await updateCardAction(CARD, sameText)).toMatchObject({ ok: false, fieldErrors: { rules_text: expect.any(String) } });
+    expect(stub.forTable("cards").some((e) => e.calls.some((c) => c.method === "update"))).toBe(false);
   });
 });
