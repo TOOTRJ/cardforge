@@ -23,7 +23,10 @@
 //     icon to the left well. The spark / planeswalker pair (TODO 5.13a) is
 //     offered only with a planeswalker back (owner Q3) and never on the land
 //     front (5.13d) nor on a walker front (#904, owner Q2:
-//     dfcFamilyFitsFront). A modal card's housing has no family.
+//     dfcFamilyFitsFront). On a walker front the family picks the walker
+//     back behind it, so a family whose walker back isn't verified in the
+//     colour the back wears is off (#907's follow-up: walkerFamilyRefusal).
+//     A modal card's housing has no family.
 //
 // Both are chip rows in existing sections of the stepper; nothing moves
 // (6.29 stays last). The family chips are rendered again on the Identity
@@ -48,7 +51,7 @@ import {
   type DfcIconFamily,
   type DfcLook,
 } from "@/lib/cards/dfc";
-import { walkerFrontPick, walkerSwitchChipWords } from "@/lib/creator/walker-front-pair";
+import { walkerFamilyRefusal, walkerFrontPick, walkerSwitchChipWords } from "@/lib/creator/walker-front-pair";
 import {
   DFC_FACE_TYPES,
   KIND_DEFS,
@@ -196,6 +199,10 @@ export function DfcIconFamilySection({
   look = DEFAULT_DFC_LOOK,
   backFaceType = null,
   frontTemplate = null,
+  colorKey = null,
+  backColorKey = null,
+  verifiedKeys = null,
+  storedBackBody = null,
 }: {
   /** The card's family (frame_style.dfcIcon); absent reads as `arrows`. */
   family: DfcIconFamily | string | null | undefined;
@@ -213,6 +220,16 @@ export function DfcIconFamilySection({
    *  5.13d) nor on a walker front (#904, owner Q2) — print made neither;
    *  dfcFamilyFitsFront. */
   frontTemplate?: string | null;
+  /** The card's colour key, the back's own (walkerBackColorKeyOf: null where
+   *  it follows the front) and the verified set: on a walker front each
+   *  family's walker back is asked in the colour the back wears (#907's
+   *  follow-up). Without the verified set no chip is judged so. */
+  colorKey?: string | null;
+  backColorKey?: FrameColorKey | null;
+  verifiedKeys?: ReadonlySet<string> | null;
+  /** An EDIT's stored back body: a family that derives it again is on,
+   *  ticked or not (the save keeps an unchanged body). */
+  storedBackBody?: string | null;
 }) {
   // (A family the save takes: lib/cards/walker-faces.ts SAVED_DFC_ICON_FAMILY_VALUES.)
   const current: DfcIconFamily = isDfcIconFamily(family) ? family : "arrows";
@@ -227,11 +244,20 @@ export function DfcIconFamilySection({
       (isDfcIconFamily(value) && dfcFamilyFitsBack(value, backFaceType) && dfcFamilyFitsFront(value, frontTemplate)),
   );
   const options: ChipOption<DfcIconFamily>[] = offered.map((value) => {
-    const off = look === "borderless" && value !== DEFAULT_DFC_ICON && value !== current;
+    const borderlessOff = look === "borderless" && value !== DEFAULT_DFC_ICON && value !== current;
+    // On a walker front the family picks the walker back behind it: off
+    // where that back isn't verified in the colour the back wears (the pair
+    // rule's back — never a family whose card can't save). The chip already
+    // picked stays: a stored card keeps its back as stored.
+    const walkerOff =
+      value !== current && verifiedKeys && colorKey
+        ? walkerFamilyRefusal({ front: frontTemplate, family: value, colorKey, backColorKey, verifiedKeys, storedBack: storedBackBody })
+        : null;
+    const off = borderlessOff || walkerOff !== null;
     return {
       value,
       label: DFC_ICON_FAMILY_COPY[value].label,
-      description: off ? BORDERLESS_ARROWS_ONLY : DFC_ICON_FAMILY_COPY[value].description,
+      description: borderlessOff ? BORDERLESS_ARROWS_ONLY : (walkerOff ?? DFC_ICON_FAMILY_COPY[value].description),
       ...(off ? { disabled: true } : {}),
     };
   });

@@ -83,7 +83,13 @@ vi.mock("@/components/cards/card-preview", () => ({
 }));
 
 import { CardCreatorForm } from "@/components/creator/card-creator-form";
-import { WALKER_BACK_NOT_IN_BACK_COLOUR, walkerSwitchChipWords } from "@/lib/creator/walker-front-pair";
+import {
+  WALKER_BACK_NOT_IN_BACK_COLOUR,
+  WALKER_FAMILY_BACK_NOT_IN_BACK_COLOUR,
+  WALKER_FAMILY_BACK_NOT_IN_CARD_COLOUR,
+  walkerColourWords,
+  walkerSwitchChipWords,
+} from "@/lib/creator/walker-front-pair";
 import { chipOff } from "../helpers/chip";
 
 const GAME = "33333333-3333-4333-8333-333333333333";
@@ -740,5 +746,174 @@ describe("the two-colour switch on a mono front over a two-colour back (#905's c
     expect(preview().twoColor).toBe("false");
     // (No "Two colours" row for the front here: the back's colour chips name its pair.)
     expect(screen.getAllByRole("group", { name: "Two colours" })).toHaveLength(1);
+  });
+});
+
+describe("AFTER the pick: the Color and Transform icons rows keep the walker back verified (#907's follow-up)", () => {
+  // Every walker FRONT ticked in every colour; the walker backs left out —
+  // each case adds the ones it needs.
+  const NO_WALKER_BACKS = VERIFIED.filter(
+    (key) => !key.startsWith("m15pwdfcback/") && !key.startsWith("m15pwdfcbackleft/") && !key.startsWith("m15pwdfcbackspark/") && !key.startsWith("m15pwmdfcback/"),
+  );
+  const back = (template: string, ...colours: string[]) => colours.map((k) => frameComboKey(template, k));
+  const checked = (group: string, label: RegExp) => chipIn(group, label).getAttribute("aria-checked") === "true";
+  /** A NEW card picked onto the walker front in green. */
+  async function walkerCard(verified: string[], kind: RegExp = /^Transform/) {
+    renderForm({ verifiedFrameKeys: verified });
+    await clickChip("Card type", kind);
+    await clickChip("Color identity", /^green/i);
+    await clickChip("Front face type", /^Planeswalker/);
+    expect(preview().cardType).toBe("planeswalker");
+  }
+
+  it("the colour chips: a colour the walker back (following the front) isn't verified in is off with its reason, and a click leaves the card in its colour", async () => {
+    // main: blue was on — a click moved the card to blue, which the save refuses.
+    await walkerCard([...NO_WALKER_BACKS, ...back("m15pwdfcback", "g", "r")]);
+    expect(preview().template).toBe("m15pwdfcfront");
+    expect(chipOff(chipIn("Color identity", /^red/i))).toBe(false);
+    for (const colour of [/^blue/i, /^white/i, /^black/i, /^multicolor/i]) {
+      expect(chipOff(chipIn("Color identity", colour)), String(colour)).toBe(true);
+      expect(chipIn("Color identity", colour).textContent, String(colour)).toContain(walkerColourWords("back"));
+      expect(chipIn("Color identity", colour).textContent, String(colour)).not.toMatch(/Soon/);
+    }
+    await clickChip("Color identity", /^blue/i);
+    expect(checked("Color identity", /^green/i)).toBe(true);
+    expect(preview().backFace).toMatchObject({ card_type: "planeswalker", color_identity: ["green"], frame_style: { template: "m15pwdfcback" } });
+    // Red, where both faces are: the card moves.
+    await clickChip("Color identity", /^red/i);
+    expect(checked("Color identity", /^red/i)).toBe(true);
+  });
+
+  it("…and names what blocks it: the front, the back or both", async () => {
+    // The walker front in green and blue only; the ▼ walker back in green and red.
+    await walkerCard([
+      ...NO_WALKER_BACKS.filter((key) => !key.startsWith("m15pwdfcfront/")),
+      ...back("m15pwdfcfront", "g", "u"),
+      ...back("m15pwdfcback", "g", "r"),
+    ]);
+    expect(chipIn("Color identity", /^red/i).textContent).toContain(walkerColourWords("front"));
+    expect(chipIn("Color identity", /^blue/i).textContent).toContain(walkerColourWords("back"));
+    expect(chipIn("Color identity", /^white/i).textContent).toContain(walkerColourWords("faces"));
+    for (const colour of [/^red/i, /^blue/i, /^white/i]) expect(chipOff(chipIn("Color identity", colour)), String(colour)).toBe(true);
+  });
+
+  it("a modal card: the same, on its walker back", async () => {
+    await walkerCard([...NO_WALKER_BACKS, ...back("m15pwmdfcback", "g")], /^Modal double-faced/);
+    expect(preview().template).toBe("m15pwmdfcfront");
+    expect(chipOff(chipIn("Color identity", /^red/i))).toBe(true);
+    expect(chipIn("Color identity", /^red/i).textContent).toContain(walkerColourWords("back"));
+  });
+
+  it("a back with a colour of its own is judged in IT: the front's colours follow the front alone", async () => {
+    // The ▼ walker back ticked in blue alone; the back given its own blue
+    // (on its creature body) before the pick.
+    renderForm({ verifiedFrameKeys: [...NO_WALKER_BACKS, ...back("m15pwdfcback", "u")] });
+    await clickChip("Card type", /^Transform/);
+    await clickChip("Color identity", /^green/i);
+    await faceTab(/^Back face/);
+    await clickChip("Back face color", /^blue/i);
+    await faceTab(/^Front face/);
+    await clickChip("Front face type", /^Planeswalker/);
+    expect(preview().backFace).toMatchObject({ card_type: "planeswalker", color_identity: ["blue"], frame_style: { template: "m15pwdfcback" } });
+    // Red is on (the walker back stays blue, where it is verified).
+    expect(chipOff(chipIn("Color identity", /^red/i))).toBe(false);
+    await clickChip("Color identity", /^red/i);
+    expect(checked("Color identity", /^red/i)).toBe(true);
+    expect(preview().backFace).toMatchObject({ color_identity: ["blue"], frame_style: { template: "m15pwdfcback" } });
+  });
+
+  it("the cost prompt's Switch: off where the walker back isn't verified, its reason naming the colour — the card keeps its colour", async () => {
+    // main: Switch recoloured the card to blue, which the save refuses.
+    await walkerCard([...NO_WALKER_BACKS, ...back("m15pwdfcback", "g")]);
+    await goTo(/^text/i);
+    await act(async () => {
+      fireEvent.click(document.querySelector("button[aria-label='Add Blue']")!);
+    });
+    const button = screen.getByRole("button", { name: /^Switch$/ });
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(document.getElementById(button.getAttribute("aria-describedby")!)?.textContent).toBe("The planeswalker back isn't verified in blue yet.");
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    await goTo(/^card$/i);
+    expect(checked("Color identity", /^green/i)).toBe(true);
+  });
+
+  it("the Transform icons: a family whose walker back isn't verified in the card's colour is off with its reason; a click keeps the card's family and back", async () => {
+    // main: Sun / moon was on — the card moved onto the left walker back,
+    // unticked, and the save refused it.
+    await walkerCard([...NO_WALKER_BACKS, ...back("m15pwdfcback", "g")]);
+    for (const family of [/^Sun \/ moon/, /^Moon \/ Emrakul/, /^Compass \/ land/, /^Fans/]) {
+      expect(chipOff(chipIn("Transform icon family", family)), String(family)).toBe(true);
+      expect(chipIn("Transform icon family", family).textContent, String(family)).toContain(WALKER_FAMILY_BACK_NOT_IN_CARD_COLOUR);
+    }
+    await clickChip("Transform icon family", /^Sun \/ moon/);
+    expect(preview().family).toBe("arrows");
+    expect(preview().backFace).toMatchObject({ frame_style: { template: "m15pwdfcback" } });
+    cleanup();
+    // The left walker back ticked in green too: on, and the card moves onto it.
+    await walkerCard([...NO_WALKER_BACKS, ...back("m15pwdfcback", "g"), ...back("m15pwdfcbackleft", "g")]);
+    expect(chipOff(chipIn("Transform icon family", /^Sun \/ moon/))).toBe(false);
+    await clickChip("Transform icon family", /^Sun \/ moon/);
+    expect(preview().family).toBe("sunmoon");
+    expect(preview().backFace).toMatchObject({ frame_style: { template: "m15pwdfcbackleft" } });
+  });
+
+  it("…asked in the back's OWN colour where it has one, and the chip says so", async () => {
+    // The ▼ walker back in blue, the left one in green: the back wears blue.
+    renderForm({ verifiedFrameKeys: [...NO_WALKER_BACKS, ...back("m15pwdfcback", "u"), ...back("m15pwdfcbackleft", "g")] });
+    await clickChip("Card type", /^Transform/);
+    await clickChip("Color identity", /^green/i);
+    await faceTab(/^Back face/);
+    await clickChip("Back face color", /^blue/i);
+    await faceTab(/^Front face/);
+    await clickChip("Front face type", /^Planeswalker/);
+    expect(preview().backFace).toMatchObject({ color_identity: ["blue"], frame_style: { template: "m15pwdfcback" } });
+    expect(chipOff(chipIn("Transform icon family", /^Sun \/ moon/))).toBe(true);
+    expect(chipIn("Transform icon family", /^Sun \/ moon/).textContent).toContain(WALKER_FAMILY_BACK_NOT_IN_BACK_COLOUR);
+  });
+
+  it("an EDIT (no Card step, the colour locked): the Identity step's icons ask the stored back's colour — the stored family stays editable even where its back isn't ticked", async () => {
+    // Garruk stored on the sun / moon (the left walker back, green); only
+    // the ▼ walker back ticked now.
+    renderForm({ mode: "edit", card: savedWalkerCard(), verifiedFrameKeys: [...NO_WALKER_BACKS, ...back("m15pwdfcback", "g")] });
+    const revise = () => screen.getByTestId("dfc-icon-family-revise");
+    const familyChip = (label: RegExp) =>
+      Array.from(revise().querySelectorAll("[role='radio']")).find((el) => label.test(el.textContent ?? "")) as HTMLElement;
+    expect(familyChip(/^Sun \/ moon/).getAttribute("aria-checked")).toBe("true");
+    expect(chipOff(familyChip(/^Sun \/ moon/))).toBe(false);
+    expect(chipOff(familyChip(/^Arrows/))).toBe(false);
+    // The other left families derive the STORED left back again: on — the
+    // save keeps an unchanged body, ticked or not.
+    expect(chipOff(familyChip(/^Fans/))).toBe(false);
+    // Untouched, it saves.
+    await setNamed("title", "Garruk Relentless!");
+    await act(async () => {
+      fireEvent.click(saveButton());
+    });
+    await waitFor(() => expect(actions.updateCardAction).toHaveBeenCalledTimes(1));
+    expect((actions.updateCardAction.mock.calls[0]![1] as Record<string, unknown>).frame_anatomy).toBeUndefined();
+    cleanup();
+    // The left walker back ticked, the ▼ one not: Arrows off (main: on — the
+    // edit re-derived the ▼ back and the save refused it) — in the back
+    // face's colour, the stored back's own.
+    renderForm({ mode: "edit", card: savedWalkerCard(), verifiedFrameKeys: [...NO_WALKER_BACKS, ...back("m15pwdfcbackleft", "g")] });
+    expect(chipOff(familyChip(/^Arrows/))).toBe(true);
+    expect(familyChip(/^Arrows/).textContent).toContain(WALKER_FAMILY_BACK_NOT_IN_BACK_COLOUR);
+    expect(chipOff(familyChip(/^Fans/))).toBe(false);
+  });
+
+  it("a REMIX (a create: no stored body pinned): the same row, every family judged — and no colour row", async () => {
+    renderForm({ mode: "remix", card: savedWalkerCard(), verifiedFrameKeys: [...NO_WALKER_BACKS, ...back("m15pwdfcback", "g")] });
+    const revise = screen.getByTestId("dfc-icon-family-revise");
+    const familyChip = (label: RegExp) =>
+      Array.from(revise.querySelectorAll("[role='radio']")).find((el) => label.test(el.textContent ?? "")) as HTMLElement;
+    expect(chipOff(familyChip(/^Arrows/))).toBe(false);
+    // (Its left back unticked: the remix's save would refuse it.)
+    expect(chipOff(familyChip(/^Fans/))).toBe(true);
+    // The family it came with stays.
+    expect(chipOff(familyChip(/^Sun \/ moon/))).toBe(false);
+    // (No colour row on a remix: the colour is the source's.)
+    expect(screen.queryByRole("radiogroup", { name: "Color identity" })).toBeNull();
   });
 });
