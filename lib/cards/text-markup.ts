@@ -330,6 +330,82 @@ export function writeStyled(text: string, styled: readonly boolean[]): string {
   return writeLine(text, styled).text;
 }
 
+/** The largest table restyleOnto aligns (the middle the two texts do not
+ *  share). */
+const RESTYLE_MAX_CELLS = 1_000_000;
+
+/**
+ * A one-line styled text's STYLE carried onto `words` — the same words
+ * REWRITTEN (print typography: a quote curled, ` - ` or `--` set as one
+ * dash, a word capitalised). Each character the rewrite kept keeps its
+ * style; one it put in takes the style of the first character it replaced
+ * (a pure insertion, the style of the character before it). Written with
+ * the fewest stars (writeStyled), so the result strips to `words` exactly —
+ * null where it would not (a printed star of the words pairing with the new
+ * ones), or the texts are more than one line or too long to align.
+ *
+ * Why: a display twin and its words converted separately go out of step
+ * wherever a rule reads a word whole and a star splits it (`*Fire -* Ice`,
+ * `'T*is*` — the twin's `‘`, the words' `’`), and a stale twin is dropped.
+ * Converting the WORDS and carrying the style onto them never can
+ * (lib/validation/print-typography.ts twinTypography). Pure.
+ */
+export function restyleOnto(styled: string, words: string): string | null {
+  if (styled.includes("\n") || words.includes("\n")) return null;
+  const { text: a, styled: flags } = markupMask(styled);
+  const b = words;
+  const out = new Array<boolean>(b.length).fill(false);
+  const shorter = Math.min(a.length, b.length);
+  let head = 0;
+  while (head < shorter && a[head] === b[head]) {
+    out[head] = flags[head];
+    head += 1;
+  }
+  let tail = 0;
+  while (tail < shorter - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) {
+    out[b.length - 1 - tail] = flags[a.length - 1 - tail];
+    tail += 1;
+  }
+  const n = a.length - head - tail;
+  const m = b.length - head - tail;
+  if (m > 0) {
+    if ((n + 1) * (m + 1) > RESTYLE_MAX_CELLS) return null;
+    // Longest common subsequence of the middles, from their ends; one walk
+    // keeps every shared character, a replaced one's removal before what
+    // replaces it (lib/creator/selection-map.ts's walk).
+    const width = m + 1;
+    const lcs = new Uint32Array((n + 1) * width);
+    for (let i = n - 1; i >= 0; i -= 1) {
+      for (let j = m - 1; j >= 0; j -= 1) {
+        lcs[i * width + j] =
+          a[head + i] === b[head + j] ? lcs[(i + 1) * width + j + 1] + 1 : Math.max(lcs[(i + 1) * width + j], lcs[i * width + j + 1]);
+      }
+    }
+    let i = 0;
+    let j = 0;
+    let replaced: boolean | null = null;
+    let before = head > 0 ? out[head - 1] : false;
+    while (i < n || j < m) {
+      if (i < n && j < m && a[head + i] === b[head + j]) {
+        out[head + j] = flags[head + i];
+        before = out[head + j];
+        replaced = null;
+        i += 1;
+        j += 1;
+      } else if (i < n && (j >= m || lcs[(i + 1) * width + j] >= lcs[i * width + j + 1])) {
+        if (replaced === null) replaced = flags[head + i];
+        i += 1;
+      } else {
+        out[head + j] = replaced ?? before;
+        before = out[head + j];
+        j += 1;
+      }
+    }
+  }
+  const written = writeStyled(b, out);
+  return stripTextMarkup(written) === b ? written : null;
+}
+
 /** A line's printed characters written back with the fewest stars: one pair
  *  round each run of styled characters, the run's edge spaces left outside
  *  it. `starts[i]` = where character i lands. A printed `*` is written as it

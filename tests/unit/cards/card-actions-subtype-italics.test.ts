@@ -14,7 +14,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/supabase-chain";
 import { importEditStateOf, importFingerprintOf } from "@/lib/cards/import-fingerprint";
-import { printTypographyPatch } from "@/lib/validation/print-typography";
+import { printTypographyPatch, withPrintTypography, withPrintTypographyUpdate } from "@/lib/validation/print-typography";
+import { restyleOnto, twinMarkup } from "@/lib/cards/text-markup";
 
 const USER = "11111111-1111-4111-8111-111111111111";
 const CARD = "22222222-2222-4222-8222-222222222222";
@@ -284,5 +285,75 @@ describe("styling an import's subtypes on an edit makes it the maker's own (the 
     expect(update.visibility).toBe("public");
     expect(result).not.toHaveProperty("exactCopyUnlisted");
     expect(importEditStateOf({ ...existing, ...update } as never)).toBe("edited");
+  });
+});
+
+describe("the narrow re-check (2026-12-16, round 3)", () => {
+  it("a twin beside FEWER subtypes (a prefix of the stored ones) is refused — the array never shrinks under it", async () => {
+    state.existing = row({ subtypes: ["Human", "Wizard"] });
+    const stub = db();
+    const result = await updateCardAction(CARD, { subtypes: ["Human"], printed_subtypes: "*Human* Wizard" });
+    expect(result).toMatchObject({ ok: false, code: "SUBTYPES_WORDS_LOCKED" });
+    expect(cardWrites(stub)).toHaveLength(0);
+  });
+
+  it.each([
+    ["a quote", "Urza's Tower", "Urza\u2019s Tower", "Urza's *Tower*", "Urza\u2019s *Tower*"],
+    ["an elision a span splits", "'Tis the Season", "\u2019Tis the Season", "'T*is* the Season", "\u2019T*is* the Season"],
+  ])("a RENAMED title (%s set as print sets it, the twin still in the old characters): the twin follows the title", async (_case, storedTitle, sentTitle, twin, expected) => {
+    state.existing = row({ title: storedTitle, title_markup: null });
+    const stub = db();
+    await updateCardAction(CARD, { title: sentTitle, title_markup: twin });
+    const update = updateOf(stub);
+    expect(update.title).toBe(sentTitle);
+    expect(update.title_markup).toBe(expected);
+  });
+
+  // Each reproduced: the twin converted on its own went out of step with its
+  // words (the dash rules and the elision read a word whole; a star splits
+  // it), and the italics were dropped as a stale twin.
+  const NAME_CASES = [
+    // (Its words keep their hyphen — a dash is never set between digits — while the twin alone was dashed.)
+    ["a spaced hyphen before a span", "Route 5 - 2", "Route 5 - *2*", "Route 5 - 2", "Route 5 - *2*"],
+    ["a span ending on the hyphen", "Fire - Ice", "*Fire -* Ice", "Fire \u2014 Ice", "*Fire \u2014* Ice"],
+    ["a span starting on the hyphen", "Fire - Ice", "Fire *- Ice*", "Fire \u2014 Ice", "Fire *\u2014 Ice*"],
+    ["a span edge between the hyphens of --", "Ember -- Warden", "Ember -*- Warden*", "Ember \u2014 Warden", "Ember \u2014 *Warden*"],
+    ["an elision a span splits", "'Tis the Season", "'T*is* the Season", "\u2019Tis the Season", "\u2019T*is* the Season"],
+  ] as const;
+
+  it.each(NAME_CASES)("a new card: %s — the twin converted WITH its words, still theirs", (_case, title, twin, words, expected) => {
+    const out = withPrintTypography({ title, title_markup: twin });
+    expect(out.title).toBe(words);
+    expect(out.title_markup).toBe(expected);
+    expect(twinMarkup(out.title_markup, out.title)).toBe(expected);
+  });
+
+  it.each(NAME_CASES)("a patch poured into the form (a remix, an import): %s", (_case, title, twin, words, expected) => {
+    const once = printTypographyPatch({ title, title_markup: twin });
+    expect(once).toMatchObject({ title: words, title_markup: expected });
+    // Idempotent: a second pass changes nothing.
+    expect(printTypographyPatch(once)).toEqual(once);
+  });
+
+  it("the subtypes' twin likewise: an elision a span splits (the twin alone set `‘`)", () => {
+    const out = withPrintTypography({ title: "X", subtypes: ["'tis", "folk"], printed_subtypes: "'t*is* folk" });
+    expect(out.subtypes).toEqual(["\u2019tis", "Folk"]);
+    expect(out.printed_subtypes).toBe("\u2019t*is* Folk");
+    expect(twinMarkup(out.printed_subtypes, (out.subtypes ?? []).join(" "))).toBe("\u2019t*is* Folk");
+  });
+
+  it("a BACK face with an old lower-case subtype kept and one added: the twin follows the items as each is converted", () => {
+    const out = withPrintTypographyUpdate(
+      { back_face: { title: "Ice", subtypes: ["goblin", "wizard"], printed_subtypes: "goblin *wizard*" } },
+      { back_face: { title: "Ice", subtypes: ["goblin"] } },
+    );
+    expect(out.back_face?.subtypes).toEqual(["goblin", "Wizard"]);
+    expect(out.back_face?.printed_subtypes).toBe("goblin *Wizard*");
+  });
+
+  it("restyleOnto: the result strips to the words exactly; one line only", () => {
+    expect(restyleOnto("*Urza's* Tower", "Urza\u2019s Tower")).toBe("*Urza\u2019s* Tower");
+    expect(restyleOnto("a *b*", "a b")).toBe("a *b*");
+    expect(restyleOnto("a\n*b*", "a\nb")).toBe(null);
   });
 });

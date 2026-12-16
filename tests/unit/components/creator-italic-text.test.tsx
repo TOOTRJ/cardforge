@@ -553,6 +553,32 @@ describe("the Subtypes field on an edit: the words locked, their stars not", () 
     expect(typedInto("title")).toBe("urza\u2019s *tower* (remix)");
   });
 
+  it("an edit's RESTYLE of an old-style name: leaving the field keeps its characters — Save saves what Enter saves", async () => {
+    renderForm("edit", savedCard({ title: "Urza's Tower" }));
+    select("title", 7, 12);
+    await pressItalic("title");
+    await act(async () => {
+      fireEvent.blur(field("title"));
+      fireEvent.focusOut(field("title"));
+    });
+    expect(typedInto("title")).toBe("Urza's *Tower*");
+    const payload = await sentUpdate();
+    expect(payload.title).toBe("Urza's Tower");
+    expect(payload.title_markup).toBe("Urza's *Tower*");
+  });
+
+  it("a name typed with a span at a dash: leaving the field sets the WORDS as print does and keeps the span on them (never a stale twin)", async () => {
+    renderForm("edit", savedCard());
+    await type("title", "*Fire -* Ice");
+    await act(async () => {
+      fireEvent.blur(field("title"));
+      fireEvent.focusOut(field("title"));
+    });
+    expect(typedInto("title")).toBe("*Fire \u2014* Ice");
+    const payload = await sentUpdate();
+    expect(payload).toMatchObject({ title: "Fire \u2014 Ice", title_markup: "*Fire \u2014* Ice" });
+  });
+
   it("a second part's Subtypes stay editable on an edit (they are sent with the part): styled there, its twin travels with it", async () => {
     renderForm(
       "edit",

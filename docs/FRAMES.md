@@ -18930,12 +18930,25 @@ changes the `subtypes` array (the server never locked `subtypes` on an edit
 otherwise). The words are compared as the CHECK's `array_to_string` reads
 them: a stored row with a blank, padded or null entry (written outside the
 app — the schema trims and refuses empties) is refused in words that say so
-(a remix's subtypes are tidied). Print typography leaves a twin that only
-restyles its column's stored words as it is (`restylesStoredSubtypes`, and
-`restylesStoredTitle` for the name: curling "Urza's *Tower*" under an
-unchanged "Urza's Tower" made it stale, stored as null), and a patch poured
-into the form converts the twins WITH their words (`printTypographyPatch`:
-a remix of `goblin *wizard*` opens `Goblin, *Wizard*`).
+(a remix's subtypes are tidied). Print typography never converts a twin
+on its own (`twinTypography`, `lib/validation/print-typography.ts`): it
+converts the WORDS and carries the twin's style onto them by alignment
+(`restyleOnto`, `lib/cards/text-markup.ts`), so the twin always strips back
+to its converted words. Converted on its own it went out of step wherever a
+rule reads a word whole and a star splits it — `*Fire -* Ice`, `Route 5 -
+*2*` (the twin dashed, the words not), a span edge between the hyphens of
+`--`, `'T*is*` (`‘` beside the words' `’`) — and wherever the words are
+converted item by item (a kept `goblin` beside an added `wizard`), and was
+dropped as stale. Words left as they were (an edit's unchanged name, locked
+subtypes, a kept old-style item) leave the twin's characters as they were:
+"Urza's *Tower*" under an unchanged "Urza's Tower" is no longer curled and
+stored as null. The same rule runs on the server (both actions), in a
+patch poured into the form (`printTypographyPatch`: a remix of
+`goblin *wizard*` opens `Goblin, *Wizard*`) and on the Name / Subtypes
+field's blur — which converts nothing while the words are the ones the
+form opened with (the form's own blur's rule), so Save and Enter save the
+same characters. Rules-area texts keep their spans inline (one string, no
+twin to fall out of step).
 A back face's / second part's subtypes are editable on an edit and travel
 with it, their twin judged as on a new card. Every plain reader
 strips (`stripTextMarkup`, `plainRulesText` — which keeps a flagged card's

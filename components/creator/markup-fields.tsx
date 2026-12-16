@@ -6,7 +6,7 @@ import { FieldGroup } from "@/components/creator/field-group";
 import { MarkupButton, useMarkupField } from "@/components/creator/markup-button";
 import type { FormValues } from "@/lib/creator/form-types";
 import { nameFieldText, subtypesFieldText, typedName, typedSubtypes } from "@/lib/creator/markup-fields";
-import { printTypography } from "@/lib/validation/print-typography";
+import { printTypography, twinTypography } from "@/lib/validation/print-typography";
 
 // ---------------------------------------------------------------------------
 // The creator's fields whose italic words live in a DISPLAY TWIN (italic
@@ -21,9 +21,15 @@ import { printTypography } from "@/lib/validation/print-typography";
 // import, an AI fill, an idea, a remix's rename) leaves the twin stale, and
 // a stale twin is shown nowhere and saved nowhere.
 //
-// Leaving the field sets its text as print sets it (TODO 6.11) — the styled
-// text and the words alike, so they stay one another's; the form's own
-// blur conversion then finds the words already set.
+// Leaving the field sets its text as print sets it (TODO 6.11): the WORDS
+// converted and the styled text's stars carried onto them
+// (twinTypography), so the two stay one another's — converted on its own,
+// a styled text goes out of step wherever a rule reads a word whole and a
+// star splits it (`*Fire -* Ice`); the form's own blur conversion then
+// finds the words already set. Words that are still the ones the form
+// OPENED with (an edit's restyle: the words' field not dirty) are left as
+// they are — the form's own blur's rule, and the server's (an unchanged
+// column is not converted): Save and Enter save the same characters.
 //
 // LOCKED (the Subtypes of an edit or a remix, TODO 6.31 follow-up): the
 // words are the card's own and stay as they are, but their styling is
@@ -60,7 +66,7 @@ export function MarkupTwinField({
   locked = false,
   ...group
 }: FieldProps & { paths: Paths; kind: "name" | "subtypes"; locked?: boolean }) {
-  const { control, getValues, setValue } = useFormContext<FormValues>();
+  const { control, getValues, setValue, getFieldState } = useFormContext<FormValues>();
   const { field } = useController({ control, name: paths.text as FieldPath<FormValues> });
   const twin = useWatch({ control, name: paths.twin as FieldPath<FormValues> }) as string | undefined;
   const text = (field.value as string | undefined) ?? "";
@@ -94,9 +100,12 @@ export function MarkupTwinField({
           onKeyDown={onKeyDown}
           onBlur={() => {
             // The styled text as print sets it, with its words (see the
-            // header; a write never changes locked words).
-            if (shown !== text) {
-              const set = printTypography(shown, kind === "name" ? "name" : "type");
+            // header; a write never changes locked words) — unless the
+            // words are still the ones the form opened with (not dirty:
+            // the form's own blur's rule).
+            if (shown !== text && getFieldState(paths.text as FieldPath<FormValues>).isDirty) {
+              const typography = kind === "name" ? "name" : "type";
+              const set = twinTypography(shown, text, printTypography(text, typography), typography);
               if (set !== shown) write(set);
             }
             field.onBlur();

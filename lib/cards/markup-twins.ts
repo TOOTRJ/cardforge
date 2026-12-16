@@ -133,36 +133,6 @@ function tidyItems(items: readonly (string | null)[] | null | undefined): boolea
   return (items ?? []).every((item) => typeof item === "string" && item !== "" && item === item.trim());
 }
 
-/** Whether an edit's `printed_subtypes` restyles the STORED subtypes: its
- *  words exactly theirs, and no other subtypes sent (none, or the stored
- *  ones item by item). Print typography leaves such a twin's characters
- *  alone (lib/validation/print-typography.ts). */
-export function restylesStoredSubtypes(
-  data: Pick<TwinFace, "subtypes" | "printed_subtypes">,
-  stored: Pick<TwinFace, "subtypes">,
-): boolean {
-  return (
-    (data.subtypes === undefined || sameItems(data.subtypes, stored.subtypes)) &&
-    typeof data.printed_subtypes === "string" &&
-    stripTextMarkup(data.printed_subtypes).trim() === joined(stored.subtypes).trim()
-  );
-}
-
-/** Whether an edit's `title_markup` restyles the STORED title: the title
- *  not renamed (unsent, or sent as stored) and the twin's words exactly
- *  the stored title's. Print typography leaves such a twin's characters
- *  alone — curling a quote of "Urza's *Tower*" under an unchanged
- *  "Urza's Tower" made it the twin of other words, stored as null. */
-export function restylesStoredTitle(
-  data: { title?: string | null; title_markup?: string | null },
-  stored: { title?: string | null },
-): boolean {
-  if (typeof data.title_markup !== "string") return false;
-  const storedTitle = (stored.title ?? "").trim();
-  if (typeof data.title === "string" && data.title.trim() !== storedTitle) return false;
-  return stripTextMarkup(data.title_markup).trim() === storedTitle;
-}
-
 /** The refusal an edit's `printed_subtypes` meets, or null when the save may
  *  go on: none sent, a clear (null / blank), or the stars of the stored
  *  words — never a twin of other words, never one beside subtypes that
