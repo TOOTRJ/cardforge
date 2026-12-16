@@ -15,7 +15,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/supabase-chain";
 import { importEditStateOf, importFingerprintOf } from "@/lib/cards/import-fingerprint";
 import { printTypographyPatch, withPrintTypography, withPrintTypographyUpdate } from "@/lib/validation/print-typography";
-import { restyleOnto, twinMarkup } from "@/lib/cards/text-markup";
+import { restyleOnto, toggleMarkup, twinMarkup, writeStyled } from "@/lib/cards/text-markup";
+import { twinTypography } from "@/lib/validation/print-typography";
 
 const USER = "11111111-1111-4111-8111-111111111111";
 const CARD = "22222222-2222-4222-8222-222222222222";
@@ -355,5 +356,36 @@ describe("the narrow re-check (2026-12-16, round 3)", () => {
     expect(restyleOnto("*Urza's* Tower", "Urza\u2019s Tower")).toBe("*Urza\u2019s* Tower");
     expect(restyleOnto("a *b*", "a b")).toBe("a *b*");
     expect(restyleOnto("a\n*b*", "a\nb")).toBe(null);
+  });
+});
+
+describe("the fuzz check (2026-12-16, round 4)", () => {
+  const styledAsBefore = (twin: string, field: "name" | "type") => {
+    const words = (twin.replace(/\*/g, ""));
+    return twinTypography(twin, words, printTypographyOf(words, field), field);
+  };
+  // (The words as the column converts them.)
+  const printTypographyOf = (words: string, field: "name" | "type") =>
+    field === "type" ? withPrintTypography({ title: "X", subtypes: [words] }).subtypes![0] : withPrintTypography({ title: words }).title;
+
+  it.each([
+    ["a quote before a styled word", "'*x*", "\u2018*X*"],
+    ["a double quote before a styled word", '"*the*', "\u201c*The*"],
+    ["a quote before a styled word, more words after", "'*goblin* rogue", "\u2018*Goblin* Rogue"],
+    ["an all-caps word lowered, one letter styled", "G*O*BLIN", "G*o*blin"],
+    ["an all-caps word lowered, the word styled", "*WIZARD* a", "*Wizard* A"],
+  ])("%s keeps its style on the same letters (%s)", (_case, twin, expected) => {
+    expect(styledAsBefore(twin, "type")).toBe(expected);
+  });
+
+  it("in a run of replaced characters, each one put in takes the style of the one it replaced, in order", () => {
+    // `'"` → `‘“`: the quote outside the span stays upright, the one inside it italic.
+    expect(styledAsBefore(`'*"hi*"'`, "name")).toBe("\u2018*\u201chi*\u201d\u2019");
+  });
+
+  it("the writer leaves the grammar's spaces — NEL among them — outside its stars (a span never opens on one)", () => {
+    expect(writeStyled("\u0085GO", [true, true, true])).toBe("\u0085*GO*");
+    expect(writeStyled("GO\u0085", [true, true, true])).toBe("*GO*\u0085");
+    expect(toggleMarkup("a \u0085GO", 2, 5).value).toBe("a \u0085*GO*");
   });
 });
