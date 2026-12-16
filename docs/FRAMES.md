@@ -1488,7 +1488,28 @@ badges to Exact the moment its `frame_reviews` row is ticked.
   verified in the card's colour, for the printings its `match` holds on (a
   borderless or extended-art Vehicle on `m15vehicle`, "The Vehicle frame").
   `withVerification` applies it, and only in place of a stand-in landing: a
-  printing on its own verified frame stays there.
+  printing on its own verified frame stays there. The match says the
+  stand-in's words where the plate (or the tiers) is what it is about: a
+  gap rule's own gap (`vehicleStandIn`'s "this printing is borderless, and
+  PipGlyph draws the Vehicle plate on its bordered Vehicle frame only"), or
+  a rule that names its own frame once verified (`onceVerified`) where the
+  match would be EXACT — the extended-art Vehicles, whose stand-in
+  (`vehicleDressStandIn`) says "PipGlyph's extended-art Vehicle frame isn't
+  verified in this colour yet, so the card lands on the bordered Vehicle
+  frame for now" (the Universes Beyond twin likewise); a match still
+  nearest there (a hybrid Vehicle) keeps the rule's own words. And where
+  that frame exists and only waits for its tick (`onceVerified` +
+  `onceVerifiedMatch` exact: `extendedart/vehicle`,
+  `ub/extendedart/vehicle`, `extendedart+station`) the stand-in landing is
+  marked `unverified` — "Not yet verified" in the request log, never a
+  frame to build — in ONE pass of `withVerification` as in the creator's
+  two, and a second pass keeps the first's answer, words and item included
+  (the 4.5f follow-up and its #916 check, 2026-12-16: a single pass logged
+  "missing", a second said "not yet verified in <colour>"). A stand-in with
+  no frame of its own to wait for (the borderless and Double Feature
+  Vehicles, the borderless station dresses) stays "missing".
+  `tests/unit/scryfall/stand-in-cause.test.ts` holds every fixture
+  printing to it, one pass and two.
 - **The mapper's landing is STATIC** (`patch.frame_template`,
   `frame_match`): both rules above are applied by `finalizeImportMatch`
   with the database's verified combos, and EVERY reader that lands a
@@ -4116,9 +4137,14 @@ crown and the split are drawn there, a hybrid would stay nearest — none is
 printed). Until then it lands exactly where main landed it — the
 extended-art frame, nearest, and where THAT isn't verified in the colour
 the bordered Vehicle frame once it is (`landOnOnceVerified:
-vehicleStandIn("extended art")`, kept) — its answer "PipGlyph's
-extended-art Vehicle frame isn't verified yet", `unverified` in the request
-log ("Not yet verified"). No printing reaches `extendedart+vehicle` any
+vehicleDressStandIn("extended-art Vehicle")`, the same landing) — its
+answer "PipGlyph's extended-art Vehicle frame isn't verified yet" (on the
+Vehicle frame stand-in: "PipGlyph's extended-art Vehicle frame isn't
+verified in this colour yet, so the card lands on the bordered Vehicle
+frame for now"), `unverified` in the request log ("Not yet verified") on
+either landing (the 4.5f follow-up, 2026-12-16: the stand-in was logged
+"missing" by a single pass and its words dropped; `ub/extendedart/vehicle`
+the same). No printing reaches `extendedart+vehicle` any
 more: its old rows are answered once the frame is verified in every colour
 (`TAKEN_OVER`, `lib/frames/frame-requests.ts`). NEO #497 Mechtitan Core, an
 extended-art Vehicle, is also `extendedart/c`'s second reference: it now
@@ -8489,9 +8515,11 @@ are drawn there; `gapsOnceVerified` crown / two-colour / two-colour-hybrid).
 Until then it lands exactly where main landed it — the extended-art frame,
 nearest (as `ub/extendedart` does), and where THAT isn't verified in the
 colour the bordered Vehicle frame once it is (`landOnOnceVerified:
-vehicleStandIn("extended art")`, the extended-art Vehicles' stand-in, kept)
-— its answer "PipGlyph's Universes Beyond extended-art Vehicle frame isn't
-verified yet", `unverified` in the request log ("Not yet verified"). The
+vehicleDressStandIn("Universes Beyond extended-art Vehicle")`, the
+extended-art Vehicles' landing) — its answer "PipGlyph's Universes Beyond
+extended-art Vehicle frame isn't verified yet" (on the stand-in: "… isn't
+verified in this colour yet, so the card lands on the bordered Vehicle
+frame for now"), `unverified` in the request log ("Not yet verified"). The
 rows these printings logged before (`extendedart+universes-beyond`) are
 shared with the Universes Beyond extended-art printings no frame draws
 (coloured artifacts, the see-through colourless cards, the Nyx field): they
@@ -14633,14 +14661,36 @@ addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
   a NEW card keeps the printing's two facts from the import and, on every
   frame move (a Frame-step pick, a kind change), sets the border
   `importedAnatomy` gives the new frame (through `frameStyleWithPick`) —
-  never at the landing itself (an untouched import stays the import), never
-  on an edit or a remix; a pick on the Border row (it sticks), Start over,
-  another card, an idea or AI fill that names the card and the next import
-  forget it. A logged `era/1993+border`
+  never at the landing itself (an untouched import stays the import); a
+  pick on the Border row (it sticks), Start over, another card, an idea or
+  AI fill that names the card and the next import forget it. An EDIT or a
+  REMIX keeps its OWN border through an import — its stored switch, on the
+  frame it is the card's own on (the form's default frame style, or where
+  the maker picked a border on the Border row; never what an earlier
+  import left, and an idea or AI fill never changes it; Reset forgets a
+  pick) — but on any OTHER frame an import moves it to, never a white that
+  frame draws only from another printing (TODO 4.30e, `revisedImportBorder`
+  in `lib/cards/anatomy.ts`, the follow's `kept` mode): a white 1997-frame
+  card's remix that imports a Revised (or Alpha, Fourth Edition…) printing
+  lands on the 1993 frame BLACK — main kept Unlimited's white there — and
+  is white again when a second import takes it back to the 1997 frame; an
+  Unlimited import keeps the white; a card ALREADY on the 1993 frame keeps
+  its white whatever it imports there (nothing moved — an edit sends no
+  `frame_anatomy`); a black, gold or silver card keeps its own
+  (`revised-import-border.test.ts` names every fixture printing it moves:
+  the 1993-frame ones but Unlimited's). A revise mode has no Card step, so
+  in practice only the import moves its frame — and the creator's import
+  dialog is opened only from /create's start hero, which a remix or an
+  edit page doesn't render.
+  A logged `era/1993+border`
   row from 2ED reads answered on the admin page; Revised's and later stay
   open. The 1993 frame's GOLD (the Pro Tour Collector Set) is not built
   (owner 2026-12-10): the set prints Fourth Edition's drawing, not the
-  Alpha drawing these masters are — it comes with 4.30c's masters.
+  Alpha drawing these masters are — it comes with 4.30c's masters, and its
+  import's border gap names 4.30c (`gapItemFor`, 2026-12-15; it named
+  4.69, whose 1993 part is closed unbuilt) — and so does the admin request
+  page's item for an `era/1993+border` row (the rule's per-frame item,
+  `ERA_1993_BORDER_ITEM`; it said the white border's done 4.30).
 - **Tests:** `white-border-1993.test.ts` (the slot against the proof's data
   and the masters in git, the drawing, the © slot's ink and box, every
   text slot inside the moved frame), `white-border-1993-bake.test.tsx`
@@ -14678,7 +14728,8 @@ no sweep, no badge.
   Set prints gold on it — Collectors' and International Edition are
   black-bordered on Scryfall; not built, owner 2026-12-10: the set prints
   Fourth Edition's drawing, not the Alpha drawing of these masters — 4.30c;
-  the border gap still names 4.69 there)
+  the border gap names 4.30c there since 2026-12-15, `gapItemFor`: a gold
+  printing of the 1993 FRAME, 4.69 everywhere else)
   and not the reprint
   look (`retroreprint`, `retrolandreprint`: no reprint prints a coloured
   border).
@@ -17504,10 +17555,37 @@ admin's `?previewFrames=` lights them for a check).
   (a colourless back: `WALKER_BACK_COLOURLESS`, `DFC_COLORLESS_WALKER`'s
   words said of the back face), no Soon badge. Nothing a walker may wear
   holds them: off, "Frames awaiting verification" and the Soon badge. The
-  chip already picked stays. Not covered (a follow-up): after the pick,
-  the colour row and the Transform icons can still move the card onto a
-  colour or family whose walker back isn't ticked (`colorOtherFaceFor` is
-  the saga's alone; the family chips ask nothing).
+  chip already picked stays.
+- **After the pick, the Color and Transform icons rows keep the walker back**
+  (#907's follow-up, `fix/walker-colour-guard`; the same pair rule,
+  `walkerFacesSave` in `lib/creator/walker-front-pair.ts` — `walkerFrontPick`
+  reads it too). On a card whose FRONT is a walker body a Color chip is on
+  only where BOTH faces save in that colour: the walker front there, and the
+  walker back its family derives (`walkerBackBehind`) in the back's own
+  colour or, following the front, there too; never colourless
+  (`walkerColourBlocker`, handed to `colorChoiceOf` as `refusalFor`, so the
+  cost prompt's "Switch" holds the same rule — its reason names the colour,
+  "The planeswalker back isn't verified in blue yet."). An off chip says
+  what blocks it, with no Soon badge: the front, the back or both
+  (`walkerColourWords`, #907's words without "picking it switches"), or the
+  back's OWN colour (`WALKER_BACK_NOT_IN_BACK_COLOUR` /
+  `WALKER_BACK_COLOURLESS`: no front colour helps there, so the other front
+  colours stay off until the back's colour is changed — the Planeswalker
+  chip's rule). A back with its own colour verified never blocks a front
+  colour. A Transform icons chip is on only where the walker back THAT
+  family derives is verified in the colour the back wears
+  (`walkerFamilyRefusal`: "The planeswalker back with these icons isn't
+  verified in the card's colour yet" / "…in the back face's colour yet";
+  colourless: off); the front never moves with the family, so it is never
+  the reason. The family already picked stays on: a stored card keeps its
+  back as stored and stays editable. An edit and a remix have no Card step
+  and no cost prompt (the colour is locked); their Identity step's icons ask
+  the stored back's colour, as the save does when a family change
+  re-derives the back — on an EDIT a family that derives the stored back
+  body again stays on, ticked or not (the save re-checks only a changed
+  body or colour); a remix is a create, judged whole. Creator only: the
+  save refused both moves already (no server, renderer, bump or migration
+  change).
 - **The crowding note on both faces** (`walkerBadgesCollide` on the face's
   own profile): the modal walker bodies' rows end at the strip (Q6), so the
   note comes at 5 one-line rows there, 6 on the transform bodies.
@@ -17534,7 +17612,9 @@ admin's `?previewFrames=` lights them for a check).
 - **Tests.** `tests/unit/cards/dfc-walker-open.test.ts` (every crafted save
   of #895's check and the never-printed refusals through the real actions),
   `tests/unit/components/creator-dfc-walker-editor.test.tsx` and
-  `dfc-walker-chips.test.tsx` (the editor), `tests/unit/creator/
+  `dfc-walker-chips.test.tsx` (the editor; the rows after the pick),
+  `tests/unit/creator/walker-front-pair.test.ts` (the pair rule, the pick,
+  the colour and family refusals), `tests/unit/creator/
   back-walker-rows.test.ts` (the view), `mdfc-walker-not-offered.test.ts`
   (the modal bodies offered by the editor alone), the e2e walk in
   `tests/e2e/dfc-editor.spec.ts` (admin preview, no `frame_reviews` write).
@@ -19058,15 +19138,63 @@ A twin is stored only while it holds a span AND strips to its column
 only while it still does; a rename that leaves it stale clears it. The DB's
 `cards_title_markup_twin` / `cards_printed_subtypes_twin` CHECKs are a floor
 deliberately weaker than the app's rule (the twin differs from its column by
-stars alone), so they never refuse a write the app makes. Every plain reader
+stars alone), so they never refuse a write the app makes. The subtypes are
+locked on an edit and a remix, their STYLING is not (TODO 6.31 follow-up):
+the Subtypes field is shown READ-ONLY there (while the card has any), its
+Italic button and Ctrl / ⌘ I change the stars of the selection and never
+the words, and an edit sends `printed_subtypes` only when the styling
+changed (`printedSubtypesBaseline`, the name's rule; null takes it off).
+The update action takes it ONLY as the stars of the STORED words
+(`printedSubtypesEditRefusal`, `lib/cards/markup-twins.ts`): a twin of other
+words, or one beside subtypes that differ from the stored ones ITEM BY ITEM
+(a regroup joins to the same words), is refused with the typed field error
+`SUBTYPES_WORDS_LOCKED` — never stored as null, and a twin's save never
+changes the `subtypes` array (the server never locked `subtypes` on an edit
+otherwise). The words are compared as the CHECK's `array_to_string` reads
+them: a stored row with a blank, padded or null entry (written outside the
+app — the schema trims and refuses empties) is refused in words that say so
+(a remix's subtypes are tidied). Print typography never converts a twin
+on its own (`twinTypography`, `lib/validation/print-typography.ts`): it
+converts the WORDS and carries the twin's style onto them by alignment
+(`restyleOnto`, `lib/cards/text-markup.ts`), so the twin always strips back
+to its converted words. Converted on its own it went out of step wherever a
+rule reads a word whole and a star splits it — `*Fire -* Ice`, `Route 5 -
+*2*` (the twin dashed, the words not), a span edge between the hyphens of
+`--`, `'T*is*` (`‘` beside the words' `’`) — and wherever the words are
+converted item by item (a kept `goblin` beside an added `wizard`), and was
+dropped as stale. Words left as they were (an edit's unchanged name, locked
+subtypes, a kept old-style item) leave the twin's characters as they were:
+"Urza's *Tower*" under an unchanged "Urza's Tower" is no longer curled and
+stored as null. The same rule runs on the server (both actions), in a
+patch poured into the form (`printTypographyPatch`: a remix of
+`goblin *wizard*` opens `Goblin, *Wizard*`) and on the Name / Subtypes
+field's blur — which converts nothing while the words are the ones the
+form opened with (the form's own blur's rule), so Save and Enter save the
+same characters. Rules-area texts keep their spans inline (one string, no
+twin to fall out of step).
+A back face's / second part's subtypes are editable on an edit and travel
+with it, their twin judged as on a new card. Every plain reader
 strips (`stripTextMarkup`, `plainRulesText` — which keeps a flagged card's
-stars, the words it prints): the card page's "Card details", meta description
+stars, the words it prints): the card page's meta description
 and JSON-LD, the search vector (0219 drops the rules' and flavour's stars), the
 type line's words (`typeLineWords`, `buildTypeLine`, the Types field's
 derivations — a rewritten word keeps its stars), auto tags, deck keywords and
 tokens, play exports, the AI's reading of a card, the profanity detector. The
+card page's "Card details" text block DRAWS the spans (TODO 6.31 follow-up):
+`cardTextFacesOf` keeps every field plain (the exports read them) and adds a
+face's `styled` texts — the name and subtypes from their live twins, the
+Types words and the rules with their spans (`cardPageRulesMarkup`: `~` as
+the name with its own stars as typed), a flagged card's stars as
+`LITERAL_STAR` — only where they say more than the plain field;
+`components/cards/card-text-block.tsx` draws them by the same grammar
+(`markupSegments` / `markupMask`): an `<em>` in upright text, upright inside
+reminder text (flavour's spans as before; the block sets no ability word
+italic — it never did — so a span there reads italic on the page). The
+page's `<title>`, H1, meta
+description, JSON-LD and OG text stay plain. The
 import fingerprint is v2: the twins are fingerprinted (a styled name is an
-edit); a stored v1 still matches a card with no twin.
+edit — and so are styled subtypes, on an edit too); a stored v1 still
+matches a card with no twin.
 
 **Rendering.** The rules tokenizer (`lib/cards/rules-text.ts`) reads the spans
 as one more emphasis (`"markup"`): both renderers draw and MEASURE an item

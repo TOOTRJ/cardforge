@@ -4,7 +4,9 @@ import { withPrintedTypes, withPrintedTypesUpdate } from "@/lib/cards/type-line-
 import {
   ITALIC_TWINS_UNAVAILABLE_CODE,
   ITALIC_TWINS_UNAVAILABLE_MESSAGE,
+  SUBTYPES_WORDS_LOCKED_CODE,
   isMissingTwinColumn,
+  printedSubtypesEditRefusal,
   withItalicStamp,
   withMarkupTwins,
   withMarkupTwinsUpdate,
@@ -999,6 +1001,14 @@ async function updateCard(
   // it is stored keeps its stored characters — no stored card changes
   // because another field of it was edited.
   data = withPrintTypographyUpdate(data, existing);
+  // The subtypes are locked on an edit, their STYLING is not (TODO 6.31
+  // follow-up): a styled twin must be the stars of the STORED words —
+  // refused in words otherwise, never stored as something else and never a
+  // way to change the words (markup-twins.ts).
+  const subtypesTwinRefusal = printedSubtypesEditRefusal(data, existing);
+  if (subtypesTwinRefusal) {
+    return { ok: false, code: SUBTYPES_WORDS_LOCKED_CODE, fieldErrors: { printed_subtypes: subtypesTwinRefusal } };
+  }
   // The Types text (TODO 3b.16) as it will be stored: null when the line
   // typed is the line the card builds from its stored type words.
   data = withPrintedTypesUpdate(data, existing);

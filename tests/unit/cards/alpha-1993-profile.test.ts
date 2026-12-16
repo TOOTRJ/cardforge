@@ -430,11 +430,19 @@ describe("imports — the 1993 frame is the printing of Alpha → The Dark", () 
       gaps: ["later-white-1993", "two-line-footer"],
     });
     // A gold 1993 printing (the Pro Tour Collector Set) is still the border
-    // gap's, naming gold's own item.
+    // gap's, naming the later 1993 drawings' item (owner 2026-12-10: printed
+    // on Fourth Edition's drawing, its gold comes with those masters —
+    // 4.69's 1993 part is closed unbuilt).
     expect(frameMatchFromScryfall(printing({ set: "ptc", released_at: "1996-07-01", border_color: "gold" }))).toMatchObject({
       status: "nearest",
-      blockedBy: "4.69",
+      blockedBy: "4.30c",
       gaps: ["border", "two-line-footer"],
+    });
+    // A gold printing of another frame keeps gold's own item where a frame
+    // doesn't draw it (a synthetic 2015-frame gold card: none printed).
+    expect(frameMatchFromScryfall(printing({ frame: "2015", set: "wc04", released_at: "2004-09-01", border_color: "gold" }))).toMatchObject({
+      status: "nearest",
+      blockedBy: "4.69",
     });
     // The other frames never carry the gap.
     for (const frame of ["1997", "2003", "2015"]) {

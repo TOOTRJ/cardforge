@@ -2809,7 +2809,11 @@ Rules and gotchas:
   land converted through `printTypographyPatch`) and on the server in BOTH
   card actions: a new card whole, an EDIT only in the fields whose text the
   save changes (`withPrintTypographyUpdate` — a stored card never changes
-  where it wasn't edited; never a migration, bump or sweep). A character it
+  where it wasn't edited; never a migration, bump or sweep); an italic twin
+  is never converted on its own but WITH its words (`twinTypography`: the
+  words converted, the twin's style carried onto them by `restyleOnto`, so
+  it always strips back to them — the server, a patch and the field's blur
+  alike; words left as they were leave its characters too). A character it
   may introduce is listed in `PRINT_TYPOGRAPHY_CHARACTERS` and must have INK
   in every face that draws that field (a test reads the font files) — so no
   U+2212: MPlantin's is an EMPTY glyph, rules text sets it as a hyphen. A new
@@ -2903,9 +2907,11 @@ Rules and gotchas:
   BEHAVIOUR NEVER SEES A STAR: rules, flavour, rows and the Types words
   (`printed_types`, display only) keep their spans inline and every plain
   reader strips them (`stripTextMarkup` / `plainRulesText`: the card page's
-  details, meta and JSON-LD, search's vector, tags, keywords, tokens,
+  meta, JSON-LD and `<title>`, search's vector, tags, keywords, tokens,
   exports, the AI's reading, the profanity detector — restyling a word is
-  no edit of it; `typeLineWords` /
+  no edit of it; the page's "Card details" block alone DRAWS them, from
+  `cardTextFacesOf`'s `styled` texts — every other field of a face stays
+  plain — by the same grammar, `<em>` / upright inside reminder text; `typeLineWords` /
   `buildTypeLine` and the Types derivations read the words, the renderers
   `buildTypeLineMarkup`); the NAME and the SUBTYPES never hold one — their
   styled forms are DISPLAY TWINS (`cards.title_markup`,
@@ -2917,7 +2923,14 @@ Rules and gotchas:
   (`subtypes`, `supertype`-built words) print their stars as typed
   (`buildTypeLineMarkup`'s literalStars). The creator's Name / Subtypes
   fields are VIEWS of the words and the twin
-  (`components/creator/markup-fields.tsx`); the I button
+  (`components/creator/markup-fields.tsx`); on an edit or a remix the
+  Subtypes field is READ-ONLY (`locked`): its I button changes the stars,
+  never the words, an edit sends `printed_subtypes` only when the styling
+  changed, and the update action takes it ONLY as the stars of the STORED
+  subtypes (`printedSubtypesEditRefusal`: else the typed field error
+  `SUBTYPES_WORDS_LOCKED` — a twin beside `subtypes` that differ from the
+  stored ones ITEM BY ITEM too, so a twin's save never changes the array;
+  the server never locked `subtypes` otherwise); the I button
   (`markup-button.tsx`: NAMED for its field — "Italic, Title", "Italic,
   Rules text", flavour's "Upright, Flavor text" — aria-keyshortcuts, the
   field's focus kept; a keyboard press

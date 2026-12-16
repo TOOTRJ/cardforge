@@ -58,6 +58,7 @@ import { mapPrototypeParts } from "@/lib/cards/prototype";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 import { dfcBodyOf } from "@/lib/cards/dfc";
 import { loyaltyLineParts } from "@/lib/cards/card-display";
+import { restyleOnto, stripTextMarkup } from "@/lib/cards/text-markup";
 
 /** How a field is read: a card name, a type-line part (supertype, subtype),
  *  rules-style text (rules, a loyalty row, a saga's intro and chapters) or
@@ -259,6 +260,13 @@ export function typographyFieldOf(name: string): TypographyField | null {
 
 type TextPatch = {
   title?: string;
+  /** The creator's display twins (italic text): the name / the Subtypes
+   *  field's text WITH its spans — converted WITH their words
+   *  (twinTypography), so a twin stays the twin of the words it styles (a
+   *  remix of `goblin *wizard*` opens its field as `Goblin, *Wizard*`, never
+   *  a stale twin). */
+  title_markup?: string;
+  subtypes_markup?: string;
   nickname?: string;
   supertype?: string;
   printed_types?: string | null;
@@ -267,13 +275,51 @@ type TextPatch = {
   flavor_text?: string;
 };
 
+/**
+ * A display twin (italic text: the name's / the subtypes' styled text)
+ * converted WITH its words — `before` → `after`, its column as sent and as
+ * it will be saved. Converted on its own, a twin goes out of step wherever a
+ * rule reads a word whole and a star splits it (`*Fire -* Ice`, `Route 5 -
+ * *2*`, `--` with a span edge between its hyphens, `'T*is*`: the twin's `‘`,
+ * the words' `’`), or where the words are converted item by item (a kept
+ * `goblin` beside an added `wizard`): stale, and dropped. So while its words
+ * ARE the column's — as sent, or as converted — the twin is the CONVERTED
+ * WORDS with its style carried onto them (restyleOnto): it strips to
+ * `after` exactly. The words left as they were (an edit's unchanged name,
+ * locked subtypes) leave its characters as they were. Any other twin is
+ * stale (dropped, or an edit's refused, later): converted on its own, as
+ * before. Pure; idempotent (a second pass aligns a text with itself).
+ */
+export function twinTypography(
+  twin: string,
+  before: string | null | undefined,
+  after: string | null | undefined,
+  field: TypographyField,
+): string {
+  if (typeof after === "string") {
+    const words = stripTextMarkup(twin).trim();
+    if (words === (before ?? "").trim() || printTypography(words, field) === after.trim()) {
+      const restyled = restyleOnto(twin.trim(), after.trim());
+      if (restyled !== null) return restyled;
+    }
+  }
+  return printTypography(twin, field);
+}
+
+/** A face's subtypes as their twin is joined (cards.printed_subtypes). */
+const joinedSubtypes = (subtypes: readonly (string | null)[] | null | undefined) => (subtypes ?? []).filter(Boolean).join(" ");
+
 function textPatch<T extends TextPatch>(patch: T): T {
   const out = { ...patch };
   if (typeof out.title === "string") out.title = printTypography(out.title, "name");
+  if (typeof out.title_markup === "string") out.title_markup = twinTypography(out.title_markup, patch.title, out.title, "name");
   if (typeof out.nickname === "string") out.nickname = printTypography(out.nickname, "name");
   if (typeof out.supertype === "string") out.supertype = printTypography(out.supertype, "type");
   if (typeof out.printed_types === "string") out.printed_types = printTypography(out.printed_types, "type");
   if (typeof out.subtypes_text === "string") out.subtypes_text = printTypography(out.subtypes_text, "type");
+  if (typeof out.subtypes_markup === "string") {
+    out.subtypes_markup = twinTypography(out.subtypes_markup, patch.subtypes_text, out.subtypes_text, "type");
+  }
   if (typeof out.rules_text === "string") out.rules_text = printTypography(out.rules_text, "rules");
   if (typeof out.flavor_text === "string") out.flavor_text = printTypography(out.flavor_text, "flavor");
   return out;
@@ -400,17 +446,14 @@ type Changed = (next: string, stored: string | null | undefined) => boolean;
 
 function faceText<T extends FaceText>(face: T, stored: StoredTypographyText | null, changed: Changed): T {
   const out = { ...face };
+  // (The name's and the subtypes' words as sent: their twins follow them.)
+  const titleSent = typeof out.title === "string" ? out.title : (stored?.title ?? null);
+  const subtypesSent = out.subtypes ? joinedSubtypes(out.subtypes) : stored ? joinedSubtypes(stored.subtypes) : null;
   if (typeof out.title === "string" && changed(out.title, stored?.title)) {
     out.title = printTypography(out.title, "name");
   }
   if (typeof out.nickname === "string" && changed(out.nickname, stored?.nickname)) {
     out.nickname = printTypography(out.nickname, "name");
-  }
-  if (typeof out.title_markup === "string" && changed(out.title_markup, stored?.title_markup)) {
-    out.title_markup = printTypography(out.title_markup, "name");
-  }
-  if (typeof out.printed_subtypes === "string" && changed(out.printed_subtypes, stored?.printed_subtypes)) {
-    out.printed_subtypes = printTypography(out.printed_subtypes, "type");
   }
   if (typeof out.supertype === "string" && changed(out.supertype, stored?.supertype)) {
     out.supertype = printTypography(out.supertype, "type");
@@ -431,6 +474,17 @@ function faceText<T extends FaceText>(face: T, stored: StoredTypographyText | nu
   if (out.subtypes) {
     const kept = new Set((stored?.subtypes ?? []).map(asResent));
     out.subtypes = out.subtypes.map((subtype) => (changed(subtype, kept.has(asResent(subtype)) ? subtype : null) ? printTypography(subtype, "type") : subtype));
+  }
+  // The display twins follow their words (twinTypography): converted WITH
+  // them — an edit's restyle of words it left as they were (an unchanged
+  // name, locked subtypes, a kept old-style subtype) keeps its characters.
+  if (typeof out.title_markup === "string" && changed(out.title_markup, stored?.title_markup)) {
+    const titleSaved = typeof out.title === "string" ? out.title : (stored?.title ?? null);
+    out.title_markup = twinTypography(out.title_markup, titleSent, titleSaved, "name");
+  }
+  if (typeof out.printed_subtypes === "string" && changed(out.printed_subtypes, stored?.printed_subtypes)) {
+    const subtypesSaved = out.subtypes ? joinedSubtypes(out.subtypes) : stored ? joinedSubtypes(stored.subtypes) : null;
+    out.printed_subtypes = twinTypography(out.printed_subtypes, subtypesSent, subtypesSaved, "type");
   }
   if (typeof out.flavor_text === "string" && changed(out.flavor_text, stored?.flavor_text)) {
     out.flavor_text = printTypography(out.flavor_text, "flavor");

@@ -251,7 +251,13 @@ import {
   resolvePublishedFrame,
   type FrameResolution,
 } from "@/lib/creator/frame-resolve";
-import { walkerBackColorKeyOf, walkerFrontPick, walkerSwitchToast } from "@/lib/creator/walker-front-pair";
+import {
+  walkerBackColorKeyOf,
+  walkerColourBlocker,
+  walkerColourWords,
+  walkerFrontPick,
+  walkerSwitchToast,
+} from "@/lib/creator/walker-front-pair";
 import {
   loyaltyFromRulesText,
   keepsStoredMarker,
@@ -828,6 +834,11 @@ function SaveBlockedRowsLine({
   );
 }
 
+/** A server action's field-error key → the form field that shows it, where
+ *  the two differ: the subtypes' styled twin (`printed_subtypes`, refused by
+ *  an edit's markup-twins.ts check) is the Subtypes field's. */
+const SERVER_FIELD_ALIASES: Readonly<Record<string, string>> = { printed_subtypes: "subtypes_text" };
+
 /** The first message in a (nested) react-hook-form errors object, or in a
  *  server action's flat `fieldErrors` map. */
 function firstErrorMessage(errors: unknown): string | null {
@@ -1389,6 +1400,20 @@ export function CardCreatorForm({
   if (titleMarkupBaseline.key !== resetKey) {
     setTitleMarkupBaseline({ key: resetKey, text: titleMarkupOut(defaults.title, defaults.title_markup) });
   }
+  // …and the subtypes' (TODO 6.31 follow-up): their words are locked on an
+  // edit, their styling is not — the same rule (an edit sends it only when
+  // it differs; null takes it off). Read as the save reads it
+  // (printedSubtypesOut), so an untouched card never carries the key.
+  const [printedSubtypesBaseline, setPrintedSubtypesBaseline] = useState(() => ({
+    key: resetKey,
+    text: printedSubtypesOut(defaults.subtypes_markup, parseSubtypes(defaults.subtypes_text)),
+  }));
+  if (printedSubtypesBaseline.key !== resetKey) {
+    setPrintedSubtypesBaseline({
+      key: resetKey,
+      text: printedSubtypesOut(defaults.subtypes_markup, parseSubtypes(defaults.subtypes_text)),
+    });
+  }
   // A remix's one nickname clear (owner N3, "Clear once"): spent by the
   // first rename — by hand (clearRemixNicknameOnRename), an idea or a fill.
   const remixNicknameClearedRef = useRef(false);
@@ -1454,9 +1479,10 @@ export function CardCreatorForm({
     [mode, prototypeDraftStore, prototypeFollow, partColorVerifiedKeys],
   );
   // An imported NEW card's border follows its printing onto a frame picked
-  // later (TODO 4.30d) until a Border pick or another card; never an edit
-  // or a remix.
-  const importedBorder = useImportedBorderFollow(methods, mode === "create");
+  // later (TODO 4.30d) until a Border pick or another card; an edit or a
+  // remix keeps its own border through an import, but never a white the
+  // frame draws only from another printing (TODO 4.30e).
+  const importedBorder = useImportedBorderFollow(methods, mode === "create" ? "printing" : "kept", defaults.frame_style);
   // A new card on a borderless frame starts with the nickname plate on
   // (TODO 6.3a) — a stored card's edit never switches it.
   useNicknamePlateFollow({ control, setValue }, mode !== "edit");
@@ -1966,9 +1992,10 @@ export function CardCreatorForm({
     prototypeDraftStore.set(null);
     prototypeFollow.reset();
   }, [forgetBorrowedWords, resetKey, prototypeDraftStore, prototypeFollow]);
-  // (…and the imported printing's border, TODO 4.30d: another card.)
+  // (…and the imported printing's border, TODO 4.30d: another card — and,
+  // revising, the card's own border is the form's default again, 4.30e.)
   useEffect(() => {
-    importedBorder.forget();
+    importedBorder.reset();
   }, [importedBorder, resetKey]);
 
   // The Types field (TODO 3b.16): a text the maker typed follows the other
@@ -3904,6 +3931,29 @@ export function CardCreatorForm({
           storedFamily: storedDfcFamily,
         })
     : undefined;
+  /** A card whose FRONT is a planeswalker body (TODO 5.13d) turns into a
+   *  planeswalker: its back is the walker back its family derives, in the
+   *  back's own colour or — following the front — the front's. A front
+   *  colour is on only where BOTH faces save there (#907's follow-up: the
+   *  pair rule the Front face's Planeswalker chip reads,
+   *  walkerColourBlocker) — on the chips (their words) and the cost
+   *  prompt's "Switch" (a sentence naming the colour). Null on any other
+   *  front (the blocker reads the template); undefined on an edit or a
+   *  remix (no Card step, no prompt: the colour is locked). */
+  const walkerColourRefusal =
+    !isRevise
+      ? (colorKey: string, named = false): string | null => {
+          const blocker = walkerColourBlocker({
+            front: watched.frame_style?.template,
+            family: watched.frame_style?.dfcIcon,
+            colorKey,
+            backColorKey: walkerBackColorKeyOf(kind, watched.back_face.card_type, watched.back_face.color_identity),
+            verifiedKeys: verifiedKeysForType(verifiedFrameSet, { cardType: watched.card_type, supertype: watched.supertype }),
+          });
+          return blocker ? walkerColourWords(blocker, named ? colorWord(colorKey) : undefined) : null;
+        }
+      : undefined;
+  const colorRefusalFor = walkerColourRefusal ? (colorKey: string) => walkerColourRefusal(colorKey) : undefined;
   // …and Colorless: a colourless back needs its Artifact word (the form's
   // own refusal, in a saga's words).
   const colorlessBackBody = colorOtherFaceFor?.(["colorless"]) ?? null;
@@ -3927,11 +3977,14 @@ export function CardCreatorForm({
       frameFor: colorPickFrameFor,
       neededFor: colorPickNeededFor,
       otherFaceFor: colorOtherFaceFor,
+      refusalFor: walkerColourRefusal ? (colorKey) => walkerColourRefusal(colorKey, true) : undefined,
       verifiedKeys: verifiedKeysForType(verifiedFrameSet, { cardType: watched.card_type, supertype: watched.supertype }),
       plainLandMaster: watched.frame_style?.plainLandMaster === true ? true : undefined,
     });
     if (!choice.refusedOn) return null;
-    const { frame, key, otherFace } = choice.refusedOn;
+    const { frame, key, otherFace, reason } = choice.refusedOn;
+    // (A walker front's pair: its own sentence, naming what blocks it.)
+    if (reason) return reason;
     // A two-faced saga's back wears the front's colour: another front frame
     // can't clear it — the back's own colour or one face can.
     return otherFace
@@ -4483,6 +4536,11 @@ export function CardCreatorForm({
       markPairTouched();
       // …and its border follows the printing onto a frame picked later
       // (TODO 4.30d): the landing above is the import's own.
+      importedBorder.noteImport(patch);
+    } else {
+      // A revise mode keeps the card's stored switches — and its border, but
+      // never a white the landing (or a frame picked later) draws only from
+      // another printing: the 1993 pair's is Unlimited's (TODO 4.30e).
       importedBorder.noteImport(patch);
     }
 
@@ -5529,8 +5587,8 @@ export function CardCreatorForm({
     // round 3): another card — the follow on again, no half-typed row.
     prototypeDraftStore.set(null);
     prototypeFollow.reset();
-    // …and the imported printing's border (TODO 4.30d).
-    importedBorder.forget();
+    // …and the imported printing's border (TODO 4.30d; 4.30e's own border).
+    importedBorder.reset();
     setRemixSource(null);
     openImportBaseline(null);
     setFrameSubstitution(null);
@@ -5832,11 +5890,13 @@ export function CardCreatorForm({
         ? { nickname: nicknameOut }
         : {};
     // Italic text's display twins (migration 0219, lib/creator/
-    // markup-fields.ts): the name's — a new card (a remix too) sends one
-    // only when it has one, an edit only when it differs from what the row
-    // holds (titleMarkupBaseline; null takes it off) — and the subtypes',
-    // a NEW card's only (an edit's subtypes are locked). A card without
-    // italic words never carries either key.
+    // markup-fields.ts): a new card (a remix too) sends each only when it
+    // has one, an edit only when it differs from what the row holds
+    // (titleMarkupBaseline / printedSubtypesBaseline; null takes it off).
+    // An edit's subtypes are locked, their STYLING is not (TODO 6.31
+    // follow-up): the twin of the same words, which the server takes only
+    // as the stars of the stored subtypes. A card without italic words
+    // never carries either key.
     const titleMarkupNow = titleMarkupOut(values.title, values.title_markup);
     const titleMarkupPayload: { title_markup?: string | null } = isEdit
       ? titleMarkupNow === titleMarkupBaseline.text
@@ -5845,12 +5905,19 @@ export function CardCreatorForm({
       : titleMarkupNow
         ? { title_markup: titleMarkupNow }
         : {};
-    const printedSubtypesNow = isEdit ? null : printedSubtypesOut(values.subtypes_markup, submitSubtypes);
+    const printedSubtypesNow = printedSubtypesOut(values.subtypes_markup, submitSubtypes);
+    const printedSubtypesPayload: { printed_subtypes?: string | null } = isEdit
+      ? printedSubtypesNow === printedSubtypesBaseline.text
+        ? {}
+        : { printed_subtypes: printedSubtypesNow }
+      : printedSubtypesNow
+        ? { printed_subtypes: printedSubtypesNow }
+        : {};
     const payload = {
       title: values.title.trim(),
       ...nicknamePayload,
       ...titleMarkupPayload,
-      ...(printedSubtypesNow ? { printed_subtypes: printedSubtypesNow } : {}),
+      ...printedSubtypesPayload,
       game_system_id: values.game_system_id,
       cost: values.cost.trim() || emptied,
       color_identity: values.color_identity,
@@ -5960,8 +6027,11 @@ export function CardCreatorForm({
         const rendered = buildFieldToStep(steps);
         let firstErrorField: string | null = null;
         const unrendered: string[] = [];
-        for (const [name, message] of Object.entries(fieldErrors)) {
+        for (const [key, message] of Object.entries(fieldErrors)) {
           if (!message) continue;
+          // A payload key the form holds under another name: the
+          // subtypes' styled twin is the Subtypes field's.
+          const name = SERVER_FIELD_ALIASES[key] ?? key;
           const root = name.split(".")[0] as keyof FormValues;
           if (rendered.has(root)) {
             setError(name as keyof FormValues, { message });
@@ -6188,6 +6258,7 @@ export function CardCreatorForm({
       // …and its nickname (TODO 6.3), when this save sent one.
       if ("nickname" in payload) setNicknameBaseline({ key: resetKey, text: payload.nickname ?? "" });
       if ("title_markup" in payload) setTitleMarkupBaseline({ key: resetKey, text: payload.title_markup ?? null });
+      if ("printed_subtypes" in payload) setPrintedSubtypesBaseline({ key: resetKey, text: payload.printed_subtypes ?? null });
       // …and its rows may no longer be the rows the card opened with (the
       // payload's face_content, above).
       setSavedUnderKey(resetKey);
@@ -6859,6 +6930,7 @@ export function CardCreatorForm({
                 onColorPicked={prototypeFollow.markPicked}
                 colorFrameFor={colorPickFrameFor}
                 colorOtherFaceFor={colorOtherFaceFor}
+                colorRefusalFor={colorRefusalFor}
                 colorlessRefusal={sagaColorlessRefusal}
                 landMode={
                   watched.card_type === "land"
@@ -6955,7 +7027,7 @@ export function CardCreatorForm({
                 which={["twoColor", "border"]}
                 pairRow={false}
                 onPairTouched={markPairTouched}
-                onBorderPicked={importedBorder.forget}
+                onBorderPicked={importedBorder.borderPicked}
               />
             ) : null}
 
@@ -6975,6 +7047,16 @@ export function CardCreatorForm({
                     // or a walker front (owner Q3, TODO 5.13d, #904 Q2).
                     backFaceType={watched.back_face.card_type}
                     frontTemplate={watched.frame_style?.template}
+                    // A walker front's family picks its walker back: a family
+                    // whose back isn't verified in the colour the back wears
+                    // (the stored back's own, or the card's) is off — an
+                    // edit's family change re-derives the back, and the
+                    // save asks it unless it is the stored body again; a
+                    // remix is judged whole (#907's follow-up).
+                    colorKey={pickFrameColorKey(watched.color_identity)}
+                    backColorKey={walkerBackColorKeyOf(kind, watched.back_face.card_type, watched.back_face.color_identity)}
+                    verifiedKeys={verifiedFrameSet}
+                    storedBackBody={isEdit ? storedBackTemplate : null}
                     onChange={(next) => setValue("frame_style.dfcIcon", next, { shouldDirty: true })}
                     testId="dfc-icon-family-revise"
                   />
@@ -7099,6 +7181,7 @@ export function CardCreatorForm({
                       : null
                   }
                   onPairTouched={markPairTouched}
+                  onBorderPicked={importedBorder.borderPicked}
                 />
                 {/* An edit or a remix has the crown's switch alone (TODO
                     3b.17, owner 2026-10-12); where it can't show on a frame

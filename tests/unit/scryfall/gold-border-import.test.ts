@@ -4,10 +4,10 @@ import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { FRAME_COLOR_KEYS } from "@/lib/creator/card-kinds";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
 import { importFramePlan } from "@/lib/creator/import-frame-choice";
-import { printedBorderOfRowSet } from "@/lib/frames/frame-requests";
+import { frameRequestAnswered, printedBorderOfRowSet, signatureBlockedBy } from "@/lib/frames/frame-requests";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 import type { ScryfallCard } from "@/lib/scryfall/client";
-import { signatureDrawnOn } from "@/lib/scryfall/frame-signatures";
+import { FRAME_SIGNATURE_RULES, signatureDrawnOn } from "@/lib/scryfall/frame-signatures";
 import { frameMatchFromScryfall, mapScryfallToFormPatch, printedBorderOf } from "@/lib/scryfall/import-mapper";
 import { previewFromImportPatch } from "@/lib/scryfall/preview-from-patch";
 import printings from "./fixtures/gold-border-printings.json";
@@ -105,9 +105,12 @@ describe("what doesn't change", () => {
     expect(savedBorder(P["wc02-bk128"], "split")).toBeUndefined();
   });
 
-  it("the 1993 frame (the Pro Tour Collector Set): nearest on its border gap, and the save drops the border", () => {
+  it("the 1993 frame (the Pro Tour Collector Set): nearest on its border gap — 4.30c's, Fourth Edition's drawing — and the save drops the border", () => {
     const m = frameMatchFromScryfall(P["ptc-bl1sb"]);
-    expect(m).toMatchObject({ status: "nearest", template: "agclassic", blockedBy: "4.69" });
+    // (Owner 2026-12-10: the set is printed on Fourth Edition's drawing; its
+    // gold comes with that drawing's masters, TODO 4.30c — 4.69's 1993 part
+    // is closed unbuilt. #902's follow-up.)
+    expect(m).toMatchObject({ status: "nearest", template: "agclassic", blockedBy: "4.30c" });
     expect(m.gaps).toContain("border");
     expect(mapScryfallToFormPatch(P["ptc-bl1sb"]).printed_border).toBe("gold");
     expect(savedBorder(P["ptc-bl1sb"], "agclassic")).toBeUndefined();
@@ -134,5 +137,60 @@ describe("a \"+border\" request row from a World Championship deck", () => {
     // …never on the 1993 frame, and never without the set.
     expect(signatureDrawnOn("era/1993+border", "agclassic", "gold")).toBe(false);
     expect(signatureDrawnOn("era/1997+border", "retro")).toBe(false);
+  });
+});
+
+describe("a PTC gold row on the admin request page names 4.30c (the #916 check, finding 4)", () => {
+  it("`era/1993+border` waits on 4.30c on the 1993 pair, where the white border's own item (4.30) is done", () => {
+    for (const template of ["agclassic", "alphaland", null]) expect(signatureBlockedBy("era/1993+border", template), String(template)).toBe("4.30c");
+    // …the other eras' border gaps keep the white border's item.
+    expect(signatureBlockedBy("era/1997+border", "retro")).toBe("4.30");
+    expect(signatureBlockedBy("era/2003+border", "modern")).toBe("4.30");
+    // The row stays open (the pair draws no gold) — and an Unlimited row on
+    // the same key still reads answered (a per-frame item, never a string
+    // override, which would keep the gap undrawn there).
+    expect(frameRequestAnswered({ signature: "era/1993+border", template: "agclassic", setCode: "ptc" }, new Set())).toBe(false);
+    expect(frameRequestAnswered({ signature: "era/1993+border", template: "agclassic", setCode: "2ed" }, new Set())).toBe(true);
+  });
+});
+
+describe("gapItemFor where a match says what it is once verified (the #916 check, finding 5)", () => {
+  // No rule today names a frame once verified for a gold 1993 printing: a
+  // synthetic one, first in the registry for this test only, that names
+  // `m15ub` once verified (no gold there) with `m15` standing in (no gold
+  // there either) — both answers name the border gap's item for the
+  // printing: 4.30c for the 1993 frame's gold, as the match's own does.
+  it("the once-verified answer and the named stand-in's both name 4.30c for the PTC gold", () => {
+    const rules = FRAME_SIGNATURE_RULES as unknown as Record<string, unknown>[];
+    rules.unshift({
+      key: "test/gold-1993-later",
+      exactLabel: "Test gold 1993 frame",
+      match: { frames: ["1993", "2015"], borders: ["gold"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "alpha" },
+        reason: "test",
+        blockedBy: "test",
+        onceVerified: "m15ub",
+        exactOnceVerified: true,
+        onceVerifiedFallback: "m15",
+      },
+      gapsOnceVerified: ["border"],
+    });
+    try {
+      const m = frameMatchFromScryfall(P["ptc-bl1sb"]);
+      expect(m.signature).toBe("test/gold-1993-later");
+      expect(m.onceVerifiedMatch).toMatchObject({ status: "nearest", blockedBy: "4.30c", gaps: ["border"] });
+      expect(m.onceVerifiedFallback).toMatchObject({ template: "m15", match: { status: "nearest", blockedBy: "4.30c", gaps: ["border"] } });
+      // …and a gold printing of another frame (a synthetic 2015-frame one)
+      // keeps gold's own item, 4.69, in both.
+      const later = frameMatchFromScryfall({ ...P["wc98-bs118"], frame: "2015" } as ScryfallCard);
+      expect(later.signature).toBe("test/gold-1993-later");
+      expect(later.onceVerifiedMatch?.blockedBy).toBe("4.69");
+      expect(later.onceVerifiedFallback?.match.blockedBy).toBe("4.69");
+    } finally {
+      rules.shift();
+    }
+    expect(FRAME_SIGNATURE_RULES[0]!.key).not.toBe("test/gold-1993-later");
   });
 });
