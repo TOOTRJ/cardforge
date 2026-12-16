@@ -22,6 +22,7 @@ import { prototypeBlocked, type PrototypeRowValues } from "@/lib/creator/prototy
 import { classFrameSections } from "@/lib/cards/class-frame";
 import { classCaseBlocked } from "@/lib/creator/class-rows";
 import { dungeonSaveProblem } from "@/lib/creator/dungeon-notes";
+import { dungeonNameGaps, type DungeonEditorDoc } from "@/lib/creator/dungeon-rooms";
 import { frontHasPicture } from "@/lib/cards/card-picture";
 import { z } from "zod";
 import { cardSymbolFields } from "@/lib/validation/card-glyphs";
@@ -229,6 +230,11 @@ export function cardFormSchemaFor(
   // 4.7, #863 round 2: an emptied cost, power or toughness — the row's own
   // state, not the form's), for the text it was typed against. Absent: none.
   prototypeDraft: ((values: FormValues) => PrototypeRowValues | null) | null = null,
+  // The dungeon room editor's doc while it is the text's (TODO 4.86, #920
+  // round 2 — its name boxes' state, not the form's: a box emptied or given
+  // another room's name, whose room the text still calls by its last name).
+  // Absent: none.
+  dungeonDraft: ((values: FormValues) => DungeonEditorDoc | null) | null = null,
 ): z.ZodType<FormValues, FormValues> {
   return z
   .custom<FormValues>()
@@ -559,9 +565,16 @@ export function cardFormSchemaFor(
     // (the notes under the field list them all: lib/creator/dungeon-notes
     // .ts). Never asked of an untouched edit: that save keeps the stored
     // text as it is. Too much text is a note, never this.
+    // …and first, a room's NAME BOX that says other than the card (emptied,
+    // or another room's name — the text keeps the room's last name meanwhile:
+    // lib/creator/dungeon-rooms.ts dungeonNameGaps), even on an edit whose
+    // text is unchanged: a card is never saved under a name the maker no
+    // longer sees.
     if (getFrameProfile(normalizeFrameTemplate(values.frame_style?.template)).dungeon) {
       const untouched = opened !== null && opened.rules_text === values.rules_text;
-      const problem = untouched ? null : dungeonSaveProblem(values.rules_text);
+      const draft = dungeonDraft?.(values) ?? null;
+      const gap = draft ? dungeonNameGaps(draft)[0] : undefined;
+      const problem = gap?.message ?? (untouched ? null : dungeonSaveProblem(values.rules_text));
       if (problem) ctx.addIssue({ code: "custom", path: ["rules_text"], message: problem });
     }
     // The owner's own symbols (PR 3): a `{*CODE}` the owner has no symbol

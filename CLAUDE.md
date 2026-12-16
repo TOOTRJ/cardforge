@@ -1037,10 +1037,13 @@ Rules and gotchas:
   away. ONE typography rule for a room, editor and server alike
   (`dungeonRulesTypography` over `mapDungeonRooms`): its name set as a NAME
   (never a list bullet; "--" an unspaced dash), its effect as rules text,
-  every link following a name it changes, an edit's only the rooms it
-  changed. A typed name takes a link to a name no room had only when its
-  box is left (`commitDungeonRoom`), and the text keeps a room's last name
-  of its own while its box is empty or another room's (`dungeonTextNames`).
+  every link following a name it sets; an edit sets only the BOXES it
+  changed (a name, an effect — each against the stored card,
+  `dungeonKeptBoxesOf`). A typed name takes a link to a name no room had
+  only when its box is left (`commitDungeonRoom`); the text keeps a room's
+  last name of its own while its box is empty or another room's
+  (`dungeonTextNames`), and the save waits meanwhile, on that box
+  (`dungeonNameGaps`; the doc is the form's, `createDungeonDraftStore`).
   Both renderers only draw
   `lib/cards/dungeon-layout.ts` (one size for every room, the walls ONE
   inline SVG, `lib/cards/dungeon-art.ts`) through the station's contract. The

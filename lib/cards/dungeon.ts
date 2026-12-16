@@ -190,11 +190,13 @@ export function dungeonLineHead(text: string): string {
  * dungeonRulesTypography: the room editor's blur, the plain text box's and
  * the server's). Everything else keeps its characters: blank lines, the
  * spacing round a room's words, and every "(Leads to: …)" — but for this:
- * a link that named a room by the name `set` changed (as the map reads a
- * name, dungeonNameKey) now names it by its new one, on EVERY line, so a
+ * a link that named a room whose name `set` changed (named as the map reads
+ * a name, dungeonNameKey) now names it as it is set, on EVERY line, so a
  * name's typography never leaves a link pointing at nothing. A room's dash
  * is print's em dash once its words are set. `set` returns null for a room
- * it leaves whole (an edit's untouched room; its links still follow).
+ * it leaves whole, and may leave either box as it is (an edit sets only the
+ * boxes the maker changed: lib/validation/print-typography.ts) — a link
+ * follows a name only when that name was set.
  */
 export function mapDungeonRooms(
   text: string,
@@ -218,8 +220,8 @@ export function mapDungeonRooms(
     if (was) seen.add(was);
     const words = set({ head: parts.lead + parts.name + parts.dash + parts.effect + parts.trail, name: parts.name, effect: parts.effect });
     if (!words) return line;
-    const now = dungeonNameKey(words.name);
-    if (first && now !== was && words.name.trim()) renamed.set(was, words.name.trim());
+    const now = words.name.trim();
+    if (first && now && now !== parts.name.trim()) renamed.set(was, now);
     return { ...line, parts: { ...parts, name: words.name, effect: words.effect, dash: parts.dash.replace(/-{1,2}/, "—") } };
   });
   return out

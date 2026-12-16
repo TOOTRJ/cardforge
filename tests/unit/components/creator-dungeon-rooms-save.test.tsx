@@ -287,14 +287,65 @@ describe("an edit of a dungeon through the room editor", () => {
       "Ink-Black Pool — Each opponent mills two cards. (Leads to: Shelf of Drowned Names, * Bell Chamber)",
       "Reading Room — Draw a card, then discard a card. (Leads to: * Bell Chamber, Copyist's Cell)",
       lines(STORED)[3],
-      // (Its words set as print's: the room was edited.)
-      "* Bell Chamber — Tap target creature. It doesn’t untap during its controller’s next untap step. (Leads to: The Silent Index)",
+      // (Its name alone was edited: its effect stays as stored — #920 round 2.)
+      "* Bell Chamber — Tap target creature. It doesn't untap during its controller's next untap step. (Leads to: The Silent Index)",
       ...lines(STORED).slice(5),
     ]);
     expect(dungeonTextError(String(sent.rules_text))).toBeNull();
     const out = String(afterServer(sent, card).rules_text);
     expect(dungeonTextError(out)).toBeNull();
     expect(out).toBe(sent.rules_text);
+  });
+  it("a name box emptied: the save waits — the box says why and takes the focus; nothing is sent (#920 round 2, 1)", async () => {
+    await open(dungeon(STORED), { retitled: true });
+    const name = within(roomNamed("Reading Room")).getByRole("textbox", { name: "Name" }) as HTMLInputElement;
+    await act(async () => {
+      fireEvent.change(name, { target: { value: "" } });
+    });
+    await save();
+    expect(actions.updateCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement).toBe(name));
+    expect(name.getAttribute("aria-invalid")).toBe("true");
+    const said = (name.getAttribute("aria-describedby") ?? "")
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ");
+    expect(said).toContain("“Reading Room”");
+    // A note and an error, never an alert.
+    expect(screen.queryAllByRole("alert").some((el) => el.textContent?.includes("Reading Room"))).toBe(false);
+  });
+  it("a name box given another room's name: the save waits on THAT box (#920 round 2, 1)", async () => {
+    await open(dungeon(STORED), { retitled: true });
+    const name = within(roomNamed("Reading Room")).getByRole("textbox", { name: "Name" }) as HTMLInputElement;
+    await act(async () => {
+      fireEvent.change(name, { target: { value: "Bell Chamber" } });
+    });
+    await save();
+    expect(actions.updateCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement).toBe(name));
+    expect(name.getAttribute("aria-invalid")).toBe("true");
+    // The room that has the name is left alone.
+    const bell = screen.getAllByRole("textbox", { name: "Name" }).filter((el) => (el as HTMLInputElement).value === "Bell Chamber");
+    expect(bell).toHaveLength(2);
+    expect(bell.find((el) => el !== name)!.getAttribute("aria-invalid")).not.toBe("true");
+  });
+  it("an edit of one box sets that box alone: a name typed with two hyphens keeps them while only its effect is edited (#920 round 2, 3)", async () => {
+    const text = [
+      "Gate — Scry 1. (Leads to: Hall--Way, Maker's Den)",
+      "Hall--Way — Draw a card. (Leads to: End)",
+      "Maker's Den — Scry 2. (Leads to: End)",
+      "End — Win.",
+    ].join("\n");
+    const card = dungeon(text);
+    await open(card);
+    await typeRich(within(roomNamed("Hall--Way")).getByRole("textbox", { name: "When you enter" }), "Draw a card -- it's yours.");
+    await focusAndBlur(within(roomNamed("Hall--Way")).getByRole("textbox", { name: "When you enter" }));
+    await typeRich(within(roomNamed("Maker's Den")).getByRole("textbox", { name: "When you enter" }), "Scry 3.");
+    await focusAndBlur(within(roomNamed("Maker's Den")).getByRole("textbox", { name: "When you enter" }));
+    const sent = await sentUpdate();
+    const expected = [lines(text)[0], "Hall--Way — Draw a card — it’s yours. (Leads to: End)", "Maker's Den — Scry 3. (Leads to: End)", lines(text)[3]];
+    expect(lines(sent.rules_text)).toEqual(expected);
+    expect(lines(afterServer(sent, card).rules_text)).toEqual(expected);
   });
   it("a blocked save focuses the part that fixes the map's first problem, and says it there", async () => {
     await open(dungeon(STORED));

@@ -493,7 +493,7 @@ import { ExactCopyNotice } from "@/components/creator/exact-copy-notice";
 import { cardCanJoinDeck } from "@/lib/decks/deck-joinable";
 import { frontHasPicture } from "@/lib/cards/card-picture";
 import { dungeonRowTone, isDungeonFrame } from "@/lib/cards/dungeon-row";
-import { dungeonErrorField, dungeonTextTypeset } from "@/lib/creator/dungeon-rooms";
+import { activeDungeonDraft, createDungeonDraftStore, dungeonErrorField, dungeonTextTypeset, type DungeonDraftStore } from "@/lib/creator/dungeon-rooms";
 import { DUNGEON_TONE_LABELS, dungeonToneForKey } from "@/lib/cards/dungeon";
 import { dungeonMasterKey } from "@/lib/cards/frame-color-key";
 import {
@@ -1225,6 +1225,11 @@ export function CardCreatorForm({
   // cost, power or toughness is the row's own state, which the save reads —
   // never the line the row no longer shows saved without a word.
   const [prototypeDraftStore] = useState<PrototypeDraftStore>(createPrototypeDraftStore);
+  // …and the dungeon room editor's doc (TODO 4.86, #920 round 2): a room's
+  // name box emptied or given another room's name is the editor's own
+  // state (the text keeps the room's last name meanwhile), which the save
+  // reads — never a card saved under a name its box no longer shows.
+  const [dungeonDraftStore] = useState<DungeonDraftStore>(createDungeonDraftStore);
   const formResolver = useMemo(
     () =>
       zodResolver(
@@ -1236,9 +1241,10 @@ export function CardCreatorForm({
           formSymbols,
           (values: FormValues) => forcedPrivateHolder.get("of")?.(values) ?? false,
           (values: FormValues) => activePrototypeDraft(prototypeDraftStore.get(), values.rules_text),
+          (values: FormValues) => activeDungeonDraft(dungeonDraftStore.get(), values.rules_text),
         ),
       ),
-    [mode, defaults, card, formBackBody, formSymbols, forcedPrivateHolder, prototypeDraftStore],
+    [mode, defaults, card, formBackBody, formSymbols, forcedPrivateHolder, prototypeDraftStore, dungeonDraftStore],
   );
   const methods = useForm<FormValues>({
     defaultValues: defaults,
@@ -1989,10 +1995,12 @@ export function CardCreatorForm({
   const forgetBorrowedWords = borrowedSeeds.forget;
   useEffect(() => {
     forgetBorrowedWords();
-    // (…and the Prototype row's draft and colour follow: another card.)
+    // (…and the Prototype row's draft and colour follow, the dungeon room
+    // editor's doc: another card.)
     prototypeDraftStore.set(null);
+    dungeonDraftStore.set(null);
     prototypeFollow.reset();
-  }, [forgetBorrowedWords, resetKey, prototypeDraftStore, prototypeFollow]);
+  }, [forgetBorrowedWords, resetKey, prototypeDraftStore, dungeonDraftStore, prototypeFollow]);
   // (…and the imported printing's border, TODO 4.30d: another card — and,
   // revising, the card's own border is the form's default again, 4.30e.)
   useEffect(() => {
@@ -4260,6 +4268,7 @@ export function CardCreatorForm({
     // Prototype row's draft was the card before it.
     prototypeFollow.reset();
     prototypeDraftStore.set(null);
+    dungeonDraftStore.set(null);
     const setIfPresent = (key: keyof FormValues, value: string | undefined) => {
       if (value === undefined) return;
       setValue(key, value as never, { shouldDirty: true });
@@ -5585,8 +5594,10 @@ export function CardCreatorForm({
     mutateFollowedRef.current = false;
     mutateFollowEndedRef.current = false;
     // …and the Prototype row's draft and colour follow (TODO 4.7, #863
-    // round 3): another card — the follow on again, no half-typed row.
+    // round 3): another card — the follow on again, no half-typed row (and
+    // no dungeon room editor's doc).
     prototypeDraftStore.set(null);
+    dungeonDraftStore.set(null);
     prototypeFollow.reset();
     // …and the imported printing's border (TODO 4.30d; 4.30e's own border).
     importedBorder.reset();
@@ -7342,6 +7353,7 @@ export function CardCreatorForm({
                       insertSymbol(rulesTextRef, token)
                     }
                     prototypeContext={prototypeContext}
+                    dungeonDraftStore={dungeonDraftStore}
                     // The text the card opened with (the station, Class,
                     // Case and Prototype editors' baseline): an edit's or a
                     // remix's starting text — `defaults`, which a save's
@@ -7898,11 +7910,16 @@ export function CardCreatorForm({
       const classSections = first === "rules_text" ? classFrameSections(getValues("frame_style.template")) : null;
       const classBlocked = classSections ? classCaseBlocked(classSections, getValues("rules_text")) : null;
       // …and a dungeon's rooms (TODO 4.86, PR 2): the room editor's part
-      // that fixes the map's first problem — a room's name, effect or ways
-      // out, a level — else the plain text box (dungeonErrorField).
+      // that fixes it — a name box that says other than the card, else the
+      // map's first problem's: a room's name, effect or ways out, a level —
+      // else the plain text box (dungeonErrorField).
       const dungeonField =
         first === "rules_text" && isDungeonFrame(getValues("frame_style.template"))
-          ? dungeonErrorField(getValues("rules_text"), formErrors.rules_text?.message)
+          ? dungeonErrorField(
+              getValues("rules_text"),
+              formErrors.rules_text?.message,
+              activeDungeonDraft(dungeonDraftStore.get(), getValues("rules_text")),
+            )
           : null;
       if (sagaRow !== undefined) goToField(sagaNumeralsField(sagaRow));
       else if (prototypeHold && formErrors.rules_text?.message === prototypeHold.message) goToField(prototypeHold.field);

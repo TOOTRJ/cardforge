@@ -9,7 +9,13 @@ import type { PipTextEditorHandle } from "@/components/creator/pip-text-editor";
 import { DungeonRoomEditor, DUNGEON_TEXT_SUMMARY } from "@/components/creator/panels/dungeon-room-editor";
 import { DUNGEON_PROBLEMS_HEADING, DUNGEON_READY_NOTE } from "@/components/creator/panels/dungeon-notes-lines";
 import { DUNGEON, dungeonTextError } from "@/lib/cards/dungeon";
-import { DUNGEON_TEXT_ANCHOR, NEW_DUNGEON_ROOM_NAME, dungeonErrorField } from "@/lib/creator/dungeon-rooms";
+import {
+  DUNGEON_TEXT_ANCHOR,
+  NEW_DUNGEON_ROOM_NAME,
+  createDungeonDraftStore,
+  dungeonErrorField,
+  type DungeonDraftStore,
+} from "@/lib/creator/dungeon-rooms";
 import { DUNGEON_SAMPLES } from "@/tests/visual/matrix";
 
 // ---------------------------------------------------------------------------
@@ -37,7 +43,17 @@ function Probe() {
   return null;
 }
 
-function Harness({ rules, opened = null, pending = false }: { rules: string; opened?: string | null; pending?: boolean }) {
+function Harness({
+  rules,
+  opened = null,
+  pending = false,
+  store,
+}: {
+  rules: string;
+  opened?: string | null;
+  pending?: boolean;
+  store?: DungeonDraftStore;
+}) {
   const form = useForm<FormValues>({
     // `pending`: the form's validation never answers (the creator's zod
     // resolver is async: an error stays as it was until it does).
@@ -58,14 +74,14 @@ function Harness({ rules, opened = null, pending = false }: { rules: string; ope
   const ref = useRef<PipTextEditorHandle | null>(null);
   return (
     <FormProvider {...form}>
-      <DungeonRoomEditor rulesTextRef={ref} onInsertSymbol={(token) => ref.current?.insertToken(token)} openedRulesText={opened} />
+      <DungeonRoomEditor rulesTextRef={ref} onInsertSymbol={(token) => ref.current?.insertToken(token)} openedRulesText={opened} draftStore={store} />
       <Probe />
     </FormProvider>
   );
 }
 
-const show = (rules: string, opened: string | null = null, { pending = false } = {}) => {
-  render(<Harness rules={rules} opened={opened} pending={pending} />);
+const show = (rules: string, opened: string | null = null, { pending = false, store }: { pending?: boolean; store?: DungeonDraftStore } = {}) => {
+  render(<Harness rules={rules} opened={opened} pending={pending} store={store} />);
   latest.rules = rules;
 };
 const level = (name: string | RegExp) => screen.getByRole("group", { name });
@@ -484,13 +500,26 @@ describe("a name emptied or the same as another's keeps the room's links (review
     await change(nameBox("Hall"), "");
     expect(latest.rules).toBe(TEXT);
     const empty = screen.getAllByRole("textbox", { name: "Name" }).find((el) => (el as HTMLInputElement).value === "")!;
-    expect(described(empty)).toContain("keeps “Hall”");
-    // Another step and back: the panel mounts again from the text.
+    expect(described(empty)).toContain("still calls it “Hall”");
+    // The text read again with no doc held (another form): the room is Hall.
     cleanup();
     show(latest.rules);
     expect(box(roomNamed("Gate"), "Hall").checked).toBe(true);
     // A new name: the link follows it.
     await change(nameBox("Hall"), "Hall Annex");
+    expect(lines(latest.rules).slice(0, 2)).toEqual(["Gate — Scry 1. (Leads to: Hall Annex, Crypt)", "Hall Annex — Draw a card. (Leads to: End)"]);
+  });
+  it("emptied, then another step and back: the form holds the doc — the box is still empty and says so (#920 round 2, 1)", async () => {
+    const store = createDungeonDraftStore();
+    show(TEXT, null, { store });
+    await change(nameBox("Hall"), "");
+    cleanup();
+    show(latest.rules, null, { store });
+    const empty = screen.getAllByRole("textbox", { name: "Name" }).find((el) => (el as HTMLInputElement).value === "");
+    expect(empty).toBeTruthy();
+    expect(described(empty!)).toContain("still calls it “Hall”");
+    expect(box(roomNamed("Gate"), /^Room \d/).checked).toBe(true);
+    await change(empty!, "Hall Annex");
     expect(lines(latest.rules).slice(0, 2)).toEqual(["Gate — Scry 1. (Leads to: Hall Annex, Crypt)", "Hall Annex — Draw a card. (Leads to: End)"]);
   });
   it("emptied and named again in the same visit: the links were never lost", async () => {
@@ -506,13 +535,28 @@ describe("a name emptied or the same as another's keeps the room's links (review
     const hall = nameBox("Hall");
     await change(hall, "Crypt");
     expect(latest.rules).toBe(TEXT);
-    expect(described(hall)).toContain("keeps “Hall”");
+    expect(described(hall)).toContain("Another room is called “Crypt”");
+    expect(described(hall)).toContain("still calls it “Hall”");
     cleanup();
     show(latest.rules);
     expect(box(roomNamed("Gate"), "Hall").checked).toBe(true);
     expect(box(roomNamed("Gate"), "Crypt").checked).toBe(true);
     await change(nameBox("Hall"), "Crypt Annex");
     expect(lines(latest.rules).slice(0, 2)).toEqual(["Gate — Scry 1. (Leads to: Crypt Annex, Crypt)", "Crypt Annex — Draw a card. (Leads to: End)"]);
+  });
+});
+
+describe("the note says what the boxes show (#920 round 2, 2)", () => {
+  it("a name the card keeps for a room whose box is empty: never “another room is called …”", async () => {
+    show("Gate — Scry 1. (Leads to: Hall, Crypt)\nHall — Draw a card. (Leads to: End)\nCrypt — Scry 2. (Leads to: End)\nEnd — Win.");
+    const crypt = nameBox("Crypt");
+    await change(nameBox("Hall"), "");
+    await change(crypt, "Hall");
+    const note = described(crypt);
+    expect(note).not.toContain("Another room is called");
+    expect(note).toContain("“Hall”");
+    expect(note).toContain("name box is empty");
+    expect(note).toContain("“Crypt”");
   });
 });
 

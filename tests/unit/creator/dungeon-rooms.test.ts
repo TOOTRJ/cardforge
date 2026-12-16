@@ -134,8 +134,11 @@ describe("a change rewrites only the lines it is about", () => {
     const next = commitDungeonRoom(typed, throne, null);
     expect(next.rooms[0]!.links).toEqual([{ kind: "room", key: throne }]);
     expect(composeDungeonText(next)).toBe("Gate — Scry 1. (Leads to: Hall)\nHall — Win.");
-    // …and nothing to take: the same doc.
-    expect(commitDungeonRoom(on, throne, null)).toBe(on);
+    // …and nothing to take: the link stays a name (the name the box was
+    // left with is the room's own from now on).
+    const left = commitDungeonRoom(on, throne, null);
+    expect(left.rooms[0]!.links).toEqual([{ kind: "name", name: "Hall" }]);
+    expect(left.rooms[1]!.written).toBe("Hallway");
   });
 });
 
@@ -398,11 +401,11 @@ describe("print typography of an EDIT: the rooms the maker changed, never the ot
     // On a new card (nothing opened) the same room is set as print sets it.
     expect(composeDungeonText(tidyDungeonRoom(doc, muiral, null))).toBe("Muiral’s Graveyard — Scry 1. (Leads to: Hall)\nHall — Draw a card.");
   });
-  it("a room edited is set as print sets it; the links that name another room keep its name as written", () => {
+  it("a room's effect edited: that box alone is set — the name the card opened with stays as written (#920 round 2, 3)", () => {
     const doc = dungeonDocOf(OPENED);
     const edited = setDungeonRoomEffect(doc, keyOf(doc, "Muiral's Graveyard"), 'Scry 1 - "then" draw.');
     expect(composeDungeonText(tidyDungeonRoom(edited, keyOf(doc, "Muiral's Graveyard"), OPENED))).toBe(
-      "Muiral’s Graveyard — Scry 1 — “then” draw. (Leads to: Hall)\nHall — Draw a card.",
+      "Muiral's Graveyard — Scry 1 — “then” draw. (Leads to: Hall)\nHall — Draw a card.",
     );
   });
   it("the plain text box's blur: room by room, never a “Leads to” by itself", () => {
@@ -456,6 +459,16 @@ describe("the review's round (#920)", () => {
     expect(dungeonErrorField(other, dungeonBlocked(other)!.message)).toBe(dungeonBlocked(other)!.field);
     // An error the map never makes still goes to the text.
     expect(dungeonErrorField(fixed, "Up to 4000 characters.")).toBe(DUNGEON_TEXT_ANCHOR);
+  });
+  it("a name typed and taken back key by key, never left: the text holds no fragment of it (round 2, 1)", () => {
+    let doc = dungeonDocOf("");
+    const start = doc.rooms[0]!.key;
+    doc = setDungeonRoomEffect(doc, start, "Scry 1.");
+    for (const name of ["G", "Ga", "Gat", "Gate", "Gat", "Ga", "G", ""]) doc = renameDungeonRoom(doc, start, name);
+    const text = composeDungeonText(doc);
+    expect(text).not.toMatch(/^G/);
+    // The map says the room has no name: the save waits, on its name box.
+    expect(dungeonBlocked(text)?.field).toBe(dungeonRoomAnchor(0, "name"));
   });
   it("every message of the map is known as the map's, whatever its rooms and numbers; nothing else is", () => {
     const problems: DungeonProblem[] = [

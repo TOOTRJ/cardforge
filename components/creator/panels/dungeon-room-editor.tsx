@@ -17,7 +17,7 @@
 // text"): what the editor can't show as a room (a line with no room in it)
 // is kept, and edited there.
 
-import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useController, useFormContext, useWatch } from "react-hook-form";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -37,18 +37,20 @@ import type { FormValues } from "@/lib/creator/form-types";
 import {
   DUNGEON_EDITOR_ANCHOR,
   DUNGEON_TEXT_ANCHOR,
+  activeDungeonDraft,
   addDungeonLevel,
   addDungeonRoom,
   canRemoveDungeonLevel,
   canRemoveDungeonRoom,
   commitDungeonRoom,
   composeDungeonText,
+  createDungeonDraftStore,
   dungeonDocOf,
   dungeonEditorView,
   dungeonErrorField,
   dungeonLevelAnchor,
   dungeonLinkChoices,
-  dungeonNameKeptNote,
+  dungeonNameGaps,
   dungeonRoomAnchor,
   dungeonRoomEffectNote,
   dungeonRoomNameNote,
@@ -58,6 +60,7 @@ import {
   renameDungeonRoom,
   setDungeonLink,
   setDungeonRoomEffect,
+  type DungeonDraftStore,
   type DungeonEditorDoc,
   type DungeonLevelView,
   type DungeonLinkChoice,
@@ -148,12 +151,16 @@ type DungeonRoomEditorProps = {
    *  the plain text box's, when no room box has had the focus. */
   onInsertSymbol: (token: string) => void;
   /** The rules text the card OPENED with — an edit's stored text, null on
-   *  a new card: a room whose line is one of its lines is left alone on
-   *  blur (station-editor.tsx's rule). */
+   *  a new card: a room's name or effect it holds is left alone on blur,
+   *  box by box (station-editor.tsx's rule; the server's too). */
   openedRulesText: string | null;
+  /** The doc the maker is editing, held by the creator form: its save reads
+   *  the name boxes (a box emptied or another room's waits), and a visit to
+   *  another step keeps what they show. A bare editor holds its own. */
+  draftStore?: DungeonDraftStore;
 };
 
-export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: DungeonRoomEditorProps) {
+export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesText, draftStore }: DungeonRoomEditorProps) {
   const { control, setValue } = useFormContext<FormValues>();
   const { field, fieldState } = useController({ control, name: "rules_text" });
   const rulesText = field.value ?? "";
@@ -176,16 +183,22 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
   const boxes = useFocusedBox(fallback);
 
   // The maker's doc, shown instead of the text's own reading for as long as
-  // the text is still the one it wrote (keys, a name being typed, a room
-  // not written yet).
-  const [draft, setDraft] = useState<DungeonEditorDoc | null>(null);
-  const doc = useMemo(() => (draft && composeDungeonText(draft) === rulesText ? draft : dungeonDocOf(rulesText)), [draft, rulesText]);
+  // the text is still the one it wrote (keys, a name being typed or
+  // emptied, a room not written yet) — the form's (its save reads it).
+  const [ownStore] = useState(createDungeonDraftStore);
+  const store = draftStore ?? ownStore;
+  const stored = useSyncExternalStore(store.subscribe, store.get, store.get);
+  const draft = useMemo(() => activeDungeonDraft(stored, rulesText), [stored, rulesText]);
+  const doc = useMemo(() => draft ?? dungeonDocOf(rulesText), [draft, rulesText]);
   const view = useMemo(() => dungeonEditorView(doc), [doc]);
+  // The name boxes that say other than the card: a note under each (and the
+  // first is what a save waits for — its error, then).
+  const gaps = useMemo(() => new Map(dungeonNameGaps(doc, view).map((gap) => [gap.key, gap.message])), [doc, view]);
   const choicesOf = useMemo(() => new Map(doc.rooms.map((room) => [room.key, dungeonLinkChoices(doc, view, room.key)])), [doc, view]);
   const lastAdded = useRef<string | null>(null);
 
   const error = fieldState.error?.message ?? null;
-  const errorAt = useMemo(() => dungeonErrorField(rulesText, error), [rulesText, error]);
+  const errorAt = useMemo(() => dungeonErrorField(rulesText, error, draft), [rulesText, error, draft]);
   const errorFor = (anchor: string | undefined) => (error && anchor && anchor === errorAt ? error : undefined);
 
   /** A change written into the text. `focusFrom`: the control the focus
@@ -196,7 +209,9 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
     fallback: HeldFocus["fallback"] = null,
   ) => {
     holdFocus(focusFrom, fallback);
-    setDraft(next);
+    // (The form's doc first: the validation the text's write sets off reads
+    // the name boxes.)
+    store.set(next);
     setValue("rules_text", composeDungeonText(next), { shouldDirty: true, shouldValidate: Boolean(error) });
   };
   /** The maker leaves a room's box: its words in print's typography, and a
@@ -226,7 +241,8 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
     const effectError = errorFor(anchor("effect"));
     const linksError = errorFor(anchor("links"));
     const nameNote = dungeonRoomNameNote(room.name);
-    const keptNote = dungeonNameKeptNote(doc, room.key);
+    // (A box the save is waiting for says it as its error: no note then.)
+    const keptNote = nameError ? null : (gaps.get(room.key) ?? null);
     const effectNote = dungeonRoomEffectNote(room.effect, room.links.length > 0);
     const choices = choicesOf.get(room.key) ?? [];
     const role = at.start && at.end ? "the start and the end" : at.start ? "the start" : at.end ? "the end" : null;

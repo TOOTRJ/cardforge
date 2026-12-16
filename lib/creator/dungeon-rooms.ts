@@ -19,9 +19,12 @@
 // text wrote to a name no room had: such a link becomes the room's only
 // when the maker leaves the box with that name (commitDungeonRoom). And the
 // text never holds a name the maker emptied or made another room's: it
-// keeps the room's last name of its own (`written`) until the box holds a
-// new one — so the text, read again on another visit to the step, still
-// says where every link leads.
+// keeps the room's last name of its own the maker LEFT the box with
+// (`written`) until the box holds a new one — so the text, read again, still
+// says where every link leads — and the save waits while it does
+// (dungeonNameGaps: a card is never saved under a name its box no longer
+// shows). The doc lives in the creator form (createDungeonDraftStore), so a
+// visit to another step keeps what the boxes show.
 //
 // An EDIT never changes what its maker did not touch: nothing here writes
 // on open, and a change rewrites only the lines it is about — every other
@@ -49,7 +52,7 @@ import {
   type DungeonMap,
   type DungeonProblem,
 } from "@/lib/cards/dungeon";
-import { dungeonRoomTypography, dungeonRulesTypography } from "@/lib/validation/print-typography";
+import { dungeonKeptBoxesOf, dungeonRoomTypography, dungeonRulesTypography } from "@/lib/validation/print-typography";
 
 // ---------------------------------------------------------------------------
 // The doc
@@ -64,9 +67,9 @@ export type DungeonEditorRoom = {
   key: string;
   /** Its name and effect as the editor shows them (as typed). */
   name: string;
-  /** The name the TEXT holds for it (its line, every link to it): its name
-   *  while that is one of its own — not empty, no other room's — else the
-   *  last name it had that was (dungeonTextNames). */
+  /** The last name of its own it had when the maker left its box (or the
+   *  text was read): the name the TEXT holds for it while its box is empty
+   *  or another room's (dungeonTextNames). */
   written: string;
   effect: string;
   links: DungeonLink[];
@@ -203,7 +206,7 @@ export function dungeonTextNames(doc: DungeonEditorDoc): Map<string, string> {
 }
 
 /** The doc with each room's `written` the name the text holds for it now
- *  (after a change: a name of its own is the one to keep from then on). */
+ *  (a box left: a name of its own is the one to keep from then on). */
 function withSettledNames(doc: DungeonEditorDoc): DungeonEditorDoc {
   const names = dungeonTextNames(doc);
   let changed = false;
@@ -386,7 +389,7 @@ const linksTo = (room: DungeonEditorRoom, key: string) => room.links.some((l) =>
  *  when the maker leaves the box (commitDungeonRoom) — a name typed on its
  *  way to another never takes it. */
 export function renameDungeonRoom(doc: DungeonEditorDoc, key: string, name: string): DungeonEditorDoc {
-  return withSettledNames(withRoom(doc, key, { name: name.replace(/\s*[\r\n]+\s*/g, " ") }));
+  return withRoom(doc, key, { name: name.replace(/\s*[\r\n]+\s*/g, " ") });
 }
 
 /** A room's effect: ONE line of the text (a line break is the next room). */
@@ -588,8 +591,7 @@ export function removeDungeonRoom(doc: DungeonEditorDoc, key: string): DungeonEd
     const from = parents.find((room) => newShapeProblems(before, setDungeonLink(next, room, kid, true)).length === 0) ?? parents[0];
     if (from) next = setDungeonLink(next, from, kid, true);
   }
-  // (Its name freed: a room that was waiting for it has it in the text.)
-  return withSettledNames(next);
+  return next;
 }
 
 /** A level between the start and the end removed: each of its rooms, as
@@ -734,18 +736,113 @@ export function dungeonRoomNameNote(name: string): string | null {
   return trimmed.includes(",") ? DUNGEON_NAME_COMMA_NOTE : DUNGEON_NAME_BRACKETS_NOTE;
 }
 
-/** Why the text holds another name than a room's box (dungeonTextNames):
- *  the box is empty, or holds another room's name — the card keeps the name
- *  the room had until it has one of its own. Null while the text holds the
- *  box's name. */
-export function dungeonNameKeptNote(doc: DungeonEditorDoc, key: string): string | null {
-  const room = doc.rooms.find((r) => r.key === key);
-  if (!room) return null;
-  const kept = dungeonTextNames(doc).get(key) ?? "";
-  if (!kept || kept === room.name.trim()) return null;
-  const shown = q(dungeonRoomLabel(kept) || kept);
-  if (!room.name.trim()) return `A room needs a name: until this one has one, the card keeps ${shown}.`;
-  return `Another room is called ${q(dungeonRoomLabel(room.name) || room.name.trim())}: until this room has a name of its own, the card keeps ${shown}.`;
+// ---------------------------------------------------------------------------
+// A name box that says other than the card
+// ---------------------------------------------------------------------------
+
+/** What a room's name box says when the card still calls it by another
+ *  name (dungeonTextNames) — in words of what the boxes SHOW: `kept` the
+ *  name the card holds for this room, `name` what its box says. A note under
+ *  the box, and — the save waits for it — the field's error. */
+const NAME_GAP = {
+  empty: (kept: string) => `This room needs a name: the card still calls it ${kept}, and the save waits until it has one.`,
+  twin: (name: string, kept: string) =>
+    `Another room is called ${name}: give this room a name of its own. Until then the card still calls it ${kept}, and the save waits.`,
+  heldByEmpty: (name: string, holder: string, kept: string) =>
+    `The card still calls ${holder} ${name} — its name box is empty: name ${holder}, or give this room another name. Until then the card calls this one ${kept}, and the save waits.`,
+  heldBy: (name: string, holder: string, kept: string) =>
+    `${name} is still the card’s name for the room whose box says ${holder}: give this room another name. Until then the card calls this one ${kept}, and the save waits.`,
+};
+
+let nameGapPatterns: RegExp[] | null = null;
+
+/** Whether `message` is one a name box says (NAME_GAP), for any names. */
+export function isDungeonNameGapMessage(message: string): boolean {
+  if (!nameGapPatterns) {
+    const ANY = "\u0001";
+    nameGapPatterns = [NAME_GAP.empty(ANY), NAME_GAP.twin(ANY, ANY), NAME_GAP.heldByEmpty(ANY, ANY, ANY), NAME_GAP.heldBy(ANY, ANY, ANY)].map(
+      (text) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\u0001/g, "[^]*?")}$`),
+    );
+  }
+  return nameGapPatterns.some((pattern) => pattern.test(message));
+}
+
+export type DungeonNameGap = {
+  key: string;
+  /** Its name box's anchor (a blocked save focuses it). */
+  field: string;
+  message: string;
+};
+
+/**
+ * Every room whose name box says other than the card — its box emptied, or
+ * holding a name another room has (on its box, or in the text the card
+ * keeps for it) — in the editor's order. The text keeps the room's last
+ * name of its own meanwhile (dungeonTextNames: read again, nothing is
+ * lost), and the SAVE waits (the creator's form schema, the first one): a
+ * card is never saved under a name the maker no longer sees.
+ */
+export function dungeonNameGaps(doc: DungeonEditorDoc, view: DungeonEditorView = dungeonEditorView(doc)): DungeonNameGap[] {
+  const names = dungeonTextNames(doc);
+  const shown = (name: string) => q(dungeonRoomLabel(name) || name);
+  const out: DungeonNameGap[] = [];
+  for (const at of [...view.levels.flatMap((level) => level.rooms), ...view.unreached]) {
+    const room = doc.rooms[at.index]!;
+    const kept = names.get(room.key) ?? "";
+    const box = room.name.trim();
+    if (isUnwrittenRoom(room) || !kept || kept === box || at.textIndex === null) continue;
+    const key = dungeonNameKey(box);
+    const twin = box ? doc.rooms.find((r) => r.key !== room.key && dungeonNameKey(r.name) === key) : undefined;
+    const holder = box && !twin ? doc.rooms.find((r) => r.key !== room.key && dungeonNameKey(names.get(r.key) ?? "") === key) : undefined;
+    const message = !box
+      ? NAME_GAP.empty(shown(kept))
+      : twin
+        ? NAME_GAP.twin(shown(box), shown(kept))
+        : holder && !holder.name.trim()
+          ? NAME_GAP.heldByEmpty(shown(box), view.rooms.get(holder.key)?.label ?? "another room", shown(kept))
+          : NAME_GAP.heldBy(shown(box), shown(holder?.name.trim() || box), shown(kept));
+    out.push({ key: room.key, field: dungeonRoomAnchor(at.textIndex, "name"), message });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The doc the creator form holds
+// ---------------------------------------------------------------------------
+
+/** The doc the maker is editing, while the text is still the one it wrote
+ *  (else null: the text arrived another way — read it as rooms again). */
+export function activeDungeonDraft(draft: DungeonEditorDoc | null | undefined, rulesText: string | null | undefined): DungeonEditorDoc | null {
+  return draft && composeDungeonText(draft) === (rulesText ?? "") ? draft : null;
+}
+
+/** The room editor's doc, held by the creator form (its save reads the
+ *  name boxes, dungeonNameGaps; another card — an import, Start over —
+ *  empties it), so a visit to another step keeps what the boxes show. */
+export type DungeonDraftStore = {
+  get: () => DungeonEditorDoc | null;
+  set: (draft: DungeonEditorDoc | null) => void;
+  subscribe: (listener: () => void) => () => void;
+};
+
+/** A draft store (the creator form's; a bare editor makes its own). */
+export function createDungeonDraftStore(): DungeonDraftStore {
+  let draft: DungeonEditorDoc | null = null;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => draft,
+    set: (next) => {
+      if (next === draft) return;
+      draft = next;
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
 }
 
 /** What keeps an effect from reading back out of its room's line, or null. */
@@ -756,51 +853,42 @@ export function dungeonRoomEffectNote(effect: string, hasLinks: boolean): string
   return back?.effect === trimmed ? null : DUNGEON_EFFECT_LEADS_TO_NOTE;
 }
 
-/** The rooms of the text the card OPENED with (an edit's stored text) —
- *  each line's head, its name and effect, as a form control hands it back:
- *  what a blur leaves as it is. */
-function openedHeadsOf(opened: string | null | undefined): Set<string> {
-  return new Set(
-    (opened ?? "")
-      .split(/\r\n|\r|\n/)
-      .map((line) => dungeonLineHead(line).trim())
-      .filter(Boolean),
-  );
-}
-
-/** The doc with a room's name and effect in print's typography (on blur) —
- *  unless they are a room the card opened with: an edit never changes a
- *  room its maker did not touch (its links alone changing is no edit of
- *  its words). */
+/** The doc with a room's boxes in print's typography (on blur) — BOX BY
+ *  BOX: on an edit (`opened`, the stored text) a name or an effect the card
+ *  opened with is left as it is (an edit never changes a box its maker did
+ *  not touch: an effect edited never sets the room's name); a new card's
+ *  are set. The server's rule (dungeonKeptBoxesOf). */
 export function tidyDungeonRoom(doc: DungeonEditorDoc, key: string, opened: string | null | undefined): DungeonEditorDoc {
   const room = doc.rooms.find((r) => r.key === key);
   if (!room || isUnwrittenRoom(room)) return doc;
-  if (openedHeadsOf(opened).has(dungeonLineHead(dungeonEditorLine(room, dungeonTextNames(doc))).trim())) return doc;
+  const keep = opened == null ? null : dungeonKeptBoxesOf(opened);
   // (Print's ONE rule for a room, the server's too: a name as a name.)
-  const tidied = dungeonRoomTypography(room);
+  const set = dungeonRoomTypography(room);
+  const name = keep?.name(room.name) ? room.name : set.name;
+  const effect = keep?.effect(room.effect) ? room.effect : set.effect;
   let next = doc;
-  if (tidied.name !== room.name) next = renameDungeonRoom(next, key, tidied.name);
-  if (tidied.effect !== room.effect) next = setDungeonRoomEffect(next, key, tidied.effect);
+  if (name !== room.name) next = renameDungeonRoom(next, key, name);
+  if (effect !== room.effect) next = setDungeonRoomEffect(next, key, effect);
   return next;
 }
 
 /** The maker leaves a room's box (its name's or its effect's): its words in
- *  print's typography (tidyDungeonRoom), and a link the text wrote to a name
- *  no room had becomes the link to the room that now has that name — the
- *  one moment a typed name takes a link (renameDungeonRoom never does). */
+ *  print's typography (tidyDungeonRoom), a name of its own kept from then
+ *  on as the one the text holds while the box is emptied (`written`), and a
+ *  link the text wrote to a name no room had becomes the link to the room
+ *  that now has that name — the one moment a typed name takes a link
+ *  (renameDungeonRoom never does). */
 export function commitDungeonRoom(doc: DungeonEditorDoc, key: string, opened: string | null | undefined): DungeonEditorDoc {
-  return withResolvedLinks(tidyDungeonRoom(doc, key, opened));
+  return withResolvedLinks(withSettledNames(tidyDungeonRoom(doc, key, opened)));
 }
 
-/** The whole text in print's typography ROOM BY ROOM (the plain text box's
- *  blur, a new card's or an edit's): each room's name and effect, unless
- *  they are a room the card opened with — each room is a field of the room
- *  editor of its own — a name as a name, and every link following the name
- *  it names (lib/validation/print-typography.ts dungeonRulesTypography: the
- *  server's own pass). */
+/** The whole text in print's typography ROOM BY ROOM, BOX BY BOX (the
+ *  plain text box's blur, a new card's or an edit's): each room's name and
+ *  effect — on an edit only a box the card did not open with — a name as a
+ *  name, and every link following a name that was set (lib/validation/
+ *  print-typography.ts dungeonRulesTypography: the server's own pass). */
 export function dungeonTextTypeset(text: string, opened: string | null | undefined): string {
-  const kept = openedHeadsOf(opened);
-  return dungeonRulesTypography(text, (head) => kept.has(head.trim()));
+  return dungeonRulesTypography(text, opened == null ? null : dungeonKeptBoxesOf(opened));
 }
 
 // ---------------------------------------------------------------------------
@@ -863,15 +951,23 @@ export function dungeonBlocked(rulesText: string | null | undefined): { field: s
 }
 
 /** Where a blocked save's rules-text error is fixed on the dungeon frame:
- *  the editor's part for the map's first problem (dungeonBlocked) while the
- *  message IS the text's own first problem; an error the map never makes
- *  (the text's length) — the plain text box. A problem of the map that is
- *  not this text's (the maker fixed it a moment ago, and the form has not
- *  read the text again) is routed nowhere — never to the text's fold. The
- *  form's blocked save focuses the place; the editor shows the error there. */
-export function dungeonErrorField(rulesText: string | null | undefined, message: string | null | undefined): string | null {
+ *  the name box that says other than the card (the editor's `draft`, while
+ *  it is the text's: dungeonNameGaps), else the editor's part for the map's
+ *  first problem (dungeonBlocked) — each while the message IS that one; an
+ *  error neither makes (the text's length) — the plain text box. A message
+ *  of theirs that is not this text's (the maker fixed it a moment ago, and
+ *  the form has not read the text again) is routed nowhere — never to the
+ *  text's fold. The form's blocked save focuses the place; the editor shows
+ *  the error there. */
+export function dungeonErrorField(
+  rulesText: string | null | undefined,
+  message: string | null | undefined,
+  draft: DungeonEditorDoc | null = null,
+): string | null {
   if (!message) return null;
+  const gap = draft ? dungeonNameGaps(draft)[0] : undefined;
+  if (gap && gap.message === message) return gap.field;
   const blocked = dungeonBlocked(rulesText);
   if (blocked && blocked.message === message) return blocked.field;
-  return isDungeonProblemMessage(message) ? null : DUNGEON_TEXT_ANCHOR;
+  return isDungeonProblemMessage(message) || isDungeonNameGapMessage(message) ? null : DUNGEON_TEXT_ANCHOR;
 }

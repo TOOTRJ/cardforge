@@ -26,6 +26,7 @@ import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { StationEditor } from "@/components/creator/panels/station-editor";
 import { DungeonRoomEditor } from "@/components/creator/panels/dungeon-room-editor";
+import type { DungeonDraftStore } from "@/lib/creator/dungeon-rooms";
 import { CaseEditor, ClassEditor } from "@/components/creator/panels/class-editor";
 import { LevelerEditor } from "@/components/creator/panels/leveler-editor";
 import { MutateControl, MutateCutNoteLine } from "@/components/creator/panels/mutate-control";
@@ -73,9 +74,12 @@ type TextPanelProps = {
   /** The Prototype editor's context (TODO 4.7): how the card came, the
    *  row's draft the save reads, the colour follow's word. */
   prototypeContext?: PrototypeEditorContext;
+  /** The dungeon room editor's doc (TODO 4.86), held by the form: its save
+   *  reads the rooms' name boxes. */
+  dungeonDraftStore?: DungeonDraftStore;
 };
 
-export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null, prototypeContext }: TextPanelProps) {
+export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null, prototypeContext, dungeonDraftStore }: TextPanelProps) {
   const {
     control,
     formState: { errors },
@@ -134,7 +138,9 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
       {prototype ? <PrototypeEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} context={prototypeContext} openedRulesText={openedRulesText} /> : null}
       {classSections === "levels" ? <ClassEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
       {classSections === "solve" ? <CaseEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
-      {dungeon ? <DungeonRoomEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
+      {dungeon ? (
+        <DungeonRoomEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} draftStore={dungeonDraftStore} />
+      ) : null}
       {mutate ? <MutateControl /> : null}
       {ownEditor ? null : (
       <FieldGroup
