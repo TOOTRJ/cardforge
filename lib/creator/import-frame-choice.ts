@@ -24,6 +24,7 @@ import {
   isSingleBasicLand,
   kindFromCard,
   templateIsBasicOnly,
+  templateRefusesKind,
   walkerRowCount,
   walkerRowsFrameFitsWhere,
   walkerRowsFrameFor,
@@ -35,7 +36,7 @@ import { describeFrame, frameColorWordOn, importFrameColorKey, resolveImportFram
 import { importedWalkerPair, walkerTallDropsPair } from "@/lib/creator/walker-tall";
 import { isM15Treatment, standardFrameFor } from "@/lib/creator/frame-picker";
 import { colorWord, pickFrameColorKey } from "@/components/cards/frame-layer";
-import { DEFAULT_DUNGEON_TONE, DUNGEON_TONE_LABELS, dungeonToneForKey, type DungeonTone } from "@/lib/cards/dungeon";
+import { DUNGEON_TONE_LABELS, dungeonToneForKey, type DungeonTone } from "@/lib/cards/dungeon";
 
 // ---------------------------------------------------------------------------
 // The import dialog's frame chooser (TODO 1.5, with 1.18's owner decision):
@@ -114,8 +115,11 @@ export type ImportFramePlan =
       preselected: ImportFrameChoice | null;
       /** A dungeon whose printed stone isn't published (TODO 4.86 PR 3):
        *  the stone it imports in instead — the creator's own switch — in
-       *  which every frame above is judged and its tile painted. */
-      dungeonStone?: { printed: DungeonTone; landed: DungeonTone };
+       *  which every frame above is judged and its tile painted. `printed`
+       *  is null where PipGlyph doesn't know the printing's stone (an
+       *  unknown dungeon, Baldur's Gate Wilderness): the default it starts
+       *  on is no fact about the print. */
+      dungeonStone?: { printed: DungeonTone | null; landed: DungeonTone };
     };
 
 export const WINDOW_CROPPED_NOTE =
@@ -329,12 +333,12 @@ export function importFramePlan(
   // the stone's words — so the chooser is judged, painted and worded in
   // THAT stone, never "nothing published" over a card that lands (TODO
   // 4.86 PR 3).
-  let dungeonStone: { printed: DungeonTone; landed: DungeonTone } | undefined;
+  let dungeonStone: { printed: DungeonTone | null; landed: DungeonTone } | undefined;
   if (kind === "dungeon" && !isFrameComboAvailable("dungeon", importFrameColorKey("dungeon", patch), verifiedKeys)) {
     const publishedKey = framesForKind("dungeon", verifiedKeys).find((choice) => choice.template === "dungeon")?.availableColorKeys[0];
     const landed = publishedKey ? dungeonToneForKey(publishedKey) : null;
     if (landed) {
-      dungeonStone = { printed: patch.printed_dungeon_tone ?? DEFAULT_DUNGEON_TONE, landed };
+      dungeonStone = { printed: patch.printed_dungeon_tone ?? null, landed };
       patch = { ...patch, printed_dungeon_tone: landed };
     }
   }
@@ -429,10 +433,15 @@ export function importFramePlan(
     reason: keepAvailable
       ? null
       : current
-        ? `${describeFrame(current)} isn't published for ${KIND_DEFS[kind].label.toLowerCase()} cards in ${
-            // (A dungeon's "colour" is its stone, TODO 4.86 PR 3.)
-            kind === "dungeon" ? frameColorWordOn("dungeon", keyOn("dungeon")) : colorWord(colorKey)
-          }`
+        ? // A dungeon on a frame the kind gate refuses: no stone would help —
+          // the frame can't dress a dungeon at all (TODO 4.86 PR 3; the
+          // dungeon kind alone, so no other kind's wording moves here).
+          kind === "dungeon" && templateRefusesKind(current, kind)
+          ? `${describeFrame(current)} can't dress ${KIND_DEFS[kind].label.toLowerCase()} cards`
+          : `${describeFrame(current)} isn't published for ${KIND_DEFS[kind].label.toLowerCase()} cards in ${
+              // (A dungeon's "colour" is its stone, TODO 4.86 PR 3.)
+              kind === "dungeon" ? frameColorWordOn("dungeon", keyOn("dungeon")) : colorWord(colorKey)
+            }`
         : "No frame yet",
   };
 
@@ -449,7 +458,9 @@ export function importFramePlan(
     match.forGood && match.reason
       ? `${sentence(match.reason)} — pick one of these`
       : dungeonStone
-      ? `PipGlyph doesn't have the dungeon frame in ${DUNGEON_TONE_LABELS[dungeonStone.printed]} yet — this dungeon imports in ${DUNGEON_TONE_LABELS[dungeonStone.landed]}, a stone that is published; pick one of these`
+      ? dungeonStone.printed
+        ? `PipGlyph doesn't have the dungeon frame in ${DUNGEON_TONE_LABELS[dungeonStone.printed]} yet — this dungeon imports in ${DUNGEON_TONE_LABELS[dungeonStone.landed]}, a stone that is published; pick one of these`
+        : `PipGlyph doesn't know which stone this dungeon is printed in — it imports in ${DUNGEON_TONE_LABELS[dungeonStone.landed]}, a stone that is published; pick one of these`
       : match.status === "exact"
       ? `PipGlyph has ${theFrame(match.exactLabel)}, but Scryfall's art won't fill it — pick one of these`
       : isFrameComboAvailable(match.template, keyOn(match.template), verifiedKeys)

@@ -6609,11 +6609,20 @@ a dungeon whose stone the table doesn't know is `dungeon/unknown-stone`,
 NEAREST on the default stone. Before its tick, the creator's kind change
 moves the card to the first verified stone (its toast) — the import
 dialog's chooser is judged, painted and worded in that same stone
-(`ImportFramePlan.dungeonStone`) — and with no stone verified keeps the
-current frame as an emblem's import does. A remix (AI deck remix, Bulk
+(`ImportFramePlan.dungeonStone`; a stone the table doesn't know is said
+so, never "no frame in Stone") — and with no stone verified keeps the
+current frame as an emblem's import does ("Keep my current frame" says the
+frame can't dress a dungeon at all). A remix (AI deck remix, Bulk
 Customize) is judged in the printing's stone on `remixFrameFor`'s standard
-path — the dungeon kind has no layout template — so it lands only where its
-save passes, never paints first and fails after. The stone picked back is no
+path — the dungeon kind has no layout template — and a printing whose map
+the card can't draw (`dungeonRemixRefusal`: an `unsupported` match, or rooms
+`dungeonTextError` refuses — Baldur's Gate Wilderness on both counts) is
+refused there before any landing, whatever is verified, so it lands only
+where its save passes — the frame gate in its stone, the kind gate and the
+rooms — and never paints first and fails after; Bulk Customize's skip names
+the stone it waits for (`remixDungeonStoneUnavailable`), and a dungeon saved
+under "Each printing's art" is private with no picture, said so
+(`DUNGEON_ART_NOT_IMPORTED_NOTE`). The stone picked back is no
 edit of an untouched import (`withoutImplicitAnatomy` reads "stone" as the
 absent key). No picture is imported anywhere — the dialog, the
 `/create?printing=` / deck prefill, Bulk Customize's "Each printing's art"

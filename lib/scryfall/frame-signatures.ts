@@ -2792,8 +2792,9 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   },
   // A dungeon on the 2015 frame whose printed stone PipGlyph doesn't know
   // (none today but Baldur's Gate Wilderness, caught above; a dungeon
-  // printed after these) lands on the default stone — never called exact
-  // for a stone it may not wear.
+  // printed after these) lands on the default stone, or the creator's
+  // published one — never called exact for a stone it may not wear. (The
+  // reason says only what is known: where it lands is the creator's.)
   {
     key: "dungeon/unknown-stone",
     exactLabel: "Dungeon frame",
@@ -2801,7 +2802,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     outcome: {
       status: "nearest",
       template: "dungeon",
-      reason: "PipGlyph doesn't know which stone this dungeon is printed in — it imports on Stone, the default",
+      reason: "PipGlyph doesn't know which stone this dungeon is printed in",
     },
   },
   // The AFR dungeons (TAFR / OAFR #20–22: Lost Mine of Phandelver, Dungeon

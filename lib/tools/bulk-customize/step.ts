@@ -106,9 +106,10 @@ const TWO_PICTURES_BUDGET_MS = 70_000;
 // outcome; patchJobStep writes these keys only for a step that names them.
 const CLEARED = { error_code: null, note: null, retry_after_seconds: null } as const;
 /** A dungeon's step note under "Each printing's art": it saved with no
- *  picture (TODO 4.86 PR 3). */
+ *  picture, so PRIVATE whatever visibility was picked (a card with no
+ *  picture is never published — the save below) — TODO 4.86 PR 3. */
 export const DUNGEON_ART_NOT_IMPORTED_NOTE =
-  "Saved without a picture: a dungeon's artwork is its printed map, so it isn't imported — add your own.";
+  "Saved private, without a picture: a dungeon's artwork is its printed map, so it isn't imported, and a card with no picture isn't published. Add a picture of your own, then publish it.";
 
 function failed(step: JobStep, error: string, extra: Partial<JobStep> = {}): JobStep {
   return { ...step, ...CLEARED, status: "failed", error, ...extra };

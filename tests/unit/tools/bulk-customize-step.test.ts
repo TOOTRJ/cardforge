@@ -186,6 +186,10 @@ describe("saving", () => {
     expect(payload.artist_credit).toBeUndefined();
     expect(payload.visibility).toBe("private");
     expect(result.note).toBe(DUNGEON_ART_NOT_IMPORTED_NOTE);
+    // The note says it was saved PRIVATE, and why — the maker picked public.
+    expect(PLANNED.payload.visibility).toBe("public");
+    expect(result.note).toMatch(/^Saved private, without a picture/);
+    expect(result.note).toMatch(/a card with no picture isn't published/);
   });
 
   it("a card with no picture saves private", async () => {

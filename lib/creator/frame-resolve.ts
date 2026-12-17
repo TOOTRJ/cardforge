@@ -27,7 +27,14 @@ import {
   pickFrameColorKey,
 } from "@/components/cards/frame-layer";
 import type { FrameMatch } from "@/lib/scryfall/frame-signatures";
-import { DUNGEON_TONE_KEY, DUNGEON_TONE_LABELS, DUNGEON_TONE_VALUES as DUNGEON_TONES, type DungeonTone } from "@/lib/cards/dungeon";
+import {
+  DEFAULT_DUNGEON_TONE,
+  DUNGEON_TONE_KEY,
+  DUNGEON_TONE_LABELS,
+  DUNGEON_TONE_VALUES as DUNGEON_TONES,
+  dungeonTextError,
+  type DungeonTone,
+} from "@/lib/cards/dungeon";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import type { PrototypeImportFallback, ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import {
@@ -1435,6 +1442,35 @@ export function finalizeImportMatch<
  *  colour (TODO 1.22) — said plainly instead of the save's frame gate. */
 export const REMIX_FRAME_UNAVAILABLE = "No published frame for this card's colour yet.";
 
+/** …and a dungeon's, in its stone's words (TODO 4.86 PR 3): the dungeon
+ *  frame isn't published in the stone the printing is printed in. */
+export function remixDungeonStoneUnavailable(tone: DungeonTone | undefined): string {
+  return `The dungeon frame isn't published in ${DUNGEON_TONE_LABELS[tone ?? DEFAULT_DUNGEON_TONE]} yet.`;
+}
+
+/**
+ * Why a remix of a DUNGEON printing can't be planned at all (TODO 4.86 PR
+ * 3), whatever is verified — null when it can: a printing the registry
+ * calls unsupported (Baldur's Gate Wilderness, `dungeon/unmapped`), or one
+ * whose rooms make no map the card draws (the save's dungeonTextError —
+ * the same check, on the same text the remix saves). The remix landing's
+ * own rule (remixFrameFor), so the AI deck remix and Bulk Customize plan
+ * nothing — no credit, no picture — that the save would refuse after.
+ * Null for any other card.
+ */
+export function dungeonRemixRefusal(
+  patch: Pick<ScryfallImportPatch, "kind" | "card_type" | "frame_match" | "rules_text">,
+): string | null {
+  if (patch.kind !== "dungeon" && patch.card_type !== "dungeon") return null;
+  if (patch.frame_match?.status === "unsupported") {
+    return patch.frame_match.reason
+      ? `PipGlyph can't remix this dungeon: ${patch.frame_match.reason}.`
+      : "PipGlyph can't remix this dungeon.";
+  }
+  const roomsError = dungeonTextError(patch.rules_text);
+  return roomsError ? `PipGlyph can't remix this dungeon: its rooms make no map it can draw. ${roomsError}` : null;
+}
+
 export type RemixFrame =
   | {
       ok: true;
@@ -1486,6 +1522,7 @@ export function remixFrameFor(
     | "printed_dungeon_tone"
     | "printed_leveler_main"
     | "printed_prototype_main"
+    | "rules_text"
   >,
   verifiedKeys: ReadonlySet<string>,
   options: {
@@ -1533,6 +1570,10 @@ export function remixFrameFor(
   patch = fuseMainPatch(patch);
   verifiedKeys = verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype });
   patch = finalizeImportMatch(patch, verifiedKeys);
+  // A dungeon whose map the card can't draw is refused before any landing
+  // (TODO 4.86 PR 3, dungeonRemixRefusal): never planned, never painted.
+  const dungeonRefusal = dungeonRemixRefusal(patch);
+  if (dungeonRefusal) return { ok: false, error: dungeonRefusal };
   // A printing with no modelled card type (the mapper found neither) keeps
   // none; its frame resolves as a creature's, which is the default frame.
   const known = Boolean(patch.kind || patch.card_type);
@@ -1626,7 +1667,11 @@ export function remixFrameFor(
   ) {
     return { ok: true, template: resolution.template, card_type: savedType };
   }
-  return { ok: false, error: REMIX_FRAME_UNAVAILABLE };
+  // (A dungeon's "colour" is its stone: said in the stone's words.)
+  return {
+    ok: false,
+    error: kind === "dungeon" ? remixDungeonStoneUnavailable(patch.printed_dungeon_tone) : REMIX_FRAME_UNAVAILABLE,
+  };
 }
 
 /** Where a card on a basic-only frame (the full-art basic land) goes when it

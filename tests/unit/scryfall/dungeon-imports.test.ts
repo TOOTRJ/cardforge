@@ -11,7 +11,19 @@ import {
   mapScryfallToFormPatch,
   verifiedFrameMatchFromScryfall,
 } from "@/lib/scryfall/import-mapper";
-import { finalizeImportMatch, importFrameColorKey, remixFrameFor, REMIX_FRAME_UNAVAILABLE, resolvePublishedFrame } from "@/lib/creator/frame-resolve";
+import {
+  describeFrame,
+  dungeonRemixRefusal,
+  finalizeImportMatch,
+  importFrameColorKey,
+  remixDungeonStoneUnavailable,
+  remixFrameFor,
+  resolvePublishedFrame,
+} from "@/lib/creator/frame-resolve";
+import { scryfallRemixMechanics } from "@/lib/ai/remix-mechanics";
+import { frameGateError } from "@/lib/cards/frame-availability";
+import { cardFieldsFace, frameKindGateError } from "@/lib/cards/frame-kind-gate";
+import { printTypography } from "@/lib/validation/print-typography";
 import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
 import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
 import { importFramePlan } from "@/lib/creator/import-frame-choice";
@@ -254,11 +266,14 @@ describe("a remix of a dungeon lands where its save passes: in the PRINTING's st
   it.each([
     ["tafr", "20"],
     ["tafr", "22"],
-  ] as const)("%s #%s: only Stone ticked — no landing, and Bulk Customize plans no paid picture", (set, cn) => {
+  ] as const)("%s #%s: only Stone ticked — no landing, said in the stone's words, and Bulk Customize plans no paid picture", (set, cn) => {
     const card = find(set, cn);
     const verified = tonesOf("c");
     const patch = finalizeImportMatch(mapScryfallToFormPatch(card), verified);
-    expect(remixFrameFor(patch, verified)).toEqual({ ok: false, error: REMIX_FRAME_UNAVAILABLE });
+    expect(remixFrameFor(patch, verified)).toEqual({ ok: false, error: remixDungeonStoneUnavailable(patch.printed_dungeon_tone) });
+    expect(remixDungeonStoneUnavailable(patch.printed_dungeon_tone)).toBe(
+      `The dungeon frame isn't published in ${patch.printed_dungeon_tone === "slate" ? "Slate" : "Moss"} yet.`,
+    );
     const planned = planCustomizedCard({
       patch,
       fallbackTitle: card.name,
@@ -270,6 +285,8 @@ describe("a remix of a dungeon lands where its save passes: in the PRINTING's st
     expect(planned.ok).toBe(false);
     if (planned.ok) return;
     expect(planned.reason).toBe("no_frame");
+    // Bulk Customize's skip reason names the stone too.
+    expect(planned.message).toBe(remixDungeonStoneUnavailable(patch.printed_dungeon_tone));
   });
 
   it.each([
@@ -312,8 +329,10 @@ describe("the dialog's chooser when the printing's stone isn't published", () =>
     expect(plan.heading).toBe(
       "PipGlyph doesn't have the dungeon frame in Slate yet — this dungeon imports in Stone, a stone that is published; pick one of these",
     );
-    // "Keep my current frame" names the stone it would be judged in.
-    expect(plan.keepCurrent.reason).toMatch(/in Stone$/);
+    // "Keep my current frame": M15 can't dress a dungeon at all (the kind
+    // gate) — no stone would help, so none is named.
+    expect(plan.keepCurrent.available).toBe(false);
+    expect(plan.keepCurrent.reason).toBe(`${describeFrame("m15")} can't dress dungeon cards`);
   });
 
   it("Tomb with Stone and Slate published: the stone the creator moves it to (the dungeon frame's first published one)", () => {
@@ -360,7 +379,9 @@ describe("a dungeon whose printed stone PipGlyph doesn't know", () => {
     expect(match.signature).toBe("dungeon/unknown-stone");
     expect(match.status).toBe("nearest");
     expect(match.template).toBe("dungeon");
-    expect(match.reason).toBe("PipGlyph doesn't know which stone this dungeon is printed in — it imports on Stone, the default");
+    // (Only what is known: where it lands is the creator's — the default
+    // stone, or the published one it moves to.)
+    expect(match.reason).toBe("PipGlyph doesn't know which stone this dungeon is printed in");
     expect(verifiedFrameMatchFromScryfall(future, ALL_TONES).status).toBe("nearest");
     expect(finalizeImportMatch(mapScryfallToFormPatch(future), tonesOf("c")).frame_match!.status).toBe("nearest");
   });
@@ -370,4 +391,142 @@ describe("a dungeon whose printed stone PipGlyph doesn't know", () => {
       expect(frameMatchFromScryfall(find(set, cn)).signature).toBe(name === "Undercity" ? "dungeon/entry-line" : "dungeon/2015");
     }
   });
+});
+
+// ---------------------------------------------------------------------------
+// The #921 review's second round.
+// ---------------------------------------------------------------------------
+
+describe("the dialog's heading for a dungeon whose stone PipGlyph doesn't know", () => {
+  const future = scryfallCardSchema.parse({ ...structuredClone(find("tafr", "21")), name: "Halls of the Unknown" });
+
+  it.each([
+    ["an unknown dungeon", future],
+    ["Baldur's Gate Wilderness", find("tclb", "0")],
+  ] as const)("%s, only Slate published: says the stone is unknown and where it imports — never 'no frame in Stone'", (_label, card) => {
+    const verified = tonesOf("u");
+    const plan = importFramePlan(finalizeImportMatch(mapScryfallToFormPatch(card), verified), verified, "m15");
+    expect(plan.mode).toBe("choose");
+    if (plan.mode !== "choose") return;
+    expect(plan.dungeonStone).toEqual({ printed: null, landed: "slate" });
+    expect(plan.heading).toBe(
+      "PipGlyph doesn't know which stone this dungeon is printed in — it imports in Slate, a stone that is published; pick one of these",
+    );
+    expect(plan.heading).not.toMatch(/in Stone/);
+  });
+
+  it("a known stone still names it (Mad Mage, only Stone published)", () => {
+    const verified = tonesOf("c");
+    const plan = importFramePlan(finalizeImportMatch(mapScryfallToFormPatch(find("tafr", "20")), verified), verified, "m15");
+    if (plan.mode !== "choose") throw new Error("expected a chooser");
+    expect(plan.dungeonStone).toEqual({ printed: "slate", landed: "stone" });
+  });
+});
+
+describe("a dungeon whose map the card can't draw is never remixed (one rule: dungeonRemixRefusal, in remixFrameFor)", () => {
+  const bgw = find("tclb", "0");
+
+  it("Baldur's Gate Wilderness, every stone ticked: no landing, no mechanics, no Bulk Customize plan — no credit", () => {
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(bgw), ALL_TONES);
+    const refusal = dungeonRemixRefusal(patch);
+    expect(refusal).toBe(
+      "PipGlyph can't remix this dungeon: this dungeon's paths are only printed on the card — its Oracle text doesn't say which room leads where (an oversized event card), so PipGlyph can't draw its map.",
+    );
+    expect(remixFrameFor(patch, ALL_TONES)).toEqual({ ok: false, error: refusal });
+    expect(scryfallRemixMechanics(patch, bgw.name, ALL_TONES)).toEqual({ ok: false, error: refusal });
+    for (const art of ["ai", "keep", "later"] as const) {
+      const planned = planCustomizedCard({
+        patch,
+        fallbackTitle: bgw.name,
+        scryfallSet: bgw.set ?? null,
+        choices: { ...DEFAULT_BULK_CHOICES, art },
+        verifiedKeys: ALL_TONES,
+        removeWatermark: true,
+      });
+      expect(planned.ok).toBe(false);
+      if (planned.ok) return;
+      expect(planned.message).toBe(refusal);
+    }
+  });
+
+  it("a dungeon whose rooms break the map (a Leads to dropped) is refused by the rooms check, whatever its match", () => {
+    const card = find("tafr", "22");
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(card), ALL_TONES);
+    const broken = { ...patch, rules_text: (patch.rules_text ?? "").replace(/ \(Leads to:[^)]*\)/g, "") };
+    expect(dungeonTextError(broken.rules_text)).not.toBeNull();
+    expect(broken.frame_match?.status).toBe("exact");
+    const refusal = dungeonRemixRefusal(broken);
+    expect(refusal).toBe(`PipGlyph can't remix this dungeon: its rooms make no map it can draw. ${dungeonTextError(broken.rules_text)}`);
+    expect(remixFrameFor(broken, ALL_TONES)).toEqual({ ok: false, error: refusal });
+  });
+
+  it("any other card: no refusal", () => {
+    expect(dungeonRemixRefusal({ kind: "creature", card_type: "creature", rules_text: "Flying", frame_match: undefined })).toBeNull();
+  });
+
+  // Every fixture printing × every subset of the four stones: a remix or a
+  // Bulk Customize plan that comes back ok is one the save takes — the
+  // frame gate in its stone, the kind gate and the rooms — so no picture
+  // is ever paid for before a refused save.
+  const SUBSETS = Array.from({ length: 16 }, (_, mask) => ["c", "u", "g", "b"].filter((_k, i) => mask & (1 << i)));
+  it.each(all.map((card) => [`${card.set} #${card.collector_number}`, card] as const))(
+    "%s: ok ⇒ the save gate, kind gate and rooms all pass (16 stone subsets)",
+    (_label, card) => {
+      let landed = 0;
+      for (const subset of SUBSETS) {
+        const verified = tonesOf(...subset);
+        const patch = finalizeImportMatch(mapScryfallToFormPatch(card), verified);
+        const mechanics = scryfallRemixMechanics(patch, card.name, verified);
+        const planned = planCustomizedCard({
+          patch,
+          fallbackTitle: card.name,
+          scryfallSet: card.set ?? null,
+          choices: { ...DEFAULT_BULK_CHOICES, art: "ai" },
+          verifiedKeys: verified,
+          removeWatermark: true,
+        });
+        // The planner and the remix agree on whether it lands.
+        expect(planned.ok).toBe(mechanics.ok);
+        if (!mechanics.ok || !planned.ok) continue;
+        landed += 1;
+        const m = mechanics.mechanics;
+        const saves = [
+          { template: m.frame_template, style: m.anatomy, colors: m.color_identity ?? ["colorless"], fields: m },
+          {
+            template: planned.payload.frame_style.template,
+            style: planned.payload.frame_style,
+            colors: planned.payload.color_identity,
+            fields: planned.payload,
+          },
+        ];
+        for (const save of saves) {
+          expect(
+            frameGateError(save.template, frameGateColors(save.template, save.style, save.colors), verified, {
+              cardType: save.fields.card_type,
+              supertype: save.fields.supertype,
+            }),
+          ).toBeNull();
+          expect(
+            frameKindGateError(
+              save.template,
+              cardFieldsFace({
+                card_type: save.fields.card_type,
+                supertype: save.fields.supertype,
+                subtypes: save.fields.subtypes,
+                title: save.fields.title,
+                rules_text: save.fields.rules_text,
+                color_identity: save.colors,
+              }),
+            ),
+          ).toBeNull();
+          expect(dungeonTextError(save.fields.rules_text)).toBeNull();
+          // …as the server stores it (print typography first).
+          expect(dungeonTextError(printTypography(save.fields.rules_text ?? "", "rules"))).toBeNull();
+        }
+      }
+      // Baldur's Gate Wilderness never lands; each official dungeon lands
+      // in exactly the 8 subsets that tick its own stone.
+      expect(landed).toBe(card.collector_number === "0" ? 0 : 8);
+    },
+  );
 });
