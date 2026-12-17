@@ -18,6 +18,7 @@ import {
 } from "@/lib/creator/import-frame-choice";
 import { describeFrame, importFrameColorKey } from "@/lib/creator/frame-resolve";
 import {
+  DUNGEON_ART_NOTE,
   droppedFaceNotice,
   importTakesArt,
   undrawableSymbolsNotice,
@@ -267,7 +268,9 @@ export function ImportDetail({
           onChange={onFrameChoiceChange}
           colorIdentity={patch.color_identity}
           type={{ cardType: patch.card_type, supertype: patch.supertype, cost: patch.cost }}
-          printing={patch}
+          // (A dungeon whose stone isn't published: painted in the stone it
+          // imports in — the plan's, TODO 4.86 PR 3.)
+          printing={plan.dungeonStone ? { ...patch, printed_dungeon_tone: plan.dungeonStone.landed } : patch}
           disabled={locked || busy}
         />
       ) : null}
@@ -277,9 +280,8 @@ export function ImportDetail({
         // imported under PipGlyph's own.
         <p className="inline-flex items-start gap-2 rounded-md border border-border/60 bg-elevated/40 p-3 text-xs leading-5 text-muted">
           <ImageDown className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-          <span>
-            A dungeon&apos;s artwork is its printed map, so it isn&apos;t imported: PipGlyph draws the rooms on
-            the stone floor. You can add a picture of your own later.
+          <span data-testid="import-dungeon-art-note">
+            {DUNGEON_ART_NOTE}
           </span>
         </p>
       ) : (

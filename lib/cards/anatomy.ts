@@ -134,8 +134,10 @@ export type FrameAnatomyKey = (typeof FRAME_ANATOMY_KEYS)[number];
 const IMPLICIT_ANATOMY = { border: "black", rulesAlign: "left" } as const;
 type ImplicitAnatomyKey = keyof typeof IMPLICIT_ANATOMY;
 
-/** A frame_style read for COMPARISON, its border and text alignment as
- *  the SAVE stores them (normalizeAnatomy's rule for the two keys): the
+/** A frame_style read for COMPARISON, its border, text alignment and a
+ *  dungeon's stone as the SAVE stores them (normalizeAnatomy's rule for the
+ *  three keys; the stone only as a tone other than Stone on a frame that
+ *  draws the map, TODO 4.86 PR 3): the
  *  border only where it is a colour the style's template DRAWS — "black",
  *  and a colour the frame doesn't offer (a white or gold printing landed on
  *  the 2015 frame keeps `border: "white"` / "gold" in the form, drawn
@@ -150,10 +152,20 @@ export function withoutImplicitAnatomy<T>(style: T): T {
   const profile = getFrameProfile(typeof record.template === "string" ? record.template : undefined);
   const keepBorder = profileDrawsBorder(profile, record.border);
   const keepAlign = record.rulesAlign === "center" && frameAnatomyOfProfile(profile).rulesAlign;
-  if ((keepBorder || !("border" in record)) && (keepAlign || !("rulesAlign" in record))) return style;
+  // (A dungeon's stone as the save stores it — TODO 4.86 PR 3: the Stone
+  // chip re-picked is the absent key, normalizeAnatomy's rule.)
+  const keepTone = Boolean(profile.dungeon) && isDungeonTone(record.dungeonTone) && record.dungeonTone !== DEFAULT_DUNGEON_TONE;
+  if (
+    (keepBorder || !("border" in record)) &&
+    (keepAlign || !("rulesAlign" in record)) &&
+    (keepTone || !("dungeonTone" in record))
+  ) {
+    return style;
+  }
   const out: Record<string, unknown> = { ...record };
   if (!keepBorder) delete out.border;
   if (!keepAlign) delete out.rulesAlign;
+  if (!keepTone) delete out.dungeonTone;
   return out as T;
 }
 

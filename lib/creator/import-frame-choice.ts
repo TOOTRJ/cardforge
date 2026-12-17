@@ -35,6 +35,7 @@ import { describeFrame, frameColorWordOn, importFrameColorKey, resolveImportFram
 import { importedWalkerPair, walkerTallDropsPair } from "@/lib/creator/walker-tall";
 import { isM15Treatment, standardFrameFor } from "@/lib/creator/frame-picker";
 import { colorWord, pickFrameColorKey } from "@/components/cards/frame-layer";
+import { DEFAULT_DUNGEON_TONE, DUNGEON_TONE_LABELS, dungeonToneForKey, type DungeonTone } from "@/lib/cards/dungeon";
 
 // ---------------------------------------------------------------------------
 // The import dialog's frame chooser (TODO 1.5, with 1.18's owner decision):
@@ -111,6 +112,10 @@ export type ImportFramePlan =
        *  published for the kind in this colour (the creator then resolves as
        *  before and says so). */
       preselected: ImportFrameChoice | null;
+      /** A dungeon whose printed stone isn't published (TODO 4.86 PR 3):
+       *  the stone it imports in instead — the creator's own switch — in
+       *  which every frame above is judged and its tile painted. */
+      dungeonStone?: { printed: DungeonTone; landed: DungeonTone };
     };
 
 export const WINDOW_CROPPED_NOTE =
@@ -318,6 +323,21 @@ export function importFramePlan(
 
   const kind = importedKindOf(patch);
   if (!kind) return { mode: "none" };
+  // A dungeon whose printed stone isn't published imports in the dungeon
+  // frame's first published stone — the creator's automatic switch
+  // (resolveKindPatchFrame: resolvePublishedFrame's colour switch), said in
+  // the stone's words — so the chooser is judged, painted and worded in
+  // THAT stone, never "nothing published" over a card that lands (TODO
+  // 4.86 PR 3).
+  let dungeonStone: { printed: DungeonTone; landed: DungeonTone } | undefined;
+  if (kind === "dungeon" && !isFrameComboAvailable("dungeon", importFrameColorKey("dungeon", patch), verifiedKeys)) {
+    const publishedKey = framesForKind("dungeon", verifiedKeys).find((choice) => choice.template === "dungeon")?.availableColorKeys[0];
+    const landed = publishedKey ? dungeonToneForKey(publishedKey) : null;
+    if (landed) {
+      dungeonStone = { printed: patch.printed_dungeon_tone ?? DEFAULT_DUNGEON_TONE, landed };
+      patch = { ...patch, printed_dungeon_tone: landed };
+    }
+  }
   // The card's own key (the tiles paint each frame's master from it and
   // the printing's anatomy); each frame is gated in the key it paints
   // there (importFrameColorKey: a two-colour Expedition's `c`, TODO 4.11).
@@ -428,6 +448,8 @@ export function importFramePlan(
   const heading =
     match.forGood && match.reason
       ? `${sentence(match.reason)} — pick one of these`
+      : dungeonStone
+      ? `PipGlyph doesn't have the dungeon frame in ${DUNGEON_TONE_LABELS[dungeonStone.printed]} yet — this dungeon imports in ${DUNGEON_TONE_LABELS[dungeonStone.landed]}, a stone that is published; pick one of these`
       : match.status === "exact"
       ? `PipGlyph has ${theFrame(match.exactLabel)}, but Scryfall's art won't fill it — pick one of these`
       : isFrameComboAvailable(match.template, keyOn(match.template), verifiedKeys)
@@ -457,6 +479,7 @@ export function importFramePlan(
         : options[0]
           ? { template: options[0].template }
           : null,
+    ...(dungeonStone ? { dungeonStone } : {}),
   };
 }
 

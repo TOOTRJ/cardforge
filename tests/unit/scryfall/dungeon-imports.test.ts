@@ -11,7 +11,9 @@ import {
   mapScryfallToFormPatch,
   verifiedFrameMatchFromScryfall,
 } from "@/lib/scryfall/import-mapper";
-import { finalizeImportMatch, importFrameColorKey } from "@/lib/creator/frame-resolve";
+import { finalizeImportMatch, importFrameColorKey, remixFrameFor, REMIX_FRAME_UNAVAILABLE, resolvePublishedFrame } from "@/lib/creator/frame-resolve";
+import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
+import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
 import { importFramePlan } from "@/lib/creator/import-frame-choice";
 import { frameRequestFromImport } from "@/lib/frames/frame-requests";
 import { importedAnatomy, importedFormAnatomy, normalizeAnatomy } from "@/lib/cards/anatomy";
@@ -239,5 +241,133 @@ describe("Baldur's Gate Wilderness (TCLB #0)", () => {
     expect(row?.status).toBe("unsupported");
     expect(row?.cause).toBe("missing");
     expect(row?.signature).toBe("dungeon/unmapped");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The #921 review's fix round.
+// ---------------------------------------------------------------------------
+
+const tonesOf = (...keys: string[]) => new Set(keys.map((k) => frameComboKey("dungeon", k)));
+
+describe("a remix of a dungeon lands where its save passes: in the PRINTING's stone (the remix lands where the import lands)", () => {
+  it.each([
+    ["tafr", "20"],
+    ["tafr", "22"],
+  ] as const)("%s #%s: only Stone ticked — no landing, and Bulk Customize plans no paid picture", (set, cn) => {
+    const card = find(set, cn);
+    const verified = tonesOf("c");
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(card), verified);
+    expect(remixFrameFor(patch, verified)).toEqual({ ok: false, error: REMIX_FRAME_UNAVAILABLE });
+    const planned = planCustomizedCard({
+      patch,
+      fallbackTitle: card.name,
+      scryfallSet: card.set ?? null,
+      choices: { ...DEFAULT_BULK_CHOICES, art: "ai" },
+      verifiedKeys: verified,
+      removeWatermark: true,
+    });
+    expect(planned.ok).toBe(false);
+    if (planned.ok) return;
+    expect(planned.reason).toBe("no_frame");
+  });
+
+  it.each([
+    ["tafr", "20", "slate"],
+    ["tafr", "22", "moss"],
+    ["tafr", "21", "stone"],
+  ] as const)("%s #%s: its own stone ticked — the dungeon frame in that stone, one credit", (set, cn, tone) => {
+    const card = find(set, cn);
+    const verified = tonesOf(TONE_KEY[tone]);
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(card), verified);
+    expect(remixFrameFor(patch, verified)).toEqual({ ok: true, template: "dungeon", card_type: "dungeon" });
+    const planned = planCustomizedCard({
+      patch,
+      fallbackTitle: card.name,
+      scryfallSet: card.set ?? null,
+      choices: { ...DEFAULT_BULK_CHOICES, art: "ai" },
+      verifiedKeys: verified,
+      removeWatermark: true,
+    });
+    expect(planned.ok).toBe(true);
+    if (!planned.ok) return;
+    expect(planned.credits).toBe(1);
+    expect(planned.payload.frame_style.template).toBe("dungeon");
+    expect(planned.payload.frame_style.dungeonTone).toBe(tone === "stone" ? undefined : tone);
+    // …the stone its save is judged in.
+    expect(pickFrameColorKey(frameGateColors("dungeon", planned.payload.frame_style, planned.payload.color_identity))).toBe(TONE_KEY[tone]);
+  });
+});
+
+describe("the dialog's chooser when the printing's stone isn't published", () => {
+  it("Mad Mage with only Stone: the dungeon frame offered and preselected in Stone, the heading naming both stones", () => {
+    const verified = tonesOf("c");
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(find("tafr", "20")), verified);
+    const plan = importFramePlan(patch, verified, "m15");
+    expect(plan.mode).toBe("choose");
+    if (plan.mode !== "choose") return;
+    expect(plan.options.map((o) => o.template)).toEqual(["dungeon"]);
+    expect(plan.preselected).toEqual({ template: "dungeon" });
+    expect(plan.dungeonStone).toEqual({ printed: "slate", landed: "stone" });
+    expect(plan.heading).toBe(
+      "PipGlyph doesn't have the dungeon frame in Slate yet — this dungeon imports in Stone, a stone that is published; pick one of these",
+    );
+    // "Keep my current frame" names the stone it would be judged in.
+    expect(plan.keepCurrent.reason).toMatch(/in Stone$/);
+  });
+
+  it("Tomb with Stone and Slate published: the stone the creator moves it to (the dungeon frame's first published one)", () => {
+    const verified = tonesOf("c", "u");
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(find("tafr", "22")), verified);
+    const plan = importFramePlan(patch, verified, "dungeon");
+    expect(plan.mode).toBe("choose");
+    if (plan.mode !== "choose") return;
+    expect(plan.dungeonStone?.printed).toBe("moss");
+    // The creator's switch (resolvePublishedFrame's colour switch) lands on
+    // the same stone the plan names.
+    const switched = resolvePublishedFrame({ kind: "dungeon", candidates: ["dungeon"], colorKey: "g", verifiedKeys: verified, prefer: "frame" });
+    expect(switched.status).toBe("colour-switched");
+    if (switched.status !== "colour-switched") return;
+    expect(TONE_KEY[plan.dungeonStone!.landed]).toBe(switched.colorKey);
+    expect(plan.keepCurrent.available).toBe(true);
+    expect(plan.preselected).toEqual({ template: "dungeon" });
+  });
+
+  it("its own stone published: no switch — the plan is as before (none)", () => {
+    const verified = tonesOf("u");
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(find("tafr", "20")), verified);
+    expect(importFramePlan(patch, verified, "m15").mode).toBe("none");
+  });
+
+  it("no stone published: nothing to offer, as before", () => {
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(find("tafr", "20")), new Set());
+    const plan = importFramePlan(patch, new Set(), "m15");
+    expect(plan.mode).toBe("choose");
+    if (plan.mode !== "choose") return;
+    expect(plan.dungeonStone).toBeUndefined();
+    expect(plan.options).toEqual([]);
+  });
+});
+
+describe("a dungeon whose printed stone PipGlyph doesn't know", () => {
+  // A dungeon printed after the table (a renamed Lost Mine stands in): the
+  // default stone, NEAREST with a plain reason — never exact.
+  const future = scryfallCardSchema.parse({ ...structuredClone(find("tafr", "21")), name: "Halls of the Unknown" });
+
+  it("is nearest on the dungeon frame, its reason the unknown stone, even with Stone ticked", () => {
+    expect(dungeonToneOfPrinting(future)).toBeUndefined();
+    const match = frameMatchFromScryfall(future);
+    expect(match.signature).toBe("dungeon/unknown-stone");
+    expect(match.status).toBe("nearest");
+    expect(match.template).toBe("dungeon");
+    expect(match.reason).toBe("PipGlyph doesn't know which stone this dungeon is printed in — it imports on Stone, the default");
+    expect(verifiedFrameMatchFromScryfall(future, ALL_TONES).status).toBe("nearest");
+    expect(finalizeImportMatch(mapScryfallToFormPatch(future), tonesOf("c")).frame_match!.status).toBe("nearest");
+  });
+
+  it("the four official dungeons stay on dungeon/2015 (Undercity: its entry line)", () => {
+    for (const [set, cn, name] of OFFICIAL) {
+      expect(frameMatchFromScryfall(find(set, cn)).signature).toBe(name === "Undercity" ? "dungeon/entry-line" : "dungeon/2015");
+    }
   });
 });

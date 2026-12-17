@@ -2843,6 +2843,13 @@ export function importTakesArt(patch: Pick<ScryfallImportPatch, "kind">): boolea
   return patch.kind !== "dungeon";
 }
 
+/** The import dialog's words in place of "Also import artwork" for a
+ *  printing whose art isn't imported (importTakesArt): a new card's picture
+ *  goes too (the creator's import resets it — a picture of another card
+ *  never stays on a dungeon). */
+export const DUNGEON_ART_NOTE =
+  "A dungeon's artwork is its printed map, so it isn't imported: PipGlyph draws the rooms on the stone floor. Importing it into a new card also removes the picture already on it — you can add a picture of your own later.";
+
 /**
  * The stone a dungeon printing prints (TODO 4.86 PR 3, owner Q5: the tone
  * follows the printing's stone — research §2's measured rims): Lost Mine of
@@ -2905,7 +2912,11 @@ function dungeonFactsOf(card: ScryfallCard): NonNullable<PrintingFacts["dungeon"
   const { rooms, entryLine } = dungeonRoomsOfOracle(oracle);
   // (A record with no Oracle text at all — a trimmed fixture — says nothing
   // about its paths: never "only printed" on that.)
-  return { entryLine: entryLine !== null, ...(oracle?.trim() ? { drawable: dungeonTextError(rooms) === null } : {}) };
+  return {
+    entryLine: entryLine !== null,
+    ...(oracle?.trim() ? { drawable: dungeonTextError(rooms) === null } : {}),
+    knownTone: dungeonToneOfPrinting(card) !== undefined,
+  };
 }
 
 /**

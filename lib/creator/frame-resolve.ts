@@ -1575,10 +1575,7 @@ export function remixFrameFor(
     // 4.26: verified in its first part's — partColourVerdict, as the
     // import; else its whole colour, the look off.)
     const part = partColourVerdict(layoutTemplate, colors, patch.printed_first_part_color, patch.back_face?.color_identity, verifiedKeys);
-    // (A dungeon in its stone's tone, TODO 4.86 PR 3 — importFrameColorKey.)
-    const colorKey = part.drawn
-      ? pickFrameColorKey([...part.frameColors])
-      : importFrameColorKey(layoutTemplate, { color_identity: colors, printed_dungeon_tone: patch.printed_dungeon_tone });
+    const colorKey = pickFrameColorKey([...(part.drawn ? part.frameColors : colors)]);
     if (isFrameComboAvailable(layoutTemplate, colorKey, verifiedKeys)) {
       return { ok: true, template: layoutTemplate, card_type: savedType };
     }
@@ -1590,7 +1587,10 @@ export function remixFrameFor(
   const standardKind = layoutTemplate ? kindFromCard(cardType, undefined) : kind;
   // (A two-colour Expedition is gated per frame, as the import is: its
   // plain land master `c` on the Expedition frames, its gold anywhere else
-  // — importFrameColorKey, TODO 4.11.)
+  // — importFrameColorKey, TODO 4.11. A dungeon — the dungeon kind has no
+  // layout template, so it resolves here — is gated in its PRINTING's
+  // stone, TODO 4.86 PR 3: the tone its mechanics carry and its save is
+  // judged in, never stone's `c` for a Slate or Moss printing.)
   const { resolution } = resolveImportFrame({
     patch: {
       frame_template: layoutTemplate ? undefined : standardPatch.frame_template,
@@ -1598,6 +1598,7 @@ export function remixFrameFor(
       supertype: patch.supertype,
       color_identity: colors,
       printed_plain_land_master: patch.printed_plain_land_master,
+      printed_dungeon_tone: patch.printed_dungeon_tone,
     },
     kind: standardKind,
     current: {
@@ -1620,6 +1621,7 @@ export function remixFrameFor(
       importFrameColorKey(resolution.template, {
         color_identity: colors,
         printed_plain_land_master: patch.printed_plain_land_master,
+        printed_dungeon_tone: patch.printed_dungeon_tone,
       })
   ) {
     return { ok: true, template: resolution.template, card_type: savedType };

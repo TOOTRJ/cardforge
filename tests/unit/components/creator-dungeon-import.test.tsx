@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { GameSystem } from "@/types/card";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
@@ -261,5 +261,129 @@ describe("a dungeon imports no picture", () => {
     expect(sent.card_type).toBe("dungeon");
     expect(sent.art_url ?? null).toBeNull();
     expect(sent.import_unchanged).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The #921 review's fix round.
+// ---------------------------------------------------------------------------
+
+/** The fetch a prefill makes: the route's payload for `card`, and a picture
+ *  from the import-art route — which a dungeon never asks for. */
+function stubPrefillFetch(card: ScryfallCard, verified: readonly string[]) {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.startsWith("/api/scryfall/named")) {
+      const { patch } = payloadOf(card, verified);
+      return new Response(JSON.stringify({ ok: true, card: { name: card.name, scryfall_uri: null }, patch }), { status: 200 });
+    }
+    if (url.startsWith("/api/scryfall/import-art")) {
+      return new Response(JSON.stringify({ ok: true, publicUrl: ART }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ ok: false }), { status: 200 });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+describe("a dungeon customized from its printing (/create?printing=…) imports no picture either", () => {
+  it("never asks the import-art route for Tomb of Annihilation's map, and lands with no picture", async () => {
+    const card = dungeon("tafr", "22");
+    const fetchMock = stubPrefillFetch(card, [...M15, ...ALL_TONES]);
+    render(
+      <CardCreatorForm
+        mode="create"
+        userId={USER}
+        ownerUsername="tester"
+        gameSystems={GAME_SYSTEMS}
+        aiConfigured
+        verifiedFrameKeys={[...M15, ...ALL_TONES]}
+        printingPrefill={{ scryfallId: card.id, name: card.name, collectionRowId: null }}
+      />,
+    );
+    await waitFor(() => expect(preview().template).toBe("dungeon"));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(preview().tone).toBe("moss");
+    const urls = fetchMock.mock.calls.map((call) => String(call[0]));
+    expect(urls.some((url) => url.startsWith("/api/scryfall/named"))).toBe(true);
+    expect(urls.filter((url) => url.startsWith("/api/scryfall/import-art"))).toEqual([]);
+    const sent = await submitDraft();
+    expect(sent.card_type).toBe("dungeon");
+    expect(sent.art_url ?? null).toBeNull();
+    expect(sent.import_unchanged).toBe(true);
+  });
+
+  it("an ordinary printing still brings its art (the prefill's rule for every other card)", async () => {
+    const elves = scryfallCardSchema.parse(structuredClone((importPrintings as Record<string, unknown>)["dom-168"]));
+    const fetchMock = stubPrefillFetch(elves, M15);
+    render(
+      <CardCreatorForm
+        mode="create"
+        userId={USER}
+        ownerUsername="tester"
+        gameSystems={GAME_SYSTEMS}
+        aiConfigured
+        verifiedFrameKeys={M15}
+        printingPrefill={{ scryfallId: elves.id, name: elves.name, collectionRowId: null }}
+      />,
+    );
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.map((call) => String(call[0])).filter((url) => url.startsWith("/api/scryfall/import-art"))).toHaveLength(1),
+    );
+  });
+});
+
+/** The Card step's Stone row, opened, and one of its chips picked as a
+ *  maker picks it (a pointer press first: the import's settle window ends
+ *  on a real gesture). */
+async function pickStone(label: string) {
+  if (!screen.queryByTestId("dungeon-tone")) await goTo("Card");
+  const section = screen.getByTestId("dungeon-tone") as HTMLDetailsElement;
+  section.open = true;
+  const group = screen.getByRole("radiogroup", { name: "Dungeon stone" });
+  const chip = within(group).getAllByRole("radio").find((el) => el.textContent?.startsWith(label))!;
+  await act(async () => {
+    fireEvent.pointerDown(chip);
+    fireEvent.mouseDown(chip);
+    fireEvent.click(chip);
+  });
+}
+
+describe("the stone picked back is no edit (the #883 H2 rule for the dungeon's tone)", () => {
+  it("Lost Mine of Phandelver (Stone): Slate, then Stone again — still the untouched import", async () => {
+    renderForm([...M15, ...ALL_TONES]);
+    await importPayload(payloadOf(dungeon("tafr", "21"), [...M15, ...ALL_TONES]));
+    await pickStone("Slate");
+    expect(preview().tone).toBe("slate");
+    expect(screen.queryByText(EXACT_COPY_DUNGEON_SAVE_REASON)).toBeNull();
+    await pickStone("Stone");
+    expect(preview().tone).toBe("stone");
+    expect(screen.getByText(EXACT_COPY_DUNGEON_SAVE_REASON)).toBeTruthy();
+    const sent = await submitDraft();
+    expect(sent.import_unchanged).toBe(true);
+    // (The form's "stone" — which the save stores as no key at all.)
+    expect(["", "stone"]).toContain((sent.frame_style as { dungeonTone?: string }).dungeonTone ?? "");
+  });
+
+  it("…but a real change of stone on a Stone printing is an edit", async () => {
+    renderForm([...M15, ...ALL_TONES]);
+    await importPayload(payloadOf(dungeon("tafr", "21"), [...M15, ...ALL_TONES]));
+    await pickStone("Moss");
+    expect(screen.queryByText(EXACT_COPY_DUNGEON_SAVE_REASON)).toBeNull();
+    const sent = await submitDraft();
+    expect(sent.import_unchanged ?? false).toBe(false);
+    expect((sent.frame_style as { dungeonTone?: string }).dungeonTone).toBe("moss");
+  });
+
+  it("…and so is Stone on a Slate printing (Dungeon of the Mad Mage)", async () => {
+    renderForm([...M15, ...ALL_TONES]);
+    await importPayload(payloadOf(dungeon("tafr", "20"), [...M15, ...ALL_TONES]));
+    await pickStone("Stone");
+    expect(preview().tone).toBe("stone");
+    expect(screen.queryByText(EXACT_COPY_DUNGEON_SAVE_REASON)).toBeNull();
+    const sent = await submitDraft();
+    expect(sent.import_unchanged ?? false).toBe(false);
   });
 });

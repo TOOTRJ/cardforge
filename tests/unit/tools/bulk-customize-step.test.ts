@@ -54,7 +54,7 @@ vi.mock("@/lib/ai/rate-limit", () => ({ logAiCall: vi.fn() }));
 vi.mock("@/lib/ai/image-gen", () => ({ generateImageWithFallbacks: vi.fn(), restyleWithFallbacks: vi.fn() }));
 vi.mock("@/lib/ai/random-art", () => ({ persistGeneratedArt: vi.fn(), discardGeneratedArt: vi.fn() }));
 
-import { bulkStepFailureReason, customizeSourceStep, runBulkCustomizeStep } from "@/lib/tools/bulk-customize/step";
+import { bulkStepFailureReason, customizeSourceStep, DUNGEON_ART_NOT_IMPORTED_NOTE, runBulkCustomizeStep } from "@/lib/tools/bulk-customize/step";
 import { generateImageWithFallbacks, restyleWithFallbacks } from "@/lib/ai/image-gen";
 import { persistGeneratedArt } from "@/lib/ai/random-art";
 import { DEFAULT_BULK_CHOICES, type BulkChoices } from "@/lib/tools/bulk-customize/model";
@@ -168,6 +168,24 @@ describe("saving", () => {
     expect(payload.import_unchanged).toBe(false);
     expect(payload.game_system_id).toBe("gs-1");
     expect(m.link).toHaveBeenCalledWith(ENTRY_ID, "card-1", { surface: "deck" });
+  });
+
+  it("never stores a dungeon's printed map under \"Each printing's art\" (TODO 4.86 PR 3): no picture, private, said", async () => {
+    m.importPatch.mockResolvedValue({ kind: "dungeon", card_type: "dungeon" });
+    m.plan.mockReturnValue({
+      ...PLANNED,
+      title: "Tomb of Annihilation",
+      payload: { ...PLANNED.payload, title: "Tomb of Annihilation", card_type: "dungeon", color_identity: ["colorless"], subtypes: [], frame_style: { template: "dungeon", dungeonTone: "moss" } },
+    });
+    const result = await run(planOf({ art: "keep" }));
+    expect(result.status).toBe("done");
+    expect(m.storeArt).not.toHaveBeenCalled();
+    expect(m.uploadRate).not.toHaveBeenCalled();
+    const payload = m.create.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload.art_url).toBeUndefined();
+    expect(payload.artist_credit).toBeUndefined();
+    expect(payload.visibility).toBe("private");
+    expect(result.note).toBe(DUNGEON_ART_NOT_IMPORTED_NOTE);
   });
 
   it("a card with no picture saves private", async () => {

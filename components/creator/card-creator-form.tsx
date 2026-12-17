@@ -4756,24 +4756,28 @@ export function CardCreatorForm({
 
         // Pull the original's art into the user's bucket (front face; the
         // back face keeps the explicit Layout-step flow). Failure degrades
-        // to a text-only prefill rather than blocking the import.
+        // to a text-only prefill rather than blocking the import. (Never a
+        // dungeon's — its art is its printed map, importTakesArt: the
+        // dialog's rule, TODO 4.86 PR 3.)
         let importedArtUrl: string | null = null;
-        try {
-          const artResponse = await fetch("/api/scryfall/import-art", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              scryfallId: prefillScryfallId,
-              mode: "art",
-            }),
-          });
-          const artBody = (await artResponse.json().catch(() => null)) as
-            | { ok: true; publicUrl: string }
-            | { ok: false; error?: string }
-            | null;
-          if (artBody?.ok) importedArtUrl = artBody.publicUrl;
-        } catch {
-          // soft-fail — the user can import art from the dialog later
+        if (importTakesArt(body.patch)) {
+          try {
+            const artResponse = await fetch("/api/scryfall/import-art", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                scryfallId: prefillScryfallId,
+                mode: "art",
+              }),
+            });
+            const artBody = (await artResponse.json().catch(() => null)) as
+              | { ok: true; publicUrl: string }
+              | { ok: false; error?: string }
+              | null;
+            if (artBody?.ok) importedArtUrl = artBody.publicUrl;
+          } catch {
+            // soft-fail — the user can import art from the dialog later
+          }
         }
 
         const substitutionNotice = handleScryfallImport(

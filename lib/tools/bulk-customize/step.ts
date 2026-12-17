@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getCardById } from "@/lib/scryfall/client";
 import { checkScryfallRateLimit, logScryfallCall } from "@/lib/scryfall/rate-limit";
 import { storeScryfallArt } from "@/lib/scryfall/import-art";
+import { importTakesArt } from "@/lib/scryfall/import-mapper";
 import { fetchScryfallArtCrop } from "@/lib/scryfall/art-crop";
 import { checkUploadRateLimit } from "@/lib/media/upload-rate-limit";
 import { userFolder } from "@/lib/media/user-storage";
@@ -104,6 +105,10 @@ const TWO_PICTURES_BUDGET_MS = 70_000;
 // try (a RATE_LIMITED wait, a CARD_CAPACITY stop) must not ride on the next
 // outcome; patchJobStep writes these keys only for a step that names them.
 const CLEARED = { error_code: null, note: null, retry_after_seconds: null } as const;
+/** A dungeon's step note under "Each printing's art": it saved with no
+ *  picture (TODO 4.86 PR 3). */
+export const DUNGEON_ART_NOT_IMPORTED_NOTE =
+  "Saved without a picture: a dungeon's artwork is its printed map, so it isn't imported — add your own.";
 
 function failed(step: JobStep, error: string, extra: Partial<JobStep> = {}): JobStep {
   return { ...step, ...CLEARED, status: "failed", error, ...extra };
@@ -366,6 +371,14 @@ export async function customizeSourceStep(
   };
 
   // ---- Each printing's own art ----
+  // (A dungeon's art is its printed map — importTakesArt, TODO 4.86 PR 3:
+  // never stored. It saves with no picture, as "add art later" does, and
+  // spends no Scryfall art quota or upload.)
+  if (plan.choices.art === "keep" && !importTakesArt(patch)) {
+    const result = await save({});
+    if (!result.ok) return failed(step, createFailure(result).error, createFailure(result));
+    return done(result, { note: DUNGEON_ART_NOT_IMPORTED_NOTE });
+  }
   if (plan.choices.art === "keep") {
     // Scryfall's art quota first: an upload is counted only when the
     // import can go ahead.

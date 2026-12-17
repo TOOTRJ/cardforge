@@ -202,8 +202,10 @@ export type PrintingFacts = {
    *  of its rooms the import leaves out (Undercity's "You can't enter this
    *  dungeon unless…", PR 4's band); `drawable` — the rooms make a map the
    *  card draws (the save's dungeonTextError); absent with no Oracle text
-   *  to judge. Absent on any other card. */
-  dungeon?: { entryLine: boolean; drawable?: boolean };
+   *  to judge; `knownTone` — PipGlyph knows the stone it is printed in
+   *  (the mapper's DUNGEON_PRINTED_TONES: the four official dungeons). Absent
+   *  on any other card. */
+  dungeon?: { entryLine: boolean; drawable?: boolean; knownTone: boolean };
 };
 
 // ---------------------------------------------------------------------------
@@ -783,6 +785,9 @@ type Match = {
   /** A dungeon printing whose Oracle rooms make a map the card draws
    *  (PrintingFacts.dungeon.drawable) — or, `false`, don't. */
   dungeonDrawable?: boolean;
+  /** A dungeon printing whose printed stone PipGlyph knows
+   *  (PrintingFacts.dungeon.knownTone) — or, `false`, doesn't. */
+  dungeonKnownTone?: boolean;
   /** Scryfall's `keywords` holds one of these ("Station"), whatever the
    *  case. */
   keywordsAny?: readonly string[];
@@ -1097,6 +1102,7 @@ function matches(match: Match, ctx: Ctx): boolean {
   if (match.roomBeforeFrame && !facts.roomBeforeFrame) return false;
   if (match.dungeonEntryLine !== undefined && (facts.dungeon?.entryLine ?? false) !== match.dungeonEntryLine) return false;
   if (match.dungeonDrawable !== undefined && (!facts.dungeon || facts.dungeon.drawable !== match.dungeonDrawable)) return false;
+  if (match.dungeonKnownTone !== undefined && (facts.dungeon?.knownTone ?? false) !== match.dungeonKnownTone) return false;
   if (match.keywordsAny) {
     const keywords = lower(card.keywords);
     if (!match.keywordsAny.some((keyword) => keywords.has(keyword.toLowerCase()))) return false;
@@ -2784,12 +2790,28 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       blockedBy: "4.86",
     },
   },
-  // The AFR dungeons (TAFR / OAFR #20–22): the frame itself, exact once
-  // the printing's stone is verified.
+  // A dungeon on the 2015 frame whose printed stone PipGlyph doesn't know
+  // (none today but Baldur's Gate Wilderness, caught above; a dungeon
+  // printed after these) lands on the default stone — never called exact
+  // for a stone it may not wear.
+  {
+    key: "dungeon/unknown-stone",
+    exactLabel: "Dungeon frame",
+    match: { kinds: ["dungeon"], frames: ["2015"], dungeonKnownTone: false },
+    outcome: {
+      status: "nearest",
+      template: "dungeon",
+      reason: "PipGlyph doesn't know which stone this dungeon is printed in — it imports on Stone, the default",
+    },
+  },
+  // The AFR dungeons (TAFR / OAFR #20–22: Lost Mine of Phandelver, Dungeon
+  // of the Mad Mage, Tomb of Annihilation) — and any other dungeon whose
+  // stone the mapper's table knows: the frame itself, exact once the
+  // printing's stone is verified.
   {
     key: "dungeon/2015",
     exactLabel: "Dungeon frame",
-    match: { kinds: ["dungeon"], frames: ["2015"] },
+    match: { kinds: ["dungeon"], frames: ["2015"], dungeonKnownTone: true },
     outcome: { status: "exact", template: "dungeon" },
   },
   {

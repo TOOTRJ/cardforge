@@ -6604,11 +6604,21 @@ Moss, Undercity Amethyst) as `printed_dungeon_tone`, which every judge of the
 landing reads (`importFrameColorKey`, `finalizeImportMatch`,
 `remixFrameFor`) and `importedAnatomy` writes as `frame_style.dungeonTone`.
 `dungeon/2015` is EXACT on the dungeon frame once THAT tone is verified
-("not yet verified in Slate" until then — the tone's name, never a colour).
-Before it, the creator's kind change moves the card to the first verified
-stone (its toast), and with no stone verified keeps the current frame as an
-emblem's import does. No picture is imported (the printed map is the art:
-the floor stands in, no artist). Undercity // The Initiative imports its
+("not yet verified in Slate" until then — the tone's name, never a colour);
+a dungeon whose stone the table doesn't know is `dungeon/unknown-stone`,
+NEAREST on the default stone. Before its tick, the creator's kind change
+moves the card to the first verified stone (its toast) — the import
+dialog's chooser is judged, painted and worded in that same stone
+(`ImportFramePlan.dungeonStone`) — and with no stone verified keeps the
+current frame as an emblem's import does. A remix (AI deck remix, Bulk
+Customize) is judged in the printing's stone on `remixFrameFor`'s standard
+path — the dungeon kind has no layout template — so it lands only where its
+save passes, never paints first and fails after. The stone picked back is no
+edit of an untouched import (`withoutImplicitAnatomy` reads "stone" as the
+absent key). No picture is imported anywhere — the dialog, the
+`/create?printing=` / deck prefill, Bulk Customize's "Each printing's art"
+(`importTakesArt`): the printed map is the art, the floor stands in, no
+artist, and a new card's earlier picture goes too (`DUNGEON_ART_NOTE`). Undercity // The Initiative imports its
 dungeon face alone (`dropped_face: "dungeon-front"`, its own notice) and its
 rooms WITHOUT the entry line (`dungeonRoomsOfOracle`; `dungeon/entry-line`,
 nearest, until PR 4 draws it); Baldur's Gate Wilderness is unsupported
