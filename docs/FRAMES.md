@@ -6616,13 +6616,17 @@ frame can't dress a dungeon at all). A remix (AI deck remix, Bulk
 Customize) is judged in the printing's stone on `remixFrameFor`'s standard
 path — the dungeon kind has no layout template — and a printing whose map
 the card can't draw (`dungeonRemixRefusal`: an `unsupported` match, or rooms
-`dungeonTextError` refuses — Baldur's Gate Wilderness on both counts) is
-refused there before any landing, whatever is verified, so it lands only
+`dungeonTextError` refuses — Baldur's Gate Wilderness on both counts; the
+problem said as a fact, `dungeonProblemFact`, never the creator's "write…")
+is refused there before any landing, whatever is verified, so it lands only
 where its save passes — the frame gate in its stone, the kind gate and the
 rooms — and never paints first and fails after; Bulk Customize's skip names
-the stone it waits for (`remixDungeonStoneUnavailable`), and a dungeon saved
-under "Each printing's art" is private with no picture, said so
-(`DUNGEON_ART_NOT_IMPORTED_NOTE`). The stone picked back is no
+the stone it waits for (`remixDungeonStoneUnavailable`; an unknown printed
+stone is said as unknown, Stone only the one it would use), and a dungeon
+saved under "Each printing's art" keeps the visibility picked — its stone
+floor is its picture (`frontHasPicture`, the card actions' rule) — with a
+note that the printed map wasn't imported (`DUNGEON_ART_NOT_IMPORTED_NOTE`).
+The stone picked back is no
 edit of an untouched import (`withoutImplicitAnatomy` reads "stone" as the
 absent key). No picture is imported anywhere — the dialog, the
 `/create?printing=` / deck prefill, Bulk Customize's "Each printing's art"

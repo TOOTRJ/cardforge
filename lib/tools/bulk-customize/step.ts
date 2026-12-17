@@ -16,6 +16,7 @@ import { remainingCapacity } from "@/lib/billing/capacity-copy";
 import { createCardAction, type CreateCardResult } from "@/lib/cards/actions";
 import { linkDeckCardAction } from "@/lib/decks/card-actions";
 import { fitArtToWindow } from "@/lib/cards/art-fit";
+import { frontHasPicture } from "@/lib/cards/card-picture";
 import { withCreditedStep } from "@/lib/ai/credited-step";
 import { logAiCall, type AiActionLabel } from "@/lib/ai/rate-limit";
 import { generateImageWithFallbacks, restyleWithFallbacks, type RestyleSource } from "@/lib/ai/image-gen";
@@ -105,11 +106,11 @@ const TWO_PICTURES_BUDGET_MS = 70_000;
 // try (a RATE_LIMITED wait, a CARD_CAPACITY stop) must not ride on the next
 // outcome; patchJobStep writes these keys only for a step that names them.
 const CLEARED = { error_code: null, note: null, retry_after_seconds: null } as const;
-/** A dungeon's step note under "Each printing's art": it saved with no
- *  picture, so PRIVATE whatever visibility was picked (a card with no
- *  picture is never published — the save below) — TODO 4.86 PR 3. */
+/** A dungeon's step note under "Each printing's art" (TODO 4.86 PR 3): the
+ *  printed map isn't imported; the card shows its stone floor — its picture
+ *  to the app (frontHasPicture), so it keeps the visibility picked. */
 export const DUNGEON_ART_NOT_IMPORTED_NOTE =
-  "Saved private, without a picture: a dungeon's artwork is its printed map, so it isn't imported, and a card with no picture isn't published. Add a picture of your own, then publish it.";
+  "The printing's art wasn't imported: a dungeon's artwork is its printed map, so the card shows its stone floor instead. A picture of your own is optional.";
 
 function failed(step: JobStep, error: string, extra: Partial<JobStep> = {}): JobStep {
   return { ...step, ...CLEARED, status: "failed", error, ...extra };
@@ -346,8 +347,10 @@ export async function customizeSourceStep(
             }
           : {}),
         // A card with no picture is never published (the planner keeps
-        // "add art later" private; a picture that didn't arrive the same).
-        visibility: art.front ? visibility : "private",
+        // "add art later" private; a picture that didn't arrive the same) —
+        // the app's ONE rule, frontHasPicture: a frame that paints its own
+        // picture (the dungeon's stone floor) has one without art.
+        visibility: frontHasPicture(art.front, planned.payload.frame_style.template) ? visibility : "private",
       },
       { redirectAfterCreate: false },
     );
@@ -373,8 +376,8 @@ export async function customizeSourceStep(
 
   // ---- Each printing's own art ----
   // (A dungeon's art is its printed map — importTakesArt, TODO 4.86 PR 3:
-  // never stored. It saves with no picture, as "add art later" does, and
-  // spends no Scryfall art quota or upload.)
+  // never stored. It saves on its stone floor with the visibility picked,
+  // and spends no Scryfall art quota or upload.)
   if (plan.choices.art === "keep" && !importTakesArt(patch)) {
     const result = await save({});
     if (!result.ok) return failed(step, createFailure(result).error, createFailure(result));

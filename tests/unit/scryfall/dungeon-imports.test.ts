@@ -29,7 +29,16 @@ import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
 import { importFramePlan } from "@/lib/creator/import-frame-choice";
 import { frameRequestFromImport } from "@/lib/frames/frame-requests";
 import { importedAnatomy, importedFormAnatomy, normalizeAnatomy } from "@/lib/cards/anatomy";
-import { DUNGEON, dungeonMap, dungeonTextError, type DungeonTone } from "@/lib/cards/dungeon";
+import {
+  DUNGEON,
+  dungeonMap,
+  dungeonProblemFact,
+  dungeonProblemMessage,
+  dungeonProblems,
+  dungeonTextError,
+  type DungeonProblem,
+  type DungeonTone,
+} from "@/lib/cards/dungeon";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { frameGateColors } from "@/lib/cards/part-color";
 import { pickFrameColorKey } from "@/components/cards/frame-layer";
@@ -456,8 +465,45 @@ describe("a dungeon whose map the card can't draw is never remixed (one rule: du
     expect(dungeonTextError(broken.rules_text)).not.toBeNull();
     expect(broken.frame_match?.status).toBe("exact");
     const refusal = dungeonRemixRefusal(broken);
-    expect(refusal).toBe(`PipGlyph can't remix this dungeon: its rooms make no map it can draw. ${dungeonTextError(broken.rules_text)}`);
+    // A skip line has nothing to write in: the problem as a fact, never the
+    // creator's instruction ("give it a Leads to", "Write the rooms…").
+    expect(refusal).toBe(`PipGlyph can't draw this dungeon's map: ${dungeonProblemFact(dungeonProblems(broken.rules_text)[0]!)}.`);
+    expect(refusal).toMatch(/^PipGlyph can't draw this dungeon's map: “.+” (has no way out|can’t be reached)\.$/);
+    expect(refusal).not.toContain(dungeonTextError(broken.rules_text)!);
     expect(remixFrameFor(broken, ALL_TONES)).toEqual({ ok: false, error: refusal });
+  });
+
+  it("a dungeon with no rooms at all: said as a fact, not \"Write the rooms, one per line…\"", () => {
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(find("tafr", "21")), ALL_TONES);
+    expect(dungeonRemixRefusal({ ...patch, rules_text: "" })).toBe("PipGlyph can't draw this dungeon's map: it has no rooms.");
+    expect(dungeonRemixRefusal({ ...patch, rules_text: undefined })).toBe("PipGlyph can't draw this dungeon's map: it has no rooms.");
+  });
+
+  // Every problem kind: a plain fact with no instruction to write, add,
+  // give, list, link or pick anything — unlike the creator's message.
+  const N = "Vault";
+  const PROBLEMS: DungeonProblem[] = [
+    { kind: "empty" },
+    { kind: "missing_name", line: 2 },
+    { kind: "missing_effect", room: N },
+    { kind: "duplicate_name", room: N },
+    { kind: "unknown_room", from: N, to: "Crypt" },
+    { kind: "leads_up", from: N, to: "Crypt" },
+    { kind: "no_way_in", room: N },
+    { kind: "no_way_out", room: N },
+    { kind: "skips_too_far", from: N, to: "Crypt" },
+    { kind: "mixed_skip", from: N, to: "Crypt" },
+    { kind: "no_door", from: N, to: "Crypt" },
+    { kind: "level_too_wide", level: 3, count: 5 },
+    { kind: "too_many_levels", count: 9 },
+    { kind: "too_many_rooms", count: 40 },
+  ];
+  it.each(PROBLEMS.map((problem) => [problem.kind, problem] as const))("%s: a fact, no instruction", (_kind, problem) => {
+    const fact = dungeonProblemFact(problem);
+    expect(fact).toMatch(/^[a-z“]/);
+    expect(fact).not.toMatch(/[.:]$/);
+    expect(fact).not.toMatch(/\b(write|give|add|list|link|pick|must)\b/i);
+    expect(fact).not.toBe(dungeonProblemMessage(problem));
   });
 
   it("any other card: no refusal", () => {
@@ -529,4 +575,33 @@ describe("a dungeon whose map the card can't draw is never remixed (one rule: du
       expect(landed).toBe(card.collector_number === "0" ? 0 : 8);
     },
   );
+});
+
+describe("the remix's skip for a dungeon whose printed stone PipGlyph doesn't know", () => {
+  const future = scryfallCardSchema.parse({ ...structuredClone(find("tafr", "21")), name: "Halls of the Unknown" });
+
+  it("says the printed stone is unknown and that Stone is only the one it would use", () => {
+    const verified = tonesOf("u");
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(future), verified);
+    expect(patch.printed_dungeon_tone).toBeUndefined();
+    const expected = "This dungeon's printed stone is unknown, and Stone, the one it would use, isn't published yet.";
+    expect(remixDungeonStoneUnavailable(undefined)).toBe(expected);
+    expect(remixFrameFor(patch, verified)).toEqual({ ok: false, error: expected });
+    const planned = planCustomizedCard({
+      patch,
+      fallbackTitle: future.name,
+      scryfallSet: future.set ?? null,
+      choices: { ...DEFAULT_BULK_CHOICES, art: "ai" },
+      verifiedKeys: verified,
+      removeWatermark: true,
+    });
+    expect(planned.ok).toBe(false);
+    if (planned.ok) return;
+    expect(planned.message).toBe(expected);
+  });
+
+  it("a known stone keeps its plain wording", () => {
+    expect(remixDungeonStoneUnavailable("slate")).toBe("The dungeon frame isn't published in Slate yet.");
+    expect(remixDungeonStoneUnavailable("stone")).toBe("The dungeon frame isn't published in Stone yet.");
+  });
 });

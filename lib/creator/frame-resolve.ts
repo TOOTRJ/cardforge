@@ -32,7 +32,8 @@ import {
   DUNGEON_TONE_KEY,
   DUNGEON_TONE_LABELS,
   DUNGEON_TONE_VALUES as DUNGEON_TONES,
-  dungeonTextError,
+  dungeonProblemFact,
+  dungeonProblems,
   type DungeonTone,
 } from "@/lib/cards/dungeon";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
@@ -1443,9 +1444,13 @@ export function finalizeImportMatch<
 export const REMIX_FRAME_UNAVAILABLE = "No published frame for this card's colour yet.";
 
 /** …and a dungeon's, in its stone's words (TODO 4.86 PR 3): the dungeon
- *  frame isn't published in the stone the printing is printed in. */
+ *  frame isn't published in the printing's stone — or, where PipGlyph
+ *  doesn't know the printed stone (`tone` undefined), in the default stone
+ *  the remix would use, said as that and never as the printed one. */
 export function remixDungeonStoneUnavailable(tone: DungeonTone | undefined): string {
-  return `The dungeon frame isn't published in ${DUNGEON_TONE_LABELS[tone ?? DEFAULT_DUNGEON_TONE]} yet.`;
+  return tone
+    ? `The dungeon frame isn't published in ${DUNGEON_TONE_LABELS[tone]} yet.`
+    : `This dungeon's printed stone is unknown, and ${DUNGEON_TONE_LABELS[DEFAULT_DUNGEON_TONE]}, the one it would use, isn't published yet.`;
 }
 
 /**
@@ -1453,7 +1458,8 @@ export function remixDungeonStoneUnavailable(tone: DungeonTone | undefined): str
  * 3), whatever is verified — null when it can: a printing the registry
  * calls unsupported (Baldur's Gate Wilderness, `dungeon/unmapped`), or one
  * whose rooms make no map the card draws (the save's dungeonTextError —
- * the same check, on the same text the remix saves). The remix landing's
+ * the same check, on the same text the remix saves — said as a FACT,
+ * dungeonProblemFact: a skip line has nothing to write in). The remix landing's
  * own rule (remixFrameFor), so the AI deck remix and Bulk Customize plan
  * nothing — no credit, no picture — that the save would refuse after.
  * Null for any other card.
@@ -1467,8 +1473,8 @@ export function dungeonRemixRefusal(
       ? `PipGlyph can't remix this dungeon: ${patch.frame_match.reason}.`
       : "PipGlyph can't remix this dungeon.";
   }
-  const roomsError = dungeonTextError(patch.rules_text);
-  return roomsError ? `PipGlyph can't remix this dungeon: its rooms make no map it can draw. ${roomsError}` : null;
+  const problem = dungeonProblems(patch.rules_text)[0];
+  return problem ? `PipGlyph can't draw this dungeon's map: ${dungeonProblemFact(problem)}.` : null;
 }
 
 export type RemixFrame =
