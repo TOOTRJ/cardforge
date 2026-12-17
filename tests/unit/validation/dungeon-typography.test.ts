@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { dungeonTextError } from "@/lib/cards/dungeon";
+import { dungeonEntryOf, dungeonTextError, isDungeonEntryShaped } from "@/lib/cards/dungeon";
 import {
+  commitDungeonEntry,
   commitDungeonRoom,
   composeDungeonText,
   dungeonDocOf,
   dungeonTextTypeset,
   renameDungeonRoom,
+  setDungeonEntry,
   setDungeonRoomEffect,
   tidyDungeonRoom,
 } from "@/lib/creator/dungeon-rooms";
-import { withPrintTypography, withPrintTypographyUpdate } from "@/lib/validation/print-typography";
+import { dungeonEntryTypography, withPrintTypography, withPrintTypographyUpdate } from "@/lib/validation/print-typography";
 
 // ---------------------------------------------------------------------------
 // TODO 4.86 PR 2 (#920, the review's 4th finding) — a dungeon room's NAME
@@ -163,5 +165,77 @@ describe("an edit sets the boxes it changed, never the others", () => {
     expect(set.split("\n")[1]).toBe("Hall—Way — Draw a card — it’s yours. (Leads to: End)");
     expect(set.split("\n")[0]).toBe("Gate — Scry 1. (Leads to: Hall—Way, Maker’s Den)");
     expect(dungeonTextTypeset(BOXED, null)).toBe(set);
+  });
+});
+
+describe("the entry line's typography (PR 4): a box of its own, rules text, the same on both sides", () => {
+  const ENTERED = [`You can't enter unless you "venture."`, "Gate — Scry 1. (Leads to: End)", "End — Win."].join("\n");
+  const enteredCard = { card_type: "dungeon", frame_style: { template: "dungeon", finish: "regular" }, rules_text: ENTERED };
+  const serverEdit = (rules_text: string) =>
+    (withPrintTypographyUpdate({ rules_text } as never, enteredCard as never) as unknown as { rules_text: string }).rules_text;
+  const SET = `You can’t enter unless you “venture.”`;
+
+  it("a new card: the entry line set as rules text (curly quotes), the rooms as before — editor, plain box and server agree", () => {
+    const want = [SET, "Gate — Scry 1. (Leads to: End)", "End — Win."].join("\n");
+    expect(create(ENTERED)).toBe(want);
+    expect(dungeonTextTypeset(ENTERED, null)).toBe(want);
+    expect(composeDungeonText(commitDungeonEntry(dungeonDocOf(ENTERED), null))).toBe(want);
+  });
+
+  it("an untouched edit: the stored entry line byte for byte, both sides (the editor's blur too)", () => {
+    expect(serverEdit(ENTERED)).toBe(ENTERED);
+    expect(dungeonTextTypeset(ENTERED, ENTERED)).toBe(ENTERED);
+    expect(composeDungeonText(commitDungeonEntry(dungeonDocOf(ENTERED), ENTERED))).toBe(ENTERED);
+  });
+
+  it("an edit of a room leaves the entry line it did not touch; an edit of the entry line sets it and leaves the rooms", () => {
+    const roomEdited = ENTERED.replace("Scry 1.", "Scry 2 -- now.");
+    expect(serverEdit(roomEdited)).toBe(ENTERED.replace("Scry 1.", "Scry 2 — now."));
+    const doc = dungeonDocOf(ENTERED);
+    const typed = setDungeonEntry(doc, `Only "brave" souls.`);
+    expect(composeDungeonText(commitDungeonEntry(typed, ENTERED))).toBe(ENTERED.replace(`You can't enter unless you "venture."`, "Only “brave” souls."));
+    expect(serverEdit(composeDungeonText(typed))).toBe(ENTERED.replace(`You can't enter unless you "venture."`, "Only “brave” souls."));
+  });
+});
+
+describe("the entry line's two hyphens (#922 review 1): an UNSPACED em dash — never a spaced one, which would make the line a room", () => {
+  const ROOMS = ["Gate — Scry 1. (Leads to: End)", "End — Win."];
+  // Typed → as print sets it, the line still the entry line.
+  const VARIANTS: [string, string][] = [
+    ["Beware--the dead walk here", "Beware—the dead walk here"],
+    ["Beware--", "Beware—"],
+    ["--beware", "—beware"],
+  ];
+  for (const [typed, set] of VARIANTS) {
+    it(`“${typed}” → “${set}” on the server (new card and edit) and on the editor's blur — still the entry line, still saveable`, () => {
+      const text = [typed, ...ROOMS].join("\n");
+      const want = [set, ...ROOMS].join("\n");
+      // The server's pass (both card actions): a new card, and an edit that typed it.
+      expect(create(text)).toBe(want);
+      expect(edit(text)).toBe(want);
+      // The plain text box's blur and the Entry line box's blur.
+      expect(dungeonTextTypeset(text, null)).toBe(want);
+      expect(composeDungeonText(commitDungeonEntry(setDungeonEntry(dungeonDocOf(ROOMS.join("\n")), typed), ROOMS.join("\n")))).toBe(want);
+      // Read back: the entry line, and a dungeon the save takes.
+      expect(dungeonEntryOf(want)?.text).toBe(set);
+      expect(dungeonTextError(want)).toBeNull();
+    });
+  }
+  it("no entry-shaped line comes out of the entry's typography as anything else (and a second pass changes nothing)", () => {
+    const parts = ["Beware", "--", "-", "'", '"', "the dead", " ", "* ", "{T}", "\t", "x--y", "---", "1--2", "—"];
+    let seen = 0;
+    for (const a of parts) {
+      for (const b of parts) {
+        for (const c of parts) {
+          const line = `${a}${b}${c}`;
+          if (!isDungeonEntryShaped(line)) continue;
+          seen += 1;
+          const set = dungeonEntryTypography(line);
+          expect(isDungeonEntryShaped(set), JSON.stringify(line)).toBe(true);
+          expect(dungeonEntryTypography(set), JSON.stringify(line)).toBe(set);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(1000);
   });
 });

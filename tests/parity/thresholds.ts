@@ -325,7 +325,9 @@ export const KNOWN_DIFFERENCES: readonly KnownDifference[] = [
   {
     name: "hd-dungeon-mark-alone",
     size: "hd",
-    cases: /^dungeon\/(b\/dungeon-long|c\/dungeon-short|c\/dungeon-short@wide)$/,
+    // PR 4's two cases (the entry line, the one-line rooms) are floor-only
+    // dungeons too: the mark alone in the band, the same +3.
+    cases: /^dungeon\/(b\/dungeon-long|c\/dungeon-short|c\/dungeon-short@wide|b\/dungeon-short@entry|u\/dungeon-short@one-line)$/,
     regions: ["footer"],
     metric: "dx",
     min: 3,

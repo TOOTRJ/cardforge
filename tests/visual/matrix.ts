@@ -240,6 +240,23 @@ export const DUNGEON_SAMPLES = {
     "East Cistern — Draw a card, then discard a card. (Leads to: Drowned Throne)",
     "Drowned Throne — Return target creature card from your graveyard to the battlefield.",
   ].join("\n"),
+  /** An entry line (PR 4, owner Q11): words between the name and the map,
+   *  before the first room — Undercity's band (CLB #20). */
+  entry: "Only those who carry the Archivist’s key may venture into this dungeon.",
+  /** Mad Mage's shape (AFR #20, 1-1-2-1-2-1-1) with its short rooms: print
+   *  sets the four whose row is under two and a half cells on ONE line
+   *  (PR 4, owner Q12). */
+  oneLine: [
+    "Rusted Gate — You gain 1 life. (Leads to: Upper Stair)",
+    "Upper Stair — Scry 1. (Leads to: Fungus Market, Coiled Tunnels)",
+    "Fungus Market — Create a Food token. (Leads to: Drowned Stair)",
+    "Coiled Tunnels — Target creature can’t block until your next turn. (Leads to: Drowned Stair)",
+    "Drowned Stair — Scry 2. (Leads to: Glyph Caverns, Bone Orchard)",
+    "Glyph Caverns — Exile the top card of your library. You may play it this turn. (Leads to: Low Forge)",
+    "Bone Orchard — Create two 1/1 black Skeleton creature tokens. (Leads to: Low Forge)",
+    "Low Forge — Scry 3. (Leads to: Archmage’s Vault)",
+    "Archmage’s Vault — Draw three cards and reveal them. You may cast one of them without paying its mana cost.",
+  ].join("\n"),
   /** Past the floor: more text than the map holds at 42 px (the effects
    *  clip; the creator says so). */
   tooMuch: [
@@ -2101,6 +2118,10 @@ export function visualCases(): VisualCase[] {
   add("dungeon", "dungeon", "b", "short", { noArt: true, suffix: "@pastfloor", style: { dungeonTone: "amethyst" }, row: { rules_text: DUNGEON_SAMPLES.tooMuch, title: "Maw of the Hollow King" } });
   add("dungeon", "dungeon", "u", "short", { noArt: true, finish: "foil", suffix: "@foil", style: { dungeonTone: "slate" } });
   add("dungeon", "dungeon", "c", "short", { noArt: true, finish: "etched", suffix: "@etched" });
+  // PR 4: an entry line's band over the map (owner Q11), and short rooms set
+  // on one line (Q12).
+  add("dungeon", "dungeon", "b", "short", { noArt: true, suffix: "@entry", style: { dungeonTone: "amethyst" }, row: { rules_text: `${DUNGEON_SAMPLES.entry}\n${DUNGEON_SAMPLES.short}` } });
+  add("dungeon", "dungeon", "u", "short", { noArt: true, suffix: "@one-line", style: { dungeonTone: "slate" }, row: { rules_text: DUNGEON_SAMPLES.oneLine, title: "Halls of the Mad Archivist" } });
   for (const template of FINISH_TEMPLATES) {
     const primary = (hosted.get(template) ?? ["creature"])[0];
     add(template, primary, "r", "short", { finish: "foil", suffix: "@foil" });

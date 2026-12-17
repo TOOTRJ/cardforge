@@ -345,6 +345,8 @@ const PICKS: readonly Pick[] = [
   { from: "dungeon/c/dungeon-short@wide", why: "dungeon: a level at the cap — four rooms of 4 cells, the text stepped down" },
   { from: "dungeon/b/dungeon-long", why: "dungeon: a room stretched down a level (no wall across it), the amethyst stone" },
   { from: "dungeon/g/dungeon-long@own-art", why: "dungeon: the maker's picture behind the map, the rooms' washes, the artist in the border" },
+  { from: "dungeon/b/dungeon-short@entry", why: "dungeon (PR 4): the entry line's band on the stone between the name and the map, the map moved down by it" },
+  { from: "dungeon/u/dungeon-short@one-line", why: "dungeon (PR 4): Mad Mage's shape — four short rooms' name and effect on ONE line, on one baseline" },
   // The mutate frame (TODO 4.7's mutate): the Mutate line in the see-through
   // band, the rest in the box under it, both at ONE size; the art ONE
   // picture under the window and the see-through bars.

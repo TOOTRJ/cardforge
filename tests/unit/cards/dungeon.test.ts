@@ -4,6 +4,8 @@ import {
   DUNGEON,
   DUNGEON_TONE_KEY,
   DUNGEON_TONE_VALUES,
+  dungeonEntryOf,
+  dungeonFirstRoomLine,
   dungeonMap,
   dungeonNameKey,
   dungeonProblemMessage,
@@ -11,6 +13,8 @@ import {
   dungeonSplitCells,
   dungeonToneForKey,
   dungeonToneOf,
+  isDungeonEntryShaped,
+  mapDungeonRooms,
   parseDungeonLine,
   parseDungeonText,
   serializeDungeonText,
@@ -26,9 +30,11 @@ const byName = (name: string) => oracle.dungeons.find((d) => d.name === name)!.o
 const LOST_MINE = byName("Lost Mine of Phandelver");
 const MAD_MAGE = byName("Dungeon of the Mad Mage");
 const TOMB = byName("Tomb of Annihilation");
-// Undercity's first line is the entry reminder (the entry line is PR 4): the
-// rooms alone here.
-const UNDERCITY = byName("Undercity").split("\n").slice(1).join("\n");
+// Undercity's first line is the entry reminder (the entry line, PR 4): the
+// rooms alone here; UNDERCITY_ORACLE is the whole text.
+const UNDERCITY_ORACLE = byName("Undercity");
+const UNDERCITY = UNDERCITY_ORACLE.split("\n").slice(1).join("\n");
+const UNDERCITY_ENTRY = UNDERCITY_ORACLE.split("\n")[0]!;
 
 const kinds = (problems: DungeonProblem[]) => problems.map((p) => p.kind);
 
@@ -68,6 +74,81 @@ describe("serializeDungeonText", () => {
       const text = d.name === "Undercity" ? UNDERCITY : d.oracle_text;
       expect(serializeDungeonText(parseDungeonText(text))).toBe(text);
     }
+  });
+});
+
+describe("the entry line (PR 4, owner Q11; CR 701.49d)", () => {
+  it("Undercity's Oracle text: its first line is the entry line, the rooms are print's — no problem", () => {
+    expect(UNDERCITY_ENTRY).toBe(`You can't enter this dungeon unless you "venture into Undercity."`);
+    expect(dungeonEntryOf(UNDERCITY_ORACLE)).toEqual({ text: UNDERCITY_ENTRY, line: 0 });
+    expect(parseDungeonText(UNDERCITY_ORACLE)).toEqual(parseDungeonText(UNDERCITY).map((room) => ({ ...room, line: room.line + 1 })));
+    const map = dungeonMap(UNDERCITY_ORACLE);
+    expect(map.problems).toEqual([]);
+    expect(map.entry).toEqual({ text: UNDERCITY_ENTRY, line: 0 });
+    expect(map.rooms.map((r) => r.name)).toEqual(dungeonMap(UNDERCITY).rooms.map((r) => r.name));
+    expect(dungeonMap(UNDERCITY).entry).toBeNull();
+  });
+  it("is the FIRST non-blank line, when it reads as no room and another line follows", () => {
+    expect(dungeonEntryOf("\n  Only the worthy.  \nGate — Scry 1.")).toEqual({ text: "Only the worthy.", line: 1 });
+    // A lone line is still a room (it always was).
+    expect(dungeonEntryOf("Only the worthy.")).toBeNull();
+    expect(dungeonEntryOf("Only the worthy.\n\n")).toBeNull();
+    // A line that reads as a room is the first room.
+    for (const first of ["Gate — Scry 1.", "Gate —", "— Scry 1.", "Gate (Leads to: Vault)", "Gate - Scry 1.", "Gate -- Scry 1."]) {
+      expect(dungeonEntryOf(`${first}\nVault — Draw a card.`), first).toBeNull();
+    }
+    // Only the first line: a dash-less line further down is a room with no
+    // effect (its problem, as before).
+    const later = dungeonMap("Gate — Scry 1. (Leads to: Vault)\nVault");
+    expect(later.entry).toBeNull();
+    expect(kinds(later.problems)).toContain("missing_effect");
+  });
+  it("its shape: no spaced dash anywhere and no “(Leads to: …)” — an unspaced dash and quotes are words", () => {
+    expect(isDungeonEntryShaped(UNDERCITY_ENTRY)).toBe(true);
+    expect(isDungeonEntryShaped("Creatures get -1/-0 here.")).toBe(true);
+    expect(isDungeonEntryShaped("A well-lit hall")).toBe(true);
+    expect(isDungeonEntryShaped("Deep — very deep")).toBe(false);
+    expect(isDungeonEntryShaped("Enter (Leads to: Hall)")).toBe(false);
+    expect(isDungeonEntryShaped("   ")).toBe(false);
+  });
+  it("round trip: serialize writes it first; parse + entry read back what was written", () => {
+    const rooms = parseDungeonText(UNDERCITY_ORACLE);
+    expect(serializeDungeonText(rooms, UNDERCITY_ENTRY)).toBe(UNDERCITY_ORACLE);
+    expect(serializeDungeonText(rooms)).toBe(UNDERCITY);
+    // No rooms: no entry line written.
+    expect(serializeDungeonText([], UNDERCITY_ENTRY)).toBe("");
+  });
+  it("NOT the inverse for an entry that isn't entry-shaped (#922 review 4, the doc says so): written as typed, read back as a room", () => {
+    const rooms = parseDungeonText(UNDERCITY);
+    const text = serializeDungeonText(rooms, "Deep — very deep");
+    expect(text.split("\n")[0]).toBe("Deep — very deep");
+    expect(dungeonEntryOf(text)).toBeNull();
+    expect(parseDungeonText(text)[0]).toMatchObject({ name: "Deep", effect: "very deep" });
+  });
+  it("a writer's dash-less FIRST room closes with its dash — it never reads back as the entry line", () => {
+    const text = serializeDungeonText([
+      { name: "Gate", effect: "", leadsTo: [] },
+      { name: "Vault", effect: "Draw a card.", leadsTo: [] },
+    ]);
+    expect(text).toBe("Gate —\nVault — Draw a card.");
+    expect(dungeonEntryOf(text)).toBeNull();
+    expect(parseDungeonText(text).map((r) => r.name)).toEqual(["Gate", "Vault"]);
+    expect(dungeonFirstRoomLine("Gate — Scry 1.")).toBe("Gate — Scry 1.");
+    expect(dungeonFirstRoomLine("Gate (Leads to: Vault)")).toBe("Gate (Leads to: Vault)");
+    // A lone room needs no dash (a lone line is a room).
+    expect(serializeDungeonText([{ name: "Gate", effect: "", leadsTo: [] }])).toBe("Gate");
+  });
+  it("print typography's pass: the entry line is a box of its own — set as rules text, never a room's name; kept when asked, byte for byte", () => {
+    const text = `  You can't enter.  \r\nGate — Scry 1. (Leads to: Vault)\r\nVault — Draw a card.`;
+    const seen: string[] = [];
+    const out = mapDungeonRooms(text, () => null, (entry) => {
+      seen.push(entry);
+      return entry.replace("'", "’");
+    });
+    expect(seen).toEqual(["You can't enter."]);
+    // (The set words keep the line's own spacing and line ending.)
+    expect(out).toBe(`  You can’t enter.  \r\nGate — Scry 1. (Leads to: Vault)\r\nVault — Draw a card.`);
+    expect(mapDungeonRooms(text, () => null, () => null)).toBe(text);
   });
 });
 
@@ -246,6 +327,10 @@ describe("the seeded and sample dungeons are dungeons the creator saves", () => 
     const seed = readFileSync("supabase/seeds/61_dungeons.sql", "utf8");
     const texts = [...seed.matchAll(/E'((?:[^']|'')*)'/g)].map((m) => m[1]!.replace(/''/g, "'").replace(/\\n/g, "\n"));
     expect(texts).toHaveLength(3);
-    for (const text of [...texts, ...Object.values(DUNGEON_SAMPLES)]) expect(dungeonProblems(text), text.slice(0, 40)).toEqual([]);
+    // (The entry line sample is a line, not a map: the matrix prints it
+    // above the short map — PR 4.)
+    const { entry, ...maps } = DUNGEON_SAMPLES;
+    for (const text of [...texts, ...Object.values(maps), `${entry}\n${maps.short}`]) expect(dungeonProblems(text), text.slice(0, 40)).toEqual([]);
+    expect(dungeonEntryOf(`${entry}\n${maps.short}`)?.text).toBe(entry);
   });
 });

@@ -365,3 +365,35 @@ describe("an edit of a dungeon through the room editor", () => {
     expect(document.getElementById(target.getAttribute("aria-describedby") ?? "")?.textContent).toBe(message);
   });
 });
+
+describe("the entry line through the form (PR 4)", () => {
+  const ENTERED = [`You can't enter unless you "know" the way.`, STORED].join("\n");
+  const entryBox = () => screen.getByRole("textbox", { name: "Entry line" });
+  it("an untouched edit — the entry line's box entered and left — saves the stored text byte for byte", async () => {
+    const card = dungeon(ENTERED);
+    await open(card, { retitled: true });
+    expect(entryBox().textContent).toBe(lines(ENTERED)[0]);
+    await focusAndBlur(entryBox());
+    const sent = await sentUpdate();
+    expect(sent.rules_text).toBe(ENTERED);
+    expect(afterServer(sent, card).rules_text).toBe(ENTERED);
+  });
+  it("an entry line typed on an edit: the text's first line, set in print's typography by the blur and the server alike; the rooms untouched", async () => {
+    const card = dungeon(STORED);
+    await open(card);
+    await typeRich(entryBox(), `Only those who "know" may enter.`);
+    await focusAndBlur(entryBox());
+    const sent = await sentUpdate();
+    expect(lines(sent.rules_text)).toEqual(["Only those who “know” may enter.", ...lines(STORED)]);
+    expect(afterServer(sent, card).rules_text).toBe(sent.rules_text);
+    expect(dungeonTextError(String(sent.rules_text))).toBeNull();
+  });
+  it("words the card would read as a room: the save waits, the entry box says why and takes the focus", async () => {
+    await open(dungeon(STORED), { retitled: true });
+    await typeRich(entryBox(), "Deep — very deep");
+    await save();
+    expect(actions.updateCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement).toBe(entryBox()));
+    expect(entryBox().getAttribute("aria-invalid")).toBe("true");
+  });
+});
