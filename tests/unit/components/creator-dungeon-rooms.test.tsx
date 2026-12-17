@@ -628,3 +628,59 @@ describe("the toolbar's words on a dungeon (review 7)", () => {
     expect(screen.getByRole("button", { name: "Insert “this dungeon”" })).toBeTruthy();
   });
 });
+
+// ---------------------------------------------------------------------------
+// PR 4 — the ENTRY LINE's box (owner Q11): above the levels, one more box of
+// the same one text.
+// ---------------------------------------------------------------------------
+
+describe("the entry line (PR 4)", () => {
+  const UNDERCITY = oracle.dungeons.find((d) => d.name === "Undercity")!.oracle_text;
+  const entryBox = () => screen.getByRole("textbox", { name: "Entry line" });
+  it("sits above the levels, a one-line box with its help as its description — empty when the text has none", () => {
+    show(SHORT);
+    const entry = entryBox();
+    expect(entry.textContent).toBe("");
+    expect(entry.getAttribute("aria-multiline")).toBe("false");
+    expect(described(entry)).toMatch(/Optional: words printed between the name and the map/);
+    // Before the first level in the page's (and the keyboard's) order.
+    const firstLevel = screen.getAllByTestId("dungeon-level")[0]!;
+    expect(entry.compareDocumentPosition(firstLevel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  it("shows a stored entry line, and an untouched edit leaves the text byte for byte (its blur too)", async () => {
+    show(UNDERCITY, UNDERCITY);
+    expect(entryBox().textContent).toBe(UNDERCITY.split("\n")[0]);
+    await focusAndBlur(entryBox());
+    expect(latest.rules).toBe(UNDERCITY);
+    // The rooms are Undercity's: "Secret Entrance" alone on level 1.
+    expect(within(level(/^Level 1/)).getAllByRole("textbox", { name: "Name" }).map((el) => (el as HTMLInputElement).value)).toEqual(["Secret Entrance"]);
+  });
+  it("typed: written as the text's first line; set in print's typography when the maker leaves it", async () => {
+    show(SHORT);
+    await typeRich(entryBox(), `Only those who "know" may enter.`);
+    expect(lines(latest.rules)[0]).toBe(`Only those who "know" may enter.`);
+    expect(lines(latest.rules).slice(1).join("\n")).toBe(SHORT);
+    await focusAndBlur(entryBox());
+    expect(lines(latest.rules)[0]).toBe("Only those who “know” may enter.");
+  });
+  it("emptied: the line is gone from the text — the rooms as they were", async () => {
+    show(UNDERCITY, UNDERCITY);
+    await typeRich(entryBox(), "");
+    expect(latest.rules).toBe(UNDERCITY.split("\n").slice(1).join("\n"));
+  });
+  it("words the card would read as a room: a note under the box (its description), never an alert", async () => {
+    show(SHORT);
+    await typeRich(entryBox(), "Deep — very deep");
+    expect(described(entryBox())).toMatch(/can’t hold a spaced dash/);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+  it("Enter adds nothing (a line break would start a room)", async () => {
+    show(SHORT);
+    await typeRich(entryBox(), "Only the brave.");
+    const before = latest.rules;
+    await act(async () => {
+      fireEvent.keyDown(entryBox(), { key: "Enter" });
+    });
+    expect(latest.rules).toBe(before);
+  });
+});

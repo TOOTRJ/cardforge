@@ -4,6 +4,9 @@ import { DUNGEON, dungeonMap, dungeonProblemMessage, isDungeonProblemMessage, pa
 import {
   DUNGEON_EDITOR_ANCHOR,
   DUNGEON_EFFECT_LEADS_TO_NOTE,
+  DUNGEON_ENTRY_ALONE_NOTE,
+  DUNGEON_ENTRY_ANCHOR,
+  DUNGEON_ENTRY_SHAPE_NOTE,
   DUNGEON_LEVELS_CAP_REASON,
   DUNGEON_NAME_BRACKETS_NOTE,
   DUNGEON_NAME_COMMA_NOTE,
@@ -22,6 +25,7 @@ import {
   dungeonErrorField,
   dungeonLevelAnchor,
   dungeonLinkChoices,
+  dungeonNameGaps,
   dungeonRemovalNote,
   dungeonRewiring,
   dungeonRoomAnchor,
@@ -31,6 +35,7 @@ import {
   removeDungeonNameLink,
   removeDungeonRoom,
   renameDungeonRoom,
+  setDungeonEntry,
   setDungeonLink,
   setDungeonRoomEffect,
   dungeonTextTypeset,
@@ -52,6 +57,7 @@ const LOST_MINE = byName("Lost Mine of Phandelver");
 const MAD_MAGE = byName("Dungeon of the Mad Mage");
 const TOMB = byName("Tomb of Annihilation");
 const UNDERCITY = byName("Undercity").split("\n").slice(1).join("\n");
+const UNDERCITY_ORACLE = byName("Undercity");
 
 const keyOf = (doc: DungeonEditorDoc, name: string) => doc.rooms.find((r) => r.name === name)!.key;
 const lines = (text: string) => text.split("\n");
@@ -558,5 +564,72 @@ describe("the review's round (#920)", () => {
     ];
     for (const problem of problems) expect(isDungeonProblemMessage(dungeonProblemMessage(problem)), problem.kind).toBe(true);
     for (const other of ["Up to 4000 characters.", "Required", "", "“Gate” leads"]) expect(isDungeonProblemMessage(other)).toBe(false);
+  });
+});
+
+describe("the entry line (PR 4, owner Q11): a box of its own above the levels", () => {
+  it("is read from the text's first line, and the text reads back byte for byte (Oracle's Undercity; blank lines, Windows line ends)", () => {
+    const doc = dungeonDocOf(UNDERCITY_ORACLE);
+    expect(doc.entry?.text).toBe(UNDERCITY_ORACLE.split("\n")[0]);
+    expect(doc.rooms.map((r) => r.name)).toEqual(dungeonDocOf(UNDERCITY).rooms.map((r) => r.name));
+    expect(composeDungeonText(doc)).toBe(UNDERCITY_ORACLE);
+    const odd = "\r\n  Only the brave.  \r\n\r\nGate — Scry 1. (Leads to: Hall)\r\nHall — Draw a card.";
+    expect(dungeonDocOf(odd).entry).toMatchObject({ text: "Only the brave.", gap: [""] });
+    expect(composeDungeonText(dungeonDocOf(odd))).toBe(odd);
+    // Every other change keeps it as it was.
+    const renamed = renameDungeonRoom(dungeonDocOf(odd), dungeonDocOf(odd).rooms[1]!.key, "Hall Two");
+    expect(lines(composeDungeonText(renamed).replace(/\r/g, "")).slice(0, 3)).toEqual(["", "  Only the brave.  ", ""]);
+  });
+  it("typed: written first; edited: its words; emptied: gone, its blank lines with it", () => {
+    const doc = dungeonDocOf(LOST_MINE);
+    expect(doc.entry).toBeNull();
+    const typed = setDungeonEntry(doc, "Only the brave.");
+    expect(composeDungeonText(typed)).toBe(`Only the brave.\n${LOST_MINE}`);
+    expect(dungeonMap(composeDungeonText(typed)).problems).toEqual([]);
+    expect(dungeonDocOf(composeDungeonText(typed)).entry?.text).toBe("Only the brave.");
+    // Spaces round the words are not written while it is typed.
+    expect(lines(composeDungeonText(setDungeonEntry(doc, "  Only the brave. ")))[0]).toBe("Only the brave.");
+    // Emptied: the text is the rooms', byte for byte.
+    expect(composeDungeonText(setDungeonEntry(typed, ""))).toBe(LOST_MINE);
+    const removed = setDungeonEntry(dungeonDocOf(UNDERCITY_ORACLE), "   ");
+    expect(composeDungeonText(removed)).toBe(UNDERCITY);
+    expect(composeDungeonText(setDungeonEntry(dungeonDocOf("\n\nGo in.\nGate — Scry 1. (Leads to: End)\nEnd — Win."), ""))).toBe(
+      "Gate — Scry 1. (Leads to: End)\nEnd — Win.",
+    );
+  });
+  it("an untouched entry line keeps its characters; the same words typed again are the same line", () => {
+    const text = `  You can't enter.  \nGate — Scry 1. (Leads to: End)\nEnd — Win.`;
+    const doc = dungeonDocOf(text);
+    expect(composeDungeonText(setDungeonEntry(doc, "You can't enter."))).toBe(text);
+    expect(lines(composeDungeonText(setDungeonEntry(doc, "You can't come in.")))[0]).toBe("You can't come in.");
+  });
+  it("with no entry line, a FIRST room that would read as one is written with its dash — a room never turns into the entry line", () => {
+    const doc = dungeonDocOf("");
+    const [start, end] = doc.rooms.map((r) => r.key) as [string, string];
+    // The start leads nowhere yet, a name alone; the end typed below it.
+    const unlinked = setDungeonLink(renameDungeonRoom(renameDungeonRoom(doc, start, "Cave"), end, "Temple"), start, end, false);
+    const text = composeDungeonText(unlinked);
+    expect(text).toBe("Cave —\nTemple");
+    expect(dungeonDocOf(text).entry).toBeNull();
+    expect(dungeonDocOf(text).rooms.map((r) => r.name)).toEqual(["Cave", "Temple"]);
+    // …but after an entry line, no dash is needed (the entry is the first line).
+    expect(composeDungeonText(setDungeonEntry(unlinked, "Go in."))).toBe("Go in.\nCave\nTemple");
+  });
+  it("what the save waits for: an entry line the card would read as a room, or an entry line with no room after it", () => {
+    const shaped = setDungeonEntry(dungeonDocOf(LOST_MINE), "Deep — very deep");
+    expect(dungeonNameGaps(shaped)[0]).toEqual({ key: "entry", field: DUNGEON_ENTRY_ANCHOR, message: DUNGEON_ENTRY_SHAPE_NOTE });
+    expect(dungeonErrorField(composeDungeonText(shaped), DUNGEON_ENTRY_SHAPE_NOTE, shaped)).toBe(DUNGEON_ENTRY_ANCHOR);
+    const alone = setDungeonEntry(dungeonDocOf(""), "Go in.");
+    expect(composeDungeonText(alone)).toBe("Go in.");
+    expect(dungeonNameGaps(alone)[0]).toMatchObject({ field: dungeonRoomAnchor(0, "name"), message: DUNGEON_ENTRY_ALONE_NOTE });
+    // A stale one (fixed a moment ago) is routed nowhere.
+    expect(dungeonErrorField(LOST_MINE, DUNGEON_ENTRY_SHAPE_NOTE, dungeonDocOf(LOST_MINE))).toBeNull();
+    expect(dungeonNameGaps(setDungeonEntry(dungeonDocOf(LOST_MINE), "Go in."))).toEqual([]);
+  });
+  it("a room's anchors count the TEXT's rooms — the entry line is none of them", () => {
+    const view = dungeonEditorView(dungeonDocOf(UNDERCITY_ORACLE));
+    expect([...view.rooms.values()].map((r) => r.textIndex)).toEqual(parseDungeonText(UNDERCITY_ORACLE).map((_, i) => i));
+    const broken = `Go in.\nGate — Scry 1. (Leads to: Nowhere, Throne)\nThrone — Win.`;
+    expect(dungeonBlocked(broken)?.field).toBe(dungeonRoomAnchor(0, "links"));
   });
 });

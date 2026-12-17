@@ -55,7 +55,7 @@ import { mapLevelerParts } from "@/lib/cards/leveler";
 import { mapMutateParts } from "@/lib/cards/mutate";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { isDungeonFrame } from "@/lib/cards/dungeon-row";
-import { mapDungeonRooms, parseDungeonText } from "@/lib/cards/dungeon";
+import { dungeonEntryOf, mapDungeonRooms, parseDungeonText } from "@/lib/cards/dungeon";
 import { mapPrototypeParts } from "@/lib/cards/prototype";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 import { dfcBodyOf } from "@/lib/cards/dfc";
@@ -240,10 +240,20 @@ export function dungeonRoomTypography(room: { name: string; effect: string }): {
   return { name: printTypography(room.name, "name"), effect: printTypography(room.effect, "rules") };
 }
 
-/** The boxes of a dungeon's rooms an edit leaves as they are: a name, an
- *  effect the stored card holds (each box on its own — an edit of a room's
- *  effect never sets its name). */
-export type DungeonKeptBoxes = { name: (name: string) => boolean; effect: (effect: string) => boolean };
+/** The boxes of a dungeon an edit leaves as they are: a room's name, its
+ *  effect, the entry line the stored card holds (each box on its own — an
+ *  edit of a room's effect never sets its name). */
+export type DungeonKeptBoxes = {
+  name: (name: string) => boolean;
+  effect: (effect: string) => boolean;
+  entry: (entry: string) => boolean;
+};
+
+/** A dungeon's entry line as print sets it (TODO 4.86 PR 4): rules text —
+ *  the room editor's blur and every pass over the text (one rule). */
+export function dungeonEntryTypography(entry: string): string {
+  return printTypography(entry, "rules");
+}
 
 /** The boxes the text `opened` holds (an edit's stored text; null: none —
  *  a new card's every box is set), as a form control hands them back —
@@ -255,11 +265,13 @@ export function dungeonKeptBoxesOf(
   const rooms = parseDungeonText(opened ?? "");
   const names = new Map(rooms.map((room) => [room.name.trim(), room.name]));
   const effects = new Map(rooms.map((room) => [room.effect.trim(), room.effect]));
+  const entry = dungeonEntryOf(opened ?? "");
+  const entries = new Map(entry ? [[entry.text, entry.text]] : []);
   const kept = (texts: Map<string, string>) => (typed: string) => {
     const stored = texts.get(typed.trim());
     return stored !== undefined && same(typed, stored);
   };
-  return { name: kept(names), effect: kept(effects) };
+  return { name: kept(names), effect: kept(effects), entry: kept(entries) };
 }
 
 /** A dungeon's rules text as print sets it: room by room, box by box
@@ -272,13 +284,18 @@ export function dungeonKeptBoxesOf(
  *  (lib/creator/dungeon-rooms.ts), the plain text box's (dungeonTextTypeset)
  *  and the server's pass (`apply`, below). */
 export function dungeonRulesTypography(text: string, keep: DungeonKeptBoxes | null = null): string {
-  return mapDungeonRooms(text, (room) => {
-    const keepName = keep?.name(room.name) ?? false;
-    const keepEffect = keep?.effect(room.effect) ?? false;
-    if (keepName && keepEffect) return null;
-    const set = dungeonRoomTypography(room);
-    return { name: keepName ? room.name : set.name, effect: keepEffect ? room.effect : set.effect };
-  });
+  return mapDungeonRooms(
+    text,
+    (room) => {
+      const keepName = keep?.name(room.name) ?? false;
+      const keepEffect = keep?.effect(room.effect) ?? false;
+      if (keepName && keepEffect) return null;
+      const set = dungeonRoomTypography(room);
+      return { name: keepName ? room.name : set.name, effect: keepEffect ? room.effect : set.effect };
+    },
+    // The entry line (Undercity's), a box of its own: rules text.
+    (entry) => (keep?.entry(entry) ? null : dungeonEntryTypography(entry)),
+  );
 }
 
 // ---------------------------------------------------------------------------

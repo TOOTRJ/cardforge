@@ -44,6 +44,19 @@ import { typedForMatching } from "@/lib/validation/typed-forms";
 //     levels and DUNGEON.maxRooms rooms in all (the caps measured at the
 //     rules layout's floor — lib/cards/dungeon-layout.ts, and TODO 4.86).
 //
+// THE ENTRY LINE (TODO 4.86 PR 4, owner decision Q11; CR 701.49d): a
+// dungeon may open with a line that is no room — Undercity's Oracle text
+// does: `You can't enter this dungeon unless you "venture into Undercity."`
+// — printed between the name and the map (lib/cards/dungeon-layout.ts). It
+// is the text's FIRST non-blank line when that line reads as no room — no
+// spaced dash (a separator, or one that opens or closes the line) and no
+// "(Leads to: …)" — and another non-blank line follows it: a lone line is
+// still a room, as it always was. Stored as typed (an import keeps Oracle's
+// words); print typography sets it as rules text, a box of its own. A
+// writer that puts a dash-less FIRST room before others (the room editor,
+// serializeDungeonText) writes it with its closing dash ("Gate —",
+// dungeonFirstRoomLine), so a room never reads back as the entry line.
+//
 // The text's `~` / CARDNAME and print typography are the rules text's (the
 // renderers draw the text withSelfNames has read; the save's typography pass
 // converts it). The `*…*` italic markup works in an EFFECT (the ONE rules
@@ -138,6 +151,38 @@ export function dungeonRoomLabel(name: string): string {
   return (stripTextMarkup(name) ?? "").replace(/\s+/g, " ").trim();
 }
 
+/** The entry line (Undercity's first line): its words as typed (trimmed)
+ *  and its line in the text (0-based, blank lines counted). */
+export type DungeonEntry = { text: string; line: number };
+
+const OPENING_DASH = /^(?:—|–|-{1,2})\s+/;
+const CLOSING_DASH = /\s+(?:—|–|-{1,2})$/;
+
+/** Whether a line reads as NO room — the shape an entry line has: no spaced
+ *  dash (between two words, opening or closing the line) and no "(Leads to:
+ *  …)". False for a blank line. */
+export function isDungeonEntryShaped(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return false;
+  return !LEADS_TO.test(trimmed) && !SEPARATOR.test(trimmed) && !OPENING_DASH.test(trimmed) && !CLOSING_DASH.test(trimmed);
+}
+
+/** The entry line's index among `lines` (the text split at its line
+ *  breaks, the breaks dropped), or -1: the first non-blank line, when it is
+ *  entry-shaped and another non-blank line follows it. */
+function entryIndexOf(lines: readonly string[]): number {
+  const first = lines.findIndex((line) => line.trim() !== "");
+  if (first < 0 || !isDungeonEntryShaped(lines[first]!)) return -1;
+  return lines.some((line, i) => i > first && line.trim() !== "") ? first : -1;
+}
+
+/** A text's entry line, or null (the grammar: the header). */
+export function dungeonEntryOf(rulesText: string | null | undefined): DungeonEntry | null {
+  const lines = (rulesText ?? "").split(LINE_BREAK);
+  const at = entryIndexOf(lines);
+  return at < 0 ? null : { text: lines[at]!.trim(), line: at };
+}
+
 /** One line → a room (null for a blank line). */
 export function parseDungeonLine(text: string, line: number): DungeonRoom | null {
   const trimmed = text.trim();
@@ -154,15 +199,19 @@ export function parseDungeonLine(text: string, line: number): DungeonRoom | null
   if (sep) return { name: body.slice(0, sep.index).trim(), effect: body.slice(sep.index + sep[0].length).trim(), leadsTo, line };
   // A line that opens with its dash has no name ("— Scry 1."); one that
   // ends with it has no effect yet ("Cave Entrance —").
-  const opening = /^(?:—|–|-{1,2})\s+/.exec(body);
+  const opening = OPENING_DASH.exec(body);
   if (opening) return { name: "", effect: body.slice(opening[0].length).trim(), leadsTo, line };
-  return { name: body.replace(/\s+(?:—|–|-{1,2})$/, "").trim(), effect: "", leadsTo, line };
+  return { name: body.replace(CLOSING_DASH, "").trim(), effect: "", leadsTo, line };
 }
 
-/** Rules text → its rooms, in the text's order. */
+/** Rules text → its rooms, in the text's order (its entry line is no room:
+ *  dungeonEntryOf). */
 export function parseDungeonText(rulesText: string | null | undefined): DungeonRoom[] {
   const out: DungeonRoom[] = [];
-  (rulesText ?? "").split(LINE_BREAK).forEach((text, line) => {
+  const lines = (rulesText ?? "").split(LINE_BREAK);
+  const entry = entryIndexOf(lines);
+  lines.forEach((text, line) => {
+    if (line === entry) return;
     const room = parseDungeonLine(text, line);
     if (room) out.push(room);
   });
@@ -174,6 +223,14 @@ export function dungeonRoomLine(room: Pick<DungeonRoom, "name" | "effect" | "lea
   const head = room.effect.trim() ? `${room.name.trim()} — ${room.effect.trim()}` : room.name.trim();
   const links = room.leadsTo.map((name) => name.trim()).filter((name) => name !== "");
   return links.length > 0 ? `${head} (${DUNGEON_LEADS_TO}: ${links.join(", ")})` : head;
+}
+
+/** A FIRST room's line as a writer puts it before other lines with no entry
+ *  line above it: a line that would read as the entry line (a name with no
+ *  effect and no links) closes with its dash — "Gate —" — so it reads back
+ *  as the room it is. Any other line as it is. */
+export function dungeonFirstRoomLine(line: string): string {
+  return isDungeonEntryShaped(line) ? `${line.replace(/\s+$/, "")} —` : line;
 }
 
 /** A room's line without its "(Leads to: …)" — its name, dash and effect as
@@ -196,17 +253,29 @@ export function dungeonLineHead(text: string): string {
  * is print's em dash once its words are set. `set` returns null for a room
  * it leaves whole, and may leave either box as it is (an edit sets only the
  * boxes the maker changed: lib/validation/print-typography.ts) — a link
- * follows a name only when that name was set.
+ * follows a name only when that name was set. The ENTRY LINE is a box of
+ * its own (`setEntry`: its words, trimmed, set or null to leave it; the
+ * space round them kept) — never a room's.
  */
 export function mapDungeonRooms(
   text: string,
   set: (room: { head: string; name: string; effect: string }) => { name: string; effect: string } | null,
+  setEntry: (entry: string) => string | null = () => null,
 ): string {
   type Line = { raw: string; carriage: string; parts: ReturnType<typeof dungeonLineParts> };
-  const lines: Line[] = text.split("\n").map((raw) => {
+  const split = text.split("\n").map((raw) => {
     const carriage = raw.endsWith("\r") ? "\r" : "";
-    const line = carriage ? raw.slice(0, -1) : raw;
-    return { raw: line, carriage, parts: dungeonLineParts(line) };
+    return { raw: carriage ? raw.slice(0, -1) : raw, carriage };
+  });
+  const entry = entryIndexOf(split.map((line) => line.raw));
+  const lines: Line[] = split.map(({ raw, carriage }, i) => {
+    if (i !== entry) return { raw, carriage, parts: dungeonLineParts(raw) };
+    const words = raw.trim();
+    const setWords = setEntry(words);
+    if (setWords === null || setWords === words) return { raw, carriage, parts: null };
+    const lead = /^\s*/.exec(raw)![0];
+    const trail = /\s*$/.exec(raw.slice(lead.length))![0];
+    return { raw: lead + setWords + trail, carriage, parts: null };
   });
   // The names a pass changed, by the key the map reads them with — the
   // FIRST room with a name is the one a link to it means.
@@ -274,11 +343,16 @@ function dungeonLineParts(line: string): {
   return { lead, name: body, dash: "", effect: "", trail, links };
 }
 
-/** Rooms → the canonical rules text (one line per room, no blank lines) —
- *  what the room editor (PR 2) writes for a new card; parseDungeonText's
- *  inverse for every text it wrote. */
-export function serializeDungeonText(rooms: readonly Pick<DungeonRoom, "name" | "effect" | "leadsTo">[]): string {
-  return rooms.map(dungeonRoomLine).join("\n");
+/** Rooms → the canonical rules text (one line per room, no blank lines),
+ *  after the entry line when there is one — parseDungeonText's and
+ *  dungeonEntryOf's inverse for every text it wrote (a dash-less first room
+ *  closes with its dash: dungeonFirstRoomLine). */
+export function serializeDungeonText(rooms: readonly Pick<DungeonRoom, "name" | "effect" | "leadsTo">[], entry: string | null = null): string {
+  const lines = rooms.map(dungeonRoomLine);
+  const head = entry?.trim() ?? "";
+  if (head && lines.length > 0) return [head, ...lines].join("\n");
+  if (lines.length > 1) lines[0] = dungeonFirstRoomLine(lines[0]!);
+  return lines.join("\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -327,6 +401,8 @@ export type DungeonMapDoor = {
 };
 
 export type DungeonMap = {
+  /** The entry line, printed between the name and the map (null: none). */
+  entry: DungeonEntry | null;
   rooms: DungeonMapRoom[];
   /** Rows (levels) the map has: the last room's level + 1. */
   levels: number;
@@ -412,8 +488,9 @@ function spansOver(free: readonly [number, number][], count: number): [number, n
  */
 export function dungeonMap(rulesText: string | null | undefined): DungeonMap {
   const parsed = parseDungeonText(rulesText);
+  const entry = dungeonEntryOf(rulesText);
   const problems: DungeonProblem[] = [];
-  if (parsed.length === 0) return { rooms: [], levels: 0, doors: [], problems: [{ kind: "empty" }] };
+  if (parsed.length === 0) return { entry, rooms: [], levels: 0, doors: [], problems: [{ kind: "empty" }] };
 
   const keys = parsed.map((room) => dungeonNameKey(room.name));
   const firstOf = new Map<string, number>();
@@ -515,6 +592,7 @@ export function dungeonMap(rulesText: string | null | undefined): DungeonMap {
   });
 
   return {
+    entry,
     rooms: parsed.map((room, i) => ({
       index: i,
       name: room.name,

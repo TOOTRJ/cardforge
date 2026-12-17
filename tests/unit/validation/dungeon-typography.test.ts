@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { dungeonTextError } from "@/lib/cards/dungeon";
 import {
+  commitDungeonEntry,
   commitDungeonRoom,
   composeDungeonText,
   dungeonDocOf,
   dungeonTextTypeset,
   renameDungeonRoom,
+  setDungeonEntry,
   setDungeonRoomEffect,
   tidyDungeonRoom,
 } from "@/lib/creator/dungeon-rooms";
@@ -163,5 +165,35 @@ describe("an edit sets the boxes it changed, never the others", () => {
     expect(set.split("\n")[1]).toBe("Hall—Way — Draw a card — it’s yours. (Leads to: End)");
     expect(set.split("\n")[0]).toBe("Gate — Scry 1. (Leads to: Hall—Way, Maker’s Den)");
     expect(dungeonTextTypeset(BOXED, null)).toBe(set);
+  });
+});
+
+describe("the entry line's typography (PR 4): a box of its own, rules text, the same on both sides", () => {
+  const ENTERED = [`You can't enter unless you "venture."`, "Gate — Scry 1. (Leads to: End)", "End — Win."].join("\n");
+  const enteredCard = { card_type: "dungeon", frame_style: { template: "dungeon", finish: "regular" }, rules_text: ENTERED };
+  const serverEdit = (rules_text: string) =>
+    (withPrintTypographyUpdate({ rules_text } as never, enteredCard as never) as unknown as { rules_text: string }).rules_text;
+  const SET = `You can’t enter unless you “venture.”`;
+
+  it("a new card: the entry line set as rules text (curly quotes), the rooms as before — editor, plain box and server agree", () => {
+    const want = [SET, "Gate — Scry 1. (Leads to: End)", "End — Win."].join("\n");
+    expect(create(ENTERED)).toBe(want);
+    expect(dungeonTextTypeset(ENTERED, null)).toBe(want);
+    expect(composeDungeonText(commitDungeonEntry(dungeonDocOf(ENTERED), null))).toBe(want);
+  });
+
+  it("an untouched edit: the stored entry line byte for byte, both sides (the editor's blur too)", () => {
+    expect(serverEdit(ENTERED)).toBe(ENTERED);
+    expect(dungeonTextTypeset(ENTERED, ENTERED)).toBe(ENTERED);
+    expect(composeDungeonText(commitDungeonEntry(dungeonDocOf(ENTERED), ENTERED))).toBe(ENTERED);
+  });
+
+  it("an edit of a room leaves the entry line it did not touch; an edit of the entry line sets it and leaves the rooms", () => {
+    const roomEdited = ENTERED.replace("Scry 1.", "Scry 2 -- now.");
+    expect(serverEdit(roomEdited)).toBe(ENTERED.replace("Scry 1.", "Scry 2 — now."));
+    const doc = dungeonDocOf(ENTERED);
+    const typed = setDungeonEntry(doc, `Only "brave" souls.`);
+    expect(composeDungeonText(commitDungeonEntry(typed, ENTERED))).toBe(ENTERED.replace(`You can't enter unless you "venture."`, "Only “brave” souls."));
+    expect(serverEdit(composeDungeonText(typed))).toBe(ENTERED.replace(`You can't enter unless you "venture."`, "Only “brave” souls."));
   });
 });
