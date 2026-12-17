@@ -6595,9 +6595,51 @@ a deck hides it for a dungeon, every server path refuses it typed
 `DUNGEON_NOT_IN_DECKS`, and migration 0220's `deck_cards_guard_dungeon`
 refuses a dungeon's id on `deck_cards` for every role. PR 5 lists a deck's
 dungeons beside its tokens: it lifts the helper and drops that trigger.
-**Imports** are PR 3; the Undercity entry line
-and one-line rooms PR 4. An addition: a new template, no stored card — no
-layout bump, no sweep.
+**Imports** (PR 3; the mapper's `kind === "dungeon"` branch,
+`lib/scryfall/import-mapper.ts`): the type word "Dungeon" is the dungeon card
+type, with the emblem's shape (colourless, no cost, supertype, stats or
+subtype, common) and the rooms as Oracle's text. The stone follows the
+printing (`dungeonToneOfPrinting`, Q5: Lost Mine Stone, Mad Mage Slate, Tomb
+Moss, Undercity Amethyst) as `printed_dungeon_tone`, which every judge of the
+landing reads (`importFrameColorKey`, `finalizeImportMatch`,
+`remixFrameFor`) and `importedAnatomy` writes as `frame_style.dungeonTone`.
+`dungeon/2015` is EXACT on the dungeon frame once THAT tone is verified
+("not yet verified in Slate" until then — the tone's name, never a colour);
+a dungeon whose stone the table doesn't know is `dungeon/unknown-stone`,
+NEAREST on the default stone. Before its tick, the creator's kind change
+moves the card to the first verified stone (its toast) — the import
+dialog's chooser is judged, painted and worded in that same stone
+(`ImportFramePlan.dungeonStone`; a stone the table doesn't know is said
+so, never "no frame in Stone") — and with no stone verified keeps the
+current frame as an emblem's import does ("Keep my current frame" says the
+frame can't dress a dungeon at all). A remix (AI deck remix, Bulk
+Customize) is judged in the printing's stone on `remixFrameFor`'s standard
+path — the dungeon kind has no layout template — and a printing whose map
+the card can't draw (`dungeonRemixRefusal`: an `unsupported` match, or rooms
+`dungeonTextError` refuses — Baldur's Gate Wilderness on both counts; the
+problem said as a fact, `dungeonProblemFact`, never the creator's "write…")
+is refused there before any landing, whatever is verified, so it lands only
+where its save passes — the frame gate in its stone, the kind gate and the
+rooms — and never paints first and fails after; Bulk Customize's skip names
+the stone it waits for (`remixDungeonStoneUnavailable`; an unknown printed
+stone is said as unknown, Stone only the one it would use), and a dungeon
+saved under "Each printing's art" keeps the visibility picked — its stone
+floor is its picture (`frontHasPicture`, the card actions' rule) — with a
+note that the printed map wasn't imported (`DUNGEON_ART_NOT_IMPORTED_NOTE`).
+The stone picked back is no
+edit of an untouched import (`withoutImplicitAnatomy` reads "stone" as the
+absent key). No picture is imported anywhere — the dialog, the
+`/create?printing=` / deck prefill, Bulk Customize's "Each printing's art"
+(`importTakesArt`): the printed map is the art, the floor stands in, no
+artist, and a new card's earlier picture goes too (`DUNGEON_ART_NOTE`). Undercity // The Initiative imports its
+dungeon face alone (`dropped_face: "dungeon-front"`, its own notice) and its
+rooms WITHOUT the entry line (`dungeonRoomsOfOracle`; `dungeon/entry-line`,
+nearest, until PR 4 draws it); Baldur's Gate Wilderness is unsupported
+(`dungeon/unmapped`: its Oracle text never says which room leads where).
+An untouched import is an exact copy whose Save line names no deck
+(`EXACT_COPY_DUNGEON_SAVE_REASON`). One-line rooms and the entry line are
+PR 4. An addition: a new template, no stored card — no layout bump, no
+sweep.
 
 ### The mutate frame (4.7's mutate)
 

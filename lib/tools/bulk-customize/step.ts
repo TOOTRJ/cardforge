@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getCardById } from "@/lib/scryfall/client";
 import { checkScryfallRateLimit, logScryfallCall } from "@/lib/scryfall/rate-limit";
 import { storeScryfallArt } from "@/lib/scryfall/import-art";
+import { importTakesArt } from "@/lib/scryfall/import-mapper";
 import { fetchScryfallArtCrop } from "@/lib/scryfall/art-crop";
 import { checkUploadRateLimit } from "@/lib/media/upload-rate-limit";
 import { userFolder } from "@/lib/media/user-storage";
@@ -15,6 +16,7 @@ import { remainingCapacity } from "@/lib/billing/capacity-copy";
 import { createCardAction, type CreateCardResult } from "@/lib/cards/actions";
 import { linkDeckCardAction } from "@/lib/decks/card-actions";
 import { fitArtToWindow } from "@/lib/cards/art-fit";
+import { frontHasPicture } from "@/lib/cards/card-picture";
 import { withCreditedStep } from "@/lib/ai/credited-step";
 import { logAiCall, type AiActionLabel } from "@/lib/ai/rate-limit";
 import { generateImageWithFallbacks, restyleWithFallbacks, type RestyleSource } from "@/lib/ai/image-gen";
@@ -104,6 +106,11 @@ const TWO_PICTURES_BUDGET_MS = 70_000;
 // try (a RATE_LIMITED wait, a CARD_CAPACITY stop) must not ride on the next
 // outcome; patchJobStep writes these keys only for a step that names them.
 const CLEARED = { error_code: null, note: null, retry_after_seconds: null } as const;
+/** A dungeon's step note under "Each printing's art" (TODO 4.86 PR 3): the
+ *  printed map isn't imported; the card shows its stone floor — its picture
+ *  to the app (frontHasPicture), so it keeps the visibility picked. */
+export const DUNGEON_ART_NOT_IMPORTED_NOTE =
+  "The printing's art wasn't imported: a dungeon's artwork is its printed map, so the card shows its stone floor instead. A picture of your own is optional.";
 
 function failed(step: JobStep, error: string, extra: Partial<JobStep> = {}): JobStep {
   return { ...step, ...CLEARED, status: "failed", error, ...extra };
@@ -340,8 +347,10 @@ export async function customizeSourceStep(
             }
           : {}),
         // A card with no picture is never published (the planner keeps
-        // "add art later" private; a picture that didn't arrive the same).
-        visibility: art.front ? visibility : "private",
+        // "add art later" private; a picture that didn't arrive the same) —
+        // the app's ONE rule, frontHasPicture: a frame that paints its own
+        // picture (the dungeon's stone floor) has one without art.
+        visibility: frontHasPicture(art.front, planned.payload.frame_style.template) ? visibility : "private",
       },
       { redirectAfterCreate: false },
     );
@@ -366,6 +375,14 @@ export async function customizeSourceStep(
   };
 
   // ---- Each printing's own art ----
+  // (A dungeon's art is its printed map — importTakesArt, TODO 4.86 PR 3:
+  // never stored. It saves on its stone floor with the visibility picked,
+  // and spends no Scryfall art quota or upload.)
+  if (plan.choices.art === "keep" && !importTakesArt(patch)) {
+    const result = await save({});
+    if (!result.ok) return failed(step, createFailure(result).error, createFailure(result));
+    return done(result, { note: DUNGEON_ART_NOT_IMPORTED_NOTE });
+  }
   if (plan.choices.art === "keep") {
     // Scryfall's art quota first: an upload is counted only when the
     // import can go ahead.

@@ -26,6 +26,9 @@ import { withoutListStampKeys } from "./list-stamp-keys";
 //     full-art pair, NEAREST (the `dfc-token-transform` gap, TODO 5.5 (d));
 //   • short of either tick, exactly main's patch (the front alone, the toast);
 //   • F18 #2 City's Blessing // Elemental imports its token face by itself;
+//   • Undercity // The Initiative (TCLB / OCLB #20) is a DUNGEON on its
+//     front: TODO 4.86 PR 3 imports it on the dungeon kind
+//     (dungeon-imports.test.ts holds what it imports);
 //   • everything else — Unstable's art-only backs, the folded Contortionist,
 //     a token backed by a helper card, every helper card — exactly as main.
 // ---------------------------------------------------------------------------
@@ -85,6 +88,8 @@ const PAIRS = [
   "gs1-T1", "f12-1a", "phel-1★",
 ];
 const INCUBATORS = ["tmom-16", "tmom-17", "tmom-18", "teoc-15", "tfrc-13"];
+/** Undercity // The Initiative: the dungeon import (TODO 4.86 PR 3). */
+const DUNGEONS = ["oclb-20", "tclb-20"];
 
 describe.skipIf(Boolean(capture))("double-faced token imports (TODO 5.5 (c))", () => {
   let recorded: Record<string, { prod: { patch: Record<string, unknown>; remix: unknown }; noTokens: { patch: Record<string, unknown>; remix: unknown } }> | null = null;
@@ -103,11 +108,12 @@ describe.skipIf(Boolean(capture))("double-faced token imports (TODO 5.5 (c))", (
     expect(Object.values(shapes).filter((shape) => shape === "front-only")).toHaveLength(121 - PAIRS.length - 1);
   });
 
-  it("with no token template verified: every printing imports (and remixes) exactly as on origin/main — but F18 #2's token face", () => {
+  it("with no token template verified: every printing imports (and remixes) exactly as on origin/main — but F18 #2's token face and the dungeon", () => {
     const changed = Object.entries(printings)
       .filter(([key, card]) => JSON.stringify(landingOf(card, NO_TOKENS)) !== JSON.stringify(main()[key].noTokens))
       .map(([key]) => key);
-    expect(changed).toEqual(["f18-2"]);
+    expect(changed.sort()).toEqual(["f18-2", ...DUNGEONS].sort());
+    for (const key of DUNGEONS) expect(landingOf(printings[key], NO_TOKENS).patch.kind, key).toBe("dungeon");
   });
 
   it("on production's verified combos: exactly the pairs gain their back (and lose the toast); nothing else moves but F18 #2", () => {
@@ -118,6 +124,10 @@ describe.skipIf(Boolean(capture))("double-faced token imports (TODO 5.5 (c))", (
       if (JSON.stringify(now) === JSON.stringify(was)) continue;
       changed.push(key);
       if (key === "f18-2") continue;
+      if (DUNGEONS.includes(key)) {
+        expect(now.patch.kind, key).toBe("dungeon");
+        continue;
+      }
       // The pair: main's patch with the back added and the toast gone.
       const { back_face: back, ...rest } = now.patch;
       const { dropped_face: dropped, ...wasRest } = was.patch;
@@ -126,7 +136,7 @@ describe.skipIf(Boolean(capture))("double-faced token imports (TODO 5.5 (c))", (
       expect((back as { frame_style?: { template?: string } }).frame_style?.template, key).toMatch(/^m(15|20)token/);
       expect(now.remix, key).toEqual(was.remix);
     }
-    expect(changed.sort()).toEqual([...PAIRS, "f18-2"].sort());
+    expect(changed.sort()).toEqual([...PAIRS, "f18-2", ...DUNGEONS].sort());
   });
 
   it("each face on the token its own words and text pick, in the front's design and colour", () => {

@@ -38,7 +38,9 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // and its `white-border-1993-printings.json` rows (TODO 4.30b's Unlimited,
 // Revised, Summer Magic, Fourth Edition, Chronicles and starter printings)
 // the same way on b15db8e5e — main's import of them: every one nearest on the
-// 1993 pair, its frame preselected; every other row is as recorded.
+// 1993 pair, its frame preselected; and its `dungeon-printings.json` rows
+// (TODO 4.86 PR 3) the same way on 0c20eb073 — main's import of them, no
+// card type; every other row is as recorded.
 // ---------------------------------------------------------------------------
 
 /** Every Scryfall card object in a fixture file (a map, a list, or one
@@ -133,6 +135,10 @@ function record(): { rows: Record<string, string>; named: Set<string>; newFrame:
       // judges the rows, walkerRowsFrameFitsWhere) —
       // tests/unit/scryfall/walker-tall-imports.test.ts pins those rows.
       if (patch.kind === "planeswalker" && walkerRowCount({ rulesText: patch.rules_text }) >= TALL_WALKER_MIN_ROWS) newFrame.add(key);
+      // …and every dungeon printing (TODO 4.86 PR 3): main gave the type
+      // word no card type; it lands on the dungeon frame in its printing's
+      // stone now — tests/unit/scryfall/dungeon-imports.test.ts pins those.
+      if (patch.kind === "dungeon") newFrame.add(key);
       if (["gold", "silver"].includes((card.border_color ?? "").toLowerCase())) coloured.set(key, patch.frame_template ?? "");
       // …and an UNLIMITED printing on the 1993 frame (TODO 4.30b): the pair
       // draws its white now — the 2ED rows alone; Revised's and every later

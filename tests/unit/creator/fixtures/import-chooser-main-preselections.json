@@ -1,5 +1,5 @@
 {
- "about": "origin/main's import-chooser preselection (importFramePlan) for every printing of the Scryfall printing fixtures, under three ticked sets — seed (supabase/seed.sql), all (every template in every colour), prod (tests/unit/creator/fixtures/prod-verified-frames-2026-11-22.json): policy → fixture file → the printing's place → a template, keep, - (none), or the mode when no chooser shows. Recorded by tests/unit/creator/import-chooser-pick-only.test.ts (CHOOSER_CAPTURE) on cebfb82ad (origin/main + #872 + #869, the stack under #870); the gold-border-printings.json rows (TODO 4.69) recorded the same way on main 3a4c6cc27; the silver-border-printings.json rows (TODO 4.78) recorded the same way on feat/gold-border 90aafd124; the extended-vehicle-printings.json rows (TODO 4.5f) recorded the same way on main e07e200cc with that file added.",
+ "about": "origin/main's import-chooser preselection (importFramePlan) for every printing of the Scryfall printing fixtures, under three ticked sets — seed (supabase/seed.sql), all (every template in every colour), prod (tests/unit/creator/fixtures/prod-verified-frames-2026-11-22.json): policy → fixture file → the printing's place → a template, keep, - (none), or the mode when no chooser shows. Recorded by tests/unit/creator/import-chooser-pick-only.test.ts (CHOOSER_CAPTURE) on cebfb82ad (origin/main + #872 + #869, the stack under #870); the gold-border-printings.json rows (TODO 4.69) recorded the same way on main 3a4c6cc27; the silver-border-printings.json rows (TODO 4.78) recorded the same way on feat/gold-border 90aafd124; the extended-vehicle-printings.json rows (TODO 4.5f) recorded the same way on main e07e200cc with that file added. The dungeon-printings.json rows (TODO 4.86 PR 3) recorded the same way on 0c20eb073 (main with #920) with that file added — main's import of them, no card type.",
  "rows": {
   "seed": {
    "adventure-part-colour-printings.json": {
@@ -1166,6 +1166,17 @@
     "clb-449": "none",
     "clb-450": "none",
     "clb-451": "none"
+   },
+   "dungeon-printings.json": {
+    "printings/0": "none",
+    "printings/1": "none",
+    "printings/2": "none",
+    "printings/3": "none",
+    "printings/4": "none",
+    "printings/5": "none",
+    "printings/6": "none",
+    "printings/7": "none",
+    "printings/8": "none"
    },
    "emblem-printings.json": {
     "printings/0": "emblem",
@@ -5507,6 +5518,17 @@
     "clb-450": "none",
     "clb-451": "none"
    },
+   "dungeon-printings.json": {
+    "printings/0": "none",
+    "printings/1": "none",
+    "printings/2": "none",
+    "printings/3": "none",
+    "printings/4": "none",
+    "printings/5": "none",
+    "printings/6": "none",
+    "printings/7": "none",
+    "printings/8": "none"
+   },
    "emblem-printings.json": {
     "printings/0": "emblem",
     "printings/1": "emblem",
@@ -9846,6 +9868,17 @@
     "clb-449": "none",
     "clb-450": "none",
     "clb-451": "none"
+   },
+   "dungeon-printings.json": {
+    "printings/0": "none",
+    "printings/1": "none",
+    "printings/2": "none",
+    "printings/3": "none",
+    "printings/4": "none",
+    "printings/5": "none",
+    "printings/6": "none",
+    "printings/7": "none",
+    "printings/8": "none"
    },
    "emblem-printings.json": {
     "printings/0": "emblem",
