@@ -86,7 +86,7 @@ describe("a printing's picture at a size (DK5.11)", () => {
 describe("the summary bar's numbers (DK5.9)", () => {
   const analytics = (over: Partial<Parameters<typeof deckSummaryOf>[1]> = {}) => ({
     total: 100,
-    byBoard: { main: 99, side: 0, maybe: 4, commander: 1, companion: 0 },
+    byBoard: { main: 99, side: 0, maybe: 4, commander: 1, companion: 0, dungeon: 0 },
     averageManaValue: 3.3,
     totalManaValue: 208,
     lands: 36,
@@ -100,11 +100,11 @@ describe("the summary bar's numbers (DK5.9)", () => {
     expect(deckSummaryOf("commander", analytics(), ["Zoey"], counts())).toMatchObject({ size: 100, target: "100", sizeState: "ok", commanders: ["Zoey"] });
     expect(deckSummaryOf("commander", analytics({ total: 98 }), [], counts())).toMatchObject({ size: 98, sizeState: "short", commanders: [] });
     expect(deckSummaryOf("commander", analytics({ total: 102 }), [], counts())).toMatchObject({ sizeState: "over" });
-    const standard = analytics({ total: 75, byBoard: { main: 60, side: 15, maybe: 0, commander: 0, companion: 0 } });
+    const standard = analytics({ total: 75, byBoard: { main: 60, side: 15, maybe: 0, commander: 0, companion: 0, dungeon: 0 } });
     expect(deckSummaryOf("standard", standard, [], counts())).toMatchObject({ size: 60, target: "60+", sizeState: "ok", commanders: null });
-    const withCompanion = analytics({ total: 76, byBoard: { main: 60, side: 15, maybe: 0, commander: 0, companion: 1 } });
+    const withCompanion = analytics({ total: 76, byBoard: { main: 60, side: 15, maybe: 0, commander: 0, companion: 1, dungeon: 0 } });
     expect(deckSummaryOf("standard", withCompanion, [], counts()).size).toBe(60);
-    expect(deckSummaryOf("limited", analytics({ total: 39, byBoard: { main: 39, side: 0, maybe: 0, commander: 0, companion: 0 } }), [], counts()))
+    expect(deckSummaryOf("limited", analytics({ total: 39, byBoard: { main: 39, side: 0, maybe: 0, commander: 0, companion: 0, dungeon: 0 } }), [], counts()))
       .toMatchObject({ target: "40+", sizeState: "short" });
     expect(deckSummaryOf("casual", analytics(), [], counts())).toMatchObject({ target: null, sizeState: "free", commanders: null });
   });

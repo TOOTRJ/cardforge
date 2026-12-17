@@ -8,12 +8,14 @@ import { ChipGroup, type ChipOption } from "@/components/ui/chip-group";
 import { inputClass } from "@/components/ui/field-classes";
 import {
   DECK_BOARD_LABELS,
-  DECK_BOARD_VALUES,
   DECK_FORMAT_LABELS,
   DECK_FORMAT_VALUES,
+  DUNGEON_BOARD,
+  PLACEABLE_BOARD_VALUES,
   type DeckBoard,
   type DeckFormat,
 } from "@/types/deck";
+import { DUNGEON_ENTRY_NOTE } from "@/lib/decks/deck-dungeons";
 import { VISIBILITY_LABELS, type Visibility } from "@/types/card";
 import { MAX_ENTRY_QUANTITY } from "@/lib/decks/parse-decklist";
 import type { DeckMembershipEntry, DeckRowState, PickerDeck } from "@/lib/decks/membership-state";
@@ -238,7 +240,8 @@ function DeckRow({
 }
 
 /** A row's one entry: its board and copies. The count is written when it
- *  is left (blur or Enter), never per keystroke. */
+ *  is left (blur or Enter), never per keystroke. A dungeon has neither (TODO
+ *  4.86 PR 5): it is with the deck's dungeons, one copy — said in words. */
 function EntryControls({
   deck,
   entry,
@@ -266,6 +269,13 @@ function EntryControls({
     }
     if (next !== entry.quantity) onChange({ quantity: next });
   };
+  if (entry.board === DUNGEON_BOARD) {
+    return (
+      <p className="pl-7 text-xs text-muted">
+        With the deck&apos;s dungeons. <span className="text-subtle">{DUNGEON_ENTRY_NOTE}</span>
+      </p>
+    );
+  }
   return (
     <div className="flex flex-wrap items-center gap-2 pl-7">
       <select
@@ -277,7 +287,7 @@ function EntryControls({
         aria-disabled={busy || undefined}
         className={cn(inputClass(false), "h-8 w-auto py-0 text-xs")}
       >
-        {DECK_BOARD_VALUES.map((board) => (
+        {PLACEABLE_BOARD_VALUES.map((board) => (
           <option key={board} value={board}>
             {DECK_BOARD_LABELS[board]}
           </option>

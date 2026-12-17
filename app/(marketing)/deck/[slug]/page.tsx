@@ -17,6 +17,7 @@ import { SurfaceCard } from "@/components/ui/surface-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DeckAnalyticsPanel } from "@/components/decks/deck-analytics-panel";
 import { DeckCardList } from "@/components/decks/deck-card-list";
+import { markDungeonCustomize } from "@/lib/decks/dungeon-customize-server";
 import { CommanderSlot, DeckStartDoors } from "@/components/decks/deck-start-doors";
 import { DeckPrivateCardsNotice } from "@/components/decks/deck-private-cards-notice";
 import { publicDeckWarning } from "@/lib/decks/private-card-name";
@@ -64,7 +65,7 @@ import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getSiteBaseUrl } from "@/lib/site-url";
 import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
-import { DECK_FORMAT_LABELS, type DeckFormat } from "@/types/deck";
+import { countsInDeck, DECK_FORMAT_LABELS, type DeckFormat } from "@/types/deck";
 import { VISIBILITY_LABELS } from "@/types/card";
 import { getCardCapacity } from "@/lib/cards/capacity";
 import { getViewerTool } from "@/lib/tools/queries";
@@ -270,6 +271,10 @@ export default async function DeckDetailPage({
   // hides. The curve's columns carry their entry ids: the list filters to
   // exactly what a bar counts.
   const { shownItems, analytics, charts } = viewerDeckBreakdown(items, isOwner);
+  // The owner's lines of the deck's dungeons that Customize may start from
+  // (TODO 4.86 PR 5: their printing imports as a dungeon) — a deck with no
+  // such line reads nothing.
+  const editorItems = isOwner ? await markDungeonCustomize(shownItems) : shownItems;
   // The owner's upload, else the default its colours pick (lib/decks/cover.ts);
   // the fan as any viewer may see it (no private card — lib/decks/featured.ts).
   const cover = deckCoverOf(deck, deckCoverColors(items));
@@ -312,8 +317,9 @@ export default async function DeckDetailPage({
   // "Copy decklist" (TODO DK0.7): free for the owner on every plan and for
   // every visitor who can open the deck. Both texts come from the rows this
   // viewer read (lib/decks/export-text.ts). Nothing to copy outside the
-  // maybeboard → no button.
-  const copyEntries = shownItems.some((item) => item.entry.board !== "maybe") ? exportEntriesOf(shownItems) : null;
+  // maybeboard and the dungeons (no part of the deck, TODO 4.86 PR 5) → no
+  // button.
+  const copyEntries = shownItems.some((item) => countsInDeck(item.entry.board)) ? exportEntriesOf(shownItems) : null;
   // The export menu (owner-only, its file builds Pro).
   const exportMenu =
     isOwner && hasCards ? (
@@ -556,7 +562,7 @@ export default async function DeckDetailPage({
             // once as they change (components/decks/use-deck-editor). The
             // list decides the commander slot from its live rows.
             <DeckCardList
-              items={shownItems}
+              items={editorItems}
               ownerUsername={deck.owner?.username ?? null}
               canManage
               deck={{ id: deck.id, slug: deck.slug, title: deck.title, format: deck.format, visibility: deck.visibility }}
@@ -634,10 +640,11 @@ export default async function DeckDetailPage({
       </DeckCurveFilterProvider>
 
       {/* Tokens & emblems (TODO DK5.16): what the viewer's rows make —
-          display only, never entries. Streams in (Scryfall, cached). */}
+          display only, never entries — and the deck's dungeons (TODO 4.86
+          PR 5). Streams in (Scryfall, cached). */}
       {hasCards ? (
         <Suspense fallback={null}>
-          <DeckTokensSection items={shownItems} viewerId={user?.id ?? null} />
+          <DeckTokensSection items={shownItems} viewerId={user?.id ?? null} ownerUsername={deck.owner?.username ?? null} />
         </Suspense>
       ) : null}
 

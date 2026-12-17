@@ -1,5 +1,4 @@
 import { MAX_DECK_ENTRIES } from "@/lib/decks/import-plan";
-import type { DungeonNotInDecks } from "@/lib/decks/deck-joinable";
 import { profaneFieldList, type ProfanityField } from "@/lib/moderation/profanity";
 import { HIDDEN_BY_MODERATION_LABEL, MODERATION_LOCK_NOTE } from "@/lib/moderation/lock";
 
@@ -56,9 +55,6 @@ export type MembershipCardResult = {
   /** The card was made public by this call (`publish`) — on an added card,
    *  and on one the deck then refused (it stays public). */
   published?: true;
-  /** refused: the typed reason, where there is one — a dungeon never joins
-   *  a deck in v1 (TODO 4.86, Q9; lib/decks/deck-joinable.ts). */
-  code?: DungeonNotInDecks;
 };
 
 /** A deck whose visitors see a private card of its owner's as "Private

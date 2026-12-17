@@ -1,4 +1,4 @@
-import type { DeckCardEntry, DeckFormat } from "@/types/deck";
+import { countsInDeck, type DeckCardEntry, type DeckFormat } from "@/types/deck";
 import { typedForMatching } from "@/lib/validation/print-typography";
 
 // ---------------------------------------------------------------------------
@@ -127,7 +127,7 @@ export function validateDeck(
   // An empty deck (nothing outside the maybeboard) has nothing to check
   // yet — a brand-new deck was told it is 100 cards short and has no
   // commander (deck audit 2026-10-28, M5).
-  if (!entries.some((entry) => entry.board !== "maybe" && entry.quantity > 0)) return [];
+  if (!entries.some((entry) => countsInDeck(entry.board) && entry.quantity > 0)) return [];
   const spec = FORMAT_SPECS[format];
   const warnings: DeckWarning[] = [];
 
@@ -141,7 +141,8 @@ export function validateDeck(
   const companionIds: string[] = [];
 
   for (const entry of entries) {
-    if (entry.board === "maybe") continue;
+    // The maybeboard and the dungeons are no part of the deck (CR 309.2).
+    if (!countsInDeck(entry.board)) continue;
     if (entry.board === "side") {
       sideSize += entry.quantity;
     } else {

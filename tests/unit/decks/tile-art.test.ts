@@ -171,7 +171,7 @@ describe("listDeckTileArt — the fan", () => {
     expect(art.get("d2")!.fan.map((f) => f.kind)).toEqual(["printing"]);
   });
 
-  it("is ONE embedded read per page (per-deck cap, page order, maybeboard out), then the fan cards", async () => {
+  it("is ONE embedded read per page (per-deck cap, page order, maybeboard and dungeons out), then the fan cards", async () => {
     s.decks = [{ id: "d3", owner_id: OWNER, deck_cards: [entry("e30", "main", card("c30", OWNER, "public"))] }];
     s.cards = [{ ...card("c30", OWNER, "public"), frame_style: { template: "m15" } }];
     await listDeckTileArt([{ id: "d3", owner_id: OWNER }, { id: "d4", owner_id: OWNER }], { anonymous: true });
@@ -179,6 +179,8 @@ describe("listDeckTileArt — the fan", () => {
     const deckRead = s.calls[0].ops.map((op) => JSON.stringify(op));
     expect(deckRead).toContain(JSON.stringify(["in", "id", ["d3", "d4"]]));
     expect(deckRead).toContain(JSON.stringify(["neq", "deck_cards.board", "maybe"]));
+    // …and the dungeons out (TODO 4.86 PR 5): listed with the deck, never its art.
+    expect(deckRead).toContain(JSON.stringify(["neq", "deck_cards.board", "dungeon"]));
     expect(deckRead).toContain(JSON.stringify(["limit", 1000, { referencedTable: "deck_cards" }]));
     expect(deckRead).toContain(JSON.stringify(["order", "id", { referencedTable: "deck_cards" }]));
     // Never the HD PNG as a column a tile would draw: the thumb is selected.
@@ -195,7 +197,10 @@ describe("listDeckTileArt — the fan", () => {
     const select = String(s.calls[0].ops.find((op) => op[0] === "select")?.[1]);
     expect(select.startsWith("id, owner_id, deck_cards!deck_cards_deck_id_fkey(")).toBe(true);
     // The embed keeps its name: the filters, the order and the cap still say "deck_cards".
-    expect(s.calls[0].ops.filter((op) => op[0] === "neq")).toEqual([["neq", "deck_cards.board", "maybe"]]);
+    expect(s.calls[0].ops.filter((op) => op[0] === "neq")).toEqual([
+      ["neq", "deck_cards.board", "maybe"],
+      ["neq", "deck_cards.board", "dungeon"],
+    ]);
   });
 
   it("a read the API REFUSES draws the neutral tiles — and says so in the log", async () => {

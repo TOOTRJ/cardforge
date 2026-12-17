@@ -24,7 +24,6 @@ vi.mock("next/cache", () => ({ revalidatePath: (p: string) => s.revalidated.push
 vi.mock("@/lib/profile/username", () => ({ revalidateProfilePage: async () => {} }));
 
 import { addCustomCardEntryToDeck } from "@/lib/decks/membership";
-import { DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE } from "@/lib/decks/deck-joinable";
 
 const supabase = {
   from: () => {
@@ -156,17 +155,5 @@ describe("addCustomCardEntryToDeck", () => {
     s.rpcResult = { data: null, error: { message: "deck_not_owned: deck not found or not yours" } };
     const other = await addCustomCardEntryToDeck(supabase, "user-1", "deck-1", "card-1", "Cinderwing");
     expect(other.deckFull).toBeUndefined();
-  });
-});
-
-// TODO 4.86, owner decision Q9: the database refuses a dungeon on deck_cards
-// (migration 0220's guard, `dungeon_not_in_decks`) — read as the typed
-// refusal the creator and the AI steps say in words.
-describe("addCustomCardEntryToDeck — the database's dungeon refusal", () => {
-  it("is DUNGEON_NOT_IN_DECKS, in words, and nothing is revalidated", async () => {
-    s.rpcResult = { data: null, error: { message: "dungeon_not_in_decks: a dungeon can't be added to a deck yet" } };
-    const result = await addCustomCardEntryToDeck(supabase, "user-1", "deck-1", "card-1", "The Drowned Archive");
-    expect(result).toEqual({ ok: false, error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS });
-    expect(s.revalidated).toEqual([]);
   });
 });

@@ -92,7 +92,7 @@ const BOLT = () => item(1, { name: "Lightning Bolt", quantity: 2 });
 const RING = () => item(2, { name: "Sol Ring", type_line: "Artifact", mana_cost: "{1}" });
 const DUSK = () => item(3, { name: "Duress", type_line: "Sorcery", board: "side" });
 
-const ANALYTICS = { total: 3, byBoard: { main: 3, side: 0, maybe: 0, commander: 0, companion: 0 }, averageManaValue: 1, totalManaValue: 3, lands: 0 };
+const ANALYTICS = { total: 3, byBoard: { main: 3, side: 0, maybe: 0, commander: 0, companion: 0, dungeon: 0 }, averageManaValue: 1, totalManaValue: 3, lands: 0 };
 
 function ownerPage({
   items = [BOLT(), RING(), DUSK()],

@@ -1,6 +1,6 @@
 import { frontFaceName } from "@/lib/decks/parse-decklist";
 import { typedForMatching } from "@/lib/validation/typed-forms";
-import type { DeckBoard } from "@/types/deck";
+import { DUNGEON_BOARD, type DeckBoard } from "@/types/deck";
 
 // ---------------------------------------------------------------------------
 // The deck page's add box (TODO DK5.2) as data — pure, shared by the box
@@ -11,7 +11,8 @@ import type { DeckBoard } from "@/types/deck";
 //   * "in deck ×N": a PipGlyph card by its id, a real card by its NAME (the
 //     search shows one printing of each card; the deck may hold another),
 //     the deck's boards summed — the maybeboard is never the deck, it is
-//     named on its own;
+//     named on its own, and so are the deck's dungeons (TODO 4.86 PR 5:
+//     listed with the deck, never counted);
 //   * where an add lands: a card already on the chosen board gets one copy
 //     more there — a PipGlyph card on its own entry, a real card on the
 //     entry of the same printing, else of the same name (another printing,
@@ -44,13 +45,14 @@ export function cardNameKey(name: string): string {
   return typedForMatching(front.trim().toLowerCase());
 }
 
-export type InDeckCount = { deck: number; maybe: number };
+export type InDeckCount = { deck: number; maybe: number; dungeons: number };
 
 function countWhere(entries: readonly CountEntry[], match: (entry: CountEntry) => boolean): InDeckCount {
-  const count = { deck: 0, maybe: 0 };
+  const count = { deck: 0, maybe: 0, dungeons: 0 };
   for (const entry of entries) {
     if (!match(entry)) continue;
     if (entry.board === "maybe") count.maybe += entry.quantity;
+    else if (entry.board === DUNGEON_BOARD) count.dungeons += entry.quantity;
     else count.deck += entry.quantity;
   }
   return count;
@@ -69,9 +71,11 @@ export function inDeckCountForName(entries: readonly CountEntry[], name: string)
   return countWhere(entries, (entry) => cardNameKey(entry.name) === key);
 }
 
-/** "In deck ×2" / "In the maybeboard ×1" — null when it is in neither. */
+/** "In deck ×2" / "In the maybeboard ×1" / "With the dungeons" — null
+ *  when it is in none. */
 export function inDeckLabel(count: InDeckCount): string | null {
   if (count.deck > 0) return `In deck ×${count.deck}`;
+  if (count.dungeons > 0) return "With the dungeons";
   if (count.maybe > 0) return `In the maybeboard ×${count.maybe}`;
   return null;
 }

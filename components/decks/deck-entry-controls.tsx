@@ -5,6 +5,8 @@ import { Minus, MoreHorizontal, Plus } from "lucide-react";
 import { EntryMenu, type MenuItem } from "@/components/decks/deck-entry-menu";
 import { useDeckEditor } from "@/components/decks/use-deck-editor";
 import { MAX_ENTRY_QUANTITY } from "@/lib/decks/parse-decklist";
+import { DUNGEON_ENTRY_NOTE } from "@/lib/decks/deck-dungeons";
+import { DUNGEON_BOARD, type DeckBoard } from "@/types/deck";
 import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
@@ -18,7 +20,8 @@ import { cn } from "@/lib/utils";
 // count; − at one copy and + at 250 are aria-disabled with their reason in
 // their name (reachable, and never acting — CLAUDE.md: aria-disabled stops
 // nothing by itself, the handler does). Its buttons are 32 px (44 px under
-// a coarse pointer).
+// a coarse pointer). A dungeon has none: one copy, never counted (TODO 4.86
+// PR 5) — its place says so in words.
 // ---------------------------------------------------------------------------
 
 const STEP_CLASS =
@@ -30,6 +33,7 @@ export function EntryStepper({
   quantity,
   saving = false,
   size = "sm",
+  board,
   className,
 }: {
   entryId: string;
@@ -39,10 +43,19 @@ export function EntryStepper({
   saving?: boolean;
   /** "md": the pane's and the sheet's bigger count. */
   size?: "sm" | "md";
+  /** The entry's board: the dungeons' have no copies to change. */
+  board?: DeckBoard;
   className?: string;
 }) {
   const editor = useDeckEditor();
   if (!editor) return null;
+  if (board === DUNGEON_BOARD) {
+    return (
+      <span title={DUNGEON_ENTRY_NOTE} className={cn("shrink-0 text-xs text-subtle", className)}>
+        Not counted<span className="sr-only">. {DUNGEON_ENTRY_NOTE}</span>
+      </span>
+    );
+  }
   const atLeast = quantity <= 1;
   const atMost = quantity >= MAX_ENTRY_QUANTITY;
   return (

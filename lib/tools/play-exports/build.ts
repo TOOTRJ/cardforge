@@ -266,7 +266,10 @@ export function decideEntry(item: PlayDeckItem): Decided {
   return entry.name.trim() ? { kind: "real", name: entry.name.trim() } : { kind: "hidden" };
 }
 
-function boardOf(board: string): PlayBoard | "maybe" {
+function boardOf(board: string): PlayBoard | "maybe" | "dungeon" {
+  // The deck's dungeons (TODO 4.86 PR 5): no part of the deck — left out,
+  // and counted on their own.
+  if (board === "dungeon") return "dungeon";
   return (PLAY_BOARDS as readonly string[]).includes(board) ? (board as PlayBoard) : "maybe";
 }
 
@@ -277,12 +280,12 @@ export function buildDeckExport(
   ctx: BuildContext & { cardBackUrl: string },
 ): PlayExport {
   const decided = items.map((item) => ({ item, decided: decideEntry(item), board: boardOf(item.entry.board) }));
-  const leftOut = { hidden: 0, maybeboard: 0 };
+  const leftOut = { hidden: 0, maybeboard: 0, dungeons: 0 };
   // Real names first: a custom card never takes the name of a real card
   // the same export plays by name.
   const taken = new Set<string>();
   for (const { decided: d, board } of decided) {
-    if (board !== "maybe" && d.kind === "real") taken.add(d.name.toLowerCase());
+    if (board !== "maybe" && board !== "dungeon" && d.kind === "real") taken.add(d.name.toLowerCase());
   }
 
   const cards: PlayCustomCard[] = [];
@@ -293,6 +296,10 @@ export function buildDeckExport(
     if (quantity === 0) continue;
     if (board === "maybe") {
       leftOut.maybeboard += quantity;
+      continue;
+    }
+    if (board === "dungeon") {
+      leftOut.dungeons += quantity;
       continue;
     }
     if (d.kind === "hidden") {
@@ -356,7 +363,7 @@ export function buildCardsExport(
     source: "cards",
     cards,
     lines: cards.map((card) => ({ kind: "custom", board: "main", quantity: 1, cardId: card.id })),
-    leftOut: { hidden: 0, maybeboard: 0 },
+    leftOut: { hidden: 0, maybeboard: 0, dungeons: 0 },
     cardBackUrl: ctx.cardBackUrl,
   };
 }

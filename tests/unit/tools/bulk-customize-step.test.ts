@@ -58,6 +58,7 @@ import { bulkStepFailureReason, customizeSourceStep, runBulkCustomizeStep } from
 import { generateImageWithFallbacks, restyleWithFallbacks } from "@/lib/ai/image-gen";
 import { persistGeneratedArt } from "@/lib/ai/random-art";
 import { DEFAULT_BULK_CHOICES, type BulkChoices } from "@/lib/tools/bulk-customize/model";
+import { DUNGEON_CUSTOMIZE_SKIP } from "@/lib/decks/dungeon-customize";
 
 const ENTRY_ID = "00000000-0000-4000-8000-000000000001";
 const DEPS = { gameSystemId: async () => "gs-1", artistCredit: async () => "AI" };
@@ -191,6 +192,45 @@ describe("saving", () => {
     const result = await run(planOf({ art: "later" }));
     expect(result.status).toBe("done");
     expect(result.note).toMatch(/not linked/);
+  });
+});
+
+// TODO 4.86 PR 5, fix round 1 (SF2): a line of the deck's dungeons becomes a
+// card only if its printing imports as a dungeon — judged again at the step
+// (the plan is the owner's to insert), before any picture or credit.
+describe("a line of the deck's dungeons", () => {
+  const onDungeons = () =>
+    m.resolve.mockResolvedValue({
+      resolved: [
+        {
+          key: `deck_entry:${ENTRY_ID}`,
+          source: { kind: "deck_entry", id: ENTRY_ID },
+          scryfallId: "sf-1",
+          name: "Tomb of Annihilation",
+          deckEntryId: ENTRY_ID,
+          deckEntryBoard: "dungeon",
+        },
+      ],
+      skipped: [],
+    });
+
+  it("whose printing doesn't import as a dungeon fails in words before any picture, credit or save", async () => {
+    onDungeons();
+    m.importPatch.mockResolvedValue({ card_type: "enchantment" });
+    const result = await run(planOf({ art: "ai" }, 1));
+    expect(result).toMatchObject({ status: "failed", error: DUNGEON_CUSTOMIZE_SKIP });
+    expect(m.plan).not.toHaveBeenCalled();
+    expect(m.credited).not.toHaveBeenCalled();
+    expect(m.storeArt).not.toHaveBeenCalled();
+    expect(m.create).not.toHaveBeenCalled();
+  });
+
+  it("whose printing imports as a dungeon goes on as any card", async () => {
+    onDungeons();
+    m.importPatch.mockResolvedValue({ card_type: "dungeon" });
+    const result = await run(planOf({ art: "keep" }));
+    expect(result.status).toBe("done");
+    expect(m.create).toHaveBeenCalledTimes(1);
   });
 });
 

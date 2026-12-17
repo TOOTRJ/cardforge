@@ -1,6 +1,8 @@
 import { MAX_ENTRY_QUANTITY } from "@/lib/decks/parse-decklist";
 import { clampManaValue } from "@/lib/decks/import-resolution";
 import { isScryfallPrintingImage } from "@/lib/media/media-urls";
+import { isDungeonTypeLine } from "@/lib/decks/deck-dungeons";
+import { DUNGEON_BOARD } from "@/types/deck";
 
 // ---------------------------------------------------------------------------
 // The commit half of a decklist import, as a pure plan. The app merges the
@@ -81,10 +83,25 @@ export function scryfallImageOnly(url: string | null): string | null {
   return isScryfallPrintingImage(url) ? url : null;
 }
 
+/** The board a line goes in on — the database's routing (0221,
+ *  `route_deck_entry_dungeon`) applied BEFORE the merge, so two lines of one
+ *  dungeon (a "Dungeons:" section and a stray mainboard line) are one entry
+ *  and the RPC merges it into the row the deck already holds instead of a
+ *  second row on the dungeons: a printing whose type line says Dungeon goes
+ *  onto the dungeons, a known other printing off them, a name-only line as
+ *  its section said. */
+export function importBoardOf(line: ImportCommitLine): string {
+  const typeLine = line.resolved?.type_line?.trim();
+  if (!typeLine) return line.board;
+  if (isDungeonTypeLine(typeLine)) return DUNGEON_BOARD;
+  return line.board === DUNGEON_BOARD ? "main" : line.board;
+}
+
 export function planImportEntries(lines: ImportCommitLine[]): ImportPlan {
   // Duplicate keys WITHIN the payload merge as we go (an exact line and a
   // fuzzy-rescued typo of it, same board and printing); the database refuses
-  // a payload that still holds two entries with one key.
+  // a payload that still holds two entries with one key. A dungeon is ONE
+  // copy, however many lines name it (TODO 4.86 PR 5).
   const byKey = new Map<string, ImportEntry>();
   const entries: ImportEntry[] = [];
   let placeholders = 0;
@@ -92,9 +109,10 @@ export function planImportEntries(lines: ImportCommitLine[]): ImportPlan {
   for (const line of lines) {
     const resolved = line.resolved;
     if (!resolved) placeholders += 1;
+    const board = importBoardOf(line);
     const candidate: ImportEntry = {
-      board: line.board,
-      quantity: Math.min(line.quantity, MAX_ENTRY_QUANTITY),
+      board,
+      quantity: board === DUNGEON_BOARD ? 1 : Math.min(line.quantity, MAX_ENTRY_QUANTITY),
       name: (resolved?.name ?? line.name).trim(),
       scryfall_id: resolved?.scryfall_id ?? null,
       set_code: resolved?.set_code ?? null,
@@ -109,7 +127,7 @@ export function planImportEntries(lines: ImportCommitLine[]): ImportPlan {
     const key = importMergeKey(candidate);
     const pending = byKey.get(key);
     if (pending) {
-      pending.quantity = Math.min(pending.quantity + line.quantity, MAX_ENTRY_QUANTITY);
+      if (board !== DUNGEON_BOARD) pending.quantity = Math.min(pending.quantity + line.quantity, MAX_ENTRY_QUANTITY);
       continue;
     }
     byKey.set(key, candidate);

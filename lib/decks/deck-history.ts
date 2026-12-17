@@ -1,7 +1,7 @@
 import { isUuid } from "@/lib/ids";
 import { MAX_ENTRY_QUANTITY } from "@/lib/decks/parse-decklist";
 import { FEATURED_PICKS_MAX } from "@/lib/decks/featured";
-import { DECK_BOARD_LABELS, isDeckBoard, type DeckBoard } from "@/types/deck";
+import { DECK_BOARD_LABELS, DUNGEON_BOARD, isDeckBoard, type DeckBoard } from "@/types/deck";
 import type { PlanTier } from "@/lib/billing/plans";
 import type { EntryPatch } from "@/lib/decks/entry-ops";
 import type { RemovedEntry } from "@/lib/decks/entry-batch";
@@ -270,6 +270,11 @@ export type RestorePlan = {
   /** The version's entries the deck no longer holds — put back through the
    *  restore path (each a NEW row; its card judged again). */
   restore: RemovedEntry[];
+  /** Entries both hold that the version would step or move across the
+   *  dungeons' line (TODO 4.86 PR 5: one copy, never moved by hand — their
+   *  card became a dungeon, or stopped being one, since): left as they are,
+   *  by name. */
+  kept: string[];
 };
 
 const identity = (row: Pick<EntrySnapshot, "card_id" | "scryfall_id" | "name">) =>
@@ -307,6 +312,15 @@ export function planRestore(current: readonly DeckRow[], target: readonly DeckRo
   const remove: string[] = [];
   const update: EntryPatch[] = [];
   const restore: RemovedEntry[] = [];
+  const kept: string[] = [];
+  /** A row both hold, back to the version's count and board — never across
+   *  the dungeons' line, and never a dungeon's count (0221). */
+  const patchBack = (row: DeckRow, wanted: DeckRow) => {
+    const patch = patchOf(row.id, row, wanted);
+    if (!patch) return;
+    if (row.board === DUNGEON_BOARD || patch.board === DUNGEON_BOARD) kept.push(row.name);
+    else update.push(patch);
+  };
   const targetById = new Map(target.map((row) => [row.id, row]));
   const currentIds = new Set(current.map((row) => row.id));
   const leftCurrent: DeckRow[] = [];
@@ -317,8 +331,7 @@ export function planRestore(current: readonly DeckRow[], target: readonly DeckRo
       continue;
     }
     if (identity(row) === identity(wanted)) {
-      const patch = patchOf(row.id, row, wanted);
-      if (patch) update.push(patch);
+      patchBack(row, wanted);
     } else {
       remove.push(row.id);
       const back = asRemoved(wanted);
@@ -332,16 +345,15 @@ export function planRestore(current: readonly DeckRow[], target: readonly DeckRo
     if (currentIds.has(wanted.id)) continue;
     const twin = spare.get(identity(wanted))?.shift();
     if (twin) {
-      const patch = patchOf(twin.id, twin, wanted);
-      if (patch) update.push(patch);
+      patchBack(twin, wanted);
       continue;
     }
     const back = asRemoved(wanted);
     if (back) restore.push(back);
   }
   for (const rows of spare.values()) for (const row of rows) remove.push(row.id);
-  return { remove, update, restore };
+  return { remove, update, restore, kept };
 }
 
 export const isEmptyPlan = (plan: RestorePlan) =>
-  plan.remove.length === 0 && plan.update.length === 0 && plan.restore.length === 0;
+  plan.remove.length === 0 && plan.update.length === 0 && plan.restore.length === 0 && plan.kept.length === 0;

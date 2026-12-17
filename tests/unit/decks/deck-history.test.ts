@@ -7,6 +7,7 @@ import {
   historyAccessFor,
   historySince,
   parseChangeRow,
+  isEmptyPlan,
   planRestore,
   withinHistory,
   type ChangeRow,
@@ -124,7 +125,7 @@ describe("a version back (restore)", () => {
 
   it("a line an undo brought back under a new id is that line, never removed and added again", () => {
     const plan = planRestore([row(9, { name: "Island", quantity: 2 })], [row(2, { name: "Island", quantity: 5 })]);
-    expect(plan).toEqual({ remove: [], update: [{ id: id(9), quantity: 5 }], restore: [] });
+    expect(plan).toEqual({ remove: [], update: [{ id: id(9), quantity: 5 }], restore: [], kept: [] });
   });
 
   it("a row whose card changed is replaced — the card is never linked by hand (D3 judged again)", () => {
@@ -135,6 +136,24 @@ describe("a version back (restore)", () => {
   });
 
   it("nothing to do when the deck already reads as the version", () => {
-    expect(planRestore([row(1)], [row(1)])).toEqual({ remove: [], update: [], restore: [] });
+    expect(planRestore([row(1)], [row(1)])).toEqual({ remove: [], update: [], restore: [], kept: [] });
+  });
+
+  // Fix round 1 (F5, TODO 4.86 PR 5): a version restore never steps or moves
+  // a line across the dungeons' line — the client may not ask for it (the
+  // schema refuses a dungeon board) and one such patch failed the whole
+  // batch. Left as it is, by name.
+  it("a line that crossed the dungeons' line since the version is kept, by name — never patched", () => {
+    // Its card became a dungeon: the row is on the dungeons now.
+    const became = planRestore([row(1, { name: "Lost Mine", board: "dungeon" }), row(2, { quantity: 3 })], [row(1, { name: "Lost Mine", quantity: 2 }), row(2)]);
+    expect(became.update).toEqual([{ id: id(2), quantity: 1 }]);
+    expect(became.kept).toEqual(["Lost Mine"]);
+    expect(isEmptyPlan(became)).toBe(false);
+    // Its card stopped being one: the version would put it back there.
+    const left = planRestore([row(1, { name: "Old Map", board: "main" })], [row(1, { name: "Old Map", board: "dungeon" })]);
+    expect(left.update).toEqual([]);
+    expect(left.kept).toEqual(["Old Map"]);
+    // Kept alone is still something to say.
+    expect(isEmptyPlan(left)).toBe(false);
   });
 });

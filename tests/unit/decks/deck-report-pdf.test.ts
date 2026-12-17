@@ -3,7 +3,7 @@ import { buildDeckReportPdf, pdfSafe } from "@/lib/decks/deck-report-pdf";
 import type { DeckAnalytics } from "@/lib/decks/analytics";
 
 const analytics: DeckAnalytics = {
-  byBoard: { commander: 1, companion: 0, main: 59, side: 0, maybe: 0 },
+  byBoard: { commander: 1, companion: 0, main: 59, side: 0, maybe: 0, dungeon: 0 },
   total: 60,
   byStatus: { imported: 50, edited: 6, remix: 1, original: 3, not_found: 0 },
   linked: 10,

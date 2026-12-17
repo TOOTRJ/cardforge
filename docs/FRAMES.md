@@ -6579,9 +6579,12 @@ row's tone; the walkthrough sets `frame_style.dungeonTone` from its key.
 layout frames included (the emblem's rule, `frameKindGateError`); both card
 actions check the rooms' rules and caps on a new or changed text
 (`dungeonTextError`, a `rules_text` field error; an untouched edit is never
-asked); an edit never turns a card in a deck into a dungeon (typed
-`DUNGEON_NOT_IN_DECKS`, and 0220's `cards_guard_dungeon_in_deck` for every
-deck); Re-art never paints one.
+asked); a card in its MAKER's own decks may become (or stop being) a
+dungeon — the database moves those entries (onto the dungeons, or out onto
+`main`; 0221's `cards_move_dungeon_entries`) and the save names the decks
+that moved — but the change is REFUSED while a deck of ANOTHER person links
+the card (`cards_guard_dungeon_type_change`, a typed refusal naming how many
+decks: nothing moves in someone else's deck); Re-art never paints one.
 
 **The title** is white Beleren small caps (capitals 86 px, lower-case at
 0.77: CLB #20's 61 / 47 px) centred in the pill; no type line, cost, set
@@ -6589,12 +6592,22 @@ symbol or P/T is printed; no text alignment is offered.
 
 **No AI in v1** (Q10): a dungeon is neither a design type nor in the output
 enum (`AI_CARD_TYPES`), the creator shows no AI on one and the jobs route
-refuses a fill of one. **Not in decks in v1** (Q9): ONE rule,
-`cardCanJoinDeck` (`lib/decks/deck-joinable.ts`) — every surface that offers
-a deck hides it for a dungeon, every server path refuses it typed
-`DUNGEON_NOT_IN_DECKS`, and migration 0220's `deck_cards_guard_dungeon`
-refuses a dungeon's id on `deck_cards` for every role. PR 5 lists a deck's
-dungeons beside its tokens: it lifts the helper and drops that trigger.
+refuses a fill of one. **In decks, listed and never counted** (Q9, PR 5,
+migration 0221; CR 309.2): v1 kept a dungeon out of decks (0220's
+`deck_cards_guard_dungeon`, the app's `cardCanJoinDeck`); 0221 drops both
+guards and gives the deck's dungeons a board of their own, `dungeon`, which
+the database decides on every write (`route_deck_entry_dungeon`: one copy,
+never a cover pick, never counted in `card_count`; a move across the line
+refused `dungeon_board_only`; with no card, only a PRINTING's type line
+routes a line). The deck page lists them in "Tokens & emblems" (a dungeon's
+own Scryfall parts — its fellow dungeons — are never "ventured into") and
+in a "Dungeons" group after the maybeboard; every deck count reads
+`countsInDeck` (`types/deck.ts`). The owner's writes leave a dungeon line
+out before the write and name it; Customize on one is offered only where
+its printing imports as a dungeon. Two dungeon lines of one card (it
+crossed while on two boards) stay two lines — never merged by a trigger,
+which would write remove history — counted nowhere, listed once. CLAUDE.md
+"Dungeons".
 **Imports** are PR 3; the Undercity entry line
 and one-line rooms PR 4. An addition: a new template, no stored card — no
 layout bump, no sweep.

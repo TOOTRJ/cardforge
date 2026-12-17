@@ -2,6 +2,7 @@ import { isStoredRenderUrl } from "@/lib/cards/render-cdn";
 import { drawableMediaUrl } from "@/lib/media/media-urls";
 import { stableDeckHash } from "@/lib/decks/cover";
 import { canLinkIntoDeck } from "@/lib/decks/entry-status";
+import { countsInDeck } from "@/types/deck";
 
 // ---------------------------------------------------------------------------
 // The cards a deck's hero (and its share image, and its tiles) fans out in
@@ -121,7 +122,7 @@ type Candidate<C extends FeaturableCard> = { entryId: string; typeLine: string |
 /** True when the entry may stand in the deck page's fan at all (the
  *  header's rules) — the cover picker's "not shown on the cover" note. */
 export function standsInFan<C extends FeaturableCard>(entry: FeaturableEntry, card: C | null, deckOwnerId: string): boolean {
-  return entry.board !== "maybe" && asFeatured(entry, card, deckOwnerId) !== null;
+  return countsInDeck(entry.board) && asFeatured(entry, card, deckOwnerId) !== null;
 }
 
 /** The deck's picks, rank 1 first — every ranked entry, shown or not (the
@@ -187,7 +188,8 @@ export function featuredCardsOf<C extends FeaturableCard>(
   const allowed = (featured: FeaturedCard<C> | null): featured is FeaturedCard<C> =>
     Boolean(featured) && (printings || featured!.kind === "custom");
 
-  const playable = items.filter((item) => item.entry.board !== "maybe");
+  // The deck's cards: never the maybeboard or the dungeons (countsInDeck).
+  const playable = items.filter((item) => countsInDeck(item.entry.board));
   const candidates = (rows: typeof playable): Candidate<C>[] =>
     rows.flatMap(({ entry, card }) => {
       const featured = asFeatured(entry, card, deck.owner_id);

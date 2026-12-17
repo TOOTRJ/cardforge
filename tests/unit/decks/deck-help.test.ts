@@ -66,9 +66,22 @@ describe("the boards' help", () => {
     expect(over(["side"])).toBe(true);
     expect(over(["companion"])).toBe(true);
     expect(over(["maybe"])).toBe(false);
+    expect(over(["dungeon"])).toBe(false);
     expect(BOARD_HELP.side.counts).toMatch(/copy limit/);
     expect(BOARD_HELP.companion.counts).toMatch(/copy limit/);
     expect(BOARD_HELP.maybe.counts).toMatch(/nothing/);
+    expect(BOARD_HELP.dungeon.counts).toMatch(/nothing/);
+  });
+
+  it("the dungeons (TODO 4.86 PR 5): never the deck's size, the curve or the colours, as the help says", () => {
+    const dungeon = entry("dungeon", { id: "d", name: "Lost Mine of Phandelver", quantity: 1, type_line: "Dungeon" });
+    const analytics = computeDeckAnalytics([{ entry: entry("main", { id: "m", quantity: 4 }) }, { entry: dungeon }]);
+    // Listed on its board, counted nowhere else.
+    expect(analytics.byBoard.dungeon).toBe(1);
+    expect(analytics.total).toBe(4);
+    expect(analytics.byColor.G).toBe(4);
+    expect(validateDeck("modern", [dungeon])).toEqual([]);
+    expect(BOARD_HELP.dungeon.counts).toMatch(/not the deck's size/);
   });
 });
 

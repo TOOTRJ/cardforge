@@ -1,5 +1,5 @@
 import { MAX_ENTRY_QUANTITY } from "@/lib/decks/parse-decklist";
-import { DECK_BOARD_LABELS, type DeckBoard } from "@/types/deck";
+import { DECK_BOARD_LABELS, DUNGEON_BOARD, type DeckBoard } from "@/types/deck";
 
 // ---------------------------------------------------------------------------
 // The deck page's edits as data (TODO DK5.4 / DK5.8) — what the owner's
@@ -91,23 +91,28 @@ export function restoringPatches(items: readonly EditableItem[], ids: readonly s
 }
 
 /** Each entry `by` copies more (or fewer), held to 1–250; entries already
- *  at the limit are left out. */
+ *  at the limit are left out, and so is a dungeon — ONE copy, always (TODO
+ *  4.86 PR 5, migration 0221). */
 export function stepPatches(items: readonly EditableItem[], ids: readonly string[], by: number): EntryPatch[] {
   const wanted = new Set(ids);
   const patches: EntryPatch[] = [];
   for (const item of items) {
-    if (!wanted.has(item.entry.id)) continue;
+    if (!wanted.has(item.entry.id) || item.entry.board === DUNGEON_BOARD) continue;
     const quantity = clampQuantity(item.entry.quantity + by);
     if (quantity !== item.entry.quantity) patches.push({ id: item.entry.id, quantity });
   }
   return patches;
 }
 
-/** Every entry onto `board`; the ones already there are left out. */
+/** Every entry onto `board`; the ones already there are left out. The
+ *  dungeons' line is never crossed by hand (TODO 4.86 PR 5, migration
+ *  0221: only the database puts an entry there): a dungeon never moves,
+ *  and nothing moves onto the dungeons. */
 export function movePatches(items: readonly EditableItem[], ids: readonly string[], board: DeckBoard): EntryPatch[] {
+  if (board === DUNGEON_BOARD) return [];
   const wanted = new Set(ids);
   return items
-    .filter((item) => wanted.has(item.entry.id) && item.entry.board !== board)
+    .filter((item) => wanted.has(item.entry.id) && item.entry.board !== board && item.entry.board !== DUNGEON_BOARD)
     .map((item) => ({ id: item.entry.id, board }));
 }
 
@@ -117,7 +122,7 @@ export function sideToggleBoard(current: DeckBoard): DeckBoard {
 }
 
 /** The boards an entry can be moved to, in the order a deck reads: the
- *  commander zone only where the format has one. */
+ *  commander zone only where the format has one — never the dungeons. */
 export function moveTargets(hasCommander: boolean): DeckBoard[] {
   const boards: DeckBoard[] = ["main", "side", "maybe", "companion"];
   return hasCommander ? ["commander", ...boards] : boards;

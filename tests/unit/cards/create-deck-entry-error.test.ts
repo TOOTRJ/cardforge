@@ -56,7 +56,6 @@ vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 import { createCardAction } from "@/lib/cards/actions";
-import { DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE } from "@/lib/decks/deck-joinable";
 
 function db() {
   const stub = chainClient((table): ChainAnswer =>
@@ -113,21 +112,17 @@ describe("createCardAction — the deck that didn't take the card", () => {
   });
 });
 
-// A dungeon never joins a deck in v1 (TODO 4.86, owner decision Q9;
-// lib/decks/deck-joinable.ts): a save naming a deck is refused before the
-// deck is touched — the card IS saved, the result says why, typed.
+// A dungeon joins its deck like any card (TODO 4.86 PR 5): the save calls
+// the deck, and the database puts the entry with the deck's dungeons
+// (migration 0221) — nothing in words, nothing refused.
 describe("createCardAction — a dungeon and a deck", () => {
   const ROOMS = "Gate — Scry 1. (Leads to: Vault)\nVault — Draw a card.";
-  it("names the refusal and never calls the deck", async () => {
+  it("adds it to the deck", async () => {
     const result = await createCardAction(
       payload({ title: "The Vault", card_type: "dungeon", color_identity: ["colorless"], frame_style: { template: "dungeon" }, rules_text: ROOMS, deck_id: DECK }),
     );
-    expect(result).toMatchObject({ ok: true, deckEntryError: DUNGEON_NOT_IN_DECKS_MESSAGE, deckEntryErrorCode: DUNGEON_NOT_IN_DECKS });
-    expect(state.deckCalls).toBe(0);
-  });
-  it("carries the database's typed refusal through", async () => {
-    state.deckAnswer = { ok: false, error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS };
-    const result = await createCardAction(payload({ deck_id: DECK }));
-    expect(result).toMatchObject({ ok: true, deckEntryError: DUNGEON_NOT_IN_DECKS_MESSAGE, deckEntryErrorCode: DUNGEON_NOT_IN_DECKS });
+    expect(result).toMatchObject({ ok: true });
+    expect(result).not.toHaveProperty("deckEntryError");
+    expect(state.deckCalls).toBe(1);
   });
 });

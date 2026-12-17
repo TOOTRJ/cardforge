@@ -283,7 +283,7 @@ describe("the sticky summary bar", () => {
   const NO_CARDS = { all: 0, imported: 0, edited: 0, remix: 0, original: 0, not_found: 0, unavailable: 0 };
   const analytics = {
     total: 99,
-    byBoard: { main: 98, side: 0, maybe: 3, commander: 1, companion: 0 },
+    byBoard: { main: 98, side: 0, maybe: 3, commander: 1, companion: 0, dungeon: 0 },
     averageManaValue: 3.31,
     totalManaValue: 208,
     lands: 36,
