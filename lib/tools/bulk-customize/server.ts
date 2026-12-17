@@ -30,6 +30,9 @@ export type ResolvedBulkSource = {
   name: string;
   /** Set on a deck entry: the entry the new card is linked to. */
   deckEntryId?: string;
+  /** Set on a deck entry: its board (a line of the deck's dungeons is
+   *  customized only into a dungeon — lib/decks/dungeon-customize.ts). */
+  deckEntryBoard?: string;
   /** Set on a collection row: the row that records the new card. */
   collectionId?: string;
 };
@@ -60,7 +63,7 @@ export async function resolveBulkSources(
   const collectionIds = unique.filter((s) => s.kind === "collection" && isUuid(s.id)).map((s) => s.id);
   const supabase = await createClient();
 
-  const entries = new Map<string, { scryfall_id: string | null; name: string; card_id: string | null }>();
+  const entries = new Map<string, { scryfall_id: string | null; name: string; card_id: string | null; board: string }>();
   /** The read of the deck entries / the collection rows didn't answer. */
   let entriesUnread = false;
   let collectionUnread = false;
@@ -72,7 +75,7 @@ export async function resolveBulkSources(
     // did, and every entry read as skipped; deck-entry-embeds.test.ts).
     const { data, error } = await supabase
       .from("deck_cards")
-      .select("id, name, scryfall_id, card_id, decks!deck_cards_deck_id_fkey!inner(owner_id)")
+      .select("id, name, scryfall_id, card_id, board, decks!deck_cards_deck_id_fkey!inner(owner_id)")
       .in("id", entryIds)
       .eq("decks.owner_id", userId);
     // A read that FAILED is said — in the log, and to the maker below: it
@@ -82,7 +85,7 @@ export async function resolveBulkSources(
       entriesUnread = true;
     }
     for (const row of data ?? []) {
-      entries.set(row.id, { scryfall_id: row.scryfall_id, name: row.name, card_id: row.card_id });
+      entries.set(row.id, { scryfall_id: row.scryfall_id, name: row.name, card_id: row.card_id, board: row.board });
     }
   }
 
@@ -113,7 +116,7 @@ export async function resolveBulkSources(
       } else if (!entry.scryfall_id || !SCRYFALL_ID_RE.test(entry.scryfall_id)) {
         skipped.push({ key, name: entry.name, reason: "Not a real card's printing yet." });
       } else {
-        resolved.push({ key, source, scryfallId: entry.scryfall_id, name: entry.name, deckEntryId: source.id });
+        resolved.push({ key, source, scryfallId: entry.scryfall_id, name: entry.name, deckEntryId: source.id, deckEntryBoard: entry.board });
       }
     } else if (source.kind === "collection") {
       const row = rows.get(source.id);

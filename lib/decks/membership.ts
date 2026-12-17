@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { createClient } from "@/lib/supabase/server";
 import { revalidateProfilePage } from "@/lib/profile/username";
 import { deckEntryLimitMessage } from "@/lib/decks/import-plan";
+import { dungeonDeckWriteError } from "@/lib/decks/deck-dungeons";
 import { isUuid } from "@/lib/ids";
 
 // ---------------------------------------------------------------------------
@@ -121,7 +122,8 @@ export async function addCustomCardEntryToDeck(
     const limit = deckEntryLimitMessage(error);
     return {
       ok: false,
-      error: limit ?? error.message,
+      // 0220's "not in decks" on a database 0221 hasn't reached: in words.
+      error: limit ?? dungeonDeckWriteError(error) ?? error.message,
       ...(limit ? { deckFull: true as const, deckTitle: deck.title } : {}),
     };
   }

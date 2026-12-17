@@ -66,6 +66,17 @@ import { dungeonTextError } from "@/lib/cards/dungeon";
 import { frontHasPicture } from "@/lib/cards/card-picture";
 import { deckFullMessage } from "@/lib/decks/membership-copy";
 import {
+  DUNGEON_IN_DECK_MESSAGE,
+  DUNGEON_IN_OTHERS_DECKS,
+  DUNGEON_NOT_IN_DECKS,
+  dungeonInOthersDecksCount,
+  dungeonInOthersDecksMessage,
+  isDungeonNotInDecksError,
+  type DungeonDeckMoves,
+  type DungeonMovedDeck,
+} from "@/lib/decks/deck-dungeons";
+import { revalidateDeckPaths } from "@/lib/decks/revalidate";
+import {
   importProvenanceInsert,
   isMissingImportProvenanceColumn,
   namesImportProvenance,
@@ -199,6 +210,12 @@ type UpdateCardSuccess = {
    *  because the card is still exactly the real card it was imported from
    *  (lib/cards/exact-copy.ts) — the UI says why. */
   exactCopyUnlisted?: true;
+  /** Set only when the edit turned the card into a dungeon, or out of one,
+   *  while decks of the maker's own held it: the database moved those
+   *  entries (migration 0221 §5) — onto each deck's dungeons, or back onto
+   *  its main deck — and the creator says which decks
+   *  (lib/decks/deck-dungeons.ts dungeonDeckMovesMessage). */
+  dungeonDeckMoves?: DungeonDeckMoves;
 };
 
 type DeleteCardSuccess = {
@@ -1184,19 +1201,25 @@ async function updateCard(
 
   // A dungeon (TODO 4.86). Its rooms, on a NEW or CHANGED text — or a card
   // that becomes one — keep the map's rules and caps (an untouched edit is
-  // never asked: the create's rule). A card in decks may become one (or
-  // stop being one): the database moves its entries onto (off) each deck's
-  // dungeons (migration 0221, cards_move_dungeon_entries).
-  {
-    const nextCardType = data.card_type !== undefined ? data.card_type : existing.card_type;
-    const becomesDungeon = nextCardType === "dungeon" && existing.card_type !== "dungeon";
-    if (nextCardType === "dungeon") {
-      const nextRules = data.rules_text !== undefined ? data.rules_text : existing.rules_text;
-      if (becomesDungeon || (nextRules ?? null) !== (existing.rules_text ?? null)) {
-        const roomsError = dungeonTextError(nextRules);
-        if (roomsError) return { ok: false, fieldErrors: { rules_text: roomsError } };
-      }
+  // never asked: the create's rule).
+  const nextCardType = data.card_type !== undefined ? data.card_type : existing.card_type;
+  const becomesDungeon = nextCardType === "dungeon" && existing.card_type !== "dungeon";
+  if (nextCardType === "dungeon") {
+    const nextRules = data.rules_text !== undefined ? data.rules_text : existing.rules_text;
+    if (becomesDungeon || (nextRules ?? null) !== (existing.rules_text ?? null)) {
+      const roomsError = dungeonTextError(nextRules);
+      if (roomsError) return { ok: false, fieldErrors: { rules_text: roomsError } };
     }
+  }
+  // A card in decks that becomes a dungeon (or stops being one): the
+  // database refuses it while another person's deck links the card, and
+  // moves its entries in the maker's OWN decks (migration 0221 §5). Which of
+  // those decks will move is read here, so the save can say so; a read that
+  // FAILS is logged and said as "your decks", never as "none".
+  const crossesDungeonLine = (nextCardType === "dungeon") !== (existing.card_type === "dungeon");
+  let dungeonMovedDecks: DungeonMovedDeck[] | null = [];
+  if (crossesDungeonLine) {
+    dungeonMovedDecks = await ownDecksMovedByDungeonChange(supabase, user.id, cardId, becomesDungeon);
   }
 
   // Premium frame/finish gate (our own tech only — never WotC trade dress).
@@ -1639,6 +1662,17 @@ async function updateCard(
   if (isMissingTwinColumn(error)) {
     return { ok: false, code: ITALIC_TWINS_UNAVAILABLE_CODE, formError: ITALIC_TWINS_UNAVAILABLE_MESSAGE };
   }
+  // Migration 0221 §5: the card is in other people's decks, so it can't
+  // cross the dungeon line — their decks would move. How many, in words.
+  const othersDecks = dungeonInOthersDecksCount(error);
+  if (othersDecks !== null) {
+    return { ok: false, code: DUNGEON_IN_OTHERS_DECKS, formError: dungeonInOthersDecksMessage(othersDecks, becomesDungeon) };
+  }
+  // Migration 0220 on a database 0221 hasn't reached: a card in a deck
+  // never becomes a dungeon there.
+  if (isDungeonNotInDecksError(error)) {
+    return { ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE };
+  }
   if (error || !row) {
     return {
       ok: false,
@@ -1741,6 +1775,17 @@ async function updateCard(
     }
   });
 
+  // The maker's decks the database just moved (0221 §5): their pages and
+  // counts now, and the creator's notice says which.
+  if (crossesDungeonLine) {
+    for (const deck of dungeonMovedDecks ?? []) revalidateDeckPaths(deck.slug, ownerUsername, { entriesOnly: true });
+    if (dungeonMovedDecks === null) revalidatePath("/dashboard/decks");
+  }
+  const dungeonDeckMoves: DungeonDeckMoves | null =
+    crossesDungeonLine && (dungeonMovedDecks === null || dungeonMovedDecks.length > 0)
+      ? { direction: becomesDungeon ? "in" : "out", decks: dungeonMovedDecks }
+      : null;
+
   return {
     ok: true,
     cardId: row.id,
@@ -1748,7 +1793,41 @@ async function updateCard(
     ...(languageFields.length > 0 ? { forcedPrivate: { reason: "profanity" as const, fields: languageFields } } : {}),
     ...(moderationLocked ? { moderationLocked: true as const } : {}),
     ...(exactCopyUnlisted ? { exactCopyUnlisted: true as const } : {}),
+    ...(dungeonDeckMoves ? { dungeonDeckMoves } : {}),
   };
+}
+
+/** The maker's OWN decks whose entries of the card a change across the
+ *  dungeon line moves (migration 0221 §5): onto the dungeons, every entry
+ *  not there yet; out of them, every entry there. Null when the entries
+ *  couldn't be read (logged). The deck is embedded by its foreign key's
+ *  NAME (deck-entry-embeds.test.ts). */
+async function ownDecksMovedByDungeonChange(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  cardId: string,
+  becomesDungeon: boolean,
+): Promise<DungeonMovedDeck[] | null> {
+  const { data, error } = await supabase
+    .from("deck_cards")
+    .select("deck_id, board, decks!deck_cards_deck_id_fkey(title, slug, owner_id)")
+    .eq("card_id", cardId);
+  if (error) {
+    console.warn(`[cards] deck entries of ${cardId} couldn't be read before it crossed the dungeon line:`, error.message);
+    return null;
+  }
+  const decks = new Map<string, DungeonMovedDeck>();
+  for (const row of (data ?? []) as Array<{
+    deck_id: string;
+    board: string;
+    decks: { title: string; slug: string; owner_id: string } | Array<{ title: string; slug: string; owner_id: string }> | null;
+  }>) {
+    const deck = Array.isArray(row.decks) ? row.decks[0] : row.decks;
+    if (!deck || deck.owner_id !== userId) continue;
+    if ((row.board === "dungeon") === becomesDungeon) continue; // already where the change puts it
+    if (!decks.has(row.deck_id)) decks.set(row.deck_id, { title: deck.title, slug: deck.slug });
+  }
+  return [...decks.values()];
 }
 
 // ---------------------------------------------------------------------------

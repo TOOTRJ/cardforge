@@ -487,6 +487,7 @@ import {
 import type { CardCapacity } from "@/lib/billing/capacity-copy";
 import { creatorLanguageFields, NO_STRONG_LANGUAGE, strongLanguageChoices } from "@/lib/creator/strong-language";
 import { isModerationLocked, moderationLockedSavedMessage } from "@/lib/moderation/lock";
+import { dungeonDeckMovesMessage } from "@/lib/decks/deck-dungeons";
 import { strongLanguageSavedMessage } from "@/lib/moderation/profanity";
 import { EXACT_COPY_SAVE_REASON, EXACT_COPY_UNLISTED_MESSAGE } from "@/lib/cards/exact-copy";
 import { ExactCopyNotice } from "@/components/creator/exact-copy-notice";
@@ -6264,6 +6265,11 @@ export function CardCreatorForm({
               ? EXACT_COPY_UNLISTED_MESSAGE
               : "Changes saved.",
       );
+      // A card that crossed the dungeon line while decks of the maker's own
+      // held it: the database moved those entries (0221) — said, never
+      // silent.
+      const dungeonMovesNotice = result.dungeonDeckMoves ? dungeonDeckMovesMessage(result.dungeonDeckMoves) : null;
+      if (dungeonMovesNotice) toast.info(dungeonMovesNotice);
       // The row's footer is now what this save sent (see the payload).
       if (typeof payload.footer_text === "string") setFooterBaseline({ key: resetKey, text: payload.footer_text });
       // …and its nickname (TODO 6.3), when this save sent one.

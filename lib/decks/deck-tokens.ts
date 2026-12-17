@@ -397,7 +397,7 @@ export function cardTokenTexts(card: {
 
 /** What the list reads of an entry (a DeckItem as the viewer reads it). */
 export type TokenSourceItem = {
-  entry: { board: string; name: string; scryfall_id: string | null; quantity: number; type_line?: string | null };
+  entry: { id?: string; board: string; name: string; scryfall_id: string | null; quantity: number; type_line?: string | null };
   card: {
     title: string;
     rules_text?: string | null;
@@ -438,9 +438,26 @@ function tokenKey(kind: DeckTokenKind, name: string, typeLine: string | null, de
   return [kind, name, typeLine ?? "", details ?? ""].map((part) => part.toLowerCase()).join("|");
 }
 
+/** A listed dungeon's own key: by its NAME (tokenKey) — but a line with no
+ *  card and no printing (a private card's or a deleted card's line as a
+ *  visitor reads it: "Private card", "No longer available") is ONE line by
+ *  its entry, never merged with another masked one by the mask's words. */
+function listedDungeonKey(item: TokenSourceItem, name: string): string {
+  if (!item.card && !item.entry.scryfall_id && item.entry.id) return `dungeon|entry:${item.entry.id.toLowerCase()}`;
+  return tokenKey("dungeon", name, null, null);
+}
+
 /** An entry with the deck's dungeons (0221's board). */
 function isListedDungeon(item: TokenSourceItem): boolean {
   return item.entry.board === "dungeon";
+}
+
+/** An entry that IS a dungeon — on the dungeons' board, or a printing whose
+ *  type line says Dungeon: its related "Dungeon" parts are its fellow
+ *  dungeons (Lost Mine of Phandelver names Tomb of Annihilation and Dungeon
+ *  of the Mad Mage as combo pieces), never dungeons it ventures into. */
+function isDungeonSource(item: TokenSourceItem): boolean {
+  return isListedDungeon(item) || isDungeonTypeLine(item.entry.type_line ?? null);
 }
 
 /**
@@ -461,8 +478,8 @@ export function collectDeckTokens(
   const lookup = (id: string): readonly TokenPart[] =>
     partsById instanceof Map ? (partsById.get(id) ?? []) : ((partsById as Record<string, readonly TokenPart[]>)[id] ?? []);
   const byKey = new Map<string, DeckToken & { makerSet: Set<string> }>();
-  const note = (token: Omit<DeckToken, "key" | "makers">, maker: string | null) => {
-    const key = tokenKey(token.kind, token.name, token.typeLine, token.details);
+  const note = (token: Omit<DeckToken, "key" | "makers">, maker: string | null, ownKey?: string) => {
+    const key = ownKey ?? tokenKey(token.kind, token.name, token.typeLine, token.details);
     const found = byKey.get(key);
     if (found) {
       if (maker) found.makerSet.add(maker);
@@ -495,10 +512,11 @@ export function collectDeckTokens(
       // Listed: the deck's own dungeon (it still makes what its rooms say).
       const look = dungeonLook?.(item);
       const realPicture = !item.card && item.entry.scryfall_id ? scryfallImageForId(item.entry.scryfall_id, "small") : null;
+      const name = item.card?.title || item.entry.name;
       note(
         {
           kind: "dungeon",
-          name: item.card?.title || item.entry.name,
+          name,
           typeLine: item.card ? "Dungeon" : item.entry.type_line?.trim() || "Dungeon",
           details: null,
           scryfallId: item.card ? null : item.entry.scryfall_id,
@@ -507,6 +525,7 @@ export function collectDeckTokens(
           href: look?.href ?? null,
         },
         null,
+        listedDungeonKey(item, name),
       );
     }
     if (item.card) {
@@ -519,7 +538,11 @@ export function collectDeckTokens(
       continue;
     }
     if (!item.entry.scryfall_id) continue;
+    const dungeonSource = isDungeonSource(item);
     for (const part of lookup(item.entry.scryfall_id)) {
+      // A dungeon ventures into nothing: its helper and dungeon parts are
+      // left out, its tokens (Lost Mine's Goblin and Treasure) kept.
+      if (dungeonSource && (part.kind === "helper" || isDungeonTypeLine(part.typeLine))) continue;
       note(
         {
           // A helper part that is a dungeon is the list's dungeon (merged

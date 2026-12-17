@@ -22,7 +22,7 @@ import {
 } from "@/lib/decks/card-actions";
 import { addManyToDeckAction, addToDeckAction, type DeckAddManyResult, type DeckAddResult } from "@/lib/decks/add-actions";
 import { addTargetEntry, type AddPick } from "@/lib/decks/add-search";
-import { dungeonAlreadyMessage } from "@/lib/decks/deck-dungeons";
+import { dungeonAlreadyMessage, dungeonIdsAmong, dungeonsLeftAloneNote } from "@/lib/decks/deck-dungeons";
 import { createEntryQueue, type QueueOutcome } from "@/lib/decks/entry-queue";
 import {
   applyEntryOp,
@@ -369,8 +369,12 @@ export function DeckEditorProvider({
       /** What the reverse writes, when the caller knows it (an undo's
        *  reverse is the edit's own patches) — else read off the rows. */
       known?: EntryPatch[],
+      /** Said with the edit: the selection's dungeons it left alone (TODO
+       *  4.86 PR 5) — said alone when nothing else changes. */
+      note?: string | null,
     ) {
       if (patches.length === 0) {
+        if (note) announce(note);
         if (to !== "edit") to(null);
         return;
       }
@@ -381,30 +385,45 @@ export function DeckEditorProvider({
       const said = describeEdit(op, namesOf(ids));
       const sink = sinkFor(to === "edit" ? { label: said.replace(/\.$/, "") } : to);
       // Said at once — the page already shows it.
-      announce(said);
+      announce(note ? `${said} ${note}` : said);
       if (!heldFocus.current) holdActive();
       void send(op, () => updateDeckEntriesAction({ deckId: deck.id, updates: patches }), {
         coalesce: kind,
         failure: kind === "board" ? `Couldn't move ${who} — back where it was.` : `Couldn't change ${who} — back to what it was.`,
-        onDone: () =>
+        onDone: (value) => {
+          // Lines the server left as they are (a card that crossed the
+          // dungeons' line meanwhile): said, never silent.
+          if (value.ok && value.note) {
+            toast.info(value.note);
+            announce(value.note);
+          }
           sink((done) => {
             const here = (list: EntryPatch[]) =>
               list.map((patch) => ({ ...patch, id: resolveId(patch.id) })).filter((patch) => isHere(patch.id));
             update(here(before), kind, done, here(patches));
-          }),
+          });
+        },
         onMissed: () => sink(null),
       });
     },
     [announce, deck.id, holdActive, isHere, namesOf, resolveId, send, sinkFor],
   );
 
+  // A selection's dungeons are left as they are — and said, as the row's
+  // keys say it (TODO 4.86 PR 5).
+  const dungeonNoteOf = useCallback(
+    (entryIds: readonly string[]) => dungeonsLeftAloneNote(namesOf(dungeonIdsAmong(drawnRef.current, entryIds))),
+    [namesOf],
+  );
   const step = useCallback(
-    (entryIds: readonly string[], by: number) => update(stepPatches(drawnRef.current, entryIds, by), "quantity"),
-    [update],
+    (entryIds: readonly string[], by: number) =>
+      update(stepPatches(drawnRef.current, entryIds, by), "quantity", "edit", undefined, dungeonNoteOf(entryIds)),
+    [dungeonNoteOf, update],
   );
   const move = useCallback(
-    (entryIds: readonly string[], board: DeckBoard) => update(movePatches(drawnRef.current, entryIds, board), "board"),
-    [update],
+    (entryIds: readonly string[], board: DeckBoard) =>
+      update(movePatches(drawnRef.current, entryIds, board), "board", "edit", undefined, dungeonNoteOf(entryIds)),
+    [dungeonNoteOf, update],
   );
 
   // ---- removal, and the way back -----------------------------------------

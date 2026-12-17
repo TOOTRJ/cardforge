@@ -100,20 +100,20 @@ describe("an entry's Edit", () => {
   });
 
   it("a placeholder, or a card that's gone: your own version, from the creator on the entry", () => {
-    expect(entryEditTarget({ entry: entry(), card: null }, "ness").label).toBe("Make your own version");
-    expect(entryEditTarget({ entry: entry({ card_id: "gone", scryfall_id: "sf-1" }), card: null }, "ness").href).toBe(
+    expect(entryEditTarget({ entry: entry(), card: null }, "ness")?.label).toBe("Make your own version");
+    expect(entryEditTarget({ entry: entry({ card_id: "gone", scryfall_id: "sf-1" }), card: null }, "ness")?.href).toBe(
       `/create?deckCard=${ENTRY}&${back()}`,
     );
   });
 
   it("the walk's Edit comes back to `#next-`", () => {
-    expect(entryEditTarget({ entry: entry({ scryfall_id: "sf-1" }), card: null }, "ness", "next").href).toBe(
+    expect(entryEditTarget({ entry: entry({ scryfall_id: "sf-1" }), card: null }, "ness", "next")?.href).toBe(
       `/create?deckCard=${ENTRY}&${back("next")}`,
     );
   });
 
   it("every Edit's way back passes the whitelist, for its own deck", () => {
-    const href = entryEditTarget({ entry: entry({ scryfall_id: "sf-1" }), card: null }, "ness").href;
+    const href = entryEditTarget({ entry: entry({ scryfall_id: "sf-1" }), card: null }, "ness")!.href;
     const returnTo = new URL(href, "https://pipglyph.com").searchParams.get(RETURN_TO_PARAM);
     expect(deckReturnPath(returnTo, "ness")).toBe(`/deck/ness#entry-${ENTRY}`);
   });

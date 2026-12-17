@@ -43,6 +43,7 @@ const actions = vi.hoisted(() => ({
 vi.mock("@/lib/decks/card-actions", () => actions);
 
 import { listDeckHistoryAction, restoreDeckVersionAction } from "@/lib/decks/history-actions";
+import { dungeonEntriesKeptMessage } from "@/lib/decks/deck-dungeons";
 
 const snap = (name: string, quantity = 1, board = "main") => ({ name, board, quantity, scryfall_id: null, card_id: null, source: "import", featured_rank: null });
 const recent = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
@@ -240,6 +241,38 @@ describe("restoreDeckVersionAction", () => {
     // never an update that links it.
     expect(actions.updateDeckEntriesAction).not.toHaveBeenCalled();
     expect(actions.restoreDeckEntriesAction.mock.calls[0]![0]).toMatchObject({ deckId: DECK, entries: [{ cardId: id(70) }] });
+  });
+
+  // TODO 4.86 PR 5, fix round 1 (F5): a version never steps or moves a line
+  // across the dungeons' line — such a patch failed the whole batch. The
+  // line is left as it is, the rest of the version written, and both said.
+  it("a line that crossed the dungeons' line since is kept and said — the rest of the version is written", async () => {
+    db();
+    state.version = { id: 3, changed_at: recent(60) };
+    // Now: Lost Mine on the dungeons (its card became one), Sol Ring ×3.
+    // The version: Lost Mine ×2 on main, Sol Ring ×1.
+    state.rows = [
+      { id: id(1), ...snap("Sol Ring", 3) },
+      { id: id(2), ...snap("Lost Mine", 1, "dungeon") },
+    ];
+    state.log = [
+      { id: 5, entry_id: id(2), op: "update", before: snap("Lost Mine", 2), after: snap("Lost Mine", 1, "dungeon"), actor_id: null, tx: 5, changed_at: recent(3) },
+      { id: 4, entry_id: id(1), op: "update", before: snap("Sol Ring", 1), after: snap("Sol Ring", 3), actor_id: USER, tx: 4, changed_at: recent(5) },
+    ];
+    actions.updateDeckEntriesAction.mockResolvedValue({ ok: true, entries: [{ id: id(1) }] });
+    const result = await restoreDeckVersionAction({ deckId: DECK, changeId: 3 });
+    expect(actions.updateDeckEntriesAction).toHaveBeenCalledWith({ deckId: DECK, updates: [{ id: id(1), quantity: 1 }] });
+    expect(result).toEqual({ ok: true, headBefore: 5, removed: 0, changed: 1, restored: 0, notes: [dungeonEntriesKeptMessage(["Lost Mine"])] });
+  });
+
+  it("a line the batch action left as it is (crossed meanwhile) is said too", async () => {
+    db();
+    state.version = { id: 3, changed_at: recent(60) };
+    state.rows = [{ id: id(1), ...snap("Sol Ring", 3) }];
+    state.log = [{ id: 4, entry_id: id(1), op: "update", before: snap("Sol Ring", 1), after: snap("Sol Ring", 3), actor_id: USER, tx: 4, changed_at: recent(5) }];
+    const note = dungeonEntriesKeptMessage(["Sol Ring"]);
+    actions.updateDeckEntriesAction.mockResolvedValue({ ok: true, entries: [], kept: [{ id: id(1), name: "Sol Ring" }], note });
+    expect(await restoreDeckVersionAction({ deckId: DECK, changeId: 3 })).toMatchObject({ ok: true, changed: 0, notes: [note] });
   });
 
   const removedSince = () => {

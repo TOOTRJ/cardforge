@@ -408,7 +408,8 @@ function DeckCardArea({
     return [
       // A dungeon never moves (TODO 4.86 PR 5): it stays with the dungeons.
       ...(isDungeonEntry(row) ? [] : [...moveItems([row.id], row.board), { kind: "separator" } as const]),
-      { kind: "item", label: edit.label, icon: <Pencil className="h-3.5 w-3.5" />, href: edit.href },
+      // …and is customized only into a dungeon (entryCustomizable).
+      ...(edit ? [{ kind: "item", label: edit.label, icon: <Pencil className="h-3.5 w-3.5" />, href: edit.href } as const] : []),
       { kind: "item", label: "Select", icon: <CheckSquare className="h-3.5 w-3.5" />, onSelect: () => toggleSelected(row.id) },
       { kind: "separator" },
       { kind: "item", label: "Remove", icon: <Trash2 className="h-3.5 w-3.5" />, danger: true, onSelect: () => editor.remove([row.id]) },
@@ -610,7 +611,7 @@ function DeckCardArea({
         formatIssues: liveIssues ?? summary.formatIssues,
         editNext: editNextRow
           ? {
-              href: editor ? entryEditTarget(editNextRow.item, editor.deck.slug, "next").href : `/create?deckCard=${editNextRow.id}`,
+              href: (editor ? entryEditTarget(editNextRow.item, editor.deck.slug, "next")?.href : null) ?? `/create?deckCard=${editNextRow.id}`,
               name: editNextRow.name,
             }
           : null,
@@ -895,14 +896,16 @@ function PaneActions({
           trigger={<MenuTrigger label={`More for ${row.name}`} className="border-border bg-surface" />}
         />
       </div>
-      <Link
-        href={edit.href}
-        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-      >
-        <Pencil className="h-3.5 w-3.5" aria-hidden />
-        {edit.label}
-        <span className="sr-only">: {row.name}</span>
-      </Link>
+      {edit ? (
+        <Link
+          href={edit.href}
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <Pencil className="h-3.5 w-3.5" aria-hidden />
+          {edit.label}
+          <span className="sr-only">: {row.name}</span>
+        </Link>
+      ) : null}
     </div>
   );
 }

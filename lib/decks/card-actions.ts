@@ -4,11 +4,19 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { DECK_BOARD_LABELS, DECK_BOARD_VALUES, isDeckBoard } from "@/types/deck";
+import { DECK_BOARD_LABELS, DUNGEON_BOARD, PLACEABLE_BOARD_VALUES, isDeckBoard } from "@/types/deck";
 import { isUuid } from "@/lib/ids";
 import { revalidateProfilePage } from "@/lib/profile/username";
 import { bringsCard, canLinkIntoDeck } from "@/lib/decks/entry-status";
-import { DUNGEON_BOARD_ONLY_MESSAGE, dungeonAlreadyMessage, dungeonLinkError, isDungeonBoardOnlyError, isDungeonEntry } from "@/lib/decks/deck-dungeons";
+import {
+  dungeonAlreadyMessage,
+  dungeonDeckWriteError,
+  dungeonEntriesKeptMessage,
+  dungeonLinkError,
+  dungeonRestoreBoardNote,
+  isDungeonBoardOnlyError,
+  isDungeonEntry,
+} from "@/lib/decks/deck-dungeons";
 import { FEATURED_PICKS_MAX } from "@/lib/decks/featured";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { recordFunnelEvent } from "@/lib/analytics/funnel-server";
@@ -52,6 +60,7 @@ export type DeckCardActionResult =
 type OwnedEntry = {
   id: string;
   deck_id: string;
+  name: string;
   board: string;
   /** The linked card before this action — null for an entry with none yet
    *  (the funnel's deck_card_customized counts the first). */
@@ -107,7 +116,9 @@ async function revalidateDeckCardPaths(
 const updateDeckCardSchema = z
   .object({
     quantity: z.number().int().min(1).max(250).optional(),
-    board: z.enum(DECK_BOARD_VALUES).optional(),
+    // Never the dungeons': only the database's routing puts a line there
+    // (migration 0221).
+    board: z.enum(PLACEABLE_BOARD_VALUES).optional(),
   })
   .refine((patch) => Object.keys(patch).length > 0, {
     message: "No changes provided.",
@@ -136,12 +147,17 @@ export async function updateDeckCardAction(
   const supabase = await createClient();
   const owned = await getOwnedEntry(supabase, user.id, deckCardId);
   if (!owned.ok) return owned;
+  // A dungeon's line is one copy and never moves (0221): a change of
+  // either is refused in words — never "saved" while the database writes 1.
+  if (owned.entry.board === DUNGEON_BOARD) {
+    return { ok: false, error: dungeonEntriesKeptMessage([owned.entry.name]) };
+  }
 
   const { error } = await supabase
     .from("deck_cards")
     .update(parsed.data)
     .eq("id", deckCardId);
-  if (error) return { ok: false, error: isDungeonBoardOnlyError(error) ? DUNGEON_BOARD_ONLY_MESSAGE : error.message };
+  if (error) return { ok: false, error: dungeonDeckWriteError(error) ?? error.message };
 
   await revalidateDeckCardPaths(supabase, user.id, owned.deckSlug);
   return { ok: true, deckCardId };
@@ -247,8 +263,9 @@ export async function linkDeckCardAction(
     // Made public on the way, then the link failed: both are said — never
     // the database's words.
     if (madePublic) return { ok: false, error: "Made public, but not linked: the deck couldn't save it. Try again." };
-    if (isDungeonBoardOnlyError(error)) return { ok: false, error: DUNGEON_BOARD_ONLY_MESSAGE };
-    return { ok: false, error: error.message };
+    // 0221's line, or 0220's "not in decks" on a database 0221 hasn't
+    // reached: in words, never the database's.
+    return { ok: false, error: dungeonDeckWriteError(error) ?? error.message };
   }
 
   // Funnel (TODO DK3.8): the entry got its FIRST card of the user's, MADE
@@ -350,14 +367,28 @@ export async function setDeckCoverPicksAction(
   const { data: deck } = await supabase.from("decks").select("id, slug, owner_id").eq("id", deckId).maybeSingle();
   if (!deck || deck.owner_id !== user.id) return { ok: false, error: "Deck not found or not yours." };
 
+  // A dungeon is never on the cover (0221 clears its rank): left out before
+  // the write, so the picks keep their ranks with no gap.
+  let picks = parsed.data;
+  if (picks.length > 0) {
+    const { data: rows, error: readError } = await supabase
+      .from("deck_cards")
+      .select("id, board")
+      .eq("deck_id", deckId)
+      .in("id", picks);
+    if (readError) return { ok: false, error: "The cover's cards couldn't be saved. Try again." };
+    const dungeons = new Set((rows ?? []).filter((row) => row.board === DUNGEON_BOARD).map((row) => row.id.toLowerCase()));
+    picks = picks.filter((id) => !dungeons.has(id.toLowerCase()));
+  }
+
   const { data, error } = await supabase.rpc("set_deck_featured_entries", {
     p_deck_id: deckId,
-    p_entry_ids: parsed.data,
+    p_entry_ids: picks,
   });
   if (error) return { ok: false, error: coverPicksError(error) };
 
   await revalidateDeckCardPaths(supabase, user.id, deck.slug);
-  return { ok: true, picks: typeof data === "number" ? data : parsed.data.length };
+  return { ok: true, picks: typeof data === "number" ? data : picks.length };
 }
 
 // ---------------------------------------------------------------------------
@@ -416,9 +447,16 @@ export async function listMyCardsLiteAction(): Promise<ListMyCardsLiteResult> {
 // ---------------------------------------------------------------------------
 
 /** `stale`: the entries are gone (removed in another tab) — the page's copy
- *  of the deck is out of date, so it asks for the deck again. */
+ *  of the deck is out of date, so it asks for the deck again. `kept` /
+ *  `note`: lines of the deck's dungeons the call asked to change, left as
+ *  they are (one copy, never moved — migration 0221), and why in words. */
 export type DeckEntriesUpdateResult =
-  | { ok: true; entries: Array<{ id: string; quantity: number; board: string }> }
+  | {
+      ok: true;
+      entries: Array<{ id: string; quantity: number; board: string }>;
+      kept?: Array<{ id: string; name: string }>;
+      note?: string;
+    }
   | { ok: false; error: string; stale?: true };
 
 export type DeckEntriesRemoveResult =
@@ -456,9 +494,37 @@ export async function updateDeckEntriesAction(payload: unknown): Promise<DeckEnt
   const deck = await getOwnedDeck(supabase, user.id, parsed.data.deckId);
   if (!deck) return { ok: false, error: "Deck not found or not yours." };
 
+  // The lines as they are now: a line of the deck's DUNGEONS keeps its one
+  // copy and its board (migration 0221) — left out of the batch BEFORE the
+  // write, and named, so one of them never fails the others' statements
+  // (a version restore's whole batch did).
+  const asked = parsed.data.updates;
+  const current = new Map<string, { id: string; board: string; name: string; quantity: number }>();
+  for (const ids of chunkIds(asked.map((update) => update.id))) {
+    const { data, error } = await supabase
+      .from("deck_cards")
+      .select("id, board, name, quantity")
+      .eq("deck_id", deck.id)
+      .in("id", ids);
+    if (error) return { ok: false, error: "Couldn't read the deck. Try again." };
+    for (const row of data ?? []) current.set(row.id.toLowerCase(), row);
+  }
   const entries: Array<{ id: string; quantity: number; board: string }> = [];
+  const kept: Array<{ id: string; name: string }> = [];
+  const writable = asked.filter((update) => {
+    const row = current.get(update.id.toLowerCase());
+    if (!row || row.board !== DUNGEON_BOARD) return true;
+    // (A board here is never the dungeons: the schema refuses it.)
+    const changes = update.board !== undefined || (update.quantity !== undefined && update.quantity !== 1);
+    if (changes) kept.push({ id: row.id, name: row.name });
+    else entries.push({ id: row.id, quantity: row.quantity, board: row.board });
+    return false;
+  });
+
   let failure: string | null = null;
-  outer: for (const { patch, ids } of groupEntryUpdates(parsed.data.updates)) {
+  let dungeonFailure: string | null = null;
+  let wrote = false;
+  outer: for (const { patch, ids } of groupEntryUpdates(writable)) {
     for (const chunk of chunkIds(ids)) {
       const { data, error } = await supabase
         .from("deck_cards")
@@ -467,18 +533,31 @@ export async function updateDeckEntriesAction(payload: unknown): Promise<DeckEnt
         .in("id", chunk)
         .select("id, quantity, board");
       if (error) {
-        failure = isDungeonBoardOnlyError(error) ? DUNGEON_BOARD_ONLY_MESSAGE : error.message;
+        // A line that crossed the dungeons' line meanwhile (its card became
+        // a dungeon, or stopped being one): that statement only — the
+        // others still go.
+        const words = dungeonDeckWriteError(error);
+        if (words) {
+          dungeonFailure = words;
+          continue;
+        }
+        failure = error.message;
         break outer;
       }
+      if ((data ?? []).length > 0) wrote = true;
       entries.push(...(data ?? []));
     }
   }
 
-  if (entries.length > 0) await revalidateDeckEntryChange(supabase, user.id, deck.slug);
+  if (wrote) await revalidateDeckEntryChange(supabase, user.id, deck.slug);
   if (failure) return { ok: false, error: failure };
-  // Nothing matched: the entries are gone (removed in another tab).
-  if (entries.length === 0) return { ok: false, error: "Those cards are no longer in the deck.", stale: true };
-  return { ok: true, entries };
+  const note = kept.length > 0 ? dungeonEntriesKeptMessage(kept.map((row) => row.name)) : dungeonFailure;
+  if (entries.length === 0) {
+    if (note) return { ok: false, error: note };
+    // Nothing matched: the entries are gone (removed in another tab).
+    return { ok: false, error: "Those cards are no longer in the deck.", stale: true };
+  }
+  return { ok: true, entries, ...(kept.length > 0 ? { kept } : {}), ...(note ? { note } : {}) };
 }
 
 /** Removes entries of ONE deck — and hands back each line as it was, the
@@ -558,24 +637,30 @@ async function settleRestoredRow(
   row: { id: string; board: string; card_id: string | null },
 ): Promise<RestoredEntry> {
   const notes: string[] = [];
-  if (row.board !== entry.board) {
-    const { error } = await supabase.from("deck_cards").update({ board: entry.board }).eq("deck_id", deckId).eq("id", row.id);
-    if (error) {
-      const board = isDeckBoard(row.board) ? DECK_BOARD_LABELS[row.board] : row.board;
-      notes.push(`${entry.name} came back on the ${board}.`);
-    }
-  }
+  let board = row.board;
   if (entry.cardId && !row.card_id) {
     // Its card again, judged again (D3, deck_cards_guard_card_link):
     // another creator's card that is no longer public stays out, and the
-    // line comes back as the real card.
-    const { error } = await supabase
+    // line comes back as the real card. FIRST: the database routes a line by
+    // its card (0221) — a line of the dungeons whose printing is no dungeon
+    // goes back there only with its dungeon card.
+    const { data: linked, error } = await supabase
       .from("deck_cards")
       .update({ card_id: entry.cardId })
       .eq("deck_id", deckId)
       .eq("id", row.id)
-      .is("card_id", null);
-    if (error) notes.push(`${entry.name} came back without its card — that card is no longer available.`);
+      .is("card_id", null)
+      .select("board")
+      .maybeSingle();
+    if (error) notes.push(dungeonDeckWriteError(error) ?? `${entry.name} came back without its card — that card is no longer available.`);
+    else if (linked && typeof linked.board === "string") board = linked.board;
+  }
+  if (board !== entry.board) {
+    const { error } = await supabase.from("deck_cards").update({ board: entry.board }).eq("deck_id", deckId).eq("id", row.id);
+    if (error) {
+      const label = isDeckBoard(board) ? DECK_BOARD_LABELS[board] : board;
+      notes.push(isDungeonBoardOnlyError(error) ? dungeonRestoreBoardNote(entry.name, entry.board, label) : `${entry.name} came back on the ${label}.`);
+    }
   }
   if (entry.featuredRank) {
     // The cover pick's place (0150: one entry a rank) — taken meanwhile by

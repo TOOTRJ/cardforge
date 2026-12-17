@@ -6,6 +6,7 @@ import { CheckCircle2, Download, Loader2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChipGroup, type ChipOption } from "@/components/ui/chip-group";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { dungeonsLeftOutLine } from "@/lib/decks/deck-dungeons";
 import { buildPlayExportAction, type PlayExportInput } from "@/lib/tools/play-exports/actions";
 import { browserToJpeg, buildPlayDownload, saveBlob, type PlayDownload, type PlaySummary } from "@/lib/tools/play-exports/files";
 import { guideSteps, PLAY_GUIDES } from "@/lib/tools/play-exports/guides";
@@ -130,7 +131,7 @@ export function summaryLines(summary: PlaySummary, skipped = 0): { inside: strin
     );
   }
   if (summary.maybeboard > 0) warnings.push(`The maybeboard (${plural(summary.maybeboard, "card")}) stays out.`);
-  if (summary.dungeons > 0) warnings.push(`The deck's dungeons (${plural(summary.dungeons, "dungeon")}) stay out.`);
+  if (summary.dungeons > 0) warnings.push(dungeonsLeftOutLine(summary.dungeons));
   return { inside: parts.length > 0 ? `Inside: ${parts.join(" and ")}.` : "", warnings };
 }
 

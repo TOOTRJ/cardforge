@@ -36,7 +36,7 @@ import {
 } from "@/lib/decks/card-actions";
 import { EntryStepper } from "@/components/decks/deck-entry-controls";
 import { useDeckEditor } from "@/components/decks/use-deck-editor";
-import { entryEditTarget } from "@/lib/decks/return-to";
+import { entryCustomizable, entryEditTarget } from "@/lib/decks/return-to";
 import { moveTargets } from "@/lib/decks/entry-ops";
 import { formatHasCommander } from "@/lib/decks/format-rules";
 import { buildCardPath } from "@/lib/cards/utils";
@@ -403,7 +403,7 @@ export function DeckCardModal({
                       {edit.label}
                     </Link>
                   </Button>
-                ) : entry.scryfall_id && !card ? (
+                ) : !entryCustomizable(item) ? null : entry.scryfall_id && !card ? (
                   <Button asChild size="lg">
                     <Link href={`/create?deckCard=${entry.id}`}>
                       <Sparkles className="h-4 w-4" aria-hidden />

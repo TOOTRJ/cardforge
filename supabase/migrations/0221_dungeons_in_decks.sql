@@ -12,7 +12,16 @@
 --    cards_guard_dungeon_in_deck + guard_card_dungeon_in_deck() (a card in a
 --    deck refused as it became a dungeon). Dropped if present.
 --
--- 2. A BOARD of its own, 'dungeon' ("Dungeons"): deck_cards_board_valid
+-- 2. The deck's counts leave the dungeons out: sync_deck_from_entries()
+--    (0143, the ONE statement trigger that keeps decks.card_count /
+--    linked_card_count) is replaced with `board not in ('maybe',
+--    'dungeon')` — everything else as 0143 wrote it — BEFORE the board
+--    exists (3.), so no row can stand on it while the old count would
+--    still add it up. No backfill: no row was on the new board before this
+--    migration (the CHECK refused it, and 0220 refused a dungeon's id).
+--    The columns' comments say so (7.).
+--
+-- 3. A BOARD of its own, 'dungeon' ("Dungeons"): deck_cards_board_valid
 --    (0055) is dropped and added again with it — 0130's pattern. Widening a
 --    CHECK can't fail on existing rows (every stored board is in the old
 --    list); adding it re-checks them under a brief lock on deck_cards (one
@@ -20,20 +29,16 @@
 --    DECK_BOARD_VALUES (types/deck.ts; tests/unit/db/dungeons-in-decks-
 --    migration.test.ts holds the two together).
 --
--- 3. The deck's counts leave it out: sync_deck_from_entries() (0143, the ONE
---    statement trigger that keeps decks.card_count / linked_card_count) is
---    replaced with `board not in ('maybe', 'dungeon')` — everything else as
---    0143 wrote it. No backfill: no row was on the new board before this
---    migration (the CHECK refused it, and 0220 refused a dungeon's id).
---
 -- 4. The board is the DATABASE's to decide, on every write path (both RPCs
 --    of 0144, clone_deck of 0164, the service role, a direct write) —
 --    route_deck_entry_dungeon(), a BEFORE trigger on deck_cards. What an
 --    entry IS: a dungeon when its linked card's card_type is 'dungeon', else
---    (no card) when its printing's type line starts with the word "Dungeon"
+--    (no card) when its PRINTING's type line starts with the word "Dungeon"
 --    (Scryfall's "Dungeon", "Dungeon — Undercity // Card"); not one when its
---    card is another type or its type line says something else; with neither
---    (a name-only line, the entry of a deleted card) unknown. Then:
+--    card is another type or its printing's type line says something else;
+--    with neither — a name-only line, or the entry of a deleted card, whose
+--    type line is the CARD's as it was added (it may predate the card
+--    becoming a dungeon) and is never read — unknown. Then:
 --      - INSERT, or a change of card_id (a link, a re-link, a card deleted —
 --        the foreign key's ON DELETE SET NULL is an update of card_id): a
 --        dungeon goes onto 'dungeon' whatever board was asked; a known
@@ -51,21 +56,43 @@
 --    can never leave a dungeon counted (the race TODO 4.86 noted for v1's
 --    two guards).
 --
--- 5. A card that BECOMES a dungeon moves its entries in every deck onto
---    'dungeon', and one that stops being one moves them back to 'main' —
---    move_card_entries_on_dungeon_change(), an AFTER UPDATE OF card_type
---    trigger on cards (SECURITY DEFINER: another creator's deck that links a
---    public card is RLS-hidden from its maker). It replaces 0220's refusal:
---    the edit is never refused. Each move is a deck_cards update like any
---    other — logged in the deck's history (0165) and recounted (3.).
+-- 5. A card's card_type change INTO or OUT OF 'dungeon' (an edit, or a
+--    plain PATCH of the API — authenticated may update its own card):
+--      - REFUSED while any deck its maker does NOT own links the card —
+--        guard_card_dungeon_type_change(), a BEFORE UPDATE OF card_type
+--        trigger on cards (`dungeon_in_others_decks: <n> …`,
+--        check_violation; <n> = how many such decks, which the app names in
+--        words). 0220's rule, kept for other people's decks: a type change
+--        would move their entries — 4 copies down to one, a commander /
+--        sideboard line onto the dungeons and back onto the mainboard, a
+--        cover pick cleared — and their history would say the card's maker
+--        did it. The trigger runs on the card row the UPDATE has already
+--        LOCKED (a BEFORE ROW trigger is fired on the locked tuple), so an
+--        insert or link holding 4.'s FOR SHARE on the card finishes first
+--        and is counted here, and one that starts later reads the new type.
+--      - In the maker's OWN decks the entries move —
+--        move_card_entries_on_dungeon_change(), an AFTER UPDATE OF
+--        card_type trigger: onto 'dungeon' as the card becomes one (one
+--        copy, off the cover — 4.), back to 'main' as it stops being one (a
+--        line with the dungeons never had another board: 'main' is where it
+--        goes, and the app says so). Held to the maker's decks in its own
+--        WHERE as well. Each move is a deck_cards update like any other —
+--        logged in the deck's history (0165) with the maker as its actor,
+--        who owns the deck — and recounted (2.).
+--    Both SECURITY DEFINER: another creator's deck that links a public card
+--    is RLS-hidden from its maker.
 --
 -- 6. Entries written before this migration are routed once: a printing
 --    whose type line says Dungeon (a decklist could import a real dungeon
 --    onto any board before 0221 — only a dungeon CARD was refused) and, for
 --    completeness, a dungeon card's entry (0220 left none) go onto
 --    'dungeon' — one statement through 4.'s trigger (one copy, no cover
---    pick) and 3.'s recount; logged in the decks' history with no actor, as
---    any write of a migration. A second run finds nothing to move.
+--    pick) and 2.'s recount; logged in the decks' history with no actor, as
+--    any write of a migration. Only an entry with a printing is read by its
+--    type line (4.). A second run finds nothing to move.
+--
+-- 7. decks.card_count's and linked_card_count's comments (0143) name the
+--    dungeons beside the maybeboard.
 --
 -- Unchanged on purpose: public_deck_card_pairs (0149) reads board <>
 -- 'maybe', so a public deck that holds a dungeon lists it under "Decks with
@@ -79,12 +106,12 @@
 --
 -- Grants: no table, view, column or policy is added; the API roles keep
 -- exactly the privileges they have on deck_cards and cards (0097). The
--- trigger functions route_deck_entry_dungeon() and
--- move_card_entries_on_dungeon_change() (SECURITY DEFINER, search_path '')
--- are triggers' alone: EXECUTE revoked from public, anon and authenticated
--- (0144's guard_deck_card_link the same). sync_deck_from_entries() keeps
--- 0143's revoke (stated again below: create or replace keeps an existing
--- function's privileges).
+-- trigger functions route_deck_entry_dungeon(),
+-- guard_card_dungeon_type_change() and move_card_entries_on_dungeon_change()
+-- (SECURITY DEFINER, search_path '') are triggers' alone: EXECUTE revoked
+-- from public, anon and authenticated (0144's guard_deck_card_link the
+-- same). sync_deck_from_entries() keeps 0143's revoke (stated again below:
+-- create or replace keeps an existing function's privileges).
 --
 -- No composite key, no LOCK TABLE, no card row written (import fingerprints
 -- untouched). Idempotent: every object is dropped if present and created
@@ -103,18 +130,7 @@ drop trigger if exists cards_guard_dungeon_in_deck on public.cards;
 drop function if exists public.guard_card_dungeon_in_deck();
 
 -- ===========================================================================
--- 2. The dungeons' board
--- ===========================================================================
-
-alter table public.deck_cards
-  drop constraint if exists deck_cards_board_valid;
-
-alter table public.deck_cards
-  add constraint deck_cards_board_valid
-    check (board in ('main', 'side', 'maybe', 'commander', 'companion', 'dungeon'));
-
--- ===========================================================================
--- 3. The deck's counts leave the dungeons out (0143's function, one filter)
+-- 2. The deck's counts leave the dungeons out (0143's function, one filter)
 -- ===========================================================================
 
 create or replace function public.sync_deck_from_entries()
@@ -182,6 +198,18 @@ $$;
 revoke all on function public.sync_deck_from_entries() from public, anon, authenticated;
 
 -- ===========================================================================
+-- 3. The dungeons' board (after 2.: no row can reach it before the count
+--    that leaves it out)
+-- ===========================================================================
+
+alter table public.deck_cards
+  drop constraint if exists deck_cards_board_valid;
+
+alter table public.deck_cards
+  add constraint deck_cards_board_valid
+    check (board in ('main', 'side', 'maybe', 'commander', 'companion', 'dungeon'));
+
+-- ===========================================================================
 -- 4. The board is the database's to decide
 -- ===========================================================================
 
@@ -227,7 +255,12 @@ begin
 
   if v_card_found then
     v_dungeon := v_card_type is not distinct from 'dungeon';
-  elsif new.card_id is null and nullif(btrim(new.type_line), '') is not null then
+  elsif new.card_id is null
+    and new.scryfall_id is not null
+    and nullif(btrim(new.type_line), '') is not null then
+    -- A printing's type line only: a card-brought entry's (no printing) is
+    -- its card's as it was added — a deleted dungeon's may still say
+    -- "Creature" — and stays unknown.
     v_dungeon := new.type_line ~* '^\s*dungeon\M';
   end if;
 
@@ -263,8 +296,44 @@ create trigger deck_cards_route_dungeon
   for each row execute function public.route_deck_entry_dungeon();
 
 -- ===========================================================================
--- 5. A card's type change moves its entries in every deck
+-- 5. A card's type change into or out of 'dungeon': refused while another
+--    person's deck links the card; in the maker's own decks, its entries move
 -- ===========================================================================
+
+create or replace function public.guard_card_dungeon_type_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_others integer;
+begin
+  if coalesce(old.card_type = 'dungeon', false) = coalesce(new.card_type = 'dungeon', false) then
+    return new;
+  end if;
+  -- The UPDATE has locked this card row before its BEFORE ROW triggers run:
+  -- an entry written meanwhile under 4.'s FOR SHARE is committed (and seen
+  -- by this fresh read) or waits and reads the new type.
+  select count(distinct dc.deck_id)::integer into v_others
+  from public.deck_cards dc
+  join public.decks d on d.id = dc.deck_id
+  where dc.card_id = new.id
+    and d.owner_id is distinct from new.owner_id;
+  if v_others > 0 then
+    raise exception 'dungeon_in_others_decks: % — this card is in other people''s decks, so it can''t become a dungeon or stop being one', v_others
+      using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.guard_card_dungeon_type_change() from public, anon, authenticated;
+
+drop trigger if exists cards_guard_dungeon_type_change on public.cards;
+create trigger cards_guard_dungeon_type_change
+  before update of card_type on public.cards
+  for each row execute function public.guard_card_dungeon_type_change();
 
 create or replace function public.move_card_entries_on_dungeon_change()
 returns trigger
@@ -279,16 +348,20 @@ begin
   if v_was = v_is then
     return null;
   end if;
+  -- The maker's own decks only (the guard above refused the change while
+  -- anyone else's deck links the card).
   if v_is then
     update public.deck_cards dc
     set board = 'dungeon'
     where dc.card_id = new.id
-      and dc.board <> 'dungeon';
+      and dc.board <> 'dungeon'
+      and exists (select 1 from public.decks d where d.id = dc.deck_id and d.owner_id = new.owner_id);
   else
     update public.deck_cards dc
     set board = 'main'
     where dc.card_id = new.id
-      and dc.board = 'dungeon';
+      and dc.board = 'dungeon'
+      and exists (select 1 from public.decks d where d.id = dc.deck_id and d.owner_id = new.owner_id);
   end if;
   return null;
 end;
@@ -309,10 +382,19 @@ update public.deck_cards dc
 set board = 'dungeon'
 where dc.board <> 'dungeon'
   and (
-    (dc.card_id is null and dc.type_line ~* '^\s*dungeon\M')
+    (dc.card_id is null and dc.scryfall_id is not null and dc.type_line ~* '^\s*dungeon\M')
     or exists (
       select 1 from public.cards c
       where c.id = dc.card_id
         and c.card_type = 'dungeon'
     )
   );
+
+-- ===========================================================================
+-- 7. The counts' comments
+-- ===========================================================================
+
+comment on column public.decks.card_count is
+  'Physical cards in the deck: deck_cards quantities summed, maybeboard and dungeons excluded (0221: a dungeon is no part of a deck). Kept by sync_deck_from_entries (0143); API roles cannot write it.';
+comment on column public.decks.linked_card_count is
+  'card_count''s share whose entry links one of the owner''s cards (card_id set) — maybeboard and dungeons excluded as card_count. Kept by sync_deck_from_entries (0143); API roles cannot write it.';

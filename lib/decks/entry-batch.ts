@@ -4,7 +4,7 @@ import { bringsCard } from "@/lib/decks/entry-status";
 import { MAX_DECK_ENTRIES } from "@/lib/decks/import-plan";
 import { MAX_ENTRY_QUANTITY } from "@/lib/decks/parse-decklist";
 import { FEATURED_PICKS_MAX } from "@/lib/decks/featured";
-import { DECK_BOARD_VALUES, DUNGEON_BOARD, isDeckBoard, type DeckBoard } from "@/types/deck";
+import { DECK_BOARD_VALUES, DUNGEON_BOARD, PLACEABLE_BOARD_VALUES, isDeckBoard, type DeckBoard } from "@/types/deck";
 
 // ---------------------------------------------------------------------------
 // The deck page's batch writes (TODO DK5.4) as pure data: the payloads the
@@ -48,7 +48,9 @@ export const entryPatchSchema = z
   .object({
     id: entryIdSchema,
     quantity: z.number().int().min(1).max(MAX_ENTRY_QUANTITY).optional(),
-    board: z.enum(DECK_BOARD_VALUES).optional(),
+    // Never the dungeons': only the database's routing puts a line there
+    // (migration 0221) — a client never moves one onto them.
+    board: z.enum(PLACEABLE_BOARD_VALUES).optional(),
   })
   .refine((patch) => patch.quantity !== undefined || patch.board !== undefined, {
     message: "No changes provided.",
@@ -184,6 +186,24 @@ export function restoreStagingKeys(entry: Pick<RemovedEntry, "scryfallId" | "nam
   return entry.scryfallId ? [restoreLineKey({ board, scryfallId: entry.scryfallId, name: entry.name }), byName] : [byName];
 }
 
+/** The boards a line of the deck's DUNGEONS with a printing may land on
+ *  when it is written onto `stage` (TODO 4.86 PR 5): the commit routes it by
+ *  its PRINTING (lib/decks/import-plan.ts importBoardOf, 0221) — onto the
+ *  dungeons when the printing is one, else where it was asked (the
+ *  mainboard, asked the dungeons). Such a line can stand with the dungeons
+ *  for its CARD alone (a card that became a dungeon after it was linked), and
+ *  goes back there when the restore links that card again. Any other line
+ *  lands where it is written. */
+function landingBoards(entry: RemovedEntry, stage: DeckBoard): DeckBoard[] {
+  if (entry.board !== DUNGEON_BOARD || !entry.scryfallId) return [stage];
+  return stage === DUNGEON_BOARD ? [DUNGEON_BOARD, "main"] : [stage, DUNGEON_BOARD];
+}
+
+/** Every key a staged line may land on (landingBoards × restoreStagingKeys). */
+export function stagedLineKeys(line: StagedLine): string[] {
+  return landingBoards(line.entry, line.stage).flatMap((board) => restoreStagingKeys(line.entry, board));
+}
+
 /** True when the entry comes back through the PipGlyph card's own path (a
  *  card alone, no printing) — unless the card was never the line's own (an
  *  import line linked to a card later): that line stays a line. */
@@ -208,11 +228,13 @@ export type StagedLine = { entry: RemovedEntry; stage: DeckBoard };
  * that is free, else the first free of STAGING_BOARDS, and moved to its own
  * board once the commit has made it a NEW row. A line with no free board
  * this round waits for the next (the boards the round used are free again
- * once its rows have moved home). A line of the deck's DUNGEONS stages on
- * the dungeons alone (TODO 4.86 PR 5): written anywhere else the database
- * routes it there all the same (0221), where no staging key would find it —
- * so with the dungeons' key taken it waits, and comes back as "already with
- * the deck's dungeons".
+ * once its rows have moved home). A line of the deck's DUNGEONS (TODO 4.86
+ * PR 5) is staged where every board it may LAND on is free
+ * (landingBoards): with no printing, the dungeons alone; with one, the
+ * dungeons when its printing is a dungeon, else the board it is written
+ * onto — its card, linked again first (settleRestoredRow), takes it back to
+ * the dungeons. With every such key taken it waits, and comes back as
+ * "already with the deck's dungeons".
  */
 export function stageRestoreLines(
   lines: readonly RemovedEntry[],
@@ -223,13 +245,19 @@ export function stageRestoreLines(
   const waiting: RemovedEntry[] = [];
   for (const entry of lines) {
     const boards: readonly DeckBoard[] =
-      entry.board === DUNGEON_BOARD ? [DUNGEON_BOARD] : [entry.board, ...STAGING_BOARDS.filter((board) => board !== entry.board)];
-    const stage = boards.find((board) => restoreStagingKeys(entry, board).every((key) => !taken.has(key)));
+      entry.board !== DUNGEON_BOARD
+        ? [entry.board, ...STAGING_BOARDS.filter((board) => board !== entry.board)]
+        : entry.scryfallId
+          ? // A dungeons' line with a printing lands on the dungeons or on the
+            // board it is written onto (landingBoards): both keys free.
+            [DUNGEON_BOARD, ...STAGING_BOARDS.filter((board) => board !== "main")]
+          : [DUNGEON_BOARD];
+    const stage = boards.find((board) => stagedLineKeys({ entry, stage: board }).every((key) => !taken.has(key)));
     if (!stage) {
       waiting.push(entry);
       continue;
     }
-    for (const key of restoreStagingKeys(entry, stage)) taken.add(key);
+    for (const key of stagedLineKeys({ entry, stage })) taken.add(key);
     staged.push({ entry, stage });
   }
   return { staged, waiting };
@@ -267,11 +295,18 @@ export function newRowOfStagedLine<R extends CommittedRow>(
    *  line's own (the merge path then says so). */
   commitMerged = false,
 ): R | null {
-  const keys = new Set(restoreStagingKeys(line.entry, line.stage));
+  const keys = new Set(stagedLineKeys(line));
+  // A line that lands with the dungeons is one copy there (0221).
   const count = Math.min(line.entry.quantity, MAX_ENTRY_QUANTITY);
   if (commitMerged && count >= MAX_ENTRY_QUANTITY) return null;
   return (
-    fresh.find((row) => !claimed.has(row.id) && keys.has(rowMergeKey(row)) && !row.card_id && row.quantity === count) ?? null
+    fresh.find(
+      (row) =>
+        !claimed.has(row.id) &&
+        keys.has(rowMergeKey(row)) &&
+        !row.card_id &&
+        (row.quantity === count || (row.board === DUNGEON_BOARD && row.quantity === 1)),
+    ) ?? null
   );
 }
 
@@ -287,7 +322,7 @@ export function mergedRowOfStagedLine<R extends CommittedRow>(
   before: readonly R[],
   after: readonly R[],
 ): { row: R; quantity: number | null } | null {
-  const keys = new Set(restoreStagingKeys(line.entry, line.stage));
+  const keys = new Set(stagedLineKeys(line));
   const row = after.find((candidate) => keys.has(rowMergeKey(candidate)));
   if (!row) return null;
   const old = before.find((candidate) => candidate.id === row.id);

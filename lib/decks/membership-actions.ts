@@ -1,5 +1,6 @@
 "use server";
 
+import { dungeonDeckWriteError } from "@/lib/decks/deck-dungeons";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
@@ -301,6 +302,9 @@ export async function changeDeckMembershipAction(payload: unknown): Promise<Deck
         results.push({ cardId, status: "deck_full", error: deckFullMessage(deck.title), ...publishedFlag });
       } else if (error.message.includes("deck_card_not_linkable")) {
         results.push({ cardId, status: "refused", error: NOT_LINKABLE_MESSAGE, ...publishedFlag });
+      } else if (dungeonDeckWriteError(error)) {
+        // 0220's "not in decks" on a database 0221 hasn't reached.
+        results.push({ cardId, status: "refused", error: dungeonDeckWriteError(error)!, ...publishedFlag });
       } else {
         results.push({ cardId, status: "failed", error: error.message, ...publishedFlag });
       }

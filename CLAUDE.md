@@ -1056,14 +1056,37 @@ Rules and gotchas:
   0221; CR 309.2): it joins through every way a card joins (v1's
   `cardCanJoinDeck` is gone) and lands on a board of its own, `dungeon`
   ("Dungeons", `DUNGEON_BOARD`) — the DATABASE decides that on every write
-  (`route_deck_entry_dungeon`: a dungeon card, or with no card a printing
-  whose type line starts with "Dungeon", goes there whatever was asked; a
-  known other card asked there goes to `main`; a MOVE across the line is
-  refused `dungeon_board_only`; one copy, never a cover pick), and a card
-  that becomes (stops being) a dungeon moves its entries in every deck
-  (`cards_move_dungeon_entries`). `lib/decks/deck-dungeons.ts` is the app's
-  mirror (the add box's and the import's board, `importBoardOf`; a link never
-  across the line, `dungeonLinkError`) — never a second rule. A deck is
+  (`route_deck_entry_dungeon`: a dungeon card, or with no card a PRINTING —
+  `scryfall_id` set — whose type line starts with "Dungeon", goes there
+  whatever was asked; a card-brought line's copied type line is never read;
+  a known other card asked there goes to `main`; a MOVE across the line is
+  refused `dungeon_board_only`; one copy, never a cover pick). A card's
+  type change INTO or OUT OF dungeon is REFUSED while a deck of ANOTHER
+  person links it (`cards_guard_dungeon_type_change`,
+  `dungeon_in_others_decks: <n>` → the save's typed `DUNGEON_IN_OTHERS_DECKS`
+  refusal naming how many, `dungeonInOthersDecksMessage`) — never a move in
+  someone else's deck; in the MAKER's own decks the entries move
+  (`cards_move_dungeon_entries`, out of the dungeons onto `main`) and the
+  save says which (`UpdateCardSuccess.dungeonDeckMoves` → one toast,
+  `dungeonDeckMovesMessage`). A card that crossed while on two boards of one
+  deck leaves two dungeon lines (never merged by a trigger: that would write
+  remove history); they count nothing and are listed once — the owner
+  removes one. `lib/decks/deck-dungeons.ts` is the app's mirror (the add
+  box's and the import's board, `importBoardOf`; a link never across the
+  line, `dungeonLinkError`; 0220's `dungeon_not_in_decks` and 0221's
+  `dungeon_board_only` in words, `dungeonDeckWriteError`) — never a second
+  rule. The owner's writes leave a dungeon line out BEFORE the write and
+  name it (`updateDeckEntriesAction`'s `kept` / `note`, a version restore's
+  `plan.kept`, the cover picks; a client may never ask for the dungeons'
+  board — the schemas take `PLACEABLE_BOARD_VALUES`), so one dungeon never
+  fails a batch. An undo of a dungeons' line is staged where the commit
+  routes its printing and links its card FIRST (`stagedLineKeys`, the
+  database then routes it). Customize on a dungeons' line is offered only
+  where its printing IMPORTS as a dungeon (`entryCustomizable`: the owner's
+  page marks such lines, `markDungeonCustomize`; Bulk Customize skips any
+  other in words before a charge, `dungeonCustomizeRefusal`). A dungeon's
+  own Scryfall parts are its fellow dungeons, never dungeons it ventures
+  into (`isDungeonSource`). A deck is
   counted through `countsInDeck(board)` (`types/deck.ts`: not the maybeboard,
   not the dungeons — `card_count`, analytics, charts, the format check, the
   cover, the fan, status counts, the text decklists), never `!== "maybe"`; a

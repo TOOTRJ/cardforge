@@ -63,7 +63,7 @@ vi.mock("@/lib/cards/actions", () => ({
 
 import { changeDeckMembershipAction } from "@/lib/decks/membership-actions";
 import { linkDeckCardAction } from "@/lib/decks/card-actions";
-import { DUNGEON_BOARD_ONLY_MESSAGE } from "@/lib/decks/deck-dungeons";
+import { DUNGEON_BOARD_ONLY_MESSAGE, DUNGEON_NOT_IN_DECKS_MESSAGE } from "@/lib/decks/deck-dungeons";
 
 const inArg = (calls: ChainCall[], column: string) =>
   (calls.find((c) => c.method === "in" && c.args[0] === column)?.args[1] ?? []) as string[];
@@ -160,6 +160,16 @@ describe("changeDeckMembershipAction — a dungeon", () => {
     expect(state.rpcCards).toEqual([id(1), id(2)]);
   });
 
+  // Fix round 1 (F8): a database 0221 hasn't reached still runs 0220's
+  // guard — its refusal reads in words, never the database's.
+  it("0220's refusal on a database 0221 hasn't reached: refused in words", async () => {
+    state.cards = [card(1, "public", DUNGEON)];
+    state.rpcError = { message: "dungeon_not_in_decks: a dungeon can't be added to a deck yet" };
+    const result = await changeDeckMembershipAction({ deckId: DECK, add: [id(1)] });
+    if (!result.ok) throw new Error(result.error);
+    expect(result.results).toEqual([{ cardId: id(1), status: "refused", error: DUNGEON_NOT_IN_DECKS_MESSAGE }]);
+  });
+
   it("a private one is offered and made public on the way, as any card", async () => {
     state.cards = [card(1, "private", DUNGEON)];
     const result = await changeDeckMembershipAction({ deckId: DECK, add: [id(1)], publish: [id(1)] });
@@ -193,6 +203,14 @@ describe("linkDeckCardAction — across the dungeons' line", () => {
     const result = await linkDeckCardAction(ENTRY, id(1));
     expect(result).toEqual({ ok: false, error: "Only a dungeon can stand in for one of the deck's dungeons." });
     expect(state.linked).toEqual([]);
+  });
+
+  it("reads 0220's refusal in words too (F8)", async () => {
+    state.cards = [card(1, "public", DUNGEON)];
+    state.entryBoard = "dungeon";
+    state.failLink = true;
+    state.linkError = "dungeon_not_in_decks: a dungeon can't be added to a deck yet";
+    expect(await linkDeckCardAction(ENTRY, id(1))).toEqual({ ok: false, error: DUNGEON_NOT_IN_DECKS_MESSAGE });
   });
 
   it("reads the database's refusal of a move across the line in words", async () => {

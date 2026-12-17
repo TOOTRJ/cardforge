@@ -1,20 +1,36 @@
 import { describe, expect, it } from "vitest";
 import {
   DUNGEON_BOARD_ONLY_MESSAGE,
+  DUNGEON_ENTRY_NOTE,
+  DUNGEON_IN_DECK_MESSAGE,
+  DUNGEON_NOT_IN_DECKS_MESSAGE,
   dungeonAlreadyMessage,
+  dungeonDeckMovesMessage,
+  dungeonDeckWriteError,
+  dungeonEntriesKeptMessage,
+  dungeonIdsAmong,
+  dungeonInOthersDecksCount,
+  dungeonInOthersDecksMessage,
   dungeonLinkError,
+  dungeonRestoreBoardNote,
+  dungeonsLeftAloneNote,
+  dungeonsLeftOutLine,
   entryDungeonFacts,
   isDungeonBoardOnlyError,
   isDungeonCard,
   isDungeonEntry,
+  isDungeonNotInDecksError,
   routedBoard,
 } from "@/lib/decks/deck-dungeons";
+import { DUNGEON_CUSTOMIZE_SKIP, dungeonCustomizeRefusal, importLandsAsDungeon } from "@/lib/decks/dungeon-customize";
+import { entryCustomizable, entryEditTarget } from "@/lib/decks/return-to";
+import lostMine from "./fixtures/lost-mine-of-phandelver.scryfall.json";
 import { importBoardOf, planImportEntries, type ImportCommitLine } from "@/lib/decks/import-plan";
 import { parseDecklist } from "@/lib/decks/parse-decklist";
 import { movePatches, moveTargets, stepPatches } from "@/lib/decks/entry-ops";
 import { deckRowsOf, deckStatusCountsOf, groupDeckRows, nextUnchangedImport, type ViewItem } from "@/lib/decks/deck-view";
-import { collectDeckTokens, realTokenSourceIds, type TokenSourceItem } from "@/lib/decks/deck-tokens";
-import { restoreStagingKeys, stageRestoreLines } from "@/lib/decks/entry-batch";
+import { collectDeckTokens, realTokenSourceIds, tokenPartsOf, type ScryfallPart, type TokenSourceItem } from "@/lib/decks/deck-tokens";
+import { newRowOfStagedLine, restoreStagingKeys, stagedLineKeys, stageRestoreLines } from "@/lib/decks/entry-batch";
 import { inDeckCountForCard, inDeckLabel } from "@/lib/decks/add-search";
 import { DECK_BOARD_LABELS, PLACEABLE_BOARD_VALUES, type DeckBoard } from "@/types/deck";
 
@@ -29,10 +45,15 @@ describe("the rule's mirror (lib/decks/deck-dungeons.ts)", () => {
   it("what an entry IS: its card decides, else its printing's type line, else unknown", () => {
     expect(entryDungeonFacts({ card: { card_type: "dungeon" } })).toBe(true);
     expect(entryDungeonFacts({ card: { card_type: "creature" }, typeLine: "Dungeon" })).toBe(false);
-    expect(entryDungeonFacts({ typeLine: "Dungeon — Undercity // Card" })).toBe(true);
-    expect(entryDungeonFacts({ typeLine: "Instant" })).toBe(false);
-    expect(entryDungeonFacts({ typeLine: "  " })).toBeNull();
+    expect(entryDungeonFacts({ scryfallId: "sf-1", typeLine: "Dungeon — Undercity // Card" })).toBe(true);
+    expect(entryDungeonFacts({ scryfallId: "sf-1", typeLine: "Instant" })).toBe(false);
+    expect(entryDungeonFacts({ scryfallId: "sf-1", typeLine: "  " })).toBeNull();
     expect(entryDungeonFacts({})).toBeNull();
+    // Fix round 1 (F2, 0221's route trigger): a type line with NO printing
+    // is a card-brought entry's copy of its card's line as it was added —
+    // never read (the card that became a dungeon later never updated it).
+    expect(entryDungeonFacts({ typeLine: "Dungeon" })).toBeNull();
+    expect(entryDungeonFacts({ typeLine: "Creature — Golem" })).toBeNull();
     // A card id with no card read (a deleted card's line): unknown.
     expect(entryDungeonFacts({ cardId: "c1", typeLine: "Instant" })).toBeNull();
     expect(isDungeonCard({ card_type: "dungeon" })).toBe(true);
@@ -118,6 +139,19 @@ describe("the owner's edits never move a dungeon, nor step it", () => {
     expect(PLACEABLE_BOARD_VALUES).not.toContain("dungeon");
   });
 
+  it("a selection's move or step says which dungeons it left alone (the row menu's words)", () => {
+    const named = [
+      { entry: { id: "d", board: "dungeon" }, name: "Tomb of Annihilation" },
+      { entry: { id: "e", board: "dungeon" }, name: "Lost Mine" },
+      { entry: { id: "a", board: "main" }, name: "Bolt" },
+    ];
+    expect(dungeonIdsAmong(named, ["d", "a"])).toEqual(["d"]);
+    expect(dungeonIdsAmong(named, ["a"])).toEqual([]);
+    expect(dungeonsLeftAloneNote([])).toBeNull();
+    expect(dungeonsLeftAloneNote(["Tomb of Annihilation"])).toBe(`Tomb of Annihilation: ${DUNGEON_ENTRY_NOTE}`);
+    expect(dungeonsLeftAloneNote(["Tomb of Annihilation", "Lost Mine"])).toBe(`Tomb of Annihilation and Lost Mine: ${DUNGEON_ENTRY_NOTE}`);
+  });
+
   it("an undo stages a dungeon's line on the dungeons alone — and waits while the dungeons hold it", () => {
     const removed = { id: "d", board: "dungeon" as const, quantity: 1, name: "Tomb of Annihilation", cardId: null, scryfallId: "sf-tomb", source: "import" };
     const free = stageRestoreLines([removed], new Set());
@@ -125,6 +159,144 @@ describe("the owner's edits never move a dungeon, nor step it", () => {
     const keyTaken = stageRestoreLines([removed], new Set(restoreStagingKeys(removed, "dungeon")));
     expect(keyTaken.staged).toEqual([]);
     expect(keyTaken.waiting).toEqual([removed]);
+  });
+});
+
+// Fix round 1 (F4): a line of the dungeons whose PRINTING is no dungeon —
+// its card became one after the line was linked. The commit routes a line by
+// its printing (importBoardOf: onto the mainboard), so the restore must find
+// its row there, link the card first (the database then routes the line to
+// the dungeons), and only then move what is left.
+describe("an undo of a dungeons' line whose printing is no dungeon", () => {
+  const removed = {
+    id: "e-golem",
+    board: "dungeon" as const,
+    quantity: 1,
+    name: "Clockwork Golem",
+    cardId: "c-golem",
+    scryfallId: "sf-golem",
+    source: "import",
+  };
+  const fresh = (board: string, over: Record<string, unknown> = {}) => ({
+    id: "new-row",
+    board,
+    quantity: 1,
+    name: "Clockwork Golem",
+    scryfall_id: "sf-golem",
+    card_id: null,
+    ...over,
+  });
+
+  it("is staged where both boards it may land on are free, and found on the mainboard the commit routes it to", () => {
+    const { staged, waiting } = stageRestoreLines([removed], new Set());
+    expect(waiting).toEqual([]);
+    expect(staged.map((line) => line.stage)).toEqual(["dungeon"]);
+    expect(stagedLineKeys(staged[0]!).sort()).toEqual(
+      [...restoreStagingKeys(removed, "dungeon"), ...restoreStagingKeys(removed, "main")].sort(),
+    );
+    // The commit asked "dungeon" for a printing that is no dungeon: main.
+    expect(importBoardOf({ board: "dungeon", quantity: 1, name: removed.name, resolved: { scryfall_id: "sf-golem", type_line: "Artifact Creature — Golem" } } as ImportCommitLine)).toBe("main");
+    expect(newRowOfStagedLine(staged[0]!, [fresh("main")], new Set())?.id).toBe("new-row");
+    expect(newRowOfStagedLine(staged[0]!, [fresh("dungeon")], new Set())?.id).toBe("new-row");
+    // Never a board it can't land on.
+    expect(newRowOfStagedLine(staged[0]!, [fresh("side")], new Set())).toBeNull();
+  });
+
+  it("with the mainboard's key taken, goes to another free board — never onto a row the deck holds", () => {
+    const { staged } = stageRestoreLines([removed], new Set(restoreStagingKeys(removed, "main")));
+    expect(staged.map((line) => line.stage)).toEqual(["maybe"]);
+    expect(newRowOfStagedLine(staged[0]!, [fresh("maybe")], new Set())?.id).toBe("new-row");
+    // A row another line of the round claimed is never taken for it.
+    expect(newRowOfStagedLine(staged[0]!, [fresh("maybe")], new Set(["new-row"]))).toBeNull();
+  });
+
+  it("an ordinary line still stages where it was", () => {
+    const side = { ...removed, board: "side" as const };
+    expect(stagedLineKeys(stageRestoreLines([side], new Set()).staged[0]!)).toEqual(restoreStagingKeys(side, "side"));
+  });
+});
+
+describe("the dungeons' words (fix round 1)", () => {
+  it("a card crossing the line while other people's decks hold it (F1)", () => {
+    expect(dungeonInOthersDecksCount({ message: "dungeon_in_others_decks: 3 — this card is in other people's decks" })).toBe(3);
+    expect(dungeonInOthersDecksCount({ message: "dungeon_board_only: …" })).toBeNull();
+    expect(dungeonInOthersDecksCount(null)).toBeNull();
+    expect(dungeonInOthersDecksMessage(1, true)).toMatch(/^This card is in 1 deck of another person, so it can't become a dungeon/);
+    expect(dungeonInOthersDecksMessage(2, false)).toMatch(/^This card is in 2 decks of other people, so it can't stop being a dungeon/);
+  });
+
+  it("the maker's own decks that moved (F1)", () => {
+    expect(dungeonDeckMovesMessage({ direction: "in", decks: [] })).toBeNull();
+    expect(dungeonDeckMovesMessage({ direction: "in", decks: [{ title: "Goblins", slug: "goblins" }] })).toBe(
+      "Now a dungeon: it moved to the dungeons of “Goblins” — listed once, never counted.",
+    );
+    const many = ["A", "B", "C", "D", "E"].map((title) => ({ title, slug: title.toLowerCase() }));
+    expect(dungeonDeckMovesMessage({ direction: "out", decks: many })).toMatch(/main deck of “A”, “B” and 3 more decks/);
+    expect(dungeonDeckMovesMessage({ direction: "out", decks: null })).toMatch(/main deck of your decks \(a dungeon has no other board to go back to\)/);
+  });
+
+  it("0220's refusal, on a database 0221 hasn't reached (F8)", () => {
+    const error = { message: "dungeon_not_in_decks: a dungeon can't be added to a deck yet" };
+    expect(isDungeonNotInDecksError(error)).toBe(true);
+    expect(dungeonDeckWriteError(error)).toBe(DUNGEON_NOT_IN_DECKS_MESSAGE);
+    expect(dungeonDeckWriteError({ message: "dungeon_board_only: x" })).toBe(DUNGEON_BOARD_ONLY_MESSAGE);
+    expect(dungeonDeckWriteError({ message: "deck_entry_limit" })).toBeNull();
+    for (const words of [DUNGEON_NOT_IN_DECKS_MESSAGE, DUNGEON_IN_DECK_MESSAGE]) expect(words).not.toMatch(/dungeon_not_in_decks/);
+  });
+
+  it("lines kept as they are, and a restore across the line (F3 / F4 / F5)", () => {
+    expect(dungeonEntriesKeptMessage(["Tomb of Annihilation"])).toBe(
+      "Tomb of Annihilation is with the deck's dungeons: one copy each, never moved, never counted — left as it is.",
+    );
+    expect(dungeonEntriesKeptMessage(["A", "B"])).toMatch(/^A and B are with the deck's dungeons: .* left as they are\.$/);
+    expect(dungeonRestoreBoardNote("Old Map", "dungeon", "Main deck")).toBe("Old Map came back on the Main deck: it is no longer a dungeon.");
+    expect(dungeonRestoreBoardNote("Clockwork Golem", "side", "Dungeons")).toBe("Clockwork Golem came back with the deck's dungeons: it is a dungeon now.");
+  });
+
+  it("the play exports' line, one or many (nit 4)", () => {
+    expect(dungeonsLeftOutLine(1)).toBe("1 dungeon stays out of this export.");
+    expect(dungeonsLeftOutLine(2)).toBe("2 dungeons stay out of this export.");
+    expect(dungeonsLeftOutLine(12)).toBe("12 dungeons stay out of this export.");
+  });
+});
+
+// Fix round 1 (SF2): Customize on a line of the deck's dungeons only where the
+// card it starts — the printing's import, mapped and finalized — IS a
+// dungeon. Written against main's mapper: it starts offering the day the
+// importer maps dungeons (TODO 4.86 PR 3).
+describe("Customize on one of the deck's dungeons", () => {
+  const dungeonLine = (over: Record<string, unknown> = {}) => ({
+    entry: { id: "e-tomb", board: "dungeon", scryfall_id: "sf-tomb", card_id: null, ...over },
+    card: null,
+  });
+
+  it("the planned import decides: a dungeon may go ahead, anything else is skipped in words", () => {
+    expect(importLandsAsDungeon({ card_type: "dungeon" })).toBe(true);
+    expect(importLandsAsDungeon({ card_type: "enchantment" })).toBe(false);
+    expect(importLandsAsDungeon({})).toBe(false);
+    expect(dungeonCustomizeRefusal("dungeon", { card_type: "dungeon" })).toBeNull();
+    expect(dungeonCustomizeRefusal("dungeon", { card_type: "enchantment" })).toBe(DUNGEON_CUSTOMIZE_SKIP);
+    expect(dungeonCustomizeRefusal("dungeon", {})).toBe(DUNGEON_CUSTOMIZE_SKIP);
+    // Any other board: as before.
+    expect(dungeonCustomizeRefusal("main", { card_type: "enchantment" })).toBeNull();
+    expect(dungeonCustomizeRefusal(undefined, {})).toBeNull();
+  });
+
+  it("the entry's Edit: offered only where the owner's page marked it (mapper says dungeon), else none", () => {
+    // Mapper says not a dungeon (no mark): no Customize, no "Make your own version".
+    expect(entryCustomizable(dungeonLine())).toBe(false);
+    expect(entryEditTarget(dungeonLine(), "ness")).toBeNull();
+    expect(entryEditTarget(dungeonLine({ scryfall_id: null }), "ness")).toBeNull();
+    // Mapper says dungeon (the page's mark): Customize, as any printing.
+    const marked = { ...dungeonLine(), dungeonCustomize: true as const };
+    expect(entryCustomizable(marked)).toBe(true);
+    expect(entryEditTarget(marked, "ness")?.label).toBe("Customize");
+    // A mark never makes a line with no printing customizable.
+    expect(entryCustomizable({ ...dungeonLine({ scryfall_id: null }), dungeonCustomize: true as const })).toBe(false);
+    // A dungeon card of the owner's own: its editor, as ever.
+    expect(entryEditTarget({ entry: { id: "e", board: "dungeon", scryfall_id: null, card_id: "c" }, card: { id: "c", slug: "vault" } }, "ness")?.label).toBe("Edit card");
+    // Every other board: unchanged.
+    expect(entryEditTarget({ entry: { id: "e", board: "main", scryfall_id: "sf", card_id: null }, card: null }, "ness")?.label).toBe("Customize");
   });
 });
 
@@ -222,5 +394,58 @@ describe("Tokens & emblems lists the deck's dungeons", () => {
 
   it("a dungeon on the maybeboard is neither listed nor making anything", () => {
     expect(collectDeckTokens([listed({ board: "maybe" })], {})).toEqual([]);
+  });
+
+  // Fix round 1 (SF1): Scryfall files Lost Mine of Phandelver's fellow
+  // dungeons (Tomb of Annihilation, Dungeon of the Mad Mage) as its
+  // "combo_piece"s — read as dungeons it ventures into, the list said
+  // "Ventured into by Lost Mine of Phandelver". A dungeon's own helper and
+  // dungeon parts are left out; its tokens kept. The real all_parts.
+  it("a real dungeon ventures into nothing: its Goblin and Treasure listed, its fellow dungeons not (real all_parts)", () => {
+    const scryfall = lostMine as unknown as { id: string; name: string; all_parts: ScryfallPart[] };
+    const parts = { [scryfall.id]: tokenPartsOf(scryfall) };
+    // What Scryfall's shape gives: the two tokens and the three dungeons
+    // (Lost Mine itself is left out by its id).
+    expect(parts[scryfall.id]!.map((part) => [part.kind, part.name])).toEqual([
+      ["helper", "Dungeon of the Mad Mage"],
+      ["token", "Treasure"],
+      ["token", "Goblin"],
+      ["helper", "Tomb of Annihilation"],
+    ]);
+    const tokens = collectDeckTokens([listed({ name: scryfall.name, scryfall_id: scryfall.id })], parts);
+    expect(tokens.map((t) => [t.kind, t.name, t.makers])).toEqual([
+      ["token", "Goblin", [scryfall.name]],
+      ["token", "Treasure", [scryfall.name]],
+      ["dungeon", "Lost Mine of Phandelver", []],
+    ]);
+    // A printing whose type line says Dungeon reads the same off the
+    // dungeons' board (any board a line of it could stand on).
+    const onMain = collectDeckTokens([listed({ board: "side", name: scryfall.name, scryfall_id: scryfall.id })], parts);
+    expect(onMain.map((t) => t.name)).toEqual(["Goblin", "Treasure"]);
+    // A card that ventures still lists the dungeons it names.
+    const acererakParts = { "bbbbbbbb-0000-4000-8000-000000000002": parts[scryfall.id]!.filter((part) => part.kind === "helper") };
+    const ventured = collectDeckTokens(
+      [{ entry: { board: "main", name: "Acererak the Archlich", scryfall_id: "bbbbbbbb-0000-4000-8000-000000000002", quantity: 1, type_line: "Legendary Creature — Zombie Wizard" }, card: null }],
+      acererakParts,
+    );
+    expect(ventured.map((t) => [t.kind, t.name])).toEqual([
+      ["dungeon", "Dungeon of the Mad Mage"],
+      ["dungeon", "Tomb of Annihilation"],
+    ]);
+  });
+
+  // Fix round 1 (nit 2): a visitor reads two private dungeons as two
+  // "Private card" lines — two dungeons, never one merged by the mask.
+  it("two masked dungeons stay two lines (keyed by their entries)", () => {
+    const masked = (entryId: string) => ({
+      entry: { id: entryId, board: "dungeon", name: "Private card", scryfall_id: null, quantity: 1, type_line: null },
+      card: null,
+    });
+    const tokens = collectDeckTokens([masked("e-1"), masked("e-2")], {});
+    expect(tokens.map((t) => [t.kind, t.name, t.inDeck])).toEqual([
+      ["dungeon", "Private card", true],
+      ["dungeon", "Private card", true],
+    ]);
+    expect(new Set(tokens.map((t) => t.key)).size).toBe(2);
   });
 });

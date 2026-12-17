@@ -6579,9 +6579,12 @@ row's tone; the walkthrough sets `frame_style.dungeonTone` from its key.
 layout frames included (the emblem's rule, `frameKindGateError`); both card
 actions check the rooms' rules and caps on a new or changed text
 (`dungeonTextError`, a `rules_text` field error; an untouched edit is never
-asked); a card in decks may become a dungeon — the database moves its
-entries onto each deck's dungeons (0221's `cards_move_dungeon_entries`;
-v1's refusal is gone); Re-art never paints one.
+asked); a card in its MAKER's own decks may become (or stop being) a
+dungeon — the database moves those entries (onto the dungeons, or out onto
+`main`; 0221's `cards_move_dungeon_entries`) and the save names the decks
+that moved — but the change is REFUSED while a deck of ANOTHER person links
+the card (`cards_guard_dungeon_type_change`, a typed refusal naming how many
+decks: nothing moves in someone else's deck); Re-art never paints one.
 
 **The title** is white Beleren small caps (capitals 86 px, lower-case at
 0.77: CLB #20's 61 / 47 px) centred in the pill; no type line, cost, set
@@ -6595,9 +6598,16 @@ migration 0221; CR 309.2): v1 kept a dungeon out of decks (0220's
 guards and gives the deck's dungeons a board of their own, `dungeon`, which
 the database decides on every write (`route_deck_entry_dungeon`: one copy,
 never a cover pick, never counted in `card_count`; a move across the line
-refused `dungeon_board_only`). The deck page lists them in "Tokens &
-emblems" and in a "Dungeons" group after the maybeboard; every deck count
-reads `countsInDeck` (`types/deck.ts`). CLAUDE.md "Dungeons".
+refused `dungeon_board_only`; with no card, only a PRINTING's type line
+routes a line). The deck page lists them in "Tokens & emblems" (a dungeon's
+own Scryfall parts — its fellow dungeons — are never "ventured into") and
+in a "Dungeons" group after the maybeboard; every deck count reads
+`countsInDeck` (`types/deck.ts`). The owner's writes leave a dungeon line
+out before the write and name it; Customize on one is offered only where
+its printing imports as a dungeon. Two dungeon lines of one card (it
+crossed while on two boards) stay two lines — never merged by a trigger,
+which would write remove history — counted nowhere, listed once. CLAUDE.md
+"Dungeons".
 **Imports** are PR 3; the Undercity entry line
 and one-line rooms PR 4. An addition: a new template, no stored card — no
 layout bump, no sweep.

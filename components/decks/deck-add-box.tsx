@@ -311,7 +311,7 @@ export function DeckAddBox({ className }: { className?: string }) {
       inDeck: inDeckLabel(inDeckCountForName(entries, card.name)),
       pick: { kind: "printing", scryfallId: card.id, name: card.name },
       preview: (to) => ({
-        entry: pendingEntry(deck.id, routedBoard(to, entryDungeonFacts({ typeLine: card.type_line })), {
+        entry: pendingEntry(deck.id, routedBoard(to, entryDungeonFacts({ scryfallId: card.id, typeLine: card.type_line })), {
           name: card.name,
           scryfall_id: card.id,
           type_line: card.type_line,

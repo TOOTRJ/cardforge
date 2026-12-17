@@ -997,7 +997,9 @@ export async function loadOwnedDeckContext(
       title: data.title,
       description: data.description,
       hasCommander: items.some((item) => item.entry.board === "commander"),
-      cards: items.map((item) => ({
+      // The deck's dungeons are no cards of the deck (TODO 4.86 PR 5: never
+      // counted, never in its brief).
+      cards: items.filter((item) => item.entry.board !== "dungeon").map((item) => ({
         name: item.card?.title ?? item.entry.name,
         type_line:
           item.entry.type_line ??
