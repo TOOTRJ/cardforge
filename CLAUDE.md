@@ -1065,8 +1065,12 @@ Rules and gotchas:
   the map is read once from the typed text. The stone floor is the card's
   picture (`frontHasPicture`, `lib/cards/card-picture.ts`): a floor-only
   dungeon may be public. A frame row's key is its tone in the compare tool,
-  sign-off and walkthrough (`withDungeonRowTone`). `docs/FRAMES.md` "The
-  dungeon card".
+  sign-off and walkthrough (`withDungeonRowTone`). An import (PR 3) lands
+  on `dungeon/2015` — exact only once the PRINTING's stone is verified
+  (`printed_dungeon_tone`: Lost Mine Stone, Mad Mage Slate, Tomb Moss,
+  Undercity Amethyst), no picture, Undercity's dungeon face alone without
+  its entry line, Baldur's Gate Wilderness unsupported (its paths are only
+  printed). `docs/FRAMES.md` "The dungeon card".
 - Art windows (TODO 7.6, layout v35): every art slot covers its master's
   see-through window with 0.05 % to spare and every translucent part the art
   shows through (`lib/frames/art-window.ts`; CI checks every template ×

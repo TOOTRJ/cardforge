@@ -197,6 +197,13 @@ export type PrintingFacts = {
    *  `roomAsBefore`: ScryfallImportPatch.printed_room_fallback), so a Room
    *  short of the frame imports exactly as before it. */
   roomBeforeFrame?: true;
+  /** A DUNGEON printing's Oracle text as its import stores it (TODO 4.86
+   *  PR 3, the mapper's dungeonRoomsOfOracle): `entryLine` — a line ahead
+   *  of its rooms the import leaves out (Undercity's "You can't enter this
+   *  dungeon unless…", PR 4's band); `drawable` — the rooms make a map the
+   *  card draws (the save's dungeonTextError); absent with no Oracle text
+   *  to judge. Absent on any other card. */
+  dungeon?: { entryLine: boolean; drawable?: boolean };
 };
 
 // ---------------------------------------------------------------------------
@@ -770,6 +777,12 @@ type Match = {
   subtypesAny?: readonly string[];
   /** A Room read as before its frame (PrintingFacts.roomBeforeFrame). */
   roomBeforeFrame?: true;
+  /** A dungeon printing whose Oracle text opens with an entry line
+   *  (PrintingFacts.dungeon.entryLine) — or, `false`, doesn't. */
+  dungeonEntryLine?: boolean;
+  /** A dungeon printing whose Oracle rooms make a map the card draws
+   *  (PrintingFacts.dungeon.drawable) — or, `false`, don't. */
+  dungeonDrawable?: boolean;
   /** Scryfall's `keywords` holds one of these ("Station"), whatever the
    *  case. */
   keywordsAny?: readonly string[];
@@ -1082,6 +1095,8 @@ function matches(match: Match, ctx: Ctx): boolean {
   if (match.typeWordsAny && !match.typeWordsAny.some((t) => facts.cardTypes.has(t))) return false;
   if (match.subtypesAny && !match.subtypesAny.some((s) => facts.subtypes.includes(s))) return false;
   if (match.roomBeforeFrame && !facts.roomBeforeFrame) return false;
+  if (match.dungeonEntryLine !== undefined && (facts.dungeon?.entryLine ?? false) !== match.dungeonEntryLine) return false;
+  if (match.dungeonDrawable !== undefined && (!facts.dungeon || facts.dungeon.drawable !== match.dungeonDrawable)) return false;
   if (match.keywordsAny) {
     const keywords = lower(card.keywords);
     if (!match.keywordsAny.some((keyword) => keywords.has(keyword.toLowerCase()))) return false;
@@ -2725,6 +2740,65 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     outcome: {
       status: "nearest",
       template: "emblem",
+      reason: "Scryfall reports a frame PipGlyph doesn't know",
+    },
+  },
+
+  // --- 4.86: dungeons (type line "Dungeon", the dungeon kind) -------------
+  // Five dungeons are printed (Scryfall `t:dungeon`, 2026-12-15), all on the
+  // 2015 frame, black-bordered: AFR's three (TAFR #20–22, their oversized
+  // twins OAFR #20–22 — the same design bigger), Undercity (TCLB #20, OCLB
+  // #20: `double_faced_token`, the Initiative's reminder card on its back —
+  // the import takes the dungeon alone) and Baldur's Gate Wilderness (TCLB
+  // #0). Each lands on the one dungeon frame in its printing's stone
+  // (`printed_dungeon_tone`: stone `c`, slate `u`, moss `g`, amethyst `b`),
+  // verified per tone like a colour (finalizeImportMatch — never exact
+  // before its tick). Its rooms are Oracle's text (the mapper's
+  // dungeonRoomsOfOracle).
+  // Baldur's Gate Wilderness — an oversized event card with nineteen rooms —
+  // has no "Leads to" in Oracle: its paths are only printed, so its rooms
+  // make no map the card draws (the save's check refuses them). It imports
+  // on the dungeon kind as every dungeon does, the request log counting it.
+  {
+    key: "dungeon/unmapped",
+    exactLabel: "Oversized event dungeon",
+    match: { kinds: ["dungeon"], dungeonDrawable: false },
+    outcome: {
+      status: "unsupported",
+      template: "dungeon",
+      reason:
+        "this dungeon's paths are only printed on the card — its Oracle text doesn't say which room leads where (an oversized event card), so PipGlyph can't draw its map",
+    },
+  },
+  // Undercity: its Oracle text opens with the entry line ("You can't enter
+  // this dungeon unless you 'venture into Undercity.'"), printed in a band
+  // above the map — PR 4's. Its rooms import without it.
+  {
+    key: "dungeon/entry-line",
+    exactLabel: "Dungeon with an entry line",
+    match: { kinds: ["dungeon"], frames: ["2015"], dungeonEntryLine: true },
+    outcome: {
+      status: "nearest",
+      template: "dungeon",
+      reason: "PipGlyph doesn't draw a dungeon's entry line yet — its rooms import without it",
+      blockedBy: "4.86",
+    },
+  },
+  // The AFR dungeons (TAFR / OAFR #20–22): the frame itself, exact once
+  // the printing's stone is verified.
+  {
+    key: "dungeon/2015",
+    exactLabel: "Dungeon frame",
+    match: { kinds: ["dungeon"], frames: ["2015"] },
+    outcome: { status: "exact", template: "dungeon" },
+  },
+  {
+    key: "dungeon/other",
+    exactLabel: ({ frame }) => (frame ? `${frame} frame dungeon` : "Dungeon"),
+    match: { kinds: ["dungeon"] },
+    outcome: {
+      status: "nearest",
+      template: "dungeon",
       reason: "Scryfall reports a frame PipGlyph doesn't know",
     },
   },
@@ -5552,10 +5626,9 @@ function gapDrawnOnOwnFrame(rule: Rule, key: GapKey, on: FrameTemplate, border: 
  *  still drops a printing's walker face (droppedFaceOf's `walker-face`) and
  *  lands a walker front where it always has, until the walker import, TODO
  *  5.13e, gives it its signature. (The modal walker bodies, TODO 5.13c, the
- *  same: the back as every back body, the front until 5.13e.) The DUNGEON
- *  (TODO 4.86) until its import, PR 3: today a dungeon printing has no card
- *  type the mapper keeps (TYPE_WORD_TO_CARD_TYPE) and stays `unsupported`. */
-export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "m15pwdfcfront", "m15pwmdfcfront", "m15pwmdfcback", "dungeon"];
+ *  same: the back as every back body, the front until 5.13e.) (The DUNGEON,
+ *  TODO 4.86, left the list with its import, PR 3: `dungeon/2015`.) */
+export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "m15pwdfcfront", "m15pwmdfcfront", "m15pwmdfcback"];
 
 /** Signatures whose edge-to-edge frame is ANOTHER design than the
  *  printing's own (2026-11-30): the borderless textless basics, nearest the

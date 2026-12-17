@@ -210,6 +210,7 @@ import type { PrintingPrefill } from "@/lib/tools/bulk-customize/model";
 import { recordCollectionCustomizedAction } from "@/lib/tools/bulk-customize/record-actions";
 import {
   droppedFaceNotice,
+  importTakesArt,
   undrawableSymbolsNotice,
   printingTreatmentNotice,
   printingTreatmentOffer,
@@ -245,6 +246,7 @@ import {
 import {
   basicOnlyFrameFallback,
   describeFrame,
+  frameColorWordOn,
   importFrameColorKey,
   type ImportFrameColors,
   resolveImportFrame,
@@ -488,13 +490,13 @@ import type { CardCapacity } from "@/lib/billing/capacity-copy";
 import { creatorLanguageFields, NO_STRONG_LANGUAGE, strongLanguageChoices } from "@/lib/creator/strong-language";
 import { isModerationLocked, moderationLockedSavedMessage } from "@/lib/moderation/lock";
 import { strongLanguageSavedMessage } from "@/lib/moderation/profanity";
-import { EXACT_COPY_SAVE_REASON, EXACT_COPY_UNLISTED_MESSAGE } from "@/lib/cards/exact-copy";
+import { EXACT_COPY_DUNGEON_SAVE_REASON, EXACT_COPY_SAVE_REASON, EXACT_COPY_UNLISTED_MESSAGE } from "@/lib/cards/exact-copy";
 import { ExactCopyNotice } from "@/components/creator/exact-copy-notice";
 import { cardCanJoinDeck } from "@/lib/decks/deck-joinable";
 import { frontHasPicture } from "@/lib/cards/card-picture";
 import { dungeonRowTone, isDungeonFrame } from "@/lib/cards/dungeon-row";
 import { activeDungeonDraft, createDungeonDraftStore, dungeonErrorField, dungeonTextTypeset, type DungeonDraftStore } from "@/lib/creator/dungeon-rooms";
-import { DUNGEON_TONE_LABELS, dungeonToneForKey } from "@/lib/cards/dungeon";
+import { DEFAULT_DUNGEON_TONE, DUNGEON_TONE_LABELS, dungeonToneForKey, dungeonToneOf } from "@/lib/cards/dungeon";
 import { dungeonMasterKey } from "@/lib/cards/frame-color-key";
 import {
   isFramePreviewSave,
@@ -1892,7 +1894,10 @@ export function CardCreatorForm({
             ? "Change something — the name, art, text or numbers — to make this remix your own."
             : "Change something to enable Save."
           : importIsUnchanged
-            ? EXACT_COPY_SAVE_REASON
+            ? // (A dungeon joins no deck — TODO 4.86, Q9: no deck is offered.)
+              cardCanJoinDeck({ card_type: watched.card_type })
+              ? EXACT_COPY_SAVE_REASON
+              : EXACT_COPY_DUNGEON_SAVE_REASON
             : null;
   const statVis = statVisibility(
     watched.card_type,
@@ -4293,6 +4298,18 @@ export function CardCreatorForm({
       (patch.card_type
         ? kindFromCard(patch.card_type as CardType, undefined)
         : null);
+    // A dungeon's stone follows the printing (TODO 4.86 PR 3, owner Q5),
+    // set BEFORE the kind change: it judges the dungeon frame in that tone —
+    // and, where the tone isn't published, moves to one that is and says
+    // so. Any other import of a new card clears an earlier dungeon's.
+    if (!isRevise) {
+      const printed = importedKind === "dungeon" ? patch.printed_dungeon_tone : undefined;
+      // (Stone, the default, is no key at all — a new dungeon's form.)
+      const tone = printed && printed !== DEFAULT_DUNGEON_TONE ? printed : undefined;
+      if (getValues("frame_style.dungeonTone") !== tone) {
+        setValue("frame_style.dungeonTone", tone, { shouldDirty: true });
+      }
+    }
     if (importedKind) {
       // A double-faced import (TODO 5.4) lands in the PRINTING's colour: set
       // it before the kind change, whose colourless-front rule (design D2,
@@ -4313,6 +4330,13 @@ export function CardCreatorForm({
       );
     }
 
+    // (A dungeon's frame is judged in the stone the kind change left it on —
+    // the printing's, or the published one it moved to and said so: never a
+    // second word about the same stone.)
+    const framePatch =
+      importedKind === "dungeon"
+        ? { ...patch, printed_dungeon_tone: dungeonToneOf(getValues("frame_style")) }
+        : patch;
     // The frame. The dialog's chooser pick lands when it still fits the
     // imported kind and colour (appliedImportFrameChoice). Otherwise adopt
     // THIS PRINTING's frame (the signature registry's match; layout kinds
@@ -4323,7 +4347,7 @@ export function CardCreatorForm({
     // announced, never silent.
     const chosenTemplate = appliedImportFrameChoice({
       choice: frameChoice,
-      patch,
+      patch: framePatch,
       kind: importedKind,
       templateBefore,
       verifiedKeys,
@@ -4340,7 +4364,7 @@ export function CardCreatorForm({
       }
     } else {
       const { wanted, colorKey, resolution } = resolveImportFrame({
-        patch,
+        patch: framePatch,
         kind: importedKind,
         current: {
           template: getValues("frame_style.template") as
@@ -4362,7 +4386,7 @@ export function CardCreatorForm({
         (resolution.status === "frame-switched" &&
           resolution.colorKey ===
             importFrameColorKey(resolution.template, {
-              ...patch,
+              ...framePatch,
               color_identity: patch.color_identity ?? getValues("color_identity"),
             }));
       if (
@@ -4376,12 +4400,12 @@ export function CardCreatorForm({
           });
         }
         if (resolution.status === "frame-switched") {
-          resolutionMessage = `This printing's ${describeFrame(resolution.fromTemplate)} frame isn't available in ${colorWord(colorKey)} yet — using ${describeFrame(resolution.template)}.`;
+          resolutionMessage = `This printing's ${describeFrame(resolution.fromTemplate)} frame isn't available in ${frameColorWordOn(resolution.fromTemplate, colorKey)} yet — using ${describeFrame(resolution.template)}.`;
         }
       } else {
         // Never recolour an imported card; keep whatever frame the kind
-        // change landed on and say why.
-        resolutionMessage = `${describeFrame(wanted)} isn't available in ${colorWord(colorKey)} yet — kept the current frame.`;
+        // change landed on and say why (a dungeon's stone in its words).
+        resolutionMessage = `${describeFrame(wanted)} isn't available in ${frameColorWordOn(wanted, colorKey)} yet — kept the current frame.`;
       }
     }
     // A printing PipGlyph can't reproduce exactly (nearest / unsupported, or
@@ -4556,6 +4580,12 @@ export function CardCreatorForm({
 
     if (importedArtUrl) {
       setValue("art_url", importedArtUrl, { shouldDirty: true });
+      setValue("art_position", fitArtToWindow(), { shouldDirty: true });
+    } else if (!isRevise && !importTakesArt(patch) && getValues("art_url")) {
+      // A dungeon imports no art (its art is its printed map, TODO 4.86 PR
+      // 3): a new card shows the printing's look — the tone's stone floor —
+      // never the card before it's picture.
+      setValue("art_url", defaults.art_url, { shouldDirty: true });
       setValue("art_position", fitArtToWindow(), { shouldDirty: true });
     }
     // What the Art step's note reads while this art stays (TODO 1.18):

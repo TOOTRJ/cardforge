@@ -34,7 +34,7 @@ import {
   importFramePlan,
   type ImportFrameChoice,
 } from "@/lib/creator/import-frame-choice";
-import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
+import { importTakesArt, type ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import {
   DEFAULT_PRINTING_VIEW,
   type PrintingSummary,
@@ -486,7 +486,9 @@ function ScryfallImportContent({
       let importedArtUrl: string | null = null;
       let importedBackArtUrl: string | null = null;
 
-      if (importArt) {
+      // (A dungeon imports no artwork — its art is its printed map, TODO
+      // 4.86 PR 3: importTakesArt.)
+      if (importArt && importTakesArt(patch)) {
         // Import both faces' art in parallel — the single "Also import
         // artwork" checkbox covers the whole card, so a DFC gets art on both
         // faces (Delver, werewolves, MDFCs) rather than a blank back.

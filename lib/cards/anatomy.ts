@@ -103,7 +103,7 @@ import {
 import { dfcIconGlyph, type DfcIconRole } from "@/lib/cards/dfc-icons";
 import { isCardBorderColor, profileBorderColors, profileDrawsBorder, type CardBorderColor } from "@/lib/cards/card-border";
 import { wantsListStamp } from "@/lib/cards/list-stamp";
-import { DEFAULT_DUNGEON_TONE, isDungeonTone } from "@/lib/cards/dungeon";
+import { DEFAULT_DUNGEON_TONE, isDungeonTone, type DungeonTone } from "@/lib/cards/dungeon";
 import { importedWhiteDrawn } from "@/lib/cards/white-border";
 
 /** The transform family a card wears when it names none (lib/cards/dfc.ts
@@ -1466,6 +1466,11 @@ export type ImportedAnatomyFacts = {
    *  absent: the card's List-stamp switch follows the printing. The save
    *  keeps it only where the landed frame declares the stamp. */
   printed_list_stamp?: true;
+  /** A dungeon printing's stone (TODO 4.86 PR 3, owner Q5: the tone follows
+   *  the printing): `frame_style.dungeonTone`. Absent on every other
+   *  printing; the save keeps it only on the dungeon frame, and never
+   *  stone (the default). */
+  printed_dungeon_tone?: DungeonTone;
 };
 
 /**
@@ -1533,6 +1538,15 @@ export function importedAnatomy(
   // …and The List's stamp (4.76): on for a `plst` printing; dropped at the
   // save on a frame that declares none.
   if (patch.printed_list_stamp === true) style.listStamp = true;
+  // …and a dungeon's stone (4.86 PR 3): on the frame that draws the map,
+  // a tone other than the default.
+  if (
+    isDungeonTone(patch.printed_dungeon_tone) &&
+    patch.printed_dungeon_tone !== DEFAULT_DUNGEON_TONE &&
+    getFrameProfile(String(landedTemplate ?? "")).dungeon
+  ) {
+    style.dungeonTone = patch.printed_dungeon_tone;
+  }
   const drawsPairs = frameAnatomyOf(landedTemplate).twoColor.length > 0;
   const colorIdentity =
     drawsPairs && twoColourPrinting && patch.color_pair
@@ -1581,7 +1595,7 @@ export function revisedImportBorder<B extends string>(
  */
 export function importedFormAnatomy(
   style: FrameAnatomyStyle,
-): Required<Pick<FrameAnatomyStyle, "crown" | "twoColor" | "collector" | "stamp">> & Pick<FrameAnatomyStyle, "star" | "dfcIcon" | "border" | "partColor" | "firstPartColor" | "plainLandMaster" | "listStamp"> {
+): Required<Pick<FrameAnatomyStyle, "crown" | "twoColor" | "collector" | "stamp">> & Pick<FrameAnatomyStyle, "star" | "dfcIcon" | "border" | "partColor" | "firstPartColor" | "plainLandMaster" | "listStamp" | "dungeonTone"> {
   return {
     crown: style.crown ?? NEW_CARD_ANATOMY.crown,
     twoColor: style.twoColor ?? NEW_CARD_ANATOMY.twoColor,
@@ -1601,5 +1615,7 @@ export function importedFormAnatomy(
     // The List's stamp (4.76): the printing's, on for a `plst` one; cleared
     // — off — for any other.
     ...(style.listStamp === true ? { listStamp: true } : {}),
+    // A dungeon's stone (4.86 PR 3): the printing's; absent — stone.
+    ...(style.dungeonTone ? { dungeonTone: style.dungeonTone } : {}),
   };
 }

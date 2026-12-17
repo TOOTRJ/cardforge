@@ -6595,9 +6595,28 @@ a deck hides it for a dungeon, every server path refuses it typed
 `DUNGEON_NOT_IN_DECKS`, and migration 0220's `deck_cards_guard_dungeon`
 refuses a dungeon's id on `deck_cards` for every role. PR 5 lists a deck's
 dungeons beside its tokens: it lifts the helper and drops that trigger.
-**Imports** are PR 3; the Undercity entry line
-and one-line rooms PR 4. An addition: a new template, no stored card — no
-layout bump, no sweep.
+**Imports** (PR 3; the mapper's `kind === "dungeon"` branch,
+`lib/scryfall/import-mapper.ts`): the type word "Dungeon" is the dungeon card
+type, with the emblem's shape (colourless, no cost, supertype, stats or
+subtype, common) and the rooms as Oracle's text. The stone follows the
+printing (`dungeonToneOfPrinting`, Q5: Lost Mine Stone, Mad Mage Slate, Tomb
+Moss, Undercity Amethyst) as `printed_dungeon_tone`, which every judge of the
+landing reads (`importFrameColorKey`, `finalizeImportMatch`,
+`remixFrameFor`) and `importedAnatomy` writes as `frame_style.dungeonTone`.
+`dungeon/2015` is EXACT on the dungeon frame once THAT tone is verified
+("not yet verified in Slate" until then — the tone's name, never a colour).
+Before it, the creator's kind change moves the card to the first verified
+stone (its toast), and with no stone verified keeps the current frame as an
+emblem's import does. No picture is imported (the printed map is the art:
+the floor stands in, no artist). Undercity // The Initiative imports its
+dungeon face alone (`dropped_face: "dungeon-front"`, its own notice) and its
+rooms WITHOUT the entry line (`dungeonRoomsOfOracle`; `dungeon/entry-line`,
+nearest, until PR 4 draws it); Baldur's Gate Wilderness is unsupported
+(`dungeon/unmapped`: its Oracle text never says which room leads where).
+An untouched import is an exact copy whose Save line names no deck
+(`EXACT_COPY_DUNGEON_SAVE_REASON`). One-line rooms and the entry line are
+PR 4. An addition: a new template, no stored card — no layout bump, no
+sweep.
 
 ### The mutate frame (4.7's mutate)
 

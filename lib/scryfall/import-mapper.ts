@@ -1,6 +1,7 @@
 import type { ScryfallCard, ScryfallSet } from "@/lib/scryfall/client";
 import { isPrototypeShaped, parsePrototypeText, prototypeBandColors } from "@/lib/cards/prototype";
 import { frameGateColors, partColorFromCost } from "@/lib/cards/part-color";
+import { dungeonTextError, parseDungeonLine, type DungeonTone } from "@/lib/cards/dungeon";
 import { resolvePrintedTypes } from "@/lib/cards/type-line-field";
 import { oracleSelfNamesAsTokens } from "@/lib/cards/self-name";
 import { getFrameProfile } from "@/lib/cards/template-layout";
@@ -125,6 +126,9 @@ const TYPE_WORD_TO_CARD_TYPE: Record<string, CardType> = {
   battle: "battle",
   // CR 114 (TODO 6.23): "Emblem" / "Emblem — Vivien" is the emblem card type.
   emblem: "emblem",
+  // CR 309 (TODO 4.86, PR 3): "Dungeon" / "Dungeon — Undercity" is the
+  // dungeon card type — the dungeon kind on the dungeon frame.
+  dungeon: "dungeon",
 };
 
 // Which card-type word becomes `card_type` when a type line carries several
@@ -149,8 +153,10 @@ const TYPE_WORD_TO_CARD_TYPE: Record<string, CardType> = {
 // first, then its words — "Token Artifact Creature — Thopter" — and the token
 // picker reads the same words: TODO 3b.15.
 const CARD_TYPE_PRECEDENCE: readonly CardType[] = [
-  // An emblem's line carries no other card type ("Emblem — Ajani").
+  // An emblem's line carries no other card type ("Emblem — Ajani"), nor
+  // does a dungeon's ("Dungeon — Undercity").
   "emblem",
+  "dungeon",
   "token",
   "land",
   "creature",
@@ -402,6 +408,13 @@ export type ScryfallImportPatch = {
    *  master `c` (FrameStyle.plainLandMaster) while `color_identity` stays
    *  the card's colour. Absent otherwise. */
   printed_plain_land_master?: true;
+  /** A dungeon printing's STONE (TODO 4.86 PR 3, owner Q5: the tone follows
+   *  the printing — dungeonToneOfPrinting): `frame_style.dungeonTone`, the
+   *  master it paints and the key it is verified in (stone `c`, slate `u`,
+   *  moss `g`, amethyst `b`). Absent on every other printing — and on a
+   *  dungeon PipGlyph has no tone for (Baldur's Gate Wilderness), which is
+   *  the default stone. */
+  printed_dungeon_tone?: DungeonTone;
   /** The transform icon FAMILY this printing wears (TODO 5.4, owner Q5:
    *  imports follow the printing's family) — `frame_style.dfcIcon`, from
    *  the printing's `frame_effects` (dfcIconFamilyFromEffects): sun / moon,
@@ -672,6 +685,11 @@ function isTokenTypeLine(typeLine: string | null | undefined): boolean {
   return typeLineWords(typeLine).words.some((w) => w.cardType === "token");
 }
 
+/** True when a type line's front face says Dungeon (TODO 4.86). */
+function isDungeonTypeLine(typeLine: string | null | undefined): boolean {
+  return typeLineWords(typeLine).words.some((w) => w.cardType === "dungeon");
+}
+
 /** The second face an import leaves out (TODO 1.23 / 5.4), or undefined: a
  *  double-faced token (TMOM #16 Incubator // Phyrexian) imports its front
  *  face until two-sided tokens exist (5.5); a Role card (TWOE #15) its front
@@ -680,8 +698,11 @@ function isTokenTypeLine(typeLine: string | null | undefined): boolean {
  *  // Tibalt, MH3's Ajani, STX's Rowan // Will) imports its front alone
  *  until the walker bodies exist (owner 2026-10-02, Q2: they wait — 5.13,
  *  ask first), and the request log counts the ask (the registry's
- *  `dfc/walker` signature). */
-export type DroppedFace = "double-faced-token" | "role" | "walker-face" | "helper-front";
+ *  `dfc/walker` signature); a DUNGEON backed by a reminder card (TCLB #20
+ *  Undercity // The Initiative, TODO 4.86 PR 3) imports the dungeon alone,
+ *  for good — the Initiative's card is a rules reminder, no card a maker
+ *  makes. */
+export type DroppedFace = "double-faced-token" | "role" | "walker-face" | "helper-front" | "dungeon-front";
 
 /** What a `double_faced_token` printing is (TODO 5.5 (c), owner Round 76):
  *  • `pair` — two tokens back to back (GK1 #4 Goblin // Soldier, F17 #11
@@ -729,6 +750,10 @@ function hasWalkerFace(card: ScryfallCard): boolean {
 
 export function droppedFaceOf(card: ScryfallCard): DroppedFace | undefined {
   const layout = (card.layout ?? "").toLowerCase();
+  // A dungeon front (Undercity // The Initiative): the dungeon alone.
+  if (layout === "double_faced_token" && (card.card_faces?.length ?? 0) >= 2 && isDungeonTypeLine(frontTypeLine(card))) {
+    return "dungeon-front";
+  }
   if (layout === "double_faced_token") {
     // Two tokens back to back bring both faces (TODO 5.5 (c)); a helper
     // front gives way to its token face (the patch is that face's).
@@ -756,6 +781,8 @@ export function droppedFaceNotice(
       return `${cardName} pairs a reminder card with a token — PipGlyph imported its token face, ${patch.title ?? "the token"}.`;
     case "walker-face":
       return `${cardName} has a planeswalker face — PipGlyph imported the front face, ${patch.title ?? "the front"}, on its own. Double-faced planeswalkers aren't supported yet.`;
+    case "dungeon-front":
+      return `${cardName} is a dungeon with a reminder card on its back — PipGlyph imported the dungeon, ${patch.title ?? "the front"}.`;
     default:
       return null;
   }
@@ -1237,6 +1264,8 @@ export function printingFacts(card: ScryfallCard, options: RoomReading = {}): Pr
     backSubtypes: backWords.subtypes,
     dfc: dfcImportOf(card),
     ...(roomBefore ? { roomBeforeFrame: true as const } : {}),
+    // A dungeon's Oracle text, as its import stores it (TODO 4.86 PR 3).
+    ...(parsed.card_type === "dungeon" ? { dungeon: dungeonFactsOf(card) } : {}),
   };
 }
 
@@ -1288,7 +1317,12 @@ export function verifiedFrameMatchFromScryfall(
   return withVerification(
     match,
     pickFrameColorKey(
-      frameGateColors(match.landOn ?? match.template, { plainLandMaster: twoColourLandOnPlainFrame(card, frontFaceColors(card)) || undefined }, frameColorsFromScryfall(card)),
+      // (…and a dungeon in its stone's tone, TODO 4.86 PR 3.)
+      frameGateColors(
+        match.landOn ?? match.template,
+        { plainLandMaster: twoColourLandOnPlainFrame(card, frontFaceColors(card)) || undefined, dungeonTone: dungeonToneOfPrinting(card) },
+        frameColorsFromScryfall(card),
+      ),
     ),
     verifiedKeys,
   );
@@ -2799,6 +2833,82 @@ export function scryfallFaceArtist(
 }
 
 /**
+ * Does an import of this printing take its artwork (the dialog's "Also
+ * import artwork")? Every printing but a DUNGEON (TODO 4.86 PR 3): a
+ * dungeon's art IS its printed map, so its art crop under PipGlyph's own
+ * map would draw the rooms twice — the import keeps the tone's stone floor
+ * (owner Q6), and the maker may add a picture of their own later.
+ */
+export function importTakesArt(patch: Pick<ScryfallImportPatch, "kind">): boolean {
+  return patch.kind !== "dungeon";
+}
+
+/**
+ * The stone a dungeon printing prints (TODO 4.86 PR 3, owner Q5: the tone
+ * follows the printing's stone — research §2's measured rims): Lost Mine of
+ * Phandelver's grey-brown is Stone, Dungeon of the Mad Mage's blue-grey
+ * Slate, Tomb of Annihilation's green-grey Moss, Undercity's purple
+ * Amethyst. By the dungeon's NAME: every printing of one is the same design
+ * (TAFR / OAFR, TCLB / OCLB — the oversized twins are the card bigger).
+ */
+const DUNGEON_PRINTED_TONES: Readonly<Record<string, DungeonTone>> = {
+  "lost mine of phandelver": "stone",
+  "dungeon of the mad mage": "slate",
+  "tomb of annihilation": "moss",
+  undercity: "amethyst",
+};
+
+/** A dungeon printing's tone (DUNGEON_PRINTED_TONES), or undefined — any
+ *  other printing, and a dungeon PipGlyph has no tone for (Baldur's Gate
+ *  Wilderness's lilac-grey: the default stone). */
+export function dungeonToneOfPrinting(card: Pick<ScryfallCard, "name" | "type_line" | "card_faces">): DungeonTone | undefined {
+  if (!isDungeonTypeLine(frontTypeLine(card as ScryfallCard))) return undefined;
+  const name = (card.card_faces?.[0]?.name ?? card.name ?? "").trim().toLowerCase();
+  return DUNGEON_PRINTED_TONES[name];
+}
+
+const ORACLE_LINE_BREAK = /\r\n|\r|\n/;
+
+/**
+ * A dungeon printing's Oracle text as the ROOMS the card stores (TODO 4.86
+ * PR 3): Oracle's text word for word, but for an ENTRY LINE ahead of its
+ * first room — Undercity's `You can't enter this dungeon unless you
+ * "venture into Undercity."` — which is left out: a line with no name /
+ * effect dash and no "(Leads to: …)" before the first line that has one.
+ * The map (lib/cards/dungeon.ts) would read it as a room with no effect,
+ * no way in and no way out, and refuse the save; PR 4 draws it as the
+ * entry band. `entryLine` is the text left out (null for none); a text with
+ * no room after such lines is kept whole.
+ */
+export function dungeonRoomsOfOracle(text: string | null | undefined): { rooms: string | undefined; entryLine: string | null } {
+  if (text == null) return { rooms: undefined, entryLine: null };
+  const lines = text.split(ORACLE_LINE_BREAK);
+  let first = 0;
+  const entry: string[] = [];
+  for (; first < lines.length; first += 1) {
+    const room = parseDungeonLine(lines[first]!, first);
+    if (!room) continue;
+    if (room.effect !== "" || room.leadsTo.length > 0) break;
+    entry.push(lines[first]!.trim());
+  }
+  if (entry.length === 0 || first >= lines.length) return { rooms: text, entryLine: null };
+  return { rooms: lines.slice(first).join("\n"), entryLine: entry.join("\n") };
+}
+
+/** What the signature registry reads of a dungeon printing's Oracle text
+ *  (PrintingFacts.dungeon): an entry line left out of its rooms, and
+ *  whether those rooms make a map the card draws — the save's own check
+ *  (dungeonTextError: rooms, links, the caps). Baldur's Gate Wilderness's
+ *  doesn't: its paths are only printed, never in its Oracle text. */
+function dungeonFactsOf(card: ScryfallCard): NonNullable<PrintingFacts["dungeon"]> {
+  const oracle = card.card_faces?.[0]?.oracle_text ?? card.oracle_text;
+  const { rooms, entryLine } = dungeonRoomsOfOracle(oracle);
+  // (A record with no Oracle text at all — a trimmed fixture — says nothing
+  // about its paths: never "only printed" on that.)
+  return { entryLine: entryLine !== null, ...(oracle?.trim() ? { drawable: dungeonTextError(rooms) === null } : {}) };
+}
+
+/**
  * An emblem's name as its title bar prints it (TODO 1.23 / 6.23): the
  * source's name, without Scryfall's trailing " Emblem" ("Kaito, Cunning
  * Infiltrator Emblem" → "Kaito, Cunning Infiltrator"). A name without the
@@ -2901,6 +3011,17 @@ export function mapScryfallToFormPatch(
   // silver whatever the walker's colour), cost, supertype or stats, common,
   // and a subtype only where the printing prints one.
   const emblem = kind === "emblem";
+  // A dungeon (TODO 4.86 PR 3): the emblem's shape (withEmblemShape — no
+  // colour, cost, supertype or stats, common) and no subtype (the card
+  // prints no type line: Undercity's "Undercity" is Scryfall's alone, and
+  // the creator offers no field for it); its tone is the printing's stone
+  // (frame data), its rules its rooms (dungeonRoomsOfOracle), and no
+  // picture or credit — the map IS a dungeon printing's art, so its art
+  // crop would be the printed map under the drawn one: the stone floor is
+  // the import's picture.
+  const dungeon = kind === "dungeon";
+  const fixedShape = emblem || dungeon;
+  const dungeonTone = dungeon ? dungeonToneOfPrinting(card) : undefined;
 
   // A token the printing makes legendary without the word (owner Round 69:
   // T2XM #28 Tuktuk the Returned — "Token Artifact Creature — Goblin Golem",
@@ -2919,7 +3040,7 @@ export function mapScryfallToFormPatch(
   const frontColorIdentity =
     dfcLanding && dfcLanding.frontBody ? dfcFaceColorIdentity(dfcLanding.frontBody, dfcLanding.frontType, colorIdentity) : colorIdentity;
   // The printing's nickname (TODO 6.3) — its rules then write `~` (6.2).
-  const frontNickname = emblem ? null : (pick(front?.flavor_name, card.flavor_name)?.trim() || null);
+  const frontNickname = fixedShape ? null : (pick(front?.flavor_name, card.flavor_name)?.trim() || null);
   // The frame the import lands on (static: the creator / the named route
   // finalize it against the verified combos).
   const landingTemplate = frameTemplateFromScryfall(card, frameMatch);
@@ -2933,22 +3054,22 @@ export function mapScryfallToFormPatch(
     // The printing's nickname (TODO 6.3): the front face's own, else the
     // card's (an emblem prints its walker's name, never one).
     ...nicknameKey(frontNickname),
-    cost: emblem ? undefined : pick(front?.mana_cost, card.mana_cost),
+    cost: fixedShape ? undefined : pick(front?.mana_cost, card.mana_cost),
     kind,
     frame_template: landingTemplate,
     frame_match: frameMatch,
     printing_treatment: printingTreatmentFromScryfall(card),
     printing_detail: printingDetailFromScryfall(card),
     card_type: cardType,
-    supertype: emblem ? undefined : supertype,
+    supertype: fixedShape ? undefined : supertype,
     ...printedTypesKey(
-      emblem
+      fixedShape
         ? undefined
         : printedTypesOfPrinting(pick(front?.type_line, card.type_line), { cardType, supertype }),
     ),
-    subtypes_text: emblem && !emblemPrintsSubtype(card) ? undefined : typeParts.subtypes_text,
-    rarity: emblem ? "common" : rarityChecked,
-    color_identity: emblem
+    subtypes_text: dungeon || (emblem && !emblemPrintsSubtype(card)) ? undefined : typeParts.subtypes_text,
+    rarity: fixedShape ? "common" : rarityChecked,
+    color_identity: fixedShape
       ? ["colorless"]
       : frontColorIdentity.length > 0
         ? frontColorIdentity
@@ -2999,6 +3120,8 @@ export function mapScryfallToFormPatch(
     // …and a two-colour Expedition's plain-land frame (TODO 4.11): frame
     // data beside its unchanged colour.
     ...(twoColourLandOnPlainFrame(card, frontFaceColors(card)) ? { printed_plain_land_master: true as const } : {}),
+    // …and a dungeon's stone (TODO 4.86 PR 3): frame data, never a colour.
+    ...(dungeonTone ? { printed_dungeon_tone: dungeonTone } : {}),
     // A flavour-name printing (TODO 6.2, owner Round 80) writes its own
     // name as `~`, which draws the nickname its title bar prints — as the
     // printing sets its rules. Every other import keeps Oracle's name.
@@ -3007,28 +3130,30 @@ export function mapScryfallToFormPatch(
     // reproduces the printing (a borderless printing lands on a bordered
     // frame until its own is verified, then moves): elsewhere `~` draws the
     // full name where Oracle reads the short one.
-    rules_text:
-      frontNickname && !options.oracleRules
+    rules_text: dungeon
+      ? dungeonRoomsOfOracle(pick(front?.oracle_text, card.oracle_text)).rooms
+      : frontNickname && !options.oracleRules
         ? oracleSelfNamesAsTokens(pick(front?.oracle_text, card.oracle_text), (isMultiFace && front?.name) || card.name, {
             supertype,
             shortForm: everyLandingPrintsNickname(landingTemplate, frameMatch, typeParts.subtypes_text),
           })
         : pick(front?.oracle_text, card.oracle_text),
     flavor_text: pick(front?.flavor_text, card.flavor_text),
-    power: emblem ? undefined : pick(front?.power, card.power),
-    toughness: emblem ? undefined : pick(front?.toughness, card.toughness),
+    power: fixedShape ? undefined : pick(front?.power, card.power),
+    toughness: fixedShape ? undefined : pick(front?.toughness, card.toughness),
     // Faces carry these on real cards (battle fronts hold defense; Origins
     // walker backs hold loyalty) — prefer the face on multiface cards.
-    loyalty: emblem ? undefined : pick(front?.loyalty, card.loyalty),
-    defense: emblem ? undefined : pick(front?.defense, card.defense),
-    // The front face's own artist on a multi-face card (TODO 1.8).
-    artist_credit: scryfallFaceArtist(card, 0),
+    loyalty: fixedShape ? undefined : pick(front?.loyalty, card.loyalty),
+    defense: fixedShape ? undefined : pick(front?.defense, card.defense),
+    // The front face's own artist on a multi-face card (TODO 1.8) — none on
+    // a dungeon, which imports no picture (above): "" clears the field.
+    artist_credit: dungeon ? "" : scryfallFaceArtist(card, 0),
     source_scryfall_id: card.id,
     printing: importedPrintingFromScryfall(card),
     // The printing's collector line, as data (TODO 4.9a): the printed set
     // code, the number in its era's style and the language.
     collector: collectorFieldsFromPrinting(card, options.set),
-    preview_art_url: options.artPreviewUrl ?? null,
+    preview_art_url: dungeon ? null : (options.artPreviewUrl ?? null),
     // DFC detection: any card with two faces (Delver, Werewolves, etc.)
     // emits a back_face patch the form will seed when the user imports —
     // except a double-faced token or a Role card, which import their front

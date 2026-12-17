@@ -31,7 +31,7 @@ import {
   type FrameChoice,
   type FrameColorKey,
 } from "@/lib/creator/card-kinds";
-import { describeFrame, importFrameColorKey, resolveImportFrame } from "@/lib/creator/frame-resolve";
+import { describeFrame, frameColorWordOn, importFrameColorKey, resolveImportFrame } from "@/lib/creator/frame-resolve";
 import { importedWalkerPair, walkerTallDropsPair } from "@/lib/creator/walker-tall";
 import { isM15Treatment, standardFrameFor } from "@/lib/creator/frame-picker";
 import { colorWord, pickFrameColorKey } from "@/components/cards/frame-layer";
@@ -71,6 +71,7 @@ export type ImportChooserPatch = Pick<
   | "frame_template"
   | "frame_match"
   | "printed_plain_land_master"
+  | "printed_dungeon_tone"
   | "printed_two_color"
   | "color_pair"
 >;
@@ -408,7 +409,10 @@ export function importFramePlan(
     reason: keepAvailable
       ? null
       : current
-        ? `${describeFrame(current)} isn't published for ${KIND_DEFS[kind].label.toLowerCase()} cards in ${colorWord(colorKey)}`
+        ? `${describeFrame(current)} isn't published for ${KIND_DEFS[kind].label.toLowerCase()} cards in ${
+            // (A dungeon's "colour" is its stone, TODO 4.86 PR 3.)
+            kind === "dungeon" ? frameColorWordOn("dungeon", keyOn("dungeon")) : colorWord(colorKey)
+          }`
         : "No frame yet",
   };
 
