@@ -8,7 +8,7 @@ import { DECK_BOARD_LABELS, DECK_BOARD_VALUES, isDeckBoard } from "@/types/deck"
 import { isUuid } from "@/lib/ids";
 import { revalidateProfilePage } from "@/lib/profile/username";
 import { bringsCard, canLinkIntoDeck } from "@/lib/decks/entry-status";
-import { DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE, cardCanJoinDeck, isDungeonNotInDecksError, type DungeonNotInDecks } from "@/lib/decks/deck-joinable";
+import { DUNGEON_BOARD_ONLY_MESSAGE, dungeonAlreadyMessage, dungeonLinkError, isDungeonBoardOnlyError, isDungeonEntry } from "@/lib/decks/deck-dungeons";
 import { FEATURED_PICKS_MAX } from "@/lib/decks/featured";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { recordFunnelEvent } from "@/lib/analytics/funnel-server";
@@ -47,16 +47,12 @@ import {
 
 export type DeckCardActionResult =
   | { ok: true; deckCardId: string }
-  | {
-      ok: false;
-      error: string;
-      /** A dungeon (TODO 4.86, Q9): never linked into a deck in v1. */
-      code?: DungeonNotInDecks;
-    };
+  | { ok: false; error: string };
 
 type OwnedEntry = {
   id: string;
   deck_id: string;
+  board: string;
   /** The linked card before this action — null for an entry with none yet
    *  (the funnel's deck_card_customized counts the first). */
   card_id: string | null;
@@ -145,7 +141,7 @@ export async function updateDeckCardAction(
     .from("deck_cards")
     .update(parsed.data)
     .eq("id", deckCardId);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: isDungeonBoardOnlyError(error) ? DUNGEON_BOARD_ONLY_MESSAGE : error.message };
 
   await revalidateDeckCardPaths(supabase, user.id, owned.deckSlug);
   return { ok: true, deckCardId };
@@ -216,9 +212,12 @@ export async function linkDeckCardAction(
       error: "You can link your own cards, or another creator's public card.",
     };
   }
-  // A dungeon never joins a deck in v1 (TODO 4.86, owner decision Q9) —
-  // refused before anything is made public or written.
-  if (!cardCanJoinDeck(card)) return { ok: false, error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS };
+  // A dungeon stands in only for one of the deck's dungeons, and only a
+  // dungeon for one (TODO 4.86 PR 5): the line never joins or leaves the
+  // deck's count behind its owner's back — refused before anything is made
+  // public or written (the database would MOVE the line, migration 0221).
+  const dungeonError = dungeonLinkError(owned.entry, card);
+  if (dungeonError) return { ok: false, error: dungeonError };
 
   // "Make it public" (TODO DK0.13): the caller's own private card made
   // public FIRST, through the site's visibility change and every gate it
@@ -248,7 +247,7 @@ export async function linkDeckCardAction(
     // Made public on the way, then the link failed: both are said — never
     // the database's words.
     if (madePublic) return { ok: false, error: "Made public, but not linked: the deck couldn't save it. Try again." };
-    if (isDungeonNotInDecksError(error)) return { ok: false, error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS };
+    if (isDungeonBoardOnlyError(error)) return { ok: false, error: DUNGEON_BOARD_ONLY_MESSAGE };
     return { ok: false, error: error.message };
   }
 
@@ -468,7 +467,7 @@ export async function updateDeckEntriesAction(payload: unknown): Promise<DeckEnt
         .in("id", chunk)
         .select("id, quantity, board");
       if (error) {
-        failure = error.message;
+        failure = isDungeonBoardOnlyError(error) ? DUNGEON_BOARD_ONLY_MESSAGE : error.message;
         break outer;
       }
       entries.push(...(data ?? []));
@@ -689,7 +688,10 @@ async function restoreLines(
   }
 
   for (const entry of waiting) {
-    restored.push({ from: entry.id, to: null, note: failure ?? `${entry.name} couldn't come back. Try again.` });
+    // A dungeon's line waits only while the dungeons hold its key: the deck
+    // lists that dungeon already (stageRestoreLines).
+    const note = failure ?? (isDungeonEntry(entry) ? dungeonAlreadyMessage(entry.name) : `${entry.name} couldn't come back. Try again.`);
+    restored.push({ from: entry.id, to: null, note });
   }
   return { restored, changed };
 }

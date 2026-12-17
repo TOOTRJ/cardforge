@@ -1,7 +1,7 @@
 import { buildCardPath } from "@/lib/cards/utils";
 import { deckRowsOf, ENTRY_BADGE_LABELS, type DeckRow, type EntryBadge, type ViewItem } from "@/lib/decks/deck-view";
 import { deckEntryAnchor } from "@/lib/decks/return-to";
-import type { DeckBoard } from "@/types/deck";
+import { countsInDeck, type DeckBoard } from "@/types/deck";
 import { countsTowardDeckStats } from "@/lib/decks/analytics";
 import { estimateBracket, type BracketEstimate } from "./bracket-estimate";
 import { gameChangerName } from "./game-changers";
@@ -76,7 +76,7 @@ export type TableSheetFacts = {
 
 const CUSTOM_BADGES: ReadonlySet<EntryBadge> = new Set(["edited", "remix", "original", "unavailable"]);
 
-const BOARD_ORDER: Readonly<Record<DeckBoard, number>> = { commander: 0, main: 1, companion: 2, side: 3, maybe: 4 };
+const BOARD_ORDER: Readonly<Record<DeckBoard, number>> = { commander: 0, main: 1, companion: 2, side: 3, maybe: 4, dungeon: 5 };
 
 function lineOf(row: DeckRow<SheetItem>, deck: SheetDeck): SheetCardLine {
   const { entry, card, cardOwner } = row.item;
@@ -117,8 +117,9 @@ export function buildTableSheetFacts(
   viewerIsOwner: boolean,
   deck: SheetDeck,
 ): TableSheetFacts {
-  // The maybeboard is a scratchpad: never on the sheet.
-  const rows = deckRowsOf(items, viewerIsOwner).filter((row) => row.board !== "maybe" && row.quantity > 0);
+  // The maybeboard is a scratchpad and the dungeons no part of the deck
+  // (TODO 4.86 PR 5): never on the sheet.
+  const rows = deckRowsOf(items, viewerIsOwner).filter((row) => countsInDeck(row.board) && row.quantity > 0);
   const lines = rows.map((row) => ({ row, line: lineOf(row, deck) }));
 
   const commanders = lines.filter(({ row }) => row.board === "commander").map(({ line }) => line);

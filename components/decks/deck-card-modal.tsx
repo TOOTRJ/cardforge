@@ -44,7 +44,8 @@ import { isLandscapeFrame } from "@/lib/cards/card-orientation";
 import { isStoredRenderUrl, toRenderCdnUrl } from "@/lib/cards/render-cdn";
 import { hasBackPicture } from "@/lib/cards/tile-faces";
 import { drawableMediaUrl } from "@/lib/media/media-urls";
-import { DECK_BOARD_LABELS, isDeckBoard } from "@/types/deck";
+import { DECK_BOARD_LABELS, DUNGEON_BOARD, isDeckBoard } from "@/types/deck";
+import { DUNGEON_ENTRY_NOTE } from "@/lib/decks/deck-dungeons";
 import type { DeckItem, DeckPageCard } from "@/lib/decks/queries";
 import { deckEntryStatus, deckEntryUnavailable } from "@/lib/decks/entry-status";
 import { effectiveEntryFields } from "@/lib/decks/effective-entry";
@@ -420,7 +421,11 @@ export function DeckCardModal({
                   </Button>
                 ) : null}
 
-                {editor ? (
+                {editor && entry.board === DUNGEON_BOARD ? (
+                  // A dungeon: one copy, with the deck's dungeons — never
+                  // counted, never moved (TODO 4.86 PR 5).
+                  <p className="text-xs text-muted">{DUNGEON_ENTRY_NOTE}</p>
+                ) : editor ? (
                   <div className="flex flex-wrap items-end gap-4">
                     <div className="flex flex-col gap-1 text-xs text-subtle">
                       <span aria-hidden>Quantity</span>

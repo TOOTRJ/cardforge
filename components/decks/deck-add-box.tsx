@@ -23,6 +23,7 @@ import {
   type AddPick,
 } from "@/lib/decks/add-search";
 import { boardPhrase, moveTargets } from "@/lib/decks/entry-ops";
+import { entryDungeonFacts, routedBoard } from "@/lib/decks/deck-dungeons";
 import { isAddBoxShortcut } from "@/lib/decks/entry-shortcuts";
 import { entryPrintingImage } from "@/lib/decks/entry-image";
 import { formatHasCommander } from "@/lib/decks/format-rules";
@@ -31,7 +32,7 @@ import { isLandscapeFrame } from "@/lib/cards/card-orientation";
 import { RowCardImage } from "@/components/cards/upright-card";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/components/creator/use-media-query";
-import { DECK_BOARD_LABELS, type DeckBoard, type DeckCardEntry } from "@/types/deck";
+import { DECK_BOARD_LABELS, DUNGEON_BOARD, type DeckBoard, type DeckCardEntry } from "@/types/deck";
 
 // ---------------------------------------------------------------------------
 // The deck page's add box (TODO DK5.2) — ONE search over three places, in
@@ -287,8 +288,13 @@ export function DeckAddBox({ className }: { className?: string }) {
         ...(!maker && card.visibility === "private" && !entries.some((row) => row.card_id?.toLowerCase() === card.id.toLowerCase())
           ? { privateOwn: true as const }
           : {}),
+        // Drawn where it lands: a dungeon with the deck's dungeons (0221).
         preview: (to) => ({
-          entry: pendingEntry(deck.id, to, { name: card.title, card_id: card.id, source: "link" }),
+          entry: pendingEntry(deck.id, routedBoard(to, entryDungeonFacts({ card })), {
+            name: card.title,
+            card_id: card.id,
+            source: "link",
+          }),
           card,
           cardOwner: maker ? { username: maker } : null,
           ...(ownerSymbols ? { ownerSymbols } : {}),
@@ -305,7 +311,7 @@ export function DeckAddBox({ className }: { className?: string }) {
       inDeck: inDeckLabel(inDeckCountForName(entries, card.name)),
       pick: { kind: "printing", scryfallId: card.id, name: card.name },
       preview: (to) => ({
-        entry: pendingEntry(deck.id, to, {
+        entry: pendingEntry(deck.id, routedBoard(to, entryDungeonFacts({ typeLine: card.type_line })), {
           name: card.name,
           scryfall_id: card.id,
           type_line: card.type_line,
@@ -359,9 +365,11 @@ export function DeckAddBox({ className }: { className?: string }) {
         });
         const made = result.published ? "Made public and added" : "Added";
         editor.announce(
-          result.merged
-            ? `${option.name}: one more on ${boardPhrase(result.board)} — ${result.quantity} now.`
-            : `${made} ${option.name} to ${boardPhrase(result.board)}.`,
+          result.board === DUNGEON_BOARD
+            ? `${made} ${option.name} with the deck's dungeons — listed, never counted.`
+            : result.merged
+              ? `${option.name}: one more on ${boardPhrase(result.board)} — ${result.quantity} now.`
+              : `${made} ${option.name} to ${boardPhrase(result.board)}.`,
         );
       } else {
         // Said by the editor's toast too; kept here, next to the box.

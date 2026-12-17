@@ -16,7 +16,7 @@ import {
 } from "@/lib/decks/board-drag";
 import { moveTargets } from "@/lib/decks/entry-ops";
 import { cn } from "@/lib/utils";
-import { DECK_BOARD_LABELS, type DeckBoard } from "@/types/deck";
+import { DECK_BOARD_LABELS, DUNGEON_BOARD, type DeckBoard } from "@/types/deck";
 
 // ---------------------------------------------------------------------------
 // Drag a card from one board to another on the owner's deck page (TODO
@@ -112,15 +112,18 @@ export function useBoardDrag({
     setOver(null);
   };
 
+  // A dungeon never moves (TODO 4.86 PR 5): never held, never carried
+  // with a selection.
   const cardsOf = (ids: readonly string[]): Held["cards"] => {
     const wanted = new Set(ids);
     return (editor?.items ?? [])
-      .filter((item) => wanted.has(item.entry.id))
+      .filter((item) => wanted.has(item.entry.id) && item.entry.board !== DUNGEON_BOARD)
       .map((item) => ({ id: item.entry.id, board: item.entry.board }));
   };
 
   const dragProps = (entryId: string, pending = false): DragSourceProps => {
     if (!enabled || pending) return {};
+    if (editor?.items.some((item) => item.entry.id === entryId && item.entry.board === DUNGEON_BOARD)) return {};
     return {
       draggable: true,
       "data-drag-entry": entryId,
@@ -136,8 +139,9 @@ export function useBoardDrag({
           event.preventDefault();
           return;
         }
-        const ids = draggedIds(entryId, selection);
-        const cards = cardsOf(ids);
+        const dragged = draggedIds(entryId, selection);
+        const cards = cardsOf(dragged);
+        const ids = dragged.filter((id) => cards.some((card) => card.id === id));
         if (cards.length === 0) {
           event.preventDefault();
           return;

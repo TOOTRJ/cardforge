@@ -28,7 +28,8 @@ import {
   resolveDecklistAction,
   type ImportReviewLine,
 } from "@/lib/decks/import";
-import { DECK_BOARD_LABELS, DECK_BOARD_VALUES } from "@/types/deck";
+import { DECK_BOARD_LABELS, DUNGEON_BOARD, PLACEABLE_BOARD_VALUES } from "@/types/deck";
+import { DUNGEON_ENTRY_NOTE } from "@/lib/decks/deck-dungeons";
 import type { ParseWarning } from "@/lib/decks/parse-decklist";
 import { describeImportSlots, type CardCapacity } from "@/lib/billing/capacity-copy";
 import { cn } from "@/lib/utils";
@@ -461,37 +462,47 @@ function ReviewRow({
         </span>
       </div>
 
-      <input
-        type="number"
-        min={1}
-        max={250}
-        value={line.quantity}
-        onChange={(event) => {
-          const next = Number.parseInt(event.target.value, 10);
-          onChange({
-            quantity: Number.isFinite(next) ? Math.max(1, Math.min(next, 250)) : 1,
-          });
-        }}
-        aria-label={`Quantity of ${line.name}`}
-        className="h-8 w-14 shrink-0 rounded-md border border-border bg-background/60 px-2 text-center text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright/50"
-      />
+      {line.board === DUNGEON_BOARD ? (
+        // A dungeon (TODO 4.86 PR 5): one copy, with the deck's dungeons —
+        // never counted, never on another board.
+        <span className="shrink-0 text-xs text-muted" title={DUNGEON_ENTRY_NOTE}>
+          {DECK_BOARD_LABELS[DUNGEON_BOARD]} · 1<span className="sr-only">. {DUNGEON_ENTRY_NOTE}</span>
+        </span>
+      ) : (
+        <>
+          <input
+            type="number"
+            min={1}
+            max={250}
+            value={line.quantity}
+            onChange={(event) => {
+              const next = Number.parseInt(event.target.value, 10);
+              onChange({
+                quantity: Number.isFinite(next) ? Math.max(1, Math.min(next, 250)) : 1,
+              });
+            }}
+            aria-label={`Quantity of ${line.name}`}
+            className="h-8 w-14 shrink-0 rounded-md border border-border bg-background/60 px-2 text-center text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright/50"
+          />
 
-      <select
-        value={line.board}
-        onChange={(event) =>
-          onChange({
-            board: event.target.value as ImportReviewLine["board"],
-          })
-        }
-        aria-label={`Board for ${line.name}`}
-        className="h-8 shrink-0 rounded-md border border-border bg-background/60 px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright/50"
-      >
-        {DECK_BOARD_VALUES.map((board) => (
-          <option key={board} value={board}>
-            {DECK_BOARD_LABELS[board]}
-          </option>
-        ))}
-      </select>
+          <select
+            value={line.board}
+            onChange={(event) =>
+              onChange({
+                board: event.target.value as ImportReviewLine["board"],
+              })
+            }
+            aria-label={`Board for ${line.name}`}
+            className="h-8 shrink-0 rounded-md border border-border bg-background/60 px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright/50"
+          >
+            {PLACEABLE_BOARD_VALUES.map((board) => (
+              <option key={board} value={board}>
+                {DECK_BOARD_LABELS[board]}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
 
       <button
         type="button"

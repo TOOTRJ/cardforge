@@ -17,6 +17,7 @@ import {
 import { COLOR_IDENTITY_LABELS, RARITY_LABELS } from "@/types/card";
 import {
   DECK_BOARD_LABELS,
+  countsInDeck,
   DECK_ENTRY_STATUS_COUNT_LABELS,
   DECK_ENTRY_STATUS_LABELS,
   type DeckBoard,
@@ -241,15 +242,16 @@ export function filterDeckRows<R extends Pick<DeckRow, "badge">>(rows: readonly 
  *  the filter chips, the summary bar's composition and the breakdown's
  *  "Card status" all read it (the independent check of #671: they had
  *  disagreed). Quantities summed ("Imported 59" is 59 cards), over the deck
- *  itself — the maybeboard is a scratchpad and never counts, as everywhere
- *  else (computeDeckAnalytics) — and each card under the badge it WEARS, so
+ *  itself — the maybeboard is a scratchpad and the dungeons no part of the
+ *  deck, never counted, as everywhere else (computeDeckAnalytics,
+ *  countsInDeck) — and each card under the badge it WEARS, so
  *  "No longer available" is its own count wherever counts are shown. */
 export function deckStatusCountsOf(
   rows: readonly Pick<DeckRow, "badge" | "quantity" | "board">[],
 ): Record<StatusFilter, number> {
   const counts = { all: 0, imported: 0, edited: 0, remix: 0, original: 0, not_found: 0, unavailable: 0 };
   for (const row of rows) {
-    if (row.board === "maybe") continue;
+    if (!countsInDeck(row.board)) continue;
     counts.all += row.quantity;
     counts[row.badge] += row.quantity;
   }
@@ -422,8 +424,9 @@ const GROUP_SPECS: Record<Exclude<DeckGroupBy, "board" | "none">, GroupSpec> = {
   },
 };
 
-/** The boards in the order a deck reads: the zones pinned first. */
-export const BOARD_ORDER: readonly DeckBoard[] = ["commander", "companion", "main", "side", "maybe"];
+/** The boards in the order a deck reads: the zones pinned first, the
+ *  dungeons last — listed with the deck, never part of it (TODO 4.86 PR 5). */
+export const BOARD_ORDER: readonly DeckBoard[] = ["commander", "companion", "main", "side", "maybe", "dungeon"];
 
 const quantityOf = (rows: readonly Pick<DeckRow, "quantity">[]) => rows.reduce((sum, row) => sum + row.quantity, 0);
 
@@ -447,11 +450,11 @@ export function groupDeckRows<R extends DeckRow>(rows: readonly R[], group: Deck
 
   const groups: DeckGroup<R>[] = [];
   if (group === "none") {
-    // The deck as one group, its zones' cards first; the sideboard and the
-    // maybeboard after it, never mixed in.
+    // The deck as one group, its zones' cards first; the sideboard, the
+    // maybeboard and the dungeons after it, never mixed in.
     const deck = NONE_GROUP_BOARDS.flatMap((board) => byBoard.get(board) ?? []);
     if (deck.length > 0) groups.push(groupOf("deck", "Deck", deck));
-    for (const board of ["side", "maybe"] as const) {
+    for (const board of ["side", "maybe", "dungeon"] as const) {
       const boardRows = byBoard.get(board);
       if (boardRows && boardRows.length > 0) groups.push(groupOf(board, DECK_BOARD_LABELS[board], boardRows));
     }
@@ -495,11 +498,11 @@ export function stackColumnsOf<R>(rows: readonly R[], max = 12): R[][] {
 /** "Edit next" (TODO DK5.9): the first unchanged import, in the order the
  *  viewer reads the groups, that the Customize flow takes — a printing
  *  with no PipGlyph card yet (`/create?deckCard=`). The maybeboard is a
- *  scratchpad: never next. */
+ *  scratchpad and the dungeons no part of the deck: never next. */
 export function nextUnchangedImport<R extends DeckRow>(groups: readonly DeckGroup<R>[]): R | null {
   for (const group of groups) {
     for (const row of group.rows) {
-      if (row.board === "maybe") continue;
+      if (!countsInDeck(row.board)) continue;
       if (row.status === "imported" && !row.item.card && !row.item.entry.card_id && row.item.entry.scryfall_id) return row;
     }
   }

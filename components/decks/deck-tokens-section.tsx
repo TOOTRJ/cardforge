@@ -1,13 +1,16 @@
+import Link from "next/link";
 import { Sparkles } from "lucide-react";
-import { listDeckTokens } from "@/lib/decks/deck-tokens-server";
-import { TOKEN_TEXT_NOTE, type DeckToken, type TokenSourceItem } from "@/lib/decks/deck-tokens";
+import { listDeckTokens, type DeckTokenPageItem } from "@/lib/decks/deck-tokens-server";
+import { TOKEN_TEXT_NOTE, type DeckToken } from "@/lib/decks/deck-tokens";
 
 // ---------------------------------------------------------------------------
 // "Tokens & emblems" (TODO DK5.16): what the deck's cards make, listed for
 // play — display only, never deck entries. The rows are the VIEWER's
 // (a "Private card" makes nothing). Streams in under its own Suspense
 // boundary: the real cards' answer may wait on Scryfall (cached a day,
-// lib/decks/deck-tokens-server.ts). Nothing made: no section.
+// lib/decks/deck-tokens-server.ts). Nothing made: no section. The deck's
+// DUNGEONS are listed here too (TODO 4.86 PR 5): "In this deck", never
+// counted, beside the dungeons its cards venture into.
 // ---------------------------------------------------------------------------
 
 export const DECK_TOKENS_HEADING_ID = "deck-tokens-title";
@@ -15,12 +18,15 @@ export const DECK_TOKENS_HEADING_ID = "deck-tokens-title";
 export async function DeckTokensSection({
   items,
   viewerId = null,
+  ownerUsername = null,
 }: {
-  items: readonly TokenSourceItem[];
+  items: readonly DeckTokenPageItem[];
   /** The signed-in viewer (a lookup their view made is logged), else null. */
   viewerId?: string | null;
+  /** The deck owner's handle: a listed PipGlyph dungeon links to its page. */
+  ownerUsername?: string | null;
 }) {
-  const { tokens, realCardsFailed } = await listDeckTokens(items, { viewerId });
+  const { tokens, realCardsFailed } = await listDeckTokens(items, { viewerId, ownerUsername });
   return <DeckTokensList tokens={tokens} realCardsFailed={realCardsFailed} />;
 }
 
@@ -29,10 +35,13 @@ export function DeckTokensList({ tokens, realCardsFailed }: { tokens: readonly D
   if (tokens.length === 0) return null;
   const tokenCount = tokens.filter((t) => t.kind === "token").length;
   const emblemCount = tokens.filter((t) => t.kind === "emblem").length;
-  const helperCount = tokens.length - tokenCount - emblemCount;
+  const dungeonCount = tokens.filter((t) => t.kind === "dungeon").length;
+  const helperCount = tokens.length - tokenCount - emblemCount - dungeonCount;
+  const listsDungeons = tokens.some((t) => t.inDeck);
   const summary = [
     tokenCount > 0 ? `${tokenCount} token${tokenCount === 1 ? "" : "s"}` : null,
     emblemCount > 0 ? `${emblemCount} emblem${emblemCount === 1 ? "" : "s"}` : null,
+    dungeonCount > 0 ? `${dungeonCount} dungeon${dungeonCount === 1 ? "" : "s"}` : null,
     helperCount > 0 ? `${helperCount} helper card${helperCount === 1 ? "" : "s"}` : null,
   ]
     .filter(Boolean)
@@ -51,7 +60,10 @@ export function DeckTokensList({ tokens, realCardsFailed }: { tokens: readonly D
             {summary}
           </span>
         </h2>
-        <p className="max-w-2xl text-sm leading-6 text-muted">What this deck&apos;s cards make — listed here, never added to the deck.</p>
+        <p className="max-w-2xl text-sm leading-6 text-muted">
+          What this deck&apos;s cards make — listed here, never added to the deck.
+          {listsDungeons ? " Its dungeons start outside the game: listed with the deck, never counted." : ""}
+        </p>
       </div>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {tokens.map((token) => (
@@ -74,16 +86,28 @@ export function DeckTokensList({ tokens, realCardsFailed }: { tokens: readonly D
                 aria-hidden
                 className="flex h-[102px] w-[73px] shrink-0 items-center justify-center rounded-[4px] border border-dashed border-border bg-surface/40 text-[10px] font-semibold uppercase tracking-wider text-subtle"
               >
-                {token.kind === "emblem" ? "Emblem" : token.kind === "helper" ? "Helper" : "Token"}
+                {token.kind === "emblem" ? "Emblem" : token.kind === "helper" ? "Helper" : token.kind === "dungeon" ? "Dungeon" : "Token"}
               </div>
             )}
             <div className="flex min-w-0 flex-col gap-0.5 text-sm">
-              <span className="font-semibold text-foreground">{token.name}</span>
+              {token.href ? (
+                <Link
+                  href={token.href}
+                  className="rounded-sm font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright/60"
+                >
+                  {token.name}
+                </Link>
+              ) : (
+                <span className="font-semibold text-foreground">{token.name}</span>
+              )}
               {token.typeLine ? <span className="text-xs text-muted">{token.typeLine}</span> : null}
               {token.details ? <span className="text-xs text-muted">{token.details}</span> : null}
-              <span className="mt-1 text-xs text-subtle">
-                Made by {token.makers.join(", ")}
-              </span>
+              {token.inDeck ? <span className="mt-1 text-xs font-medium text-gold-strong">In this deck · never counted</span> : null}
+              {token.makers.length > 0 ? (
+                <span className={token.inDeck ? "text-xs text-subtle" : "mt-1 text-xs text-subtle"}>
+                  {token.kind === "dungeon" ? "Ventured into by" : "Made by"} {token.makers.join(", ")}
+                </span>
+              ) : null}
             </div>
           </li>
         ))}

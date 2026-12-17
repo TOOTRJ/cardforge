@@ -33,6 +33,8 @@ const state = vi.hoisted(() => ({
   /** The deck_cards link write fails. */
   failLink: false,
   linkError: "permission denied for table deck_cards",
+  /** The board of the entry linkDeckCardAction links. */
+  entryBoard: "main",
 }));
 
 vi.mock("@/lib/supabase/env", () => ({ isSupabaseConfigured: () => true }));
@@ -61,7 +63,7 @@ vi.mock("@/lib/cards/actions", () => ({
 
 import { changeDeckMembershipAction } from "@/lib/decks/membership-actions";
 import { linkDeckCardAction } from "@/lib/decks/card-actions";
-import { DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE, cardCanJoinDeck, isDungeonNotInDecksError } from "@/lib/decks/deck-joinable";
+import { DUNGEON_BOARD_ONLY_MESSAGE } from "@/lib/decks/deck-dungeons";
 
 const inArg = (calls: ChainCall[], column: string) =>
   (calls.find((c) => c.method === "in" && c.args[0] === column)?.args[1] ?? []) as string[];
@@ -85,7 +87,7 @@ function db() {
       }
       if (eqArg(calls, "id") === ENTRY) {
         return {
-          data: { id: ENTRY, deck_id: DECK, card_id: null, scryfall_id: null, decks: { owner_id: USER, slug: "goblins" } },
+          data: { id: ENTRY, deck_id: DECK, board: state.entryBoard, card_id: null, scryfall_id: null, decks: { owner_id: USER, slug: "goblins" } },
           error: null,
         };
       }
@@ -129,77 +131,75 @@ beforeEach(() => {
   state.failLink = false;
   state.linkError = "permission denied for table deck_cards";
   state.rpcError = null;
+  state.entryBoard = "main";
   db();
 });
 
 // ---------------------------------------------------------------------------
-// TODO 4.86, owner decision Q9: a DUNGEON never joins a deck in v1 (CR
-// 309.2; PR 5 lists a deck's dungeons beside its tokens). ONE rule,
-// cardCanJoinDeck (lib/decks/deck-joinable.ts): every surface hides the way
-// in, and every server path refuses it with the typed DUNGEON_NOT_IN_DECKS
-// before anything is written or made public — and reads the database's own
-// guard (migration 0220, `dungeon_not_in_decks`) as the same refusal.
+// TODO 4.86 PR 5 (owner decision Q9): a DUNGEON joins a deck — the deck
+// LISTS it with its dungeons (board `dungeon`, migration 0221: the database
+// routes it there and never counts it) beside its tokens. v1's refusal
+// (lib/decks/deck-joinable.ts, migration 0220's guard) is gone: every way in
+// takes a dungeon like any card. What stays refused is a LINK across the
+// dungeons' line — a dungeon standing in for a deck card, or a deck card for
+// one of its dungeons (dungeonLinkError) — and the database's own refusal of
+// a move across it reads in words (`dungeon_board_only`).
 // ---------------------------------------------------------------------------
 
 const DUNGEON = { card_type: "dungeon" } as Partial<CardRow>;
 
-describe("the rule", () => {
-  it("every card but a dungeon may join a deck", () => {
-    expect(cardCanJoinDeck({ card_type: "dungeon" })).toBe(false);
-    for (const type of ["creature", "token", "emblem", "land", null, undefined]) expect(cardCanJoinDeck({ card_type: type }), String(type)).toBe(true);
-    expect(isDungeonNotInDecksError({ message: "dungeon_not_in_decks: a dungeon can't be added to a deck yet" })).toBe(true);
-    expect(isDungeonNotInDecksError({ message: "deck_card_not_linkable: …" })).toBe(false);
-    expect(isDungeonNotInDecksError(null)).toBe(false);
-  });
-});
-
 describe("changeDeckMembershipAction — a dungeon", () => {
-  it("is refused before the RPC, typed, and the other cards still go in", async () => {
+  it("goes in through the RPC like any card (the database puts it with the dungeons)", async () => {
     state.cards = [card(1, "public", DUNGEON), card(2, "public")];
     const result = await changeDeckMembershipAction({ deckId: DECK, add: [id(1), id(2)] });
     if (!result.ok) throw new Error(result.error);
     expect(result.results).toEqual([
-      { cardId: id(1), status: "refused", error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS },
+      { cardId: id(1), status: "added" },
       { cardId: id(2), status: "added" },
     ]);
-    expect(state.rpcCards).toEqual([id(2)]);
+    expect(state.rpcCards).toEqual([id(1), id(2)]);
   });
 
-  it("is never offered as a private card, nor made public on the way", async () => {
+  it("a private one is offered and made public on the way, as any card", async () => {
     state.cards = [card(1, "private", DUNGEON)];
-    let result = await changeDeckMembershipAction({ deckId: DECK, add: [id(1)], privateCards: "ask" });
+    const result = await changeDeckMembershipAction({ deckId: DECK, add: [id(1)], publish: [id(1)] });
     if (!result.ok) throw new Error(result.error);
-    expect(result.results).toEqual([{ cardId: id(1), status: "refused", error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS }]);
-    result = await changeDeckMembershipAction({ deckId: DECK, add: [id(1)], publish: [id(1)] });
-    if (!result.ok) throw new Error(result.error);
-    expect(result.results[0]).toMatchObject({ status: "refused", code: DUNGEON_NOT_IN_DECKS });
-    expect(state.published).toEqual([]);
-    expect(state.rpcCards).toEqual([]);
-  });
-
-  it("reads the database's guard as the same typed refusal", async () => {
-    state.cards = [card(1, "public")];
-    state.rpcError = { message: "dungeon_not_in_decks: a dungeon can't be added to a deck yet" };
-    const result = await changeDeckMembershipAction({ deckId: DECK, add: [id(1)] });
-    if (!result.ok) throw new Error(result.error);
-    expect(result.results).toEqual([{ cardId: id(1), status: "refused", error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS }]);
+    expect(result.results[0]).toMatchObject({ cardId: id(1), status: "added", published: true });
+    expect(state.published).toEqual([[id(1)]]);
+    expect(state.rpcCards).toEqual([id(1)]);
   });
 });
 
-describe("linkDeckCardAction — a dungeon", () => {
-  it("is refused before anything is made public or written, typed", async () => {
+describe("linkDeckCardAction — across the dungeons' line", () => {
+  it("a dungeon onto one of the deck's dungeons: linked", async () => {
+    state.entryBoard = "dungeon";
+    state.cards = [card(1, "public", DUNGEON)];
+    const result = await linkDeckCardAction(ENTRY, id(1));
+    expect(result).toEqual({ ok: true, deckCardId: ENTRY });
+    expect(state.linked).toEqual([expect.objectContaining({ card_id: id(1) })]);
+  });
+
+  it("a dungeon onto a deck card: refused before anything is made public or written", async () => {
     state.cards = [card(1, "private", DUNGEON)];
     const result = await linkDeckCardAction(ENTRY, id(1), { publish: true });
-    expect(result).toEqual({ ok: false, error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS });
+    expect(result).toEqual({ ok: false, error: "A dungeon can only stand in for one of the deck's dungeons." });
     expect(state.published).toEqual([]);
     expect(state.linked).toEqual([]);
   });
 
-  it("reads the database's guard as the same typed refusal", async () => {
+  it("a deck card onto one of the deck's dungeons: refused", async () => {
+    state.entryBoard = "dungeon";
+    state.cards = [card(1, "public")];
+    const result = await linkDeckCardAction(ENTRY, id(1));
+    expect(result).toEqual({ ok: false, error: "Only a dungeon can stand in for one of the deck's dungeons." });
+    expect(state.linked).toEqual([]);
+  });
+
+  it("reads the database's refusal of a move across the line in words", async () => {
     state.cards = [card(1, "public")];
     state.failLink = true;
-    state.linkError = "dungeon_not_in_decks: a dungeon can't be added to a deck yet";
+    state.linkError = "dungeon_board_only: a dungeon stays with the deck's dungeons, and only a dungeon goes there";
     const result = await linkDeckCardAction(ENTRY, id(1));
-    expect(result).toEqual({ ok: false, error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS });
+    expect(result).toEqual({ ok: false, error: DUNGEON_BOARD_ONLY_MESSAGE });
   });
 });

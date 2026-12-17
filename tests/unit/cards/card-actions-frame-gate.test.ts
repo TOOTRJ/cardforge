@@ -76,7 +76,6 @@ vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 import { createCardAction, updateCardAction } from "@/lib/cards/actions";
-import { DUNGEON_IN_DECK_MESSAGE, DUNGEON_NOT_IN_DECKS } from "@/lib/decks/deck-joinable";
 
 function db() {
   const stub = chainClient((table): ChainAnswer =>
@@ -428,8 +427,9 @@ describe("a frame list that can't be read", () => {
 //     stays public (every other card's rule unchanged);
 //   • its rooms keep the map's rules and caps on a new or changed text (an
 //     untouched edit is never asked);
-//   • a card in a deck never becomes one (Q9), typed DUNGEON_NOT_IN_DECKS —
-//     the decks the caller reads, and the database's guard for the rest.
+//   • a card in decks MAY become one (TODO 4.86 PR 5): the server reads no
+//     deck — the database moves its entries onto each deck's dungeons
+//     (migration 0221's cards_move_dungeon_entries).
 // ---------------------------------------------------------------------------
 
 const ROOMS = "Gate — Scry 1. (Leads to: Vault)\nVault — Draw a card.";
@@ -589,32 +589,17 @@ describe("a dungeon's rooms keep the map's rules on the server (TODO 4.86, Q4)",
   });
 });
 
-describe("a card in a deck never becomes a dungeon (TODO 4.86, Q9)", () => {
+describe("a card in decks may become a dungeon (TODO 4.86 PR 5)", () => {
   beforeEach(() => {
     state.verified = ["dungeon/c", "m15/w"];
     state.existing = storedRow({ color_identity: ["white"], frame_style: { template: "m15" } });
   });
   const toDungeon = { card_type: "dungeon", rules_text: ROOMS, frame_style: { template: "dungeon" }, color_identity: ["colorless"], subtypes: [] };
-  it("refused, typed, while a deck the caller reads links it — and nothing is written", async () => {
+  it("saves, and never reads a deck first (the database moves its entries)", async () => {
     const stub = dbWith({ entries: [{ id: "e1" }] });
-    expect(await updateCardAction(CARD, toDungeon)).toEqual({ ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE });
-    expect(stub.forTable("cards").some((e) => e.calls.some((c) => c.method === "update"))).toBe(false);
-  });
-  it("the database's guard (another creator's deck) reads as the same refusal", async () => {
-    dbWith({ cardsError: { message: "dungeon_not_in_decks: a card in a deck can't become a dungeon yet" } });
-    expect(await updateCardAction(CARD, toDungeon)).toEqual({ ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE });
-  });
-  it("a deck read that FAILS is logged, never passed off as \"in no deck\" — the database's guard decides", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    dbWith({ entriesError: { message: "connection reset" }, cardsError: { message: "dungeon_not_in_decks: a card in a deck can't become a dungeon yet" } });
-    expect(await updateCardAction(CARD, toDungeon)).toEqual({ ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE });
-    expect(warn.mock.calls.some((call) => String(call[0]).includes("couldn't be read") && String(call[1]).includes("connection reset"))).toBe(true);
-    warn.mockRestore();
-  });
-
-  it("in no deck, it may", async () => {
-    dbWith();
     expect(await updateCardAction(CARD, toDungeon)).toMatchObject({ ok: true });
+    expect(stub.forTable("deck_cards")).toEqual([]);
+    expect(stub.forTable("cards").some((e) => e.calls.some((c) => c.method === "update"))).toBe(true);
   });
 
   // The re-check: a card BECOMING a dungeon has its text read as rooms even

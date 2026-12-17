@@ -64,7 +64,7 @@ import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getSiteBaseUrl } from "@/lib/site-url";
 import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
-import { DECK_FORMAT_LABELS, type DeckFormat } from "@/types/deck";
+import { countsInDeck, DECK_FORMAT_LABELS, type DeckFormat } from "@/types/deck";
 import { VISIBILITY_LABELS } from "@/types/card";
 import { getCardCapacity } from "@/lib/cards/capacity";
 import { getViewerTool } from "@/lib/tools/queries";
@@ -312,8 +312,9 @@ export default async function DeckDetailPage({
   // "Copy decklist" (TODO DK0.7): free for the owner on every plan and for
   // every visitor who can open the deck. Both texts come from the rows this
   // viewer read (lib/decks/export-text.ts). Nothing to copy outside the
-  // maybeboard → no button.
-  const copyEntries = shownItems.some((item) => item.entry.board !== "maybe") ? exportEntriesOf(shownItems) : null;
+  // maybeboard and the dungeons (no part of the deck, TODO 4.86 PR 5) → no
+  // button.
+  const copyEntries = shownItems.some((item) => countsInDeck(item.entry.board)) ? exportEntriesOf(shownItems) : null;
   // The export menu (owner-only, its file builds Pro).
   const exportMenu =
     isOwner && hasCards ? (
@@ -634,10 +635,11 @@ export default async function DeckDetailPage({
       </DeckCurveFilterProvider>
 
       {/* Tokens & emblems (TODO DK5.16): what the viewer's rows make —
-          display only, never entries. Streams in (Scryfall, cached). */}
+          display only, never entries — and the deck's dungeons (TODO 4.86
+          PR 5). Streams in (Scryfall, cached). */}
       {hasCards ? (
         <Suspense fallback={null}>
-          <DeckTokensSection items={shownItems} viewerId={user?.id ?? null} />
+          <DeckTokensSection items={shownItems} viewerId={user?.id ?? null} ownerUsername={deck.owner?.username ?? null} />
         </Suspense>
       ) : null}
 

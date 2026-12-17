@@ -60,9 +60,10 @@ describe("the dungeon card type migration", () => {
     expect(sql).toMatch(/Grants:/);
   });
 
-  // TODO 4.86, owner decision Q9: a dungeon never joins a deck in v1 — the
-  // app's cardCanJoinDeck (lib/decks/deck-joinable.ts) and this guard, for
-  // every role, on every write that sets deck_cards.card_id.
+  // TODO 4.86, owner decision Q9: a dungeon never joined a deck in v1 — the
+  // app's cardCanJoinDeck and this guard, for every role, on every write
+  // that set deck_cards.card_id. The merged file stays as it was; PR 5's
+  // migration drops both guards (dungeons-in-decks-migration.test.ts).
   it("guards deck_cards: a dungeon's id refused on insert or a changed link, from any role, its function a trigger's alone", () => {
     expect(body).toMatch(/create or replace function public\.guard_deck_card_not_dungeon\(\)\s+returns trigger/i);
     expect(body).toMatch(/before insert or update of card_id on public\.deck_cards\s+for each row execute function public\.guard_deck_card_not_dungeon\(\)/i);

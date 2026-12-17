@@ -49,7 +49,6 @@ vi.mock("@/lib/decks/membership-actions", () => actions);
 import { MyCardsBrowser } from "@/components/creator/my-cards-browser";
 import type { DashboardCard } from "@/components/creator/dashboard-card-tile";
 import type { CardWithStats } from "@/lib/cards/queries";
-import { DUNGEON_NOT_IN_DECKS_MESSAGE } from "@/lib/decks/deck-joinable";
 
 const id = (n: number) => `aaaaaaaa-aaaa-4aaa-8aaa-${String(n).padStart(12, "0")}`;
 const DECK = "33333333-3333-4333-8333-333333333333";
@@ -178,39 +177,29 @@ describe("My Cards — a card's decks", () => {
   });
 });
 
-// TODO 4.86, owner decision Q9: a dungeon is not in decks in v1
-// (cardCanJoinDeck) — no chip on it, on either tab, and the bulk bar leaves
-// it out (a selection of dungeons alone says so instead of opening the
-// picker).
+// TODO 4.86 PR 5: a dungeon joins a deck like any card (the deck lists it
+// with its dungeons) — its chip, on either tab, and the bulk bar takes it.
 describe("My Cards — a dungeon and decks", () => {
   const dungeon = (n: number) => mine(n, { card_type: "dungeon", title: `Dungeon ${n}` });
 
-  it("no chip on a dungeon, in the grid, the list or the Liked tab", () => {
+  it("a chip on a dungeon, in the grid, the list and the Liked tab", () => {
     browser({ cards: [mine(1), dungeon(4)], likedCards: [{ ...liked(10, "public"), card_type: "dungeon" } as unknown as CardWithStats, liked(12, "public")] });
-    expect(screen.getAllByTestId("deck-chip").map((chip) => chip.getAttribute("aria-label"))).toEqual(["In 2 decks: Card 1"]);
+    expect(screen.getAllByTestId("deck-chip").map((chip) => chip.getAttribute("aria-label"))).toEqual(["In 2 decks: Card 1", "Add to deck: Dungeon 4"]);
     cleanup();
     browser({ cards: [mine(1), dungeon(4)], initialView: "list" });
-    expect(screen.getAllByTestId("deck-chip")).toHaveLength(1);
+    expect(screen.getAllByTestId("deck-chip")).toHaveLength(2);
     cleanup();
     browser({ likedCards: [{ ...liked(10, "public"), card_type: "dungeon" } as unknown as CardWithStats, liked(12, "public")], initialFilter: "liked" });
-    expect(screen.getAllByTestId("deck-chip").map((chip) => chip.getAttribute("aria-label"))).toEqual(["Add to deck: Card 12"]);
+    expect(screen.getAllByTestId("deck-chip").map((chip) => chip.getAttribute("aria-label"))).toEqual(["Add to deck: Card 10", "Add to deck: Card 12"]);
   });
 
-  it("the bulk bar leaves a selected dungeon out — and a selection of dungeons alone says why", async () => {
+  it("the bulk bar takes a selected dungeon with the rest", async () => {
     browser({ cards: [mine(1), dungeon(4)] });
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     fireEvent.click(screen.getAllByRole("button", { name: "Select Card 1" })[0]!);
     fireEvent.click(screen.getAllByRole("button", { name: "Select Dungeon 4" })[0]!);
     fireEvent.click(screen.getByRole("button", { name: "Add to deck…" }));
-    await screen.findByRole("dialog", { name: "Add “Card 1” to a deck" });
-    expect(actions.getDeckPickerDataAction).toHaveBeenCalledWith([id(1)]);
-    cleanup();
-    const { toast } = await import("sonner");
-    browser({ cards: [mine(1), dungeon(4)] });
-    fireEvent.click(screen.getByRole("button", { name: "Select" }));
-    fireEvent.click(screen.getAllByRole("button", { name: "Select Dungeon 4" })[0]!);
-    fireEvent.click(screen.getByRole("button", { name: "Add to deck…" }));
-    expect(toast.info).toHaveBeenCalledWith(DUNGEON_NOT_IN_DECKS_MESSAGE);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    await screen.findByRole("dialog", { name: "Add 2 cards to a deck" });
+    expect(actions.getDeckPickerDataAction).toHaveBeenCalledWith([id(1), id(4)]);
   });
 });

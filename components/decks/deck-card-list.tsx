@@ -44,6 +44,7 @@ import {
   type StatusFilter,
 } from "@/lib/decks/deck-view";
 import { moveTargets, sideToggleBoard } from "@/lib/decks/entry-ops";
+import { DUNGEON_ENTRY_NOTE, isDungeonEntry } from "@/lib/decks/deck-dungeons";
 import { entryShortcutOf } from "@/lib/decks/entry-shortcuts";
 import { formatHasCommander, validateDeck, type DeckWarning } from "@/lib/decks/format-rules";
 import { MAX_ENTRY_QUANTITY } from "@/lib/decks/parse-decklist";
@@ -405,8 +406,8 @@ function DeckCardArea({
     if (!editor) return [];
     const edit = entryEditTarget(row.item, editor.deck.slug);
     return [
-      ...moveItems([row.id], row.board),
-      { kind: "separator" },
+      // A dungeon never moves (TODO 4.86 PR 5): it stays with the dungeons.
+      ...(isDungeonEntry(row) ? [] : [...moveItems([row.id], row.board), { kind: "separator" } as const]),
       { kind: "item", label: edit.label, icon: <Pencil className="h-3.5 w-3.5" />, href: edit.href },
       { kind: "item", label: "Select", icon: <CheckSquare className="h-3.5 w-3.5" />, onSelect: () => toggleSelected(row.id) },
       { kind: "separator" },
@@ -441,6 +442,11 @@ function DeckCardArea({
     const shortcut = entryShortcutOf(event);
     if (!shortcut) return;
     event.preventDefault();
+    if (isDungeonEntry(row)) {
+      // One copy, never moved: the keys say why (TODO 4.86 PR 5).
+      editor.announce(`${row.name}: ${DUNGEON_ENTRY_NOTE}`);
+      return;
+    }
     if (shortcut === "increment") {
       if (row.quantity >= MAX_ENTRY_QUANTITY) editor.announce(`${row.name}: ${MAX_ENTRY_QUANTITY} copies is the most.`);
       else editor.step([row.id], 1);
@@ -533,7 +539,7 @@ function DeckCardArea({
     isSelected,
     openerProps,
     stepper: (row) => (
-      <EntryStepper entryId={row.id} name={row.name} quantity={row.quantity} saving={Boolean(row.item.saving)} />
+      <EntryStepper entryId={row.id} name={row.name} quantity={row.quantity} saving={Boolean(row.item.saving)} board={row.board} />
     ),
     menuButton: (row) => <EntryMenuButton name={row.name} items={rowMenuItems(row)} />,
     isCollapsed: (key) => folded.has(key),
@@ -880,7 +886,7 @@ function PaneActions({
   return (
     <div className="flex flex-col gap-2 rounded-md border border-border/60 bg-surface/60 p-3">
       <div className="flex items-center justify-between gap-2">
-        <EntryStepper entryId={row.id} name={row.name} quantity={row.quantity} saving={Boolean(row.item.saving)} size="md" />
+        <EntryStepper entryId={row.id} name={row.name} quantity={row.quantity} saving={Boolean(row.item.saving)} size="md" board={row.board} />
         <EntryMenu
           label={`${row.name}: actions`}
           items={menuItems}

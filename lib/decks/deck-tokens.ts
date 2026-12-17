@@ -19,16 +19,24 @@
 //     says so (TOKEN_TEXT_NOTE).
 // Nothing a viewer can't read feeds it: the page passes the rows as THIS
 // viewer reads them (a "Private card" row has no card and no printing).
+//
+// The deck's DUNGEONS (TODO 4.86 PR 5) are listed here too: an entry with
+// the deck's dungeons (board `dungeon`, never counted — migration 0221) is a
+// "dungeon" of the list, marked "in this deck", and merged by name with the
+// dungeon a real card ventures into (Scryfall's helper "Dungeon" parts:
+// Lost Mine of Phandelver, Undercity…), whose makers it keeps. A dungeon is
+// also a maker: its rooms' tokens are listed as any card's.
 // Pure and client-safe.
 // ---------------------------------------------------------------------------
 
 import { stripTextMarkup } from "@/lib/cards/text-markup";
+import { isDungeonTypeLine } from "@/lib/decks/deck-dungeons";
 
 /** A token, an emblem, or a HELPER card — the game pieces Scryfall lists
  *  as a "combo_piece" whose every face is a "Card" or a "Dungeon": the
  *  Monarch, the Initiative (Undercity), Day // Night, the venture
  *  dungeons, Energy Reserve, the Poison Counter… (TODO token kit). */
-export type DeckTokenKind = "token" | "emblem" | "helper";
+export type DeckTokenKind = "token" | "emblem" | "dungeon" | "helper";
 
 export type DeckToken = {
   /** Stable key: the same token from two cards (or two printings of one
@@ -49,6 +57,10 @@ export type DeckToken = {
   imageUrl: string | null;
   /** The deck's cards that make it, as the list names them, sorted. */
   makers: string[];
+  /** A dungeon the deck lists with its dungeons (TODO 4.86 PR 5). */
+  inDeck?: true;
+  /** Where its name links: a PipGlyph dungeon's card page. */
+  href?: string | null;
 };
 
 /** The section's one line about PipGlyph cards (shown under the list). */
@@ -385,7 +397,7 @@ export function cardTokenTexts(card: {
 
 /** What the list reads of an entry (a DeckItem as the viewer reads it). */
 export type TokenSourceItem = {
-  entry: { board: string; name: string; scryfall_id: string | null; quantity: number };
+  entry: { board: string; name: string; scryfall_id: string | null; quantity: number; type_line?: string | null };
   card: {
     title: string;
     rules_text?: string | null;
@@ -393,6 +405,10 @@ export type TokenSourceItem = {
     back_face?: unknown;
   } | null;
 };
+
+/** A dungeon's picture and link, as the page draws them (the server's: a
+ *  PipGlyph dungeon's stored thumb and card page). */
+export type DungeonLook = { imageUrl: string | null; href: string | null };
 
 /** Boards whose cards are played: the maybeboard never makes a token. */
 function countsForTokens(item: TokenSourceItem): boolean {
@@ -411,45 +427,88 @@ export function realTokenSourceIds(items: readonly TokenSourceItem[]): string[] 
   return [...ids].sort();
 }
 
-/** The list's order: tokens, then emblems, then helper cards. */
-const KIND_ORDER: Record<DeckTokenKind, number> = { token: 0, emblem: 1, helper: 2 };
+/** The list's order: tokens, then emblems, then dungeons, then helper
+ *  cards. */
+const KIND_ORDER: Record<DeckTokenKind, number> = { token: 0, emblem: 1, dungeon: 2, helper: 3 };
 
 function tokenKey(kind: DeckTokenKind, name: string, typeLine: string | null, details: string | null): string {
+  // A dungeon is ONE dungeon by its name: the deck's own and the one a card
+  // ventures into are listed once.
+  if (kind === "dungeon") return `dungeon|${name.trim().toLowerCase()}`;
   return [kind, name, typeLine ?? "", details ?? ""].map((part) => part.toLowerCase()).join("|");
+}
+
+/** An entry with the deck's dungeons (0221's board). */
+function isListedDungeon(item: TokenSourceItem): boolean {
+  return item.entry.board === "dungeon";
 }
 
 /**
  * The deck's tokens, emblems and helper cards: every played entry's, a
  * token made by two cards (or two printings of one token) listed once with
- * both makers — tokens first, then emblems, then helper cards, each by name. `partsById` is the real cards'
- * answer (realTokenSourceIds → Scryfall); a printing missing from it makes
- * nothing.
+ * both makers — tokens first, then emblems, then dungeons, then helper
+ * cards, each by name. `partsById` is the real cards' answer
+ * (realTokenSourceIds → Scryfall); a printing missing from it makes
+ * nothing. `dungeonLook`: a listed dungeon's picture and link (the page's);
+ * without it a real dungeon draws its Scryfall picture and a PipGlyph one
+ * none.
  */
 export function collectDeckTokens(
   items: readonly TokenSourceItem[],
   partsById: ReadonlyMap<string, readonly TokenPart[]> | Readonly<Record<string, readonly TokenPart[]>>,
+  dungeonLook?: (item: TokenSourceItem) => DungeonLook,
 ): DeckToken[] {
   const lookup = (id: string): readonly TokenPart[] =>
     partsById instanceof Map ? (partsById.get(id) ?? []) : ((partsById as Record<string, readonly TokenPart[]>)[id] ?? []);
   const byKey = new Map<string, DeckToken & { makerSet: Set<string> }>();
-  const note = (token: Omit<DeckToken, "key" | "makers">, maker: string) => {
+  const note = (token: Omit<DeckToken, "key" | "makers">, maker: string | null) => {
     const key = tokenKey(token.kind, token.name, token.typeLine, token.details);
     const found = byKey.get(key);
     if (found) {
-      found.makerSet.add(maker);
+      if (maker) found.makerSet.add(maker);
+      if (token.inDeck && !found.inDeck) {
+        // The deck's own dungeon: its picture, link and type line win over
+        // the one a card ventures into.
+        Object.assign(found, {
+          inDeck: true as const,
+          typeLine: token.typeLine,
+          scryfallId: token.scryfallId,
+          imageUrl: token.imageUrl ?? found.imageUrl,
+          href: token.href ?? null,
+        });
+        return;
+      }
       // A PipGlyph card's Treasure and a real card's: one token, drawn with
       // the real one's picture.
-      if (!found.scryfallId && token.scryfallId) {
+      if (!found.inDeck && !found.scryfallId && token.scryfallId) {
         found.scryfallId = token.scryfallId;
         found.imageUrl = token.imageUrl;
       }
       return;
     }
-    byKey.set(key, { ...token, key, makers: [], makerSet: new Set([maker]) });
+    byKey.set(key, { ...token, key, makers: [], makerSet: new Set(maker ? [maker] : []) });
   };
 
   for (const item of items) {
     if (!countsForTokens(item)) continue;
+    if (isListedDungeon(item)) {
+      // Listed: the deck's own dungeon (it still makes what its rooms say).
+      const look = dungeonLook?.(item);
+      const realPicture = !item.card && item.entry.scryfall_id ? scryfallImageForId(item.entry.scryfall_id, "small") : null;
+      note(
+        {
+          kind: "dungeon",
+          name: item.card?.title || item.entry.name,
+          typeLine: item.card ? "Dungeon" : item.entry.type_line?.trim() || "Dungeon",
+          details: null,
+          scryfallId: item.card ? null : item.entry.scryfall_id,
+          imageUrl: look?.imageUrl ?? realPicture,
+          inDeck: true,
+          href: look?.href ?? null,
+        },
+        null,
+      );
+    }
     if (item.card) {
       const maker = item.card.title || item.entry.name;
       for (const text of cardTokenTexts(item.card)) {
@@ -463,7 +522,9 @@ export function collectDeckTokens(
     for (const part of lookup(item.entry.scryfall_id)) {
       note(
         {
-          kind: part.kind,
+          // A helper part that is a dungeon is the list's dungeon (merged
+          // with the deck's own by name).
+          kind: part.kind === "helper" && isDungeonTypeLine(part.typeLine) ? "dungeon" : part.kind,
           name: part.name,
           typeLine: part.typeLine,
           details: null,

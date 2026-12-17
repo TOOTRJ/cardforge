@@ -4,7 +4,7 @@ import { bringsCard } from "@/lib/decks/entry-status";
 import { MAX_DECK_ENTRIES } from "@/lib/decks/import-plan";
 import { MAX_ENTRY_QUANTITY } from "@/lib/decks/parse-decklist";
 import { FEATURED_PICKS_MAX } from "@/lib/decks/featured";
-import { DECK_BOARD_VALUES, isDeckBoard, type DeckBoard } from "@/types/deck";
+import { DECK_BOARD_VALUES, DUNGEON_BOARD, isDeckBoard, type DeckBoard } from "@/types/deck";
 
 // ---------------------------------------------------------------------------
 // The deck page's batch writes (TODO DK5.4) as pure data: the payloads the
@@ -192,7 +192,8 @@ export function restoresAsCard(entry: RemovedEntry): boolean {
 }
 
 /** The boards a restored line may be written onto when its own board holds
- *  a row with its key (it moves to its own board right after). */
+ *  a row with its key (it moves to its own board right after). Never the
+ *  dungeons': only the database puts a line there (migration 0221). */
 const STAGING_BOARDS: readonly DeckBoard[] = ["maybe", "side", "companion", "commander", "main"];
 
 export type StagedLine = { entry: RemovedEntry; stage: DeckBoard };
@@ -207,7 +208,11 @@ export type StagedLine = { entry: RemovedEntry; stage: DeckBoard };
  * that is free, else the first free of STAGING_BOARDS, and moved to its own
  * board once the commit has made it a NEW row. A line with no free board
  * this round waits for the next (the boards the round used are free again
- * once its rows have moved home).
+ * once its rows have moved home). A line of the deck's DUNGEONS stages on
+ * the dungeons alone (TODO 4.86 PR 5): written anywhere else the database
+ * routes it there all the same (0221), where no staging key would find it —
+ * so with the dungeons' key taken it waits, and comes back as "already with
+ * the deck's dungeons".
  */
 export function stageRestoreLines(
   lines: readonly RemovedEntry[],
@@ -217,7 +222,8 @@ export function stageRestoreLines(
   const staged: StagedLine[] = [];
   const waiting: RemovedEntry[] = [];
   for (const entry of lines) {
-    const boards = [entry.board, ...STAGING_BOARDS.filter((board) => board !== entry.board)];
+    const boards: readonly DeckBoard[] =
+      entry.board === DUNGEON_BOARD ? [DUNGEON_BOARD] : [entry.board, ...STAGING_BOARDS.filter((board) => board !== entry.board)];
     const stage = boards.find((board) => restoreStagingKeys(entry, board).every((key) => !taken.has(key)));
     if (!stage) {
       waiting.push(entry);

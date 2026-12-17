@@ -43,13 +43,15 @@ export const DECK_FORMAT_LABELS: Record<DeckFormat, string> = {
   casual: "Casual",
 };
 
-// Boards — mirrors the deck_cards_board_valid CHECK in migration 0055.
+// Boards — mirrors the deck_cards_board_valid CHECK in migration 0055,
+// widened by 0221 with the deck's dungeons (TODO 4.86 PR 5).
 export const DECK_BOARD_VALUES = [
   "main",
   "side",
   "maybe",
   "commander",
   "companion",
+  "dungeon",
 ] as const;
 
 export type DeckBoard = (typeof DECK_BOARD_VALUES)[number];
@@ -60,7 +62,33 @@ export const DECK_BOARD_LABELS: Record<DeckBoard, string> = {
   maybe: "Maybeboard",
   commander: "Commander",
   companion: "Companion",
+  dungeon: "Dungeons",
 };
+
+/** The board a deck's dungeons are on (TODO 4.86 PR 5, migration 0221): a
+ *  dungeon is no part of a deck (CR 309.2) — the deck LISTS it, beside its
+ *  tokens and after its maybeboard, and never counts it. The DATABASE puts
+ *  an entry there (route_deck_entry_dungeon: a dungeon card, or a printing
+ *  whose type line says Dungeon) and keeps every other entry off it;
+ *  lib/decks/deck-dungeons.ts is the app's mirror. */
+export const DUNGEON_BOARD = "dungeon" satisfies DeckBoard;
+
+/** True when an entry on `board` is one of the deck's CARDS — what
+ *  decks.card_count counts (0143's sync, 0221): every board but the
+ *  maybeboard and the dungeons. The ONE answer for "is this in the deck"
+ *  (the size, the format check, the colours, the cover, the status counts,
+ *  the decklists); the curve and the playtest read narrower boards still
+ *  (countsTowardDeckStats, deckLibraryOf). */
+export function countsInDeck(board: DeckBoard | string): boolean {
+  return board !== "maybe" && board !== DUNGEON_BOARD;
+}
+
+/** The boards a card can be put on or moved to by hand — every board but
+ *  the dungeons, which only the database puts an entry on (0221). */
+export const PLACEABLE_BOARD_VALUES = ["main", "side", "maybe", "commander", "companion"] as const satisfies readonly Exclude<
+  DeckBoard,
+  "dungeon"
+>[];
 
 export function isDeckFormat(value: unknown): value is DeckFormat {
   return (

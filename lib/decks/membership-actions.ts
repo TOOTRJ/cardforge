@@ -9,7 +9,6 @@ import { isDeckBoard } from "@/types/deck";
 import { revalidateProfilePage } from "@/lib/profile/username";
 import { addCardEntryRpc } from "@/lib/decks/membership";
 import { bringsCard, canLinkIntoDeck } from "@/lib/decks/entry-status";
-import { DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE, cardCanJoinDeck, isDungeonNotInDecksError } from "@/lib/decks/deck-joinable";
 import { listDeckMemberships, listPickerDecks } from "@/lib/decks/membership-queries";
 import { chunkIds } from "@/lib/supabase/select-all-rows";
 import { readVisibilityPreflight, type VisibilityPreflightRow } from "@/lib/cards/visibility-preflight";
@@ -218,12 +217,9 @@ export async function changeDeckMembershipAction(payload: unknown): Promise<Deck
     supabase,
     user.id,
     deck.visibility,
-    // (A dungeon is refused below, before anything: never offered, never
-    // made public on the way — TODO 4.86, Q9.)
     addIds
       .filter((cardId) => asking || publishIds.has(cardId))
-      .flatMap((cardId) => cardById.get(cardId) ?? [])
-      .filter((card) => cardCanJoinDeck(card)),
+      .flatMap((cardId) => cardById.get(cardId) ?? []),
   );
   const published = new Set<string>();
   /** The publish's refusal, for every card it was asked for. */
@@ -273,12 +269,8 @@ export async function changeDeckMembershipAction(payload: unknown): Promise<Deck
       results.push({ cardId, status: "refused", error: FRAME_PREVIEW_MESSAGE });
       continue;
     }
-    // A dungeon never joins a deck in v1 (TODO 4.86, owner decision Q9):
-    // refused before the RPC — the database's guard says the same.
-    if (!cardCanJoinDeck(card)) {
-      results.push({ cardId, status: "refused", error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS, ...publishedFlag });
-      continue;
-    }
+    // A dungeon joins like any card: the database puts it with the deck's
+    // dungeons, one copy, never counted (TODO 4.86 PR 5, migration 0221).
     if (!canLinkIntoDeck(card, user.id)) {
       results.push({ cardId, status: "refused", error: NOT_LINKABLE_MESSAGE });
       continue;
@@ -307,8 +299,6 @@ export async function changeDeckMembershipAction(payload: unknown): Promise<Deck
       if (error.message.includes("deck_entry_limit")) {
         full = true;
         results.push({ cardId, status: "deck_full", error: deckFullMessage(deck.title), ...publishedFlag });
-      } else if (isDungeonNotInDecksError(error)) {
-        results.push({ cardId, status: "refused", error: DUNGEON_NOT_IN_DECKS_MESSAGE, code: DUNGEON_NOT_IN_DECKS, ...publishedFlag });
       } else if (error.message.includes("deck_card_not_linkable")) {
         results.push({ cardId, status: "refused", error: NOT_LINKABLE_MESSAGE, ...publishedFlag });
       } else {

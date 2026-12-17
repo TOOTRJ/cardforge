@@ -1,6 +1,6 @@
 import { bringsCard } from "@/lib/decks/entry-status";
 import { drawableMediaUrl } from "@/lib/media/media-urls";
-import { coverObjectPosition } from "@/types/deck";
+import { countsInDeck, coverObjectPosition } from "@/types/deck";
 import {
   DEFAULTS_PER_IDENTITY,
   defaultCoverPath,
@@ -154,7 +154,8 @@ function unionOf(items: readonly { entry: CoverColorEntry; card: CoverColorCard 
 export function deckCoverColors(
   items: readonly { entry: CoverColorEntry; card: CoverColorCard }[],
 ): DeckCoverColor[] | null {
-  const playable = items.filter((item) => item.entry.board !== "maybe");
+  // The deck's cards: never the maybeboard or the dungeons (countsInDeck).
+  const playable = items.filter((item) => countsInDeck(item.entry.board));
   return unionOf(playable.filter((item) => item.entry.board === "commander")) ?? unionOf(playable);
 }
 

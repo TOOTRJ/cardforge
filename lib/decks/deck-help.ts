@@ -52,6 +52,12 @@ export const BOARD_HELP: Record<DeckBoard, BoardHelp> = {
     counts:
       "Counts toward the format's copy limit, the colours, rarity and keywords. Never the deck's size, the curve, types, lands or the playtest.",
   },
+  dungeon: {
+    title: "Dungeons",
+    body: "The dungeons the deck ventures into. A dungeon starts outside the game, so the deck lists it here, one copy each, beside its tokens.",
+    counts:
+      "Counts toward nothing: not the deck's size, the format check, the breakdown, the cover or the playtest. Never moved: only a dungeon is listed here.",
+  },
 };
 
 export type BreakdownHelpKey =

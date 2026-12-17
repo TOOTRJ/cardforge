@@ -1,4 +1,4 @@
-import type { DeckBoard } from "@/types/deck";
+import { countsInDeck, type DeckBoard } from "@/types/deck";
 
 // ---------------------------------------------------------------------------
 // Decklist text export — the reciprocal of parse-decklist.ts. Two styles:
@@ -81,8 +81,9 @@ export function deckToText(
   options: { style: DeckTextStyle; useProxyNames?: boolean },
 ): string {
   const { style, useProxyNames = false } = options;
-  // Maybeboard is a scratchpad — never exported.
-  const exportable = entries.filter((entry) => entry.board !== "maybe");
+  // The maybeboard is a scratchpad and the dungeons no part of the deck
+  // (TODO 4.86 PR 5) — never in a decklist.
+  const exportable = entries.filter((entry) => countsInDeck(entry.board));
 
   if (style === "plain") {
     const main = exportable.filter((entry) => entry.board !== "side");

@@ -22,6 +22,7 @@ import {
 } from "@/lib/decks/card-actions";
 import { addManyToDeckAction, addToDeckAction, type DeckAddManyResult, type DeckAddResult } from "@/lib/decks/add-actions";
 import { addTargetEntry, type AddPick } from "@/lib/decks/add-search";
+import { dungeonAlreadyMessage } from "@/lib/decks/deck-dungeons";
 import { createEntryQueue, type QueueOutcome } from "@/lib/decks/entry-queue";
 import {
   applyEntryOp,
@@ -47,7 +48,7 @@ import {
 import { useLeaveWarning } from "@/components/ai/use-leave-warning";
 import type { RemovedEntry } from "@/lib/decks/entry-batch";
 import type { DeckItem, DeckPageCard } from "@/lib/decks/queries";
-import type { DeckBoard, DeckFormat } from "@/types/deck";
+import { DUNGEON_BOARD, type DeckBoard, type DeckFormat } from "@/types/deck";
 import type { Visibility } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -547,13 +548,18 @@ export function DeckEditorProvider({
       preview: EditorItem | null,
       privateCard: "keep" | "publish" = "keep",
     ): Promise<DeckAddResult> => {
+      const rows = drawnRef.current.filter((item) => !item.pending).map((item) => item.entry);
+      // A dungeon the deck already lists: one copy, never more (TODO 4.86
+      // PR 5) — said here, as the server would say it.
+      const listed = addTargetEntry(rows, pick, DUNGEON_BOARD);
+      if (listed) {
+        const error = dungeonAlreadyMessage(listed.name);
+        announce(error);
+        return { ok: false, error };
+      }
       // The row it lands on, as the server will pick it (one copy more), or
       // the new line's preview.
-      const target = addTargetEntry(
-        drawnRef.current.filter((item) => !item.pending).map((item) => item.entry),
-        pick,
-        board,
-      );
+      const target = addTargetEntry(rows, pick, board);
       const op: EntryOp = target
         ? { kind: "update", updates: [{ id: target.id, quantity: target.quantity + 1 }] }
         : preview
@@ -578,7 +584,7 @@ export function DeckEditorProvider({
       }
       return { ok: false, error: LOST_REQUEST };
     },
-    [addedReverse, deck.id, send],
+    [addedReverse, announce, deck.id, send],
   );
 
   // ---- the add box's "Add N" (TODO DK5.17) ------------------------------
@@ -590,6 +596,8 @@ export function DeckEditorProvider({
       const bumped = new Map<string, number>();
       const inserts: Array<EditorItem & { pending: true }> = [];
       for (const { pick, preview } of picks) {
+        // A dungeon the deck already lists: the server refuses it, alone.
+        if (addTargetEntry(rows, pick, DUNGEON_BOARD)) continue;
         const target = addTargetEntry(rows, pick, board);
         if (target) bumped.set(target.id, (bumped.get(target.id) ?? target.quantity) + 1);
         else if (preview) inserts.push({ ...preview, pending: true as const });

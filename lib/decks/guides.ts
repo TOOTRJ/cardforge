@@ -4,6 +4,7 @@ import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { computeDeckAnalytics } from "@/lib/decks/analytics";
 import { listDeckCards } from "@/lib/decks/queries";
+import { countsInDeck } from "@/types/deck";
 import {
   generateDeckGuide,
   type DeckGuideCard,
@@ -120,7 +121,7 @@ export async function buildAndStoreDeckGuide(
   if (!deck) return { ok: false, error: "Deck not found." };
   const items = await listDeckCards(deckId);
   const cards: DeckGuideCard[] = items
-    .filter((i) => i.entry.board !== "maybe")
+    .filter((i) => countsInDeck(i.entry.board))
     .map((i) => ({
       quantity: i.entry.quantity,
       board: i.entry.board,

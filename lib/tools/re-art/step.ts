@@ -316,6 +316,9 @@ export async function runReartStep(
   }
   if (!entry) return failed(step, "This card is no longer in your deck.");
   if (entry.board === "maybe") return failed(step, REART_SKIP_COPY.maybeboard);
+  // With the deck's dungeons since the plan (its card became one): never
+  // re-painted, nothing charged (TODO 4.86 PR 5).
+  if (entry.board === "dungeon") return failed(step, REART_SKIP_COPY.dungeon);
   // A real card a Re-art run already MADE from this entry whose link didn't
   // land (or that was unlinked since — by the maker, or by an undo): read
   // here, before the lock is asked, because a lock is on the card's picture

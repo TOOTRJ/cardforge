@@ -62,7 +62,6 @@ import {
 } from "@/lib/cards/queries";
 import { bakeAndPersistCardRender } from "@/lib/cards/bake-render";
 import { addCustomCardEntryToDeck, type DeckEntryOrigin } from "@/lib/decks/membership";
-import { DUNGEON_IN_DECK_MESSAGE, DUNGEON_NOT_IN_DECKS, DUNGEON_NOT_IN_DECKS_MESSAGE, cardCanJoinDeck, isDungeonNotInDecksError, type DungeonNotInDecks } from "@/lib/decks/deck-joinable";
 import { dungeonTextError } from "@/lib/cards/dungeon";
 import { frontHasPicture } from "@/lib/cards/card-picture";
 import { deckFullMessage } from "@/lib/decks/membership-copy";
@@ -180,9 +179,6 @@ type CreateCardSuccess = {
    *  join it — the deck is at its 500 entries, or is gone. The card IS
    *  saved; the creator says why the deck didn't take it. */
   deckEntryError?: string;
-  /** With deckEntryError: the typed refusal — a dungeon never joins a deck
-   *  in v1 (TODO 4.86, owner decision Q9; lib/decks/deck-joinable.ts). */
-  deckEntryErrorCode?: DungeonNotInDecks;
   /** Set only on a remix of another maker's card that names their symbols:
    *  which were copied into the remixer's set, and which codes the remixer
    *  already had (theirs is used) — the creator says so (new pips PR 5). */
@@ -844,16 +840,11 @@ async function createCard(
   // default). Best-effort — a deck hiccup never rolls back the card save. A
   // frame preview is a test card: it never joins a deck. A refusal comes
   // back as `deckEntryError` (TODO DK9.3: a deck at its 500 entries used to
-  // fail in silence) — the card IS saved; the creator says so.
+  // fail in silence) — the card IS saved; the creator says so. A dungeon
+  // joins its deck like any card: the database puts it with the deck's
+  // dungeons, never counted (TODO 4.86 PR 5, migration 0221).
   let deckEntryError: string | undefined;
-  let deckEntryErrorCode: DungeonNotInDecks | undefined;
-  if (data.deck_id && !framePreview && !cardCanJoinDeck({ card_type: data.card_type })) {
-    // A dungeon never joins a deck in v1 (TODO 4.86, Q9) — the creator
-    // offers no deck for one; a request that names one is refused here, the
-    // card saved.
-    deckEntryError = DUNGEON_NOT_IN_DECKS_MESSAGE;
-    deckEntryErrorCode = DUNGEON_NOT_IN_DECKS;
-  } else if (data.deck_id && !framePreview) {
+  if (data.deck_id && !framePreview) {
     const added = await addCustomCardEntryToDeck(
       supabase,
       user.id,
@@ -866,7 +857,6 @@ async function createCard(
       deckEntryError = added.deckFull
         ? deckFullMessage(added.deckTitle)
         : (added.error ?? "The deck couldn't take it.");
-      if (added.code) deckEntryErrorCode = added.code;
     }
   }
 
@@ -938,7 +928,6 @@ async function createCard(
     slug: row.slug,
     ...(languageFields.length > 0 ? { forcedPrivate: { reason: "profanity" as const, fields: languageFields } } : {}),
     ...(deckEntryError ? { deckEntryError } : {}),
-    ...(deckEntryErrorCode ? { deckEntryErrorCode } : {}),
     ...(remixSymbols?.notice ? { remixSymbols: remixSymbols.notice } : {}),
   };
 }
@@ -1195,10 +1184,9 @@ async function updateCard(
 
   // A dungeon (TODO 4.86). Its rooms, on a NEW or CHANGED text — or a card
   // that becomes one — keep the map's rules and caps (an untouched edit is
-  // never asked: the create's rule). And a card in a deck never becomes one
-  // (owner decision Q9: not in decks in v1) — the entries the caller can
-  // read are asked here; the database's guard (migration 0220,
-  // cards_guard_dungeon_in_deck) asks every deck's.
+  // never asked: the create's rule). A card in decks may become one (or
+  // stop being one): the database moves its entries onto (off) each deck's
+  // dungeons (migration 0221, cards_move_dungeon_entries).
   {
     const nextCardType = data.card_type !== undefined ? data.card_type : existing.card_type;
     const becomesDungeon = nextCardType === "dungeon" && existing.card_type !== "dungeon";
@@ -1207,15 +1195,6 @@ async function updateCard(
       if (becomesDungeon || (nextRules ?? null) !== (existing.rules_text ?? null)) {
         const roomsError = dungeonTextError(nextRules);
         if (roomsError) return { ok: false, fieldErrors: { rules_text: roomsError } };
-      }
-    }
-    if (becomesDungeon) {
-      const { data: inDeck, error: inDeckError } = await supabase.from("deck_cards").select("id").eq("card_id", cardId).limit(1);
-      // A read that FAILS is said, never passed off as "in no deck" (the
-      // database's guard still refuses such an edit below).
-      if (inDeckError) console.warn(`[cards] deck entries of ${cardId} couldn't be read before it became a dungeon:`, inDeckError.message);
-      if ((inDeck ?? []).length > 0) {
-        return { ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE };
       }
     }
   }
@@ -1659,11 +1638,6 @@ async function updateCard(
   // A styled name / subtypes before migration 0219 (as the create).
   if (isMissingTwinColumn(error)) {
     return { ok: false, code: ITALIC_TWINS_UNAVAILABLE_CODE, formError: ITALIC_TWINS_UNAVAILABLE_MESSAGE };
-  }
-  // Migration 0220: a card in a deck (one the caller can't read included)
-  // made a dungeon (TODO 4.86, Q9).
-  if (isDungeonNotInDecksError(error)) {
-    return { ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE };
   }
   if (error || !row) {
     return {

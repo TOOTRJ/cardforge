@@ -1020,7 +1020,7 @@ Rules and gotchas:
   of the AI's design types AND its output enum (`designedCardsSchema`: a
   fill may only PIN one); the lint errors on an emblem's cost or colour.
   An emblem names no rarity on its card page (`cardTypeHasRarity`).
-- Dungeons (TODO 4.86, migration 0220): `card_type` 'dungeon' and the
+- Dungeons (TODO 4.86, migrations 0220 + 0221): `card_type` 'dungeon' and the
   `dungeon` kind (its own chip, exclusive: the `dungeon` frame alone, both
   ways), saved like an emblem (`withEmblemShape`: colourless, no cost,
   supertype or stats; common, chips hidden; no rarity named). Its ROOMS are
@@ -1052,16 +1052,25 @@ Rules and gotchas:
   amethyst b: the master, its floor and the `frame_reviews` tick —
   `dungeonMasterKey` / `dungeonGateColors`), never the card's colour.
   `buildTypeLine` says "Dungeon"; the card prints no type line. No AI on a
-  dungeon (Q10). NOT IN DECKS in v1 (Q9; PR 5 lists them beside a deck's
-  tokens): ONE rule, `cardCanJoinDeck` (`lib/decks/deck-joinable.ts`) — every
-  surface that offers a deck hides it (the creator's box, My Cards' chips and
-  bulk bar, the card page's Add to deck / Build around, the add box's search)
-  and every server path refuses it, typed `DUNGEON_NOT_IN_DECKS` (the
-  creator's `deck_id`, the membership writer, `linkDeckCardAction`, a new
-  deck's first card), and 0220's `deck_cards_guard_dungeon` refuses a
-  dungeon's id on `deck_cards` for EVERY role. PR 5 lifts the helper and drops
-  that trigger (and `cards_guard_dungeon_in_deck`: a card in a deck never
-  becomes one). `~` names the card in a room's DRAWN name / effect only —
+  dungeon (Q10). IN A DECK it is LISTED, never COUNTED (Q9, PR 5, migration
+  0221; CR 309.2): it joins through every way a card joins (v1's
+  `cardCanJoinDeck` is gone) and lands on a board of its own, `dungeon`
+  ("Dungeons", `DUNGEON_BOARD`) — the DATABASE decides that on every write
+  (`route_deck_entry_dungeon`: a dungeon card, or with no card a printing
+  whose type line starts with "Dungeon", goes there whatever was asked; a
+  known other card asked there goes to `main`; a MOVE across the line is
+  refused `dungeon_board_only`; one copy, never a cover pick), and a card
+  that becomes (stops being) a dungeon moves its entries in every deck
+  (`cards_move_dungeon_entries`). `lib/decks/deck-dungeons.ts` is the app's
+  mirror (the add box's and the import's board, `importBoardOf`; a link never
+  across the line, `dungeonLinkError`) — never a second rule. A deck is
+  counted through `countsInDeck(board)` (`types/deck.ts`: not the maybeboard,
+  not the dungeons — `card_count`, analytics, charts, the format check, the
+  cover, the fan, status counts, the text decklists), never `!== "maybe"`; a
+  menu, select or drop offers `PLACEABLE_BOARD_VALUES` (every board but the
+  dungeons'). The deck LISTS its dungeons in "Tokens & emblems" (kind
+  `dungeon`, "In this deck · never counted") and in a "Dungeons" group after
+  the maybeboard (no stepper, no Move to, no drag). `~` names the card in a room's DRAWN name / effect only —
   the map is read once from the typed text. The stone floor is the card's
   picture (`frontHasPicture`, `lib/cards/card-picture.ts`): a floor-only
   dungeon may be public. A frame row's key is its tone in the compare tool,
@@ -3874,7 +3883,7 @@ Rules and gotchas:
   ancestor inside it.
 - Decks (2026-10-28 plan, TODO DK0–DK2; owner decisions D1–D13): a deck
   STORES `card_count` / `linked_card_count` (0143: physical cards,
-  maybeboard out; kept by ONE statement trigger, `sync_deck_from_entries`,
+  maybeboard out — and the dungeons, 0221; kept by ONE statement trigger, `sync_deck_from_entries`,
   which also touches `updated_at`) — tiles, lists, hubs and robots read
   them, never the entry rows (PostgREST's 1000-row cap). Counters
   (`likes_count`, `view_count`, the two counts, `created_at`; cards' too)
@@ -4052,10 +4061,10 @@ Rules and gotchas:
   its strong-language rule included). The sticky summary bar's format check
   and "Edit next" are the owner's. The page's status numbers — the filter
   chips, the bar's composition, the breakdown's "Card status" — are ONE
-  count, `deckStatusCountsOf` (the deck's cards: the maybeboard never
-  counts; each card under the badge it wears, "No longer available" its
-  own); never a second count. Group by "None" keeps the sideboard and the
-  maybeboard apart from the deck. Every group stays in the accessibility
+  count, `deckStatusCountsOf` (the deck's cards: the maybeboard and the
+  dungeons never count — `countsInDeck`; each card under the badge it wears, "No longer available" its
+  own); never a second count. Group by "None" keeps the sideboard, the
+  maybeboard and the dungeons apart from the deck. Every group stays in the accessibility
   tree: no `content-visibility` or windowing on the card area (it hid
   off-screen groups from screen readers and made the page jump).
   The OWNER's page is the deck's editor (DK5 part 2): ONE provider,
@@ -4157,7 +4166,7 @@ Rules and gotchas:
   restore per deck at a time).
   The breakdown's charts (TODO DK7, free for everyone) are
   `computeDeckCharts` (`lib/decks/deck-charts.ts`, over `deckRowsOf`: the
-  effective fields, the maybeboard never counted; its curve adds up to
+  effective fields, the maybeboard and the dungeons never counted; its curve adds up to
   `computeDeckAnalytics`' card for card), both over the VIEWER's rows
   (`viewerDeckBreakdown`: through `publicDeckItems`, so a visitor's
   counts never name the type a "Private card" tile hides): ONE curve bucket,

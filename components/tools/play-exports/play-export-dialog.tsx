@@ -130,6 +130,7 @@ export function summaryLines(summary: PlaySummary, skipped = 0): { inside: strin
     );
   }
   if (summary.maybeboard > 0) warnings.push(`The maybeboard (${plural(summary.maybeboard, "card")}) stays out.`);
+  if (summary.dungeons > 0) warnings.push(`The deck's dungeons (${plural(summary.dungeons, "dungeon")}) stay out.`);
   return { inside: parts.length > 0 ? `Inside: ${parts.join(" and ")}.` : "", warnings };
 }
 

@@ -22,7 +22,7 @@ import {
 import { keywordFrequency, type KeywordFrequency } from "@/lib/decks/keyword-frequency";
 import { publicDeckItems } from "@/lib/decks/private-card-name";
 import { COLOR_IDENTITY_LABELS, COLOR_LETTER_IDENTITY, type ColorLetter } from "@/types/card";
-import type { DeckCardEntry } from "@/types/deck";
+import { countsInDeck, type DeckCardEntry } from "@/types/deck";
 import { SORT_LOCALE } from "@/lib/format/sort-locale";
 
 // ---------------------------------------------------------------------------
@@ -205,7 +205,8 @@ type ChartItem = ViewItem & { card: (ViewItem["card"] & TextCard) | null };
 /** The breakdown's charts over the deck's items (read as the viewer may:
  *  the counts never name a card). */
 export function computeDeckCharts(items: readonly ChartItem[]): DeckCharts {
-  const rows = deckRowsOf(items, true).filter((row) => row.board !== "maybe");
+  // The deck's cards: never the maybeboard or the dungeons (countsInDeck).
+  const rows = deckRowsOf(items, true).filter((row) => countsInDeck(row.board));
 
   const curve: CurveColumn[] = Array.from({ length: CURVE_SLOTS }, (_, slot) => ({
     slot,

@@ -58,6 +58,7 @@ vi.mock("@/lib/scryfall/client", () => ({
 
 const {
   listDeckTokens,
+  dungeonLookOf,
   DECK_TOKEN_CACHE_SECONDS,
   DECK_TOKEN_FAILURE_CACHE_SECONDS,
   DECK_TOKEN_CALL_TIMEOUT_MS,
@@ -137,5 +138,29 @@ describe("listDeckTokens", () => {
     await listDeckTokens([printing(500)]);
     expect(state.calls).toHaveLength(3);
     expect(state.logged).toHaveLength(1);
+  });
+});
+
+// TODO 4.86 PR 5: a listed PipGlyph dungeon links to its card page (its
+// maker's — another creator's card's credit, else the deck owner's handle)
+// and draws its stored 600 px thumb only (never the HD PNG, never a URL that
+// isn't our own bake).
+describe("the deck's dungeons", () => {
+  const archive = (over: Record<string, unknown> = {}) => ({
+    entry: { board: "dungeon", name: "The Drowned Archive", scryfall_id: null, quantity: 1, type_line: "Dungeon" },
+    card: { title: "The Drowned Archive", slug: "the-drowned-archive", rendered_image_url: null, rendered_thumb_url: null, ...over },
+  });
+
+  it("links to its maker's page; draws no picture without a stored bake", () => {
+    expect(dungeonLookOf(archive(), "dev_artist")).toEqual({ imageUrl: null, href: "/card/dev_artist/the-drowned-archive" });
+    expect(dungeonLookOf({ ...archive(), cardOwner: { username: "someone" } }, "dev_artist").href).toBe("/card/someone/the-drowned-archive");
+    expect(dungeonLookOf(archive({ rendered_image_url: "https://example.com/x.png", rendered_thumb_url: "https://example.com/x.thumb.webp" }), "dev_artist").imageUrl).toBeNull();
+    expect(dungeonLookOf({ entry: archive().entry, card: null }, "dev_artist")).toEqual({ imageUrl: null, href: null });
+  });
+
+  it("lists it, in the deck, with its link — and calls Scryfall for nothing", async () => {
+    const { tokens } = await listDeckTokens([archive()], { ownerUsername: "dev_artist" });
+    expect(tokens).toEqual([expect.objectContaining({ kind: "dungeon", name: "The Drowned Archive", inDeck: true, href: "/card/dev_artist/the-drowned-archive" })]);
+    expect(state.calls).toHaveLength(0);
   });
 });
