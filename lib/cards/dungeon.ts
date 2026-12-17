@@ -176,6 +176,104 @@ export function dungeonRoomLine(room: Pick<DungeonRoom, "name" | "effect" | "lea
   return links.length > 0 ? `${head} (${DUNGEON_LEADS_TO}: ${links.join(", ")})` : head;
 }
 
+/** A room's line without its "(Leads to: …)" — its name, dash and effect as
+ *  typed. The room editor (PR 2, lib/creator/dungeon-rooms.ts) rewrites a
+ *  room's links and keeps the rest of its line's characters. */
+export function dungeonLineHead(text: string): string {
+  const leads = LEADS_TO.exec(text);
+  return (leads ? text.slice(0, leads.index) : text).replace(/\s+$/, "");
+}
+
+/**
+ * Each room's NAME and EFFECT through `set` — the ONE pass print typography
+ * makes over a dungeon's text (lib/validation/print-typography.ts
+ * dungeonRulesTypography: the room editor's blur, the plain text box's and
+ * the server's). Everything else keeps its characters: blank lines, the
+ * spacing round a room's words, and every "(Leads to: …)" — but for this:
+ * a link that named a room whose name `set` changed (named as the map reads
+ * a name, dungeonNameKey) now names it as it is set, on EVERY line, so a
+ * name's typography never leaves a link pointing at nothing. A room's dash
+ * is print's em dash once its words are set. `set` returns null for a room
+ * it leaves whole, and may leave either box as it is (an edit sets only the
+ * boxes the maker changed: lib/validation/print-typography.ts) — a link
+ * follows a name only when that name was set.
+ */
+export function mapDungeonRooms(
+  text: string,
+  set: (room: { head: string; name: string; effect: string }) => { name: string; effect: string } | null,
+): string {
+  type Line = { raw: string; carriage: string; parts: ReturnType<typeof dungeonLineParts> };
+  const lines: Line[] = text.split("\n").map((raw) => {
+    const carriage = raw.endsWith("\r") ? "\r" : "";
+    const line = carriage ? raw.slice(0, -1) : raw;
+    return { raw: line, carriage, parts: dungeonLineParts(line) };
+  });
+  // The names a pass changed, by the key the map reads them with — the
+  // FIRST room with a name is the one a link to it means.
+  const renamed = new Map<string, string>();
+  const seen = new Set<string>();
+  const out = lines.map((line) => {
+    const parts = line.parts;
+    if (!parts) return line;
+    const was = dungeonNameKey(parts.name);
+    const first = was !== "" && !seen.has(was);
+    if (was) seen.add(was);
+    const words = set({ head: parts.lead + parts.name + parts.dash + parts.effect + parts.trail, name: parts.name, effect: parts.effect });
+    if (!words) return line;
+    const now = words.name.trim();
+    if (first && now && now !== parts.name.trim()) renamed.set(was, now);
+    return { ...line, parts: { ...parts, name: words.name, effect: words.effect, dash: parts.dash.replace(/-{1,2}/, "—") } };
+  });
+  return out
+    .map((line) => {
+      const parts = line.parts;
+      if (!parts) return line.raw + line.carriage;
+      const links =
+        renamed.size === 0
+          ? parts.links
+          : parts.links.replace(/^(\s*\(\s*leads\s+to\s*:)([^()]*)(\)[^]*)$/i, (_, open: string, list: string, close: string) =>
+              open +
+              list.replace(/[^,]+/g, (item) => {
+                const name = item.trim();
+                const to = name ? renamed.get(dungeonNameKey(name)) : undefined;
+                return to ? item.replace(name, () => to) : item;
+              }) +
+              close,
+            );
+      return parts.lead + parts.name + parts.dash + parts.effect + parts.trail + links + line.carriage;
+    })
+    .join("\n");
+}
+
+/** A room line in its pieces, every character kept (they join back to the
+ *  line): the space before it, its name, its dash (with the space round it;
+ *  "" when it has none), its effect, the space after them, and its "(Leads
+ *  to: …)" with the space before it ("" when it has none). Null for a blank
+ *  line. Read as parseDungeonLine reads a line. */
+function dungeonLineParts(line: string): {
+  lead: string;
+  name: string;
+  dash: string;
+  effect: string;
+  trail: string;
+  links: string;
+} | null {
+  if (!line.trim()) return null;
+  const leads = LEADS_TO.exec(line);
+  const head = leads ? line.slice(0, leads.index) : line;
+  const links = leads ? line.slice(leads.index) : "";
+  const lead = /^\s*/.exec(head)![0];
+  const trail = /\s*$/.exec(head.slice(lead.length))![0];
+  const body = head.slice(lead.length, head.length - trail.length);
+  const sep = SEPARATOR.exec(body);
+  if (sep) return { lead, name: body.slice(0, sep.index), dash: sep[0], effect: body.slice(sep.index + sep[0].length), trail, links };
+  const opening = /^(?:—|–|-{1,2})\s+/.exec(body);
+  if (opening) return { lead, name: "", dash: opening[0], effect: body.slice(opening[0].length), trail, links };
+  const closing = /\s+(?:—|–|-{1,2})$/.exec(body);
+  if (closing) return { lead, name: body.slice(0, closing.index), dash: closing[0], effect: "", trail, links };
+  return { lead, name: body, dash: "", effect: "", trail, links };
+}
+
 /** Rooms → the canonical rules text (one line per room, no blank lines) —
  *  what the room editor (PR 2) writes for a new card; parseDungeonText's
  *  inverse for every text it wrote. */
@@ -472,6 +570,48 @@ export function dungeonProblemMessage(problem: DungeonProblem): string {
     case "too_many_rooms":
       return `The dungeon has ${problem.count} rooms: it holds at most ${DUNGEON.maxRooms}.`;
   }
+}
+
+/** The map's messages as patterns (dungeonProblemMessage's own words, a
+ *  room's name and a number standing anywhere) — built once, when asked. */
+let problemPatterns: RegExp[] | null = null;
+
+/** Whether `message` is one of the map's problems (dungeonProblemMessage),
+ *  for any rooms and numbers — a message the creator can tell from every
+ *  other error a rules text can have (its length, a symbol), so a problem
+ *  of a text that is no longer the form's is never shown as another kind
+ *  (lib/creator/dungeon-rooms.ts dungeonErrorField). */
+export function isDungeonProblemMessage(message: string): boolean {
+  if (!problemPatterns) {
+    const NAME = "\u0001";
+    const NUMBER = 7_654_321;
+    const samples: DungeonProblem[] = [
+      { kind: "empty" },
+      { kind: "missing_name", line: NUMBER },
+      { kind: "missing_effect", room: NAME },
+      { kind: "duplicate_name", room: NAME },
+      { kind: "unknown_room", from: NAME, to: NAME },
+      { kind: "leads_up", from: NAME, to: NAME },
+      { kind: "no_way_in", room: NAME },
+      { kind: "no_way_out", room: NAME },
+      { kind: "skips_too_far", from: NAME, to: NAME },
+      { kind: "mixed_skip", from: NAME, to: NAME },
+      { kind: "no_door", from: NAME, to: NAME },
+      { kind: "level_too_wide", level: NUMBER, count: NUMBER },
+      { kind: "too_many_levels", count: NUMBER },
+      { kind: "too_many_rooms", count: NUMBER },
+    ];
+    problemPatterns = samples.map(
+      (problem) =>
+        new RegExp(
+          `^${dungeonProblemMessage(problem)
+            .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+            .replace(/\u0001/g, "[^]*?")
+            .replace(/7654322|7654321/g, "\\d+")}$`,
+        ),
+    );
+  }
+  return problemPatterns.some((pattern) => pattern.test(message));
 }
 
 // ---------------------------------------------------------------------------

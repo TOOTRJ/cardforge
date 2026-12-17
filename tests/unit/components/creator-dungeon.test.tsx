@@ -10,7 +10,8 @@ import { dungeonProblemMessage } from "@/lib/cards/dungeon";
 import { DUNGEON_TOO_MUCH_TEXT, dungeonNotesOf, dungeonSaveProblem } from "@/lib/creator/dungeon-notes";
 import { DUNGEON_SAMPLES } from "@/tests/visual/matrix";
 import { DungeonToneSection } from "@/components/creator/panels/dungeon-tone";
-import { DungeonNotesLines } from "@/components/creator/panels/text-panel";
+import { DungeonNotesLines } from "@/components/creator/panels/dungeon-notes-lines";
+import * as textPanel from "@/components/creator/panels/text-panel";
 import { IdentityPanel } from "@/components/creator/panels/identity-panel";
 import { chipOff } from "../helpers/chip";
 
@@ -68,6 +69,11 @@ function NotesHarness({ rules }: { rules: string }) {
 }
 
 describe("the notes under the rules field", () => {
+  it("live beside the room editor alone — the Text panel re-exports nothing of them (#920 review)", () => {
+    expect(Object.keys(textPanel)).not.toContain("DungeonNotesLines");
+    expect(Object.keys(textPanel)).not.toContain("DUNGEON_NOTES_ID");
+  });
+
   it("list every problem in the maker's words", () => {
     const text = "Gate — Scry 1. (Leads to: Nowhere)\nHall — Draw a card.";
     render(<NotesHarness rules={text} />);

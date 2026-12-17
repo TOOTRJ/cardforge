@@ -200,6 +200,8 @@ describe("the editor's words", () => {
     expect(selfReferenceFor("sorcery")).toBe("this spell");
     expect(selfReferenceFor("land")).toBe("this land");
     expect(selfReferenceFor(null)).toBe("this creature");
+    // A dungeon (TODO 4.86) is "this dungeon" — never "this creature".
+    expect(selfReferenceFor("dungeon")).toBe("this dungeon");
   });
 
   it("the keyword list is data: sourced, dated, one entry per keyword, CR-numbered", () => {
