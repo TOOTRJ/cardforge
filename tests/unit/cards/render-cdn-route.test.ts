@@ -156,6 +156,136 @@ describe("GET /render-cdn — a card that isn't shown any more", () => {
   });
 });
 
+// A moderation hide commits the card's visibility, removes its objects and
+// THEN purges the tag (lib/moderation/hide-card.ts). A miss that read the
+// card as shown just before that commit, and whose storage answer went out
+// after the purge, refilled Vercel's CDN with the hidden card's picture —
+// for a year. So the card is read again once storage has answered, and the
+// picture still streams.
+describe("GET /render-cdn — the card is read again after storage answers", () => {
+  const PNG_BYTES = [137, 80, 78, 71];
+  /** An image answer whose body says whether it was read out or cancelled. */
+  const trackedImage = () => {
+    const body = { pulled: false, cancelled: false };
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        body.pulled = true;
+        controller.enqueue(new Uint8Array(PNG_BYTES));
+        controller.close();
+      },
+      cancel() {
+        body.cancelled = true;
+      },
+    });
+    return { body, response: new Response(stream, { status: 200, headers: { "content-type": "image/png" } }) };
+  };
+  /** The database's answers in turn (the last one repeats). */
+  const reads = (...answers: { data?: unknown; error?: { message: string } }[]) => {
+    let n = 0;
+    db.answer = () => answers[Math.min(n++, answers.length - 1)];
+  };
+
+  it("reads the card before storage and again after it answers — one after the other, the same read", async () => {
+    const order: string[] = [];
+    db.answer = () => {
+      order.push("database");
+      return { data: { id: CARD } };
+    };
+    fetchMock.mockImplementation(async () => {
+      order.push("storage");
+      return trackedImage().response;
+    });
+    const res = await get([OWNER, `${CARD}.png`]);
+    expect(res.status).toBe(200);
+    expect(order).toEqual(["database", "storage", "database"]);
+    expect(db.calls[1]).toEqual(db.calls[0]);
+  });
+
+  it.each([`${CARD}.png`, `${CARD}.thumb.webp`, `${CARD}.back.png`, `${CARD}.back.thumb.webp`])(
+    "hidden between the two reads (%s) → the short-cached 404 with no tag; storage's body is read out, never cancelled",
+    async (file) => {
+      const image = trackedImage();
+      fetchMock.mockImplementation(async () => image.response);
+      reads({ data: { id: CARD } }, { data: null });
+      const res = await get([OWNER, file]);
+      expect(res.status).toBe(404);
+      expect(res.headers.get("Cache-Control")).toBe("public, max-age=60");
+      expect(res.headers.get("Vercel-Cache-Tag")).toBeNull();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(image.body).toEqual({ pulled: true, cancelled: false });
+    },
+  );
+
+  it("a database that can't answer the second time → 503 `no-store`, no tag, never the image", async () => {
+    const image = trackedImage();
+    fetchMock.mockImplementation(async () => image.response);
+    reads({ data: { id: CARD } }, { data: null, error: { message: "timeout" } });
+    const res = await get([OWNER, `${CARD}.thumb.webp`]);
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("Vercel-Cache-Tag")).toBeNull();
+    expect(image.body).toEqual({ pulled: true, cancelled: false });
+  });
+
+  it("a non-image answer is refused before the second read (no read for nothing)", async () => {
+    fetchMock.mockImplementation(async () => new Response("<html>", { status: 200, headers: { "content-type": "text/html" } }));
+    const res = await get([OWNER, `${CARD}.png`]);
+    expect(res.status).toBe(404);
+    expect(db.calls).toHaveLength(1);
+  });
+
+  it("keeps streaming: the picture goes out before storage's body has ended, byte for byte", async () => {
+    let finish!: () => void;
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(PNG_BYTES.slice(0, 2)));
+        finish = () => {
+          controller.enqueue(new Uint8Array(PNG_BYTES.slice(2)));
+          controller.close();
+        };
+      },
+    });
+    fetchMock.mockImplementation(
+      async () => new Response(stream, { status: 200, headers: { "content-type": "image/png", "content-length": "4" } }),
+    );
+    // Resolves while storage's body is still open: nothing is buffered.
+    const res = await get([OWNER, `${CARD}.png`]);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe(IMMUTABLE);
+    expect(res.headers.get("Vercel-Cache-Tag")).toBe(`card-${CARD}`);
+    expect(res.headers.get("Content-Length")).toBe("4");
+    finish();
+    expect([...new Uint8Array(await res.arrayBuffer())]).toEqual(PNG_BYTES);
+  });
+
+  describe("a refused picture's body that never comes", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("does not hold the 404: it is waited on under the error bodies' cap, then dropped", async () => {
+      const stalled = {
+        ok: true,
+        status: 200,
+        headers: new Headers({ "content-type": "image/png" }),
+        body: new ReadableStream(),
+        arrayBuffer: () => new Promise<ArrayBuffer>(() => {}),
+        text: () => new Promise<string>(() => {}),
+      } as unknown as Response;
+      fetchMock.mockImplementation(async () => stalled);
+      reads({ data: { id: CARD } }, { data: null });
+      const pending = get([OWNER, `${CARD}.png`]);
+      await vi.runAllTimersAsync();
+      const res = await pending;
+      expect(res.status).toBe(404);
+      expect(res.headers.get("Vercel-Cache-Tag")).toBeNull();
+    });
+  });
+});
+
 // 2026-11-10: Supabase's storage API answered 429 for 45 minutes (its
 // database pooler was full — CI walking the frames bucket through a cold
 // CDN). This handler answered each one "502, cache for a minute", and a
@@ -249,10 +379,32 @@ describe("GET /render-cdn — storage that is busy is not storage that lacks the
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("the first try that works reads the database once (no extra read on the ordinary path)", async () => {
+  it("the first try that works reads the database twice — before storage and after it answers — and storage once", async () => {
     await getThroughRetries();
-    expect(db.calls).toHaveLength(1);
+    expect(db.calls).toHaveLength(2);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("a second try that works reads the database three times: before each try and after the answer", async () => {
+    fetchMock.mockImplementationOnce(async () => new Response("", { status: 503 })).mockImplementationOnce(async () => png());
+    const res = await getThroughRetries();
+    expect(res.status).toBe(200);
+    expect(db.calls).toHaveLength(3);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("a card hidden while the SECOND try was answering is a 404 too (the read after the answer)", async () => {
+    fetchMock.mockImplementationOnce(async () => new Response("", { status: 503 })).mockImplementationOnce(async () => png());
+    let reads = 0;
+    db.answer = () => {
+      reads += 1;
+      return { data: reads <= 2 ? { id: CARD } : null };
+    };
+    const res = await getThroughRetries();
+    expect(res.status).toBe(404);
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(res.headers.get("Vercel-Cache-Tag")).toBeNull();
+    expect(reads).toBe(3);
   });
 
   it("gives storage a time to START answering — and puts no clock on a body that is streaming", async () => {
@@ -326,8 +478,8 @@ describe("GET /render-cdn — storage that is busy is not storage that lacks the
 
   it("states how long it may run — more than its slowest answer", async () => {
     const route = await import("@/app/render-cdn/[...path]/route");
-    // Two waits for storage (5 s each), two capped error bodies (1 s each), the pause, two database reads.
-    expect(route.maxDuration).toBeGreaterThanOrEqual(2 * 5 + 2 * 1 + 1 + 10);
+    // Two waits for storage (5 s each), two capped bodies (1 s each), the pause, three database reads.
+    expect(route.maxDuration).toBeGreaterThanOrEqual(2 * 5 + 2 * 1 + 1 + 3 * 5);
   });
 
   it("any other refusal is a 502 nobody caches (it used to be cached for a minute)", async () => {
