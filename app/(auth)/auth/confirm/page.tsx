@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import { ConfirmLinkForm } from "@/components/auth/confirm-link-form";
 import { EMAIL_LINK_COPY, parseEmailLinkType } from "@/lib/auth/email-links";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { trackNavClick } from "./nav-click";
 
 /** A footer link that reports its nav_click (TODO NV10). The footer is a

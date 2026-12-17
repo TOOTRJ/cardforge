@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { AdminLoadError } from "@/components/admin/admin-load-error";
 import { CreditGrantsPanel } from "@/components/admin/credit-grants-panel";
 import {

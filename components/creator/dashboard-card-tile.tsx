@@ -1,14 +1,15 @@
 "use client";
 
-import { type KeyboardEvent, type MouseEvent } from "react";
+import { useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { ownerVisibilityLabel } from "@/lib/moderation/lock";
-import Link from "next/link";
+import Link, { useLinkIntent } from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { Check, Eye, Pencil } from "lucide-react";
 import { CardTile } from "@/components/cards/card-tile";
 import { RenderUpdateBadge } from "@/components/cards/render-update";
 import { cardToPreviewData } from "@/lib/cards/preview-data";
 import { hasNewerLook } from "@/lib/cards/layout-version";
+import { myCardViewHref } from "@/lib/cards/utils";
 import type { FrameProfileOverridesMap } from "@/lib/cards/profile-override";
 import {
   FramePreviewCardBadge,
@@ -41,6 +42,9 @@ export type DashboardCard = Awaited<ReturnType<typeof listMyCards>>[number];
 type Props = {
   profileOverrides?: FrameProfileOverridesMap | null;
   card: DashboardCard;
+  /** The viewer's handle, for a link straight to the card's page. Absent =
+   *  the id redirect (/go/card), one more request and function run. */
+  ownerUsername?: string | null;
   isSelected: boolean;
   /** When true, a plain click toggles selection instead of navigating, and
    *  the checkbox is always visible. */
@@ -71,6 +75,7 @@ type Props = {
 
 export function DashboardCardTile({
   card,
+  ownerUsername = null,
   profileOverrides = null,
   isSelected,
   selectMode,
@@ -89,9 +94,7 @@ export function DashboardCardTile({
   // image predates the current renderer for its frame. Private cards never
   // carry a stored render, so there is nothing to update there.
   const needsRenderUpdate = hasNewerLook(card);
-  // The id→canonical redirect resolves the owner username server-side, so
-  // the tile doesn't need it in its props.
-  const viewHref = `/go/card/${card.id}`;
+  const viewHref = myCardViewHref(card, ownerUsername);
 
   const handleBodyClick = (event: MouseEvent | KeyboardEvent) => {
     if (
@@ -109,6 +112,15 @@ export function DashboardCardTile({
     // hover, so the body itself must stay a useful target.
     router.push(viewHref);
   };
+
+  // The body is no <Link>, so it loads the card's page by itself, on a link's
+  // own signals (components/ui/link.tsx) — once, not on every mouse move.
+  const prefetched = useRef<string | null>(null);
+  const viewIntent = useLinkIntent(() => {
+    if (selectMode || prefetched.current === viewHref) return;
+    prefetched.current = viewHref;
+    router.prefetch(viewHref);
+  });
 
   return (
     <div className="group/tile flex flex-col gap-2">
@@ -143,6 +155,7 @@ export function DashboardCardTile({
                   : `View ${card.title}`
               }
               onClick={handleBodyClick}
+              {...viewIntent}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
@@ -198,7 +211,9 @@ export function DashboardCardTile({
               variant="secondary"
               className="pointer-events-none shadow-lg group-hover/tile:pointer-events-auto group-focus-within/tile:pointer-events-auto"
             >
-              <Link href={viewHref} aria-label={`View ${card.title}`}>
+              {/* "tile": on a phone this button never shows, and what it
+                  loads is what a tap on the body opens. */}
+              <Link href={viewHref} prefetch="tile" aria-label={`View ${card.title}`}>
                 <Eye className="h-3.5 w-3.5" aria-hidden />
                 View
               </Link>

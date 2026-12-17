@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, BookOpen, LifeBuoy, ListChecks, Megaphone } from "lucide-react";
 import { HelpHashForward } from "@/components/content/help-hash-forward";
 import { HelpSectionIcon } from "@/components/content/help-icons";

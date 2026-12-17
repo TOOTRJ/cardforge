@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ChevronDown, ChevronUp, Globe2, Link2, Loader2, Lock, Plus } from "lucide-react";
 import { toast } from "sonner";

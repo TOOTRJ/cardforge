@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ToolShell } from "@/components/tools/tool-shell";
 import { BulkSearch } from "@/components/tools/bulk-customize/bulk-search";
 import { openTool } from "@/lib/tools/queries";

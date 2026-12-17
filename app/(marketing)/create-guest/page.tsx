@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { CardCreatorForm } from "@/components/creator/card-creator-form";
 import { PageHeader } from "@/components/layout/page-header";

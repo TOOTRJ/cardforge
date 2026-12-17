@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { toast } from "sonner";
 import { ExternalLink, ImageUp, Loader2, Pencil, Scissors, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { useUpgradeModal } from "@/components/billing/upgrade-modal-provider";
