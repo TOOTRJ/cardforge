@@ -558,8 +558,17 @@ function layAt(
       const fit = need.inline;
       const whole = fit.nameW + fit.gap + fit.effectW;
       const x = (col.x0 + col.x1) / 2 - whole / 2;
-      const nameX0 = evenDown(x);
-      const nameX1 = evenUp(x + fit.nameW);
+      // The name's slot: centred on its kerned run (where both renderers
+      // centre it), wide enough for its INK at the name size — the stat fit
+      // measures ink, which reaches past the advance (a J's or j's tail, an
+      // f's hook): a slot of the advance alone drew such a name up to 6 %
+      // small (#922's review). Even edges about a whole-px centre.
+      const centre = Math.round(x + fit.nameW / 2);
+      const ink = statInkEm(displayLine(need.nameLines[0]!), "display");
+      let half = Math.ceil(Math.max(fit.nameW / 2, ink.left * nameSizePx, ink.right * nameSizePx)) + 1;
+      if ((centre - half) % 2 !== 0) half += 1;
+      const nameX0 = centre - half;
+      const nameX1 = centre + half;
       const nameBaseline = top + Math.round((0.5 + TYPE_FACES.display.baselineBelowCentreEm) * nameSizePx);
       const effectBaseline = fit.firstTop + metricsFor(sizePx).baselinePx.regular;
       const effTop = even(nameBaseline - effectBaseline);

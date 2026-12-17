@@ -5,6 +5,7 @@ import { DUNGEON_LAYOUT, dungeonDrawing, dungeonLayout, dungeonNameFits, dungeon
 import { DUNGEON_ENTRY_STONE_TOP, DUNGEON_ENTRY_STONE_X, dungeonWallsSvg } from "@/lib/cards/dungeon-art";
 import { linePositions } from "@/lib/cards/rules-layout";
 import { TYPE_FACES } from "@/lib/cards/type-faces";
+import { fitStatSizePct } from "@/lib/cards/stat-fit";
 import { getFrameProfile, type Rect } from "@/lib/cards/template-layout";
 import { rulesTextWidthEm } from "@/lib/cards/rules-metrics";
 import { dungeonTextError } from "@/lib/cards/dungeon";
@@ -456,6 +457,41 @@ describe("one-line short rooms (PR 4, owner Q12): print's rule, a layout decisio
       if (room.inlineName) expect(height).toBeLessThan(DUNGEON_LAYOUT.shortRoomPx);
     }
     expect(lay.rooms.at(-1)!.inlineName).toBeNull();
+  });
+  it("an inline name prints at the name size, never shrunk by the stat fit (#922 review 2): its slot holds its INK — print's four at 1.0, and a fuzz of names", () => {
+    const fitted = (text: string) => {
+      const lay = dungeonLayout(profile, { rulesText: text });
+      const drawing = dungeonDrawing(lay, "u");
+      return lay.rooms
+        .filter((r) => r.inlineName)
+        .map((room) => {
+          const value = drawing.values.find((v) => Math.abs(hd(v.slot.rect).y0 - room.nameTop) < 0.01 && Math.abs(hd(v.slot.rect).x0 - room.inlineName!.x0) < 0.01)!;
+          return { name: value.value, ratio: fitStatSizePct(value.slot, value.value) / value.slot.sizePct, room };
+        });
+    };
+    const madMage = fitted(MAD_MAGE);
+    expect(madMage.map((f) => f.ratio)).toEqual([1, 1, 1, 1]);
+    // The four inline rooms renamed (links followed): letters whose ink
+    // reaches past their advance — J's and j's tails, f's hook, V / W / Y's
+    // overhangs, a long name — seeded, the same every run.
+    const names = ["Jjj", "fff", "J", "Vivid Yew", "WAVY", "jig-jog", "Jester’s Jaw", "Yff", "Qj", "Tjf", "AVAJ", "jfjfj", "Lost Level", "Ŧjj"];
+    let seed = 0x5eed;
+    const rand = () => ((seed = (seed * 1103515245 + 12345) >>> 0) >>> 16) / 65536;
+    const letters = "JjfVWYTAQgyaeoKk";
+    for (let i = 0; i < 60; i++) names.push(Array.from({ length: 1 + Math.floor(rand() * 9) }, () => letters[Math.floor(rand() * letters.length)]).join(""));
+    let inline = 0;
+    for (let i = 0; i + 3 < names.length; i += 4) {
+      const [a, b, c, d] = names.slice(i, i + 4);
+      if (new Set([a, b, c, d].map((n) => n!.toLowerCase())).size < 4) continue;
+      const text = MAD_MAGE.replaceAll("Yawning Portal", a!).replaceAll("Dungeon Level", b!).replaceAll("Lost Level", c!).replaceAll("Deep Mines", d!);
+      for (const f of fitted(text)) {
+        inline += 1;
+        expect(f.ratio, f.name).toBe(1);
+        expect(f.room.nameShrunk).toBe(false);
+        expect(isEven(f.room.inlineName!.x0) && isEven(f.room.inlineName!.x1)).toBe(true);
+      }
+    }
+    expect(inline).toBeGreaterThan(40);
   });
   it("a short room whose name and effect can't share a line keeps two lines", () => {
     const text = "Gate — You gain 1 life. (Leads to: Hall)\nHall — Each opponent loses 1 life and you gain 1 life, then scry 2. (Leads to: End)\nEnd — Draw a card.";

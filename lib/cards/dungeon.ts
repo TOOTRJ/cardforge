@@ -344,9 +344,15 @@ function dungeonLineParts(line: string): {
 }
 
 /** Rooms → the canonical rules text (one line per room, no blank lines),
- *  after the entry line when there is one — parseDungeonText's and
- *  dungeonEntryOf's inverse for every text it wrote (a dash-less first room
- *  closes with its dash: dungeonFirstRoomLine). */
+ *  after the entry line when there is one (trimmed). parseDungeonText's and
+ *  dungeonEntryOf's inverse for the rooms, and for an `entry` that is
+ *  entry-shaped (isDungeonEntryShaped) — NOT for one that isn't: an entry
+ *  holding a spaced dash or a "(Leads to: …)" is written all the same, as
+ *  typed, and READ BACK AS A ROOM (the room editor's box says so,
+ *  DUNGEON_ENTRY_SHAPE_NOTE, and the save waits on it). An entry with no
+ *  room is dropped (an entry line needs a line after it). With no entry, a
+ *  dash-less first room closes with its dash (dungeonFirstRoomLine), so it
+ *  is never read back as an entry line. */
 export function serializeDungeonText(rooms: readonly Pick<DungeonRoom, "name" | "effect" | "leadsTo">[], entry: string | null = null): string {
   const lines = rooms.map(dungeonRoomLine);
   const head = entry?.trim() ?? "";

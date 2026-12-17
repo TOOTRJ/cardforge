@@ -6612,9 +6612,15 @@ refused its save), so no stored text changes meaning. `parseDungeonText`,
 `dungeonMap` and `dungeonTextError` read the rooms after it;
 `serializeDungeonText(rooms, entry)` writes it first; a dash-less FIRST room
 is written with its closing dash (`dungeonFirstRoomLine`) so it is never read
-as an entry line. Print typography sets it as rules text, its own box
-(`mapDungeonRooms`' `setEntry`, `dungeonKeptBoxesOf`'s `entry`: an edit sets
-it only when it changed). `~` names the card in it as in an effect.
+as an entry line — the inverse of the reading for every ENTRY-SHAPED entry
+only: one that isn't is written as typed and read back as a room (the box
+says so and the save waits). Print typography sets it as rules text, its own
+box (`dungeonEntryTypography`, through `mapDungeonRooms`' `setEntry` and the
+box's blur, `commitDungeonEntry` — one rule; `dungeonKeptBoxesOf`'s `entry`:
+an edit sets it only when it changed) — but its two hyphens are an UNSPACED
+em dash, as a name's ("Beware--the dead" → "Beware—the dead"): the rules
+field's spaced " — " would make the line a room, so an entry-shaped line
+always stays one (#922's review). `~` names the card in it as in an effect.
 In the creator it is the room editor's **Entry line** box above the levels
 (`lib/creator/dungeon-rooms.ts`: `DungeonEditorDoc.entry`, `setDungeonEntry`
 / `commitDungeonEntry`; a VIEW of the same one text — an untouched edit
@@ -6629,8 +6635,15 @@ its text with 21 px of air above and below, its foot even; the outer wall's
 black band starts there and the MAP's
 top moves down to it — ONE measurement, `DungeonLayout.entry.mapTop`, that
 both renderers' map, rows, walls and washes read (Undercity's Oracle: the
-band to 378, the map from 398; print's black band starts at ≈ 382). The
-stone behind it continues the master's (the master's window opens at 287):
+band to 378, the map from 398; print's black band starts at ≈ 382). **The
+map keeps its BOTTOM**: with an entry line ours runs 398–1809 (1,411 px
+of 1,520: 7 % less) — the master's bottom curve kept, so the same rooms'
+rows are shorter (measured with Undercity's entry over each printed
+dungeon: Undercity's 6–8 %, Lost Mine's and Tomb's 4–10 %; Mad Mage's, the
+tightest, step the text down a size, 56 → 48 px) — where print (CLB #20)
+moves the map down to ≈ 400–1935 with the curve gone. Which of the
+two is an OWNER pick, asked on #922; the rendering stays as it is until it
+is answered. The stone behind it continues the master's (the master's window opens at 287):
 `DUNGEON_ENTRY_STONE` per tone, a vertical gradient of print's surround
 with the same granite as the walls, in the walls' SVG — no new bucket object.
 
@@ -6647,7 +6660,11 @@ and whose name and effect fit the column on one line (the gap 0.9 em, print's
 ≈ 60 px at 61) is drawn on one line; the row then takes that line's height.
 On Mad Mage it gives exactly print's four. The name stays a value
 (`DungeonRoomLayout.inlineName`) and the effect a rules box beside it, its
-baseline the name's.
+baseline the name's. The name's slot is centred where its kerned run is and
+wide enough for its INK at the name size (`statInkEm`: a J's or j's tail, an
+f's hook reach past the advance), so the stat fit never draws it smaller —
+a slot of the advance alone drew such names up to 6 % small while the layout
+said `nameShrunk: false` (#922's review).
 
 **The gaps** (PR 4; #918's limit). Print runs the outer wall's black band on
 ACROSS the entry gap at the top and the exit gap at the bottom, 4 px into
@@ -6662,7 +6679,11 @@ seeded generator (`STONE_GRAIN`, `seeded` — the same string every time),
 grouped into ONE path per paint (alpha quantised to 0.02 steps), so the
 `data:` URL stays about 48 KB; the entry band's stone has its own coarser
 tile (`ENTRY_GRAIN`). Only `fill-opacity` inside the pattern — no stroke,
-filter or blend; the finish masks read the walls' boxes, opaque. Weighed and
+filter or blend. Outside `<defs>` the one translucent fill is older than
+PR 4: the washes behind each room on a card with the maker's own picture
+(`WASH`, 0.62). The finish masks draw the same walls' SVG, so they DO change
+where PR 4 draws — the entry band's stone and the keylines over the gaps —
+which is intended: the masks count them as frame, as they count the walls. Weighed and
 not taken: Card Conjurer's wall pieces (bucket objects, and Q7 chose our own
 drawing), `feTurbulence` (a filter: neither the parity of librsvg and the
 browser nor its cost is held), a generated PNG tile (the holo stamp's

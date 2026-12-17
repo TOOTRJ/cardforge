@@ -674,6 +674,29 @@ describe("the entry line (PR 4)", () => {
     expect(described(entryBox())).toMatch(/can’t hold a spaced dash/);
     expect(screen.queryByRole("alert")).toBeNull();
   });
+  it("two hyphens typed: an unspaced em dash on blur — the line stays the entry line, no note (#922 review 1)", async () => {
+    for (const [typed, set] of [
+      ["Beware--the dead walk here", "Beware—the dead walk here"],
+      ["Beware--", "Beware—"],
+      ["--beware", "—beware"],
+    ] as const) {
+      show(SHORT);
+      await typeRich(entryBox(), typed);
+      await focusAndBlur(entryBox());
+      expect(entryBox().textContent, typed).toBe(set);
+      expect(lines(latest.rules)[0], typed).toBe(set);
+      expect(lines(latest.rules).slice(1).join("\n"), typed).toBe(SHORT);
+      expect(described(entryBox()), typed).not.toMatch(/can’t hold a spaced dash/);
+      cleanup();
+    }
+  });
+  it("is not inside the Rooms group: its name is its own (#922 review 5)", () => {
+    show(SHORT);
+    const rooms = screen.getByRole("group", { name: "Rooms" });
+    expect(within(rooms).queryByRole("textbox", { name: "Entry line" })).toBeNull();
+    expect(entryBox().closest('[role="group"]')).toBeNull();
+    expect(entryBox().getAttribute("aria-label")).toBe("Entry line");
+  });
   it("Enter adds nothing (a line break would start a room)", async () => {
     show(SHORT);
     await typeRich(entryBox(), "Only the brave.");

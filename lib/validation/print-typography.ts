@@ -132,7 +132,7 @@ function doubleHyphens(text: string, spaced: boolean): string {
   return out + text.slice(done);
 }
 
-function convertLine(rawLine: string, field: TypographyField): string {
+function convertLine(rawLine: string, field: TypographyField, spacedDashes: boolean = field === "rules"): string {
   // A pasted Windows line ending stays where it is and is never read as the
   // line's last character ("Choose one -\r").
   const carriage = rawLine.endsWith("\r") ? "\r" : "";
@@ -161,7 +161,7 @@ function convertLine(rawLine: string, field: TypographyField): string {
   // Two hyphens (never part of a longer rule of them): an em dash. Rules
   // text sets its dashes spaced ("Landfall — Whenever"); a name or a flavor
   // line keeps the spacing it was typed with ("wait—what").
-  text = doubleHyphens(text, field === "rules");
+  text = doubleHyphens(text, spacedDashes);
   // A spaced hyphen between two words, or closing a line ("Choose one -").
   // Never before a number: "5 - 2" is a subtraction. Never beside another
   // dash or hyphen ("a - - b" stays: reading it one dash at a time would
@@ -212,13 +212,17 @@ function convertLine(rawLine: string, field: TypographyField): string {
 /** `text` as a printed card sets it. Line breaks, leading and trailing
  *  space and everything inside `{…}` or a URL are kept as they are. */
 export function printTypography(text: string, field: TypographyField): string {
+  return typeset(text, field);
+}
+
+function typeset(text: string, field: TypographyField, spacedDashes?: boolean): string {
   if (!text) return text;
   // (A private-use placeholder in the text itself would be mistaken for a
   // protected span: such a text is left alone.)
   if (text.includes("")) return text;
   return text
     .split("\n")
-    .map((line) => convertLine(line, field))
+    .map((line) => convertLine(line, field, spacedDashes))
     .join("\n");
 }
 
@@ -249,10 +253,18 @@ export type DungeonKeptBoxes = {
   entry: (entry: string) => boolean;
 };
 
-/** A dungeon's entry line as print sets it (TODO 4.86 PR 4): rules text —
- *  the room editor's blur and every pass over the text (one rule). */
+/** A dungeon's entry line as print sets it (TODO 4.86 PR 4): rules text,
+ *  but two hyphens are an UNSPACED em dash, kept as typed (the name and
+ *  flavour rule) — the rules field's spaced dash ("Beware--the dead" →
+ *  "Beware — the dead", "Beware--" → "Beware —", "--beware" → "— beware")
+ *  would turn the line into a ROOM (lib/cards/dungeon.ts reads a spaced dash
+ *  as a room's separator). So an entry-shaped line stays one
+ *  (isDungeonEntryShaped): every other rule of rules text either leaves the
+ *  shape as it is or is about characters an entry-shaped line can't hold
+ *  (a spaced hyphen, a leading "- "). ONE rule — the room editor's blur
+ *  (commitDungeonEntry) and every pass over the text (setEntry below). */
 export function dungeonEntryTypography(entry: string): string {
-  return printTypography(entry, "rules");
+  return typeset(entry, "rules", false);
 }
 
 /** The boxes the text `opened` holds (an edit's stored text; null: none —

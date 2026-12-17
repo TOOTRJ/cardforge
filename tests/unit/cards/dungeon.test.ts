@@ -118,6 +118,13 @@ describe("the entry line (PR 4, owner Q11; CR 701.49d)", () => {
     // No rooms: no entry line written.
     expect(serializeDungeonText([], UNDERCITY_ENTRY)).toBe("");
   });
+  it("NOT the inverse for an entry that isn't entry-shaped (#922 review 4, the doc says so): written as typed, read back as a room", () => {
+    const rooms = parseDungeonText(UNDERCITY);
+    const text = serializeDungeonText(rooms, "Deep — very deep");
+    expect(text.split("\n")[0]).toBe("Deep — very deep");
+    expect(dungeonEntryOf(text)).toBeNull();
+    expect(parseDungeonText(text)[0]).toMatchObject({ name: "Deep", effect: "very deep" });
+  });
   it("a writer's dash-less FIRST room closes with its dash — it never reads back as the entry line", () => {
     const text = serializeDungeonText([
       { name: "Gate", effect: "", leadsTo: [] },

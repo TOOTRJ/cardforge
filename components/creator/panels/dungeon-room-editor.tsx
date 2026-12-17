@@ -538,6 +538,41 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
 
   return (
     <div ref={rootRef} className="@container flex flex-col gap-4" data-testid="dungeon-rooms">
+      {/* The entry line (PR 4): the text's first line, printed above the map
+          — a field of its own BEFORE the rooms' group, never inside it (a
+          screen reader would hear "Rooms, Entry line"; #922's review). The
+          symbol toolbar below writes into it too (the box last focused). */}
+      <FieldGroup kind="control" label="Entry line" helper={DUNGEON_ENTRY_HELP} error={entryError}>
+        {(aria) => (
+          <div
+            className="flex flex-col gap-1"
+            {...{ [FOCUS_ID]: "entry" }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) commitEntry(event.relatedTarget);
+            }}
+          >
+            <PipTextEditor
+              {...boxes.box("entry")}
+              singleLine
+              name="dungeon_entry"
+              fieldAnchor={DUNGEON_ENTRY_ANCHOR}
+              value={doc.entry?.text ?? ""}
+              onChange={(next) => write(setDungeonEntry(doc, next))}
+              aria-label="Entry line"
+              aria-describedby={joinIds(aria["aria-describedby"], entryNote ? `${id}-entry-note` : null)}
+              aria-invalid={Boolean(entryError)}
+              placeholder="You can’t enter this dungeon unless you …"
+              rows={2}
+              className={textareaClass(Boolean(entryError))}
+            />
+            {entryNote ? (
+              <p id={`${id}-entry-note`} className="text-xs text-muted">
+                {entryNote}
+              </p>
+            ) : null}
+          </div>
+        )}
+      </FieldGroup>
       <div
         role="group"
         aria-labelledby={`${id}-label`}
@@ -563,37 +598,6 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
         {/* A card stored with a literal ~ or markup (TODO 6.2): the switch here too. */}
         <SelfNameLiteralNote texts={[rulesText]} />
         <MarkupLiteralNote texts={[rulesText]} />
-        <FieldGroup kind="control" label="Entry line" helper={DUNGEON_ENTRY_HELP} error={entryError}>
-          {(aria) => (
-            <div
-              className="flex flex-col gap-1"
-              {...{ [FOCUS_ID]: "entry" }}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) commitEntry(event.relatedTarget);
-              }}
-            >
-              <PipTextEditor
-                {...boxes.box("entry")}
-                singleLine
-                name="dungeon_entry"
-                fieldAnchor={DUNGEON_ENTRY_ANCHOR}
-                value={doc.entry?.text ?? ""}
-                onChange={(next) => write(setDungeonEntry(doc, next))}
-                aria-label="Entry line"
-                aria-describedby={joinIds(aria["aria-describedby"], entryNote ? `${id}-entry-note` : null)}
-                aria-invalid={Boolean(entryError)}
-                placeholder="You can’t enter this dungeon unless you …"
-                rows={2}
-                className={textareaClass(Boolean(entryError))}
-              />
-              {entryNote ? (
-                <p id={`${id}-entry-note`} className="text-xs text-muted">
-                  {entryNote}
-                </p>
-              ) : null}
-            </div>
-          )}
-        </FieldGroup>
         {view.levels.map(renderLevel)}
         {view.unreached.length > 0 ? (
           <div
