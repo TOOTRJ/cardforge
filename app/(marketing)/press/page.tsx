@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Download } from "lucide-react";
 import { LegalPageShell } from "@/components/marketing/legal-page-shell";
 import { BrandAssetCard } from "@/components/marketing/brand-asset-card";

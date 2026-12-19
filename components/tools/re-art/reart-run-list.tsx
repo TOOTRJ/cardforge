@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
 import { LocalDate } from "@/components/ui/local-date";
 import type { ReartRun } from "@/lib/tools/re-art/server";

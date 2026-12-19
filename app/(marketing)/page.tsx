@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { cache, Suspense } from "react";
 import { ArrowRight, Flame, Sparkles, Users } from "lucide-react";
 import { MarketingHero } from "@/components/marketing/marketing-hero";

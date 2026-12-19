@@ -4,7 +4,7 @@
 // in a modal instead of navigating away from the half-finished card. Links out
 // to the full challenge page for the leaderboard + entries.
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { CalendarClock, Trophy } from "lucide-react";
 import {
   Dialog,

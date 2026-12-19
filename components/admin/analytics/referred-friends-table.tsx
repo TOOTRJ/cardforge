@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { EmptyNote } from "@/components/admin/analytics/charts";
 import { ListTable, PersonLink } from "@/components/admin/analytics/list-table";
 import { analyticsHref, type AnalyticsParams } from "@/lib/admin/analytics/params";

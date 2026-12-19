@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
 import { KpiRow, KpiTile } from "@/components/admin/analytics/charts";
 import { formatCount } from "@/lib/admin/analytics/series";

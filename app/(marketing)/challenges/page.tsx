@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { tagSlug } from "@/lib/cards/tag-slug";
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, Hash } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { FeaturedCreators } from "@/components/marketing/featured-creators";

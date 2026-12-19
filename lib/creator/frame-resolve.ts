@@ -27,6 +27,15 @@ import {
   pickFrameColorKey,
 } from "@/components/cards/frame-layer";
 import type { FrameMatch } from "@/lib/scryfall/frame-signatures";
+import {
+  DEFAULT_DUNGEON_TONE,
+  DUNGEON_TONE_KEY,
+  DUNGEON_TONE_LABELS,
+  DUNGEON_TONE_VALUES as DUNGEON_TONES,
+  dungeonProblemFact,
+  dungeonProblems,
+  type DungeonTone,
+} from "@/lib/cards/dungeon";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import type { PrototypeImportFallback, ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import {
@@ -476,6 +485,8 @@ export function resolveImportFrame(input: {
      *  stays on (importFrameColorKey). */
     printed_first_part_color?: readonly ColorIdentity[] | null;
     printed_part_color?: false;
+    /** A dungeon's stone (TODO 4.86 PR 3): resolved in its tone's key. */
+    printed_dungeon_tone?: DungeonTone;
   };
   /** The imported kind (patch.kind, else the card type's). */
   kind: CardKind | null;
@@ -526,6 +537,8 @@ export type ImportFrameColors = {
   printed_plain_land_master?: true;
   printed_first_part_color?: readonly ColorIdentity[] | null;
   printed_part_color?: false;
+  /** A dungeon printing's stone (TODO 4.86 PR 3). */
+  printed_dungeon_tone?: DungeonTone;
 };
 
 /**
@@ -538,9 +551,11 @@ export type ImportFrameColors = {
  * and no `printed_part_color: false` — finalizeImportMatch's verdict that a
  * part's colour isn't verified there): the masters the card paints, the
  * save's gate (frameGateColors) — never "multicolor" for Fire // Ice or a
- * two-colour Room, whose gold master is no part's. The ONE answer for the
- * import's chooser, its landing, its toast and its request row; the card's
- * colour is never rewritten.
+ * two-colour Room, whose gold master is no part's — and a DUNGEON's its
+ * stone's tone's key (`printed_dungeon_tone`, TODO 4.86 PR 3: the frame a
+ * dungeon is verified in per tone; absent = stone `c`). The ONE answer for
+ * the import's chooser, its landing, its toast and its request row; the
+ * card's colour is never rewritten.
  */
 export function importFrameColorKey(
   template: FrameTemplate | string | null | undefined,
@@ -554,10 +569,23 @@ export function importFrameColorKey(
       {
         plainLandMaster: patch.printed_plain_land_master,
         ...(partLook ? { partColor: true, firstPartColor: [...first!] } : {}),
+        ...(patch.printed_dungeon_tone ? { dungeonTone: patch.printed_dungeon_tone } : {}),
       },
       patch.color_identity ?? [],
     ),
   ) as FrameColorKey;
+}
+
+/** The word an import's messages name for `colorKey` on `template` ("not
+ *  yet verified in …", "isn't available in … yet"): the colour's ("blue") —
+ *  but on the dungeon frame the STONE the key paints (TODO 4.86 PR 3:
+ *  "Slate" — a dungeon is colourless; its frame is verified per tone). */
+export function frameColorWordOn(template: FrameTemplate | string | null | undefined, colorKey: string): string {
+  if (getFrameProfile(template ?? undefined).dungeon) {
+    const tone = DUNGEON_TONES.find((t) => DUNGEON_TONE_KEY[t] === colorKey);
+    if (tone) return DUNGEON_TONE_LABELS[tone];
+  }
+  return colorWord(colorKey);
 }
 
 /**
@@ -715,7 +743,7 @@ export function withVerification<
   return {
     ...finalized,
     status: "nearest",
-    reason: `not yet verified in ${colorWord(colorKey)}`,
+    reason: `not yet verified in ${frameColorWordOn(finalized.template, colorKey)}`,
     // The frame request log's cause (TODO 1.6, D1): the frame exists, it
     // only waits for verification — a nearest answer can't say that alone.
     unverified: true,
@@ -904,8 +932,12 @@ function roomFrameLanding<P extends RoomPatchFields>(patch: P): P {
 }
 
 /** What withVerification's last step says of an EXACT match that isn't
- *  verified in the card's colour — one reason per colour key. */
-const NOT_YET_VERIFIED_REASONS: ReadonlySet<string> = new Set(FRAME_COLOR_KEYS.map((key) => `not yet verified in ${colorWord(key)}`));
+ *  verified in the card's colour — one reason per colour key, and per
+ *  dungeon tone (frameColorWordOn). */
+const NOT_YET_VERIFIED_REASONS: ReadonlySet<string> = new Set([
+  ...FRAME_COLOR_KEYS.map((key) => `not yet verified in ${colorWord(key)}`),
+  ...DUNGEON_TONES.map((tone) => `not yet verified in ${DUNGEON_TONE_LABELS[tone]}`),
+]);
 
 /**
  * A patch a previous pass of finalizeImportMatch finalized, its verdicts
@@ -970,7 +1002,7 @@ export function finalizeImportMatch<
     frame_template?: FrameTemplate;
     color_identity?: readonly ColorIdentity[];
   } & Partial<
-    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main" | "printed_prototype_main" | "printed_fuse_main">
+    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "printed_dungeon_tone" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main" | "printed_prototype_main" | "printed_fuse_main">
   >,
 >(input: P, allVerifiedKeys: ReadonlySet<string>): P {
   // A fuse printing already finalized (TODO 4.7's fuse: its record, below —
@@ -1020,7 +1052,11 @@ export function finalizeImportMatch<
       pickFrameColorKey(
         partVerdict.drawn
           ? [...partVerdict.frameColors]
-          : frameGateColors(patch.frame_match.landOn ?? patch.frame_match.template, { plainLandMaster: patch.printed_plain_land_master }, patch.color_identity),
+          : frameGateColors(
+              patch.frame_match.landOn ?? patch.frame_match.template,
+              { plainLandMaster: patch.printed_plain_land_master, dungeonTone: patch.printed_dungeon_tone },
+              patch.color_identity,
+            ),
       ),
       keys,
     );
@@ -1407,6 +1443,40 @@ export function finalizeImportMatch<
  *  colour (TODO 1.22) — said plainly instead of the save's frame gate. */
 export const REMIX_FRAME_UNAVAILABLE = "No published frame for this card's colour yet.";
 
+/** …and a dungeon's, in its stone's words (TODO 4.86 PR 3): the dungeon
+ *  frame isn't published in the printing's stone — or, where PipGlyph
+ *  doesn't know the printed stone (`tone` undefined), in the default stone
+ *  the remix would use, said as that and never as the printed one. */
+export function remixDungeonStoneUnavailable(tone: DungeonTone | undefined): string {
+  return tone
+    ? `The dungeon frame isn't published in ${DUNGEON_TONE_LABELS[tone]} yet.`
+    : `This dungeon's printed stone is unknown, and ${DUNGEON_TONE_LABELS[DEFAULT_DUNGEON_TONE]}, the one it would use, isn't published yet.`;
+}
+
+/**
+ * Why a remix of a DUNGEON printing can't be planned at all (TODO 4.86 PR
+ * 3), whatever is verified — null when it can: a printing the registry
+ * calls unsupported (Baldur's Gate Wilderness, `dungeon/unmapped`), or one
+ * whose rooms make no map the card draws (the save's dungeonTextError —
+ * the same check, on the same text the remix saves — said as a FACT,
+ * dungeonProblemFact: a skip line has nothing to write in). The remix landing's
+ * own rule (remixFrameFor), so the AI deck remix and Bulk Customize plan
+ * nothing — no credit, no picture — that the save would refuse after.
+ * Null for any other card.
+ */
+export function dungeonRemixRefusal(
+  patch: Pick<ScryfallImportPatch, "kind" | "card_type" | "frame_match" | "rules_text">,
+): string | null {
+  if (patch.kind !== "dungeon" && patch.card_type !== "dungeon") return null;
+  if (patch.frame_match?.status === "unsupported") {
+    return patch.frame_match.reason
+      ? `PipGlyph can't remix this dungeon: ${patch.frame_match.reason}.`
+      : "PipGlyph can't remix this dungeon.";
+  }
+  const problem = dungeonProblems(patch.rules_text)[0];
+  return problem ? `PipGlyph can't draw this dungeon's map: ${dungeonProblemFact(problem)}.` : null;
+}
+
 export type RemixFrame =
   | {
       ok: true;
@@ -1455,8 +1525,10 @@ export function remixFrameFor(
     | "printed_first_part_color"
     | "printed_part_color"
     | "printed_plain_land_master"
+    | "printed_dungeon_tone"
     | "printed_leveler_main"
     | "printed_prototype_main"
+    | "rules_text"
   >,
   verifiedKeys: ReadonlySet<string>,
   options: {
@@ -1504,6 +1576,10 @@ export function remixFrameFor(
   patch = fuseMainPatch(patch);
   verifiedKeys = verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype });
   patch = finalizeImportMatch(patch, verifiedKeys);
+  // A dungeon whose map the card can't draw is refused before any landing
+  // (TODO 4.86 PR 3, dungeonRemixRefusal): never planned, never painted.
+  const dungeonRefusal = dungeonRemixRefusal(patch);
+  if (dungeonRefusal) return { ok: false, error: dungeonRefusal };
   // A printing with no modelled card type (the mapper found neither) keeps
   // none; its frame resolves as a creature's, which is the default frame.
   const known = Boolean(patch.kind || patch.card_type);
@@ -1558,7 +1634,10 @@ export function remixFrameFor(
   const standardKind = layoutTemplate ? kindFromCard(cardType, undefined) : kind;
   // (A two-colour Expedition is gated per frame, as the import is: its
   // plain land master `c` on the Expedition frames, its gold anywhere else
-  // — importFrameColorKey, TODO 4.11.)
+  // — importFrameColorKey, TODO 4.11. A dungeon — the dungeon kind has no
+  // layout template, so it resolves here — is gated in its PRINTING's
+  // stone, TODO 4.86 PR 3: the tone its mechanics carry and its save is
+  // judged in, never stone's `c` for a Slate or Moss printing.)
   const { resolution } = resolveImportFrame({
     patch: {
       frame_template: layoutTemplate ? undefined : standardPatch.frame_template,
@@ -1566,6 +1645,7 @@ export function remixFrameFor(
       supertype: patch.supertype,
       color_identity: colors,
       printed_plain_land_master: patch.printed_plain_land_master,
+      printed_dungeon_tone: patch.printed_dungeon_tone,
     },
     kind: standardKind,
     current: {
@@ -1588,11 +1668,16 @@ export function remixFrameFor(
       importFrameColorKey(resolution.template, {
         color_identity: colors,
         printed_plain_land_master: patch.printed_plain_land_master,
+        printed_dungeon_tone: patch.printed_dungeon_tone,
       })
   ) {
     return { ok: true, template: resolution.template, card_type: savedType };
   }
-  return { ok: false, error: REMIX_FRAME_UNAVAILABLE };
+  // (A dungeon's "colour" is its stone: said in the stone's words.)
+  return {
+    ok: false,
+    error: kind === "dungeon" ? remixDungeonStoneUnavailable(patch.printed_dungeon_tone) : REMIX_FRAME_UNAVAILABLE,
+  };
 }
 
 /** Where a card on a basic-only frame (the full-art basic land) goes when it

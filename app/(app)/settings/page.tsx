@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { getFrameProfileOverrides } from "@/lib/cards/frame-profile-overrides";
 import { PageHeader } from "@/components/layout/page-header";

@@ -290,6 +290,8 @@ describe("what moves over every fixture printing (the recordings' printings)", (
       moved[card.set_type ?? ""] = (moved[card.set_type ?? ""] ?? 0) + 1;
     }
     expect(read).toBeGreaterThan(300);
-    expect(moved).toEqual({ expansion: 51, masters: 5, core: 1, draft_innovation: 1, duel_deck: 12, box: 2, spellbook: 3, from_the_vault: 4, token: 62 });
+    // (token: 62, and the 5 TAFR / TCLB printings of TODO 4.86 PR 3's
+    // dungeon-printings.json — TAFR #20–22 past its printed 19, TCLB's 20.)
+    expect(moved).toEqual({ expansion: 51, masters: 5, core: 1, draft_innovation: 1, duel_deck: 12, box: 2, spellbook: 3, from_the_vault: 4, token: 67 });
   });
 });

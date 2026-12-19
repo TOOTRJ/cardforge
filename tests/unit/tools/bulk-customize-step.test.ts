@@ -54,7 +54,7 @@ vi.mock("@/lib/ai/rate-limit", () => ({ logAiCall: vi.fn() }));
 vi.mock("@/lib/ai/image-gen", () => ({ generateImageWithFallbacks: vi.fn(), restyleWithFallbacks: vi.fn() }));
 vi.mock("@/lib/ai/random-art", () => ({ persistGeneratedArt: vi.fn(), discardGeneratedArt: vi.fn() }));
 
-import { bulkStepFailureReason, customizeSourceStep, runBulkCustomizeStep } from "@/lib/tools/bulk-customize/step";
+import { bulkStepFailureReason, customizeSourceStep, DUNGEON_ART_NOT_IMPORTED_NOTE, runBulkCustomizeStep } from "@/lib/tools/bulk-customize/step";
 import { generateImageWithFallbacks, restyleWithFallbacks } from "@/lib/ai/image-gen";
 import { persistGeneratedArt } from "@/lib/ai/random-art";
 import { DEFAULT_BULK_CHOICES, type BulkChoices } from "@/lib/tools/bulk-customize/model";
@@ -169,6 +169,42 @@ describe("saving", () => {
     expect(payload.import_unchanged).toBe(false);
     expect(payload.game_system_id).toBe("gs-1");
     expect(m.link).toHaveBeenCalledWith(ENTRY_ID, "card-1", { surface: "deck" });
+  });
+
+  it("never stores a dungeon's printed map under \"Each printing's art\" (TODO 4.86 PR 3): its stone floor, the visibility picked, said", async () => {
+    m.importPatch.mockResolvedValue({ kind: "dungeon", card_type: "dungeon" });
+    m.plan.mockReturnValue({
+      ...PLANNED,
+      title: "Tomb of Annihilation",
+      payload: { ...PLANNED.payload, title: "Tomb of Annihilation", card_type: "dungeon", color_identity: ["colorless"], subtypes: [], frame_style: { template: "dungeon", dungeonTone: "moss" } },
+    });
+    const result = await run(planOf({ art: "keep" }));
+    expect(result.status).toBe("done");
+    expect(m.storeArt).not.toHaveBeenCalled();
+    expect(m.uploadRate).not.toHaveBeenCalled();
+    const payload = m.create.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload.art_url).toBeUndefined();
+    expect(payload.artist_credit).toBeUndefined();
+    // The stone floor IS its picture to the app (frontHasPicture, the card
+    // actions' rule): it keeps the visibility the maker picked.
+    expect(PLANNED.payload.visibility).toBe("public");
+    expect(payload.visibility).toBe("public");
+    expect(result.note).toBe(DUNGEON_ART_NOT_IMPORTED_NOTE);
+    expect(result.note).toMatch(/stone floor/);
+    expect(result.note).not.toMatch(/private|isn't published|then publish/);
+  });
+
+  it.each([
+    ["retro", "public"],
+    ["m15", "public"],
+    ["m15", "unlisted"],
+    ["m15token", "public"],
+  ] as const)("a %s card with no picture still saves private when %s was picked (main's rule)", async (template, visibility) => {
+    m.storeArt.mockResolvedValue({ ok: false, status: 404, error: "no art" });
+    m.plan.mockReturnValue({ ...PLANNED, payload: { ...PLANNED.payload, visibility, frame_style: { template } } });
+    const result = await run(planOf({ art: "keep" }));
+    expect(result.status).toBe("done");
+    expect((m.create.mock.calls[0][0] as { visibility: string }).visibility).toBe("private");
   });
 
   it("a card with no picture saves private", async () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { trackFunnelEvent } from "@/lib/analytics/funnel-client";
 import { rememberSignupSurface } from "@/lib/analytics/attribution";
 import { CREATE_CTA_LABEL, type CtaSurface } from "@/lib/marketing/create-cta";

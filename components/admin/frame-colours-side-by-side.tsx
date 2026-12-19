@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { CardPreview, type CardPreviewData } from "@/components/cards/card-preview";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { frameMatchPct, isLowFrameScore } from "@/lib/cards/frame-signoff";

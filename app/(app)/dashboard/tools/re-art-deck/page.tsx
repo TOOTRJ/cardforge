@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ChevronRight, Layers } from "lucide-react";
 import { ToolShell } from "@/components/tools/tool-shell";
 import { ReartStudio } from "@/components/tools/re-art/reart-studio";

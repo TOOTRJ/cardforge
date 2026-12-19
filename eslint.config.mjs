@@ -5,6 +5,29 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // ONE Link (components/ui/link.tsx): next/link fetches every link that
+  // comes into view, which was 60% of production's requests (2026-12).
+  {
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            ...["next/link", "next/link.js"].map((name) => ({
+              name,
+              message:
+                'Import Link from "@/components/ui/link": it prefetches on hover, focus or touch, not on sight.',
+            })),
+            {
+              name: "next/form",
+              message: "It prefetches its target on sight, like next/link. Use a plain <form>.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  { files: ["components/ui/link.tsx"], rules: { "no-restricted-imports": "off" } },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

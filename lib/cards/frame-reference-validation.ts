@@ -379,7 +379,7 @@ export function validateReferenceForCombo(
   // a colour: every dungeon prints colourless. Any dungeon printing is a
   // reference for the row its stone is (the registry's note names which),
   // and nothing but a dungeon is; the printing IS the dungeon kind (its
-  // import is PR 3), so no kind rule below applies.
+  // import, PR 3, lands on it), so no kind rule below applies.
   const dungeonRow = Boolean(getFrameProfile(template).dungeon);
   // A frame drawn in each part's colour (split, aftermath, the Room, the
   // MH2 sketch aftermath: PART_BY_PART_REFERENCE_TEMPLATES) is verified part

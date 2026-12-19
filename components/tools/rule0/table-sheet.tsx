@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { ColorPips, type PipColor } from "@/components/cards/color-pip";
 import { cn } from "@/lib/utils";

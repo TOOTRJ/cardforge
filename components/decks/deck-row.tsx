@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { LucideIcon } from "lucide-react";
 import { Flame, Heart } from "lucide-react";
 import { CARD_GRID_SIZES } from "@/components/cards/card-grid";

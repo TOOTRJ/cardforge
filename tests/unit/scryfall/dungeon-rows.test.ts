@@ -63,8 +63,9 @@ describe("each dungeon row draws its own stone", () => {
       expect(masterOf(payload!.preview), key).toBe(key);
       expect(payload!.preview.colorIdentity, key).toEqual(["colorless"]);
     }
-    // No row named (an older caller): the printing as it is — stone.
-    expect(masterOf((await buildFrameComparePayload(TOMB_ID, "dungeon"))!.preview)).toBe("c");
+    // No row named (an older caller): the printing as it is — Tomb's moss
+    // since its import follows the printing's stone (TODO 4.86 PR 3).
+    expect(masterOf((await buildFrameComparePayload(TOMB_ID, "dungeon"))!.preview)).toBe("g");
   });
 
   it("the sample (a row with no reference, the side-by-side's fallback): a dungeon, its rooms a map with no problem, on the row's tone", () => {

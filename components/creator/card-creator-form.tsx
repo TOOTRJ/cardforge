@@ -18,7 +18,7 @@ import {
   useTransition,
 } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import {
   FormProvider,
   useForm,
@@ -210,6 +210,7 @@ import type { PrintingPrefill } from "@/lib/tools/bulk-customize/model";
 import { recordCollectionCustomizedAction } from "@/lib/tools/bulk-customize/record-actions";
 import {
   droppedFaceNotice,
+  importTakesArt,
   undrawableSymbolsNotice,
   printingTreatmentNotice,
   printingTreatmentOffer,
@@ -245,6 +246,7 @@ import {
 import {
   basicOnlyFrameFallback,
   describeFrame,
+  frameColorWordOn,
   importFrameColorKey,
   type ImportFrameColors,
   resolveImportFrame,
@@ -494,7 +496,7 @@ import { ExactCopyNotice } from "@/components/creator/exact-copy-notice";
 import { frontHasPicture } from "@/lib/cards/card-picture";
 import { dungeonRowTone, isDungeonFrame } from "@/lib/cards/dungeon-row";
 import { activeDungeonDraft, createDungeonDraftStore, dungeonErrorField, dungeonTextTypeset, type DungeonDraftStore } from "@/lib/creator/dungeon-rooms";
-import { DUNGEON_TONE_LABELS, dungeonToneForKey } from "@/lib/cards/dungeon";
+import { DEFAULT_DUNGEON_TONE, DUNGEON_TONE_LABELS, dungeonToneForKey, dungeonToneOf } from "@/lib/cards/dungeon";
 import { dungeonMasterKey } from "@/lib/cards/frame-color-key";
 import {
   isFramePreviewSave,
@@ -1892,7 +1894,9 @@ export function CardCreatorForm({
             ? "Change something — the name, art, text or numbers — to make this remix your own."
             : "Change something to enable Save."
           : importIsUnchanged
-            ? EXACT_COPY_SAVE_REASON
+            ? // (A dungeon too: it joins a deck with the deck's dungeons —
+              // TODO 4.86 PR 5.)
+              EXACT_COPY_SAVE_REASON
             : null;
   const statVis = statVisibility(
     watched.card_type,
@@ -4293,6 +4297,18 @@ export function CardCreatorForm({
       (patch.card_type
         ? kindFromCard(patch.card_type as CardType, undefined)
         : null);
+    // A dungeon's stone follows the printing (TODO 4.86 PR 3, owner Q5),
+    // set BEFORE the kind change: it judges the dungeon frame in that tone —
+    // and, where the tone isn't published, moves to one that is and says
+    // so. Any other import of a new card clears an earlier dungeon's.
+    if (!isRevise) {
+      const printed = importedKind === "dungeon" ? patch.printed_dungeon_tone : undefined;
+      // (Stone, the default, is no key at all — a new dungeon's form.)
+      const tone = printed && printed !== DEFAULT_DUNGEON_TONE ? printed : undefined;
+      if (getValues("frame_style.dungeonTone") !== tone) {
+        setValue("frame_style.dungeonTone", tone, { shouldDirty: true });
+      }
+    }
     if (importedKind) {
       // A double-faced import (TODO 5.4) lands in the PRINTING's colour: set
       // it before the kind change, whose colourless-front rule (design D2,
@@ -4313,6 +4329,13 @@ export function CardCreatorForm({
       );
     }
 
+    // (A dungeon's frame is judged in the stone the kind change left it on —
+    // the printing's, or the published one it moved to and said so: never a
+    // second word about the same stone.)
+    const framePatch =
+      importedKind === "dungeon"
+        ? { ...patch, printed_dungeon_tone: dungeonToneOf(getValues("frame_style")) }
+        : patch;
     // The frame. The dialog's chooser pick lands when it still fits the
     // imported kind and colour (appliedImportFrameChoice). Otherwise adopt
     // THIS PRINTING's frame (the signature registry's match; layout kinds
@@ -4323,7 +4346,7 @@ export function CardCreatorForm({
     // announced, never silent.
     const chosenTemplate = appliedImportFrameChoice({
       choice: frameChoice,
-      patch,
+      patch: framePatch,
       kind: importedKind,
       templateBefore,
       verifiedKeys,
@@ -4340,7 +4363,7 @@ export function CardCreatorForm({
       }
     } else {
       const { wanted, colorKey, resolution } = resolveImportFrame({
-        patch,
+        patch: framePatch,
         kind: importedKind,
         current: {
           template: getValues("frame_style.template") as
@@ -4362,7 +4385,7 @@ export function CardCreatorForm({
         (resolution.status === "frame-switched" &&
           resolution.colorKey ===
             importFrameColorKey(resolution.template, {
-              ...patch,
+              ...framePatch,
               color_identity: patch.color_identity ?? getValues("color_identity"),
             }));
       if (
@@ -4376,12 +4399,12 @@ export function CardCreatorForm({
           });
         }
         if (resolution.status === "frame-switched") {
-          resolutionMessage = `This printing's ${describeFrame(resolution.fromTemplate)} frame isn't available in ${colorWord(colorKey)} yet — using ${describeFrame(resolution.template)}.`;
+          resolutionMessage = `This printing's ${describeFrame(resolution.fromTemplate)} frame isn't available in ${frameColorWordOn(resolution.fromTemplate, colorKey)} yet — using ${describeFrame(resolution.template)}.`;
         }
       } else {
         // Never recolour an imported card; keep whatever frame the kind
-        // change landed on and say why.
-        resolutionMessage = `${describeFrame(wanted)} isn't available in ${colorWord(colorKey)} yet — kept the current frame.`;
+        // change landed on and say why (a dungeon's stone in its words).
+        resolutionMessage = `${describeFrame(wanted)} isn't available in ${frameColorWordOn(wanted, colorKey)} yet — kept the current frame.`;
       }
     }
     // A printing PipGlyph can't reproduce exactly (nearest / unsupported, or
@@ -4557,6 +4580,12 @@ export function CardCreatorForm({
     if (importedArtUrl) {
       setValue("art_url", importedArtUrl, { shouldDirty: true });
       setValue("art_position", fitArtToWindow(), { shouldDirty: true });
+    } else if (!isRevise && !importTakesArt(patch) && getValues("art_url")) {
+      // A dungeon imports no art (its art is its printed map, TODO 4.86 PR
+      // 3): a new card shows the printing's look — the tone's stone floor —
+      // never the card before it's picture.
+      setValue("art_url", defaults.art_url, { shouldDirty: true });
+      setValue("art_position", fitArtToWindow(), { shouldDirty: true });
     }
     // What the Art step's note reads while this art stays (TODO 1.18):
     // Scryfall's art_crop stops at the printed frame.
@@ -4726,24 +4755,28 @@ export function CardCreatorForm({
 
         // Pull the original's art into the user's bucket (front face; the
         // back face keeps the explicit Layout-step flow). Failure degrades
-        // to a text-only prefill rather than blocking the import.
+        // to a text-only prefill rather than blocking the import. (Never a
+        // dungeon's — its art is its printed map, importTakesArt: the
+        // dialog's rule, TODO 4.86 PR 3.)
         let importedArtUrl: string | null = null;
-        try {
-          const artResponse = await fetch("/api/scryfall/import-art", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              scryfallId: prefillScryfallId,
-              mode: "art",
-            }),
-          });
-          const artBody = (await artResponse.json().catch(() => null)) as
-            | { ok: true; publicUrl: string }
-            | { ok: false; error?: string }
-            | null;
-          if (artBody?.ok) importedArtUrl = artBody.publicUrl;
-        } catch {
-          // soft-fail — the user can import art from the dialog later
+        if (importTakesArt(body.patch)) {
+          try {
+            const artResponse = await fetch("/api/scryfall/import-art", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                scryfallId: prefillScryfallId,
+                mode: "art",
+              }),
+            });
+            const artBody = (await artResponse.json().catch(() => null)) as
+              | { ok: true; publicUrl: string }
+              | { ok: false; error?: string }
+              | null;
+            if (artBody?.ok) importedArtUrl = artBody.publicUrl;
+          } catch {
+            // soft-fail — the user can import art from the dialog later
+          }
         }
 
         const substitutionNotice = handleScryfallImport(
