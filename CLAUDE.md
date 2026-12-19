@@ -1077,8 +1077,9 @@ Rules and gotchas:
   (`printed_dungeon_tone`: Lost Mine Stone, Mad Mage Slate, Tomb Moss,
   Undercity Amethyst; a remix is judged in it too; a stone the table
   doesn't know is nearest), no picture on any path (`importTakesArt`),
-  Undercity's dungeon face alone without its entry line, Baldur's Gate
-  Wilderness unsupported (its paths are only printed). `docs/FRAMES.md`
+  Undercity's dungeon face alone with Oracle's text WHOLE (its entry line
+  drawn on the stone, PR 4 — every reader of the import sees that one
+  text), Baldur's Gate Wilderness unsupported (its paths are only printed). `docs/FRAMES.md`
   "The dungeon card".
 - Art windows (TODO 7.6, layout v35): every art slot covers its master's
   see-through window with 0.05 % to spare and every translucent part the art

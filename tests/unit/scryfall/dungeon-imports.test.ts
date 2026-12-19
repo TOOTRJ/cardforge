@@ -3,7 +3,6 @@ import dungeonData from "./fixtures/dungeon-printings.json";
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import {
   droppedFaceNotice,
-  dungeonRoomsOfOracle,
   dungeonToneOfPrinting,
   frameMatchFromScryfall,
   importTakesArt,
@@ -23,7 +22,7 @@ import {
 import { scryfallRemixMechanics } from "@/lib/ai/remix-mechanics";
 import { frameGateError } from "@/lib/cards/frame-availability";
 import { cardFieldsFace, frameKindGateError } from "@/lib/cards/frame-kind-gate";
-import { printTypography } from "@/lib/validation/print-typography";
+import { dungeonEntryTypography, dungeonRulesTypography, printTypography, printTypographyPatch } from "@/lib/validation/print-typography";
 import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
 import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
 import { importFramePlan } from "@/lib/creator/import-frame-choice";
@@ -31,6 +30,7 @@ import { frameRequestFromImport } from "@/lib/frames/frame-requests";
 import { importedAnatomy, importedFormAnatomy, normalizeAnatomy } from "@/lib/cards/anatomy";
 import {
   DUNGEON,
+  dungeonEntryOf,
   dungeonMap,
   dungeonProblemFact,
   dungeonProblemMessage,
@@ -55,7 +55,8 @@ import { withEmblemShape } from "@/lib/cards/emblem";
 // subtype; its rooms are Oracle's text; its stone is the printing's (owner
 // Q5: Lost Mine Stone, Mad Mage Slate, Tomb Moss, Undercity Amethyst) and
 // the dungeon frame is exact only once that TONE is verified. Undercity
-// imports its dungeon face alone, its entry line left for PR 4; Baldur's
+// imports its dungeon face alone, Oracle's text whole — its entry line drawn
+// on the stone since PR 4 (#922 reconciled it with #921); Baldur's
 // Gate Wilderness is unsupported (its paths are only printed). Tests never
 // call Scryfall.
 // ---------------------------------------------------------------------------
@@ -155,7 +156,8 @@ describe.each(OFFICIAL)("%s #%s %s", (set, cn, name, tone, rooms) => {
   });
 
   it("is exact on the dungeon frame only once its tone is verified", () => {
-    const base = name === "Undercity" ? "nearest" : "exact";
+    // Every official dungeon — Undercity too, its entry line drawn (PR 4).
+    const base = "exact";
     expect(frameMatchFromScryfall(card).template).toBe("dungeon");
     expect(frameMatchFromScryfall(card).status).toBe(base);
     // Nothing ticked: never exact; the reason names the STONE, not a colour.
@@ -170,7 +172,7 @@ describe.each(OFFICIAL)("%s #%s %s", (set, cn, name, tone, rooms) => {
     const others = new Set([...ALL_TONES].filter((key) => key !== frameComboKey("dungeon", TONE_KEY[tone])));
     expect(finalizeImportMatch(patch, others).frame_match!.status).toBe("nearest");
     expect(verifiedFrameMatchFromScryfall(card, others).status).toBe("nearest");
-    // Its own tone ticked: exact (Undercity stays nearest — its entry line).
+    // Its own tone ticked: exact.
     const own = new Set([frameComboKey("dungeon", TONE_KEY[tone])]);
     expect(finalizeImportMatch(patch, own).frame_match!.status).toBe(base);
     expect(verifiedFrameMatchFromScryfall(card, own).status).toBe(base);
@@ -180,22 +182,14 @@ describe.each(OFFICIAL)("%s #%s %s", (set, cn, name, tone, rooms) => {
     const row = frameRequestFromImport(patch, { artImported: false, source: "import", verifiedKeys: new Set() });
     expect(row).not.toBeNull();
     expect(row!.template).toBe("dungeon");
-    if (name !== "Undercity") {
-      expect(row!.cause).toBe("unverified");
-      expect(frameRequestFromImport(patch, { artImported: false, source: "import", verifiedKeys: ALL_TONES })).toBeNull();
-    }
+    expect(row!.cause).toBe("unverified");
+    expect(frameRequestFromImport(patch, { artImported: false, source: "import", verifiedKeys: ALL_TONES })).toBeNull();
   });
 
-  it("the import dialog lands it without a chooser once its tone is verified (Undercity: the dungeon, preselected)", () => {
+  it("the import dialog lands it without a chooser once its tone is verified (Undercity too: its entry line is drawn)", () => {
     const finalized = finalizeImportMatch(patch, ALL_TONES);
     const plan = importFramePlan(finalized, ALL_TONES, "m15");
-    if (name === "Undercity") {
-      expect(plan.mode).toBe("choose");
-      if (plan.mode !== "choose") return;
-      expect(plan.preselected).toEqual({ template: "dungeon" });
-    } else {
-      expect(plan.mode).toBe("none");
-    }
+    expect(plan.mode).toBe("none");
   });
 });
 
@@ -209,26 +203,80 @@ describe("Undercity // The Initiative (TCLB #20, OCLB #20)", () => {
     );
   });
 
-  it("stores its rooms without the entry line — Oracle's other words untouched — and the registry says why", () => {
+  it.each([find("tclb", "20"), find("oclb", "20")])(
+    "%#: stores Oracle's text WHOLE — the entry line first, then the nine rooms — and lands on dungeon/2015, exact once Amethyst is ticked",
+    (card) => {
+      const oracle = card.card_faces![0]!.oracle_text!;
+      const [entry, ...roomLines] = oracle.split("\n");
+      expect(entry).toBe("You can't enter this dungeon unless you \"venture into Undercity.\"");
+      const patch = mapScryfallToFormPatch(card);
+      // Byte for byte as Oracle has it.
+      expect(patch.rules_text).toBe(oracle);
+      // The grammar reads the first line as the entry line, the rest as the
+      // rooms — a map the card draws, the entry on the stone above it.
+      expect(dungeonEntryOf(patch.rules_text ?? "")).toEqual({ text: entry, line: 0 });
+      expect(dungeonTextError(patch.rules_text)).toBeNull();
+      expect(dungeonMap(patch.rules_text).rooms.map((room) => room.name)).toEqual(roomLines.map((line) => line.split(" — ")[0]));
+      const laid = dungeonLayout(getFrameProfile("dungeon"), { rulesText: patch.rules_text ?? "" });
+      expect(laid.entry).not.toBeNull();
+      expect(laid.clipped).toBe(false);
+      // The registry: the dungeon frame itself, no entry-line gap.
+      const match = frameMatchFromScryfall(card);
+      expect(match.signature).toBe("dungeon/2015");
+      expect(match.status).toBe("exact");
+      expect(match.reason ?? null).toBeNull();
+      expect(match.blockedBy ?? null).toBeNull();
+      expect(finalizeImportMatch(patch, tonesOf("b")).frame_match!.status).toBe("exact");
+      expect(finalizeImportMatch(patch, tonesOf("c", "u", "g")).frame_match!.status).toBe("nearest");
+      // The back face (the Initiative's reminder card) is still dropped.
+      expect(patch.dropped_face).toBe("dungeon-front");
+    },
+  );
+
+  it("the import's print typography sets the entry line as the entry rule does — can’t, the curly quotes — and the server's pass leaves it as it is", () => {
     const card = find("tclb", "20");
     const oracle = card.card_faces![0]!.oracle_text!;
     const [entry, ...roomLines] = oracle.split("\n");
-    expect(entry).toBe("You can't enter this dungeon unless you \"venture into Undercity.\"");
-    // Oracle whole is no map the card draws (the entry line reads as a room
-    // with no way in or out); its rooms are.
-    expect(dungeonTextError(oracle)).not.toBeNull();
-    expect(dungeonRoomsOfOracle(oracle)).toEqual({ rooms: roomLines.join("\n"), entryLine: entry });
-    expect(mapScryfallToFormPatch(card).rules_text).toBe(roomLines.join("\n"));
-    const match = frameMatchFromScryfall(card);
-    expect(match.signature).toBe("dungeon/entry-line");
-    expect(match.reason).toBe("PipGlyph doesn't draw a dungeon's entry line yet — its rooms import without it");
-    expect(match.blockedBy).toBe("4.86");
+    const set = printTypographyPatch(mapScryfallToFormPatch(card)).rules_text!;
+    const [setEntry] = set.split("\n");
+    expect(setEntry).toBe("You can’t enter this dungeon unless you “venture into Undercity.”");
+    expect(setEntry).toBe(dungeonEntryTypography(entry!));
+    // The rooms as the room-by-room rule sets them (the server's pass).
+    expect(set).toBe(dungeonRulesTypography(oracle));
+    // Idempotent: the server's pass over what the form sends changes nothing
+    // (an untouched import saves what it fingerprinted).
+    expect(dungeonRulesTypography(set)).toBe(set);
+    expect(dungeonEntryOf(set)?.text).toBe(setEntry);
+    expect(set.split("\n").slice(1)).toHaveLength(roomLines.length);
   });
 
-  it("an Oracle text with no entry line is kept whole", () => {
-    const tomb = find("tafr", "22").oracle_text!;
-    expect(dungeonRoomsOfOracle(tomb)).toEqual({ rooms: tomb, entryLine: null });
-    expect(dungeonRoomsOfOracle(undefined)).toEqual({ rooms: undefined, entryLine: null });
+  it("every other reader of the import sees the same whole text: Bulk Customize, the remix's landing and refusal", () => {
+    const card = find("tclb", "20");
+    const oracle = card.card_faces![0]!.oracle_text!;
+    const verified = tonesOf("b");
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(card), verified);
+    expect(patch.rules_text).toBe(oracle);
+    expect(dungeonRemixRefusal(patch)).toBeNull();
+    expect(remixFrameFor(patch, verified)).toEqual({ ok: true, template: "dungeon", card_type: "dungeon" });
+    const mechanics = scryfallRemixMechanics(patch, card.name, verified);
+    expect(mechanics.ok).toBe(true);
+    if (mechanics.ok) expect(mechanics.mechanics.rules_text).toBe(oracle);
+    const planned = planCustomizedCard({
+      patch,
+      fallbackTitle: card.name,
+      scryfallSet: card.set ?? null,
+      choices: { ...DEFAULT_BULK_CHOICES, art: "ai" },
+      verifiedKeys: verified,
+      removeWatermark: true,
+    });
+    expect(planned.ok).toBe(true);
+    if (!planned.ok) return;
+    // The card Bulk Customize saves is the printing's text, entry line and all
+    // ("Each printing's art" alone changes nothing: an exact copy, never made).
+    // (Typeset by the card action's server pass, as every Bulk Customize save is.)
+    expect(planned.payload.rules_text).toBe(oracle);
+    expect(dungeonEntryOf(planned.payload.rules_text ?? "")?.text).toBe(oracle.split("\n")[0]);
+    expect(dungeonTextError(planned.payload.rules_text)).toBeNull();
   });
 });
 
@@ -395,9 +443,9 @@ describe("a dungeon whose printed stone PipGlyph doesn't know", () => {
     expect(finalizeImportMatch(mapScryfallToFormPatch(future), tonesOf("c")).frame_match!.status).toBe("nearest");
   });
 
-  it("the four official dungeons stay on dungeon/2015 (Undercity: its entry line)", () => {
-    for (const [set, cn, name] of OFFICIAL) {
-      expect(frameMatchFromScryfall(find(set, cn)).signature).toBe(name === "Undercity" ? "dungeon/entry-line" : "dungeon/2015");
+  it("the four official dungeons stay on dungeon/2015 (Undercity too: its entry line is drawn)", () => {
+    for (const [set, cn] of OFFICIAL) {
+      expect(frameMatchFromScryfall(find(set, cn)).signature).toBe("dungeon/2015");
     }
   });
 });

@@ -6632,14 +6632,22 @@ absent key). No picture is imported anywhere — the dialog, the
 `/create?printing=` / deck prefill, Bulk Customize's "Each printing's art"
 (`importTakesArt`): the printed map is the art, the floor stands in, no
 artist, and a new card's earlier picture goes too (`DUNGEON_ART_NOTE`). Undercity // The Initiative imports its
-dungeon face alone (`dropped_face: "dungeon-front"`, its own notice) and its
-rooms WITHOUT the entry line (`dungeonRoomsOfOracle`; `dungeon/entry-line`,
-nearest, until PR 4 draws it); Baldur's Gate Wilderness is unsupported
-(`dungeon/unmapped`: its Oracle text never says which room leads where).
-An untouched import is an exact copy whose Save line names no deck
-(`EXACT_COPY_DUNGEON_SAVE_REASON`). PR 1 and PR 3 were additions: a new
-template, no stored card — no layout bump, no sweep. PR 4 (below) is a
-bump scoped to it.
+dungeon face alone (`dropped_face: "dungeon-front"`, its own notice) and
+its Oracle text WHOLE — the entry line first, then the nine rooms: the
+grammar reads that line as the entry line, drawn on the stone above the map
+(PR 4, below), so Undercity is `dungeon/2015` like the other three, exact
+once Amethyst is ticked. (Until PR 4 merged, #921 left the line out —
+`dungeon/entry-line`, nearest; that gap is gone, and every reader of the
+import — the dialog, `/create?printing=` and the deck prefill, Bulk
+Customize, `remixFrameFor` / `dungeonRemixRefusal` — sees the same whole
+text.) The line goes through the import's print typography as rules text
+(`can’t`, the curly quotes): what `dungeonEntryTypography` gives it, so an
+untouched import is still an exact copy. Baldur's Gate Wilderness is
+unsupported (`dungeon/unmapped`: its Oracle text never says which room
+leads where). An untouched import is an exact copy whose Save line names
+no deck (`EXACT_COPY_DUNGEON_SAVE_REASON`). PR 1 and PR 3 were additions:
+a new template, no stored card — no layout bump, no sweep. PR 4 (below)
+is a bump scoped to it.
 
 **The entry line** (PR 4, owner Q11; CR 701.49d: a dungeon may say how it
 is entered). Undercity (CLB #20) prints "You can't enter this dungeon unless
