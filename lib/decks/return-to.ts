@@ -80,16 +80,17 @@ type EditableItem = {
   entry: EditableEntry;
   card: EditableCard | null;
   cardOwner?: unknown;
-  /** The owner's page's answer for a line of the deck's dungeons: its
-   *  printing imports as a dungeon (lib/decks/dungeon-customize-server.ts). */
+  /** The owner's page's answer for a line of the deck's dungeons: the
+   *  dungeon frame is published in a stone (lib/decks/dungeon-customize.ts). */
   dungeonCustomize?: true;
 };
 
 /** A line of the deck's DUNGEONS with no card of its own offers Customize
- *  only when its printing imports as a dungeon (`dungeonCustomize`, TODO
- *  4.86 PR 5): a card that is no dungeon can't take its place — and a line
- *  with no printing offers nothing ("Make your own version" would start a
- *  card from its name alone). Every other line: true. */
+ *  only while the dungeon frame is published in a stone (`dungeonCustomize`,
+ *  marked by the owner's page — TODO 4.86 PR 5): before that the creator
+ *  can't save the dungeon that would take its place — and a line with no
+ *  printing offers nothing ("Make your own version" would start a card from
+ *  its name alone). Every other line: true. */
 export function entryCustomizable(item: EditableItem): boolean {
   if (item.entry.board !== "dungeon" || item.card) return true;
   return item.dungeonCustomize === true && Boolean(item.entry.scryfall_id) && !item.entry.card_id;

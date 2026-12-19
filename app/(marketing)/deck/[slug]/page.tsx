@@ -17,7 +17,8 @@ import { SurfaceCard } from "@/components/ui/surface-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DeckAnalyticsPanel } from "@/components/decks/deck-analytics-panel";
 import { DeckCardList } from "@/components/decks/deck-card-list";
-import { markDungeonCustomize } from "@/lib/decks/dungeon-customize-server";
+import { asksAboutDungeonCustomize, markDungeonCustomize } from "@/lib/decks/dungeon-customize";
+import { readVerifiedFrameKeys } from "@/lib/cards/frame-reviews";
 import { CommanderSlot, DeckStartDoors } from "@/components/decks/deck-start-doors";
 import { DeckPrivateCardsNotice } from "@/components/decks/deck-private-cards-notice";
 import { publicDeckWarning } from "@/lib/decks/private-card-name";
@@ -272,9 +273,13 @@ export default async function DeckDetailPage({
   // exactly what a bar counts.
   const { shownItems, analytics, charts } = viewerDeckBreakdown(items, isOwner);
   // The owner's lines of the deck's dungeons that Customize may start from
-  // (TODO 4.86 PR 5: their printing imports as a dungeon) — a deck with no
-  // such line reads nothing.
-  const editorItems = isOwner ? await markDungeonCustomize(shownItems) : shownItems;
+  // (TODO 4.86 PR 5): once the dungeon frame is published in any stone. The
+  // verified list alone — never Scryfall — read only for a deck with such a
+  // line; a list that can't be read marks nothing (fail closed).
+  const editorItems =
+    isOwner && shownItems.some(asksAboutDungeonCustomize)
+      ? markDungeonCustomize(shownItems, await readVerifiedFrameKeys().then((read) => (read.unavailable ? null : new Set(read.keys))))
+      : shownItems;
   // The owner's upload, else the default its colours pick (lib/decks/cover.ts);
   // the fan as any viewer may see it (no private card — lib/decks/featured.ts).
   const cover = deckCoverOf(deck, deckCoverColors(items));

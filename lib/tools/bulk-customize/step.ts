@@ -303,9 +303,10 @@ export async function customizeSourceStep(
     throw err;
   }
   const patch = await importPatchOf(card, verifiedKeys);
-  // A line of the deck's dungeons: only into a dungeon (0221) — failed in
-  // words before any picture is paid for.
-  const dungeonSkip = dungeonCustomizeRefusal(source.deckEntryBoard, patch);
+  // A line of the deck's dungeons: only into a dungeon (0221), once the
+  // dungeon frame is published — failed in words before any picture is
+  // paid for.
+  const dungeonSkip = dungeonCustomizeRefusal(source.deckEntryBoard, patch, verifiedKeys);
   if (dungeonSkip) return failed(step, dungeonSkip);
   const entitlements = await getEntitlements();
   const planned = planCustomizedCard({

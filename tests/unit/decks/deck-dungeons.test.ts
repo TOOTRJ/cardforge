@@ -22,7 +22,7 @@ import {
   isDungeonNotInDecksError,
   routedBoard,
 } from "@/lib/decks/deck-dungeons";
-import { DUNGEON_CUSTOMIZE_SKIP, dungeonCustomizeRefusal, importLandsAsDungeon } from "@/lib/decks/dungeon-customize";
+import { DUNGEON_CUSTOMIZE_SKIP, DUNGEON_CUSTOMIZE_UNPUBLISHED, dungeonCustomizeRefusal, importLandsAsDungeon } from "@/lib/decks/dungeon-customize";
 import { entryCustomizable, entryEditTarget } from "@/lib/decks/return-to";
 import lostMine from "./fixtures/lost-mine-of-phandelver.scryfall.json";
 import { importBoardOf, planImportEntries, type ImportCommitLine } from "@/lib/decks/import-plan";
@@ -263,34 +263,38 @@ describe("the dungeons' words (fix round 1)", () => {
   });
 });
 
-// Fix round 1 (SF2): Customize on a line of the deck's dungeons only where the
-// card it starts — the printing's import, mapped and finalized — IS a
-// dungeon. Written against main's mapper: it starts offering the day the
-// importer maps dungeons (TODO 4.86 PR 3).
+// Fix round 1 (SF2) / round 2: Customize on a line of the deck's dungeons
+// only once the creator can SAVE the dungeon that would take its place — the
+// dungeon frame published in any stone (the verified list alone, no
+// Scryfall) — and Bulk Customize only for a planned import that is a
+// dungeon.
 describe("Customize on one of the deck's dungeons", () => {
   const dungeonLine = (over: Record<string, unknown> = {}) => ({
     entry: { id: "e-tomb", board: "dungeon", scryfall_id: "sf-tomb", card_id: null, ...over },
     card: null,
   });
 
-  it("the planned import decides: a dungeon may go ahead, anything else is skipped in words", () => {
+  it("Bulk Customize: the frame published, then a planned import that is a dungeon — anything else is skipped in words", () => {
+    const published = new Set(["dungeon/c"]);
     expect(importLandsAsDungeon({ card_type: "dungeon" })).toBe(true);
     expect(importLandsAsDungeon({ card_type: "enchantment" })).toBe(false);
     expect(importLandsAsDungeon({})).toBe(false);
-    expect(dungeonCustomizeRefusal("dungeon", { card_type: "dungeon" })).toBeNull();
-    expect(dungeonCustomizeRefusal("dungeon", { card_type: "enchantment" })).toBe(DUNGEON_CUSTOMIZE_SKIP);
-    expect(dungeonCustomizeRefusal("dungeon", {})).toBe(DUNGEON_CUSTOMIZE_SKIP);
+    expect(dungeonCustomizeRefusal("dungeon", { card_type: "dungeon" }, published)).toBeNull();
+    expect(dungeonCustomizeRefusal("dungeon", { card_type: "enchantment" }, published)).toBe(DUNGEON_CUSTOMIZE_SKIP);
+    expect(dungeonCustomizeRefusal("dungeon", {}, published)).toBe(DUNGEON_CUSTOMIZE_SKIP);
+    // No stone published: every line of the dungeons, a dungeon import too.
+    expect(dungeonCustomizeRefusal("dungeon", { card_type: "dungeon" }, new Set(["m15/c"]))).toBe(DUNGEON_CUSTOMIZE_UNPUBLISHED);
     // Any other board: as before.
-    expect(dungeonCustomizeRefusal("main", { card_type: "enchantment" })).toBeNull();
-    expect(dungeonCustomizeRefusal(undefined, {})).toBeNull();
+    expect(dungeonCustomizeRefusal("main", { card_type: "enchantment" }, new Set())).toBeNull();
+    expect(dungeonCustomizeRefusal(undefined, {}, new Set())).toBeNull();
   });
 
-  it("the entry's Edit: offered only where the owner's page marked it (mapper says dungeon), else none", () => {
-    // Mapper says not a dungeon (no mark): no Customize, no "Make your own version".
+  it("the entry's Edit: offered only where the owner's page marked it (the frame published), else none", () => {
+    // Not marked: no Customize, no "Make your own version".
     expect(entryCustomizable(dungeonLine())).toBe(false);
     expect(entryEditTarget(dungeonLine(), "ness")).toBeNull();
     expect(entryEditTarget(dungeonLine({ scryfall_id: null }), "ness")).toBeNull();
-    // Mapper says dungeon (the page's mark): Customize, as any printing.
+    // Marked by the page: Customize, as any printing.
     const marked = { ...dungeonLine(), dungeonCustomize: true as const };
     expect(entryCustomizable(marked)).toBe(true);
     expect(entryEditTarget(marked, "ness")?.label).toBe("Customize");

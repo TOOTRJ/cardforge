@@ -31,7 +31,8 @@ export type ResolvedBulkSource = {
   /** Set on a deck entry: the entry the new card is linked to. */
   deckEntryId?: string;
   /** Set on a deck entry: its board (a line of the deck's dungeons is
-   *  customized only into a dungeon — lib/decks/dungeon-customize.ts). */
+   *  customized only into a dungeon, and only once the dungeon frame is
+   *  published — lib/decks/dungeon-customize.ts). */
   deckEntryBoard?: string;
   /** Set on a collection row: the row that records the new card. */
   collectionId?: string;

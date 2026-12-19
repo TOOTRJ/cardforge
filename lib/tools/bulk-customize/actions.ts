@@ -152,9 +152,9 @@ export async function prepareBulkCustomizeAction(sourcesInput: unknown): Promise
         continue;
       }
       const patch = await importPatchOf(card, verifiedKeys);
-      // A line of the deck's dungeons: only into a dungeon (0221), said
-      // before anything is priced.
-      const dungeonSkip = dungeonCustomizeRefusal(source.deckEntryBoard, patch);
+      // A line of the deck's dungeons: only into a dungeon (0221), once the
+      // dungeon frame is published — said before anything is priced.
+      const dungeonSkip = dungeonCustomizeRefusal(source.deckEntryBoard, patch, verifiedKeys);
       if (dungeonSkip) {
         skipped.push({ key: source.key, name: source.name || card.name, reason: dungeonSkip });
         continue;
@@ -266,9 +266,9 @@ export async function startBulkCustomizeAction(input: unknown): Promise<BulkStar
       continue;
     }
     const patch = await importPatchOf(card, verifiedKeys);
-    // A line of the deck's dungeons: only into a dungeon (0221) — left out
-    // before any charge, in words.
-    const dungeonSkip = dungeonCustomizeRefusal(source.deckEntryBoard, patch);
+    // A line of the deck's dungeons: only into a dungeon (0221), once the
+    // dungeon frame is published — left out before any charge, in words.
+    const dungeonSkip = dungeonCustomizeRefusal(source.deckEntryBoard, patch, verifiedKeys);
     if (dungeonSkip) {
       skipped.push({ name: source.name || card.name, reason: dungeonSkip });
       continue;

@@ -1082,10 +1082,15 @@ Rules and gotchas:
   board — the schemas take `PLACEABLE_BOARD_VALUES`), so one dungeon never
   fails a batch. An undo of a dungeons' line is staged where the commit
   routes its printing and links its card FIRST (`stagedLineKeys`, the
-  database then routes it). Customize on a dungeons' line is offered only
-  where its printing IMPORTS as a dungeon (`entryCustomizable`: the owner's
-  page marks such lines, `markDungeonCustomize`; Bulk Customize skips any
-  other in words before a charge, `dungeonCustomizeRefusal`). A dungeon's
+  database then routes it). Customize on a dungeons' line (a printing, no
+  card) is offered only once the dungeon frame is published in ANY stone
+  (`dungeonFramePublished`, `lib/decks/dungeon-customize.ts`: the creator
+  moves an import onto a published stone, and with none can't save it) —
+  `entryCustomizable` reads the owner's page's mark, `markDungeonCustomize`
+  over the VERIFIED LIST alone, read only for a deck with such a line, an
+  unread list marking nothing; never a Scryfall call on the deck page. Bulk
+  Customize skips it in words before a charge (`dungeonCustomizeRefusal`:
+  that rule, then a planned import that is no dungeon). A dungeon's
   own Scryfall parts are its fellow dungeons, never dungeons it ventures
   into (`isDungeonSource`). A deck is
   counted through `countsInDeck(board)` (`types/deck.ts`: not the maybeboard,

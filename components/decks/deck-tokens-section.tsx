@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Sparkles } from "lucide-react";
 import { listDeckTokens, type DeckTokenPageItem } from "@/lib/decks/deck-tokens-server";
 import { TOKEN_TEXT_NOTE, type DeckToken } from "@/lib/decks/deck-tokens";

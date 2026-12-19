@@ -86,10 +86,10 @@ describe("the deck card pop-up", () => {
     expect(dialog.textContent).not.toMatch(NOT_THESE);
   });
 
-  // TODO 4.86 PR 5, fix round 1 (SF2): a line of the deck's dungeons is
-  // customized only into a dungeon — the owner's page marks the lines whose
-  // printing imports as one (`dungeonCustomize`); any other offers no door.
-  it("one of the deck's dungeons: Customize only where its printing imports as a dungeon", () => {
+  // TODO 4.86 PR 5, fix rounds 1–2: a line of the deck's dungeons offers
+  // Customize only where the owner's page marked it (`dungeonCustomize`: the
+  // dungeon frame published in a stone); any other offers no door.
+  it("one of the deck's dungeons: Customize only where the page marked it", () => {
     const tomb = { entry: entry("e-9", "Tomb of Annihilation", { board: "dungeon", type_line: "Dungeon", mana_cost: null }), card: null } as unknown as DeckItem;
     modal(tomb);
     expect(within(screen.getByRole("dialog")).queryByRole("link", { name: /Customize|Make your own/ })).toBeNull();
