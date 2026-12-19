@@ -1,7 +1,7 @@
 import type { ScryfallCard, ScryfallSet } from "@/lib/scryfall/client";
 import { isPrototypeShaped, parsePrototypeText, prototypeBandColors } from "@/lib/cards/prototype";
 import { frameGateColors, partColorFromCost } from "@/lib/cards/part-color";
-import { dungeonTextError, parseDungeonLine, type DungeonTone } from "@/lib/cards/dungeon";
+import { dungeonTextError, type DungeonTone } from "@/lib/cards/dungeon";
 import { resolvePrintedTypes } from "@/lib/cards/type-line-field";
 import { oracleSelfNamesAsTokens } from "@/lib/cards/self-name";
 import { getFrameProfile } from "@/lib/cards/template-layout";
@@ -2874,47 +2874,33 @@ export function dungeonToneOfPrinting(card: Pick<ScryfallCard, "name" | "type_li
   return DUNGEON_PRINTED_TONES[name];
 }
 
-const ORACLE_LINE_BREAK = /\r\n|\r|\n/;
-
 /**
- * A dungeon printing's Oracle text as the ROOMS the card stores (TODO 4.86
- * PR 3): Oracle's text word for word, but for an ENTRY LINE ahead of its
- * first room — Undercity's `You can't enter this dungeon unless you
- * "venture into Undercity."` — which is left out: a line with no name /
- * effect dash and no "(Leads to: …)" before the first line that has one.
- * The map (lib/cards/dungeon.ts) would read it as a room with no effect,
- * no way in and no way out, and refuse the save; PR 4 draws it as the
- * entry band. `entryLine` is the text left out (null for none); a text with
- * no room after such lines is kept whole.
+ * A dungeon printing's Oracle text as the card stores it (TODO 4.86 PR 3,
+ * reconciled with PR 4): Oracle's text WHOLE, word for word — Undercity's
+ * entry line (`You can't enter this dungeon unless you "venture into
+ * Undercity."`) included: the grammar (lib/cards/dungeon.ts dungeonEntryOf)
+ * reads that first line as the entry line, drawn on the stone above the map,
+ * and the rooms after it. The face is the dungeon's (a double-faced token's
+ * front: Undercity // The Initiative).
  */
-export function dungeonRoomsOfOracle(text: string | null | undefined): { rooms: string | undefined; entryLine: string | null } {
-  if (text == null) return { rooms: undefined, entryLine: null };
-  const lines = text.split(ORACLE_LINE_BREAK);
-  let first = 0;
-  const entry: string[] = [];
-  for (; first < lines.length; first += 1) {
-    const room = parseDungeonLine(lines[first]!, first);
-    if (!room) continue;
-    if (room.effect !== "" || room.leadsTo.length > 0) break;
-    entry.push(lines[first]!.trim());
-  }
-  if (entry.length === 0 || first >= lines.length) return { rooms: text, entryLine: null };
-  return { rooms: lines.slice(first).join("\n"), entryLine: entry.join("\n") };
+function dungeonOracleText(card: Pick<ScryfallCard, "oracle_text" | "card_faces">): string | undefined {
+  const face = card.card_faces?.[0]?.oracle_text;
+  // (The mapper's `pick`: a multi-face record's face first, else the top level.)
+  return ((card.card_faces?.length ?? 0) >= 2 ? (face ?? card.oracle_text) : (card.oracle_text ?? face)) ?? undefined;
 }
 
 /** What the signature registry reads of a dungeon printing's Oracle text
- *  (PrintingFacts.dungeon): an entry line left out of its rooms, and
- *  whether those rooms make a map the card draws — the save's own check
- *  (dungeonTextError: rooms, links, the caps). Baldur's Gate Wilderness's
- *  doesn't: its paths are only printed, never in its Oracle text. */
+ *  (PrintingFacts.dungeon): whether the text it stores — Oracle's whole,
+ *  an entry line included (dungeonOracleText) — makes a map the card draws:
+ *  the save's own check (dungeonTextError: rooms, links, the caps).
+ *  Baldur's Gate Wilderness's doesn't: its paths are only printed, never in
+ *  its Oracle text. */
 function dungeonFactsOf(card: ScryfallCard): NonNullable<PrintingFacts["dungeon"]> {
-  const oracle = card.card_faces?.[0]?.oracle_text ?? card.oracle_text;
-  const { rooms, entryLine } = dungeonRoomsOfOracle(oracle);
+  const oracle = dungeonOracleText(card);
   // (A record with no Oracle text at all — a trimmed fixture — says nothing
   // about its paths: never "only printed" on that.)
   return {
-    entryLine: entryLine !== null,
-    ...(oracle?.trim() ? { drawable: dungeonTextError(rooms) === null } : {}),
+    ...(oracle?.trim() ? { drawable: dungeonTextError(oracle) === null } : {}),
     knownTone: dungeonToneOfPrinting(card) !== undefined,
   };
 }
@@ -3026,7 +3012,8 @@ export function mapScryfallToFormPatch(
   // colour, cost, supertype or stats, common) and no subtype (the card
   // prints no type line: Undercity's "Undercity" is Scryfall's alone, and
   // the creator offers no field for it); its tone is the printing's stone
-  // (frame data), its rules its rooms (dungeonRoomsOfOracle), and no
+  // (frame data), its rules Oracle's whole text — the entry line and the
+  // rooms (dungeonOracleText) — and no
   // picture or credit — the map IS a dungeon printing's art, so its art
   // crop would be the printed map under the drawn one: the stone floor is
   // the import's picture.
@@ -3142,7 +3129,7 @@ export function mapScryfallToFormPatch(
     // frame until its own is verified, then moves): elsewhere `~` draws the
     // full name where Oracle reads the short one.
     rules_text: dungeon
-      ? dungeonRoomsOfOracle(pick(front?.oracle_text, card.oracle_text)).rooms
+      ? dungeonOracleText(card)
       : frontNickname && !options.oracleRules
         ? oracleSelfNamesAsTokens(pick(front?.oracle_text, card.oracle_text), (isMultiFace && front?.name) || card.name, {
             supertype,

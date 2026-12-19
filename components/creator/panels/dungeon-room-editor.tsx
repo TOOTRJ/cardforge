@@ -16,6 +16,11 @@
 // reading here. The text itself stays one fold away ("Edit the rooms as
 // text"): what the editor can't show as a room (a line with no room in it)
 // is kept, and edited there.
+//
+// Above the levels, the ENTRY LINE (PR 4, owner decision Q11): the words a
+// dungeon may print between its name and its map (Undercity's "You can't
+// enter this dungeon unless you …") — the text's first line, one box of the
+// same one text; emptied, it is gone.
 
 import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useController, useFormContext, useWatch } from "react-hook-form";
@@ -36,12 +41,14 @@ import { DUNGEON_RULES_HELP, DUNGEON_RULES_PLACEHOLDER } from "@/lib/creator/dun
 import type { FormValues } from "@/lib/creator/form-types";
 import {
   DUNGEON_EDITOR_ANCHOR,
+  DUNGEON_ENTRY_ANCHOR,
   DUNGEON_TEXT_ANCHOR,
   activeDungeonDraft,
   addDungeonLevel,
   addDungeonRoom,
   canRemoveDungeonLevel,
   canRemoveDungeonRoom,
+  commitDungeonEntry,
   commitDungeonRoom,
   composeDungeonText,
   createDungeonDraftStore,
@@ -55,10 +62,12 @@ import {
   dungeonRoomAnchor,
   dungeonRoomEffectNote,
   dungeonRoomNameNote,
+  isUnwrittenRoom,
   removeDungeonLevel,
   removeDungeonNameLink,
   removeDungeonRoom,
   renameDungeonRoom,
+  setDungeonEntry,
   setDungeonLink,
   setDungeonRoomEffect,
   type DungeonDraftStore,
@@ -73,6 +82,8 @@ export const DUNGEON_ROOMS_HELP =
 export const DUNGEON_UNREACHED_HELP =
   "No room leads to these yet: tick one under a room above, or remove it.";
 export const DUNGEON_TEXT_SUMMARY = "Edit the rooms as text";
+export const DUNGEON_ENTRY_HELP =
+  "Optional: words printed between the name and the map, before the first room — as Undercity’s “You can’t enter this dungeon unless you ‘venture into Undercity.’” Leave it empty for none.";
 const END_LEADS_NOWHERE = "The end leads nowhere: reaching it completes the dungeon.";
 const NOTHING_BELOW = "No room below to lead to yet — add a level.";
 
@@ -229,6 +240,12 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
     const next = commitDungeonRoom(doc, key, openedRulesText);
     if (next !== doc) write(next, focusTo);
   };
+  /** The maker leaves the entry line's box: its words in print's
+   *  typography (commitDungeonEntry). */
+  const commitEntry = (focusTo: EventTarget | null) => {
+    const next = commitDungeonEntry(doc, openedRulesText);
+    if (next !== doc) write(next, focusTo);
+  };
   /** The remove buttons in the editor, in the page's order (useRowFocus). */
   const removes = () => Array.from(rootRef.current?.querySelectorAll<HTMLElement>("[data-row-remove]") ?? []);
   /** A room or a level removed (`what`: what the note calls it): the text
@@ -241,9 +258,10 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
   };
 
   const selfReference = selfReferenceFor(cardType, parseSubtypes(subtypesText ?? ""));
-  // A new dungeon's empty text: its start takes the anchor of the first room
-  // (the "add a room" problem's).
-  const empty = !rulesText.trim();
+  // A new dungeon with no room written yet (its text empty, or the entry
+  // line alone): its start takes the anchor of the first room (the "add a
+  // room" problem's, and the entry line's "name the start room").
+  const empty = doc.rooms.every(isUnwrittenRoom);
   const levelAdd = addDungeonLevel(doc);
   const oneRoom = doc.rooms.length <= 1;
 
@@ -514,9 +532,47 @@ export function DungeonRoomEditor({ rulesTextRef, onInsertSymbol, openedRulesTex
 
   const editorError = errorFor(DUNGEON_EDITOR_ANCHOR);
   const textError = errorFor(DUNGEON_TEXT_ANCHOR);
+  const entryError = errorFor(DUNGEON_ENTRY_ANCHOR);
+  // (A box the save is waiting for says it as its error: no note then.)
+  const entryNote = entryError ? null : (gaps.get("entry") ?? null);
 
   return (
     <div ref={rootRef} className="@container flex flex-col gap-4" data-testid="dungeon-rooms">
+      {/* The entry line (PR 4): the text's first line, printed above the map
+          — a field of its own BEFORE the rooms' group, never inside it (a
+          screen reader would hear "Rooms, Entry line"; #922's review). The
+          symbol toolbar below writes into it too (the box last focused). */}
+      <FieldGroup kind="control" label="Entry line" helper={DUNGEON_ENTRY_HELP} error={entryError}>
+        {(aria) => (
+          <div
+            className="flex flex-col gap-1"
+            {...{ [FOCUS_ID]: "entry" }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) commitEntry(event.relatedTarget);
+            }}
+          >
+            <PipTextEditor
+              {...boxes.box("entry")}
+              singleLine
+              name="dungeon_entry"
+              fieldAnchor={DUNGEON_ENTRY_ANCHOR}
+              value={doc.entry?.text ?? ""}
+              onChange={(next) => write(setDungeonEntry(doc, next))}
+              aria-label="Entry line"
+              aria-describedby={joinIds(aria["aria-describedby"], entryNote ? `${id}-entry-note` : null)}
+              aria-invalid={Boolean(entryError)}
+              placeholder="You can’t enter this dungeon unless you …"
+              rows={2}
+              className={textareaClass(Boolean(entryError))}
+            />
+            {entryNote ? (
+              <p id={`${id}-entry-note`} className="text-xs text-muted">
+                {entryNote}
+              </p>
+            ) : null}
+          </div>
+        )}
+      </FieldGroup>
       <div
         role="group"
         aria-labelledby={`${id}-label`}

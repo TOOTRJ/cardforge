@@ -1348,14 +1348,20 @@ describe("the Class and Case columns (TODO 4.5e)", () => {
 // maps, and every matrix text dealt into a 1-2-3-1 map's rooms — each room's
 // effect drawn inside its own box, line for line, at both bake targets, at
 // ONE size for every room; a map whose text no size holds says so
-// (`clipped`: the creator's "too much text"), never silently.
+// (`clipped`: the creator's "too much text"), never silently. PR 4: the
+// entry line's band too (Undercity's Oracle text whole, the sample entry
+// line over the short map) and the one-line rooms' effects (Mad Mage, the
+// one-line sample).
 describe("the dungeon's rooms (TODO 4.86)", () => {
   const DUNGEON_PROFILE = getFrameProfile("dungeon");
   const official = dungeonOracle.dungeons.map((d): [string, DungeonLayout] => [
     d.name,
-    dungeonLayout(DUNGEON_PROFILE, { rulesText: d.name === "Undercity" ? d.oracle_text.split("\n").slice(1).join("\n") : d.oracle_text }),
+    dungeonLayout(DUNGEON_PROFILE, { rulesText: d.oracle_text }),
   ]);
-  const samples = Object.entries(DUNGEON_SAMPLES).map(([name, text]): [string, DungeonLayout] => [`sample · ${name}`, dungeonLayout(DUNGEON_PROFILE, { rulesText: text })]);
+  const samples = Object.entries(DUNGEON_SAMPLES).map(([name, text]): [string, DungeonLayout] => [
+    `sample · ${name}`,
+    dungeonLayout(DUNGEON_PROFILE, { rulesText: name === "entry" ? `${text}\n${DUNGEON_SAMPLES.short}` : text }),
+  ]);
   /** A matrix text in each of a 1-2-3-1 map's six rooms below the start
    *  (one paragraph a room: a line break would start another room). */
   const dealt = (text: RulesCase): DungeonLayout => {
@@ -1392,6 +1398,10 @@ describe("the dungeon's rooms (TODO 4.86)", () => {
       let boxes = 0;
       for (const [name, laid] of maps()) {
         if (laid.clipped) continue;
+        if (laid.entry) {
+          await checkDrawn(laid.entry.text, target, `${name} · entry line`);
+          boxes += 1;
+        }
         for (const room of laid.rooms) {
           if (!room.effect || room.effect.blocks.every((b) => b.lines.length === 0)) continue;
           await checkDrawn(room.effect, target, `${name} · room ${room.index}`);
@@ -1401,6 +1411,13 @@ describe("the dungeon's rooms (TODO 4.86)", () => {
       expect(boxes).toBeGreaterThan(target === "hd" ? 30 : 30);
     }, 300_000);
   }
+  it("Undercity's entry line and the sample's are drawn (PR 4), and Mad Mage's short rooms on one line", () => {
+    const byName = new Map([...official, ...samples]);
+    expect(byName.get("Undercity")!.entry).not.toBeNull();
+    expect(byName.get("sample · entry")!.entry).not.toBeNull();
+    expect(byName.get("Dungeon of the Mad Mage")!.rooms.filter((r) => r.inlineName)).toHaveLength(4);
+    expect(byName.get("sample · oneLine")!.rooms.filter((r) => r.inlineName)).toHaveLength(4);
+  });
 });
 
 describe("the mutate box — the band and the box at ONE size (TODO 4.7's mutate)", () => {

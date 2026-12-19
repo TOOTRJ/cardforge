@@ -113,8 +113,58 @@ describe.skipIf(!haveMasters)("the dungeon, baked", () => {
     for (const room of laid.rooms) {
       expect(dark(hd, room.box.x0, room.box.y0 + 10, room.box.x1, room.box.y1 - 10), `room ${room.index}`).toBeGreaterThan(800);
     }
-    // The outer wall's entry gap at the top centre: floor, no wall.
-    expect(luma(px(hd, 750, DUNGEON.map.y0))).toBeGreaterThan(110);
+    // The outer wall's entry gap at the top centre: print's black band runs
+    // on across it (PR 4: AFR #21), the floor under it — no wall's stone.
+    expect(luma(px(hd, 750, DUNGEON.map.y0 - 10))).toBeLessThan(40);
+    expect(luma(px(hd, 750, DUNGEON.map.y0 + 14))).toBeGreaterThan(110);
+    // …and the exit gap at the bottom likewise, the floor above the band.
+    expect(luma(px(hd, 750, DUNGEON.map.y1 + 10))).toBeLessThan(40);
+    expect(luma(px(hd, 750, DUNGEON.map.y1 - 14))).toBeGreaterThan(110);
+  }, 120_000);
+
+  it("the walls are granite (PR 4): the body's luma varies along a wall, light flecks and dark", async () => {
+    const hd = await bake(card(LOST_MINE), "stone-lost-mine-grain");
+    const laid = dungeonLayout(getFrameProfile("dungeon"), { rulesText: LOST_MINE });
+    // Along the outer left wall’s body (x 108–127), mid-card.
+    const values: number[] = [];
+    for (let y = 900; y < 1100; y++) values.push(luma(px(hd, 117, y)));
+    const mean = values.reduce((s, v) => s + v, 0) / values.length;
+    const sd = Math.sqrt(values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length);
+    expect(sd, "a flat wall has none").toBeGreaterThan(4);
+    expect(mean).toBeLessThan(110);
+    expect(laid.geometry.vWalls.length + laid.geometry.hWalls.length).toBeGreaterThan(0);
+  }, 120_000);
+
+  it("Undercity's Oracle text (PR 4): the entry line's ink on the stone between the name and the map, the map moved down", async () => {
+    const UNDERCITY = byName("Undercity");
+    const amethyst = { template: "dungeon", finish: "regular", dungeonTone: "amethyst" } as const;
+    const hd = await bake(card(UNDERCITY, { title: "Undercity", frameStyle: amethyst }), "amethyst-undercity-entry");
+    const laid = dungeonLayout(getFrameProfile("dungeon"), { rulesText: UNDERCITY });
+    const entry = laid.entry!;
+    // The words: dark ink in the band, on its two lines.
+    expect(dark(hd, 230, 240, 1270, entry.bandBottom), "the entry line's words").toBeGreaterThan(4000);
+    // The stone beside them: the master's tone, light — no black band, no window.
+    expect(luma(px(hd, 150, 300))).toBeGreaterThan(110);
+    expect(luma(px(hd, 1350, entry.bandBottom - 20))).toBeGreaterThan(90);
+    // The outer wall's band where the map's top moved to.
+    expect(luma(px(hd, 400, entry.mapTop - 12))).toBeLessThan(60);
+    expect(entry.mapTop).toBeGreaterThan(DUNGEON.map.y0 + 60);
+  }, 120_000);
+
+  it("Mad Mage (PR 4): a short room's name and effect share ONE line", async () => {
+    const MAD_MAGE = byName("Dungeon of the Mad Mage");
+    const slate = { template: "dungeon", finish: "regular", dungeonTone: "slate" } as const;
+    const hd = await bake(card(MAD_MAGE, { title: "Dungeon of the Mad Mage", frameStyle: slate }), "slate-mad-mage");
+    const laid = dungeonLayout(getFrameProfile("dungeon"), { rulesText: MAD_MAGE });
+    const inline = laid.rooms.filter((r) => r.inlineName);
+    expect(inline).toHaveLength(4);
+    for (const room of inline) {
+      const band = [room.nameTop, room.nameTop + laid.nameSizePx] as const;
+      expect(dark(hd, room.inlineName!.x0, band[0], room.inlineName!.x1, band[1]), "the name").toBeGreaterThan(400);
+      expect(dark(hd, room.inlineName!.x1 + 20, band[0], room.box.x1, band[1]), "the effect, on the name's line").toBeGreaterThan(200);
+      // Nothing under that line in the room.
+      expect(dark(hd, room.box.x0 + 20, band[1] + 16, room.box.x1 - 20, room.box.y1 - 4), "no second line").toBe(0);
+    }
   }, 120_000);
 
   it("paints each tone's own master and floor", async () => {

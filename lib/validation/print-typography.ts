@@ -55,7 +55,7 @@ import { mapLevelerParts } from "@/lib/cards/leveler";
 import { mapMutateParts } from "@/lib/cards/mutate";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { isDungeonFrame } from "@/lib/cards/dungeon-row";
-import { mapDungeonRooms, parseDungeonText } from "@/lib/cards/dungeon";
+import { dungeonEntryOf, mapDungeonRooms, parseDungeonText } from "@/lib/cards/dungeon";
 import { mapPrototypeParts } from "@/lib/cards/prototype";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 import { dfcBodyOf } from "@/lib/cards/dfc";
@@ -132,7 +132,7 @@ function doubleHyphens(text: string, spaced: boolean): string {
   return out + text.slice(done);
 }
 
-function convertLine(rawLine: string, field: TypographyField): string {
+function convertLine(rawLine: string, field: TypographyField, spacedDashes: boolean = field === "rules"): string {
   // A pasted Windows line ending stays where it is and is never read as the
   // line's last character ("Choose one -\r").
   const carriage = rawLine.endsWith("\r") ? "\r" : "";
@@ -161,7 +161,7 @@ function convertLine(rawLine: string, field: TypographyField): string {
   // Two hyphens (never part of a longer rule of them): an em dash. Rules
   // text sets its dashes spaced ("Landfall — Whenever"); a name or a flavor
   // line keeps the spacing it was typed with ("wait—what").
-  text = doubleHyphens(text, field === "rules");
+  text = doubleHyphens(text, spacedDashes);
   // A spaced hyphen between two words, or closing a line ("Choose one -").
   // Never before a number: "5 - 2" is a subtraction. Never beside another
   // dash or hyphen ("a - - b" stays: reading it one dash at a time would
@@ -212,13 +212,17 @@ function convertLine(rawLine: string, field: TypographyField): string {
 /** `text` as a printed card sets it. Line breaks, leading and trailing
  *  space and everything inside `{…}` or a URL are kept as they are. */
 export function printTypography(text: string, field: TypographyField): string {
+  return typeset(text, field);
+}
+
+function typeset(text: string, field: TypographyField, spacedDashes?: boolean): string {
   if (!text) return text;
   // (A private-use placeholder in the text itself would be mistaken for a
   // protected span: such a text is left alone.)
   if (text.includes("")) return text;
   return text
     .split("\n")
-    .map((line) => convertLine(line, field))
+    .map((line) => convertLine(line, field, spacedDashes))
     .join("\n");
 }
 
@@ -240,10 +244,28 @@ export function dungeonRoomTypography(room: { name: string; effect: string }): {
   return { name: printTypography(room.name, "name"), effect: printTypography(room.effect, "rules") };
 }
 
-/** The boxes of a dungeon's rooms an edit leaves as they are: a name, an
- *  effect the stored card holds (each box on its own — an edit of a room's
- *  effect never sets its name). */
-export type DungeonKeptBoxes = { name: (name: string) => boolean; effect: (effect: string) => boolean };
+/** The boxes of a dungeon an edit leaves as they are: a room's name, its
+ *  effect, the entry line the stored card holds (each box on its own — an
+ *  edit of a room's effect never sets its name). */
+export type DungeonKeptBoxes = {
+  name: (name: string) => boolean;
+  effect: (effect: string) => boolean;
+  entry: (entry: string) => boolean;
+};
+
+/** A dungeon's entry line as print sets it (TODO 4.86 PR 4): rules text,
+ *  but two hyphens are an UNSPACED em dash, kept as typed (the name and
+ *  flavour rule) — the rules field's spaced dash ("Beware--the dead" →
+ *  "Beware — the dead", "Beware--" → "Beware —", "--beware" → "— beware")
+ *  would turn the line into a ROOM (lib/cards/dungeon.ts reads a spaced dash
+ *  as a room's separator). So an entry-shaped line stays one
+ *  (isDungeonEntryShaped): every other rule of rules text either leaves the
+ *  shape as it is or is about characters an entry-shaped line can't hold
+ *  (a spaced hyphen, a leading "- "). ONE rule — the room editor's blur
+ *  (commitDungeonEntry) and every pass over the text (setEntry below). */
+export function dungeonEntryTypography(entry: string): string {
+  return typeset(entry, "rules", false);
+}
 
 /** The boxes the text `opened` holds (an edit's stored text; null: none —
  *  a new card's every box is set), as a form control hands them back —
@@ -255,11 +277,13 @@ export function dungeonKeptBoxesOf(
   const rooms = parseDungeonText(opened ?? "");
   const names = new Map(rooms.map((room) => [room.name.trim(), room.name]));
   const effects = new Map(rooms.map((room) => [room.effect.trim(), room.effect]));
+  const entry = dungeonEntryOf(opened ?? "");
+  const entries = new Map(entry ? [[entry.text, entry.text]] : []);
   const kept = (texts: Map<string, string>) => (typed: string) => {
     const stored = texts.get(typed.trim());
     return stored !== undefined && same(typed, stored);
   };
-  return { name: kept(names), effect: kept(effects) };
+  return { name: kept(names), effect: kept(effects), entry: kept(entries) };
 }
 
 /** A dungeon's rules text as print sets it: room by room, box by box
@@ -272,13 +296,18 @@ export function dungeonKeptBoxesOf(
  *  (lib/creator/dungeon-rooms.ts), the plain text box's (dungeonTextTypeset)
  *  and the server's pass (`apply`, below). */
 export function dungeonRulesTypography(text: string, keep: DungeonKeptBoxes | null = null): string {
-  return mapDungeonRooms(text, (room) => {
-    const keepName = keep?.name(room.name) ?? false;
-    const keepEffect = keep?.effect(room.effect) ?? false;
-    if (keepName && keepEffect) return null;
-    const set = dungeonRoomTypography(room);
-    return { name: keepName ? room.name : set.name, effect: keepEffect ? room.effect : set.effect };
-  });
+  return mapDungeonRooms(
+    text,
+    (room) => {
+      const keepName = keep?.name(room.name) ?? false;
+      const keepEffect = keep?.effect(room.effect) ?? false;
+      if (keepName && keepEffect) return null;
+      const set = dungeonRoomTypography(room);
+      return { name: keepName ? room.name : set.name, effect: keepEffect ? room.effect : set.effect };
+    },
+    // The entry line (Undercity's), a box of its own: rules text.
+    (entry) => (keep?.entry(entry) ? null : dungeonEntryTypography(entry)),
+  );
 }
 
 // ---------------------------------------------------------------------------

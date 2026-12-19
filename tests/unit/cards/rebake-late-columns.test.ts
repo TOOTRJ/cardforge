@@ -82,8 +82,8 @@ const dryRun = (stub: ReturnType<typeof database>) =>
   runRebakeBatch(stub.client as never, { scope: { kind: "sweep" }, limit: 50, dry: true, billingEnabled: true });
 
 describe("v81's sweep on a database 0219 has not reached (the twins' columns missing)", () => {
-  it("is the current layout", () => {
-    expect(CARD_LAYOUT_VERSION).toBe(ITALIC_TEXT_LAYOUT_VERSION);
+  it("is shipped (a later bump — v82, the dungeon — scopes these cards out: they are stamped for it too)", () => {
+    expect(CARD_LAYOUT_VERSION).toBeGreaterThanOrEqual(ITALIC_TEXT_LAYOUT_VERSION);
   });
 
   it("re-bakes nothing: every card is stamped — the plain one, and one whose rules hold a span 0219 has not flagged yet", async () => {

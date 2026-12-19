@@ -21,7 +21,7 @@ import type { CardPreviewData } from "@/components/cards/card-preview";
 
 /** The rules field's helper on the dungeon frame. */
 export const DUNGEON_RULES_HELP =
-  "One room per line, top to bottom: “Room name — what happens when you enter it (Leads to: Next room, Other room)”. The first room is the start; the last room has no “Leads to” and completes the dungeon. A path goes down one level, or skips one (that room stretches down). The map is laid out from the rooms: the more rooms on a level, the smaller the text.";
+  "One room per line, top to bottom: “Room name — what happens when you enter it (Leads to: Next room, Other room)”. The first room is the start; the last room has no “Leads to” and completes the dungeon. A path goes down one level, or skips one (that room stretches down). A first line with no dash (as Undercity’s) is printed above the map. The map is laid out from the rooms: the more rooms on a level, the smaller the text.";
 
 /** The rules field's placeholder on the dungeon frame. */
 export const DUNGEON_RULES_PLACEHOLDER = [

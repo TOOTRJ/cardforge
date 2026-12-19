@@ -1025,7 +1025,10 @@ Rules and gotchas:
   ways), saved like an emblem (`withEmblemShape`: colourless, no cost,
   supertype or stats; common, chips hidden; no rarity named). Its ROOMS are
   the one `rules_text` in Oracle's shape — `Name — effect (Leads to: A, B)`,
-  one line per room, the last with no "Leads to" (no `face_content`) — read
+  one line per room, the last with no "Leads to" (no `face_content`), and an
+  optional ENTRY LINE first (PR 4: the first non-blank line, with no spaced
+  dash or "Leads to" and a line after it — `dungeonEntryOf`; Undercity's
+  band; a writer closes a dash-less first room with " —") — read
   ONLY through `lib/cards/dungeon.ts` (`dungeonMap`: levels, the stretched
   room, spans, doors and the typed problems; the caps 4 a level / 12 rooms /
   8 levels and the 2-cell door rule, measured). The creator's ROOM EDITOR
@@ -1047,7 +1050,11 @@ Rules and gotchas:
   (`dungeonNameGaps`; the doc is the form's, `createDungeonDraftStore`).
   Both renderers only draw
   `lib/cards/dungeon-layout.ts` (one size for every room, the walls ONE
-  inline SVG, `lib/cards/dungeon-art.ts`) through the station's contract. The
+  inline SVG with a fixed vector grain, `lib/cards/dungeon-art.ts`; the
+  entry line's band moves the map's top — `DungeonLayout.entry.mapTop`, ONE
+  measurement — and a room whose two-line row is under 200 px is set
+  "Name  effect" on one line where it fits, a LAYOUT decision, never the
+  text: layout v82, a sweep scoped to `dungeon`) through the station's contract. The
   stone is FRAME data, `frame_style.dungeonTone` (stone c, slate u, moss g,
   amethyst b: the master, its floor and the `frame_reviews` tick —
   `dungeonMasterKey` / `dungeonGateColors`), never the card's colour.
@@ -1070,8 +1077,9 @@ Rules and gotchas:
   (`printed_dungeon_tone`: Lost Mine Stone, Mad Mage Slate, Tomb Moss,
   Undercity Amethyst; a remix is judged in it too; a stone the table
   doesn't know is nearest), no picture on any path (`importTakesArt`),
-  Undercity's dungeon face alone without its entry line, Baldur's Gate
-  Wilderness unsupported (its paths are only printed). `docs/FRAMES.md`
+  Undercity's dungeon face alone with Oracle's text WHOLE (its entry line
+  drawn on the stone, PR 4 — every reader of the import sees that one
+  text), Baldur's Gate Wilderness unsupported (its paths are only printed). `docs/FRAMES.md`
   "The dungeon card".
 - Art windows (TODO 7.6, layout v35): every art slot covers its master's
   see-through window with 0.05 % to spare and every translucent part the art
