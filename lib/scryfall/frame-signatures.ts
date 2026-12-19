@@ -198,14 +198,13 @@ export type PrintingFacts = {
    *  short of the frame imports exactly as before it. */
   roomBeforeFrame?: true;
   /** A DUNGEON printing's Oracle text as its import stores it (TODO 4.86
-   *  PR 3, the mapper's dungeonRoomsOfOracle): `entryLine` — a line ahead
-   *  of its rooms the import leaves out (Undercity's "You can't enter this
-   *  dungeon unless…", PR 4's band); `drawable` — the rooms make a map the
-   *  card draws (the save's dungeonTextError); absent with no Oracle text
-   *  to judge; `knownTone` — PipGlyph knows the stone it is printed in
-   *  (the mapper's DUNGEON_PRINTED_TONES: the four official dungeons). Absent
-   *  on any other card. */
-  dungeon?: { entryLine: boolean; drawable?: boolean; knownTone: boolean };
+   *  PR 3; whole since PR 4 — Undercity's entry line included, drawn on the
+   *  stone above the map): `drawable` — it makes a map the card draws (the
+   *  save's dungeonTextError); absent with no Oracle text to judge;
+   *  `knownTone` — PipGlyph knows the stone it is printed in (the mapper's
+   *  DUNGEON_PRINTED_TONES: the four official dungeons). Absent on any
+   *  other card. */
+  dungeon?: { drawable?: boolean; knownTone: boolean };
 };
 
 // ---------------------------------------------------------------------------
@@ -779,9 +778,6 @@ type Match = {
   subtypesAny?: readonly string[];
   /** A Room read as before its frame (PrintingFacts.roomBeforeFrame). */
   roomBeforeFrame?: true;
-  /** A dungeon printing whose Oracle text opens with an entry line
-   *  (PrintingFacts.dungeon.entryLine) — or, `false`, doesn't. */
-  dungeonEntryLine?: boolean;
   /** A dungeon printing whose Oracle rooms make a map the card draws
    *  (PrintingFacts.dungeon.drawable) — or, `false`, don't. */
   dungeonDrawable?: boolean;
@@ -1100,7 +1096,6 @@ function matches(match: Match, ctx: Ctx): boolean {
   if (match.typeWordsAny && !match.typeWordsAny.some((t) => facts.cardTypes.has(t))) return false;
   if (match.subtypesAny && !match.subtypesAny.some((s) => facts.subtypes.includes(s))) return false;
   if (match.roomBeforeFrame && !facts.roomBeforeFrame) return false;
-  if (match.dungeonEntryLine !== undefined && (facts.dungeon?.entryLine ?? false) !== match.dungeonEntryLine) return false;
   if (match.dungeonDrawable !== undefined && (!facts.dungeon || facts.dungeon.drawable !== match.dungeonDrawable)) return false;
   if (match.dungeonKnownTone !== undefined && (facts.dungeon?.knownTone ?? false) !== match.dungeonKnownTone) return false;
   if (match.keywordsAny) {
@@ -2759,8 +2754,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // #0). Each lands on the one dungeon frame in its printing's stone
   // (`printed_dungeon_tone`: stone `c`, slate `u`, moss `g`, amethyst `b`),
   // verified per tone like a colour (finalizeImportMatch — never exact
-  // before its tick). Its rooms are Oracle's text (the mapper's
-  // dungeonRoomsOfOracle).
+  // before its tick). Its rules are Oracle's whole text — Undercity's entry
+  // line included, which PR 4 draws on the stone above the map.
   // Baldur's Gate Wilderness — an oversized event card with nineteen rooms —
   // has no "Leads to" in Oracle: its paths are only printed, so its rooms
   // make no map the card draws (the save's check refuses them). It imports
@@ -2774,20 +2769,6 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       template: "dungeon",
       reason:
         "this dungeon's paths are only printed on the card — its Oracle text doesn't say which room leads where (an oversized event card), so PipGlyph can't draw its map",
-    },
-  },
-  // Undercity: its Oracle text opens with the entry line ("You can't enter
-  // this dungeon unless you 'venture into Undercity.'"), printed in a band
-  // above the map — PR 4's. Its rooms import without it.
-  {
-    key: "dungeon/entry-line",
-    exactLabel: "Dungeon with an entry line",
-    match: { kinds: ["dungeon"], frames: ["2015"], dungeonEntryLine: true },
-    outcome: {
-      status: "nearest",
-      template: "dungeon",
-      reason: "PipGlyph doesn't draw a dungeon's entry line yet — its rooms import without it",
-      blockedBy: "4.86",
     },
   },
   // A dungeon on the 2015 frame whose printed stone PipGlyph doesn't know
@@ -2805,9 +2786,10 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       reason: "PipGlyph doesn't know which stone this dungeon is printed in",
     },
   },
-  // The AFR dungeons (TAFR / OAFR #20–22: Lost Mine of Phandelver, Dungeon
-  // of the Mad Mage, Tomb of Annihilation) — and any other dungeon whose
-  // stone the mapper's table knows: the frame itself, exact once the
+  // The four official dungeons (TAFR / OAFR #20–22: Lost Mine of
+  // Phandelver, Dungeon of the Mad Mage, Tomb of Annihilation; TCLB / OCLB
+  // #20 Undercity, its entry line drawn since PR 4) — and any other dungeon
+  // whose stone the mapper's table knows: the frame itself, exact once the
   // printing's stone is verified.
   {
     key: "dungeon/2015",

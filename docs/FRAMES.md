@@ -6649,15 +6649,124 @@ absent key). No picture is imported anywhere — the dialog, the
 `/create?printing=` / deck prefill, Bulk Customize's "Each printing's art"
 (`importTakesArt`): the printed map is the art, the floor stands in, no
 artist, and a new card's earlier picture goes too (`DUNGEON_ART_NOTE`). Undercity // The Initiative imports its
-dungeon face alone (`dropped_face: "dungeon-front"`, its own notice) and its
-rooms WITHOUT the entry line (`dungeonRoomsOfOracle`; `dungeon/entry-line`,
-nearest, until PR 4 draws it); Baldur's Gate Wilderness is unsupported
-(`dungeon/unmapped`: its Oracle text never says which room leads where).
-An untouched import is an exact copy, and since PR 5 its Save line offers
-the real card for a deck as every other import's does (`ExactCopyNotice`;
-the printing lands with the deck's dungeons). One-line rooms and the entry line are
-PR 4. An addition: a new template, no stored card — no layout bump, no
-sweep.
+dungeon face alone (`dropped_face: "dungeon-front"`, its own notice) and
+its Oracle text WHOLE — the entry line first, then the nine rooms: the
+grammar reads that line as the entry line, drawn on the stone above the map
+(PR 4, below), so Undercity is `dungeon/2015` like the other three, exact
+once Amethyst is ticked. (Until PR 4 merged, #921 left the line out —
+`dungeon/entry-line`, nearest; that gap is gone, and every reader of the
+import — the dialog, `/create?printing=` and the deck prefill, Bulk
+Customize, `remixFrameFor` / `dungeonRemixRefusal` — sees the same whole
+text.) The line goes through the import's print typography as rules text
+(`can’t`, the curly quotes): what `dungeonEntryTypography` gives it, so an
+untouched import is still an exact copy. Baldur's Gate Wilderness is
+unsupported (`dungeon/unmapped`: its Oracle text never says which room
+leads where). An untouched import is an exact copy, and since PR 5 its
+Save line offers the real card for a deck as every other import's does
+(`ExactCopyNotice`; the printing lands with the deck's dungeons). PR 1 and
+PR 3 were additions:
+a new template, no stored card — no layout bump, no sweep. PR 4 (below)
+is a bump scoped to it.
+
+**The entry line** (PR 4, owner Q11; CR 701.49d: a dungeon may say how it
+is entered). Undercity (CLB #20) prints "You can't enter this dungeon unless
+you "venture into Undercity."" on the stone between the name pill and the
+map. In the TEXT it is the FIRST line of Oracle's shape — no spaced dash, no
+"(Leads to: …)" — before the first room, stored as typed. ONE grammar,
+`lib/cards/dungeon.ts`: a line is the entry line when it is the first
+non-blank line, it is ENTRY-SHAPED (`isDungeonEntryShaped`: no spaced dash
+anywhere — an opening or closing one included — and no "(Leads to: …)") and
+another non-blank line follows it (`dungeonEntryOf`). Any dungeon may have
+one. Before PR 4 such a line was a room with no effect (`missing_effect`
+refused its save), so no stored text changes meaning. `parseDungeonText`,
+`dungeonMap` and `dungeonTextError` read the rooms after it;
+`serializeDungeonText(rooms, entry)` writes it first; a dash-less FIRST room
+is written with its closing dash (`dungeonFirstRoomLine`) so it is never read
+as an entry line — the inverse of the reading for every ENTRY-SHAPED entry
+only: one that isn't is written as typed and read back as a room (the box
+says so and the save waits). Print typography sets it as rules text, its own
+box (`dungeonEntryTypography`, through `mapDungeonRooms`' `setEntry` and the
+box's blur, `commitDungeonEntry` — one rule; `dungeonKeptBoxesOf`'s `entry`:
+an edit sets it only when it changed) — but its two hyphens are an UNSPACED
+em dash, as a name's ("Beware--the dead" → "Beware—the dead"): the rules
+field's spaced " — " would make the line a room, so an entry-shaped line
+always stays one (#922's review). `~` names the card in it as in an effect.
+In the creator it is the room editor's **Entry line** box above the levels
+(`lib/creator/dungeon-rooms.ts`: `DungeonEditorDoc.entry`, `setDungeonEntry`
+/ `commitDungeonEntry`; a VIEW of the same one text — an untouched edit
+keeps it byte for byte, emptied it leaves the text) whose words the card
+would read as a room (a spaced dash, a "Leads to") or that stands alone with
+no room named wait on the box (`dungeonNameGaps`). **Its band**
+(`DUNGEON_LAYOUT.entry`, `dungeonEntryLayout`): the text from 234 px (under
+the pill) in the column 230–1270, at the largest size of the ladder from
+52 px (print's ≈ 50) at which it is two lines; at the floor it takes a third
+and a fourth; past four it is cut and the layout says `clipped`. The band is
+its text with 21 px of air above and below, its foot even; the outer wall's
+black band starts there and the MAP's
+top moves down to it — ONE measurement, `DungeonLayout.entry.mapTop`, that
+both renderers' map, rows, walls and washes read (Undercity's Oracle: the
+band to 378, the map from 398; print's black band starts at ≈ 382). **The
+map keeps its BOTTOM**: with an entry line ours runs 398–1809 (1,411 px
+of 1,520: 7 % less) — the master's bottom curve kept, so the same rooms'
+rows are shorter (measured with Undercity's entry over each printed
+dungeon: Undercity's 6–8 %, Lost Mine's and Tomb's 4–10 %; Mad Mage's, the
+tightest, step the text down a size, 56 → 48 px) — where print (CLB #20)
+moves the map down to ≈ 400–1935 with the curve gone. The owner approved
+OUR look (2026-12-19, on #922); matching print — a master with no bottom
+curve and the longer map under an entry line — is a possible follow-up
+(TODO 4.86), not built. The stone behind it continues the master's (the master's window opens at 287):
+`DUNGEON_ENTRY_STONE` per tone, a vertical gradient of print's surround
+with the same granite as the walls, in the walls' SVG — no new bucket object.
+
+**One-line short rooms** (PR 4, owner Q12) — a LAYOUT decision, never a
+stored-text change. Print (AFR #20, Mad Mage) sets a room's name and effect
+on ONE line, "Name  effect", the name in Beleren and the effect in MPlantin
+on one baseline, the pair centred on the room: Yawning Portal, Dungeon
+Level, Lost Level and Deep Mines (rows of 159–174 px); every other printed
+room, Lost Mine's, Tomb's and Undercity's included, is two lines — the
+tightest of them Undercity's Lost Well at 238 px. The rule
+(`DUNGEON_LAYOUT.shortRoomPx`, `inlineRoomsAt`): at each size of the ladder,
+a room whose TWO-line row would be under **200 px** (two and a half cells)
+and whose name and effect fit the column on one line (the gap 0.9 em, print's
+≈ 60 px at 61) is drawn on one line; the row then takes that line's height.
+On Mad Mage it gives exactly print's four. The name stays a value
+(`DungeonRoomLayout.inlineName`) and the effect a rules box beside it, its
+baseline the name's. The name's slot is centred where its kerned run is and
+wide enough for its INK at the name size (`statInkEm`: a J's or j's tail, an
+f's hook reach past the advance), so the stat fit never draws it smaller —
+a slot of the advance alone drew such names up to 6 % small while the layout
+said `nameShrunk: false` (#922's review).
+
+**The gaps** (PR 4; #918's limit). Print runs the outer wall's black band on
+ACROSS the entry gap at the top and the exit gap at the bottom, 4 px into
+the map (AFR #21, CLB #20): the walls' SVG draws a keyline rect over each
+gap, the floor under it.
+
+**The walls' granite** (PR 4; #918's limit: flat fills). Print's walls are
+speckled stone. The SVG draws each wall's body as its tone, then a fixed
+VECTOR grain over it: a `<pattern>` tile (`patternUnits="userSpaceOnUse"`,
+64 px) of small squares and a few round blotches, light and dark, from a
+seeded generator (`STONE_GRAIN`, `seeded` — the same string every time),
+grouped into ONE path per paint (alpha quantised to 0.02 steps), so the
+`data:` URL stays about 48 KB; the entry band's stone has its own coarser
+tile (`ENTRY_GRAIN`). Only `fill-opacity` inside the pattern — no stroke,
+filter or blend. Outside `<defs>` the one translucent fill is older than
+PR 4: the washes behind each room on a card with the maker's own picture
+(`WASH`, 0.62). The finish masks draw the same walls' SVG, so they DO change
+where PR 4 draws — the entry band's stone and the keylines over the gaps —
+which is intended: the masks count them as frame, as they count the walls. Weighed and
+not taken: Card Conjurer's wall pieces (bucket objects, and Q7 chose our own
+drawing), `feTurbulence` (a filter: neither the parity of librsvg and the
+browser nor its cost is held), a generated PNG tile (the holo stamp's
+precedent: a bitmap in the URL, larger, no gain).
+
+**Layout v82** (`DUNGEON_PRINT_LAYOUT_VERSION`, `V82_DUNGEON_TEMPLATES`): a
+SWEEP scoped to `dungeon` (every stored dungeon's bake changes: the walls'
+grain and the gaps on every card). It is NOT verification-neutral: a
+`dungeon/<key>` tick made at v81 reads as stale and is ticked again after
+the merge. The caps were measured again with Undercity's two-line entry
+line: unchanged (every 4-room level and 12-room shape from its first room;
+eight levels 28 of 30 windows, nine none).
 
 ### The mutate frame (4.7's mutate)
 

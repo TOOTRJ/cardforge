@@ -187,9 +187,14 @@ describe.each([
     const names = roomNames();
     expect(names).toHaveLength(rooms);
     // Oracle's rooms, as the card prints them (curly apostrophes — print
-    // typography, as every import lands).
+    // typography, as every import lands); Undercity's first line is its
+    // entry line (PR 4), in the Entry line box, never a room.
     const printed = (printTypographyPatch(mapScryfallToFormPatch(card)).rules_text ?? "").split("\n");
-    expect(names).toEqual(expect.arrayContaining(printed.map((line) => line.split(" — ")[0]!)));
+    const roomLines = title === "Undercity" ? printed.slice(1) : printed;
+    expect(names).toEqual(expect.arrayContaining(roomLines.map((line) => line.split(" — ")[0]!)));
+    expect(names).toHaveLength(roomLines.length);
+    const entryBox = screen.getByRole("textbox", { name: "Entry line" });
+    expect(entryBox.textContent).toBe(title === "Undercity" ? "You can’t enter this dungeon unless you “venture into Undercity.”" : "");
   });
 
   it("untouched, it is an exact copy: Save says so and offers the real card for a deck (PR 5) — and the claim is import_unchanged", async () => {
@@ -209,6 +214,76 @@ describe.each([
     expect(sent.rules_text).toBe(printTypographyPatch(mapScryfallToFormPatch(card)).rules_text);
     expect(sent.art_url ?? null).toBeNull();
     expect(sent.deck_id ?? null).toBeNull();
+  });
+});
+
+describe("Undercity keeps its entry line (PR 4, reconciled with #921)", () => {
+  const ENTRY = "You can’t enter this dungeon unless you “venture into Undercity.”";
+
+  it("lands exact on the dungeon frame in Amethyst with no chooser and no gap — the entry line drawn on the stone, the nine rooms under it", async () => {
+    const card = dungeon("tclb", "20");
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(card), new Set(tones("b")));
+    expect(patch.frame_match?.status).toBe("exact");
+    expect(patch.frame_match?.signature).toBe("dungeon/2015");
+    renderForm([...M15, ...tones("b")]);
+    await importPayload(payloadOf(card, [...M15, ...tones("b")]));
+    expect(preview().template).toBe("dungeon");
+    expect(preview().tone).toBe("amethyst");
+    // No word about the frame — only the face it left (the reminder card).
+    expect(infos()).toEqual(["Undercity // The Initiative is a dungeon with a reminder card on its back — PipGlyph imported the dungeon, Undercity."]);
+    await goTo("Text & stats");
+    expect(screen.getByRole("textbox", { name: "Entry line" }).textContent).toBe(ENTRY);
+    expect(roomNames()).toHaveLength(9);
+    // The box shows no "would read as a room" note: it IS the entry line.
+    expect(document.body.textContent).not.toMatch(/has no way out|can’t hold a spaced dash/);
+  });
+
+  it("untouched — the Entry line box entered and left included — it is an exact copy, and saves Oracle's whole text as print sets it", async () => {
+    const card = dungeon("tclb", "20");
+    renderForm([...M15, ...tones("b")]);
+    await importPayload(payloadOf(card, [...M15, ...tones("b")]));
+    await goTo("Text & stats");
+    const box = screen.getByRole("textbox", { name: "Entry line" });
+    await act(async () => {
+      box.focus();
+      fireEvent.focus(box);
+    });
+    await act(async () => {
+      fireEvent.blur(box);
+      box.blur();
+    });
+    expect(screen.getByText(EXACT_COPY_SAVE_REASON)).toBeTruthy();
+    const sent = await submitDraft();
+    expect(sent.import_unchanged).toBe(true);
+    const lines = String(sent.rules_text).split("\n");
+    expect(lines[0]).toBe(ENTRY);
+    expect(lines).toHaveLength(10);
+    expect(sent.rules_text).toBe(printTypographyPatch(mapScryfallToFormPatch(card)).rules_text);
+  });
+
+  it("customized from its printing (/create?printing=…): the same whole text, entry line first", async () => {
+    const card = dungeon("tclb", "20");
+    stubPrefillFetch(card, [...M15, ...tones("b")]);
+    render(
+      <CardCreatorForm
+        mode="create"
+        userId={USER}
+        ownerUsername="tester"
+        gameSystems={GAME_SYSTEMS}
+        aiConfigured
+        verifiedFrameKeys={[...M15, ...tones("b")]}
+        printingPrefill={{ scryfallId: card.id, name: card.name, collectionRowId: null }}
+      />,
+    );
+    await waitFor(() => expect(preview().template).toBe("dungeon"));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(preview().tone).toBe("amethyst");
+    const sent = await submitDraft();
+    expect(sent.import_unchanged).toBe(true);
+    expect(String(sent.rules_text).split("\n")[0]).toBe(ENTRY);
+    expect(sent.rules_text).toBe(printTypographyPatch(mapScryfallToFormPatch(card)).rules_text);
   });
 });
 

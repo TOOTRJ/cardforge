@@ -1918,6 +1918,26 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            not reached yet — it re-bakes nothing (it stamps). An ADDITION: "sweep" only for its bookkeeping, never a
 //            badge (owner Q4). Verification-neutral: no slot, master or plate
 //            moves. ITALIC_TEXT_LAYOUT_VERSION below — the ONE constant.
+//   v82 — the dungeon on its prints (TODO 4.86 PR 4, owner decisions Q11 /
+//            Q12; lib/cards/dungeon-layout.ts, lib/cards/dungeon-art.ts):
+//            (a) the ENTRY LINE — a dungeon text's first line that reads as
+//            no room (Undercity's "You can't enter this dungeon unless you
+//            …") prints between the name and the map on the stone (CLB #20),
+//            the map moved down by its band; (b) ONE-LINE ROOMS — a room the
+//            two-line layout gives under two and a half cells sets its name
+//            and effect on one line (AFR #20: "Yawning Portal  You gain 1
+//            life."); (c) the walls in print's granite (a seeded vector grain
+//            in the ONE walls SVG, no new frame object), the keyline band
+//            across the top and bottom gaps as print draws it, the outer
+//            wall's light edge on its inner side. Template-scoped to
+//            `dungeon` (V82_DUNGEON_TEMPLATES): every card on it re-bakes
+//            (the walls are on every one); every other template bakes
+//            byte-identical. "sweep", never a badge — a correction of our own
+//            drawing against the prints, after the owner's before / after
+//            sheet. NOT verification-neutral: the walls and the room text
+//            are the frame's look, so a dungeon tone ticked before v82 is
+//            stale and publishes nothing until it is ticked again.
+//            DUNGEON_PRINT_LAYOUT_VERSION below — the ONE constant.
 // ---------------------------------------------------------------------------
 
 /** The Lord of the Rings scroll showcase re-sourced from Card Conjurer
@@ -2305,7 +2325,16 @@ export const V80_FUTURE_TEMPLATES: readonly string[] = ["future", "futureland"];
  *  together). Frozen once it ships. */
 export const ITALIC_TEXT_LAYOUT_VERSION = 81;
 
-export const CARD_LAYOUT_VERSION = ITALIC_TEXT_LAYOUT_VERSION;
+/** The dungeon on its prints (TODO 4.86 PR 4: the entry line, one-line
+ *  rooms, the walls' granite and gaps): ITS version lives here alone —
+ *  CARD_LAYOUT_VERSION, the template scope and the rollout below read this
+ *  constant — so a bump that merges first moves it in one place (this
+ *  constant and the test's `V` move together). Frozen once it ships. */
+export const DUNGEON_PRINT_LAYOUT_VERSION = 82;
+/** v82's template: every card on it. Frozen with v82. */
+export const V82_DUNGEON_TEMPLATES: readonly string[] = ["dungeon"];
+
+export const CARD_LAYOUT_VERSION = DUNGEON_PRINT_LAYOUT_VERSION;
 
 /** The first layout whose stored bakes are ROUND (v31, TODO 3.26). An older
  *  stamp — or a null one, whose bake may predate it — is a square bake with
@@ -2575,6 +2604,10 @@ const TEMPLATE_SCOPED_VERSIONS: Readonly<Record<number, readonly string[]>> = {
   // card-scoped below (v80Changed). Verification-neutral
   // (VERIFICATION_NEUTRAL_VERSIONS): its ticks go stale by their own rule.
   [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: V80_FUTURE_TEMPLATES,
+  // The dungeon on its prints (entry line, one-line rooms, the walls):
+  // every card on `dungeon`. Not verification-neutral: a tone is judged at
+  // v82 (the walls and the room text are its look).
+  [DUNGEON_PRINT_LAYOUT_VERSION]: V82_DUNGEON_TEMPLATES,
 };
 
 // v34 — the token frames 4.49 re-measured: EVERY card on them re-bakes (the
@@ -3981,6 +4014,7 @@ function pendingVersions(
 export type RolloutPolicy = "sweep" | "opt-in";
 
 export const VERSION_ROLLOUT: Readonly<Record<number, RolloutPolicy>> = {
+  [DUNGEON_PRINT_LAYOUT_VERSION]: "sweep", // the dungeon on its prints (TODO 4.86 PR 4): the entry line on the stone above the map (CLB #20 Undercity), a short room's name and effect on one line (AFR #20 Mad Mage), the walls in print's granite and the keyline band across the gaps — a correction of our own drawing against the prints after the owner's before / after sheet, template-scoped to `dungeon` (an unticked tone saves no card: no public or unlisted dungeon unless a tone was ticked before merge), never a badge
   [ITALIC_TEXT_LAYOUT_VERSION]: "sweep", // italic text (`*…*` spans, owner-approved 2026-12-10): an ADDITION that changes no stored card — migration 0219 flags every stored card whose rules areas or Types words held a span (its stars keep printing as typed). Card-scoped to the display twins alone (italicTextChanged: none stored at merge), so on ANY database — 0219 applied or not yet — the sweep stamps and re-bakes nothing. "sweep", not "opt-in": an opt-in bump badges, and a new opt-in version re-notifies every owner still holding a v22 newer look (render-update-notify keys on latestOptInVersion); never a badge
   [CASE_SEE_THROUGH_C_LAYOUT_VERSION]: "sweep", // the see-through colourless Case MKM #1 prints (4.5e PR 3) where `case/c` was the artifact frame standing in — ticked on production at v78 on the stand-in (that tick publishes nothing now), no public or unlisted Class / Case card at merge: the visual gate records the master swap as a bump; re-bakes a colourless Case only
   [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: "sweep", // the Future Sight frame's follow-ups (TODO 4.15b / 4.15c, #882): the land in one colour (Dryad Arbor's build) where futureland w u b r g drew the plain land, and the lilac see-through frame for a colourless non-artifact on future where c drew the artifact frame — a correction of looks production had ticked by eye on their stand-ins (2026-12-07, v78), card-scoped (v80Changed); no public or unlisted card on either at merge; the owner signs off the before / after (the PR's sheets) — never a badge

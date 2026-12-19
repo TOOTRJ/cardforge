@@ -36,23 +36,34 @@
 // a start and an end — and writes only what the maker types: a room with
 // no name and no effect is not in the text yet (and neither is a link to
 // it).
+//
+// The ENTRY LINE (PR 4, owner decision Q11 — Undercity's "You can't enter
+// this dungeon unless you …"): a box of its own above the levels, the
+// text's first line (lib/cards/dungeon.ts dungeonEntryOf). Kept byte for
+// byte while it says what it said; emptied, it is gone from the text (its
+// blank lines with it). With no entry line, a FIRST room that would read as
+// one (a name alone) is written with its closing dash
+// (dungeonFirstRoomLine) — a room never turns into the entry line.
 
 import {
   DUNGEON,
   DUNGEON_LEADS_TO,
   dungeonLineHead,
+  dungeonEntryOf,
+  dungeonFirstRoomLine,
   dungeonMap,
   dungeonNameKey,
   dungeonProblemMessage,
   dungeonRoomLabel,
   dungeonRoomLine,
+  isDungeonEntryShaped,
   isDungeonProblemMessage,
   parseDungeonLine,
   parseDungeonText,
   type DungeonMap,
   type DungeonProblem,
 } from "@/lib/cards/dungeon";
-import { dungeonKeptBoxesOf, dungeonRoomTypography, dungeonRulesTypography } from "@/lib/validation/print-typography";
+import { dungeonEntryTypography, dungeonKeptBoxesOf, dungeonRoomTypography, dungeonRulesTypography } from "@/lib/validation/print-typography";
 import { listPhrase } from "@/lib/creator/save-needs";
 
 // ---------------------------------------------------------------------------
@@ -81,7 +92,19 @@ export type DungeonEditorRoom = {
   gap: string[];
 };
 
+/** The entry line's box (PR 4): its words as the editor shows them, the
+ *  line it was read from (kept byte for byte while the words are the same;
+ *  null for one the maker typed) and the blank lines before it. */
+export type DungeonEditorEntry = {
+  text: string;
+  source: string | null;
+  gap: string[];
+};
+
 export type DungeonEditorDoc = {
+  /** The entry line — null: none (an emptied box is a doc with its text
+   *  "", written as nothing). */
+  entry: DungeonEditorEntry | null;
   rooms: DungeonEditorRoom[];
   /** The blank lines after the last room. */
   trailing: string[];
@@ -106,7 +129,7 @@ export function isUnwrittenRoom(room: DungeonEditorRoom): boolean {
 
 /** A new dungeon's shape: the start, leading to the end — nothing typed. */
 function starterDoc(): DungeonEditorDoc {
-  return { rooms: [roomOf("k0", "", [{ kind: "room", key: "k1" }]), roomOf("k1")], trailing: [], eol: "\n" };
+  return { entry: null, rooms: [roomOf("k0", "", [{ kind: "room", key: "k1" }]), roomOf("k1")], trailing: [], eol: "\n" };
 }
 
 /** A name link that names a room — by the name the text holds for it —
@@ -142,8 +165,15 @@ export function dungeonDocOf(rulesText: string | null | undefined): DungeonEdito
   if (!text.trim()) return starterDoc();
   const eol = /\r\n|\r|\n/.exec(text)?.[0] ?? "\n";
   const rooms: DungeonEditorRoom[] = [];
+  const entryLine = dungeonEntryOf(text)?.line ?? -1;
+  let entry: DungeonEditorEntry | null = null;
   let gap: string[] = [];
   text.split(/\r\n|\r|\n/).forEach((line, at) => {
+    if (at === entryLine) {
+      entry = { text: line.trim(), source: line, gap };
+      gap = [];
+      return;
+    }
     const parsed = parseDungeonLine(line, at);
     if (!parsed) {
       gap.push(line);
@@ -160,7 +190,16 @@ export function dungeonDocOf(rulesText: string | null | undefined): DungeonEdito
     });
     gap = [];
   });
-  return withResolvedLinks({ rooms, trailing: gap, eol });
+  return withResolvedLinks({ entry, rooms, trailing: gap, eol });
+}
+
+/** Whether the doc's entry line is written (its box holds words). */
+const writtenEntry = (doc: DungeonEditorDoc) => (doc.entry && doc.entry.text.trim() ? doc.entry : null);
+
+/** The entry line's line in the text: the one it was read from while its
+ *  words are the same, else its words (trimmed). */
+export function dungeonEntryLine(entry: DungeonEditorEntry): string {
+  return entry.source !== null && entry.source.trim() === entry.text.trim() ? entry.source : entry.text.trim();
 }
 
 /** The names a room's links write: the names the text holds for the linked
@@ -242,16 +281,24 @@ export function dungeonEditorLine(room: DungeonEditorRoom, names: ReadonlyMap<st
   return dungeonRoomLine({ name, effect: room.effect, leadsTo });
 }
 
-/** The rules text of the doc: every room's line (a room not written yet
- *  left out) with the blank lines where they were. */
+/** The rules text of the doc: the entry line, then every room's line (a
+ *  room not written yet left out), with the blank lines where they were. */
 export function composeDungeonText(doc: DungeonEditorDoc): string {
   const names = dungeonTextNames(doc);
-  const lines: string[] = [];
+  const entry = writtenEntry(doc);
+  const lines: string[] = entry ? [...entry.gap, dungeonEntryLine(entry)] : [];
+  let first = entry ? -1 : null;
   for (const room of doc.rooms) {
     if (isUnwrittenRoom(room)) continue;
     lines.push(...room.gap, dungeonEditorLine(room, names));
+    if (first === null) first = lines.length - 1;
   }
   lines.push(...doc.trailing);
+  // No entry line above it: a first room that would read as one closes
+  // with its dash once another line follows (a lone line is a room).
+  if (first !== null && first >= 0 && lines.some((line, i) => i > first && line.trim() !== "")) {
+    lines[first] = dungeonFirstRoomLine(lines[first]!);
+  }
   return lines.join(doc.eol);
 }
 
@@ -396,6 +443,13 @@ export function renameDungeonRoom(doc: DungeonEditorDoc, key: string, name: stri
 /** A room's effect: ONE line of the text (a line break is the next room). */
 export function setDungeonRoomEffect(doc: DungeonEditorDoc, key: string, effect: string): DungeonEditorDoc {
   return withRoom(doc, key, { effect: effect.replace(/\s*[\r\n]+\s*/g, " ") });
+}
+
+/** The entry line's box typed into (PR 4): its words as typed — emptied,
+ *  the line is gone from the text (composeDungeonText). */
+export function setDungeonEntry(doc: DungeonEditorDoc, text: string): DungeonEditorDoc {
+  if ((doc.entry?.text ?? "") === text) return doc;
+  return { ...doc, entry: doc.entry ? { ...doc.entry, text } : { text, source: null, gap: [] } };
 }
 
 /** The doc in an order where every link leads to a LATER room, the rooms
@@ -816,10 +870,18 @@ const NAME_GAP = {
     `${name} is still the card’s name for the room whose box says ${holder}: give this room another name. Until then the card calls this one ${kept}, and the save waits.`,
 };
 
+/** What the entry line's box says while the card would not read it as one
+ *  (PR 4) — a note under the box, and what the save waits for. */
+export const DUNGEON_ENTRY_SHAPE_NOTE =
+  "The entry line can’t hold a spaced dash or “(Leads to: …)”: the card would read it as a room. Reword it, or make it a room of its own.";
+export const DUNGEON_ENTRY_ALONE_NOTE =
+  "Name the start room: the entry line comes before the rooms, and on its own the card reads it as a room.";
+
 let nameGapPatterns: RegExp[] | null = null;
 
 /** Whether `message` is one a name box says (NAME_GAP), for any names. */
 export function isDungeonNameGapMessage(message: string): boolean {
+  if (message === DUNGEON_ENTRY_SHAPE_NOTE || message === DUNGEON_ENTRY_ALONE_NOTE) return true;
   if (!nameGapPatterns) {
     const ANY = "\u0001";
     nameGapPatterns = [NAME_GAP.empty(ANY), NAME_GAP.twin(ANY, ANY), NAME_GAP.heldByEmpty(ANY, ANY, ANY), NAME_GAP.heldBy(ANY, ANY, ANY)].map(
@@ -848,6 +910,14 @@ export function dungeonNameGaps(doc: DungeonEditorDoc, view: DungeonEditorView =
   const names = dungeonTextNames(doc);
   const shown = (name: string) => q(dungeonRoomLabel(name) || name);
   const out: DungeonNameGap[] = [];
+  // The entry line's box first (PR 4): words the card would read as a room,
+  // or an entry line with no room written after it (alone, it is one).
+  const entry = writtenEntry(doc);
+  if (entry && !isDungeonEntryShaped(entry.text)) {
+    out.push({ key: DUNGEON_ENTRY_KEY, field: DUNGEON_ENTRY_ANCHOR, message: DUNGEON_ENTRY_SHAPE_NOTE });
+  } else if (entry && doc.rooms.every(isUnwrittenRoom)) {
+    out.push({ key: doc.rooms[0]?.key ?? DUNGEON_ENTRY_KEY, field: dungeonRoomAnchor(0, "name"), message: DUNGEON_ENTRY_ALONE_NOTE });
+  }
   for (const at of [...view.levels.flatMap((level) => level.rooms), ...view.unreached]) {
     const room = doc.rooms[at.index]!;
     const kept = names.get(room.key) ?? "";
@@ -944,6 +1014,19 @@ export function commitDungeonRoom(doc: DungeonEditorDoc, key: string, opened: st
   return withResolvedLinks(withSettledNames(tidyDungeonRoom(doc, key, opened)));
 }
 
+/** The maker leaves the entry line's box: its words in print's typography
+ *  as rules text (dungeonEntryTypography) — on an edit, words the card
+ *  opened with are left as they are (dungeonKeptBoxesOf: the server's
+ *  rule). */
+export function commitDungeonEntry(doc: DungeonEditorDoc, opened: string | null | undefined): DungeonEditorDoc {
+  const entry = writtenEntry(doc);
+  if (!entry) return doc;
+  const keep = opened == null ? null : dungeonKeptBoxesOf(opened);
+  if (keep?.entry(entry.text)) return doc;
+  const set = dungeonEntryTypography(entry.text.trim());
+  return set === entry.text.trim() ? doc : setDungeonEntry(doc, set);
+}
+
 /** The whole text in print's typography ROOM BY ROOM, BOX BY BOX (the
  *  plain text box's blur, a new card's or an edit's): each room's name and
  *  effect — on an edit only a box the card did not open with — a name as a
@@ -964,6 +1047,9 @@ export const DUNGEON_EDITOR_ANCHOR = "rules_text.dungeon";
 export const dungeonRoomAnchor = (textIndex: number, part?: "name" | "effect" | "links") =>
   `${DUNGEON_EDITOR_ANCHOR}.room_${textIndex}${part ? `.${part}` : ""}`;
 export const dungeonLevelAnchor = (level: number) => `${DUNGEON_EDITOR_ANCHOR}.level_${level}`;
+/** The entry line's box (PR 4), and the key its gap is listed under. */
+export const DUNGEON_ENTRY_ANCHOR = `${DUNGEON_EDITOR_ANCHOR}.entry`;
+const DUNGEON_ENTRY_KEY = "entry";
 /** The plain text box under "Edit the rooms as text" — where an error no
  *  room or level holds (the text's length) is fixed. */
 export const DUNGEON_TEXT_ANCHOR = `${DUNGEON_EDITOR_ANCHOR}.text`;
