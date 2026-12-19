@@ -60,16 +60,18 @@
 --    plain PATCH of the API — authenticated may update its own card):
 --      - REFUSED while any deck its maker does NOT own links the card —
 --        guard_card_dungeon_type_change(), a BEFORE UPDATE OF card_type
---        trigger on cards (`dungeon_in_others_decks: <n> …`,
---        check_violation; <n> = how many such decks, which the app names in
---        words). 0220's rule, kept for other people's decks: a type change
+--        trigger on cards (`dungeon_in_others_decks — …`,
+--        check_violation; the app says it in words). WHETHER, never how
+--        many: those decks include other people's PRIVATE ones, and a
+--        count would tell the maker of them (owner 2026-12-19) — the
+--        message carries none, nor does the app's. 0220's rule, kept for other people's decks: a type change
 --        would move their entries — 4 copies down to one, a commander /
 --        sideboard line onto the dungeons and back onto the mainboard, a
 --        cover pick cleared — and their history would say the card's maker
 --        did it. The trigger runs on the card row the UPDATE has already
 --        LOCKED (a BEFORE ROW trigger is fired on the locked tuple), so an
 --        insert or link holding 4.'s FOR SHARE on the card finishes first
---        and is counted here, and one that starts later reads the new type.
+--        and is seen here, and one that starts later reads the new type.
 --      - In the maker's OWN decks the entries move —
 --        move_card_entries_on_dungeon_change(), an AFTER UPDATE OF
 --        card_type trigger: onto 'dungeon' as the card becomes one (one
@@ -306,8 +308,6 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
-declare
-  v_others integer;
 begin
   if coalesce(old.card_type = 'dungeon', false) = coalesce(new.card_type = 'dungeon', false) then
     return new;
@@ -315,13 +315,16 @@ begin
   -- The UPDATE has locked this card row before its BEFORE ROW triggers run:
   -- an entry written meanwhile under 4.'s FOR SHARE is committed (and seen
   -- by this fresh read) or waits and reads the new type.
-  select count(distinct dc.deck_id)::integer into v_others
-  from public.deck_cards dc
-  join public.decks d on d.id = dc.deck_id
-  where dc.card_id = new.id
-    and d.owner_id is distinct from new.owner_id;
-  if v_others > 0 then
-    raise exception 'dungeon_in_others_decks: % — this card is in other people''s decks, so it can''t become a dungeon or stop being one', v_others
+  -- (Whether, never how many: the decks of other people include PRIVATE
+  -- ones, and the message reaches the maker — owner 2026-12-19.)
+  if exists (
+    select 1
+    from public.deck_cards dc
+    join public.decks d on d.id = dc.deck_id
+    where dc.card_id = new.id
+      and d.owner_id is distinct from new.owner_id
+  ) then
+    raise exception 'dungeon_in_others_decks — this card is in other people''s decks, so it can''t become a dungeon or stop being one'
       using errcode = 'check_violation';
   end if;
   return new;

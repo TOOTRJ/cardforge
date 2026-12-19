@@ -108,12 +108,18 @@ describe("the dungeons-in-decks migration", () => {
     expect(body).toMatch(/function public\.guard_card_dungeon_type_change\(\)\s+returns trigger\s+language plpgsql\s+security definer\s+set search_path = ''/i);
     // Only a change ACROSS the line is asked about…
     expect(guard).toMatch(/coalesce\(old\.card_type = 'dungeon', false\) = coalesce\(new\.card_type = 'dungeon', false\)/i);
-    // …counted over the decks of other people that link the card…
-    expect(guard).toMatch(/count\(distinct dc\.deck_id\)/i);
+    // …asked over the decks of other people that link the card — WHETHER,
+    // never how many (fix round 2, owner 2026-12-19: those decks include
+    // other people's private ones)…
+    expect(guard).toMatch(/if exists \(\s*select 1\s+from public\.deck_cards dc/i);
     expect(guard).toMatch(/dc\.card_id = new\.id\s+and d\.owner_id is distinct from new\.owner_id/i);
-    // …and refused with the count the app words (dungeonInOthersDecksCount).
-    expect(guard).toMatch(/raise exception 'dungeon_in_others_decks: % /);
-    expect(guard).toMatch(/using errcode = 'check_violation'/);
+    expect(guard).not.toMatch(/count\(/i);
+    // …and refused with a code the app words (isDungeonInOthersDecksError),
+    // the message carrying no number at all.
+    const raise = /raise exception '([^']|'')*'[^;]*;/i.exec(guard)?.[0] ?? "";
+    expect(raise).toMatch(/^raise exception 'dungeon_in_others_decks — /);
+    expect(raise).not.toMatch(/%/);
+    expect(raise).toMatch(/using errcode = 'check_violation'/);
   });
 
   it("routes a line with no card by a PRINTING's type line only, in the trigger and the backfill (F2)", () => {

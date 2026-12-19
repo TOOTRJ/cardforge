@@ -675,30 +675,36 @@ describe("a card in decks may become a dungeon (TODO 4.86 PR 5)", () => {
     expect(dungeonDeckMovesMessage(result.dungeonDeckMoves)).toBe("Now a dungeon: it moved to the dungeons of your decks — listed once, never counted.");
   });
 
-  it("refused while other people's decks hold it: a typed refusal naming how many, never the database's words", async () => {
+  it("refused while other people's decks hold it: a typed refusal that never says how many (owner 2026-12-19), never the database's words", async () => {
     dbWith({
       entries: [deckRow("d1", "main", USER, "Goblins"), deckRow("d9", "main", OTHER, "Theirs")],
-      cardsError: { message: "dungeon_in_others_decks: 2 — this card is in other people's decks, so it can't become a dungeon or stop being one" },
+      cardsError: { message: "dungeon_in_others_decks — this card is in other people's decks, so it can't become a dungeon or stop being one" },
     });
     expect(await updateCardAction(CARD, toDungeon)).toEqual({
       ok: false,
       code: DUNGEON_IN_OTHERS_DECKS,
-      formError:
-        "This card is in 2 decks of other people, so it can't become a dungeon — that would move it in their decks. Keep its card type, or make the dungeon as a new card.",
+      formError: "This card is in other people's decks, so it can't become a dungeon.",
     });
   });
 
-  it("…and out of the dungeons, one deck: the same refusal in its words", async () => {
+  it("…and out of the dungeons: the same refusal in its words", async () => {
     state.existing = storedDungeon({ color_identity: ["white"] });
-    dbWith({ cardsError: { message: "dungeon_in_others_decks: 1 — this card is in other people's decks" } });
+    dbWith({ cardsError: { message: "dungeon_in_others_decks — this card is in other people's decks" } });
     expect(
       await updateCardAction(CARD, { card_type: "creature", frame_style: { template: "m15" }, color_identity: ["white"], power: "2", toughness: "2", rules_text: "Flying" }),
     ).toEqual({
       ok: false,
       code: DUNGEON_IN_OTHERS_DECKS,
-      formError:
-        "This card is in 1 deck of another person, so it can't stop being a dungeon — that would move it in their deck. Keep its card type, or make the new kind of card as a new card.",
+      formError: "This card is in other people's decks, so it can't stop being a dungeon.",
     });
+  });
+
+  it("a database still on round 1's guard (a count in its message) never has that count said", async () => {
+    dbWith({ cardsError: { message: "dungeon_in_others_decks: 3 — this card is in other people's decks, so it can't become a dungeon or stop being one" } });
+    const result = await updateCardAction(CARD, toDungeon);
+    expect(result).toEqual({ ok: false, code: DUNGEON_IN_OTHERS_DECKS, formError: "This card is in other people's decks, so it can't become a dungeon." });
+    if (result.ok) throw new Error("saved");
+    expect(result.formError).not.toMatch(/\d/);
   });
 
   it("0220's guard (a database 0221 hasn't reached) reads in words too (F8)", async () => {

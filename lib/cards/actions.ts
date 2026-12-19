@@ -69,7 +69,7 @@ import {
   DUNGEON_IN_DECK_MESSAGE,
   DUNGEON_IN_OTHERS_DECKS,
   DUNGEON_NOT_IN_DECKS,
-  dungeonInOthersDecksCount,
+  isDungeonInOthersDecksError,
   dungeonInOthersDecksMessage,
   isDungeonNotInDecksError,
   type DungeonDeckMoves,
@@ -1663,10 +1663,10 @@ async function updateCard(
     return { ok: false, code: ITALIC_TWINS_UNAVAILABLE_CODE, formError: ITALIC_TWINS_UNAVAILABLE_MESSAGE };
   }
   // Migration 0221 §5: the card is in other people's decks, so it can't
-  // cross the dungeon line — their decks would move. How many, in words.
-  const othersDecks = dungeonInOthersDecksCount(error);
-  if (othersDecks !== null) {
-    return { ok: false, code: DUNGEON_IN_OTHERS_DECKS, formError: dungeonInOthersDecksMessage(othersDecks, becomesDungeon) };
+  // cross the dungeon line — their decks would move. Never how many (their
+  // private decks count too, owner 2026-12-19).
+  if (isDungeonInOthersDecksError(error)) {
+    return { ok: false, code: DUNGEON_IN_OTHERS_DECKS, formError: dungeonInOthersDecksMessage(becomesDungeon) };
   }
   // Migration 0220 on a database 0221 hasn't reached: a card in a deck
   // never becomes a dungeon there.

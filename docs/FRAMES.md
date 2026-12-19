@@ -6583,8 +6583,9 @@ asked); a card in its MAKER's own decks may become (or stop being) a
 dungeon — the database moves those entries (onto the dungeons, or out onto
 `main`; 0221's `cards_move_dungeon_entries`) and the save names the decks
 that moved — but the change is REFUSED while a deck of ANOTHER person links
-the card (`cards_guard_dungeon_type_change`, a typed refusal naming how many
-decks: nothing moves in someone else's deck); Re-art never paints one.
+the card (`cards_guard_dungeon_type_change`, a typed refusal that never
+says how many — other people's decks include their private ones: nothing
+moves in someone else's deck); Re-art never paints one.
 
 **The title** is white Beleren small caps (capitals 86 px, lower-case at
 0.77: CLB #20's 61 / 47 px) centred in the pill; no type line, cost, set

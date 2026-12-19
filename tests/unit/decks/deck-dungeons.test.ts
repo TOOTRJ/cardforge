@@ -9,7 +9,7 @@ import {
   dungeonDeckWriteError,
   dungeonEntriesKeptMessage,
   dungeonIdsAmong,
-  dungeonInOthersDecksCount,
+  isDungeonInOthersDecksError,
   dungeonInOthersDecksMessage,
   dungeonLinkError,
   dungeonRestoreBoardNote,
@@ -217,12 +217,15 @@ describe("an undo of a dungeons' line whose printing is no dungeon", () => {
 });
 
 describe("the dungeons' words (fix round 1)", () => {
-  it("a card crossing the line while other people's decks hold it (F1)", () => {
-    expect(dungeonInOthersDecksCount({ message: "dungeon_in_others_decks: 3 — this card is in other people's decks" })).toBe(3);
-    expect(dungeonInOthersDecksCount({ message: "dungeon_board_only: …" })).toBeNull();
-    expect(dungeonInOthersDecksCount(null)).toBeNull();
-    expect(dungeonInOthersDecksMessage(1, true)).toMatch(/^This card is in 1 deck of another person, so it can't become a dungeon/);
-    expect(dungeonInOthersDecksMessage(2, false)).toMatch(/^This card is in 2 decks of other people, so it can't stop being a dungeon/);
+  it("a card crossing the line while other people's decks hold it (F1) — never how many (fix round 2, owner 2026-12-19)", () => {
+    expect(isDungeonInOthersDecksError({ message: "dungeon_in_others_decks — this card is in other people's decks" })).toBe(true);
+    // (A database still on round 1's message reads the same.)
+    expect(isDungeonInOthersDecksError({ message: "dungeon_in_others_decks: 3 — this card is in other people's decks" })).toBe(true);
+    expect(isDungeonInOthersDecksError({ message: "dungeon_board_only: …" })).toBe(false);
+    expect(isDungeonInOthersDecksError({ message: "dungeon_not_in_decks: a card in a deck can't become a dungeon yet" })).toBe(false);
+    expect(isDungeonInOthersDecksError(null)).toBe(false);
+    expect(dungeonInOthersDecksMessage(true)).toBe("This card is in other people's decks, so it can't become a dungeon.");
+    expect(dungeonInOthersDecksMessage(false)).toBe("This card is in other people's decks, so it can't stop being a dungeon.");
   });
 
   it("the maker's own decks that moved (F1)", () => {

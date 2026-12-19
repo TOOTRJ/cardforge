@@ -1063,9 +1063,10 @@ Rules and gotchas:
   refused `dungeon_board_only`; one copy, never a cover pick). A card's
   type change INTO or OUT OF dungeon is REFUSED while a deck of ANOTHER
   person links it (`cards_guard_dungeon_type_change`,
-  `dungeon_in_others_decks: <n>` → the save's typed `DUNGEON_IN_OTHERS_DECKS`
-  refusal naming how many, `dungeonInOthersDecksMessage`) — never a move in
-  someone else's deck; in the MAKER's own decks the entries move
+  `dungeon_in_others_decks` → the save's typed `DUNGEON_IN_OTHERS_DECKS`
+  refusal, `dungeonInOthersDecksMessage` — WHETHER, never how many, in the
+  database's message or the app's: other people's decks include PRIVATE
+  ones, owner 2026-12-19) — never a move in someone else's deck; in the MAKER's own decks the entries move
   (`cards_move_dungeon_entries`, out of the dungeons onto `main`) and the
   save says which (`UpdateCardSuccess.dungeonDeckMoves` → one toast,
   `dungeonDeckMovesMessage`). A card that crossed while on two boards of one

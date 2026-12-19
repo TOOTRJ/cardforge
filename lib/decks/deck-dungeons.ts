@@ -15,8 +15,10 @@ import { DUNGEON_BOARD, type DeckBoard } from "@/types/deck";
 // card, whose printing's type line starts with "Dungeon" — goes onto
 // `dungeon` whatever board was asked; a known non-dungeon asked onto it goes
 // to the mainboard; a move of either across that line is refused
-// (`dungeon_board_only`); a card that becomes (stops being) a dungeon moves
-// its entries in every deck. This module is the app's mirror of that rule —
+// (`dungeon_board_only`). A card that becomes (stops being) a dungeon is
+// refused while another person's deck links it
+// (`dungeon_in_others_decks`), and moves its entries in its MAKER's own
+// decks only — never in someone else's. This module is the app's mirror of that rule —
 // the add box's and the import's board before they write, the editor's menus
 // (a dungeon never moves; nothing moves onto the dungeons) — never a second
 // rule: a change here is a change to 0221 (tests/unit/db/dungeons-in-decks-
@@ -114,19 +116,18 @@ export const DUNGEON_BOARD_ONLY_MESSAGE = "A dungeon stays with the deck's dunge
  *  other people's decks hold the card. */
 export const DUNGEON_IN_OTHERS_DECKS = "DUNGEON_IN_OTHERS_DECKS" as const;
 
-/** How many of other people's decks 0221's guard counted
- *  (`dungeon_in_others_decks: <n> …`); null when it isn't that refusal. */
-export function dungeonInOthersDecksCount(error: { message?: string | null } | null | undefined): number | null {
-  const match = /dungeon_in_others_decks:\s*(\d+)/.exec(error?.message ?? "");
-  return match ? Number(match[1]) : null;
+/** 0221's guard refused the change (`dungeon_in_others_decks — …`). */
+export function isDungeonInOthersDecksError(error: { message?: string | null } | null | undefined): boolean {
+  return /(?:^|[^a-z_])dungeon_in_others_decks(?![a-z_])/.test(error?.message ?? "");
 }
 
-/** Its words: how many decks, and why. */
-export function dungeonInOthersDecksMessage(decks: number, becomesDungeon: boolean): string {
-  const where = decks === 1 ? "1 deck of another person" : `${decks} decks of other people`;
-  const change = becomesDungeon ? "become a dungeon" : "stop being a dungeon";
-  const instead = becomesDungeon ? "make the dungeon as a new card" : "make the new kind of card as a new card";
-  return `This card is in ${where}, so it can't ${change} — that would move it in their deck${decks === 1 ? "" : "s"}. Keep its card type, or ${instead}.`;
+/** Its words. WHETHER, never how many (owner 2026-12-19): the decks of
+ *  other people include their PRIVATE ones, which the maker must not learn
+ *  of — 0221's message carries no count either. */
+export function dungeonInOthersDecksMessage(becomesDungeon: boolean): string {
+  return becomesDungeon
+    ? "This card is in other people's decks, so it can't become a dungeon."
+    : "This card is in other people's decks, so it can't stop being a dungeon.";
 }
 
 // 0220 (v1, before 0221 reaches a database): dungeons not in decks at all.
