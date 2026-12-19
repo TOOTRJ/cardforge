@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { CheckSquare, ClipboardPaste, FileText, History, Pencil, Redo2, Trash2 } from "lucide-react";
 import { DeckHistoryControls } from "@/components/decks/deck-history-controls";
 import { DeckHistoryDialog } from "@/components/decks/deck-history-dialog";

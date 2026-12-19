@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import {
   ADMIN_FILTER_TABS,
   ANALYTICS_RANGES,

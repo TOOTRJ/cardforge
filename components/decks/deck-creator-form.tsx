@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import Image from "next/image";
 import { Controller, useForm, useWatch, type SubmitHandler } from "react-hook-form";
 import {

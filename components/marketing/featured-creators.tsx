@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { toRenderCdnUrl } from "@/lib/cards/render-cdn";
 import { cardCornersClass } from "@/lib/cards/card-orientation";
 import { UprightCard } from "@/components/cards/upright-card";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { LucideIcon } from "lucide-react";
 import { GalleryCardTile } from "@/components/cards/gallery-card-tile";
 import { CardPreviewSkeleton } from "@/components/cards/card-preview-skeleton";

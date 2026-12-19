@@ -92,6 +92,9 @@ const NOT_ON_THE_LIST: ReadonlySet<string> = new Set([
 const PUBLIC_RULE_LABELS: Readonly<Record<string, string>> = {
   "emblem/old-frame": "Emblem on an older frame (1993, 1997 or 2003)",
   "emblem/other": "Emblem in another design",
+  // A dungeon on a frame Scryfall reports that PipGlyph doesn't know (TODO
+  // 4.86 PR 3).
+  "dungeon/other": "Dungeon in another design",
   "borderless/unsupported-set": "Borderless frames of Amonkhet Invocations, Unstable and Transformers",
   "borderless/showcase": "A set's borderless showcase frame",
   "token/old-frame": "Token on an older frame (1993, 1997 or 2003)",

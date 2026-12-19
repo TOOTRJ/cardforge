@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Check } from "lucide-react";
 import { CardTile } from "@/components/cards/card-tile";
 import type { FrameProfileOverridesMap } from "@/lib/cards/profile-override";
@@ -60,6 +60,7 @@ export function LikedCardTile({
           body={(slot) => (
             <Link
               href={buildCardPath(card)}
+              prefetch="tile"
               aria-label={selectMode ? `${selected ? "Deselect" : "Select"} ${card.title}` : `Open ${card.title}`}
               onClick={
                 selection

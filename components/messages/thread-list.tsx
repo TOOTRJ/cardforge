@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { Check, CheckCheck, CheckCircle2 } from "lucide-react";
 import { TEAM_DISPLAY_NAME } from "@/lib/messages/schemas";

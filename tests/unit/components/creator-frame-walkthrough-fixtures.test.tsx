@@ -270,15 +270,18 @@ describe("walking a layout frame from its real reference printing", () => {
 // (the preview's frame_style.dungeonTone), never on stone with a colour.
 describe("walking the dungeon frame", () => {
   // The re-check: the DEFAULT walk seeds from the reference printing — Tomb
-  // of Annihilation for moss — which the import gives no card type until
-  // PR 3. It walks the sample instead (lib/creator/frame-walkthrough.ts),
-  // never the form's default creature on the dungeon frame.
-  it("from its reference printing (no card type to import yet): the sample, a dungeon on its stone", async () => {
+  // of Annihilation for moss. Since PR 3 imports it as the dungeon it is
+  // (TODO 4.86), the walk is that printing: a dungeon on its own stone,
+  // never the form's default creature on the dungeon frame. (Before PR 3 it
+  // walked the sample.)
+  it("from its reference printing: the printing itself, a dungeon on its stone", async () => {
     fixtures.byId.set(TOMB.id, TOMB);
     const walkthrough = await buildFrameWalkthrough({ template: "dungeon", color: "g", seed: "reference" });
-    expect(walkthrough?.seed?.fromReference).toBe(false);
+    expect(walkthrough?.seed?.fromReference).toBe(true);
     expect(walkthrough?.seed?.patch.card_type).toBe("dungeon");
-    expect(walkthrough?.note).toMatch(/doesn't import Tomb of Annihilation's card type yet/);
+    expect(walkthrough?.seed?.patch.printed_dungeon_tone).toBe("moss");
+    expect(walkthrough?.seed?.patch.rules_text).toBe(TOMB.oracle_text);
+    expect(walkthrough?.note).toMatch(/prefilled from Tomb of Annihilation \(TAFR\)/);
     render(
       <CardCreatorForm
         mode="create"

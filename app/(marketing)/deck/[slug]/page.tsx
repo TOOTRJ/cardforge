@@ -7,7 +7,7 @@ import { DeckRegenerateBar } from "@/components/decks/deck-regenerate-bar";
 import { getActiveDeckJob, getLatestFailedDeckJob } from "@/lib/ai/generation-jobs";
 import { DeckLiveProgress } from "@/components/decks/deck-live-progress";
 import { commanderBracket, deckTypeByKey } from "@/lib/decks/deck-types";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Suspense, cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cookies, headers } from "next/headers";

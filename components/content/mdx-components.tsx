@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { ReactNode } from "react";
 import type { MDXRemoteProps } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
@@ -28,7 +28,7 @@ import { remarkArticleBodyGuard } from "@/lib/content/article-body-guard";
 //
 // h2/h3 are overridden to carry slugified ids so the table of contents (built
 // from the same slugifyTag in extractToc) links to real anchors. Links to
-// internal paths use next/link; external links open safely in a new tab.
+// internal paths use the app's Link; external links open safely in a new tab.
 // Tables (GFM, via articleMdxOptions below) sit in a horizontal scroll box.
 // ---------------------------------------------------------------------------
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Crown } from "lucide-react";
 import { CardTile } from "@/components/cards/card-tile";
 import { CardPreviewSkeleton } from "@/components/cards/card-preview-skeleton";
@@ -74,7 +74,7 @@ export function CommanderCardsSection({
           {cards.slice(0, COMMANDER_ROW_MAX).map((card, index) => (
             <li key={card.id} className={cn("min-w-0 flex-col gap-1.5", commanderRowTileClass(index))}>
               <CardTile
-                body={(slot) => <Link href={buildCardPath(card)} aria-label={`Open ${card.title}`} {...slot} />}
+                body={(slot) => <Link href={buildCardPath(card)} prefetch="tile" aria-label={`Open ${card.title}`} {...slot} />}
                 thumbnail={{
                   renderedImageUrl: card.rendered_image_url,
                   renderedThumbUrl: card.rendered_thumb_url,

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Palette } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getViewerTool } from "@/lib/tools/queries";

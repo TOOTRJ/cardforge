@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { toast } from "sonner";
 import { AlertTriangle, ArrowLeftRight, Check, CloudOff, Copy, Info, Loader2, Printer, SlidersHorizontal } from "lucide-react";
 import { useUpgradeModal } from "@/components/billing/upgrade-modal-provider";

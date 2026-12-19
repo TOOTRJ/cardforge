@@ -12,7 +12,7 @@
 // ---------------------------------------------------------------------------
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, Check, Loader2, RotateCcw, TriangleAlert } from "lucide-react";
 import {
   Dialog,

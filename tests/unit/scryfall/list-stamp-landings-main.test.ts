@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { scryfallRemixMechanics } from "@/lib/ai/remix-mechanics";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
-import { frameMatchFromScryfall } from "@/lib/scryfall/import-mapper";
+import { frameMatchFromScryfall, kindFromScryfall } from "@/lib/scryfall/import-mapper";
 // A List printing's collector line as main wrote it (the TODO 4.76 follow-up
 // moves it; list-collector-line.test.ts holds the move).
 import { mapScryfallToFormPatchAsMainListLine as mapScryfallToFormPatch } from "./list-line-main";
@@ -228,6 +228,12 @@ const isUbExtendedVehiclePrinting = (card: ScryfallCard) => frameMatchFromScryfa
  *  frame isn't verified. */
 const isExtendedVehiclePrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).signature === "extendedart/vehicle";
 
+/** A DUNGEON printing (TODO 4.86 PR 3): the type word is the dungeon card
+ *  type now (main: no card type of its own), so every path's outcome moves —
+ *  the import's whole patch, the remix, Bulk Customize and Re-art. Held by
+ *  tests/unit/scryfall/dungeon-imports.test.ts instead. */
+const isDungeonPrinting = (card: ScryfallCard) => kindFromScryfall(card) === "dungeon";
+
 /** A fuse printing's outcome as origin/main made it, on this tree (TODO
  *  4.7's fuse, its AI PR — owner Q14 (a): a printing's remix lands where its
  *  import lands; main read the verified combos WITHOUT the fuse dress on
@@ -296,6 +302,8 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const ubExtendedVehicleMoves: string[] = [];
     /** Extended-art Vehicles of the regular dress (isExtendedVehiclePrinting). */
     const extendedVehicleMoves: string[] = [];
+    /** Dungeon printings (isDungeonPrinting). */
+    const dungeonMoves: string[] = [];
     /** Gold 1993-frame printings whose item asBefore430cGold put back. */
     const gold1993: string[] = [];
     const strangers: string[] = [];
@@ -317,6 +325,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         else if (isMutateFramePrinting(card)) mutateMoves.push(key);
         else if (isUbExtendedVehiclePrinting(card)) ubExtendedVehicleMoves.push(key);
         else if (isExtendedVehiclePrinting(card)) extendedVehicleMoves.push(key);
+        else if (isDungeonPrinting(card)) dungeonMoves.push(key);
         else moved.push(key);
       }
       const keys = listKeysIn(outcome);
@@ -405,6 +414,10 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // reference-printings.json — every one's answer moved, its landing
     // nowhere but on the new frame.)
     expect(extendedVehicleMoves.length).toBe(49);
+    // (Every fixture copy of a dungeon printing: dungeon-printings.json's 9,
+    // the dungeon frame's 8 references in reference-printings.json and
+    // Undercity's two in dft-printings.json — every one's outcome moved.)
+    expect(dungeonMoves.length).toBe(19);
     // (The fixtures' one gold 1993-frame printing, whose item moved to
     // 4.30c — asBefore430cGold puts main's back — and nothing else of it.)
     expect(gold1993).toEqual(["tests/unit/scryfall/fixtures/gold-border-printings.json#ptc-bl1sb"]);

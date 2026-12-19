@@ -6,7 +6,7 @@
 // ?template=m15pw preselect, ?from=/some/page is captured as context.
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";

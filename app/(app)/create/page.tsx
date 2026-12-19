@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { checkToolAccess } from "@/lib/tools/queries";
 import { getMySymbol } from "@/lib/tools/set-symbol/queries";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { CardCreatorForm } from "@/components/creator/card-creator-form";

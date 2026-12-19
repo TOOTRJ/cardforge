@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { History, Loader2, Lock, LockOpen, PenLine, RotateCcw, Sparkles, Undo2, Wand2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { symbolVariantUrl } from "@/lib/tools/set-symbol/naming";

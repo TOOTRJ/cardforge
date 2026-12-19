@@ -656,6 +656,43 @@ export function dungeonProblemMessage(problem: DungeonProblem): string {
   }
 }
 
+/** A problem as a plain FACT — no instruction to write anything — for a
+ *  surface where nothing can be edited (a remix or Bulk Customize skip,
+ *  TODO 4.86 PR 3). Lower-case start, no closing stop: the caller frames it
+ *  ("PipGlyph can't draw this dungeon's map: …."). */
+export function dungeonProblemFact(problem: DungeonProblem): string {
+  switch (problem.kind) {
+    case "empty":
+      return "it has no rooms";
+    case "missing_name":
+      return `line ${problem.line + 1} has no room name`;
+    case "missing_effect":
+      return `${q(problem.room)} has no effect`;
+    case "duplicate_name":
+      return `two rooms are called ${q(problem.room)}`;
+    case "unknown_room":
+      return `${q(problem.from)} leads to ${q(problem.to)}, but no room has that name`;
+    case "leads_up":
+      return `${q(problem.from)} leads up to ${q(problem.to)}, and paths only go down`;
+    case "no_way_in":
+      return `${q(problem.room)} can’t be reached`;
+    case "no_way_out":
+      return `${q(problem.room)} has no way out`;
+    case "skips_too_far":
+      return `${q(problem.from)} leads to ${q(problem.to)} more than one level down`;
+    case "mixed_skip":
+      return `${q(problem.from)} leads both two levels down, to ${q(problem.to)}, and to a room just below it`;
+    case "no_door":
+      return `${q(problem.from)} and ${q(problem.to)} don’t share enough wall for a door`;
+    case "level_too_wide":
+      return `level ${problem.level} has ${problem.count} rooms, and a level holds at most ${DUNGEON.maxRoomsPerLevel}`;
+    case "too_many_levels":
+      return `its map has ${problem.count} levels, and a dungeon holds at most ${DUNGEON.maxLevels}`;
+    case "too_many_rooms":
+      return `it has ${problem.count} rooms, and a dungeon holds at most ${DUNGEON.maxRooms}`;
+  }
+}
+
 /** The map's messages as patterns (dungeonProblemMessage's own words, a
  *  room's name and a number standing anywhere) — built once, when asked. */
 let problemPatterns: RegExp[] | null = null;
