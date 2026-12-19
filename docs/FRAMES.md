@@ -6607,8 +6607,10 @@ in a "Dungeons" group after the maybeboard; every deck count reads
 out before the write and name it; Customize on a line of the dungeons
 with a printing and no card is offered once the dungeon frame is published
 in ANY stone (the creator moves an import whose own stone isn't published
-onto one that is — below — and the verified list is all the deck page
-reads: no Scryfall call), never before. Two dungeon lines of one card (it
+onto one that is — below — and the verified list is all Customize
+reads: no Scryfall call for it), never before; Bulk Customize is stricter —
+#921's remix rule wants the printing's OWN stone published, so it skips
+the others in those words, before any charge. Two dungeon lines of one card (it
 crossed while on two boards) stay two lines — never merged by a trigger,
 which would write remove history — counted nowhere, listed once. CLAUDE.md
 "Dungeons".

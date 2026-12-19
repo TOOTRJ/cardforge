@@ -24,6 +24,10 @@ import { DUNGEON_TONE_KEY, DUNGEON_TONE_VALUES } from "@/lib/cards/dungeon";
 // marks nothing (fail closed). Baldur's Gate Wilderness is offered too: the
 // creator imports it and the room editor supplies the paths print never
 // names; Bulk Customize skips it in #921's words (`dungeonRemixRefusal`).
+// Bulk Customize is STRICTER than one Customize: it plans through #921's
+// remix rule (`remixFrameFor`), which wants the printing's OWN stone
+// published, so it skips a printing whose stone isn't ("The dungeon frame
+// isn't published in <stone> yet.") — before any price or picture.
 // ---------------------------------------------------------------------------
 
 const DUNGEON_FRAME: FrameTemplate = "dungeon";

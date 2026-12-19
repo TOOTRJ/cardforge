@@ -1095,9 +1095,13 @@ Rules and gotchas:
   moves an import onto a published stone, and with none can't save it) —
   `entryCustomizable` reads the owner's page's mark, `markDungeonCustomize`
   over the VERIFIED LIST alone, read only for a deck with such a line, an
-  unread list marking nothing; never a Scryfall call on the deck page. Bulk
-  Customize skips it in words before a charge (`dungeonCustomizeRefusal`:
-  that rule, then a planned import that is no dungeon). A dungeon's
+  unread list marking nothing; no Scryfall call for Customize (the page's
+  streamed Tokens & emblems batch is main's). Bulk Customize skips it in
+  words before a charge (`dungeonCustomizeRefusal`: that rule, then a
+  planned import that is no dungeon) and is STRICTER than one Customize: it
+  goes through #921's remix rule, so a printing whose OWN stone isn't
+  published is skipped ("The dungeon frame isn't published in <stone>
+  yet.") where the creator would move it onto another stone. A dungeon's
   own Scryfall parts are its fellow dungeons, never dungeons it ventures
   into (`isDungeonSource`). A deck is
   counted through `countsInDeck(board)` (`types/deck.ts`: not the maybeboard,
