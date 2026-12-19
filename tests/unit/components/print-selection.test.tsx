@@ -14,7 +14,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 //     them again.
 // ---------------------------------------------------------------------------
 
-const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }));
+const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: ReactNode } & Record<string, unknown>) => (
@@ -81,6 +81,7 @@ function browser(filter: "all" | "liked", canPrint: boolean) {
   render(
     <MyCardsBrowser
       cards={mine}
+      ownerUsername="forge_master"
       likedCards={liked}
       remixParents={{}}
       initialView="grid"

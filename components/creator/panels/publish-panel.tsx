@@ -29,7 +29,7 @@ import type { Visibility } from "@/types/card";
 import type { FormValues } from "@/lib/creator/form-types";
 import type { StrongLanguageChoices } from "@/lib/creator/strong-language";
 import { STRONG_LANGUAGE_CHOICE_REASON, strongLanguageNote } from "@/lib/moderation/profanity";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import {
   MODERATION_CONTACT_HREF,
   MODERATION_LOCK_CHOICE_REASON,

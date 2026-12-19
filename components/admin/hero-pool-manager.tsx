@@ -8,7 +8,7 @@
 // once.
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { Loader2, Plus, Star, X } from "lucide-react";
 import { toast } from "sonner";

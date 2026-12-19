@@ -29,6 +29,20 @@ export function buildCardPath(card: LinkableCard): string {
 }
 
 /**
+ * Where My Cards opens one of the viewer's own cards: its page, straight
+ * away. Without their handle, the id redirect (/go/card/<id>), which finds it
+ * on the server at the price of one more request and function run. (A tab left
+ * open across a change of handle or slug links to the old address, as its
+ * Edit link always did; a reload puts it right.)
+ */
+export function myCardViewHref(
+  card: { id: string; slug: string },
+  username: string | null | undefined,
+): string {
+  return username ? buildCardPath({ slug: card.slug, owner: { username } }) : `/go/card/${card.id}`;
+}
+
+/**
  * Canonical absolute URL — used in og:url, sitemap entries, and any
  * server-side context that needs the full URL rather than the relative
  * path. Pass the site base URL as the second arg.

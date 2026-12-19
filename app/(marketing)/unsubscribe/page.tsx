@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import { UnsubscribeForm } from "@/components/email/unsubscribe-form";
 import { EMAIL_LIST_COPY, isUnsubscribeToken, parseEmailList } from "@/lib/email/lists";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import Image from "next/image";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -870,6 +870,7 @@ function ProfileCardTile({
         body={(slot) => (
           <Link
             href={buildCardPath({ slug: card.slug, owner: { username: ownerUsername } })}
+            prefetch="tile"
             aria-label={`Open ${card.title}`}
             {...slot}
           />

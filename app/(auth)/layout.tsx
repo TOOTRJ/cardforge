@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Logo } from "@/components/layout/logo";
 import { StarfieldBackdrop } from "@/components/ui/starfield-backdrop";
 import { PageContainer } from "@/components/layout/page-container";

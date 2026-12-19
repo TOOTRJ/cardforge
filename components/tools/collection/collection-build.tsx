@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, ChevronDown, ChevronUp, Crown, Hammer, History, Minus, Plus, Sparkles, Undo2, X } from "lucide-react";

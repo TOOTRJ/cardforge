@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ChevronRight, ScrollText } from "lucide-react";
 import { ToolShell } from "@/components/tools/tool-shell";
 import { EmptyState } from "@/components/ui/empty-state";

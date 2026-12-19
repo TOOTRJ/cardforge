@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Repeat2, Sparkles } from "lucide-react";
 import { InDecksCount } from "@/components/cards/in-decks-count";
 import { CardTile } from "@/components/cards/card-tile";
@@ -46,7 +46,7 @@ export function GalleryCardTile({
         <CardTile
           viewTransitionName={`card-${card.id}`}
           body={(slot) => (
-            <Link href={buildCardPath(card)} aria-label={`Open ${card.title}`} {...slot} />
+            <Link href={buildCardPath(card)} prefetch="tile" aria-label={`Open ${card.title}`} {...slot} />
           )}
           thumbnail={{
             renderedImageUrl: card.rendered_image_url,

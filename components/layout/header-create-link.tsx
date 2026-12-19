@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/lib/site-config";
@@ -24,6 +24,9 @@ export function HeaderCreateLink({ isAuthed }: { isAuthed: boolean }) {
     >
       <Link
         href={href}
+        // The one link on every page that loads ahead of a tap: the step most
+        // visits take next (components/ui/link.tsx).
+        prefetch="auto"
         onClick={() => {
           trackNavClick(id, "header", isAuthed);
           // The signup that may follow names this button (owner 2026-11-04).

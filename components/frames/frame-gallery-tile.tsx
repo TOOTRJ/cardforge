@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight } from "lucide-react";
 import { CARD_GRID_SIZES } from "@/components/cards/card-grid";
 import { CardTile } from "@/components/cards/card-tile";
@@ -40,6 +40,7 @@ export function FrameGalleryTile({ entry, example }: { entry: FrameGalleryEntry;
             body={(slot) => (
               <Link
                 href={example.path}
+                prefetch="tile"
                 aria-label={`Example on the ${entry.fullName} frame: ${example.title}${example.ownerUsername ? ` by @${example.ownerUsername}` : ""}`}
                 {...slot}
               />

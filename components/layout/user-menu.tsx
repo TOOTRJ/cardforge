@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { Coins, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { logoutAction } from "@/app/(auth)/actions";

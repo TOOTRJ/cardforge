@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Logo } from "./logo";
 import { FooterNavLink } from "./footer-nav-link";
 import { PageContainer } from "./page-container";

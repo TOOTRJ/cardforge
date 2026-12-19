@@ -29,7 +29,7 @@ import {
   type ReactElement,
   type SetStateAction,
 } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { CheckCircle2, Info, Loader2, MessageSquare, Send } from "lucide-react";
 import {

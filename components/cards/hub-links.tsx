@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { CompactChipGroup } from "@/components/browse/compact-chip-group";
 import { cn } from "@/lib/utils";
 import { isIndexableTagHub, listTagHubs, listTypeHubs, TYPE_HUB_COPY } from "@/lib/cards/hubs";

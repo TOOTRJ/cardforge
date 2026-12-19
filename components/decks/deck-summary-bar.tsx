@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { AlertTriangle, ArrowRight, CheckCircle2, Crown } from "lucide-react";
 import { InfoTip } from "@/components/ui/info-tip";
 import type { DeckSummary } from "@/lib/decks/deck-summary";

@@ -537,7 +537,7 @@ Rules and gotchas:
   hand-nested `Link` + `CardHoverEffect` + thumbnail
   (`card-tile-structure.test.tsx` scans for it). A pointermove "really
   moved" the mouse only against its last place ANYWHERE on the page — one
-  passive document listener (`trackMouse`, `baked-card-flip.tsx`), never a
+  passive document listener (`trackMouse`, `components/ui/real-mouse-move.ts`), never a
   place remembered per tile: WebKit sends a pointermove at the unchanged
   px on every wheel notch, and a mouse parked beside the grid turned the
   tiles that scrolled under it. The deck pop-up's picture
@@ -3837,6 +3837,22 @@ Rules and gotchas:
   (`refill:<user>:<period>%`), never the base row alone. The seeded e2e user
   is an ADMIN (unlocked) — billing specs sign in as the free `e2e_free` user
   (`signIn(page, { as: "free" })`).
+- Links: every in-app link is `Link` from `components/ui/link.tsx`, never
+  `next/link` (ESLint refuses it). next/link prefetches every link that comes
+  within 200 px of the screen, about four requests each: 1.89 of 3.12 million
+  production requests in six days, each through the proxy, for about 35,000
+  page views (2026-12-08 → 12-13). Ours prefetches once the reader means it:
+  the mouse really MOVES on it (`isRealMouseMove`; never mouseenter, which a
+  wheel scroll fires on every tile under a resting mouse), keyboard focus,
+  touch. `prefetch="auto"` brings next/link's own
+  behaviour back, for a page's ONE most usual next step: the header's "Create
+  a card" and the owner's "Edit card" on their card page are the two. Never on
+  a link that repeats, in the footer or in a menu. `prefetch="tile"` is for a
+  link to a card in a grid or a list (`card-tile-structure.test.tsx` holds the
+  tiles to it): on a touch device it loads when it comes into view (there the
+  tap itself is the first sign of intent, and Next uses a prefetch only once
+  it has ANSWERED), elsewhere on intent. My Cards' tile body is no link: it
+  takes the same signals from `useLinkIntent`.
 - Browse surfaces: `/gallery` and `/decks` are static (ISR) LANDINGS — search
   box + hub chips on top, curated rows below — that never read
   `searchParams`. Every search/filter/sort/page control lives on the VISIBLE

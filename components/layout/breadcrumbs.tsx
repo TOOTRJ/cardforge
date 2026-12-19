@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ChevronRight } from "lucide-react";
 import { breadcrumbJsonLd, JsonLd, type CrumbItem } from "@/components/seo/json-ld";
 import { cn } from "@/lib/utils";

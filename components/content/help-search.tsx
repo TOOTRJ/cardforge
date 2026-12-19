@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useEffect, useId, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, ListChecks, MessageSquare, Search } from "lucide-react";
 import type { HelpSearchItem } from "@/lib/content/help";
 import { typedForMatching } from "@/lib/validation/typed-forms";

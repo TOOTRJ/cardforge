@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { LegalPageShell } from "@/components/marketing/legal-page-shell";
 import { siteConfig } from "@/lib/site-config";
 

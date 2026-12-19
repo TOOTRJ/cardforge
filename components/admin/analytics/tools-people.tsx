@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AdminLoadError } from "@/components/admin/admin-load-error";
 import { AnalyticsTable, EmptyNote, TablePanel } from "@/components/admin/analytics/charts";

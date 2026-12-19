@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { CompactChipGroup } from "@/components/browse/compact-chip-group";
 import { listFormatHubs } from "@/lib/cards/hubs";
 import { DECK_FORMAT_LABELS } from "@/types/deck";

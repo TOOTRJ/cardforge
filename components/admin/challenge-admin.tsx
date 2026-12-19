@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Hash, Plus, Star, StarOff, TimerOff } from "lucide-react";
 import { toast } from "sonner";
 import { adminErrorToast } from "@/lib/admin/admin-toast";
