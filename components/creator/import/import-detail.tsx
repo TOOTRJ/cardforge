@@ -18,7 +18,9 @@ import {
 } from "@/lib/creator/import-frame-choice";
 import { describeFrame, importFrameColorKey } from "@/lib/creator/frame-resolve";
 import {
+  DUNGEON_ART_NOTE,
   droppedFaceNotice,
+  importTakesArt,
   undrawableSymbolsNotice,
   type ScryfallImportPatch,
 } from "@/lib/scryfall/import-mapper";
@@ -64,7 +66,7 @@ export type NamedResponse = {
  *  without the chooser (owner decision C1): the note names the frame and
  *  the reason. */
 export function frameOverwriteCopy(
-  patch: Pick<ScryfallImportPatch, "frame_match" | "color_identity" | "printed_plain_land_master">,
+  patch: Pick<ScryfallImportPatch, "frame_match" | "color_identity" | "printed_plain_land_master" | "printed_dungeon_tone">,
   choice: ImportFrameChoice | null = null,
   planMode: ImportFramePlan["mode"] = "none",
 ): string | null {
@@ -266,11 +268,23 @@ export function ImportDetail({
           onChange={onFrameChoiceChange}
           colorIdentity={patch.color_identity}
           type={{ cardType: patch.card_type, supertype: patch.supertype, cost: patch.cost }}
-          printing={patch}
+          // (A dungeon whose stone isn't published: painted in the stone it
+          // imports in — the plan's, TODO 4.86 PR 3.)
+          printing={plan.dungeonStone ? { ...patch, printed_dungeon_tone: plan.dungeonStone.landed } : patch}
           disabled={locked || busy}
         />
       ) : null}
 
+      {!importTakesArt(patch) ? (
+        // A dungeon (TODO 4.86 PR 3): its art is its printed map — never
+        // imported under PipGlyph's own.
+        <p className="inline-flex items-start gap-2 rounded-md border border-border/60 bg-elevated/40 p-3 text-xs leading-5 text-muted">
+          <ImageDown className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span data-testid="import-dungeon-art-note">
+            {DUNGEON_ART_NOTE}
+          </span>
+        </p>
+      ) : (
       <label className="inline-flex cursor-pointer items-start gap-2 rounded-md border border-border/60 bg-elevated/40 p-3 text-xs leading-5 text-muted">
         <input
           type="checkbox"
@@ -290,6 +304,7 @@ export function ImportDetail({
           </span>
         </span>
       </label>
+      )}
 
       <p className="inline-flex items-start gap-2 rounded-md border border-border/60 bg-elevated/40 p-3 text-xs leading-5 text-muted">
         <Info

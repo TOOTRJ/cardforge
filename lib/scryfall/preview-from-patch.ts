@@ -101,6 +101,10 @@ export function previewFromImportPatch(
       // …and a two-colour Expedition's plain land master (TODO 4.11), as
       // the import stores it.
       ...(patch.printed_plain_land_master ? { plainLandMaster: true as const } : {}),
+      // …and a dungeon's stone (TODO 4.86 PR 3), as the import stores it.
+      ...(patch.printed_dungeon_tone && patch.printed_dungeon_tone !== "stone" && getFrameProfile(template).dungeon
+        ? { dungeonTone: patch.printed_dungeon_tone }
+        : {}),
       // …and the borderless nickname plate (TODO 6.3a), as every borderless
       // flavour-name printing prints it, where the frame draws it — the
       // switch a new card starts with there (anatomyDefaults).

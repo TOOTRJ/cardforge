@@ -116,6 +116,7 @@ type PatchForRequest = Pick<
   | "frame_template"
   | "color_identity"
   | "printed_plain_land_master"
+  | "printed_dungeon_tone"
   | "printing"
   | "printing_treatment"
   | "printing_detail"
