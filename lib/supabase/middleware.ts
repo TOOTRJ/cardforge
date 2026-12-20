@@ -5,6 +5,7 @@ import type { Database } from "@/types/supabase";
 import { safeRedirectPath } from "@/lib/auth/safe-redirect";
 import { REFERRAL_PARAM, normalizeReferralCode } from "@/lib/referrals/rules";
 import { getSupabaseEnv, isSupabaseConfigured } from "./env";
+import { forgetVerified, rememberVerified, wasVerifiedRecently } from "./verified-sessions";
 
 // /gallery and /decks are the PUBLIC community browses and are not
 // protected. Personal libraries live under /dashboard and are covered by
@@ -65,10 +66,9 @@ export async function updateSession(request: NextRequest) {
   }
 
   // No Supabase auth cookie → anonymous visitor → there is no session to
-  // refresh, so skip the auth.getUser() network round trip (~50–200ms)
-  // that would otherwise tax every page view. Protected pages still get
-  // their login redirect; auth pages need no redirect for a signed-out
-  // viewer. Signed-in users (cookie present) take the full path below.
+  // refresh and nothing to ask Supabase. Protected pages still get their
+  // login redirect; auth pages need no redirect for a signed-out viewer.
+  // Signed-in users (cookie present) take the path below.
   const hasAuthCookie = request.cookies
     .getAll()
     .some((c) => isSupabaseAuthCookieName(c.name));
@@ -78,6 +78,9 @@ export async function updateSession(request: NextRequest) {
   }
 
   let response = NextResponse.next({ request });
+  // How often this request's client wrote cookies (a refreshed token, a
+  // cleared session) — see where a confirmed token is remembered below.
+  let cookieWrites = 0;
 
   const { url, anonKey } = getSupabaseEnv();
   const supabase = createServerClient<Database>(url, anonKey, {
@@ -86,6 +89,7 @@ export async function updateSession(request: NextRequest) {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
+        cookieWrites += 1;
         for (const { name, value } of cookiesToSet) {
           request.cookies.set(name, value);
         }
@@ -97,21 +101,62 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  let user = null;
+  // 1. Read the session the cookie holds. `getSession()` asks Supabase for
+  //    nothing while the access token has more than 90 seconds left, and
+  //    refreshes it once it hasn't — writing the new cookies through setAll,
+  //    which a Server Component can't do (the reason the proxy touches the
+  //    session at all). A session whose refresh Supabase refuses is cleared
+  //    by it. Only the token is read — never `session.user`, which nobody
+  //    has verified. A failure here (Supabase unreachable) is no session.
+  let accessToken: string | null = null;
   try {
-    const result = await supabase.auth.getUser();
-    user = result.data.user;
+    const { data } = await supabase.auth.getSession();
+    accessToken = data.session?.access_token ?? null;
   } catch {
-    user = null;
+    accessToken = null;
   }
 
   const isProtected = isProtectedPath(path);
   const isAuthPage = pathMatches(path, AUTH_REDIRECT_PREFIXES);
 
-  if (!user && isProtected) {
-    // Carry the cookies getUser() set — a dead session's clears — or the
-    // stale cookie outlives the redirect and every protected page pays a
-    // getUser() round trip for it until a public page happens to clear it.
+  // 2. Is the session real? Ask Supabase (`getUser()`: a network call — a
+  //    median 118 ms and a billed call, on EVERY request with a cookie
+  //    until 2026-12) unless it confirmed this exact token in the last five
+  //    minutes (lib/supabase/verified-sessions.ts). `getUser()` also clears
+  //    a session Supabase no longer knows — on every path, public ones too:
+  //    a page that reads through the cookie's client (the owner's private
+  //    card or deck) must stop drawing for a session revoked elsewhere, and
+  //    the database alone would honour its token until it runs out.
+  //
+  //    A sign-in page ALWAYS asks: it redirects a signed-in visitor AWAY,
+  //    and a session revoked a minute ago, remembered as live, would bounce
+  //    between /login and the page that sent it there.
+  let signedIn = false;
+  if (accessToken) {
+    if (!isAuthPage && wasVerifiedRecently(accessToken)) {
+      signedIn = true;
+    } else {
+      const writesBefore = cookieWrites;
+      try {
+        const result = await supabase.auth.getUser();
+        signedIn = Boolean(result.data.user);
+      } catch {
+        signedIn = false;
+      }
+      if (!signedIn) {
+        forgetVerified(accessToken);
+      } else if (cookieWrites === writesBefore) {
+        // Remembered only AFTER the answer, and only when no cookie moved
+        // during the call: `getUser()` reads the session again, and a token
+        // refreshed in between is not the one read above.
+        rememberVerified(accessToken);
+      }
+    }
+  }
+
+  if (!signedIn && isProtected) {
+    // Carry the cookies written above — a dead session's clears — or the
+    // stale cookie outlives the redirect.
     const redirect = loginRedirect(request);
     for (const cookie of response.cookies.getAll()) {
       redirect.cookies.set(cookie);
@@ -119,14 +164,21 @@ export async function updateSession(request: NextRequest) {
     return redirect;
   }
 
-  if (user && isAuthPage) {
+  if (signedIn && isAuthPage) {
     // Already signed in: go where the login link was headed, not always the
     // dashboard (an expired tab re-opening /login?redirectTo=/create).
     const destination = new URL(
       safeRedirectPath(request.nextUrl.searchParams.get("redirectTo")),
       request.nextUrl.origin,
     );
-    return NextResponse.redirect(destination);
+    // Carry the cookies written above: a token refreshed on this very
+    // request would otherwise be dropped, and the browser would follow the
+    // redirect with a refresh token Supabase has already used.
+    const redirect = NextResponse.redirect(destination);
+    for (const cookie of response.cookies.getAll()) {
+      redirect.cookies.set(cookie);
+    }
+    return redirect;
   }
 
   return response;

@@ -3,11 +3,19 @@ import { NextRequest } from "next/server";
 
 // ---------------------------------------------------------------------------
 // updateSession (lib/supabase/middleware.ts) on a DEAD session: the cookie
-// is still in the browser, getUser() finds no user and clears it through
-// setAll. On a protected path the login redirect must carry those clears —
-// it used to build a fresh response and drop them, so the stale cookie
-// outlived every redirect (and proxy.ts's guest rewrite of /create, which
-// copies this response's cookies, passed nothing on).
+// is still in the browser, Supabase finds no user behind it and the client
+// clears it through setAll. On a protected path the login redirect must
+// carry those clears — it used to build a fresh response and drop them, so
+// the stale cookie outlived every redirect (and proxy.ts's guest rewrite of
+// /create, which copies this response's cookies, passed nothing on).
+//
+// A cookie is dead in two ways, and both must end the same: "refused" —
+// what it holds is not a session, or its refresh is refused by Supabase,
+// which getSession() clears with no call — and "revoked" — a session signed
+// out elsewhere whose token has not run out yet, which getSession() still
+// hands over and only getUser() finds gone. (A cookie the client cannot
+// even DECODE is treated as absent and left alone, as it always was:
+// update-session-verification.test.ts.)
 //
 // The same redirect and a friend's referral code (owner 2026-11-11): a link
 // to a page that needs a sign-in (`/dashboard/…?ref=<code>`) buried the code
@@ -17,7 +25,10 @@ import { NextRequest } from "next/server";
 // nothing else of the query outside `redirectTo`.
 // ---------------------------------------------------------------------------
 
-const s = vi.hoisted(() => ({ user: null as null | { id: string } }));
+const s = vi.hoisted(() => ({
+  user: null as null | { id: string },
+  dead: "refused" as "refused" | "revoked",
+}));
 
 vi.mock("@/lib/supabase/env", () => ({
   isSupabaseConfigured: () => true,
@@ -32,22 +43,31 @@ vi.mock("@supabase/ssr", () => ({
         setAll: (cookies: { name: string; value: string; options: Record<string, unknown> }[]) => void;
       };
     },
-  ) => ({
-    auth: {
-      getUser: async () => {
-        if (!s.user) {
-          // What @supabase/ssr does with a session it can't refresh.
-          options.cookies.setAll([
-            { name: "sb-abcdefgh-auth-token", value: "", options: { maxAge: 0, path: "/" } },
-          ]);
-        }
-        return { data: { user: s.user } };
+  ) => {
+    // What @supabase/ssr does with a session that is not one, that it can't
+    // refresh or that Supabase no longer knows.
+    const clear = () =>
+      options.cookies.setAll([
+        { name: "sb-abcdefgh-auth-token", value: "", options: { maxAge: 0, path: "/" } },
+      ]);
+    return {
+      auth: {
+        getSession: async () => {
+          if (s.user || s.dead === "revoked") return { data: { session: { access_token: "token-1" } } };
+          clear();
+          return { data: { session: null } };
+        },
+        getUser: async () => {
+          if (!s.user) clear();
+          return { data: { user: s.user } };
+        },
       },
-    },
-  }),
+    };
+  },
 }));
 
 import { updateSession } from "@/lib/supabase/middleware";
+import { resetVerifiedSessions } from "@/lib/supabase/verified-sessions";
 
 const request = (path: string) =>
   new NextRequest(`http://localhost:3000${path}`, {
@@ -56,10 +76,13 @@ const request = (path: string) =>
 
 beforeEach(() => {
   s.user = null;
+  s.dead = "refused";
+  resetVerifiedSessions();
 });
 
 describe("updateSession with a dead session's cookie", () => {
-  it("redirects a protected path to /login AND clears the dead cookie on that redirect", async () => {
+  it.each(["refused", "revoked"] as const)("redirects a protected path to /login AND clears the dead cookie on that redirect (%s)", async (dead) => {
+    s.dead = dead;
     const response = await updateSession(request("/create"));
     expect(new URL(response.headers.get("location") ?? "").pathname).toBe("/login");
     expect(new URL(response.headers.get("location") ?? "").searchParams.get("redirectTo")).toBe(
