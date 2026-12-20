@@ -122,6 +122,12 @@ describe("the Room printings, imported", () => {
     expect(printingTreatmentOffer(both, dressIn("r", "u"))).toMatchObject({ template: "m15borderlessroom" });
     const half = dressIn("r");
     expect(printingTreatmentOffer(finalizeImportMatch(studio, half), half)).toBeNull();
+    // …and its words name the colour the dress WAITS for, never the first
+    // door's (the independent check of #929: "…in red" with red ticked).
+    expect(finalizeImportMatch(studio, half).frame_match).toMatchObject({ status: "nearest", unverified: true, reason: "not yet verified in blue" });
+    const workshop = mapScryfallToFormPatch(card("dsk-342"));
+    expect(finalizeImportMatch(workshop, dressIn("w")).frame_match?.reason).toBe("not yet verified in blue");
+    expect(finalizeImportMatch(workshop, DRESS_UNVERIFIED).frame_match?.reason).toBe("not yet verified in white and blue");
     // A one-colour Room in its colour alone (DSK #336, blue | blue).
     expect(finalizeImportMatch(mapScryfallToFormPatch(card("dsk-336")), dressIn("u")).frame_match?.status).toBe("exact");
     // The plain printings never name it.

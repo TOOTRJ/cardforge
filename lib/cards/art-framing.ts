@@ -179,7 +179,7 @@ export function planTreatmentSwitch({
 /** Whether a frame can show a finish (TODO 3.23): Etched is hidden on
  *  edge-to-edge treatments until 4.28. */
 export function finishAvailableOn(
-  profile: Pick<FrameProfile, "artSlot">,
+  profile: Pick<FrameProfile, "artSlot" | "orientation">,
   finish: CardFinish | null | undefined,
 ): boolean {
   return !(finish === "etched" && artReachesCardEdge(profile));

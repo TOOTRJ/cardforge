@@ -1734,7 +1734,7 @@ const FULL_ART_WINDOW_MIN_PCT = 85;
  *  hedron, the two textless frames, Nyx) are not art-first: their tiles opt
  *  in by name (FrameProfile.pickerSampleArt, owner 2026-09-27; Anime, the
  *  sixth, is art-first since its full bleed, TODO 4.11 / 4.35 layout v70). */
-export function artFillsCard(profile: Pick<FrameProfile, "artSlot" | "basicSymbol">): boolean {
+export function artFillsCard(profile: Pick<FrameProfile, "artSlot" | "basicSymbol" | "orientation">): boolean {
   if (artReachesCardEdge(profile)) return true;
   const a = profile.artSlot;
   return (
