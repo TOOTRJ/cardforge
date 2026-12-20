@@ -1938,6 +1938,23 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            are the frame's look, so a dungeon tone ticked before v82 is
 //            stale and publishes nothing until it is ticked again.
 //            DUNGEON_PRINT_LAYOUT_VERSION below — the ONE constant.
+//   v83 — the Room's rims across the doors' seam (TODO 4.27, Room PR 2;
+//            owner decision 3): a Room whose two doors paint two DIFFERENT
+//            masters (each door in its own colour, TODO 4.26) fades the three
+//            rims that run across both doors — the type bar's top rim, the
+//            rim between the bar and the band, the rim under the band — from
+//            one door's colour into the other's across the gutter, as print
+//            does (DSK #227 / #230 / #235), where they switched at the seam
+//            (ROOM_RIM_FADE_SLOTS: two pieces per key, `room/rimfade/…`, the
+//            fuse bar's mechanism). Template-scoped to `room`
+//            (V83_ROOM_TEMPLATES) and card-scoped (v83Changed) to the cards
+//            that draw the ramp: every other Room — one colour, or both doors
+//            on one master — bakes byte-identical, and so does every other
+//            template. "sweep", never a badge — a correction of our own
+//            seam against the prints, after the owner's before / after sheet.
+//            VERIFICATION-NEUTRAL: no master, slot or plate moves (the ramp
+//            is two overlays over the masters' own rims).
+//            ROOM_RIM_FADE_LAYOUT_VERSION below — the ONE constant.
 // ---------------------------------------------------------------------------
 
 /** The Lord of the Rings scroll showcase re-sourced from Card Conjurer
@@ -2334,7 +2351,16 @@ export const DUNGEON_PRINT_LAYOUT_VERSION = 82;
 /** v82's template: every card on it. Frozen with v82. */
 export const V82_DUNGEON_TEMPLATES: readonly string[] = ["dungeon"];
 
-export const CARD_LAYOUT_VERSION = DUNGEON_PRINT_LAYOUT_VERSION;
+/** The Room's rims ramped across the doors' seam (TODO 4.27, Room PR 2):
+ *  ITS version lives here alone — CARD_LAYOUT_VERSION, the template and
+ *  card scopes, the rollout and the verification list read this constant —
+ *  so a bump that merges first moves it in one place (this constant and the
+ *  test's `V` move together). Frozen once it ships. */
+export const ROOM_RIM_FADE_LAYOUT_VERSION = 83;
+/** v83's template, card-scoped by v83Changed. Frozen with v83. */
+export const V83_ROOM_TEMPLATES: readonly string[] = ["room"];
+
+export const CARD_LAYOUT_VERSION = ROOM_RIM_FADE_LAYOUT_VERSION;
 
 /** The first layout whose stored bakes are ROUND (v31, TODO 3.26). An older
  *  stamp — or a null one, whose bake may predate it — is a square bake with
@@ -2608,6 +2634,10 @@ const TEMPLATE_SCOPED_VERSIONS: Readonly<Record<number, readonly string[]>> = {
   // every card on `dungeon`. Not verification-neutral: a tone is judged at
   // v82 (the walls and the room text are its look).
   [DUNGEON_PRINT_LAYOUT_VERSION]: V82_DUNGEON_TEMPLATES,
+  // The Room's rims ramped across the doors' seam: `room` — card-scoped
+  // below to a Room whose doors paint two masters (v83Changed).
+  // Verification-neutral (VERIFICATION_NEUTRAL_VERSIONS).
+  [ROOM_RIM_FADE_LAYOUT_VERSION]: V83_ROOM_TEMPLATES,
 };
 
 // v34 — the token frames 4.49 re-measured: EVERY card on them re-bakes (the
@@ -2840,6 +2870,7 @@ export const VERIFICATION_NEUTRAL_VERSIONS: readonly number[] = [
   CASE_SEE_THROUGH_C_LAYOUT_VERSION,
   FUTURE_FOLLOWUPS_LAYOUT_VERSION,
   ITALIC_TEXT_LAYOUT_VERSION,
+  ROOM_RIM_FADE_LAYOUT_VERSION,
 ];
 
 /** TEMPLATE_SCOPED_VERSIONS with VERIFICATION_TEMPLATE_SCOPES laid over it
@@ -3791,6 +3822,31 @@ function v80Changed(card: ScopeCard): boolean {
 }
 
 /**
+ * Whether layout v83 (the Room's rims ramped across the doors' seam) changed
+ * a card's bake, on `room` (the template scope): its two doors paint two
+ * DIFFERENT masters — components/cards/frame-layer.tsx partColorSplitFor's
+ * rule, which the ramp's pieces draw on (AnatomyFacts.partSeam): the switch
+ * on (`frame_style.partColor === true`), the first door's colours
+ * (`frame_style.firstPartColor`, else the card's) and the second's
+ * (`back_face.color_identity`, else the first door's) picking two keys
+ * (pickFrameColorKey — the Room dresses no master by type). Every other
+ * Room bakes byte-identical. A row without what this reads → affected.
+ */
+function v83Changed(card: ScopeCard): boolean {
+  if (card.frame_style === undefined || card.color_identity === undefined || card.back_face === undefined) return true;
+  const style = (card.frame_style ?? {}) as { partColor?: unknown; firstPartColor?: unknown };
+  if (style.partColor !== true) return false;
+  const list = (value: unknown) => (Array.isArray(value) && value.length > 0 && value.every(isColorIdentity) ? value : null);
+  const first = list(style.firstPartColor);
+  const second = list((card.back_face as { color_identity?: unknown } | null)?.color_identity);
+  if (!first && !second) return false;
+  const own = pickFrameColorKey((card.color_identity ?? []).filter(isColorIdentity));
+  const leftKey = first ? pickFrameColorKey(first) : own;
+  const rightKey = second ? pickFrameColorKey(second) : leftKey;
+  return leftKey !== rightKey;
+}
+
+/**
  * Bumps that changed the output of only SOME cards regardless of template,
  * keyed by the version they introduced: the predicate says whether a card's
  * bake actually changed. Cards it returns false for are stamped current by
@@ -3885,6 +3941,9 @@ export const VERSION_SCOPES: Readonly<Record<number, (card: ScopeCard) => boolea
   // (a name or subtypes) — italicTextChanged. Never a rules-area span: the
   // sweep must not draw a stored card's stars italic (migration 0219).
   [ITALIC_TEXT_LAYOUT_VERSION]: italicTextChanged,
+  // v83 — the Room's rims ramped across the doors' seam: on `room` (the
+  // template scope), a Room whose doors paint two masters — v83Changed.
+  [ROOM_RIM_FADE_LAYOUT_VERSION]: v83Changed,
 };
 
 /**
@@ -4015,6 +4074,7 @@ export type RolloutPolicy = "sweep" | "opt-in";
 
 export const VERSION_ROLLOUT: Readonly<Record<number, RolloutPolicy>> = {
   [DUNGEON_PRINT_LAYOUT_VERSION]: "sweep", // the dungeon on its prints (TODO 4.86 PR 4): the entry line on the stone above the map (CLB #20 Undercity), a short room's name and effect on one line (AFR #20 Mad Mage), the walls in print's granite and the keyline band across the gaps — a correction of our own drawing against the prints after the owner's before / after sheet, template-scoped to `dungeon` (an unticked tone saves no card: no public or unlisted dungeon unless a tone was ticked before merge), never a badge
+  [ROOM_RIM_FADE_LAYOUT_VERSION]: "sweep", // the Room's rims ramped across the doors' seam (TODO 4.27, Room PR 2; owner decision 3): a two-colour Room whose doors paint two masters fades its three cross-door rims from one door's colour into the other's as print does (DSK #227 / #230 / #235), where they switched at the seam — a correction of our own seam against the prints after the owner's before / after sheet, template-scoped to `room` and card-scoped (v83Changed: none public or unlisted on production at merge), never a badge
   [ITALIC_TEXT_LAYOUT_VERSION]: "sweep", // italic text (`*…*` spans, owner-approved 2026-12-10): an ADDITION that changes no stored card — migration 0219 flags every stored card whose rules areas or Types words held a span (its stars keep printing as typed). Card-scoped to the display twins alone (italicTextChanged: none stored at merge), so on ANY database — 0219 applied or not yet — the sweep stamps and re-bakes nothing. "sweep", not "opt-in": an opt-in bump badges, and a new opt-in version re-notifies every owner still holding a v22 newer look (render-update-notify keys on latestOptInVersion); never a badge
   [CASE_SEE_THROUGH_C_LAYOUT_VERSION]: "sweep", // the see-through colourless Case MKM #1 prints (4.5e PR 3) where `case/c` was the artifact frame standing in — ticked on production at v78 on the stand-in (that tick publishes nothing now), no public or unlisted Class / Case card at merge: the visual gate records the master swap as a bump; re-bakes a colourless Case only
   [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: "sweep", // the Future Sight frame's follow-ups (TODO 4.15b / 4.15c, #882): the land in one colour (Dryad Arbor's build) where futureland w u b r g drew the plain land, and the lilac see-through frame for a colourless non-artifact on future where c drew the artifact frame — a correction of looks production had ticked by eye on their stand-ins (2026-12-07, v78), card-scoped (v80Changed); no public or unlisted card on either at merge; the owner signs off the before / after (the PR's sheets) — never a badge

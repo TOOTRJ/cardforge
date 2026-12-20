@@ -100,6 +100,8 @@ describe("when the line is drawn", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
       const profile = getFrameProfile(template);
       if (!profile.collector) continue;
+      // The Room's slot is TURNED (Room PR 2): below.
+      if (template === "room") continue;
       const rows = ROWS[template];
       if (rows) {
         expect(profile.collector, template).toBe(rows);
@@ -116,6 +118,33 @@ describe("when the line is drawn", () => {
       // The card draws a stat plate here, so every template agrees.
       expect(collectorLayout(profile, dmu(), display), template).toEqual(reference);
     }
+  });
+});
+
+describe("a turned slot (the Room, TODO 4.27 Room PR 2)", () => {
+  it("lays the line out in the UNTURNED portrait card — M15's slot on the Room's rows — its sizes as fractions of the landscape card's width", () => {
+    const roomProfile = getFrameProfile("room");
+    const slot = roomProfile.collector!;
+    expect(slot.turn).toBe(90);
+    expect(roomProfile.orientation).toBe("landscape");
+    const { turn, ...rows } = slot;
+    expect(turn).toBe(90);
+    // M15's slot but for the two rows (DSK / PDSK / DSC: 4 px above M15's).
+    expect({ ...rows, line1BaselinePct: M15_COLLECTOR.line1BaselinePct, line2BaselinePct: M15_COLLECTOR.line2BaselinePct }).toEqual(M15_COLLECTOR);
+    const turned = collectorLayout(roomProfile, dmu({ plates: { pt: false, loyalty: false, defense: false } }), display)!;
+    const portrait = collectorLayout({ ...m15, collector: rows }, dmu({ plates: { pt: false, loyalty: false, defense: false } }), display)!;
+    expect(turned.turn).toBe(90);
+    expect(portrait.turn).toBeUndefined();
+    // Every place the same (fractions of the unturned 1500 × 2100 card);
+    // every size × 1500 / 2100 (a fraction of the 2100 px landscape width).
+    // (Numbers compared to 12 significant digits: the two products round
+    // their last bit apart.)
+    const round = (value: unknown, scale: number): unknown =>
+      JSON.parse(JSON.stringify(value), (key, v) => (typeof v === "number" ? Number((key === "sizePct" ? v * scale : v).toPrecision(12)) : v));
+    expect(turned.turn).toBe(90);
+    expect(round({ ...turned, turn: undefined }, 1)).toEqual(round(portrait, 1500 / 2100));
+    // A portrait frame never turns its slot.
+    expect(collectorLayout({ ...m15, collector: slot }, dmu(), display)?.turn).toBeUndefined();
   });
 });
 

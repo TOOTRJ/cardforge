@@ -5908,15 +5908,67 @@ the kind — the borrowed-words memory, not a one-liner); (6) `room/m` and
 `room/c` stay unticked (no print); (7) the set symbol keeps the white
 keyline on the dark bar, as the borderless bars do.
 
-**Left for later** (TODO 4.27's Room PR 2): the holofoil stamp — 33 of the
-51 plain printings carry the oval, on the left border over the body's field
-(a landscape stamp notch, shared with split and battle's prints); the
-type bar's and the band's rims ramped from one door's colour to the other's
-over ~80 px as print does (ours switch at the seam); the pips 3–5 px lower
-(print centres them on 128–130, ours 125: the second face carries no
-`costDy`); the borderless "inverted" dress (DSK #334–343); the collector
-line down the left border (4.9d's, for split and battle too); the AI
-designing Rooms; "Room" pre-filled in a new Room's subtypes.
+**Room PR 2a** (TODO 4.27, 2026-12-19): measured first on 55 scans of the
+plain printings (DSK, PDSK, DSC, PLST; turned and resized to 2100 × 1500,
+local only — `design-backup/room/scans/`).
+
+- **The rims ramped across the doors' seam** — a CORRECTION (layout v83,
+  `ROOM_RIM_FADE_LAYOUT_VERSION`, a sweep scoped to `room` and, card by
+  card, to a Room whose two doors paint two DIFFERENT masters:
+  `v83Changed`, partColorSplitFor's rule). Print fades the three rims that
+  run across both doors — the type bar's top rim, the rim between the bar
+  and the band, the rim under the band — from one door's colour into the
+  other's across the gutter (DSK #227 / #230 / #235 and their promos: the
+  second door's share 0 by ≈ 1025 px, ½ at 1088–1094, 1 by ≈ 1165). Ours
+  switched at the seam. Two pieces per key (`room/rimfade/in|out/<key>`,
+  PipGlyph's own: `scripts/build-room-pieces.mjs`, the numbers
+  `ROOM_RIM_FADE` in `scripts/lib/room-2024.mjs`): the masters' own rim
+  pixels — only those every key's master holds opaque and equal to its
+  seam column (the rims run flat across the gutter) — with their alpha × a
+  LINEAR share from 1028 to 1158 px (rms 9.95 levels against print, the
+  hard seam 36.2; smoothstep 9.79, a free per-column fit 8.9 — the straight
+  line is kept). `in` draws the second door's colour over the left door's
+  master, `out` the first door's over the right's — the fuse bar's
+  `partBar` overlays (`ROOM_RIM_FADE_SLOTS`), drawn only where the seam's
+  two keys differ, in both renderers and both finish masks. The faces
+  between the rims are the same pixels on every key and get no piece.
+  Every other Room bakes byte for byte.
+- **The holofoil stamp on the left border** — an ADDITION (opt-in per
+  card, `frame_style.stamp`, "auto" = a rare or mythic, as on M15; no bump,
+  no sweep). 36 of the 51 plain printings print it (Scryfall's
+  `security_stamp`: DSC ×5, DSK ×10, PDSK ×20, PLST ×1): the portrait card's
+  bottom stamp TURNED — the black border risen into the left body's field
+  strip (an arch on rows 657–838, centred on 747.6 px, one circle within
+  0.25 px rms: `lift = √(121.5² − d²) − 81.68`, stopping at the window's
+  rim, 193 px) and the oval UPRIGHT over it (centre (146.0, 751.0), M15's
+  134.1 × 67.2 ellipse turned). The notch is ONE black piece for every
+  master (`roomholostamp/k`, `ROOM_STAMP` → `ROOM_HOLO_STAMP`; the app
+  records the arch as `ROOM_ARCH_LIFT_PX`), the art M15's oval moved a
+  quarter turn, never resampled (`HOLO_STAMP_OVAL_TURNED_ART`,
+  `HoloStampArt.turned`; its rect grows by the LANDSCAPE card's px). Its
+  keep-out is inert: no text of the card comes left of 222 px.
+- **The collector line down the left border** — an ADDITION
+  (`frame_style.collector`, "off" on a new card as everywhere). DSK / PDSK
+  / DSC set both lines and the © line in the left border, the portrait
+  card's bottom border turned, 4 px above M15's rows in the unturned card
+  (line 1 at 1989.5 px, line 2 at 2028; the pen, the brush and the ©
+  slot's end on M15's x): `ROOM_COLLECTOR`, M15's slot with
+  `CollectorSlot.turn: 90`. `collectorLayout` lays it out in the UNTURNED
+  portrait card (its sizes fractions of the landscape card's width) and
+  both renderers set the runs — and the brand mark the © slot holds — in
+  that box and turn it in place (`unturnedCardBox`, the turned © slot's
+  mechanism). With the line on, the mark sits in its © slot as on every
+  slotted frame; without it, where it always was (`LANDSCAPE_COPYRIGHT`,
+  ~5 px off print's © line — left as it is).
+- **The pips** — no change. Print's sit where ours do on both doors (the
+  disc shadow's bottom row 164 px on every scan and on our bake, the discs'
+  centres within ±1 px) — the plan's "3–5 px lower" does not reproduce.
+
+**Left for later** (TODO 4.27's Room PR 2b / 2c): the borderless "inverted"
+dress (DSK #334–343); the AI designing Rooms; "Room" pre-filled in a new
+Room's subtypes (the borrowed-words memory holds supertype words only —
+it needs a subtype twin); the stamp's and the collector line's landscape
+pieces for split and battle.
 
 ### The leveler frame (4.5e)
 

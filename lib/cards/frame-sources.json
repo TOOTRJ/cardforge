@@ -30505,6 +30505,86 @@
       "Gold and colourless print no Room: their masters are the split pack's, built the same way."
     ]
   },
+  "room/rimfade": {
+    "source": "pipglyph",
+    "converter": "scripts/build-room-pieces.mjs",
+    "derivedFrom": "the published room/<key> masters (see \"room\")",
+    "output": "in: 68x254 at 1028,796; out: 62x254 at 1096,796 of the 2100x1500 card (1:1 at HD), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "ramp": "the second door's share rises linearly from 0 at x 1028 to 1 at x 1158 (pixel centres); rimfade/in/<key> = columns 1028..1095, alpha × the share (the SECOND door's colour over the first door's master); rimfade/out/<key> = columns 1096..1157, alpha × (1 − share) (the FIRST door's over the second's)",
+      "rims": "rows 797..810, 890..903, 1038..1048: the pixels whose every key's master is opaque (α ≥ 248) and equal to its own pixel at the seam column (x 1096) in the row — the rims running flat across the gutter (1820 / 1820 / 1400 px); every other pixel clear"
+    },
+    "colors": {
+      "w": [
+        "room/w.png (published, sha256 36b421c1e019)"
+      ],
+      "u": [
+        "room/u.png (published, sha256 3af6dd4e0f0d)"
+      ],
+      "b": [
+        "room/b.png (published, sha256 fbb90ec180cb)"
+      ],
+      "r": [
+        "room/r.png (published, sha256 718adfd3abf4)"
+      ],
+      "g": [
+        "room/g.png (published, sha256 e14a8f417494)"
+      ],
+      "m": [
+        "room/m.png (published, sha256 599651e82626)"
+      ],
+      "c": [
+        "room/c.png (published, sha256 9dc512c1d594)"
+      ]
+    },
+    "sourceFiles": [
+      "room/b.png",
+      "room/c.png",
+      "room/g.png",
+      "room/m.png",
+      "room/r.png",
+      "room/u.png",
+      "room/w.png"
+    ],
+    "notes": [
+      "PipGlyph's own derivation (TODO 4.27, Room PR 2; owner decision 3): a two-colour Room prints the three rims that run across both doors fading from one door's colour into the other's across the gutter; the masters switch at the seam (x 1096), so these pieces lerp the two masters' rims across the ramp, as the fuse bar's fade does (scripts/lib/cc-frames.mjs FUSE_BAR_FADE).",
+      "Measured: DSK #227 / #230 / #235, PDSK #227p / #227s / #230p / #230s: the second door's share 0 by ≈ 1025 px, ½ at 1088–1094, 1 by ≈ 1165 (three rims each). One straight sRGB ramp 1028 → 1158 fits the 21 rims best of the shapes the renderers can draw (rms 9.9 levels; the hard seam 36.2)."
+    ]
+  },
+  "roomholostamp": {
+    "source": "pipglyph",
+    "converter": "scripts/build-room-pieces.mjs",
+    "derivedFrom": "nothing published: the printed arch (scripts/lib/room-2024.mjs ROOM_STAMP), drawn as the black border's rise; checked over the published room masters named below",
+    "output": "40x184 at 154,656 of the 2100x1500 card (1:1 at HD), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "lift": "the black border risen at each row by 4-px samples of ROOM_STAMP.lift (|y - 747.6| = 0, 4, 8, …; linear between) from print's edge 153.3: 39.8 39.8 39.6 39.2 38.8 38.2 37.4 36.6 35.5 34.4 33 31.6 29.9 28.1 26.1 24 21.6 19 16.2 13.1 9.8 6.1 2.1 0; never past column 193 (the window's rim)",
+      "layer": "per pixel, black with alpha = the share of the pixel the risen border covers; clear elsewhere"
+    },
+    "colors": {
+      "k": [
+        "room/w.png (published, sha256 36b421c1e019): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
+        "room/u.png (published, sha256 3af6dd4e0f0d): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
+        "room/b.png (published, sha256 fbb90ec180cb): the border black to column 153 on every row of the piece, the field and its shading under 4838 of its 4914 painted px",
+        "room/r.png (published, sha256 718adfd3abf4): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
+        "room/g.png (published, sha256 e14a8f417494): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
+        "room/m.png (published, sha256 599651e82626): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
+        "room/c.png (published, sha256 9dc512c1d594): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px"
+      ]
+    },
+    "sourceFiles": [
+      "room/b.png",
+      "room/c.png",
+      "room/g.png",
+      "room/m.png",
+      "room/r.png",
+      "room/u.png",
+      "room/w.png"
+    ],
+    "notes": [
+      "PipGlyph's own derivation (TODO 4.27, Room PR 2): the holofoil stamp's notch on the Room — the black border risen into the left body's field strip over the oval, as every stamped Room print draws it (36 of the 51 plain printings: the rares and mythics). The landscape card is the portrait card turned a quarter turn clockwise, so the stamp is on the left border, the oval upright. No CC file and no scan is read by the build.",
+      "The arch is ROOM_STAMP.lift: the mean of 22 stamped plain printings against 15 unstamped ones, measured 2026-12-19 (one circle within 0.25 px rms). The oval (our own art, lib/cards/holo-stamp-art.ts, the portrait oval turned) is drawn by both renderers over the black at ROOM_HOLO_STAMP_OVAL."
+    ]
+  },
   "saga": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

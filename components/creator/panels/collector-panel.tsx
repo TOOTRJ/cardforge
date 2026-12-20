@@ -66,6 +66,14 @@ export function holoStampChipOptions(shape: HoloStampShape): ChipOption<HoloStam
 export const TRIANGLE_STAMP_HELP =
   "The triangle Universes Beyond printed in the bottom border from 2021 to 2025, on every rarity. Auto does the same: matte grey on a common or uncommon, silver on a rare or mythic. Our own neutral triangle, no symbol.";
 
+/** The two rows' help on a frame whose collector line runs down the LEFT
+ *  border (`CollectorSlot.turn`: the Room, TODO 4.27 — the landscape card is
+ *  the portrait card turned, so its "bottom" border is on the left). */
+export const TURNED_COLLECTOR_HELP =
+  "The two lines down the left border: the collector number and rarity letter, the set code, language and artist.";
+export const TURNED_STAMP_HELP =
+  "The silver oval printed on the left border of rares and mythics. Our own neutral oval, no symbol.";
+
 /** The live answer under the chips: what the card draws now on a frame
  *  whose stamp is `shape` (the oval when it isn't said). */
 export function holoStampAnswer(
@@ -149,6 +157,8 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
   // colour's, or the pair's on a two-colour card since the 4.9c follow-up).
   const profile = getFrameProfile(template);
   const shape = (profile.overlays ?? []).find((slot) => slot.anatomy === "holoStamp")?.stamp.shape ?? "oval";
+  // A turned card (the Room) prints both on its LEFT border.
+  const turned = profile.collector?.turn === 90;
   const stampOn = showStamp && holoStampWanted(stamp, { cardType, rarity, shape });
   // The hint while the stored card names no stamp and the form still
   // holds none (a click on the switch or a chip sets a value and hides it).
@@ -165,6 +175,7 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
         anatomy="collector"
         on={on}
         hint={collectorHint}
+        help={turned ? TURNED_COLLECTOR_HELP : undefined}
         onToggle={(next) =>
           setValue("frame_style.collector", next ? collectorStyleForNumber(collectorNumber) : "off", { shouldDirty: true })
         }
@@ -202,7 +213,7 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
           anatomy="stamp"
           on={stampOn}
           hint={stampHint}
-          help={shape === "triangle" ? TRIANGLE_STAMP_HELP : undefined}
+          help={shape === "triangle" ? TRIANGLE_STAMP_HELP : turned ? TURNED_STAMP_HELP : undefined}
           onToggle={(next) => setValue("frame_style.stamp", next ? switchOn : "none", { shouldDirty: true })}
         >
           <div className="flex flex-col gap-2" data-testid="stamp-rule">

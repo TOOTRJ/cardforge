@@ -52,7 +52,10 @@ describe("a digital printing pinned as a reference", () => {
         }
       }
     }
-  });
+    // Every printing × every template × every colour: about 1 s on a laptop,
+    // 2–5 s on a loaded CI shard (it timed out at 5 s twice on #927's) — a
+    // limit with room, never fewer rows.
+  }, 30_000);
 
   it("says it on a back body's row too (the early return for a DFC back)", () => {
     const delver = refCard("6904ea20-e504-47da-95a0-08739fdde260"); // Delver of Secrets, m15dfcback/u

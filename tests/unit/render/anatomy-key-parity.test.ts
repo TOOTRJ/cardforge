@@ -192,8 +192,9 @@ describe("bake path = preview path", () => {
                 // modal bodies' own pieces.)
                 `${stripFolderOf(template)}/strip`
             : slot.anatomy === "partBar"
-              ? // The fuse bar's fade pieces (TODO 4.7's fuse), each side its own folder.
-                `${template}/barfade/${slot.side}`
+              ? // The fuse bar's fade pieces (TODO 4.7's fuse), each side its own
+                // folder — and the Room's rims faded door to door (4.27 Room PR 2).
+                `${template}/${template === "room" ? "rimfade" : "barfade"}/${slot.side}`
             : slot.anatomy === "holoStamp"
               ? // The Zendikar Rising hedron showcase (4.11): the notch split
                 // off its own masters, beside them.
@@ -299,6 +300,9 @@ describe("bake path = preview path", () => {
                                     : template === "class" || template === "case" || template === "classnyx" || template === "casenyx"
                                       ? // …and the Class and Case frames' risen border (4.5e PR 2; their textured looks, PR 3).
                                         "classholostamp"
+                                    : template === "room"
+                                      ? // …and the Room's (4.27 Room PR 2): ONE piece, the left border risen.
+                                        "roomholostamp"
                                       : "m15holostamp"
               : template === "fullart"
                 ? // The Zendikar Rising hedron showcase's crown band (4.11).
@@ -476,7 +480,9 @@ describe("bake path = preview path", () => {
     // extendedartub's slot whole, its 8 bar keys + 10 pairs.
     // …and the extended-art Vehicle's (TODO 4.5f): m15vehicle's slot whole,
     // its 9 bar keys + 10 pairs.
-    expect(notches).toBe(7 + 6 + 10 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10) + (8 + 10) + (9 + 10));
+    // …and the Room's (TODO 4.27 Room PR 2): ONE key (`k`, the left border
+    // risen — the same piece over every master).
+    expect(notches).toBe(1 + 7 + 6 + 10 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10) + (8 + 10) + (9 + 10));
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

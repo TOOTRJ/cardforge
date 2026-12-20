@@ -747,7 +747,10 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "class", "case", "classnyx", "casenyx",
     // …and the transform planeswalker FRONT (TODO 5.13b): m15pw's notch
     // (INR #197 / ECL #61 print it); its backs carry none.
-    "m15pwdfcfront"];
+    "m15pwdfcfront",
+    // …and the Room (TODO 4.27, Room PR 2): the black border risen into the
+    // left body's field strip, the oval upright on the left border.
+    "room"];
 
   it("the stamp's notch on exactly the seven wave-1 entries (4.9c): the M15 family's bordered frames and the walker, never a token, an emblem or a profile that spreads them", () => {
     expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).stamp)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => STAMP_TEMPLATES.includes(t)));

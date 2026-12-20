@@ -156,6 +156,12 @@ export type CollectorLayout = {
   /** The artist as drawn: its text (cut with ONE "…" past its room), its
    *  capital size and whether it was cut; null when the card has none. */
   artist: { text: string; sizePct: number; cut: boolean } | null;
+  /** A TURNED line (CollectorSlot.turn: the Room, TODO 4.27): every
+   *  position above is the UNTURNED box's (x of its width, y of its height —
+   *  lib/cards/copyright-slot.ts copyrightSlotBox), the sizes still
+   *  fractions of the CARD's width; both renderers set the runs and the
+   *  mark in that box and turn it in place. */
+  turn?: 90;
 };
 
 /** What the renderer draws, and what the © slot answers to. */
@@ -317,9 +323,10 @@ type Frame = { w: number; h: number; orientation: CardOrientation };
 
 /** The HD px frame the slot's fractions are turned into (the stored bake's
  *  size; every result is a fraction again, so the frame only sets the
- *  width/height ratio). */
-function frameOf(profile: Pick<FrameProfile, "orientation">): Frame {
-  return profile.orientation === "landscape" ? { w: 2100, h: 1500, orientation: "landscape" } : { w: 1500, h: 2100, orientation: "portrait" };
+ *  width/height ratio). A TURNED slot's frame is the unturned (portrait)
+ *  card's, whatever the card's orientation. */
+function frameOf(profile: Pick<FrameProfile, "orientation">, slot: Pick<CollectorSlot, "turn">): Frame {
+  return profile.orientation === "landscape" && !slot.turn ? { w: 2100, h: 1500, orientation: "landscape" } : { w: 1500, h: 2100, orientation: "portrait" };
 }
 
 /**
@@ -337,7 +344,12 @@ export function collectorLayout(
   const slot = profile.collector;
   const style = collectorDrawn(profile, { collector: card.collector ?? undefined });
   if (!slot || !style) return null;
-  const frame = frameOf(profile);
+  const frame = frameOf(profile, slot);
+  // A turned slot's sizes go out as fractions of the CARD's width (the
+  // landscape card's: the unturned box's width is the card's height), as
+  // the turned © slot's are — the renderers set every font off the card.
+  const turned = slot.turn === 90 && profile.orientation === "landscape";
+  const sizeOut = turned ? 1500 / 2100 : 1;
   const content = collectorContent(card, style);
   const faces = metrics.faces;
   const runs: CollectorRun[] = [];
@@ -374,7 +386,7 @@ export function collectorLayout(
       xPct: xPct(x),
       topPct: yPct(baseline - m.ascent * drawnPx),
       baselinePct: yPct(baseline),
-      sizePct: drawnPx / frame.w,
+      sizePct: (drawnPx / frame.w) * sizeOut,
       lineHeight: m.ascent + m.descent,
       letterSpacingEm,
       widthPct: xPct(widthPx),
@@ -478,7 +490,7 @@ export function collectorLayout(
         rightPct: slot.rightPct,
         baselinePct: yPct(markBaseline),
         topPct: yPct(markBaseline - display.ascent * fontPct * frame.w),
-        sizePct: fontPct,
+        sizePct: fontPct * sizeOut,
         lineHeight: display.ascent + display.descent,
         widthPct: markWidthPct,
       },
@@ -524,7 +536,7 @@ export function collectorLayout(
     // then ONE "…" for what still doesn't fit (the fitTitleBand pattern).
     const capPx = full > 0 ? Math.max(floor, Math.min(base, (room / full) * 1)) : base;
     const artistText = truncateDisplayLine(content.line2.artist, room / capPx, smallCapsWidthEm);
-    artist = { text: artistText, sizePct: capPx / frame.w, cut: artistText !== content.line2.artist };
+    artist = { text: artistText, sizePct: (capPx / frame.w) * sizeOut, cut: artistText !== content.line2.artist };
     let ax = artistX;
     artistText.split(" ").filter(Boolean).forEach((word, i) => {
       if (i > 0) ax += DISPLAY_SPACE_EM * capPx;
@@ -537,5 +549,5 @@ export function collectorLayout(
     });
   }
 
-  return { style, runs, mark, markLine, artist };
+  return { style, runs, mark, markLine, artist, ...(turned ? { turn: 90 as const } : {}) };
 }

@@ -71,6 +71,8 @@ import {
   OMEN_HOLO_STAMP_KEEP_OUT_SHAPE,
   PREPARE_HOLO_STAMP_KEEP_OUT,
   PREPARE_HOLO_STAMP_KEEP_OUT_SHAPE,
+  ROOM_HOLO_STAMP_KEEP_OUT,
+  ROOM_HOLO_STAMP_OVAL,
   SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT,
   SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT_SHAPE,
   SOURCE_MATERIAL_HOLO_STAMP_OVAL,
@@ -1564,6 +1566,14 @@ export type CollectorSlot = {
    *  slot is on line 2 only when the renderer draws a stat plate (a P/T, the
    *  loyalty shield, the defense badge) and on line 1 without one. */
   markLine?: 2;
+  /** The line is TURNED a quarter turn clockwise with a landscape card that
+   *  is the portrait card turned (TODO 4.27: the Room, ROOM_COLLECTOR) —
+   *  down its LEFT border, as the turned © slot (CopyrightSlot.turn). Every
+   *  value above is then the UNTURNED (portrait) card's — x of its width,
+   *  baselines of its height, sizes fractions of its width — and both
+   *  renderers set the line in that box (copyrightSlotBox's) and turn it in
+   *  place (lib/cards/collector-layout.ts). */
+  turn?: 90;
 };
 
 /** A two-line footer's second line (FrameProfile.copyrightSlot): centred
@@ -5970,9 +5980,10 @@ export const AFTERMATH_PART_SEAM: PartColorSeam = { axis: "y", atPct: (1140 / 21
 //     #91): the ink starts 229–233 px across on the left door, 1186–1192 on
 //     the right — the rects from 225 and 1186 (ROOM_DOOR_DX: the doors'
 //     961 px apart, the pack's 958 and the halves' 3 px). The last pip ends
-//     where print's does (1026 / 1987 px: DSK #3, #227). The pips centre on
-//     125 px, print's on 128–130 (split's slot carries no costDy on its
-//     second face: a follow-up).
+//     where print's does (1026 / 1987 px: DSK #3, #227). The pips sit where
+//     print's do on both doors (Room PR 2 measured all 55 scans, 2026-12-19:
+//     the disc shadow's bottom row 164 px on every one and on our bake, the
+//     discs' centres within ±1 px — no costDy on either door).
 //   • The type line — white Beleren at 50 px (ROOM_TYPE_SIZE_PCT), on the
 //     shared bar's face (812–886): print's baseline 872 px, its "E" from
 //     223 px. The set symbol right of it, SMALLER than on DSK's
@@ -6001,8 +6012,11 @@ export const AFTERMATH_PART_SEAM: PartColorSeam = { axis: "y", atPct: (1140 / 21
 // Each door in its own colour (TODO 4.26): the seam runs through the black
 // gutter between the bodies (1080–1112 px; 1096) — across the type bar's and
 // the band's rims, which print ramps from one door's colour to the other's
-// over ~80 px (DSK #227 / #230 / #235): ours switch at the seam (a
-// follow-up).
+// across the gutter (DSK #227 / #230 / #235): ROOM_RIM_FADE_SLOTS (Room PR 2;
+// until layout v83 ours switched at the seam).
+// Room PR 2 (TODO 4.27) adds, opt-in per card on the PROFILES entry: the
+// holofoil stamp on the left border (ROOM_HOLO_STAMP) and the collector line
+// down it (ROOM_COLLECTOR) — the portrait card's bottom border, turned.
 /** How far the right door's slots sit from the left door's, px: the split
  *  pack's halves 958 px apart, the Room's halves moved 6 and 3 px. */
 export const ROOM_DOOR_DX_PX = 961;
@@ -6083,6 +6097,25 @@ const ROOM: FrameProfile = {
  *  crosses the translucent type bar and band, so it is `exact` (no overlap:
  *  an overlapped column there drew a dark line down the bar). */
 export const ROOM_PART_SEAM: PartColorSeam = { axis: "x", atPct: (1096 / 2100) * 100, exact: true };
+/** The rims' ramp across the doors' seam (TODO 4.27, Room PR 2; owner
+ *  decision 3; layout v83): print fades the three rims that run across both
+ *  doors — the type bar's top rim, the rim between the bar and the band and
+ *  the rim under the band — from one door's colour into the other's across
+ *  the gutter (DSK #227 / #230 / #235 and their PDSK turns: the second
+ *  door's share 0 by ≈ 1025 px, ½ at 1088–1094, 1 by ≈ 1165). Each piece is
+ *  one key's master over the rims' flat pixels beside the seam, its alpha a
+ *  linear ramp from 0 at 1028 px to 1 at 1158 (scripts/lib/room-2024.mjs
+ *  ROOM_RIM_FADE, scripts/build-room-pieces.mjs): `in` left of the seam
+ *  (1028–1096) in the SECOND door's colour, `out` right of it (1096–1158) in
+ *  the first's — the fuse bar's mechanism (FUSE_BAR_FADE_SLOTS), drawn only
+ *  where the two doors paint two masters. Rows 796–1050: even px, whole at
+ *  the 1050 bake. */
+const ROOM_RIM_FADE_KEYS = ["w", "u", "b", "r", "g", "m", "c"] as const;
+const roomRimFadeRect = (x0: number, x1: number): Rect => ({ topPct: 796 / 15, leftPct: x0 / 21, widthPct: (x1 - x0) / 21, heightPct: (1050 - 796) / 15 });
+export const ROOM_RIM_FADE_SLOTS: readonly FrameOverlaySlot[] = [
+  { anatomy: "partBar", side: "in", rect: roomRimFadeRect(1028, 1096), assetPathTemplate: "/frames/room/rimfade/in/{key}.png", keys: ROOM_RIM_FADE_KEYS },
+  { anatomy: "partBar", side: "out", rect: roomRimFadeRect(1096, 1158), assetPathTemplate: "/frames/room/rimfade/out/{key}.png", keys: ROOM_RIM_FADE_KEYS },
+];
 
 // ---------------------------------------------------------------------------
 // Showcase set families — per-set "showcase" frame treatments from popular
@@ -8816,6 +8849,30 @@ export const M15_COLLECTOR: CollectorSlot = {
  *     45 on 1986–1988; line 2 at 2024–2033, 35 of 45 on 2024–2026 (the
  *     outliers are the 2016 run's cards printed ~5 px low) — 6.5 px above.
  */
+/**
+ * The collector line on the ROOM (TODO 4.27, Room PR 2; with split / battle
+ * 4.9d's): the landscape card is the portrait card turned a quarter turn
+ * clockwise, and print sets the collector block down its LEFT border — the
+ * portrait card's bottom border, turned (`turn`): line 1 (the rarity and
+ * number) and the © line on one column, line 2 (set, language, the brush and
+ * the artist) nearer the edge. M15's slot in the unturned card — the pen x,
+ * the brush column, the © slot's end, the sizes (the 2023 prints start the
+ * lines 98–100 px down, the brush at 288, the © line ends 1396) — on the
+ * Room's own rows: measured on the 51 plain printings (2026-12-19), each
+ * against its own left border, the baseline of the flat-bottomed capitals
+ * and digits sits 43.5 px (line 1) and 82.1 px (line 2) left of the border's
+ * edge (154 px on our masters): x 110.5 and 71.9, i.e. 2100 − 110.5 =
+ * 1989.5 and 2028.1 px in the unturned card — 4 px above M15's 1993.5 /
+ * 2032 (the Room's border is thicker), 38.6 px apart as M15's. The © slot
+ * is line 1's, as print's legal line is (no plate on a Room).
+ */
+export const ROOM_COLLECTOR: CollectorSlot = {
+  ...M15_COLLECTOR,
+  turn: 90,
+  line1BaselinePct: (1989.5 / 2100) * 100,
+  line2BaselinePct: (2028 / 2100) * 100,
+};
+
 export const EXPEDITION_ZNR_COLLECTOR: CollectorSlot = {
   ...M15_COLLECTOR,
   line1BaselinePct: (1995.5 / 2100) * 100,
@@ -8997,6 +9054,31 @@ export const CLASS_HOLO_STAMP: FrameOverlaySlot = {
     ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"].map((key) => [key, "k"]),
   ),
   stamp: { shape: "oval", oval: CLASS_HOLO_STAMP_OVAL, keepOut: CLASS_HOLO_STAMP_KEEP_OUT },
+};
+
+/**
+ * The holofoil stamp's notch on the ROOM (TODO 4.27, Room PR 2: an addition
+ * each card opts into, `frame_style.stamp`): 33 of the 51 plain printings —
+ * the rares and mythics — stamp the portrait card's bottom border, which the
+ * landscape Room turns onto its LEFT border. As on the Class, print does not
+ * arch a pinline: the black border RISES into the left body's field strip
+ * (154–193 px, between the border and the window's rim) over the upright
+ * oval. PipGlyph's own piece (scripts/build-room-pieces.mjs, the arch in
+ * scripts/lib/room-2024.mjs ROOM_STAMP): black, its alpha each pixel's share
+ * of the risen border, 40 × 184 px at 154, 656, 1:1 at HD — ONE piece over
+ * every master (`k`). The oval is M15's turned (ROOM_HOLO_STAMP_OVAL, its
+ * art HOLO_STAMP_OVAL_TURNED_ART); the keep-out is inert (the doors' text
+ * starts at 222 px). Set on the room entry only.
+ */
+export const ROOM_HOLO_STAMP: FrameOverlaySlot = {
+  anatomy: "holoStamp",
+  // ROOM_STAMP.box in scripts/lib/room-2024.mjs (a unit test holds them
+  // together).
+  rect: { leftPct: (154 / 2100) * 100, topPct: (656 / 1500) * 100, widthPct: (40 / 2100) * 100, heightPct: (184 / 1500) * 100 },
+  assetPathTemplate: "/frames/roomholostamp/{key}.png",
+  keys: ["k"],
+  keyMap: Object.fromEntries(["w", "u", "b", "r", "g", "m", "c"].map((key) => [key, "k"])),
+  stamp: { shape: "oval", oval: ROOM_HOLO_STAMP_OVAL, keepOut: ROOM_HOLO_STAMP_KEEP_OUT, turned: true },
 };
 
 /**
@@ -11979,8 +12061,12 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   fuse: { ...FUSE, partColorSeam: SPLIT_PART_SEAM, overlays: FUSE_BAR_FADE_SLOTS },
   aftermath: { ...AFTERMATH, partColorSeam: AFTERMATH_PART_SEAM },
   // The Room (TODO 4.27): its own derivation of the split masters, each
-  // door in its own colour past the gutter's seam.
-  room: { ...ROOM, partColorSeam: ROOM_PART_SEAM },
+  // door in its own colour past the gutter's seam, the rims fading from one
+  // door's colour into the other's across it (ROOM_RIM_FADE_SLOTS, layout
+  // v83). Room PR 2's additions (opt-in per card): the holofoil stamp's
+  // notch on the left border (ROOM_HOLO_STAMP) and the collector line down
+  // it (ROOM_COLLECTOR: M15's, turned).
+  room: { ...ROOM, partColorSeam: ROOM_PART_SEAM, collector: ROOM_COLLECTOR, overlays: [...ROOM_RIM_FADE_SLOTS, ROOM_HOLO_STAMP] },
   dungeon: DUNGEON_PROFILE,
   // The Class and Case frames (TODO 4.5e): the collector line on M15's rows
   // (every BLB / BLC / MKM / TMT print sets it there: line 1 ink 1965–1988,

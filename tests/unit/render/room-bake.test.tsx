@@ -22,7 +22,11 @@ import { haveBucketMasters, serveBucketMasters, type ServedBucketMasters } from 
 // ROOM_BAKE_SAVE_DIR keeps the PNGs (local use only).
 // ---------------------------------------------------------------------------
 
-const KEYS = ["w", "u", "b", "r", "g", "m", "c"].map((k) => `room/${k}.png`);
+const KEYS = [
+  ...["w", "u", "b", "r", "g", "m", "c"].map((k) => `room/${k}.png`),
+  // A two-colour Room's rims, ramped across the seam (layout v83).
+  ...["in", "out"].flatMap((side) => ["w", "u", "b", "r", "g", "m", "c"].map((k) => `room/rimfade/${side}/${k}.png`)),
+];
 const SAVE_DIR = process.env.ROOM_BAKE_SAVE_DIR ?? null;
 const haveMasters = haveBucketMasters(KEYS);
 let served: ServedBucketMasters | null = null;
@@ -218,7 +222,9 @@ describe.skipIf(!haveMasters)("the Room frame, baked", () => {
     expect(room.secondFace?.sharedType).toBe(true);
     expect(room.secondFace?.artSlot).toBeUndefined();
     expect(room.reminderBand?.text).toBe(ROOM_REMINDER_TEXT);
-    // The bakes above read the two doors' masters from the bucket.
-    expect(new Set(served?.fetched)).toEqual(new Set(["room/u.png", "room/w.png"]));
+    // The bakes above read the two doors' masters from the bucket — and the
+    // two-colour Rooms' rim ramp (layout v83): the right door's colour
+    // fading in, the left door's fading out.
+    expect(new Set(served?.fetched)).toEqual(new Set(["room/u.png", "room/w.png", "room/rimfade/in/u.png", "room/rimfade/out/w.png"]));
   });
 });

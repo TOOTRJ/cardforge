@@ -3923,6 +3923,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.5e PR 3: their textured looks (the same piece over the starfield
   // foot).
   "classnyx", "casenyx",
+  // TODO 4.27 Room PR 2: the Room's (the black border risen into the left
+  // body's field strip, the oval upright — one piece for every master).
+  "room",
 ];
 
 /** The templates with BOTH the notch and pair masters — the pair notch's

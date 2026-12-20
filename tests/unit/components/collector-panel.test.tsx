@@ -6,6 +6,8 @@ import {
   CollectorSwitches,
   FOIL_FINISH_STAR_NOTE,
   NO_COLLECTOR_SLOT_NOTE,
+  TURNED_COLLECTOR_HELP,
+  TURNED_STAMP_HELP,
   collectorStyleExamples,
   holoStampAnswer,
 } from "@/components/creator/panels/collector-panel";
@@ -257,6 +259,16 @@ describe("the holofoil stamp (TODO 4.9c)", () => {
     render(<Harness frameStyle={{ template: "m15", ...NEW_CARD_ANATOMY }} rarity="common" />);
     expect(stampSwitch()?.getAttribute("aria-checked")).toBe("false");
     expect(screen.getByTestId("stamp-answer").textContent).toBe("Common → no stamp");
+  });
+
+  it("on a Room (a turned card) both rows say the LEFT border; an M15 card's say the bottom", () => {
+    render(<Harness frameStyle={{ template: "room", ...NEW_CARD_ANATOMY, collector: "2023" }} rarity="rare" cardType="enchantment" />);
+    expect(document.getElementById("anatomy-collector-help")?.textContent).toBe(TURNED_COLLECTOR_HELP);
+    expect(document.getElementById("anatomy-stamp-help")?.textContent).toBe(TURNED_STAMP_HELP);
+    cleanup();
+    render(<Harness frameStyle={{ template: "m15", ...NEW_CARD_ANATOMY, collector: "2023" }} rarity="rare" />);
+    expect(document.getElementById("anatomy-collector-help")?.textContent).toMatch(/in the bottom border/);
+    expect(document.getElementById("anatomy-stamp-help")?.textContent).toMatch(/in the bottom border/);
   });
 
   it("the live answer reads the rarity and the type", () => {
