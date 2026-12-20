@@ -648,6 +648,13 @@ describe("full-art and textless families (TODO 1.19)", () => {
         expect(match.onceVerified, key).toBe("futuretextless");
         continue;
       }
+      // …and the borderless Rooms, which name the Room's borderless dress
+      // once verified, landing on the Room frame (TODO 4.27 Room PR 2b;
+      // tests/unit/scryfall/room-imports.test.ts).
+      if (match.signature === "borderless/room") {
+        expect(match.onceVerified, key).toBe("m15borderlessroom");
+        continue;
+      }
       expect(match.signature, key).toBe("textless/old-frame");
     }
   });

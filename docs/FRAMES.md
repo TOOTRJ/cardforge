@@ -5964,11 +5964,72 @@ local only — `design-backup/room/scans/`).
   disc shadow's bottom row 164 px on every scan and on our bake, the discs'
   centres within ±1 px) — the plan's "3–5 px lower" does not reproduce.
 
-**Left for later** (TODO 4.27's Room PR 2b / 2c): the borderless "inverted"
-dress (DSK #334–343); the AI designing Rooms; "Room" pre-filled in a new
-Room's subtypes (the borrowed-words memory holds supertype words only —
-it needs a subtype twin); the stamp's and the collector line's landscape
-pieces for split and battle.
+**Room PR 2b** (TODO 4.27, 2026-12-20): the borderless dress,
+`m15borderlessroom` ("Borderless Room") — an ADDITION: a Variations pick
+for the Room kind only (`TEMPLATE_SKIN_VARIANTS.room`, `isLayoutSkin`:
+never a default, a landing or a stand-in), opt-in per card, no bump, no
+sweep, no badge; every stored Room bakes byte for byte (the `room` profile
+and masters are untouched — `profiles-base.json` gains the one entry).
+Measured first on the ten printings Scryfall has, DSK #334–343 (every one
+borderless, `inverted`, the oval stamp; four rares, six mythics; doors w|w
+×2, u|u ×2, b|b ×2, r|r, g|g, w|u, r|u), turned and resized to 2100 × 1500
+against the published `room` and `m15borderless` masters (local only,
+never in git or a bucket):
+
+- **The left border stays.** Black to 152 px on every row (its edge soft
+  over 153–156; ours to 153, room's alpha at the cut corners) — the
+  collector block, the stamp and the © line on it, as on the plain Room:
+  Room PR 2a's `ROOM_COLLECTOR` and `roomholostamp/k` REUSED unchanged
+  (print's arch reaches 182–187 / 188–191 / 190–194 / 190–192 / 180–182 px
+  on rows 700 / 720 / 747 / 770 / 800; the piece 184 / 190 / 193 / 191 /
+  181). Everything else — the rest of the border, the door bodies' fields,
+  the gutter — is the ART, from that strip to the top, right and bottom
+  edges (`ROOM_BORDERLESS_ART_RECT`, 152.5 px on).
+- **Each door's name on the borderless frame's floating pill**:
+  m15borderless's own title bar (its rows + 31), its curved ends fitted to
+  the Room's bars (±1 px) and its straight middle one column repeated — at
+  the plain Room's place (the name rects unchanged; print's name ink
+  225–230 px against the slot's 225).
+- **The type bar, the band, the rims and the boxes where the plain Room has
+  them** — room/<key>'s own pixels inside the outer rims (a flood from the
+  card's edges, its barrier the rim colour on r, g and u), outlined in black
+  (3 px and a ½ px soft edge; print's 191–193 / 190 half on the left —
+  ours 190–193 — and 795–797 over the bar, ours 794–796 and room's soft
+  797). The boxes' paper is m15borderless's translucent box (black α 0.5,
+  print × 0.48–0.52) with its bevels, read edge for edge. The ramp pieces'
+  pixels are room's byte for byte, so `room/rimfade/*` is reused.
+- **Ink**: the names and the doors' text white (print's median 255);
+  the type line and the reminder keep the Room's #f2f2f0 (252 / 240, the
+  plain Room's own). The slots are the Room's (print's rules ink from
+  223–226 px, the Room's 222–224).
+- Masters: PipGlyph's own derivation (`scripts/build-room-borderless-frames.mjs`,
+  the numbers `scripts/lib/room-borderless-2024.mjs`), read from the
+  PUBLISHED room / m15borderless masters, sha-checked; no scan pixel, no
+  Card Conjurer file; bucket only. `c`'s pills' rim is toned from
+  m15borderless's grey (192,191,188) onto room/c's (246,247,245). Keys w u
+  b r g m c, as room's (gold and colourless print no borderless Room).
+- **An edge-to-edge LANDSCAPE frame** for the first time:
+  `artReachesCardEdge` reads a landscape card as a portrait card turned —
+  the art reaches its LEFT or RIGHT edge in a window wider than tall (split,
+  fuse, battle and the plain Room reach no side, unchanged). The edge
+  contract: the left edge border, the others art but where they meet the
+  strip (7.4 %).
+- **Imports** (1.18): `borderless/room` names the dress once it is verified
+  in each door's colour (`onceVerified` + `exactOnceVerified`; a layout
+  skin drawn in each part's colour, judged as the sketch aftermath's) and
+  lands on the Room frame — Scryfall's art_crop of the ten is the plain
+  Room's 808 × 280 window — the creator offering "Use Borderless Room"
+  (`printingTreatmentOffer`); until then the Room frame, nearest, "not
+  yet verified". Short of the Room frame itself, main's answer
+  (`borderless/layout`, the enchantment on M15) as before.
+- Not done: the plain Room masters' light hairline at column 149, rows
+  72–1270 on every key (a possible correction of `room`, out of scope; the
+  borderless strip is pure black there).
+
+**Left for later** (TODO 4.27's Room PR 2c): the AI designing Rooms; "Room"
+pre-filled in a new Room's subtypes (the borrowed-words memory holds
+supertype words only — it needs a subtype twin); the stamp's and the
+collector line's landscape pieces for split and battle.
 
 ### The leveler frame (4.5e)
 

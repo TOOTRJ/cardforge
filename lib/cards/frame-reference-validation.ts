@@ -91,7 +91,7 @@ const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${
  *  frame (`exactOnTemplate`): a Fuse split or the sketch Road // Ruin on the
  *  plain aftermath frame is that frame's nearest, never its part's colour.
  *  Pinned by tests/unit/cards/part-colour-references.test.ts. */
-export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["split", "fuse", "aftermath", "room", "mh2sketchaftermath"]);
+export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["split", "fuse", "aftermath", "room", "m15borderlessroom", "mh2sketchaftermath"]);
 
 /** What the registry's static match says of a printing ON `template`: the
  *  match itself where it names the template, or what it becomes there once

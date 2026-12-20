@@ -749,8 +749,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     // (INR #197 / ECL #61 print it); its backs carry none.
     "m15pwdfcfront",
     // …and the Room (TODO 4.27, Room PR 2): the black border risen into the
-    // left body's field strip, the oval upright on the left border.
-    "room"];
+    // left body's field strip, the oval upright on the left border — and
+    // its borderless dress (Room PR 2b): the same piece on the same border.
+    "room", "m15borderlessroom"];
 
   it("the stamp's notch on exactly the seven wave-1 entries (4.9c): the M15 family's bordered frames and the walker, never a token, an emblem or a profile that spreads them", () => {
     expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).stamp)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => STAMP_TEMPLATES.includes(t)));
@@ -775,7 +776,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // …and each part in its own colour (TODO 4.26) on split, aftermath
       // and the Prepare frame (…and the Omen page and the Room's doors, TODO 4.27).
       // (…and the Modern Horizons 2 sketch aftermath, TODO 4.67 follow-up.)
-      const part = template === "split" || template === "fuse" || template === "aftermath" || template === "mh2sketchaftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" || template === "omen" || template === "room" ? { partColor: true as const } : {};
+      const part = template === "split" || template === "fuse" || template === "aftermath" || template === "mh2sketchaftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" || template === "omen" || template === "room" || template === "m15borderlessroom" ? { partColor: true as const } : {};
       // …and the borderless nickname plate (TODO 6.3a) on the three
       // borderless entries that declare it (and 6.3c's four).
       const plate = NICKNAME_PLATE_TEMPLATES.includes(template) ? { nicknamePlate: true as const } : {};

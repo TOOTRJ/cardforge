@@ -37,6 +37,9 @@ describe("Card Conjurer frame profiles", () => {
     // split's slots 32 px up with the name bar, no lift (print centres the
     // discs on 128–130 px, ours 125: the second face's lift is a follow-up).
     room: undefined,
+    // …and its borderless dress (Room PR 2b): the Room's slots, its pills
+    // on the Room's name-bar rows.
+    m15borderlessroom: undefined,
     // The 1997 frame (TODO 4.10a): the title band is centred on the prints'
     // own disc row (137 px), so the cost needs no lift.
     retro: undefined,

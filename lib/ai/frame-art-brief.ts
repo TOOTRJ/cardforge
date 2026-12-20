@@ -163,7 +163,9 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   // under the darkened type bar and reminder band.
   {
     brief: "ONE wide interior scene across both doors: two rooms of the same building side by side, the left door's room on the left and the right door's on the right, a wall or doorway between them; keep the subjects in the upper two thirds — the bottom runs under the type bar.",
-    templates: ["room"],
+    // …and its borderless dress (Room PR 2b): the same picture, the art
+    // running on under the boxes.
+    templates: ["room", "m15borderlessroom"],
   },
   {
     brief: "Show the creature itself, mid-adventure — the spell on its page is told in words, not in the picture.",

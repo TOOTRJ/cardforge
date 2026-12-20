@@ -411,6 +411,17 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // The Room (TODO 4.27): the split masters' own black border, whole (its
   // build moves the halves inside it).
   room: ALL_BORDER,
+  // …and its borderless dress (Room PR 2b; PipGlyph's own masters, measured
+  // on all seven): the left edge is the prints' black strip (x 0–153, the
+  // collector line's and the stamp's border — the turned card's foot), every
+  // other edge α 0 but where it meets that strip (7.3 % along the top and
+  // bottom edges): the type bar, boxes and pills never reach an edge.
+  m15borderlessroom: {
+    top: { kind: "art", except: [[0, 7.4]] },
+    right: { kind: "art" },
+    bottom: { kind: "art", except: [[0, 7.4]] },
+    left: BORDER,
+  },
   // The dungeon (TODO 4.86, CC's dungeon pack toned onto print): the black
   // border all round (its masters' bottom curve is inside it).
   dungeon: ALL_BORDER,

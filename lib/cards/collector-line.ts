@@ -268,6 +268,9 @@ export const COLLECTOR_TEMPLATES = [
   // turned — 4 px above M15's rows in the unturned card (ROOM_COLLECTOR,
   // the slot TURNED).
   "room",
+  // …and its borderless dress (Room PR 2b): DSK #334–343 the same way, on
+  // the same left border.
+  "m15borderlessroom",
 ] as const;
 
 export type CollectorLetter = "T" | "E" | "L" | "C" | "U" | "R" | "M";

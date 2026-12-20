@@ -327,6 +327,11 @@ const PICKS: readonly Pick[] = [
   // line 1's column.
   { from: "room/u/room-short@stamp", why: "room: the stamp's notch on the left border, the oval turned upright over it" },
   { from: "room/g/room-long@collector", why: "room: the collector line and the © slot's mark turned down the left border" },
+  // Room PR 2b: its borderless dress — the art to the edges right of the
+  // left border, the names and doors' text in white on the dark pills and
+  // boxes, the seam past the gutter on the dress's own masters.
+  { from: "m15borderlessroom/u/room-short", why: "borderless room: art edge to edge right of the left border, white names and doors' text on the dark pills and boxes" },
+  { from: "m15borderlessroom/r/room-short@part-u", why: "borderless room: the right door blue past the gutter's seam, the rims ramped red → blue" },
   // The leveler frame (TODO 4.5e): three FIXED bands' text on their own
   // rects, each arrow's "LEVEL" and range, the levels' P/Ts on the master's
   // plates (the base P/T in the profile's own slot).

@@ -42,6 +42,9 @@ const ART_FIRST: FrameTemplate[] = [
   "m15borderlessdfcback",
   "m15borderlessmdfcfront",
   "m15borderlessmdfcback",
+  // The Room's borderless dress (TODO 4.27 Room PR 2b): the first landscape
+  // frame with art to the edges, so art-first by rule.
+  "m15borderlessroom",
   // The Bloomburrow anime (TODO 4.11 / 4.35, layout v70): full bleed as
   // printed, so art-first by rule (it opted in by name before).
   "bloomanime",
@@ -91,6 +94,8 @@ const SAMPLED: FrameTemplate[] = [
   "m15borderlessdfcback",
   "m15borderlessmdfcfront",
   "m15borderlessmdfcback",
+  // The Room's borderless dress (TODO 4.27 Room PR 2b): art-first by rule.
+  "m15borderlessroom",
   "bloomanime",
   "tarkirghostfire",
   "fullart",
@@ -263,7 +268,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   bars with the bronze field, no sample).
     // + the dungeon (TODO 4.86: its map's window holds the floor, not a
     //   picture — no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(146);
+    // + the Room's borderless dress (TODO 4.27 Room PR 2b: art-first, the
+    //   sample drawn).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(147);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

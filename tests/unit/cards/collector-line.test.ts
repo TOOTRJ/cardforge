@@ -185,6 +185,8 @@ describe("the switch values", () => {
       "mh2sketchpw",
       // The Room (TODO 4.27, Room PR 2): its own rows, the slot turned.
       "room",
+      // …and its borderless dress (Room PR 2b): the same slot.
+      "m15borderlessroom",
     ]);
   });
 });

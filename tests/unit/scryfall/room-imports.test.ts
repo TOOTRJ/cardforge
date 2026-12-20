@@ -1,6 +1,11 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import fixture from "./fixtures/room-printings.json";
-import { frameMatchFromScryfall, kindFromScryfall, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
+import { allFixturePrintings } from "./fixture-printings";
+import { FRAME_SIGNATURE_RULES } from "@/lib/scryfall/frame-signatures";
+import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
+import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
+import { frameMatchFromScryfall, kindFromScryfall, mapScryfallToFormPatch, printingTreatmentOffer } from "@/lib/scryfall/import-mapper";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
 import { scryfallRemixMechanics } from "@/lib/ai/remix-mechanics";
 import { ROOM_REMINDER_TEXT, roomDoorText } from "@/lib/cards/room";
@@ -16,8 +21,11 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 //     the `layout` gap);
 //   • the 53 plain printings (DSK, PDSK, DSC, PLST and the two Alchemy
 //     YDSK cards) land EXACT on `room` once it is verified in the colour;
-//     the 10 borderless "inverted" ones nearest on it (no borderless Room
-//     dress: 4.38);
+//     the 10 borderless "inverted" ones nearest on it until the Room's
+//     borderless dress (`m15borderlessroom`, Room PR 2b) is verified in the
+//     first door's colour — then the match names the dress, exact, and the
+//     import still LANDS on `room` (1.18: Scryfall's art_crop is the plain
+//     Room's window), the dress offered;
 //   • on the frame, each door's text loses the unlock reminder Scryfall
 //     repeats under it — the frame prints it once, in its band;
 //   • a two-colour Room is both doors' colour (M2, as split's), its first
@@ -69,11 +77,57 @@ describe("the Room printings, imported", () => {
     }
     expect(table).toEqual({
       "exact room layout/2015 -": 53,
-      "nearest room borderless/layout 4.38": 10,
+      "nearest room borderless/room 4.27": 10,
     });
     expect(KEYS.filter((k) => card(k).border_color === "borderless").sort()).toEqual(
       ["dsk-334", "dsk-335", "dsk-336", "dsk-337", "dsk-338", "dsk-339", "dsk-340", "dsk-341", "dsk-342", "dsk-343"],
     );
+  });
+
+  it("names the borderless dress once it is verified in the first door's colour, landing on the Room frame (1.18)", () => {
+    const BORDERLESS = KEYS.filter((k) => card(k).border_color === "borderless");
+    const DRESS_UNVERIFIED = new Set([...ALL_VERIFIED].filter((k) => !k.startsWith("m15borderlessroom/")));
+    for (const key of BORDERLESS) {
+      const patch = mapScryfallToFormPatch(card(key));
+      expect(frameMatchFromScryfall(card(key)).onceVerified, key).toBe("m15borderlessroom");
+      // Verified: exact on the dress, landing on the Room frame (the kind's
+      // own: the patch names no other), the dress offered.
+      const landed = finalizeImportMatch(patch, ALL_VERIFIED);
+      expect(landed.kind, key).toBe("room");
+      expect(landed.frame_template, key).toBeUndefined();
+      expect(landed.frame_match, key).toMatchObject({ status: "exact", template: "m15borderlessroom", landOn: "room", signature: "borderless/room" });
+      expect(printingTreatmentOffer(landed, ALL_VERIFIED), key).toMatchObject({ template: "m15borderlessroom", actionLabel: "Use Borderless Room" });
+      // Not yet: nearest on the Room frame, "not yet verified", no offer.
+      const waiting = finalizeImportMatch(patch, DRESS_UNVERIFIED);
+      expect(waiting.kind, key).toBe("room");
+      expect(waiting.frame_match, key).toMatchObject({ status: "nearest", template: "room", signature: "borderless/room" });
+      expect(waiting.frame_match?.reason, key).toMatch(/^not yet verified in /);
+      expect(printingTreatmentOffer(waiting, DRESS_UNVERIFIED), key).toBeNull();
+    }
+    // A two-colour Room is judged in BOTH doors' colours there (a layout's
+    // skin drawn in each part's colour, as the sketch aftermath's): DSK #343
+    // Roaring Furnace // Steaming Sauna is red | blue. (The dress's gold
+    // and colourless stay unticked, as the Room's: no print.)
+    const dressIn = (...keys: string[]) =>
+      new Set([...DRESS_UNVERIFIED, ...keys.map((k) => `m15borderlessroom/${k}`)]);
+    const studio = mapScryfallToFormPatch(card("dsk-343"));
+    expect(finalizeImportMatch(studio, dressIn("w", "u", "b", "g")).frame_match?.status).toBe("nearest");
+    expect(finalizeImportMatch(studio, dressIn("w", "b", "r", "g")).frame_match?.status).toBe("nearest");
+    const both = finalizeImportMatch(studio, dressIn("r", "u"));
+    expect(both.frame_match).toMatchObject({ status: "exact", template: "m15borderlessroom", landOn: "room" });
+    // …the look on: each door in its own colour, the first door red.
+    expect(both.printed_part_color).toBeUndefined();
+    expect(both.printed_first_part_color).toEqual(["red"]);
+    // …offered only then: one door's colour ticked is no offer.
+    expect(printingTreatmentOffer(both, dressIn("r", "u"))).toMatchObject({ template: "m15borderlessroom" });
+    const half = dressIn("r");
+    expect(printingTreatmentOffer(finalizeImportMatch(studio, half), half)).toBeNull();
+    // A one-colour Room in its colour alone (DSK #336, blue | blue).
+    expect(finalizeImportMatch(mapScryfallToFormPatch(card("dsk-336")), dressIn("u")).frame_match?.status).toBe("exact");
+    // The plain printings never name it.
+    for (const key of KEYS.filter((k) => card(k).border_color !== "borderless")) {
+      expect(frameMatchFromScryfall(card(key)).onceVerified, key).toBeUndefined();
+    }
   });
 
   it("drops the reminder from both doors on the frame — the band prints it", () => {
@@ -175,6 +229,12 @@ describe("the AI deck remix of a Room (TODO 4.27)", () => {
     expect(office.back_face?.color_identity).toEqual(["blue"]);
   });
 
+  it("lands a borderless Room on the Room frame, never the dress (1.18)", () => {
+    for (const key of KEYS.filter((k) => card(k).border_color === "borderless")) {
+      expect(remix(key, ALL_VERIFIED).frame_template, key).toBe("room");
+    }
+  });
+
   it("short of the frame: main's remix, Oracle's text as it is", () => {
     const m = remix("dsk-43", ROOM_UNVERIFIED);
     expect(m.frame_template).toBe("m15");
@@ -192,4 +252,79 @@ describe("roomDoorText", () => {
     expect(roomDoorText("Draw a card.")).toBe("Draw a card.");
     expect(roomDoorText(null)).toBeNull();
   });
+});
+
+// ---------------------------------------------------------------------------
+// The Room's borderless dress (Room PR 2b) is an ADDITION: its rule
+// (`borderless/room`) moves a borderless Room's MATCH — the frame it names,
+// once verified — and never its landing. Taken out of the registry, every
+// fixture printing (some 5,800) lands exactly as with it on every list of
+// verified combos: the creator's import (its whole patch but the match), the
+// AI deck remix, Bulk Customize and Re-art.
+// ---------------------------------------------------------------------------
+
+/** JSON with its keys sorted: the same outcome however its object was built. */
+function canonical(value: unknown): string {
+  return (
+    JSON.stringify(value, (_key, v: unknown) =>
+      v && typeof v === "object" && !Array.isArray(v)
+        ? Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+        : v,
+    ) ?? "null"
+  );
+}
+const hash = (value: unknown) => createHash("sha256").update(canonical(value)).digest("hex").slice(0, 16);
+const REART_CHOICES: typeof DEFAULT_BULK_CHOICES = { ...DEFAULT_BULK_CHOICES, art: "ai", visibility: "private" };
+
+/** A printing's landing on one list — everything but the registry's match. */
+function landingHash(printing: ScryfallCard, verified: ReadonlySet<string>): string {
+  const finalized = finalizeImportMatch(mapScryfallToFormPatch(printing), verified);
+  const bulkInput = { patch: finalized, fallbackTitle: printing.name, scryfallSet: printing.set, verifiedKeys: verified };
+  const { frame_match: match, ...patch } = finalized as typeof finalized & { frame_match?: Record<string, unknown> };
+  return hash({
+    import: patch,
+    landing: match ? (match.landOn ?? match.template ?? null) : null,
+    remix: scryfallRemixMechanics(mapScryfallToFormPatch(printing, { oracleRules: true }), printing.name, verified),
+    bulk: planCustomizedCard({ ...bulkInput, choices: { ...DEFAULT_BULK_CHOICES, setSymbol: "printing" }, removeWatermark: true }),
+    reart: planCustomizedCard({ ...bulkInput, choices: REART_CHOICES, removeWatermark: false }),
+  });
+}
+
+describe("the borderless Room's rule moves the match, never the landing (Room PR 2b)", () => {
+  it("without it, every fixture printing lands the same on every list", () => {
+    const printings = allFixturePrintings();
+    expect(printings.size).toBeGreaterThan(4000);
+    const STATES: Record<string, ReadonlySet<string>> = {
+      none: new Set(),
+      // The Room frame verified, its borderless dress not (yet).
+      room: new Set([...ALL_VERIFIED].filter((k) => !k.startsWith("m15borderlessroom/"))),
+      // Neither (ROOM_UNVERIFIED: every key but the Room frame's own).
+      "no room": ROOM_UNVERIFIED,
+      all: ALL_VERIFIED,
+    };
+    const outcomes = () =>
+      new Map([...printings].map(([key, printing]) => [key, Object.fromEntries(Object.entries(STATES).map(([state, verified]) => [state, landingHash(printing, verified)]))]));
+    const withRule = outcomes();
+    const rules = FRAME_SIGNATURE_RULES as unknown as { key: string }[];
+    const at = rules.findIndex((rule) => rule.key === "borderless/room");
+    expect(at).toBeGreaterThanOrEqual(0);
+    const [removed] = rules.splice(at, 1);
+    let without = new Map<string, Record<string, string>>();
+    try {
+      without = outcomes();
+    } finally {
+      rules.splice(at, 0, removed!);
+    }
+    expect(FRAME_SIGNATURE_RULES.some((rule) => rule.key === "borderless/room")).toBe(true);
+    const changed: string[] = [];
+    let taken = 0;
+    for (const [key, printing] of printings) {
+      if (frameMatchFromScryfall(printing).signature === "borderless/room") taken += 1;
+      for (const state of Object.keys(STATES)) if (withRule.get(key)![state] !== without.get(key)![state]) changed.push(`${key} (${state})`);
+    }
+    expect(changed).toEqual([]);
+    // room-printings.json's ten, signature-printings.json's DSK #334 and the
+    // dress's eight references.
+    expect(taken).toBe(19);
+  }, 1_800_000);
 });

@@ -154,6 +154,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // window and the translucent bar and band under it; the right door has
   // none of its own.
   room: { front: [1818, 830] },
+  // …and its borderless dress (Room PR 2b): from the left border to the
+  // other three edges.
+  m15borderlessroom: { front: [1948, 1500] },
   dungeon: { front: [1284, 1524] },
   // The Class and Case frames (TODO 4.5e): the saga's window mirrored.
   class: { front: [636, 1526] },

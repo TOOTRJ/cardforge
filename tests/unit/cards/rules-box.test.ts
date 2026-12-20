@@ -80,7 +80,8 @@ describe("the main box on every template", () => {
     // rects lie INSIDE the paper, where the prints start their lines.
     // (…and the Room, TODO 4.27: split's boxes, moved onto its own prints.)
     // (…and the split frame's fuse dress, TODO 4.7's fuse: split's boxes, shorter.)
-    const LANDSCAPE = ["split", "fuse", "battle", "room"];
+    // (…and the Room's borderless dress, Room PR 2b: the Room's boxes.)
+    const LANDSCAPE = ["split", "fuse", "battle", "room", "m15borderlessroom"];
     // The source-material frame (TODO 4.36): its rect is the prints' text
     // column grown by the outline's room (16 / 12 HD px) — the stroke round
     // the first and last letters stays inside the box.
@@ -98,6 +99,11 @@ describe("the main box on every template", () => {
     // from 222 px, 16 px inside the paper).
     expect(getFrameProfile("room").rules.padPx).toEqual({ left: 0, right: 0, top: 0, bottom: 0 });
     expect(getFrameProfile("room").secondFace!.rules.padPx).toEqual({ left: 0, right: 0, top: 0, bottom: 0 });
+    // …and its borderless dress's (Room PR 2b: DSK #334–343 start their
+    // lines on the Room's column, 223–226 px).
+    // (Only the ink differs: white on the dark boxes.)
+    expect({ ...getFrameProfile("m15borderlessroom").rules, colorHex: null }).toEqual({ ...getFrameProfile("room").rules, colorHex: null });
+    expect({ ...getFrameProfile("m15borderlessroom").secondFace!.rules, colorHex: null }).toEqual({ ...getFrameProfile("room").secondFace!.rules, colorHex: null });
     // Battle: CC's box from 272 px, the prints' lines from 272–275: 1 px.
     expect(getFrameProfile("battle").rules.padPx).toEqual({ x: 1, y: 0 });
     // TODO 4.49 (b): the 2014–19 text-box token prints set their rules from

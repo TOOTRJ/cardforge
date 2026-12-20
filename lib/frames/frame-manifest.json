@@ -19252,6 +19252,104 @@
       "width": 1500,
       "height": 2100
     },
+    "m15borderlessroom/b.png": {
+      "hash": "b662271998b6",
+      "sha256": "b662271998b621ac8e43f4257345abdc89d5fabd7fac195713ea360dada0d97c",
+      "bytes": 52937,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/b.webp": {
+      "hash": "277659199bf7",
+      "sha256": "277659199bf7125b6a7b14291ce1d025312265f7df94e42ada7c7009b902b4f8",
+      "bytes": 18822,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/c.png": {
+      "hash": "f41b490069c5",
+      "sha256": "f41b490069c5828201a0f50ba3da8d296d2354cc4b57ac94cc42384bfce61ccd",
+      "bytes": 47831,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/c.webp": {
+      "hash": "9280fa0379ff",
+      "sha256": "9280fa0379ffcac3c07877d80c3185a5ddb5c2f2a45cb053b7ffd85122c6d9ec",
+      "bytes": 21990,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/g.png": {
+      "hash": "c136792cc500",
+      "sha256": "c136792cc500607206844a06e581fbfb4353fc0f96996a56c92afaac3f4ec874",
+      "bytes": 48227,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/g.webp": {
+      "hash": "e8c2fe6603a5",
+      "sha256": "e8c2fe6603a54819fc3f47845b87d90e85864a6e9c38940d39c72fb2e04c5f3e",
+      "bytes": 23688,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/m.png": {
+      "hash": "def8e2c7b916",
+      "sha256": "def8e2c7b916a1a788b83d3aa542f0b8c5be77500ff81eb2aadd1a000b0c9877",
+      "bytes": 52037,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/m.webp": {
+      "hash": "4f3e8a01a0c8",
+      "sha256": "4f3e8a01a0c821f5d21c8748420996a672555d2d9c0c84a06ae599543c6131d5",
+      "bytes": 26084,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/r.png": {
+      "hash": "8157dbd92f29",
+      "sha256": "8157dbd92f29f0e8639d233e946508c4222e7c6cd338e2b3203dda448cf247ed",
+      "bytes": 52730,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/r.webp": {
+      "hash": "6486f4689615",
+      "sha256": "6486f46896156cb17bab87ddfe57ab3c1e05954f517618d2f2f0d127db58e35c",
+      "bytes": 24782,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/u.png": {
+      "hash": "ac84d47370d6",
+      "sha256": "ac84d47370d6e585f7272f2a7060d283397dfbb9b9a8e487cbe779922c99fe66",
+      "bytes": 46342,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/u.webp": {
+      "hash": "cd254067a7b4",
+      "sha256": "cd254067a7b4e5c0fcffa47d3e25c80d9a70a1450917a1bfcafba57ff4a84ff2",
+      "bytes": 24614,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/w.png": {
+      "hash": "0d959fceba34",
+      "sha256": "0d959fceba347d50228e467a8c8d47154c2682afaa8558d94ea09e516e997adc",
+      "bytes": 45062,
+      "width": 2100,
+      "height": 1500
+    },
+    "m15borderlessroom/w.webp": {
+      "hash": "ec8ed8e26785",
+      "sha256": "ec8ed8e26785347d692c2c9cbe48cd7c532a853b81b68cb8187292d8d9dad38c",
+      "bytes": 22956,
+      "width": 2100,
+      "height": 1500
+    },
     "m15borderlessstation/b-legendary.png": {
       "hash": "7f62db44ba48",
       "sha256": "7f62db44ba48d70e388a2ff2d644da7b70adf491282fe5f552242eeed2c0d867",

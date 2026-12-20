@@ -275,6 +275,14 @@ const isExtendedVehiclePrinting = (card: ScryfallCard) => frameMatchFromScryfall
  *  tests/unit/scryfall/dungeon-imports.test.ts instead. */
 const isDungeonPrinting = (card: ScryfallCard) => kindFromScryfall(card) === "dungeon";
 
+/** A BORDERLESS Room printing (TODO 4.27 Room PR 2b): its own rule
+ *  (`borderless/room`) names the Room's borderless dress once verified — its
+ *  MATCH moves on every list (main: `borderless/layout`, 4.38), its landing
+ *  never (the Room frame, 1.18, or main's short of it). Held by
+ *  tests/unit/scryfall/room-imports.test.ts instead: with the rule taken out
+ *  every fixture printing lands as with it, on every list. */
+const isBorderlessRoomPrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).signature === "borderless/room";
+
 /** A fuse printing's outcome as origin/main made it, on this tree (TODO
  *  4.7's fuse, its AI PR — owner Q14 (a): a printing's remix lands where its
  *  import lands; main read the verified combos WITHOUT the fuse dress on
@@ -345,6 +353,8 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const extendedVehicleMoves: string[] = [];
     /** Dungeon printings (isDungeonPrinting). */
     const dungeonMoves: string[] = [];
+    /** Borderless Room printings (isBorderlessRoomPrinting). */
+    const borderlessRoomMoves: string[] = [];
     /** Gold 1993-frame printings whose item asBefore430cGold put back. */
     const gold1993: string[] = [];
     /** Flavour-name printings whose nickname gap asBefore63c put back. */
@@ -371,6 +381,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         else if (isUbExtendedVehiclePrinting(card)) ubExtendedVehicleMoves.push(key);
         else if (isExtendedVehiclePrinting(card)) extendedVehicleMoves.push(key);
         else if (isDungeonPrinting(card)) dungeonMoves.push(key);
+        else if (isBorderlessRoomPrinting(card)) borderlessRoomMoves.push(key);
         else moved.push(key);
       }
       const keys = listKeysIn(outcome);
@@ -463,6 +474,11 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // the dungeon frame's 8 references in reference-printings.json and
     // Undercity's two in dft-printings.json — every one's outcome moved.)
     expect(dungeonMoves.length).toBe(19);
+    // (Every fixture copy of a borderless Room printing: room-printings
+    // .json's ten, DSK #334–343, signature-printings.json's DSK #334 and the
+    // dress's eight references in reference-printings.json — every one's
+    // match moved, its landing nowhere.)
+    expect(borderlessRoomMoves.length).toBe(19);
     // (The fixtures' one gold 1993-frame printing, whose item moved to
     // 4.30c — asBefore430cGold puts main's back — and nothing else of it.)
     expect(gold1993).toEqual(["tests/unit/scryfall/fixtures/gold-border-printings.json#ptc-bl1sb"]);

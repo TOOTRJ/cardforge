@@ -1514,6 +1514,10 @@ const BORDERED_EQUIVALENT: Partial<Record<FrameTemplate, FrameTemplate>> = {
   // printings lands where the borderless frame's would, by kind
   // (EDGE_FRAME_LANDINGS).
   sourcematerial: "m15",
+  // The Room's borderless dress (TODO 4.27, Room PR 2b): the Room frame —
+  // Scryfall's art_crop of a Room is the plain Room's window (808 × 280 on
+  // the borderless ten as on the plain ones), never the dress's.
+  m15borderlessroom: "room",
 };
 
 /** An edge-to-edge frame named once verified that stands in for SEVERAL
@@ -3380,6 +3384,29 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     },
     ["etched", "nickname", "crown", "nyx", "two-colour", "two-colour-hybrid", "short-box", "dark-type-and-box", "dark-type-bar", "shadow-box", "light-box"],
   ),
+  // The borderless Rooms (TODO 4.27, Room PR 2b; DSK #334–343, every one
+  // `inverted`, Scryfall 2026-12-02 — no other borderless Room exists):
+  // until the Room's borderless dress is verified in each door's colour
+  // (finalizeImportMatch: a layout skin drawn in each part's colour), the
+  // Room frame, nearest; once it is, this rule names the dress
+  // (`onceVerified`) and is exact (`exactOnceVerified`) — the import still
+  // LANDS on the Room frame (1.18: Scryfall's art_crop is the plain Room's
+  // window, 808 × 280) and the creator offers the dress. Main's record of a
+  // Room short of the frame (`roomBeforeFrame`, kind enchantment) is
+  // `borderless/layout`'s, below, as before.
+  {
+    key: "borderless/room",
+    exactLabel: "Borderless Room",
+    match: { borders: ["borderless"], kinds: ["room"] },
+    outcome: {
+      status: "nearest",
+      template: "room",
+      onceVerified: "m15borderlessroom",
+      exactOnceVerified: true,
+      reason: "PipGlyph's borderless Room isn't verified in this colour yet",
+      blockedBy: "4.27",
+    },
+  },
   {
     key: "borderless/layout",
     exactLabel: "Borderless layout card",

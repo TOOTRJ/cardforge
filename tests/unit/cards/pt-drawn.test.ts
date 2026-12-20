@@ -59,6 +59,8 @@ const NO_PT_SLOT: FrameTemplate[] = [
   "aftermath",
   // The Room (TODO 4.27): an enchantment's two doors — no slot.
   "room",
+  // …and its borderless dress (Room PR 2b).
+  "m15borderlessroom",
   // The dungeon (TODO 4.86): no P/T, cost or type line (CR 309).
   "dungeon",
   // The Class and Case frames (TODO 4.5e): enchantments — no slot.
@@ -92,8 +94,10 @@ const INLINE_SECOND_FACE: Partial<Record<FrameTemplate, boolean>> = {
   aftermath: false,
   // …and its Modern Horizons 2 sketch look (TODO 4.67 follow-up).
   mh2sketchaftermath: false,
-  // The Room's right door (TODO 4.27): no slot.
+  // The Room's right door (TODO 4.27): no slot — on its borderless dress
+  // too (Room PR 2b).
   room: false,
+  m15borderlessroom: false,
 };
 
 describe("the front face, every template", () => {

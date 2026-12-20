@@ -36,7 +36,7 @@ describe("the collector slot", () => {
     // MUL #1 / #60 / #131 / #190 set both lines.)
     // (…and the D&D Sourcebook's, TODO 4.11 wave 2: its run's rows, 4 px
     // below M15's; and the MKM dossier's, its run's rows 4–5 px above.)
-    const own: Record<string, unknown> = { expeditionland: EXPEDITION_ZNR_COLLECTOR, expeditionlandbfz: EXPEDITION_BFZ_COLLECTOR, tarkirdragon: EXPEDITION_ZNR_COLLECTOR, dndsourcebook: DNDSOURCEBOOK_COLLECTOR, dossier: DOSSIER_COLLECTOR, enchantingtales: ENCHANTINGTALES_COLLECTOR, stainedglass: STAINEDGLASS_COLLECTOR, tardis: TARDIS_COLLECTOR, ravnicacity: RAVNICACITY_COLLECTOR, breakingnews: BREAKING_NEWS_COLLECTOR, doublefeature: DOUBLEFEATURE_COLLECTOR, doublefeatureland: DOUBLEFEATURE_COLLECTOR, room: ROOM_COLLECTOR };
+    const own: Record<string, unknown> = { expeditionland: EXPEDITION_ZNR_COLLECTOR, expeditionlandbfz: EXPEDITION_BFZ_COLLECTOR, tarkirdragon: EXPEDITION_ZNR_COLLECTOR, dndsourcebook: DNDSOURCEBOOK_COLLECTOR, dossier: DOSSIER_COLLECTOR, enchantingtales: ENCHANTINGTALES_COLLECTOR, stainedglass: STAINEDGLASS_COLLECTOR, tardis: TARDIS_COLLECTOR, ravnicacity: RAVNICACITY_COLLECTOR, breakingnews: BREAKING_NEWS_COLLECTOR, doublefeature: DOUBLEFEATURE_COLLECTOR, doublefeatureland: DOUBLEFEATURE_COLLECTOR, room: ROOM_COLLECTOR, m15borderlessroom: ROOM_COLLECTOR };
     // below M15's.)
     // (…and the Enchanting Tales', TODO 4.11 wave 2: its run's rows, 3–4 px
     // above M15's.)
@@ -118,8 +118,10 @@ describe("the collector slot", () => {
       line2BaselinePct: M15_COLLECTOR.line2BaselinePct - (4 / 2100) * 100,
     });
     // The Room (TODO 4.27, Room PR 2): M15's slot TURNED down the left
-    // border, on its own rows — 4 px above M15's in the unturned card.
-    expect(source.match(/collector: ROOM_COLLECTOR/g)).toHaveLength(1);
+    // border, on its own rows — 4 px above M15's in the unturned card (its
+    // borderless dress, Room PR 2b, the same slot: DSK #334–343's rows).
+    expect(source.match(/collector: ROOM_COLLECTOR/g)).toHaveLength(2);
+    expect(getFrameProfile("m15borderlessroom").collector).toBe(ROOM_COLLECTOR);
     expect(getFrameProfile("room").collector).toEqual({
       ...M15_COLLECTOR,
       turn: 90,
@@ -127,7 +129,7 @@ describe("the collector slot", () => {
       line2BaselinePct: (2028 / 2100) * 100,
     });
     // No other slot is turned.
-    for (const t of FRAME_TEMPLATE_VALUES) expect(getFrameProfile(t).collector?.turn, t).toBe(t === "room" ? 90 : undefined);
+    for (const t of FRAME_TEMPLATE_VALUES) expect(getFrameProfile(t).collector?.turn, t).toBe(t === "room" || t === "m15borderlessroom" ? 90 : undefined);
     expect(getFrameProfile("expeditionland").collector).toEqual({
       ...M15_COLLECTOR,
       line1BaselinePct: (1995.5 / 2100) * 100,

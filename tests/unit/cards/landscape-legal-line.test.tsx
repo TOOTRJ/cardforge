@@ -35,8 +35,9 @@ afterEach(cleanup);
 
 const W = 2100;
 const H = 1500;
-// (…and the Room, TODO 4.27: the landscape pair's turned slot and credit.)
-const LANDSCAPE = ["split", "fuse", "battle", "room"] as const;
+// (…and the Room, TODO 4.27: the landscape pair's turned slot and credit —
+// its borderless dress too, Room PR 2b: the same black left border.)
+const LANDSCAPE = ["split", "fuse", "battle", "room", "m15borderlessroom"] as const;
 const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
 
 /** A turned slot's frame point (x % of the unturned box's width, y % of its

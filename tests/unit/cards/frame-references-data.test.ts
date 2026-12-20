@@ -226,6 +226,9 @@ const DOCUMENTED_NULLS = new Set([
   // two-colour Room is two one-colour doors). The two masters exist so no
   // colour resolves to a missing master.
   "room/m", "room/c",
+  // …and its borderless dress (Room PR 2b): the ten borderless Rooms are
+  // one colour per door, none gold or colourless.
+  "m15borderlessroom/m", "m15borderlessroom/c",
   // The leveler frame (TODO 4.5e): no leveler was printed on the 2015 frame
   // in black, red, gold or colourless (black and red only on the 2003
   // frame, ROE 2010 — another design). The four masters are Card

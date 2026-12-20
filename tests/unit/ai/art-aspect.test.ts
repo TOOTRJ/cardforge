@@ -137,6 +137,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // The Room (TODO 4.27): ONE picture across both doors, under the window
   // and the translucent type bar and band — 1818 × 830 px.
   room: ["1520x688", "21:9", 2.1904],
+  // …and its borderless dress (Room PR 2b): the art to three edges.
+  m15borderlessroom: ["1168x896", "4:3", 1.2983],
   dungeon: ["928x1104", "3:4", 0.8425],
   // The Class and Case frames (TODO 4.5e): the saga's window mirrored.
   class: ["656x1584", "9:21", 0.417],

@@ -94,7 +94,9 @@ const isMoved = (template: string) => (MOVED as readonly string[]).includes(temp
 // …and the Modern Horizons 2 sketch aftermath and saga (TODO 4.67 follow-
 // ups), the aftermath and saga frames' Variations skins.
 // …and the split frame's fuse dress (TODO 4.7's fuse), its Variations skin.
-const ADDED_SINCE: readonly FrameTemplate[] = ["m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "saganyx", "mh2sketchaftermath", "mh2sketchsaga", "fuse"];
+// …and the Room's borderless dress (TODO 4.27 Room PR 2b), its Variations
+// skin (tests/unit/creator/room-kind.test.ts, tests/unit/scryfall/room-imports.test.ts).
+const ADDED_SINCE: readonly FrameTemplate[] = ["m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "saganyx", "mh2sketchaftermath", "mh2sketchsaga", "fuse", "m15borderlessroom"];
 const isAdded = (template: string) => (ADDED_SINCE as readonly string[]).includes(template);
 const TEMPLATES = FRAME_TEMPLATE_VALUES.filter((t) => !isAdded(t));
 /** Extended art's LAND dress (TODO 4.7, owner Round 63, 2026-10-14), made

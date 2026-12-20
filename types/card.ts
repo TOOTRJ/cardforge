@@ -693,6 +693,15 @@ export const FRAME_TEMPLATE_VALUES = [
   // PipGlyph's own derivation of the split masters
   // (scripts/build-room-frames.mjs). An addition: no stored card changes.
   "room",
+  // …and its borderless dress (TODO 4.27, Room PR 2b; DSK #334–343, every
+  // one "inverted"): the art from the left border to the other three edges,
+  // each door's name on the borderless frame's floating bar, the type bar,
+  // band and boxes outlined in black, the boxes the borderless frame's
+  // translucent dark box — PipGlyph's own derivation of the published room
+  // and m15borderless masters (scripts/build-room-borderless-frames.mjs).
+  // The Room kind's Variations pick (TEMPLATE_SKIN_VARIANTS.room), never a
+  // default. An addition: no stored card changes.
+  "m15borderlessroom",
   // The DUNGEON (TODO 4.86, AFR 2021 / CLB 2022): the whole card a map — a
   // tinted stone surround, a dark title pill, rooms between drawn walls
   // with doorways and ▽ arrows, laid out from the rules text
@@ -1063,6 +1072,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   fuse: "Fuse",
   aftermath: "Aftermath",
   room: "Room",
+  m15borderlessroom: "Borderless Room",
   dungeon: "Dungeon",
   class: "Class",
   case: "Case",
@@ -1306,6 +1316,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   fuse: "m15",
   aftermath: "m15",
   room: "m15",
+  m15borderlessroom: "borderless",
   dungeon: "m15",
   class: "m15",
   case: "m15",
@@ -1601,6 +1612,9 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
   // The split frame's fuse dress (TODO 4.7's fuse): the Split kind's one
   // variation.
   split: ["fuse"],
+  // The Room's borderless dress (TODO 4.27, Room PR 2b): the Room kind's
+  // one variation, a pick.
+  room: ["m15borderlessroom"],
   // The text-box variations (TODO 4.49 (b)); the artifact ones are dressed
   // by the Artifact type word (lib/creator/card-kinds.ts TYPE_WORD_DRESSES).
   // The full-art token design (TODO 4.48) and its heights, variations of the
