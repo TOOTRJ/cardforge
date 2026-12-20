@@ -114,11 +114,15 @@ describe("what the page passes the database", () => {
     // The crown on the borderless frame shipped with 4.6f.
     expect(pairs).toContain("borderless/standard+crown|m15borderless");
     // …and the nickname plate on the borderless spell frames with 6.3a: a
-    // row logged on the bordered landing (1.18) is answered — but not the
-    // walkers' (6.3c).
+    // row logged on the bordered landing (1.18) is answered — and the
+    // walkers' and the double-faced fronts' with 6.3c.
     expect(pairs).toContain("borderless/standard+nickname|m15");
     expect(pairs).toContain("borderless/land+nickname|m15land");
-    expect(pairs.some((pair) => pair.startsWith("borderless/planeswalker+nickname|"))).toBe(false);
+    expect(pairs).toContain("borderless/planeswalker+nickname|m15pw");
+    expect(pairs).toContain("borderless/planeswalker+nickname|m15borderlesspw");
+    expect(pairs).toContain("borderless/planeswalker+nickname|m15borderlesspwtall");
+    expect(pairs).toContain("borderless/dfc+nickname|m15borderlessdfcfront");
+    expect(pairs).toContain("borderless/dfc+nickname|m15borderlessmdfcfront");
   });
 });
 

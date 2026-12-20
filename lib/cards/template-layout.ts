@@ -84,7 +84,7 @@ import { LEVELER } from "@/lib/cards/leveler";
 import { DFC_ICON_PRINT_GLYPH_KEYS, DFC_ICON_PRINT_KEYS } from "@/lib/cards/dfc-icons";
 import { MUTATE } from "@/lib/cards/mutate";
 import { PROTOTYPE } from "@/lib/cards/prototype";
-import type { NicknameSlot } from "@/lib/cards/nickname";
+import { WALKER_NICKNAME_PILL, type NicknameSlot } from "@/lib/cards/nickname";
 import type { CostArcSlot, TypeIconSlot } from "@/lib/cards/future-frame";
 import { RETIRED_FRAME_TEMPLATES, type FrameTemplate } from "@/types/card";
 import {
@@ -11175,13 +11175,18 @@ const NICKNAME_LAND_SLOT: NicknameSlot = { keyMap: { c: "l" } };
  *  hung from the floating title pill, in the pill's colours (the artifact
  *  frame's colourless master is its silver `a`, the land's its grey `l`,
  *  whose pairs ramp over 585 → 915 px), opt-in per card
- *  (`frame_style.nicknamePlate`). On the three entries below only — the
- *  borderless walkers' pill and the double-faced bodies' icon well are
- *  other pills (a follow-up), and the textless and station dresses print
- *  no flavour name. */
+ *  (`frame_style.nicknamePlate`). On the three borderless entries, and
+ *  since TODO 6.3c on the walkers (their pill 26 px higher,
+ *  WALKER_NICKNAME_PILL; the colourless walker's rim is the silver `a`)
+ *  and the double-faced FRONTS (6.3a's pill and plate under the icon well;
+ *  their colourless masters are the silver `a`) — never a back (a back's
+ *  own nickname is 6.3b) — and the textless and station dresses print no
+ *  flavour name. */
 const NICKNAME_BORDERLESS_SLOT: NicknameSlot = { floating: {} };
 const NICKNAME_BORDERLESS_ARTIFACT_SLOT: NicknameSlot = { keyMap: { c: "a" }, floating: {} };
 const NICKNAME_BORDERLESS_LAND_SLOT: NicknameSlot = { keyMap: { c: "l" }, floating: { ramp: [585, 915] } };
+const NICKNAME_BORDERLESS_WALKER_SLOT: NicknameSlot = { keyMap: { c: "a" }, floating: { pill: WALKER_NICKNAME_PILL } };
+const NICKNAME_BORDERLESS_DFC_FRONT_SLOT: NicknameSlot = { keyMap: { c: "a" }, floating: {} };
 
 const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // Colourless M15 is CC's see-through "Eldrazi" frame: art under the frame
@@ -11725,8 +11730,11 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // lines in the black bottom bar where the bordered walker prints them,
   // the © slot always on line 2 beside the loyalty shield the master draws
   // (M15PW_COLLECTOR). Additions, opt-in per card.
-  m15borderlesspw: { ...M15BORDERLESSPW, overlays: [M15BORDERLESSPW_HOLO_STAMP], collector: M15PW_COLLECTOR },
-  m15borderlesspwtall: { ...M15BORDERLESSPWTALL, overlays: [M15BORDERLESSPW_HOLO_STAMP], collector: M15PW_COLLECTOR },
+  //
+  // The nickname plate (TODO 6.3c): 6.3a's plate under the walkers' higher
+  // pill (NICKNAME_BORDERLESS_WALKER_SLOT), opt-in per card.
+  m15borderlesspw: { ...M15BORDERLESSPW, overlays: [M15BORDERLESSPW_HOLO_STAMP], collector: M15PW_COLLECTOR, nickname: NICKNAME_BORDERLESS_WALKER_SLOT },
+  m15borderlesspwtall: { ...M15BORDERLESSPWTALL, overlays: [M15BORDERLESSPW_HOLO_STAMP], collector: M15PW_COLLECTOR, nickname: NICKNAME_BORDERLESS_WALKER_SLOT },
   // The transform bodies (TODO 5.1a): each declares its `dfc` on its own
   // profile; the collector line (4.9b) on the entries here, like every
   // other — both faces print the card's one line (D8). The legendary crown
@@ -11825,9 +11833,18 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   },
   // The borderless double-faced bodies (TODO 5.7): m15borderless's crowned
   // twins and split pairs, grafted (scripts/lib/dfc-borderless.mjs).
-  m15borderlessdfcfront: { ...M15BORDERLESSDFCFRONT, crownMasters: true, twoColorMasters: ["split"] },
+  // The nickname plate (TODO 6.3c) on the two FRONTS: 6.3a's plate and
+  // crown cut under their pill (NICKNAME_BORDERLESS_DFC_FRONT_SLOT), opt-in
+  // per card; never a back.
+  m15borderlessdfcfront: { ...M15BORDERLESSDFCFRONT, crownMasters: true, twoColorMasters: ["split"], nickname: NICKNAME_BORDERLESS_DFC_FRONT_SLOT },
   m15borderlessdfcback: { ...M15BORDERLESSDFCBACK, crownMasters: true, twoColorMasters: ["split"] },
-  m15borderlessmdfcfront: { ...M15BORDERLESSMDFCFRONT, crownMasters: true, twoColorMasters: ["split"], overlays: [MDFC_BORDERLESS_STRIP_RIDER_FRONT] },
+  m15borderlessmdfcfront: {
+    ...M15BORDERLESSMDFCFRONT,
+    crownMasters: true,
+    twoColorMasters: ["split"],
+    overlays: [MDFC_BORDERLESS_STRIP_RIDER_FRONT],
+    nickname: NICKNAME_BORDERLESS_DFC_FRONT_SLOT,
+  },
   m15borderlessmdfcback: { ...M15BORDERLESSMDFCBACK, crownMasters: true, twoColorMasters: ["split"], overlays: [MDFC_BORDERLESS_STRIP_RIDER_BACK] },
   // The snow frame (TODO 4.6f, wave 2c; owner round 20, 2026-10-01, option
   // A): the STANDARD crown band over the snow bars — KHM #224 / #223 / #230,

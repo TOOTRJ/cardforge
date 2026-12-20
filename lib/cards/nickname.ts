@@ -81,6 +81,30 @@ import { TYPE_FACES } from "@/lib/cards/type-faces";
 // (`frame_style.nicknamePlate === true`): a borderless card stored with a
 // nickname before it keeps the look it has (its name in the pill, no
 // plate) until its owner switches it on; a new card starts on.
+//
+// THE WALKERS AND THE DOUBLE-FACED FRONTS (TODO 6.3c, owner 2026-12-19).
+// The same plate on the borderless walkers (SLD #807 / #1585 / #1590 /
+// #1593 / #1598) and on the borderless transform and modal fronts (LMAR #3,
+// SLD #1612), read on their Scryfall PNGs at HD:
+//   * a FRONT's plate is 6.3a's to the px — its pill sits on 6.3a's rows
+//     (rim 222–232, keyline 233–236), its left side leaves the pill's rim
+//     under the icon well on 6.3a's cubic (±4 px: LMAR #3 175 @ 244, 189 @
+//     256, 199 @ 268, 207 @ 280, 211 @ 290), its rim the pill's palette and
+//     its crowned twins 6.3a's crown band, cut and feet (SLD #1502 / #1612
+//     keep the skirt beside the plate, its edge at y ≈ 260);
+//   * a WALKER's pill floats higher (rim 196–207, keyline 208–211 on
+//     m15borderlesspw and its tall twin) and so does the plate: the plate
+//     rises 26 px (WALKER_NICKNAME_PILL — the prints' bottom rim 269, 2.5 px
+//     above ours, which keeps 6.3a's depth under OUR pill, 1.5 px lower than
+//     print's), its clips on the walker pill's own rows; its NAME LINE rises
+//     24 (`lineRise`; owner 2026-12-19) — 2 px under print's line (ink 218 →
+//     baseline 249, 26 above 6.3a's), so its tallest letters clear the
+//     pill's keyline as they do on the spells (first ink row 212 at HD, 106
+//     at 750; at 26 it was 210, on the keyline). Even, both: whole px at
+//     750. The walkers' prints wash lighter (α ≈ 0.42 on all six, as IKO's
+//     run): one wash for all, 6.3a's.
+// The walkers have no crowned twins and no pair masters (a two-colour
+// walker wears gold), so neither part reaches them.
 // ---------------------------------------------------------------------------
 
 /** Declared on a PROFILES entry: the frame prints the nickname plate.
@@ -95,8 +119,29 @@ export type NicknameSlot = {
 };
 
 /** The borderless plate (TODO 6.3a): `ramp` is the pair masters' rim ramp
- *  (HD px; absent = the spells' 600 → 900). */
-export type FloatingNicknameSlot = { ramp?: readonly [number, number] };
+ *  (HD px; absent = the spells' 600 → 900); `pill` the floating pill it
+ *  hangs from (absent = the spells' pill, FLOATING_NICKNAME_PILL; the
+ *  walkers' is higher, WALKER_NICKNAME_PILL — TODO 6.3c). */
+export type FloatingNicknameSlot = { ramp?: readonly [number, number]; pill?: FloatingNicknamePill };
+
+/** The floating pill a borderless plate hangs from (HD px on the frame's own
+ *  masters): `rise` lifts the plate above 6.3a's rows and `lineRise` its
+ *  name line (absent = `rise`; both even: whole px at 750); the plate's rim
+ *  is drawn from `rimFrom` (the pill's bottom rim — never over the pill's
+ *  interior), its black keyline from `keylineFrom` (never over that rim)
+ *  and its wash from `washFrom` (below the pill's keyline). */
+export type FloatingNicknamePill = { rise: number; lineRise?: number; rimFrom: number; keylineFrom: number; washFrom: number };
+
+/** The spells' pill (TODO 6.3a): m15borderless and its dresses, and the
+ *  double-faced fronts (6.3c) — rim 222–232, keyline 233–236. */
+export const FLOATING_NICKNAME_PILL: FloatingNicknamePill = { rise: 0, rimFrom: 222, keylineFrom: 233, washFrom: 237 };
+
+/** The borderless walkers' pill (TODO 6.3c): m15borderlesspw and
+ *  m15borderlesspwtall — rim 196–207, keyline 208–211, the same pixels on
+ *  both. The plate rises 26 px with it (the prints' bottom rim, 297.5 →
+ *  269); the name line 24 (owner 2026-12-19: 2 px under print's 26, so its
+ *  tallest letters clear the keyline — first ink ≥ 212 at HD). */
+export const WALKER_NICKNAME_PILL: FloatingNicknamePill = { rise: 26, lineRise: 24, rimFrom: 196, keylineFrom: 208, washFrom: 212 };
 
 type Rgb = readonly [number, number, number];
 
@@ -188,6 +233,34 @@ function rectOf(box: { x: number; y: number; w: number; h: number }) {
 export const NICKNAME_PLATE_RECT = rectOf(NICKNAME_PLATE_BOX);
 export const FLOATING_NICKNAME_PLATE_RECT = rectOf(FLOATING_NICKNAME_PLATE_BOX);
 export const NICKNAME_LINE_RECT = rectOf(NICKNAME_LINE_BOX);
+
+/** A floating slot's pill (TODO 6.3c): its own, else the spells'. */
+export function floatingNicknamePillOf(slot: { floating?: FloatingNicknameSlot }): FloatingNicknamePill {
+  return slot.floating?.pill ?? FLOATING_NICKNAME_PILL;
+}
+
+/** The borderless plate's box and its name line's, risen with the slot's
+ *  pill — the plate by `rise`, the line by `lineRise` (else `rise`) (HD px;
+ *  6.3a's own boxes where neither rises). */
+export function floatingNicknameBoxesOf(slot: { floating?: FloatingNicknameSlot }): {
+  plate: { x: number; y: number; w: number; h: number };
+  line: { x: number; y: number; w: number; h: number };
+} {
+  const pill = floatingNicknamePillOf(slot);
+  return {
+    plate: { ...FLOATING_NICKNAME_PLATE_BOX, y: FLOATING_NICKNAME_PLATE_BOX.y - pill.rise },
+    line: { ...NICKNAME_LINE_BOX, y: NICKNAME_LINE_BOX.y - (pill.lineRise ?? pill.rise) },
+  };
+}
+
+/** …as card rects (the renderers'): 6.3a's own objects where neither the
+ *  plate nor its line rises. */
+function floatingNicknameRectsOf(slot: { floating?: FloatingNicknameSlot }) {
+  const pill = floatingNicknamePillOf(slot);
+  if (pill.rise === 0 && (pill.lineRise ?? 0) === 0) return { plate: FLOATING_NICKNAME_PLATE_RECT, line: NICKNAME_LINE_RECT };
+  const boxes = floatingNicknameBoxesOf(slot);
+  return { plate: rectOf(boxes.plate), line: rectOf(boxes.line) };
+}
 
 /** The nickname a card prints: its text, trimmed; null for none / blank. */
 export function cardNickname(nickname: string | null | undefined): string | null {
@@ -407,16 +480,18 @@ export const FULL_CARD_RECT = { leftPct: 0, topPct: 0, widthPct: 100, heightPct:
 
 const floatingArtCache = new Map<string, string>();
 
-/** The BORDERLESS plate (TODO 6.3a) as an inline SVG `data:` URL over
- *  FLOATING_NICKNAME_PLATE_RECT — 6.3's shape, hung from the floating
- *  pill's bottom rim: the wash (α 0.67, below the pill's keyline, y ≥ 237),
- *  the black keylines (y ≥ 233: never over the pill's rim, rows 222–232),
- *  the rim in the pill's colours (y ≥ 222: it joins the pill's). On a
- *  CROWNED master (`-legendary`, drawn cut at NICKNAME_CROWN_CUT_PX) the
- *  rim is the crown's colour and a keyline closes the cut crown band inside
- *  the plate (rows 233–237); the crown's two feet the cut took are the
- *  master's own pixels (NICKNAME_CROWN_FOOT_WINDOWS, drawn by the
- *  renderers right after the frame), never drawn here. */
+/** The BORDERLESS plate (TODO 6.3a) as an inline SVG `data:` URL over the
+ *  slot's plate rect — 6.3's shape, hung from the floating pill's bottom
+ *  rim: the wash (α 0.67, below the pill's keyline, y ≥ 237), the black
+ *  keylines (y ≥ 233: never over the pill's rim, rows 222–232), the rim in
+ *  the pill's colours (y ≥ 222: it joins the pill's). On a CROWNED master
+ *  (`-legendary`, drawn cut at NICKNAME_CROWN_CUT_PX) the rim is the
+ *  crown's colour and a keyline closes the cut crown band inside the plate
+ *  (rows 233–237); the crown's two feet the cut took are the master's own
+ *  pixels (NICKNAME_CROWN_FOOT_WINDOWS, drawn by the renderers right after
+ *  the frame), never drawn here. A walker's pill (TODO 6.3c,
+ *  WALKER_NICKNAME_PILL) moves the clips onto its own rows; the drawing is
+ *  in 6.3a's rows and its rect rises instead. */
 export function floatingNicknamePlateArt(
   masterKey: string,
   slot: Pick<NicknameSlot, "keyMap"> & { floating?: FloatingNicknameSlot },
@@ -424,19 +499,24 @@ export function floatingNicknamePlateArt(
   const [left, right] = floatingNicknameRimOf(masterKey, slot.keyMap);
   const crowned = isCrownedMasterKey(masterKey);
   const [rampFrom, rampTo] = slot.floating?.ramp ?? [600, 900];
-  const id = `${rgb(left)}|${rgb(right)}|${crowned ? "crown" : "pill"}|${rampFrom}-${rampTo}`;
+  const pill = floatingNicknamePillOf(slot);
+  // The pill's rows in the drawing's own (6.3a's) rows.
+  const rimFrom = pill.rimFrom + pill.rise;
+  const keylineRow = pill.keylineFrom + pill.rise;
+  const washFrom = pill.washFrom + pill.rise;
+  const id = `${rgb(left)}|${rgb(right)}|${crowned ? "crown" : "pill"}|${rampFrom}-${rampTo}|${rimFrom}-${keylineRow}-${washFrom}`;
   let url = floatingArtCache.get(id);
   if (url) return url;
   const { x, y, w, h } = FLOATING_NICKNAME_PLATE_BOX;
   const same = left.every((v, i) => v === right[i]);
   const rim = same ? rgb(left) : "url(#rim)";
-  const keylineFrom = crowned ? 237 : 233;
+  const keylineFrom = crowned ? washFrom : keylineRow;
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">` +
     `<defs>` +
-    `<clipPath id="wash"><rect x="${x}" y="237" width="${w}" height="${y + h - 237}"/></clipPath>` +
+    `<clipPath id="wash"><rect x="${x}" y="${washFrom}" width="${w}" height="${y + h - washFrom}"/></clipPath>` +
     `<clipPath id="keyline"><rect x="${x}" y="${keylineFrom}" width="${w}" height="${y + h - keylineFrom}"/></clipPath>` +
-    `<clipPath id="pinline"><rect x="${x}" y="222" width="${w}" height="${y + h - 222}"/></clipPath>` +
+    `<clipPath id="pinline"><rect x="${x}" y="${rimFrom}" width="${w}" height="${y + h - rimFrom}"/></clipPath>` +
     (crowned ? `<clipPath id="inside"><path d="${PLATE_PATH} Z"/></clipPath>` : "") +
     (same
       ? ""
@@ -444,7 +524,7 @@ export function floatingNicknamePlateArt(
     `</defs>` +
     `<path d="${PLATE_PATH} Z" fill="rgb(16,16,22)" fill-opacity="0.67" clip-path="url(#wash)"/>` +
     `<path d="${PLATE_PATH}" fill="none" stroke="rgb(0,0,0)" stroke-width="16" stroke-linejoin="round" clip-path="url(#keyline)"/>` +
-    (crowned ? `<rect x="${x}" y="233" width="${w}" height="4" fill="rgb(0,0,0)" clip-path="url(#inside)"/>` : "") +
+    (crowned ? `<rect x="${x}" y="${keylineRow}" width="${w}" height="${washFrom - keylineRow}" fill="rgb(0,0,0)" clip-path="url(#inside)"/>` : "") +
     `<path d="${PLATE_PATH}" fill="none" stroke="${rim}" stroke-width="10" stroke-linejoin="round" clip-path="url(#pinline)"/>` +
     `</svg>`;
   url = svgUrl(svg);
@@ -520,12 +600,13 @@ export function resolveNickname(
   if (!slot || !shown) return null;
   if (slot.floating && !nicknamePlateOn(frameStyle)) return null;
   const line = fitNicknameLine(title, titleSegments);
+  const rects = slot.floating ? floatingNicknameRectsOf(slot) : { plate: NICKNAME_PLATE_RECT, line: NICKNAME_LINE_RECT };
   return {
     titleText: shown,
     plate: slot.floating
-      ? { href: floatingNicknamePlateArt(masterKey, slot), rect: FLOATING_NICKNAME_PLATE_RECT }
-      : { href: nicknamePlateArt(masterKey, slot.keyMap), rect: NICKNAME_PLATE_RECT },
-    line: { ...line, rect: NICKNAME_LINE_RECT },
+      ? { href: floatingNicknamePlateArt(masterKey, slot), rect: rects.plate }
+      : { href: nicknamePlateArt(masterKey, slot.keyMap), rect: rects.plate },
+    line: { ...line, rect: rects.line },
     crownFeet: slot.floating && isCrownedMasterKey(masterKey) ? NICKNAME_CROWN_FOOT_WINDOWS : [],
   };
 }

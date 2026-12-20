@@ -154,6 +154,11 @@ const PICKS: readonly Pick[] = [
   { from: "m15borderless/r/creature-long@nickname-plate-crown", why: "the crowned master cut under the plate (the frame's horizontal seam) with the crown's feet shown from the crowned master" },
   { from: "m15borderlessland/wu/land-short@nickname-plate-pair", why: "the borderless land's plate rim over its pair's 585 → 915 ramp" },
   { from: "m15borderless/wu/creature-long@nickname-plate-crown-pair", why: "a crowned PAIR under the plate: the pair's crowned master cut, its feet from that master, the rim over the ramp" },
+  // --- …on the borderless walkers and double-faced fronts (TODO 6.3c) ------
+  { from: "m15borderlesspw/g/planeswalker-long@nickname-plate", why: "the walker's plate, risen 26 px with its pill (plate and name line), over the walker's art" },
+  { from: "m15borderlesspwtall/c/planeswalker-short@nickname-plate", why: "the tall walker's plate in the colourless silver (keyMap c → a)" },
+  { from: "m15borderlessdfcfront/r/transform-long@nickname-plate-crown", why: "a crowned transform front cut under the plate beside its icon well, the crown's feet from its crowned master" },
+  { from: "m15borderlessmdfcfront/wu/mdfc-long@nickname-plate-crown-pair", why: "a crowned PAIR modal front under the plate: its crowned pair master cut, the rim over the ramp" },
   // --- The List's stamp (TODO 4.76): one inline SVG in both renderers -----
   { from: "m15/w/creature-long@list-collector", why: "The List's planeswalker symbol in the bottom-left border, beside the 2015 collector line" },
   { from: "modern/r/creature-short@list-foil", why: "the 2003 frame's black tab and the symbol on it, above the foil sheen" },

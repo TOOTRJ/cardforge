@@ -166,6 +166,47 @@ function asBefore430cGold(card: ScryfallCard, outcome: ReturnType<typeof everyLi
   return put.every((o, i) => o === outcome[i]) ? outcome : put;
 }
 
+/** TODO 6.3c (the nickname plate on the borderless walkers and double-faced
+ *  fronts) moves exactly this, by design: a flavour-name printing the
+ *  borderless walker or double-faced rule matches loses the `nickname` gap —
+ *  the four frames draw the plate now (`gapDrawnBy`). Where it was the gap
+ *  the rule matched (the first), the match is the plain rule's: exact once
+ *  verified (`unverified` and its reason on the `none` list), else the next
+ *  gap's (SLD #1600: two-colour); where it was a later one (VOW #337) only
+ *  the list of gaps is shorter; a face with no borderless body (SLD #1502,
+ *  VOW #338: `borderless-dfc-face` first) keeps it. Put back — "nickname" in
+ *  the rules' own order (after the face, inverted, dark-bars and etched
+ *  gaps, before the rest), main's reason and item — every outcome is main's
+ *  hash for hash; nothing but the import's match moves (the remix, Bulk
+ *  Customize and Re-art plans are main's as they are).
+ *  tests/unit/scryfall/import-borderless-nickname.test.ts pins the matches. */
+const NICKNAME_63C_BASES = new Set(["borderless/planeswalker", "borderless/dfc"]);
+const BEFORE_NICKNAME_GAPS = new Set(["marvel-variant-face", "borderless-dfc-face", "inverted", "dark-bars", "etched"]);
+const MAIN_NICKNAME_REASON = "PipGlyph doesn't print the nickname plate on this borderless frame yet";
+function asBefore63c(card: ScryfallCard, outcome: ReturnType<typeof everyList>): ReturnType<typeof everyList> {
+  if (!card.flavor_name && !card.card_faces?.[0]?.flavor_name) return outcome;
+  const put = outcome.map((o) => {
+    const imported = o.import as Record<string, unknown> & { frame_match?: Record<string, unknown> };
+    const match = imported.frame_match;
+    const signature = String(match?.signature ?? "");
+    const base = signature.split("+")[0];
+    if (!match || !NICKNAME_63C_BASES.has(base)) return o;
+    const gaps = (match.gaps as string[] | undefined) ?? [];
+    if (gaps.includes("nickname")) return o;
+    const at = gaps.filter((gap) => BEFORE_NICKNAME_GAPS.has(gap)).length;
+    const mainGaps = [...gaps.slice(0, at), "nickname", ...gaps.slice(at)];
+    let mainMatch: Record<string, unknown> = { ...match, gaps: mainGaps };
+    if (at === 0) {
+      // The gap the rule matched: main's nearest "+nickname" rule.
+      const { unverified: _unverified, ...rest } = mainMatch;
+      void _unverified;
+      mainMatch = { ...(gaps.length === 0 ? { ...rest, status: "nearest" } : mainMatch), signature: `${base}+nickname`, reason: MAIN_NICKNAME_REASON, blockedBy: "6.3c" };
+    }
+    return { ...o, import: { ...imported, frame_match: mainMatch } } as (typeof outcome)[number];
+  });
+  return put.every((o, i) => o === outcome[i]) ? outcome : put;
+}
+
 /** Re-art's choices (lib/tools/re-art/server.ts reartBulkChoices). */
 const REART_CHOICES: typeof DEFAULT_BULK_CHOICES = { ...DEFAULT_BULK_CHOICES, art: "ai", visibility: "private" };
 
@@ -306,6 +347,8 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const dungeonMoves: string[] = [];
     /** Gold 1993-frame printings whose item asBefore430cGold put back. */
     const gold1993: string[] = [];
+    /** Flavour-name printings whose nickname gap asBefore63c put back. */
+    const nickname63c: string[] = [];
     const strangers: string[] = [];
     const wrong: string[] = [];
     let list = 0;
@@ -315,8 +358,10 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     for (const [key, card] of printings) {
       const outcome = everyList(card);
       const before430c = asBefore430b(card, outcome);
-      const asMainOutcome = asBefore430cGold(card, before430c);
-      if (asMainOutcome !== before430c) gold1993.push(key);
+      const asMainGold = asBefore430cGold(card, before430c);
+      if (asMainGold !== before430c) gold1993.push(key);
+      const asMainOutcome = asBefore63c(card, asMainGold);
+      if (asMainOutcome !== asMainGold) nickname63c.push(key);
       if (hash(withoutListStampKeys(asMainOutcome)) !== main.outcomes[key]) {
         const asMain = isClassCaseCard(card) ? hash(withoutListStampKeys(Object.values(STATES).map((verified) => mainClassCaseOutcomeOf(card, verified)))) : null;
         const asMainFuse = isFuseCard(card) ? hash(withoutListStampKeys(Object.values(STATES).map((verified) => mainFuseOutcomeOf(card, verified)))) : null;
@@ -421,6 +466,20 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // (The fixtures' one gold 1993-frame printing, whose item moved to
     // 4.30c — asBefore430cGold puts main's back — and nothing else of it.)
     expect(gold1993).toEqual(["tests/unit/scryfall/fixtures/gold-border-printings.json#ptc-bl1sb"]);
+    // (Every fixture copy of a flavour-name printing on the borderless walker
+    // or double-faced rule whose nickname gap TODO 6.3c draws — LMAR #3 and
+    // SLD #1612 three times each (with the double-faced fixture's and the
+    // front's reference), the walkers SLD #807 / #1598 / #1600 and VOW #337 —
+    // put back to main's, hash for hash; SLD #1502 and VOW #338 keep it.)
+    expect(nickname63c.sort()).toEqual(
+      [
+        "tests/unit/cards/fixtures/reference-printings.json#54c92a0d-ab6e-45b2-b7a8-e13a5dd4e74e",
+        "tests/unit/cards/fixtures/reference-printings.json#64b5818e-7d5d-42ac-8d81-e3ad625eb11d",
+        ...["lmar-3", "sld-1598", "sld-1600", "sld-1612", "sld-807", "vow-337"].map((at) => `tests/unit/scryfall/fixtures/borderless-nickname-printings.json#${at}`),
+        "tests/unit/scryfall/fixtures/dfc-borderless-printings.json#lmar-3",
+        "tests/unit/scryfall/fixtures/dfc-borderless-printings.json#sld-1612",
+      ].sort(),
+    );
     expect(strangers).toEqual([]);
     expect(wrong).toEqual([]);
     // Every List printing the fixtures hold (fixtures/list-stamp-printings.json

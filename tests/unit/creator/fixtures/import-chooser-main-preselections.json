@@ -1,5 +1,5 @@
 {
- "about": "origin/main's import-chooser preselection (importFramePlan) for every printing of the Scryfall printing fixtures, under three ticked sets — seed (supabase/seed.sql), all (every template in every colour), prod (tests/unit/creator/fixtures/prod-verified-frames-2026-11-22.json): policy → fixture file → the printing's place → a template, keep, - (none), or the mode when no chooser shows. Recorded by tests/unit/creator/import-chooser-pick-only.test.ts (CHOOSER_CAPTURE) on cebfb82ad (origin/main + #872 + #869, the stack under #870); the gold-border-printings.json rows (TODO 4.69) recorded the same way on main 3a4c6cc27; the silver-border-printings.json rows (TODO 4.78) recorded the same way on feat/gold-border 90aafd124; the extended-vehicle-printings.json rows (TODO 4.5f) recorded the same way on main e07e200cc with that file added. The dungeon-printings.json rows (TODO 4.86 PR 3) recorded the same way on 0c20eb073 (main with #920) with that file added — main's import of them, no card type.",
+ "about": "origin/main's import-chooser preselection (importFramePlan) for every printing of the Scryfall printing fixtures, under three ticked sets — seed (supabase/seed.sql), all (every template in every colour), prod (tests/unit/creator/fixtures/prod-verified-frames-2026-11-22.json): policy → fixture file → the printing's place → a template, keep, - (none), or the mode when no chooser shows. Recorded by tests/unit/creator/import-chooser-pick-only.test.ts (CHOOSER_CAPTURE) on cebfb82ad (origin/main + #872 + #869, the stack under #870); the gold-border-printings.json rows (TODO 4.69) recorded the same way on main 3a4c6cc27; the silver-border-printings.json rows (TODO 4.78) recorded the same way on feat/gold-border 90aafd124; the extended-vehicle-printings.json rows (TODO 4.5f) recorded the same way on main e07e200cc with that file added. The dungeon-printings.json rows (TODO 4.86 PR 3) recorded the same way on 0c20eb073 (main with #920) with that file added — main's import of them, no card type. The borderless-nickname-printings.json rows TODO 6.3c added (SLD #1502 / #1598 / #1600 / #2169, VOW #337 / #338, LMAR #3) recorded the same way on b14a5a9fa (main) with that file copied in — main's import of them.",
  "rows": {
   "seed": {
    "adventure-part-colour-printings.json": {
@@ -124,7 +124,14 @@
     "sld-2802": "m15artifact",
     "sld-1079": "m15artifact",
     "ltc-348": "m15artifact",
-    "sld-2833": "m15"
+    "sld-2833": "m15",
+    "sld-1598": "m15pw",
+    "sld-1600": "m15pw",
+    "sld-2169": "m15pw",
+    "vow-337": "m15pw",
+    "lmar-3": "m15borderlessdfcfront",
+    "sld-1502": "m15dfcfront",
+    "vow-338": "m15dfcfront"
    },
    "class-case-printings.json": {
     "printings/afr-6": "m15",
@@ -4475,7 +4482,14 @@
     "sld-2802": "m15artifact",
     "sld-1079": "m15artifact",
     "ltc-348": "m15artifact",
-    "sld-2833": "m15"
+    "sld-2833": "m15",
+    "sld-1598": "m15pwtall",
+    "sld-1600": "m15pw",
+    "sld-2169": "m15pw",
+    "vow-337": "m15pw",
+    "lmar-3": "m15borderlessdfcfront",
+    "sld-1502": "m15dfcfront",
+    "vow-338": "m15dfcfront"
    },
    "class-case-printings.json": {
     "printings/afr-6": "none",
@@ -8826,7 +8840,14 @@
     "sld-2802": "m15artifact",
     "sld-1079": "m15artifact",
     "ltc-348": "m15artifact",
-    "sld-2833": "m15"
+    "sld-2833": "m15",
+    "sld-1598": "m15pw",
+    "sld-1600": "m15pw",
+    "sld-2169": "m15pw",
+    "vow-337": "m15pw",
+    "lmar-3": "m15borderlessdfcfront",
+    "sld-1502": "m15dfcfront",
+    "vow-338": "m15dfcfront"
    },
    "class-case-printings.json": {
     "printings/afr-6": "m15",
