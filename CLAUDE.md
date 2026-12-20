@@ -2623,7 +2623,7 @@ Rules and gotchas:
   (`NICKNAME_CROWN_FOOT_WINDOWS`: `FrameWindowLayer` / `FrameWindowBake`,
   first in both finish masks) — outside the plate a plated crowned card is
   its crowned master pixel for pixel (a front's icon-well tail on the cut
-  row aside, a touch darker); never redraw a foot. An ADDITION,
+  row aside — ≤ 9 anti-aliased px that change, darker at HD); never redraw a foot. An ADDITION,
   opt-in per card: drawn only with
   `frame_style.nicknamePlate === true` (an anatomy switch: new cards on
   where the frame draws it — `anatomyDefaults`, `useNicknamePlateFollow` —

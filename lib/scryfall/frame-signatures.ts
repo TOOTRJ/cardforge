@@ -2000,10 +2000,12 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   // names it: a borderless double-faced printing whose face has no
   // borderless body yet (`borderless-dfc-face` — SLD #1502, VOW's Dracula
   // series): it lands on the bordered bodies, which print no plate, until
-  // 5.7 gives that face its borderless body.
+  // 5.7 gives that face its borderless body. (`blockedBy` names 5.7 because
+  // those are the only printings that reach the gap today: a rule that lands
+  // a flavour-name printing on another frame with no slot changes it.)
   nickname: {
     match: { flavorName: true },
-    reason: "PipGlyph prints the nickname plate on its borderless frames, but not on the bordered frame this printing lands on",
+    reason: "PipGlyph prints the nickname plate on its borderless frames, but not on the frame this printing lands on",
     blockedBy: "5.7",
   },
   // The source-material frame's gaps (TODO 4.36 part A): what its prints

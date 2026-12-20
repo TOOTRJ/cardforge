@@ -18,7 +18,8 @@ import { bucketKeysOf, haveBucketMasters, serveBucketMasters, type ServedBucketM
 //     pixel — so the walker's rows and the front's rules box, the art, the
 //     icon well and a crowned front's band and feet are untouched (a crowned
 //     front's one exception: the icon well's anti-aliased tail on the cut
-//     row, x 134–148, a touch darker — tests/unit/cards/nickname-borderless).
+//     row, x 134–148, darker at HD, mixed either way at 750 px —
+//     tests/unit/cards/nickname-borderless).
 // ---------------------------------------------------------------------------
 
 const TEMPLATES = ["m15borderlesspw", "m15borderlesspwtall", "m15borderlessdfcfront", "m15borderlessmdfcfront"] as const;

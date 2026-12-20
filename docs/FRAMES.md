@@ -14635,8 +14635,10 @@ borderless bodies), SLD #1502 and VOW #332 / #335 / #336 / #338 / #341
   plate's top too). One difference the masters carry: the crowned twins
   keep the icon well's anti-aliased tail on the cut row (x 138–148, the
   plain master's own pixels, the skirt see-through under them), so a
-  plated crowned front draws those ≤ 9 pixels a touch darker — never
-  lighter; everywhere else outside the plate it is its crowned master,
+  plated crowned front draws those ≤ 9 pixels differently — at HD always
+  darker (by up to ~100 levels a channel over light art, none over dark),
+  at 750 px, where the cut row is half a pixel, 2–4 pixels mixed either way
+  (up to ~55 levels a channel); everywhere else outside the plate it is its crowned master,
   pixel for pixel, on all 36 crowned front masters
   (tests/unit/cards/nickname-borderless.test.ts).
 - A WALKER's pill floats higher: rim rows 196–207, keyline 208–211, the
