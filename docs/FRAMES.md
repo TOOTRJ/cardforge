@@ -14516,7 +14516,7 @@ borderless cards with a nickname on production, 2026-12-02; private
 unknown); ONE wash, the Secret Lair value; the crown's feet ending where
 our crowned masters end them (row 257; print ≈ 252); the switch under the
 Nickname field, shown only with a nickname; the walkers' and double-faced
-bodies' plate later (6.3c, the walker part ask-first).
+bodies' plate later (6.3c — built 2026-12-19, below).
 
 **The census (Scryfall 2026-12-02, `is:flavorname border:borderless`: 666
 printings, 642 paper English).** ONE plate design, 528 printings: IKO #275
@@ -14600,11 +14600,90 @@ a plate its owner can switch off doesn't count — switched off, `~` would
 draw the full name where Oracle reads the short one, independent check S1);
 the whole name is `~` as before. The census's rules text is main's for all
 666 printings. The
-gap stays — 6.3c — on the borderless walkers (8: the walker's pill) and the
-borderless double-faced bodies (SLD #1502 / #1612 / #2169, LMAR #3 — read
-off the FRONT face's flavour name since 6.3a; the VOW Dracula faces keep
-their `borderless-dfc-face` gap first). The 37 crowned borderless LANDS
-stay `nearest` on the crown (the land masters have no crowned twin).
+borderless walkers and double-faced fronts draw it since 6.3c (below; the
+gap is read off a multi-face printing's FRONT face since 6.3a). The 37
+crowned borderless LANDS stay `nearest` on the crown (the land masters have
+no crowned twin).
+
+### The nickname plate on the borderless walkers and double-faced fronts (6.3c)
+
+TODO 6.3c (split out of 6.3a; owner 2026-12-19: "start the borderless
+nickname plate" — the 2026-09-29 walker ask-first note was lifted on
+2026-12-05). 6.3a's plate, unchanged in shape, wash and name line, on four
+more PROFILES entries: the borderless walkers `m15borderlesspw` and
+`m15borderlesspwtall`, and the borderless transform and modal FRONTS
+`m15borderlessdfcfront` and `m15borderlessmdfcfront` — never a back body (a
+back face's own nickname is 6.3b's). The same ADDITION: opt-in per card
+through `frame_style.nicknamePlate` (the anatomy reads the slot, so the
+switch under the Nickname field, a new card's default and the save's drop
+come with it), no bump, no sweep, no badge, no master, no migration.
+
+**Census and measures (Scryfall 2026-12-19, 16 PNGs at HD).** The walkers:
+SLD #807 / #1585 / #1590 / #1593 (regular box), #1598 (tall), #1600 (the
+two-colour pill: blue | red), VOW #337 (Count Dracula, inverted) and the
+double-faced SLD #2169 — 8 printings. The fronts: LMAR #3, SLD #1612 (the
+borderless bodies), SLD #1502 and VOW #332 / #335 / #336 / #338 / #341
+(faces with no borderless body: `borderless-dfc-face`).
+- A FRONT's pill is m15borderless's to the px (rim rows 222–232, keyline
+  233–236, the same rim palette and pair ramp, `a` / `c` both the silver),
+  and so is print's plate: its bottom rim on rows 292–302, its left side
+  leaving the pill's rim under the icon well on 6.3a's cubic (±4 px: LMAR
+  #3 175 @ 244, 189 @ 256, 199 @ 268, 207 @ 280, 211 @ 290). The plate is
+  6.3a's, the same SVG string (`NICKNAME_BORDERLESS_DFC_FRONT_SLOT`, keyMap
+  c → a). A crowned front is cut and footed as 6.3a's (its crowned twins'
+  skirt is m15borderless's; SLD #1502 / #1612 print the crown band as the
+  plate's top too). One difference the masters carry: the crowned twins
+  keep the icon well's anti-aliased tail on the cut row (x 138–148, the
+  plain master's own pixels, the skirt see-through under them), so a
+  plated crowned front draws those ≤ 9 pixels differently — at HD always
+  darker (by up to ~100 levels a channel over light art, none over dark),
+  at 750 px, where the cut row is half a pixel, 2–4 pixels mixed either way
+  (up to ~55 levels a channel); everywhere else outside the plate it is its crowned master,
+  pixel for pixel, on all 36 crowned front masters
+  (tests/unit/cards/nickname-borderless.test.ts).
+- A WALKER's pill floats higher: rim rows 196–207, keyline 208–211, the
+  same pixels on both walker frames. Print's plate rises with it — the name
+  line's ink at 218, baseline 249 (6.3a's 275: 26 px), the bottom rim at
+  269 (6.3a's 297.5: 28.5 px). The PLATE rises 26 px
+  (`WALKER_NICKNAME_PILL.rise`, even: whole px at 750): our walker pill
+  sits 1.5 px lower than print's, so the plate keeps 6.3a's depth under OUR
+  pill; its clips move onto the walker pill's rows (the rim from 196, the
+  keyline from 208, the wash from 212). Its NAME LINE rises 24
+  (`lineRise`, owner 2026-12-19), 2 px under print's line: at 26 the
+  tallest letters inked row 210 at HD (105 at 750 px), over the pill's
+  keyline; at 24 the line's first ink is row 212 (106) — on the wash, as
+  the spells' line (first ink 237) clears their keyline (233–236). Even
+  too; held on real bakes of both walker frames
+  (tests/unit/render/nickname-plate-walkers-dfc-bake.test.tsx). Rim palette = the walker masters'
+  (w u b r g m as the spells', colourless the silver, keyMap c → a). The
+  walkers have no crowned twins and no pair masters (a two-colour walker
+  wears gold, 4.6f), so neither part reaches them.
+- The wash: the walkers' prints read α ≈ 0.42 on all six (as IKO's
+  Godzilla run), the fronts 0.45–0.73. ONE wash, 6.3a's SLD value (0.67),
+  as decided on 2026-12-02 — the owner's sign-off sheet shows both.
+
+**Rules room.** The plate hangs over the art, far above every walker row
+and every front's rules box: outside the plate a plated card bakes the card
+without one, pixel for pixel, at HD and 750 px on all four frames
+(tests/unit/render/nickname-plate-walkers-dfc-bake.test.tsx), so the rows,
+the rules, the reverse P/T and the icon well are untouched.
+
+**Imports.** The `nickname` gap is drawn on all four frames (gapDrawnBy):
+SLD #807 / #1585 / #1590 / #1593 / #1598, LMAR #3 and SLD #1612 go
+`nearest` → `exact` once verified (the walkers still LAND on m15pw, 1.18;
+the fronts on their borderless bodies, 5.7); SLD #1600 (`two-colour`,
+4.6f) and VOW #337 (`inverted`, 4.33) lose the nickname from their gaps
+and stay nearest on the rest. Nothing else moves: of the 666 borderless
+flavour-name printings these 9 change their match, no patch changes
+anything but its `frame_match`. The faces with no borderless body (SLD
+#1502, VOW's Dracula series) keep the `nickname` gap beside
+`borderless-dfc-face` — they land on the bordered bodies, which print no
+plate; the gap's `blockedBy` is 5.7 now. SLD #2169 is a double-faced
+WALKER (`dfc/walker`, 5.13). A legendary's short form stays as 6.3a's rule
+reads it (`frameAlwaysDrawsNickname`: a plate its owner can switch off
+never licenses it). Each of these printings' BACK face prints its own
+nickname (LMAR #3 "Man-Wolf", SLD #1612 "KING OF WOLVES"); a back body
+prints none — 6.3b.
 
 ### The white border (4.30)
 

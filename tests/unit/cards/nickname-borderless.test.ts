@@ -6,15 +6,20 @@ import { describe, expect, it } from "vitest";
 import {
   BORDERLESS_NICKNAME_CROWN_RIM,
   BORDERLESS_NICKNAME_RIM,
+  FLOATING_NICKNAME_PILL,
   FLOATING_NICKNAME_PLATE_BOX,
   FLOATING_NICKNAME_PLATE_RECT,
   NICKNAME_CROWN_CUT_PCT,
   NICKNAME_CROWN_CUT_PX,
   NICKNAME_CROWN_FOOT_WINDOWS,
   NICKNAME_CROWN_FOOT_WINDOWS_PX,
+  NICKNAME_LINE_BOX,
   NICKNAME_LINE_RECT,
   NICKNAME_PLATE_RECT,
+  WALKER_NICKNAME_PILL,
+  floatingNicknameBoxesOf,
   floatingNicknameDrawn,
+  floatingNicknamePillOf,
   floatingNicknamePlateArt,
   floatingNicknameRimOf,
   frameDrawsNickname,
@@ -36,15 +41,20 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // TODO 6.3a — the BORDERLESS nickname plate (lib/cards/nickname.ts). The
 // same plate as 6.3's, hung from the floating title pill, in the pill's
 // colours, OPT-IN per card (`frame_style.nicknamePlate === true`): a card
-// without the switch draws exactly what it drew before.
+// without the switch draws exactly what it drew before. TODO 6.3c brought it
+// to the borderless walkers (their pill higher: the plate rises with it) and
+// the borderless double-faced FRONTS (6.3a's pill, to the px).
 // ---------------------------------------------------------------------------
 
 /** The frames that declare the borderless plate. A new one is a decision. */
-const FLOATING = ["m15borderless", "m15borderlessartifact", "m15borderlessland"] as const;
+const SPELLS = ["m15borderless", "m15borderlessartifact", "m15borderlessland"] as const;
+const WALKERS = ["m15borderlesspw", "m15borderlesspwtall"] as const;
+const DFC_FRONTS = ["m15borderlessdfcfront", "m15borderlessmdfcfront"] as const;
+const FLOATING = [...SPELLS, ...WALKERS, ...DFC_FRONTS] as const;
 const ON = { nicknamePlate: true } as const;
 
 describe("which frames offer the borderless plate", () => {
-  it("is the three borderless entries, and they draw it only with the switch on", () => {
+  it("is the three borderless entries, the two walkers and the two double-faced fronts, and they draw it only with the switch on", () => {
     const floating = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).nickname?.floating).sort();
     expect(floating).toEqual([...FLOATING].sort());
     for (const template of FLOATING) {
@@ -56,15 +66,16 @@ describe("which frames offer the borderless plate", () => {
       // …and the anatomy reads it as a switch the frame draws.
       expect(frameAnatomyOf(template).nicknamePlate, template).toBe(true);
     }
-    // The bordered frames' plate (6.3) needs no switch; the borderless
-    // walkers and double-faced bodies offer none (6.3c).
+    // The bordered frames' plate (6.3) needs no switch; a borderless BACK
+    // body offers none (a back face's own nickname is 6.3b's), nor do the
+    // textless and station dresses.
     expect(frameDrawsNickname(getFrameProfile("m15"))).toBe(true);
     // …which is what an import's short-form `~` reads (S1): only a plate no
     // switch can take away.
     expect(frameAlwaysDrawsNickname(getFrameProfile("m15"))).toBe(true);
     expect(frameAlwaysDrawsNickname(getFrameProfile("m15land"))).toBe(true);
     expect(frameAlwaysDrawsNickname(getFrameProfile("modern"))).toBe(false);
-    for (const template of ["m15borderlesspw", "m15borderlesspwtall", "m15borderlessdfcfront", "m15borderlessmdfcfront", "m15borderlesstextless", "m15borderlessstation"] as const) {
+    for (const template of ["m15borderlessdfcback", "m15borderlessmdfcback", "m15borderlesstextless", "m15borderlessstation"] as const) {
       expect(getFrameProfile(template).nickname, template).toBeUndefined();
       expect(frameAnatomyOf(template).nicknamePlate, template).toBeUndefined();
     }
@@ -105,6 +116,67 @@ describe("what a card draws", () => {
     expect(drawn?.plate.href).not.toBe(nicknamePlateArt("r"));
     // 6.3's bordered plate is untouched by the switch.
     expect(resolveNickname(getFrameProfile("m15"), "Hadoken", "Lightning Bolt", "r")?.plate.rect).toEqual(NICKNAME_PLATE_RECT);
+  });
+});
+
+describe("the walkers' pill and the double-faced fronts' (TODO 6.3c)", () => {
+  it("a walker's plate rises 26 px with its pill and its name line 24 (owner 2026-12-19: clear of the pill's keyline); a front's are 6.3a's, the same objects", () => {
+    expect(WALKER_NICKNAME_PILL.rise % 2).toBe(0);
+    expect(WALKER_NICKNAME_PILL.lineRise! % 2).toBe(0);
+    expect([WALKER_NICKNAME_PILL.rise, WALKER_NICKNAME_PILL.lineRise]).toEqual([26, 24]);
+    expect(FLOATING_NICKNAME_PILL.lineRise).toBeUndefined();
+    for (const template of WALKERS) {
+      const slot = getFrameProfile(template).nickname!;
+      expect(floatingNicknamePillOf(slot)).toBe(WALKER_NICKNAME_PILL);
+      expect(floatingNicknameBoxesOf(slot)).toEqual({
+        plate: { ...FLOATING_NICKNAME_PLATE_BOX, y: 190 },
+        line: { ...NICKNAME_LINE_BOX, y: 214 },
+      });
+      const drawn = resolveNickname(getFrameProfile(template), "MEIKO, Explosive Entertainer", "Chandra, Flamecaller", "r", ON)!;
+      expect(drawn.plate.rect).toEqual({ ...FLOATING_NICKNAME_PLATE_RECT, topPct: (190 / 2100) * 100 });
+      expect(drawn.line.rect).toEqual({ ...NICKNAME_LINE_RECT, topPct: (214 / 2100) * 100 });
+      expect(drawn.crownFeet).toEqual([]);
+    }
+    for (const template of [...SPELLS, ...DFC_FRONTS]) {
+      const slot = getFrameProfile(template).nickname!;
+      expect(floatingNicknamePillOf(slot), template).toBe(FLOATING_NICKNAME_PILL);
+      const drawn = resolveNickname(getFrameProfile(template), "NOT A WOLF", "Tovolar, Dire Overlord", "r", ON)!;
+      expect(drawn.plate.rect, template).toBe(FLOATING_NICKNAME_PLATE_RECT);
+      expect(drawn.line.rect, template).toBe(NICKNAME_LINE_RECT);
+    }
+  });
+
+  it("a walker's clips sit on its pill's rows (rim from 196, keyline from 208, wash from 212 — 6.3a's drawing rows + 26)", () => {
+    const svg = decodeURIComponent(floatingNicknamePlateArt("g", getFrameProfile("m15borderlesspw").nickname!));
+    expect(svg).toContain('<clipPath id="pinline"><rect x="80" y="222"');
+    expect(svg).toContain('<clipPath id="keyline"><rect x="80" y="234"');
+    expect(svg).toContain('<clipPath id="wash"><rect x="80" y="238"');
+    expect(svg).toContain('stroke="rgb(0,123,67)"');
+    // The colourless walker reads the artifact's silver (keyMap c → a).
+    const slot = getFrameProfile("m15borderlesspw").nickname!;
+    expect(floatingNicknamePlateArt("c", slot)).toBe(floatingNicknamePlateArt("a", slot));
+    expect(decodeURIComponent(floatingNicknamePlateArt("c", slot))).toContain('stroke="rgb(197,203,217)"');
+  });
+
+  it("a front's art is the spells' byte for byte (its pill's rows, palette and ramp are m15borderless's)", () => {
+    for (const template of DFC_FRONTS) {
+      const slot = getFrameProfile(template).nickname!;
+      for (const key of ["r", "wu", "r-legendary", "wu-legendary", "gw-h"]) {
+        expect(floatingNicknamePlateArt(key, slot), `${template}/${key}`).toBe(floatingNicknamePlateArt(key, getFrameProfile("m15borderless").nickname!));
+      }
+      expect(floatingNicknamePlateArt("c", slot)).toBe(floatingNicknamePlateArt("a", {}));
+    }
+  });
+
+  it("the plate stays above every box the walkers' rows and the fronts' rules lay out in", () => {
+    for (const template of [...WALKERS, ...DFC_FRONTS]) {
+      const layout = getFrameProfile(template);
+      const drawn = resolveNickname(layout, "Nickname", "Name", "r", ON)!;
+      const bottom = drawn.plate.rect.topPct + drawn.plate.rect.heightPct;
+      expect(bottom, template).toBeLessThan(layout.rules.rect.topPct);
+      expect(bottom, template).toBeLessThan(layout.type.rect.topPct);
+      expect(bottom, template).toBeLessThan(layout.artSlot.topPct + layout.artSlot.heightPct);
+    }
   });
 });
 
@@ -199,7 +271,8 @@ describe("the plate's art", () => {
 
   // The palettes read back off the masters (the frames cache the visual and
   // parity suites fill, or FRAMES_BUILD_DIR): the pill's rim rows 224–230 at
-  // x 280–320 / 1180–1220; a crowned twin's band at x 150–330 / 1170–1350.
+  // x 280–320 / 1180–1220 (a walker's 198–205, its pill higher — 6.3c); a
+  // crowned twin's band at x 150–330 / 1170–1350.
   const cache = [process.env.FRAMES_BUILD_DIR, path.join(process.cwd(), "tmp/visual/frames")].find((dir) => dir && existsSync(dir));
   it.skipIf(!cache)("matches every declared master's own rim (±3 levels; a crown's textured band ±8)", async () => {
     let read = 0;
@@ -212,10 +285,11 @@ describe("the plate's art", () => {
         const { data, info } = await sharp(path.join(dir, file)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
         if (info.width !== 1500 || info.height !== 2100) continue;
         const crowned = key.endsWith("-legendary");
+        const rimTop = floatingNicknamePillOf(getFrameProfile(template as FrameTemplate).nickname!) === WALKER_NICKNAME_PILL ? 198 : 224;
         const mean = (x0: number, x1: number) => {
           const sum = [0, 0, 0];
           let n = 0;
-          for (let y = 224; y <= 230; y += 1) {
+          for (let y = rimTop; y <= rimTop + 6; y += 1) {
             for (let x = x0; x <= x1; x += 1) {
               const i = (y * info.width + x) * 3;
               for (let c = 0; c < 3; c += 1) sum[c] += data[i + c]!;
@@ -232,7 +306,7 @@ describe("the plate's art", () => {
         read += 1;
       }
     }
-    expect(read).toBeGreaterThan(80);
+    expect(read).toBeGreaterThan(150);
   }, 120_000);
 });
 
@@ -298,12 +372,16 @@ function localCopy(dirs: readonly string[], rel: string): Buffer | null {
 // else tmp/visual/frames): the crowned master above the cut, the plain
 // master below, the crowned master through the feet's windows and the plate
 // — outside the plate (its path, ± the stroke's 9 px) exactly the crowned
-// master. No seam at row 236, no foot of ours.
+// master. No seam at row 236, no foot of ours. On the double-faced fronts
+// (TODO 6.3c) the crowned twins keep the icon well's anti-aliased tail on
+// the cut row (x 138–148, the plain master's own pixels, the skirt see-
+// through under them): drawn twice there — once per half — it comes out a
+// touch darker, never lighter; those few pixels are the one exception.
 describe("the crown's feet beside the plate", () => {
   const caches = [process.env.FRAMES_BUILD_DIR, path.join(process.cwd(), "tmp/visual/frames")]
     .filter((dir): dir is string => !!dir && existsSync(dir))
     .map((dir) => path.resolve(dir));
-  const TEMPLATES = ["m15borderless", "m15borderlessartifact"] as const;
+  const TEMPLATES = ["m15borderless", "m15borderlessartifact", ...DFC_FRONTS] as const;
   const masters = TEMPLATES.flatMap((template) =>
     Object.keys(MANIFEST)
       .filter((rel) => rel.startsWith(`${template}/`) && /^[^/]+-legendary\.png$/.test(rel.slice(template.length + 1)))
@@ -337,16 +415,23 @@ describe("the crown's feet beside the plate", () => {
       const drawn = await flatten([{ input: top, left: 0, top: 0 }, { input: bottom, left: 0, top: NICKNAME_CROWN_CUT_PX }, ...feet, { input: plate, left: FLOATING_NICKNAME_PLATE_BOX.x, top: FLOATING_NICKNAME_PLATE_BOX.y }]);
       const master = await flatten([{ input: crowned, left: 0, top: 0 }]);
       let differ = 0;
+      let tail = 0;
+      const wellTail = (DFC_FRONTS as readonly string[]).includes(template);
       for (let y = 150; y < 340; y += 1) {
         for (let x = 0; x < 1500; x += 1) {
           if (mask[y * 1500 + x]! > 0) continue;
           const i = (y * 1500 + x) * 4;
-          if (Math.max(Math.abs(drawn[i]! - master[i]!), Math.abs(drawn[i + 1]! - master[i + 1]!), Math.abs(drawn[i + 2]! - master[i + 2]!)) > 2) differ += 1;
+          if (Math.max(Math.abs(drawn[i]! - master[i]!), Math.abs(drawn[i + 1]! - master[i + 1]!), Math.abs(drawn[i + 2]! - master[i + 2]!)) <= 2) continue;
+          const darker = drawn[i]! <= master[i]! && drawn[i + 1]! <= master[i + 1]! && drawn[i + 2]! <= master[i + 2]!;
+          if (wellTail && y === NICKNAME_CROWN_CUT_PX && x >= 134 && x <= 148 && darker) tail += 1;
+          else differ += 1;
         }
       }
       expect(differ, `${template}/${key}`).toBe(0);
+      expect(tail, `${template}/${key}: the well's tail`).toBeLessThanOrEqual(9);
       read += 1;
     }
-    expect(read).toBe(44);
+    // 44 crowned spell and artifact masters (6.3a) + 18 on each front (6.3c).
+    expect(read).toBe(80);
   }, 300_000);
 });
