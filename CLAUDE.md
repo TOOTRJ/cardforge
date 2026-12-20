@@ -4056,7 +4056,11 @@ Rules and gotchas:
   `publicDeckCountsForCards`, `CardWithStats.public_deck_count`) and the
   `deck_card_added` notification all read — a count, a list or a
   notification about "decks with this card" goes through it, never a
-  restated predicate. Another creator's card is credited
+  restated predicate. It reads card → its entries → each entry's deck and
+  runs `owner_is_creator` LAST, behind `offset 0` fences (0222; never one
+  plain join again: the planner paired every public deck with every asked
+  card, and a production build's ~125 pages ran their counts into the 3 s
+  timeout). Another creator's card is credited
   ("by @handle", `DeckItem.cardOwner`) and linked at its maker's card page;
   its downloads are the card routes' (the viewer's plan). A gone card reads
   "No longer available" and never says why.

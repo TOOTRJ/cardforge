@@ -1,0 +1,79 @@
+---
+title: "How to Make a Custom MTG Dungeon"
+seoTitle: "How to Make a Custom MTG Dungeon Card"
+description: "Make a custom MTG dungeon: how venturing works, laying out rooms and paths, pricing each room's effect, and building the map in PipGlyph's creator."
+excerpt: "A dungeon is a card you never draw: a map of rooms your deck walks through one venture at a time. Here is how to design one that plays well, and build it in PipGlyph."
+tags: ["card design", "card types"]
+category: design
+cover:
+  src: "/article-media/how-to-make-a-custom-mtg-dungeon/cover.svg"
+  alt: "A custom dungeon map of six invented rooms on four levels, joined by arrows, beside the words Design a custom dungeon"
+  width: 1600
+  height: 900
+faq:
+  - q: "Does a dungeon count toward my deck size?"
+    a: "No. A dungeon starts outside the game and only enters the command zone when you venture, so it is never one of your sixty or hundred cards. PipGlyph lists a dungeon with its deck in a Dungeons group, one copy, and leaves it out of the card count, the mana curve and the format checks."
+  - q: "How many rooms can a custom dungeon have?"
+    a: "Lost Mine of Phandelver, Dungeon of the Mad Mage, Tomb of Annihilation and Undercity have between five and nine rooms each. PipGlyph's creator takes up to twelve rooms on up to eight levels, with up to four rooms on a level; past that the rules text would be too small to read on a printed card."
+  - q: "What does venture into the dungeon mean?"
+    a: "If you are not in a dungeon, you pick one, put it in the command zone and put your marker on its first room. If you already are, you move your marker down an arrow to a room it leads to. Either way, the room you enter triggers its ability."
+  - q: "What happens when you finish a dungeon?"
+    a: "When your marker is on the last room and that room's ability has resolved, the dungeon is removed from the game and you have completed it. The next time you venture, you start a new dungeon, and you may pick the same one or a different one."
+  - q: "Can I use my own art on a custom dungeon?"
+    a: "Yes. Without a picture, the map sits on the stone floor of the look you picked. Add your own artwork and it shows under the map's grid, with the rooms washed lighter behind their text so the words stay readable, and the artist is credited at the bottom of the card."
+---
+
+A custom dungeon is a map of rooms that a player ventures into one room at a time: each room's ability triggers as they enter it, and reaching the last room completes the dungeon. Design it from the end backwards, with a payoff worth the trip, two or three routes of different lengths and small effects early, then build it in PipGlyph's creator, which draws the map for you.
+
+## What is a dungeon card in Magic?
+
+Dungeons arrived with Adventures in the Forgotten Realms in 2021. They are not part of your deck. They wait outside the game until a card tells you to **venture into the dungeon**. The first time you venture, you choose a dungeon, put it into the command zone and put your marker on its top room. Each later venture moves the marker down one arrow into a room it leads to, and every room you enter triggers its ability.
+
+When your marker is on the bottom room and that room's ability has resolved, the dungeon leaves the game and you have **completed** it. Your next venture starts a fresh dungeon, and some cards get better once you have completed one.
+
+Adventures in the Forgotten Realms printed three dungeons, Lost Mine of Phandelver, Dungeon of the Mad Mage and Tomb of Annihilation, and Commander Legends: Battle for Baldur's Gate added Undercity in 2022. Undercity is the odd one: its entry line says you can only enter it by venturing into Undercity, which is what taking the initiative does.
+
+## How should a dungeon's map be laid out?
+
+A dungeon reads top to bottom in **levels**. The first room sits alone on the top level, and the last room sits alone on the bottom level. Every room between them needs a way in from above and at least one way out below. Arrows lead one level down. An arrow may also skip a level, and the room it leaves then stretches down past the level it skips, which is how a map draws a shortcut.
+
+<Figure src="/article-media/how-to-make-a-custom-mtg-dungeon/map-anatomy.svg" alt="An annotated dungeon map: the start room, a branch, a room that stretches past a level, and the end room" caption="The parts of a dungeon map: one start, branches that offer a choice, a room that skips a level, and one end." width="1600" height="900" />
+
+The shortest route sets the dungeon's pace. Tomb of Annihilation can be finished in three rooms through its shortcut, Lost Mine of Phandelver takes four and Dungeon of the Mad Mage takes seven. A short dungeon finishes often and pays its end room again and again; a long one gives more rooms per run but finishes rarely.
+
+Branches are where the decisions live. A good fork offers two different things rather than a better and a worse one: card selection against a creature, safety against greed, a long route full of value against a short one that reaches the end sooner. If one side is always right, the branch is decoration.
+
+## How strong should each room be?
+
+Rooms cost no mana. The price is paid by the cards that make you venture, so every room is free value on top of a card you already cast. That is why printed rooms are small: scry 1, gain a little life, a 1/1 creature, a card drawn late in the map. Write each room as a cheap bonus, not as a card of its own.
+
+Price the dungeon as a whole. Add up what a typical run gives, room by room along the likely route, and compare it with how many venture effects your set or cube offers. A map that pays well every room needs few venture cards to be strong; a long, slow map needs many. If you are building a whole environment, the guide to [designing a custom MTG set](/articles/how-to-design-a-custom-mtg-set) covers how a mechanic's density shapes its power.
+
+Keep the end room the biggest payoff, and make the rooms just before it feel like progress. A shortcut should trade rooms for speed: skipping a level means skipping that level's rewards. Write every effect in short, precise rules text; the conventions in [how to write MTG Oracle text](/articles/how-to-write-mtg-oracle-text) apply to rooms exactly as they apply to spells.
+
+## How do you make a custom dungeon in PipGlyph?
+
+PipGlyph's [card creator](/create) has a dungeon card of its own. You write the rooms, and the creator draws the map: walls, doorways and arrows.
+
+1. **Pick Dungeon** as the kind of card. A dungeon has no mana cost, colors, type line or rarity, so the creator clears them and keeps the name, the art and the artist.
+2. **Name it and pick a stone**: Stone, Slate, Moss or Amethyst, the looks of Lost Mine of Phandelver, Dungeon of the Mad Mage, Tomb of Annihilation and Undercity.
+3. **Build the rooms.** The levels run from the top. Each room has a name, a "When you enter" effect, and "Leads to" ticks for the rooms one or two levels below it. Add rooms with "Add a room to level" and levels with "Add a level below". A map takes up to four rooms on a level, eight levels and twelve rooms in all.
+4. **Read the notes.** Anything the map can't draw is listed under the editor in plain words, such as a room nothing leads to yet. The map is drawn whatever you write, so you can see the problem before you fix it.
+5. **Add an entry line if you want one**, like Undercity's: words printed between the name and the map, before the first room.
+6. **Add art, or don't.** Without a picture, the map sits on the stone's own floor. With yours, the picture shows under the map's grid, the rooms are washed lighter behind their text, and the artist is credited at the bottom.
+
+Every room's text is set at one size, the largest at which every room fits. Add rooms or longer effects and the whole map steps down together. Prefer typing? "Edit the rooms as text" shows one line per room, `Room name — effect. (Leads to: Next room, Other room)`, and the editor reads it back into rooms.
+
+## Can you put a dungeon in a deck?
+
+In a real game a dungeon is never part of your deck, but it travels with one. On PipGlyph you can add a dungeon to any deck: it goes into its own **Dungeons** group, one copy, and it never counts toward the deck's size, curve, colors or format check. It also shows under "Tokens & emblems" with the tokens your cards make, so everything the deck brings to the table is in one place.
+
+A decklist pasted with a "Dungeons" section puts those cards in that group. Deck exports for play leave dungeons out, since they aren't part of the deck. If you print proxies, the guide to [printing proxy MTG cards](/articles/how-to-print-proxy-mtg-cards) covers sizes and sheets.
+
+## Can you remix the official dungeons?
+
+Yes. Search for the real card in the creator, for example Lost Mine of Phandelver, and it comes in on its own stone with every room in place. Undercity keeps its entry line. Change a room, rename the dungeon, swap the stone or add art, and save it as your own.
+
+An untouched copy of a printed dungeon can't be saved as a new card; add the real card to a deck instead. Baldur's Gate Wilderness can't be imported yet.
+
+Whichever way you start, playtest the map before you share it. Venture through it a few times, count how often you finish, and check that each fork is a real choice. The guide to [playtesting custom MTG cards](/articles/how-to-playtest-custom-mtg-cards) has a method that works for dungeons too.
