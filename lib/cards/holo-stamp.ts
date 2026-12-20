@@ -151,6 +151,39 @@ export const CLASS_ARCH_LIFT_PX: readonly number[] = [
  *  ends at 1758 px, far above it. Nothing on the card is moved by it. */
 export const CLASS_HOLO_STAMP_KEEP_OUT: Rect = { leftPct: (682 / 1500) * 100, topPct: (1916 / 2100) * 100, widthPct: (136 / 1500) * 100, heightPct: (17 / 2100) * 100 };
 
+/** The Room's oval (TODO 4.27, Room PR 2): the landscape card is the
+ *  portrait card turned a quarter turn clockwise, so the stamp sits on the
+ *  LEFT border, its oval upright — M15's ellipse turned (67.2 × 134.1 px:
+ *  3.2 % of the 2100 px width, 8.94 % of the 1500 px height), centred where
+ *  the 22 stamped plain printings centre their silver: (146.0, 751.0) px
+ *  (their silver reads 66 × 129 at the 70-level edge, as the Class's and
+ *  M15's own read a little inside CC's bounds). Its art is the TURNED oval
+ *  (HoloStampArt.turned). */
+export const ROOM_HOLO_STAMP_OVAL: Rect = {
+  leftPct: ((146.0 - 33.6) / 2100) * 100,
+  topPct: ((751.0 - 67.05) / 1500) * 100,
+  widthPct: 3.2,
+  heightPct: 8.94,
+};
+
+/** The Room's arch (TODO 4.27, Room PR 2): how far the black border rises
+ *  into the left body's field strip (HD px) at |y − 747.6| = 0, 4, 8, …
+ *  (linear between; 0 from the last entry on). A RECORD only, as the
+ *  Class's: no renderer and no layout reads it — the arch is in the notch
+ *  piece's pixels (`roomholostamp/k`, built from scripts/lib/room-2024.mjs
+ *  ROOM_STAMP.lift); a unit test holds the app's copy equal to the
+ *  build's. */
+export const ROOM_ARCH_LIFT_PX: readonly number[] = [
+  39.8, 39.8, 39.6, 39.2, 38.8, 38.2, 37.4, 36.6, 35.5, 34.4, 33.0, 31.6, 29.9, 28.1, 26.1, 24.0, 21.6, 19.0, 16.2, 13.1,
+  9.8, 6.1, 2.1, 0,
+];
+
+/** The Room stamp's rules keep-out: the risen border's bounds (x 154–193,
+ *  y 657–838 px). INERT — declared only because the stamp slot's type
+ *  requires one: the doors' text starts at 222 px and the band's at 300,
+ *  right of it, so no line of the card ever meets it. */
+export const ROOM_HOLO_STAMP_KEEP_OUT: Rect = { leftPct: (154 / 2100) * 100, topPct: (657 / 1500) * 100, widthPct: (40 / 2100) * 100, heightPct: (182 / 1500) * 100 };
+
 /** The margin the art bitmap draws beyond the oval, in HD px: a ring of
  *  the notch's own black, so the bitmap covers the notch piece's cut (the
  *  oval plus 2 px, HOLO_STAMP_CUT_MARGIN_PX) with a pixel to spare and the
@@ -161,21 +194,25 @@ export const HOLO_STAMP_ART_MARGIN_PX = 3;
  *  §2.4: "the 45.54 / 91.72 / 8.94 × 3.2 rect plus a 2 px margin"). */
 export const HOLO_STAMP_CUT_MARGIN_PX = 2;
 
-/** A rect grown by `px` HD pixels on every side (the card 1500 × 2100). */
-export function grownRect(rect: Rect, px: number): Rect {
+/** A rect grown by `px` HD pixels on every side (the card 1500 × 2100, or
+ *  — `landscape` — 2100 × 1500). */
+export function grownRect(rect: Rect, px: number, landscape = false): Rect {
+  const w = landscape ? 2100 : 1500;
+  const h = landscape ? 1500 : 2100;
   return {
-    leftPct: rect.leftPct - (px / 1500) * 100,
-    topPct: rect.topPct - (px / 2100) * 100,
-    widthPct: rect.widthPct + (2 * px * 100) / 1500,
-    heightPct: rect.heightPct + (2 * px * 100) / 2100,
+    leftPct: rect.leftPct - (px / w) * 100,
+    topPct: rect.topPct - (px / h) * 100,
+    widthPct: rect.widthPct + (2 * px * 100) / w,
+    heightPct: rect.heightPct + (2 * px * 100) / h,
   };
 }
 
 /** Where the oval ART bitmap is drawn for a slot's oval (the oval grown by
  *  HOLO_STAMP_ART_MARGIN_PX): both renderers stretch the same bitmap over
- *  this rect. */
-export function holoStampArtRect(oval: Rect): Rect {
-  return grownRect(oval, HOLO_STAMP_ART_MARGIN_PX);
+ *  this rect. A TURNED stamp (HoloStampArt.turned: the Room's, on a
+ *  landscape card) grows by the landscape card's px. */
+export function holoStampArtRect(oval: Rect, turned = false): Rect {
+  return grownRect(oval, HOLO_STAMP_ART_MARGIN_PX, turned);
 }
 
 /** The rules keep-out while the M15 stamp is drawn (design §2.1): the arch
@@ -734,6 +771,12 @@ export type HoloStampArt = {
    *  colour and it draws no dark keyline, as print's hologram meets the
    *  strip directly (OTP #1–65) — HOLO_STAMP_OVAL_STRIP_ART. */
   ring?: "strip";
+  /** The stamp is TURNED a quarter turn clockwise with a landscape card
+   *  that is the portrait card turned (the Room, TODO 4.27): its oval is
+   *  upright on the left border, its art the oval bitmap turned
+   *  (HOLO_STAMP_OVAL_TURNED_ART) and its art rect grown in the landscape
+   *  card's px. */
+  turned?: true;
 };
 
 /** The Breaking News footer strip's charcoal (scripts/lib/cc-frames.mjs

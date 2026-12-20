@@ -2244,6 +2244,12 @@ describe("provenance and hygiene", () => {
         // (scripts/build-room-frames.mjs) of the published split masters;
         // its own test: tests/unit/frames/room-recipe.test.ts.
         "room",
+        // …and its rims' door-to-door fade and its stamp notch (TODO 4.27
+        // Room PR 2): PipGlyph's own pieces (scripts/build-room-pieces.mjs) —
+        // the published room masters' rims under a ramp, and the printed arch;
+        // their own test: tests/unit/frames/room-pr2-pieces.test.ts.
+        "room/rimfade",
+        "roomholostamp",
         // …and the dungeon (TODO 4.86): PipGlyph's tone (scripts/build-
         // dungeon-frames.mjs) of Card Conjurer's dungeon pack at the pinned
         // commit onto print's four stones; its own test:

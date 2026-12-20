@@ -100,8 +100,15 @@ const FULL_CARD: Rect = { topPct: 0, leftPct: 0, widthPct: 100, heightPct: 100 }
  * is the card's height ÷ width.
  */
 export function copyrightSlotBox(layout: CopyrightSlotLayout | null, aspect: number): Rect | null {
-  if (!layout || layout.kind === "none" || !layout.turn) return null;
-  return unturnedRect(FULL_CARD, layout.turn, aspect);
+  if (!layout || layout.kind === "none") return null;
+  return unturnedCardBox(layout.turn, aspect);
+}
+
+/** The whole card's unturned box for a piece turned `turn`° (copyrightSlotBox
+ *  above; the Room's collector line, CollectorLayout.turn — TODO 4.27), or
+ *  null for a piece that isn't turned. */
+export function unturnedCardBox(turn: 90 | undefined, aspect: number): Rect | null {
+  return turn ? unturnedRect(FULL_CARD, turn, aspect) : null;
 }
 
 const lineBox = (face: TypeFace) => face.ascentEm + face.descentEm;

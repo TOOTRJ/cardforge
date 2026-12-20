@@ -315,7 +315,13 @@ const PICKS: readonly Pick[] = [
   // frame's own words in the band (the reminder, centred), each door's box.
   { from: "room/u/room-short", why: "room: one picture across the doors, ONE type line, the band's centred reminder, each door's text" },
   { from: "room/b/room-long", why: "room: long names before the doors' pips, two full doors" },
-  { from: "room/r/room-short@part-u", why: "part colour: the right door blue past the gutter's seam, across the bar's and the band's rims" },
+  { from: "room/r/room-short@part-u", why: "part colour: the right door blue past the gutter's seam, the bar's and the band's rims ramped red → blue across the gutter (v83)" },
+  // Room PR 2 (TODO 4.27): the holofoil stamp on the left border (the black
+  // border risen into the left body's field strip, the oval UPRIGHT) and
+  // the collector line TURNED down the left border, the © slot's mark on
+  // line 1's column.
+  { from: "room/u/room-short@stamp", why: "room: the stamp's notch on the left border, the oval turned upright over it" },
+  { from: "room/g/room-long@collector", why: "room: the collector line and the © slot's mark turned down the left border" },
   // The leveler frame (TODO 4.5e): three FIXED bands' text on their own
   // rects, each arrow's "LEVEL" and range, the levels' P/Ts on the master's
   // plates (the base P/T in the profile's own slot).

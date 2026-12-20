@@ -201,3 +201,214 @@ export const BOX_PRINT = {
 
 /** When and on what the numbers were measured. */
 export const ROOM_MEASURED = "2026-12-02, 51 plain paper printings (DSK, PDSK, DSC, PLST), Scryfall PNGs turned and resized to 2100 × 1500";
+
+// ---------------------------------------------------------------------------
+// Room PR 2 (TODO 4.27; measured 2026-12-19 on the same 2100 × 1500 turns of
+// the plain printings): the rims' ramp across the doors' seam and the
+// holofoil stamp's notch on the left border. DATA for
+// scripts/build-room-pieces.mjs, which cuts the pieces from the PUBLISHED
+// room/<key> masters (sha-checked): no scan is read by the build. The app's
+// copies are lib/cards/template-layout.ts ROOM_RIM_FADE_SLOTS /
+// ROOM_HOLO_STAMP and lib/cards/holo-stamp.ts ROOM_HOLO_STAMP_OVAL (a unit
+// test holds them together).
+// ---------------------------------------------------------------------------
+
+/**
+ * The rims' ramp (owner decision 3, 2026-12-02: "the rim ramp is PR 2"). A
+ * two-colour Room (each door in its own colour, TODO 4.26) prints the three
+ * coloured rims that run across both doors — the type bar's top rim, the
+ * rim between the bar and the band, the rim under the band — fading from
+ * one door's colour into the other's across the gutter, never switching at
+ * a seam: on DSK #227, PDSK #227p / #227s, DSK #230, PDSK #230p / #230s and
+ * DSK #235 (three pairs, three rims each) the second door's share reads 0
+ * by ≈ 1025 px, ½ at 1088–1094 and 1 by ≈ 1165. One straight ramp in sRGB
+ * fits all 21 rims best (rms 9.9 levels; a smoothstep 9.8, a free curve per
+ * column 8.9, the hard seam 36.2): 0 at 1028 px, 1 at 1158 — so ½ falls at
+ * 1093, three px left of the masters' seam (1096), where the 21 read it.
+ * (A ramp in OKLab would read closer still — 6.7 — but the two pieces
+ * composite in the renderers' sRGB: a lerp there is what they can draw.)
+ *
+ * The pieces, as the fuse bar's (scripts/lib/cc-frames.mjs FUSE_BAR_FADE):
+ * `rimfade/in/<key>` (columns x0 … seamX − 1: that key's master, its alpha
+ * the share rising 0 → ½ — the SECOND door's colour, drawn over the first
+ * door's master) and `rimfade/out/<key>` (seamX … x1 − 1, falling ½ → 0 —
+ * the FIRST door's colour, drawn over the second's). Each holds ONLY the
+ * rims' pixels: a pixel of a rim row whose master pixel is the same as the
+ * master's own pixel in that row at the seam column, on every key (the rim
+ * runs flat across the gutter), and opaque — never the boxes' corners
+ * (1036–1037 / 1155–1157 on rows 1047–1048), the black lines or the
+ * translucent faces between the rims, which are the same on every key and
+ * so need no ramp (a translucent piece over them would darken them). Row
+ * 797, the top rim's soft first row (α 248), rides with it: drawn over
+ * itself it reads within 4 levels of the lerp. Every edge is even (whole
+ * px at the 1050 bake).
+ */
+export const ROOM_RIM_FADE = Object.freeze({
+  seamX: 1096,
+  x0: 1028,
+  x1: 1158,
+  /** The pieces' rows (y0 … y1 − 1), holding the three rims. */
+  y0: 796,
+  y1: 1050,
+  /** The rims' rows on the masters: [first, last]. */
+  rims: Object.freeze([
+    Object.freeze([797, 810]),
+    Object.freeze([890, 903]),
+    Object.freeze([1038, 1048]),
+  ]),
+  measured: "DSK #227 / #230 / #235, PDSK #227p / #227s / #230p / #230s: the second door's share 0 by ≈ 1025 px, ½ at 1088–1094, 1 by ≈ 1165 (three rims each)",
+});
+
+/** A rim-fade piece's box on the master: `in` left of the seam, `out` right. */
+export function roomRimFadeBox(side, fade = ROOM_RIM_FADE) {
+  if (side !== "in" && side !== "out") throw new Error(`roomRimFadeBox: side ${JSON.stringify(side)}`);
+  const x = side === "in" ? fade.x0 : fade.seamX;
+  return { x, y: fade.y0, width: (side === "in" ? fade.seamX : fade.x1) - x, height: fade.y1 - fade.y0 };
+}
+
+/** The ramp's share of the piece's colour at master column `x` (its pixel
+ *  centre): rising 0 → 1 across the ramp for `in`, falling for `out`. */
+export function roomRimFadeShare(side, x, fade = ROOM_RIM_FADE) {
+  const t = Math.min(1, Math.max(0, (x + 0.5 - fade.x0) / (fade.x1 - fade.x0)));
+  return side === "in" ? t : 1 - t;
+}
+
+/**
+ * Which pixels of the ramp the pieces carry, read off every key's master
+ * (`masters`: key → 8-bit RGBA, width × height): a pixel of a rim row whose
+ * every master holds it opaque (α ≥ 248) and EQUAL to that master's pixel at
+ * the seam column in the row. Returns a Uint8Array over the ramp's box
+ * (x0 … x1 − 1 × y0 … y1 − 1, 1 = carried) and the count per rim.
+ */
+export function roomRimFadeMask(masters, width, fade = ROOM_RIM_FADE) {
+  const w = fade.x1 - fade.x0;
+  const h = fade.y1 - fade.y0;
+  const mask = new Uint8Array(w * h);
+  const perRim = fade.rims.map(() => 0);
+  const keys = Object.keys(masters);
+  if (keys.length === 0) throw new Error("roomRimFadeMask: no masters");
+  fade.rims.forEach(([r0, r1], i) => {
+    for (let y = r0; y <= r1; y += 1) {
+      for (let x = fade.x0; x < fade.x1; x += 1) {
+        const flat = keys.every((key) => {
+          const px = masters[key];
+          const o = (y * width + x) * 4;
+          const s = (y * width + fade.seamX) * 4;
+          return px[o + 3] >= 248 && px[o] === px[s] && px[o + 1] === px[s + 1] && px[o + 2] === px[s + 2] && px[o + 3] === px[s + 3];
+        });
+        if (!flat) continue;
+        mask[(y - fade.y0) * w + (x - fade.x0)] = 1;
+        perRim[i] += 1;
+      }
+    }
+  });
+  return { mask, perRim };
+}
+
+/** A rim-fade piece: the master's pixels the mask carries in the side's box,
+ *  each alpha times the ramp's share (rounded), colour as the master's; every
+ *  other pixel clear. */
+export function cutRoomRimFade(master, width, height, mask, side, fade = ROOM_RIM_FADE) {
+  if (master.length !== width * height * 4) throw new Error(`cutRoomRimFade: ${master.length} bytes is not ${width}×${height} RGBA`);
+  const box = roomRimFadeBox(side, fade);
+  const mw = fade.x1 - fade.x0;
+  const out = Buffer.alloc(box.width * box.height * 4);
+  for (let y = 0; y < box.height; y += 1) {
+    for (let x = 0; x < box.width; x += 1) {
+      const mx = box.x + x;
+      const my = box.y + y;
+      if (!mask[(my - fade.y0) * mw + (mx - fade.x0)]) continue;
+      const from = (my * width + mx) * 4;
+      const to = (y * box.width + x) * 4;
+      master.copy(out, to, from, from + 3);
+      out[to + 3] = Math.round(master[from + 3] * roomRimFadeShare(side, mx, fade));
+    }
+  }
+  return { piece: out, box };
+}
+
+/**
+ * The holofoil stamp on the Room (33 of the 51 plain printings: the rares
+ * and mythics, `security_stamp: oval`). The landscape card is the portrait
+ * card turned a quarter turn clockwise, so the stamp sits on the LEFT
+ * border, its oval upright. Like the Class's (scripts/lib/class-stamp.mjs)
+ * it does not arch a pinline: the BLACK border rises into the left body's
+ * field strip (154–193 px, between the border and the window's rim) along
+ * an arch over the oval — read on the mean of 22 stamped printings (DSK #3
+ * #4 #44 #67 #100 #118 #129 #205 #227 #230, DSC #10 #28 #33, PDSK's eight
+ * promo turns, PLST DSK-3) against the mean of 15 unstamped ones, row by
+ * row: the border's edge (153.3 px on both) lifted by 6.2 / 10.0 / 13.4 /
+ * 16.6 / 19.2 / 21.7 / 23.9 / 26.1 / 28.1 / 30.0 px at |y − 747.6| = 84 /
+ * 80 / 76 / 72 / 68 / 64 / 60 / 56 / 52 / 48 (symmetric within 1 px), and
+ * from |y − 747.6| ≈ 32 in the risen black stops at the window's rim (192.2
+ * px on print; our rim's soft column is 193). One circle fits the flanks
+ * within 0.25 px rms (lift = √(121.5² − d²) − 81.68, d = |y − 747.6|; 0 at
+ * d = 89.95), which `lift` samples every 4 px. The oval: 66 × 129 px centred
+ * on (146.0, 751.0) — the same 22, its edge where the silver crosses 70 of
+ * 255 (ROOM_HOLO_STAMP_OVAL in lib/cards/holo-stamp.ts); the portrait M15
+ * oval (134.1 × 67.2) turned, a little shorter.
+ *
+ * Our masters' left body (room/*, every key): the border black to 153, the
+ * field from 154, its shading to 192, the window's rim from 193 (soft) /
+ * 194. The notch is the border LIFTED: black, its alpha the share of each
+ * pixel the risen border covers, never past `maxX` — ONE piece for every
+ * master, keyed `k` (roomholostamp/k).
+ */
+export const ROOM_STAMP = Object.freeze({
+  measuredOn: "2026-12-19",
+  /** The arch's centre row. */
+  centerY: 747.6,
+  /** Print's border edge the lift is measured from (ours is 154). */
+  edgeX: 153.3,
+  /** How far the black border rises (HD px) at |y − centerY| = 0, 4, 8, …
+   *  (linear between; 0 from the last entry on). */
+  lift: Object.freeze([
+    39.8, 39.8, 39.6, 39.2, 38.8, 38.2, 37.4, 36.6, 35.5, 34.4, 33.0, 31.6, 29.9, 28.1, 26.1, 24.0, 21.6, 19.0, 16.2, 13.1,
+    9.8, 6.1, 2.1, 0,
+  ]),
+  stepPx: 4,
+  /** The risen black stops at the window's rim (it never covers it). */
+  maxX: 193,
+  /** The piece's box (whole, even px: the 1050 bake halves it exactly):
+   *  x 154–193 (its last column clear), rows 656–839. */
+  box: Object.freeze({ x: 154, y: 656, width: 40, height: 184 }),
+});
+
+/** The border's rise at card row `y` (the row's centre, y + 0.5). */
+export function roomArchLiftAt(y, stamp = ROOM_STAMP) {
+  const d = Math.abs(y + 0.5 - stamp.centerY) / stamp.stepPx;
+  const i = Math.floor(d);
+  if (i >= stamp.lift.length - 1) return 0;
+  const t = d - i;
+  return stamp.lift[i] * (1 - t) + stamp.lift[i + 1] * t;
+}
+
+/**
+ * The notch piece: ROOM_STAMP.box-sized 8-bit RGBA, black, each pixel's
+ * alpha the share of it the risen border covers (the border's edge at column
+ * edgeX + lift in its row, never past maxX). Returns the piece and the count
+ * of pixels the arch would paint outside the box (0 for the published
+ * table).
+ */
+export function buildRoomNotch(stamp = ROOM_STAMP) {
+  const { box, edgeX, maxX } = stamp;
+  const piece = Buffer.alloc(box.width * box.height * 4);
+  let outside = 0;
+  for (let y = box.y - 8; y < box.y + box.height + 8; y += 1) {
+    const lift = roomArchLiftAt(y, stamp);
+    if (lift <= 0) continue;
+    const edge = Math.min(maxX, edgeX + lift);
+    for (let x = box.x; x < Math.ceil(edge); x += 1) {
+      const cover = Math.min(1, Math.max(0, edge - x));
+      const a = Math.round(cover * 255);
+      if (a === 0) continue;
+      const inside = x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height;
+      if (!inside) {
+        outside += 1;
+        continue;
+      }
+      piece[((y - box.y) * box.width + (x - box.x)) * 4 + 3] = a;
+    }
+  }
+  return { piece, outside };
+}

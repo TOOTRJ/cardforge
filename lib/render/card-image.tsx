@@ -233,6 +233,7 @@ import {
   BRAND_MARK_LIGHT_SHADOW,
   copyrightSlotBox,
   copyrightSlotLayout,
+  unturnedCardBox,
   type CopyrightMarkInk,
   type CopyrightSlotLayout,
 } from "@/lib/cards/copyright-slot";
@@ -1441,7 +1442,7 @@ function CardImage({
       {holoStamp && !holoStamp.aboveRows ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={holoStampArtOf(holoStamp.shape, holoStamp.tone, holoStamp.ring).dataUri}
+          src={holoStampArtOf(holoStamp.shape, holoStamp.tone, holoStamp.ring, holoStamp.turned).dataUri}
           alt=""
           width={Math.round((holoStamp.artRect.widthPct / 100) * width)}
           height={Math.round((holoStamp.artRect.heightPct / 100) * height)}
@@ -1812,7 +1813,7 @@ function CardImage({
       {holoStamp?.aboveRows ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={holoStampArtOf(holoStamp.shape, holoStamp.tone, holoStamp.ring).dataUri}
+          src={holoStampArtOf(holoStamp.shape, holoStamp.tone, holoStamp.ring, holoStamp.turned).dataUri}
           alt=""
           width={Math.round((holoStamp.artRect.widthPct / 100) * width)}
           height={Math.round((holoStamp.artRect.heightPct / 100) * height)}
@@ -1991,11 +1992,19 @@ function CardImage({
           see FooterBake. The collector line (TODO 4.9b) replaces it when the
           card's switch is on: CollectorBake. */}
       {collector
-        ? CollectorBake({
-            layout: collector,
-            ink: footerInkResolved?.colorHex ?? layout.footer?.colorHex ?? "#f4eee2",
-            cardWidth: width,
-            cardHeight: height,
+        ? // A TURNED line (the Room, TODO 4.27) is set in the card's unturned
+          // box and turned in place, as the turned © slot is.
+          CopyrightSlotTurnedBake({
+            box: unturnedCardBox(collector.turn, aspect),
+            turn: collector.turn,
+            zIndex: 20,
+            children: CollectorBake({
+              layout: collector,
+              ink: footerInkResolved?.colorHex ?? layout.footer?.colorHex ?? "#f4eee2",
+              cardWidth: width,
+              cardHeight: height,
+              ...(collector.turn ? { frameWidth: height, frameHeight: width } : {}),
+            }),
           })
         : layout.footer && footerInkResolved && footerArtist !== null
           ? FooterBake({
@@ -2050,7 +2059,17 @@ function CardImage({
           (collectorLayout's anchor: right edge 93.54 %W, line 2 with a stat
           plate, else line 1) — the preview's twin. */}
       {brandMark && collector?.mark.kind === "brand"
-        ? BrandMarkInCollectorSlotBake({ anchor: collector.mark.anchor, cardWidth: width, cardHeight: height })
+        ? CopyrightSlotTurnedBake({
+            box: unturnedCardBox(collector.turn, aspect),
+            turn: collector.turn,
+            zIndex: 40,
+            children: BrandMarkInCollectorSlotBake({
+              anchor: collector.mark.anchor,
+              cardWidth: width,
+              cardHeight: height,
+              ...(collector.turn ? { frameHeight: width } : {}),
+            }),
+          })
         : null}
       {/* A centred footer's © slot (TODO 4.10a: the 1997 frame): the mark
           on display — in place of the border mark below — and a clean
@@ -2535,25 +2554,32 @@ function CollectorBake({
   ink,
   cardWidth,
   cardHeight,
+  frameWidth = cardWidth,
+  frameHeight = cardHeight,
 }: {
   layout: CollectorLayout;
   ink: string;
   cardWidth: number;
   cardHeight: number;
+  /** The px box the runs' positions are % of: the card, or — a turned line
+   *  (CollectorLayout.turn, the Room) — its unturned box, the card's sides
+   *  swapped. Sizes stay fractions of the card's width. */
+  frameWidth?: number;
+  frameHeight?: number;
 }) {
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", display: "flex", zIndex: 20 }}>
       {layout.runs.map((run, i) => {
         if (run.kind === "path") {
-          const w = (run.widthPct / 100) * cardWidth;
-          const h = (run.heightPct / 100) * cardHeight;
+          const w = (run.widthPct / 100) * frameWidth;
+          const h = (run.heightPct / 100) * frameHeight;
           return (
             <div
               key={i}
               style={{
                 position: "absolute",
-                left: (run.xPct / 100) * cardWidth,
-                top: (run.topPct / 100) * cardHeight,
+                left: (run.xPct / 100) * frameWidth,
+                top: (run.topPct / 100) * frameHeight,
                 width: w,
                 height: h,
                 display: "flex",
@@ -2577,8 +2603,8 @@ function CollectorBake({
             key={i}
             style={{
               position: "absolute",
-              left: (run.xPct / 100) * cardWidth,
-              top: (run.baselinePct / 100) * cardHeight - face.ascent * fontPx,
+              left: (run.xPct / 100) * frameWidth,
+              top: (run.baselinePct / 100) * frameHeight - face.ascent * fontPx,
               fontFamily: face.fontFamily,
               fontWeight: face.fontWeight,
               fontSize: fontPx,

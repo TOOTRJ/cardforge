@@ -263,6 +263,11 @@ export const COLLECTOR_TEMPLATES = [
   // …and its walker (a 4.67 follow-up): #363 / #367 / #368 the same way,
   // the walker's slot (M15PW_COLLECTOR: the © on line 2).
   "mh2sketchpw",
+  // The Room (TODO 4.27, Room PR 2): DSK / PDSK / DSC set both lines down
+  // the landscape card's LEFT border — the portrait card's bottom border,
+  // turned — 4 px above M15's rows in the unturned card (ROOM_COLLECTOR,
+  // the slot TURNED).
+  "room",
 ] as const;
 
 export type CollectorLetter = "T" | "E" | "L" | "C" | "U" | "R" | "M";

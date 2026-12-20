@@ -196,8 +196,9 @@ describe("the notch and the resolved stamp", () => {
       // piece; the Ravnica City, 4.61, the pack's one arch; the MH2 sketch pair, 4.67, each master's own
       // foot lifted along print's arch; the source-material frame, 4.36, its one piece; the Class and
       // Case frames, 4.5e PR 2, the one black piece of the risen border; the
-      // transform walker FRONT, 5.13b, m15pw's piece — its backs none.)
-      ["m15pwdfcfront", "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "extendedartstation", "m15borderlessstation", "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15borderlesspw", "m15borderlesspwtall", "m15snow", "m15devoid", "m15pw", "m15pwtall", "lotrscroll", "fullart", "lotr", "tarkirdragon", "tarkirdraconic", "bloomburrow", "bloomanime", "dndsourcebook", "dossier", "enchantingtales", "sncartdeco", "stainedglass", "mysticalarchive", "tardis", "ravnicacity", "breakingnews", "doublefeature", "doublefeatureland", "mh2sketch", "mh2sketchartifact", "mh2sketchpw", "sagacreature", "prepare", "extendedartprepare", "omen", "m15leveler", "m15mutate", "prototype", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "m15borderlesslight", "m15fullartlandub", "m15borderlesstextless", "sourcematerial", "class", "case", "classnyx", "casenyx"].includes(t)));
+      // transform walker FRONT, 5.13b, m15pw's piece — its backs none; the
+      // Room, 4.27 Room PR 2, the border risen on the LEFT, the oval turned.)
+      ["room", "m15pwdfcfront", "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "extendedartstation", "m15borderlessstation", "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15borderlesspw", "m15borderlesspwtall", "m15snow", "m15devoid", "m15pw", "m15pwtall", "lotrscroll", "fullart", "lotr", "tarkirdragon", "tarkirdraconic", "bloomburrow", "bloomanime", "dndsourcebook", "dossier", "enchantingtales", "sncartdeco", "stainedglass", "mysticalarchive", "tardis", "ravnicacity", "breakingnews", "doublefeature", "doublefeatureland", "mh2sketch", "mh2sketchartifact", "mh2sketchpw", "sagacreature", "prepare", "extendedartprepare", "omen", "m15leveler", "m15mutate", "prototype", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "m15borderlesslight", "m15fullartlandub", "m15borderlesstextless", "sourcematerial", "class", "case", "classnyx", "casenyx"].includes(t)));
     const keyOf = (template: string, colorKey: string, over: Record<string, unknown> = {}) =>
       resolveHoloStamp(getFrameProfile(template), { stamp: "oval" }, facts({ colorKey, colors: [colorKey === "c" ? "colorless" : "blue"], ...over }))?.notch.path ?? null;
     expect(keyOf("m15", "w")).toBe("/frames/m15holostamp/w.png");
@@ -225,6 +226,11 @@ describe("the notch and the resolved stamp", () => {
     expect(keyOf("m15borderlesspwtall", "c", { cardType: "planeswalker" })).toBe("/frames/m15borderlesspwholostamp/c.png");
     expect(keyOf("m15borderlessartifact", "c", { cardType: "artifact" })).toBe("/frames/m15borderlessholostamp/a.png");
     expect(keyOf("m15borderlessland", "c", { cardType: "land" })).toBe("/frames/m15borderlesslandholostamp/c.png");
+    // The Room's ONE piece under every key (4.27 Room PR 2), its oval turned.
+    for (const k of ["w", "u", "b", "r", "g", "m", "c"]) expect(keyOf("room", k, { cardType: "enchantment" }), k).toBe("/frames/roomholostamp/k.png");
+    const roomStamp = resolveHoloStamp(getFrameProfile("room"), { stamp: "auto" }, facts({ colorKey: "u", colors: ["blue"], cardType: "enchantment", rarity: "rare" }))!;
+    expect(roomStamp.turned).toBe(true);
+    expect(resolveHoloStamp(m15, { stamp: "auto" }, facts({ rarity: "rare" }))!.turned).toBeUndefined();
   });
 
   it("resolves the frame's own oval and keep-out, and the art rect; a pair master draws the pair's notch in either dress", () => {

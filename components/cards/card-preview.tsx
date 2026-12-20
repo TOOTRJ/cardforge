@@ -132,6 +132,7 @@ import {
   BRAND_MARK_LIGHT_SHADOW,
   copyrightSlotBox,
   copyrightSlotLayout,
+  unturnedCardBox,
   type CopyrightMarkInk,
   type CopyrightSlotLayout,
 } from "@/lib/cards/copyright-slot";
@@ -2231,7 +2232,11 @@ function CardFace({
       {/* Footer — artist credit + brand. The collector line (TODO 4.9b)
           replaces it when the card's switch is on: CollectorBlock. */}
       {collector ? (
-        <CollectorBlock layout={collector} ink={footerInkResolved?.colorHex ?? layout.footer?.colorHex ?? "#f4eee2"} />
+        // A TURNED line (the Room, TODO 4.27) is set in the card's unturned
+        // box and turned in place, as the turned © slot is (the bake's twin).
+        <CopyrightSlotTurned box={unturnedCardBox(collector.turn, aspect)} turn={collector.turn} z="z-20">
+          <CollectorBlock layout={collector} ink={footerInkResolved?.colorHex ?? layout.footer?.colorHex ?? "#f4eee2"} />
+        </CopyrightSlotTurned>
       ) : null}
       {/* A TURNED footer (FrameProfile.footerTurn, TODO 4.21b): a landscape
           card's artist credit runs down its left border — the slot's rect is
@@ -2317,7 +2322,9 @@ function CardFace({
           paid download renders without it. On a collector card (TODO 4.9b)
           the same mark sits in the line's © slot — the bake's twin. */}
       {brandMark && collector?.mark.kind === "brand" ? (
-        <BrandMarkInCollectorSlot anchor={collector.mark.anchor} />
+        <CopyrightSlotTurned box={unturnedCardBox(collector.turn, aspect)} turn={collector.turn} z="z-40">
+          <BrandMarkInCollectorSlot anchor={collector.mark.anchor} />
+        </CopyrightSlotTurned>
       ) : null}
       {/* A centred footer's © slot (TODO 4.10a: the 1997 frame): the mark on
           display — in place of the border mark below — and a clean
@@ -2517,7 +2524,7 @@ function HoloStampOval({ stamp }: { stamp: ResolvedHoloStamp }) {
         // Above the ability rows with its notch on the borderless walkers
         // (AboveRowsStamp, z 20 after the rows), else over the sheens.
         zIndex: stamp.aboveRows ? 20 : 7,
-        backgroundImage: `url("${holoStampArtOf(stamp.shape, stamp.tone, stamp.ring).dataUri}")`,
+        backgroundImage: `url("${holoStampArtOf(stamp.shape, stamp.tone, stamp.ring, stamp.turned).dataUri}")`,
         backgroundSize: "100% 100%",
         backgroundRepeat: "no-repeat",
       }}

@@ -1173,8 +1173,11 @@ export type ResolvedHoloStamp = {
    *  rules layer. */
   aboveRows?: true;
   /** The oval sits on a painted strip (HoloStampArt.ring): both renderers
-   *  draw holoStampArtOf(shape, tone, ring). */
+   *  draw holoStampArtOf(shape, tone, ring, turned). */
   ring?: "strip";
+  /** The stamp is turned with a landscape card (HoloStampArt.turned: the
+   *  Room's, TODO 4.27): both renderers draw the turned oval bitmap. */
+  turned?: true;
 };
 
 /**
@@ -1203,11 +1206,12 @@ export function resolveHoloStamp(
     tone: holoStampToneOf(art.shape, facts.rarity),
     notch,
     oval: art.oval,
-    artRect: holoStampArtRect(art.oval),
+    artRect: holoStampArtRect(art.oval, art.turned === true),
     keepOut: art.keepOut,
     ...(art.keepOutShape ? { keepOutShape: art.keepOutShape } : {}),
     ...(art.aboveRows ? { aboveRows: true as const } : {}),
     ...(art.ring ? { ring: art.ring } : {}),
+    ...(art.turned ? { turned: true as const } : {}),
   };
 }
 

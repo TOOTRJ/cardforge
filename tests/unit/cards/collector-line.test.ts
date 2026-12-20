@@ -183,6 +183,8 @@ describe("the switch values", () => {
       "mh2sketchartifact",
       // …and its walker (a 4.67 follow-up): the walker's slot.
       "mh2sketchpw",
+      // The Room (TODO 4.27, Room PR 2): its own rows, the slot turned.
+      "room",
     ]);
   });
 });
