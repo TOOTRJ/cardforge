@@ -14644,11 +14644,17 @@ borderless bodies), SLD #1502 and VOW #332 / #335 / #336 / #338 / #341
 - A WALKER's pill floats higher: rim rows 196–207, keyline 208–211, the
   same pixels on both walker frames. Print's plate rises with it — the name
   line's ink at 218, baseline 249 (6.3a's 275: 26 px), the bottom rim at
-  269 (6.3a's 297.5: 28.5 px). The plate and its line rise ONE 26 px
-  (`WALKER_NICKNAME_PILL`, even: whole px at 750): our walker pill sits
-  1.5 px lower than print's, so the plate keeps 6.3a's depth under OUR
+  269 (6.3a's 297.5: 28.5 px). The PLATE rises 26 px
+  (`WALKER_NICKNAME_PILL.rise`, even: whole px at 750): our walker pill
+  sits 1.5 px lower than print's, so the plate keeps 6.3a's depth under OUR
   pill; its clips move onto the walker pill's rows (the rim from 196, the
-  keyline from 208, the wash from 212). Rim palette = the walker masters'
+  keyline from 208, the wash from 212). Its NAME LINE rises 24
+  (`lineRise`, owner 2026-12-19), 2 px under print's line: at 26 the
+  tallest letters inked row 210 at HD (105 at 750 px), over the pill's
+  keyline; at 24 the line's first ink is row 212 (106) — on the wash, as
+  the spells' line (first ink 237) clears their keyline (233–236). Even
+  too; held on real bakes of both walker frames
+  (tests/unit/render/nickname-plate-walkers-dfc-bake.test.tsx). Rim palette = the walker masters'
   (w u b r g m as the spells', colourless the silver, keyMap c → a). The
   walkers have no crowned twins and no pair masters (a two-colour walker
   wears gold, 4.6f), so neither part reaches them.

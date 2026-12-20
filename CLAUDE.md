@@ -2614,8 +2614,10 @@ Rules and gotchas:
   same shape hung from the floating pill (`nickname.floating` on
   m15borderless / m15borderlessartifact / m15borderlessland — never the
   M15BORDERLESS base — and since 6.3c the borderless walkers, their pill
-  higher so the plate and its line rise with it (`WALKER_NICKNAME_PILL`),
-  and the borderless double-faced FRONTS, never a back body): the pill's
+  higher so the plate rises 26 px with it and its name line 24 — 2 px
+  under print's, its letters clear of the pill's keyline; even px
+  (`WALKER_NICKNAME_PILL`, `lineRise`) — and the borderless double-faced
+  FRONTS, never a back body): the pill's
   rim colours, and a crowned card drawn
   with its crowned master above row 236 and its plain master below
   (`nicknameCrownSplitFor`, the frame-split seam), the crown's two feet the
