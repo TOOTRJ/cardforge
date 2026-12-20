@@ -23,12 +23,13 @@ const fileSlugs = listArticles().map((a) => a.slug);
 const knownSlugs = [...fileSlugs, ...drafts.map((d) => d.slug)];
 
 describe("the shipped article drafts", () => {
-  it("are the five drafts, none on an MDX guide's URL", () => {
+  it("are the six drafts, none on an MDX guide's URL", () => {
     expect(drafts.map((d) => d.slug)).toEqual([
       "custom-cards-and-commander-brackets",
       "custom-cards-rule-0-conversation",
       "custom-mtg-card-gift-guide",
       "how-to-design-a-custom-mtg-keyword",
+      "how-to-make-a-custom-mtg-dungeon",
       "how-to-name-a-custom-mtg-card",
     ]);
     for (const d of drafts) expect(fileSlugs).not.toContain(d.slug);
