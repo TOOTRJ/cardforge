@@ -2612,14 +2612,18 @@ Rules and gotchas:
   238 px — never devoid, station, tokens), FRONT face only
   (`backPreviewData` clears it). The BORDERLESS plate (TODO 6.3a) is the
   same shape hung from the floating pill (`nickname.floating` on
-  m15borderless / m15borderlessartifact / m15borderlessland only — never
-  the M15BORDERLESS base): the pill's rim colours, and a crowned card drawn
+  m15borderless / m15borderlessartifact / m15borderlessland — never the
+  M15BORDERLESS base — and since 6.3c the borderless walkers, their pill
+  higher so the plate and its line rise with it (`WALKER_NICKNAME_PILL`),
+  and the borderless double-faced FRONTS, never a back body): the pill's
+  rim colours, and a crowned card drawn
   with its crowned master above row 236 and its plain master below
   (`nicknameCrownSplitFor`, the frame-split seam), the crown's two feet the
   crowned master's own pixels through windows beside the plate
   (`NICKNAME_CROWN_FOOT_WINDOWS`: `FrameWindowLayer` / `FrameWindowBake`,
   first in both finish masks) — outside the plate a plated crowned card is
-  its crowned master pixel for pixel; never redraw a foot. An ADDITION,
+  its crowned master pixel for pixel (a front's icon-well tail on the cut
+  row aside, a touch darker); never redraw a foot. An ADDITION,
   opt-in per card: drawn only with
   `frame_style.nicknamePlate === true` (an anatomy switch: new cards on
   where the frame draws it — `anatomyDefaults`, `useNicknamePlateFollow` —
@@ -2629,9 +2633,10 @@ Rules and gotchas:
   this card print its nickname" (the field's helper, the page's "Printed
   as", `~`); an import's short-form `~` counts only a frame that ALWAYS
   prints it (`frameAlwaysDrawsNickname`: a plate its owner can switch off
-  never licenses the short form); the borderless walkers' and double-faced
-  bodies' plate is 6.3c
-  (their imports keep the `nickname` gap). A card
+  never licenses the short form); a borderless double-faced face that
+  lands on the bordered bodies (`borderless-dfc-face`: SLD #1502, VOW's
+  Dracula series) keeps the `nickname` gap until 5.7 gives it a borderless
+  body, and a back face's own nickname is 6.3b's. A card
   without one draws byte for byte as before: a preview / row / patch names
   the key only when it holds one, a new card's insert only then, and an
   edit sends it only when the field changed (`nicknameBaseline`, the

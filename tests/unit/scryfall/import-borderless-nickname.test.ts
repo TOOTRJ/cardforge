@@ -16,8 +16,9 @@ import type { FrameStyle } from "@/types/card";
 // (gapDrawnBy): the import still LANDS on the bordered frame (1.18, which
 // prints 6.3's plate), the match names the borderless frame — exact once
 // verified — and a new card on it starts with the plate's switch on. The
-// walkers and the double-faced bodies keep the gap (6.3c); the one-off
-// title designs are 4.37's `borderless/one-off`, never the plate.
+// walkers and the double-faced fronts print it since 6.3c (below; the
+// printings captured 2026-12-19); the one-off title designs are 4.37's
+// `borderless/one-off`, never the plate.
 // ---------------------------------------------------------------------------
 
 type Key = keyof typeof printings;
@@ -58,18 +59,61 @@ describe("a borderless flavour-name printing on the borderless frames", () => {
   });
 });
 
-describe("what keeps the nickname gap (TODO 6.3c)", () => {
-  it("a borderless walker: its pill is another one", () => {
-    const match = frameMatchFromScryfall(card("sld-807"));
-    expect(match.status).toBe("nearest");
-    expect(match.gaps).toContain("nickname");
-    expect(match.blockedBy).toBe("6.3c");
+describe("the borderless walkers and double-faced fronts (TODO 6.3c)", () => {
+  it.each([
+    ["sld-807", "Chandra, Flamecaller", "MEIKO, Explosive Entertainer", "m15pw", "m15borderlesspw"],
+    ["sld-1598", "Freyalise, Llanowar's Fury", "Miku, Voice of Power", "m15pw", "m15borderlesspwtall"],
+  ] as const)("%s: a walker — lands on m15pw, exact on its borderless frame, the plate drawn there", (key, title, nickname, landing, own) => {
+    const patch = mapScryfallToFormPatch(card(key));
+    expect(patch.title).toBe(title);
+    expect(patch.nickname).toBe(nickname);
+    expect(patch.frame_template).toBe(landing);
+    expect(patch.frame_match).toMatchObject({ status: "exact", template: own, signature: "borderless/planeswalker" });
+    expect(patch.frame_match?.gaps).toBeUndefined();
+    expect(newCardFrameStyle({ template: own } as FrameStyle, patch.card_type).nicknamePlate).toBe(true);
+    const drawn = resolveNickname(getFrameProfile(own), patch.nickname, title, "r", { nicknamePlate: true });
+    expect(drawn?.titleText).toBe(nickname);
+    expect(drawn?.line.text).toBe(title);
+    expect(previewFromImportPatch(patch, title, own).frameStyle?.nicknamePlate).toBe(true);
   });
 
-  it("a borderless double-faced front (its face's flavour name, read since 6.3a): the body prints no plate", () => {
-    const match = frameMatchFromScryfall(card("sld-1612"));
+  it.each([
+    ["lmar-3", "Huntmaster of the Fells", "Colonel John Jameson"],
+    ["sld-1612", "Tovolar, Dire Overlord", "NOT A WOLF"],
+  ] as const)("%s: a transform front — lands on its borderless body, exact, the plate drawn on the front", (key, title, nickname) => {
+    const patch = mapScryfallToFormPatch(card(key));
+    expect(patch.title).toBe(title);
+    expect(patch.nickname).toBe(nickname);
+    expect(patch.frame_template).toBe("m15borderlessdfcfront");
+    expect(patch.frame_match).toMatchObject({ status: "exact", template: "m15borderlessdfcfront", signature: "borderless/dfc" });
+    expect(patch.frame_match?.gaps).toBeUndefined();
+    expect(newCardFrameStyle({ template: "m15borderlessdfcfront" } as FrameStyle, patch.card_type).nicknamePlate).toBe(true);
+    expect(previewFromImportPatch(patch, title, "m15borderlessdfcfront").frameStyle?.nicknamePlate).toBe(true);
+    // The back body prints none — a back face's own nickname is 6.3b's.
+    expect(getFrameProfile("m15borderlessdfcback").nickname).toBeUndefined();
+  });
+
+  it("a walker whose only gap was the nickname keeps its other gaps (SLD #1600's split pill, VOW #337's inverted frame)", () => {
+    const scions = frameMatchFromScryfall(card("sld-1600"));
+    expect(scions.status).toBe("nearest");
+    expect(scions.gaps).toEqual(["two-colour"]);
+    const dracula = frameMatchFromScryfall(card("vow-337"));
+    expect(dracula.status).toBe("nearest");
+    expect(dracula.gaps).toEqual(["inverted", "dark-bars"]);
+  });
+
+  it.each(["sld-1502", "vow-338"] as const)("%s: a face with no borderless body yet lands on the bordered bodies, the nickname gap kept beside it", (key) => {
+    const match = frameMatchFromScryfall(card(key));
     expect(match.status).toBe("nearest");
-    expect(match.gaps).toContain("nickname");
+    expect(match.template).toBe("m15dfcfront");
+    expect(match.gaps).toEqual(["borderless-dfc-face", "nickname"]);
+    expect(match.blockedBy).toBe("5.7");
+  });
+
+  it("a double-faced walker is 5.13's (SLD #2169): no plate on a body that doesn't exist", () => {
+    const match = frameMatchFromScryfall(card("sld-2169"));
+    expect(match.signature).toBe("dfc/walker");
+    expect(match.status).toBe("nearest");
   });
 });
 

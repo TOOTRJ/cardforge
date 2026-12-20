@@ -40,7 +40,10 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // the same way on b15db8e5e — main's import of them: every one nearest on the
 // 1993 pair, its frame preselected; and its `dungeon-printings.json` rows
 // (TODO 4.86 PR 3) the same way on 0c20eb073 — main's import of them, no
-// card type; every other row is as recorded.
+// card type; and the seven `borderless-nickname-printings.json` rows TODO
+// 6.3c added (SLD #1502 / #1598 / #1600 / #2169, VOW #337 / #338, LMAR #3)
+// the same way on b14a5a9fa — main's import of them; every other row is as
+// recorded.
 // ---------------------------------------------------------------------------
 
 /** Every Scryfall card object in a fixture file (a map, a list, or one
@@ -100,7 +103,14 @@ const preselectionOf = (plan: ImportFramePlan): string =>
  *  frame (its finalized match's frame or landing), and the rows whose
  *  printing names a frame made after the recording (the fuse dress, TODO
  *  4.7's fuse: main had no such frame to preselect). */
-function record(): { rows: Record<string, string>; named: Set<string>; newFrame: Set<string>; coloured: Map<string, string>; archCrown: Set<string> } {
+function record(): {
+  rows: Record<string, string>;
+  named: Set<string>;
+  newFrame: Set<string>;
+  coloured: Map<string, string>;
+  archCrown: Set<string>;
+  nicknamePlate: Set<string>;
+} {
   const rows: Record<string, string> = {};
   const named = new Set<string>();
   const newFrame = new Set<string>();
@@ -111,6 +121,11 @@ function record(): { rows: Record<string, string>; named: Set<string>; newFrame:
   // colour is ticked, so no chooser shows (arch-token-crown-imports.test.ts
   // pins them).
   const archCrown = new Set<string>();
+  // TODO 6.3c: a flavour-name printing on the borderless walker or
+  // double-faced rule whose frame draws the nickname plate now — exact where
+  // its colour is ticked, so no chooser shows (import-borderless-nickname
+  // .test.ts pins them).
+  const nicknamePlate = new Set<string>();
   const cards = printings();
   for (const [policy, ticks] of Object.entries(POLICIES)) {
     const keys = ticks();
@@ -146,9 +161,10 @@ function record(): { rows: Record<string, string>; named: Set<string>; newFrame:
       // same frame preselected).
       if ((card.border_color ?? "").toLowerCase() === "white" && card.frame === "1993" && (card.set ?? "").toLowerCase() === "2ed") coloured.set(key, patch.frame_template ?? "");
       if (patch.card_type === "token" && (card.frame_effects ?? []).includes("legendary") && String(patch.frame_template ?? "").startsWith("m15token")) archCrown.add(key);
+      if ((card.flavor_name || card.card_faces?.[0]?.flavor_name) && ["borderless/planeswalker", "borderless/dfc"].includes(String(match?.signature ?? ""))) nicknamePlate.add(key);
     }
   }
-  return { rows, named, newFrame, coloured, archCrown };
+  return { rows, named, newFrame, coloured, archCrown, nicknamePlate };
 }
 
 const FIXTURE = path.join(__dirname, "fixtures", "import-chooser-main-preselections.json");
@@ -277,12 +293,13 @@ describe("the import chooser never preselects a frame that is a pick only", () =
 
   it("changes no other preselection: every fixture printing under the seed, everything and production's snapshot, against main", () => {
     const main = flatten((JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as { rows: Nested }).rows);
-    const { rows: head, named, newFrame, coloured, archCrown } = record();
+    const { rows: head, named, newFrame, coloured, archCrown, nicknamePlate } = record();
     expect(Object.keys(head).sort()).toEqual(Object.keys(main).sort());
     let pickOnlyOnMain = 0;
     let same = 0;
     let borderNowExact = 0;
     let unlimitedNowExact = 0;
+    let nicknameNowExact = 0;
     for (const [key, before] of Object.entries(main)) {
       const after = head[key]!;
       // A printing that NAMES a pick-only frame (the MH2 sketch walkers, the
@@ -315,6 +332,13 @@ describe("the import chooser never preselects a frame that is a pick only", () =
         expect(["none", before], key).toContain(after);
         continue;
       }
+      // …and so does a borderless walker or double-faced front with a
+      // flavour name (TODO 6.3c): the frame draws its nickname plate now.
+      if (nicknamePlate.has(key)) {
+        expect(["none", before], key).toContain(after);
+        if (after !== before) nicknameNowExact += 1;
+        continue;
+      }
       // …and no other printing is preselected onto one.
       expect(REPRINT.has(after), key).toBe(false);
       if (before !== "keep" && before !== "-" && before !== "none" && before !== "reject" && isPickOnlyFrame(before as FrameTemplate)) {
@@ -332,6 +356,11 @@ describe("the import chooser never preselects a frame that is a pick only", () =
     // The nine Unlimited printings × the three ticked sets (agclassic and
     // alphaland are ticked in all three): every one exact now, nothing else.
     expect(unlimitedNowExact).toBe(27);
+    // (The double-faced fronts the nickname gap held — LMAR #3 and SLD #1612,
+    // twice each in these fixtures — land exact on the borderless front now,
+    // ticked in all three sets: 2 × 2 × 3. The walkers still land on the
+    // bordered walker, Borderless offered, main's preselection kept.)
+    expect(nicknameNowExact).toBe(12);
     // (Recorded on main: how many rows main preselected a pick-only frame.)
     expect(pickOnlyOnMain).toBeGreaterThanOrEqual(0);
   }, 300_000);

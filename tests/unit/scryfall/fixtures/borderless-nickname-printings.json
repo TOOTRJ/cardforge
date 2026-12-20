@@ -497,5 +497,382 @@
       "foil"
     ],
     "lang": "en"
+  },
+  "sld-1598": {
+    "artist": "Jesper Ejsing",
+    "border_color": "borderless",
+    "cmc": 5,
+    "collector_number": "1598",
+    "color_identity": [
+      "G"
+    ],
+    "colors": [
+      "G"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "flavor_name": "Miku, Voice of Power",
+    "frame": "2015",
+    "full_art": false,
+    "id": "99a4035e-e8ec-4be0-8009-666bc7a5dd69",
+    "keywords": [],
+    "lang": "en",
+    "layout": "normal",
+    "loyalty": "3",
+    "mana_cost": "{3}{G}{G}",
+    "name": "Freyalise, Llanowar's Fury",
+    "oracle_text": "+2: Create a 1/1 green Elf Druid creature token with \"{T}: Add {G}.\"\n−2: Destroy target artifact or enchantment.\n−6: Draw a card for each green creature you control.\nFreyalise, Llanowar's Fury can be your commander.",
+    "promo": false,
+    "promo_types": [
+      "universesbeyond"
+    ],
+    "rarity": "mythic",
+    "released_at": "2024-09-30",
+    "security_stamp": "triangle",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "textless": false,
+    "type_line": "Legendary Planeswalker — Freyalise"
+  },
+  "sld-1600": {
+    "artist": "Clint Cearley",
+    "border_color": "borderless",
+    "cmc": 3,
+    "collector_number": "1600",
+    "color_identity": [
+      "R",
+      "U"
+    ],
+    "colors": [
+      "R",
+      "U"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "flavor_name": "Len and Rin, Harmony Incarnate",
+    "frame": "2015",
+    "full_art": false,
+    "id": "d4ecf1fd-f963-4bc0-8c01-ef781c14e463",
+    "keywords": [],
+    "lang": "en",
+    "layout": "normal",
+    "loyalty": "5",
+    "mana_cost": "{1}{U}{R}",
+    "name": "The Royal Scions",
+    "oracle_text": "+1: Draw a card, then discard a card.\n+1: Target creature gets +2/+0 and gains first strike and trample until end of turn.\n−8: Draw four cards. When you do, The Royal Scions deals damage to any target equal to the number of cards in your hand.",
+    "promo": false,
+    "promo_types": [
+      "universesbeyond"
+    ],
+    "rarity": "mythic",
+    "released_at": "2024-09-30",
+    "security_stamp": "triangle",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "textless": false,
+    "type_line": "Legendary Planeswalker — Will Rowan"
+  },
+  "sld-2169": {
+    "artist": "Justyna Dura",
+    "border_color": "borderless",
+    "card_faces": [
+      {
+        "colors": [
+          "G"
+        ],
+        "flavor_name": "Recyclops, Eco-friendly",
+        "mana_cost": "{3}{G}",
+        "name": "Garruk Relentless",
+        "oracle_text": "When Garruk has two or fewer loyalty counters on him, transform him.\n0: Garruk deals 3 damage to target creature. That creature deals damage equal to its power to him.\n0: Create a 2/2 green Wolf creature token.",
+        "type_line": "Legendary Planeswalker — Garruk",
+        "loyalty": "3"
+      },
+      {
+        "colors": [
+          "B",
+          "G"
+        ],
+        "flavor_name": "Recyclops, Nature's Vengeance",
+        "mana_cost": "",
+        "name": "Garruk, the Veil-Cursed",
+        "oracle_text": "+1: Create a 1/1 black Wolf creature token with deathtouch.\n−1: Sacrifice a creature. If you do, search your library for a creature card, reveal it, put it into your hand, then shuffle.\n−3: Creatures you control gain trample and get +X/+X until end of turn, where X is the number of creature cards in your graveyard.",
+        "type_line": "Legendary Planeswalker — Garruk"
+      }
+    ],
+    "cmc": 4,
+    "collector_number": "2169",
+    "color_identity": [
+      "B",
+      "G"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "full_art": false,
+    "id": "9c60d186-5c1e-4a74-80b7-0c60a6e5e79f",
+    "keywords": [
+      "Transform"
+    ],
+    "lang": "en",
+    "layout": "transform",
+    "name": "Garruk Relentless // Garruk, the Veil-Cursed",
+    "promo": false,
+    "promo_types": [
+      "universesbeyond"
+    ],
+    "rarity": "mythic",
+    "released_at": "2025-10-13",
+    "security_stamp": "oval",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "textless": false,
+    "type_line": "Legendary Planeswalker — Garruk // Legendary Planeswalker — Garruk"
+  },
+  "vow-337": {
+    "artist": "Bastien L. Deharme",
+    "border_color": "borderless",
+    "cmc": 4,
+    "collector_number": "337",
+    "color_identity": [
+      "B"
+    ],
+    "colors": [
+      "B"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "flavor_name": "Count Dracula",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "full_art": false,
+    "id": "260d784d-0213-44da-8f78-58968a185012",
+    "keywords": [],
+    "lang": "en",
+    "layout": "normal",
+    "loyalty": "4",
+    "mana_cost": "{2}{B}{B}",
+    "name": "Sorin the Mirthless",
+    "oracle_text": "+1: Look at the top card of your library. You may reveal that card and put it into your hand. If you do, you lose life equal to its mana value.\n−2: Create a 2/3 black Vampire creature token with flying and lifelink.\n−7: Sorin deals 13 damage to any target. You gain 13 life.",
+    "promo": false,
+    "promo_types": [
+      "draculaseries",
+      "boosterfun"
+    ],
+    "rarity": "mythic",
+    "released_at": "2021-11-19",
+    "security_stamp": "oval",
+    "set": "vow",
+    "set_name": "Innistrad: Crimson Vow",
+    "set_type": "expansion",
+    "textless": false,
+    "type_line": "Legendary Planeswalker — Sorin"
+  },
+  "lmar-3": {
+    "artist": "Mark Spears",
+    "border_color": "borderless",
+    "card_faces": [
+      {
+        "colors": [
+          "G",
+          "R"
+        ],
+        "flavor_name": "Colonel John Jameson",
+        "mana_cost": "{2}{R}{G}",
+        "name": "Huntmaster of the Fells",
+        "oracle_text": "Whenever this creature enters or transforms into Huntmaster of the Fells, create a 2/2 green Wolf creature token and you gain 2 life.\nAt the beginning of each upkeep, if no spells were cast last turn, transform this creature.",
+        "power": "2",
+        "toughness": "2",
+        "type_line": "Creature — Human Werewolf"
+      },
+      {
+        "colors": [
+          "G",
+          "R"
+        ],
+        "flavor_name": "Man-Wolf",
+        "mana_cost": "",
+        "name": "Ravager of the Fells",
+        "oracle_text": "Trample\nWhenever this creature transforms into Ravager of the Fells, it deals 2 damage to target opponent or planeswalker and 2 damage to up to one target creature that player or that planeswalker's controller controls.\nAt the beginning of each upkeep, if a player cast two or more spells last turn, transform this creature.",
+        "power": "4",
+        "toughness": "4",
+        "type_line": "Creature — Werewolf"
+      }
+    ],
+    "cmc": 4,
+    "collector_number": "3",
+    "color_identity": [
+      "G",
+      "R"
+    ],
+    "finishes": [
+      "foil"
+    ],
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "full_art": false,
+    "id": "64b5818e-7d5d-42ac-8d81-e3ad625eb11d",
+    "keywords": [
+      "Transform",
+      "Trample"
+    ],
+    "lang": "en",
+    "layout": "transform",
+    "name": "Huntmaster of the Fells // Ravager of the Fells",
+    "promo": true,
+    "promo_types": [
+      "universesbeyond"
+    ],
+    "rarity": "rare",
+    "released_at": "2025-09-30",
+    "security_stamp": "oval",
+    "set": "lmar",
+    "set_name": "Marvel Legends Series Inserts",
+    "set_type": "promo",
+    "textless": false,
+    "type_line": "Creature — Human Werewolf // Creature — Werewolf"
+  },
+  "sld-1502": {
+    "artist": "Jonas De Ro",
+    "border_color": "borderless",
+    "card_faces": [
+      {
+        "colors": [
+          "U"
+        ],
+        "flavor_name": "Heart of the Explorer",
+        "mana_cost": "{1}{U}",
+        "name": "Search for Azcanta",
+        "oracle_text": "At the beginning of your upkeep, surveil 1. Then if you have seven or more cards in your graveyard, you may transform Search for Azcanta. (Look at the top card of your library. You may put that card into your graveyard.)",
+        "type_line": "Legendary Enchantment"
+      },
+      {
+        "colors": [],
+        "flavor_name": "The Lost Valley",
+        "mana_cost": "",
+        "name": "Azcanta, the Sunken Ruin",
+        "oracle_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+        "type_line": "Legendary Land"
+      }
+    ],
+    "cmc": 2,
+    "collector_number": "1502",
+    "color_identity": [
+      "U"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "frame": "2015",
+    "frame_effects": [
+      "legendary",
+      "inverted"
+    ],
+    "full_art": false,
+    "id": "6168edd9-0e1b-4ff9-b1c4-18d56866858a",
+    "keywords": [
+      "Surveil",
+      "Transform"
+    ],
+    "lang": "en",
+    "layout": "transform",
+    "name": "Search for Azcanta // Azcanta, the Sunken Ruin",
+    "promo": false,
+    "promo_types": [
+      "universesbeyond"
+    ],
+    "rarity": "rare",
+    "released_at": "2023-11-20",
+    "security_stamp": "triangle",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "textless": false,
+    "type_line": "Legendary Enchantment // Legendary Land"
+  },
+  "vow-338": {
+    "artist": "Johann Bodin",
+    "border_color": "borderless",
+    "card_faces": [
+      {
+        "colors": [
+          "B"
+        ],
+        "flavor_name": "Dracula, Lord of Blood",
+        "mana_cost": "{1}{B}",
+        "name": "Voldaren Bloodcaster",
+        "oracle_text": "Flying\nWhenever this creature or another nontoken creature you control dies, create a Blood token. (It's an artifact with \"{1}, {T}, Discard a card, Sacrifice this token: Draw a card.\")\nWhenever you create a Blood token, if you control five or more Blood tokens, transform this creature.",
+        "power": "2",
+        "toughness": "1",
+        "type_line": "Creature — Vampire Wizard"
+      },
+      {
+        "colors": [
+          "B"
+        ],
+        "flavor_name": "Dracula, Lord of Bats",
+        "flavor_text": "\"Do you mean to tell me that Lucy was bitten by such a bat . . . ?\"",
+        "mana_cost": "",
+        "name": "Bloodbat Summoner",
+        "oracle_text": "Flying\nAt the beginning of combat on your turn, up to one target Blood token you control becomes a 2/2 black Bat creature with flying and haste in addition to its other types.",
+        "power": "3",
+        "toughness": "3",
+        "type_line": "Creature — Vampire Wizard"
+      }
+    ],
+    "cmc": 2,
+    "collector_number": "338",
+    "color_identity": [
+      "B"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "frame": "2015",
+    "frame_effects": [
+      "sunmoondfc",
+      "inverted"
+    ],
+    "full_art": false,
+    "id": "0954ed3d-a5d8-4330-b07c-bf3e51192e4b",
+    "keywords": [
+      "Flying",
+      "Transform"
+    ],
+    "lang": "en",
+    "layout": "transform",
+    "name": "Voldaren Bloodcaster // Bloodbat Summoner",
+    "promo": false,
+    "promo_types": [
+      "draculaseries",
+      "boosterfun"
+    ],
+    "rarity": "rare",
+    "released_at": "2021-11-19",
+    "security_stamp": "oval",
+    "set": "vow",
+    "set_name": "Innistrad: Crimson Vow",
+    "set_type": "expansion",
+    "textless": false,
+    "type_line": "Creature — Vampire Wizard // Creature — Vampire Wizard"
   }
 }

@@ -774,7 +774,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // (…and the Modern Horizons 2 sketch aftermath, TODO 4.67 follow-up.)
       const part = template === "split" || template === "fuse" || template === "aftermath" || template === "mh2sketchaftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" || template === "omen" || template === "room" ? { partColor: true as const } : {};
       // …and the borderless nickname plate (TODO 6.3a) on the three
-      // borderless entries that declare it.
+      // borderless entries that declare it (and 6.3c's four).
       const plate = NICKNAME_PLATE_TEMPLATES.includes(template) ? { nicknamePlate: true as const } : {};
       expect(anatomyDefaults(template), template).toEqual({ ...(crown ? { crown: true } : {}), ...(pair ? { twoColor: true } : {}), ...line, ...stamp, ...family, ...part, ...plate });
       expect(normalizeAnatomy({ template, finish: "foil", crown: true, twoColor: false, stamp: "oval" }, template, "creature"), template).toEqual({
@@ -829,7 +829,16 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
 });
 
 /** The frames that declare the borderless nickname plate (TODO 6.3a). */
-const NICKNAME_PLATE_TEMPLATES: readonly string[] = ["m15borderless", "m15borderlessartifact", "m15borderlessland"];
+const NICKNAME_PLATE_TEMPLATES: readonly string[] = [
+  "m15borderless",
+  "m15borderlessartifact",
+  "m15borderlessland",
+  // …and the borderless walkers and double-faced fronts (TODO 6.3c).
+  "m15borderlesspw",
+  "m15borderlesspwtall",
+  "m15borderlessdfcfront",
+  "m15borderlessmdfcfront",
+];
 
 describe("a crown baked into the masters (4.6f: FrameProfile.crownMasters)", () => {
   const legend = { cardType: "creature", supertype: "Legendary Creature" };
