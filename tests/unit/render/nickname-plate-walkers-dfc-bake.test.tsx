@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CardPreviewData } from "@/components/cards/card-preview";
-import { BORDERLESS_NICKNAME_CROWN_RIM, BORDERLESS_NICKNAME_RIM, NICKNAME_CROWN_CUT_PX, WALKER_NICKNAME_PILL } from "@/lib/cards/nickname";
+import { BORDERLESS_NICKNAME_CROWN_RIM, BORDERLESS_NICKNAME_RIM, NICKNAME_CROWN_CUT_PX, NICKNAME_LINE_BOX, WALKER_NICKNAME_PILL } from "@/lib/cards/nickname";
 import { renderCardImage } from "@/lib/render/card-image";
 import { bucketKeysOf, haveBucketMasters, serveBucketMasters, type ServedBucketMasters } from "@/tests/stubs/bucket-masters";
 
@@ -14,6 +14,9 @@ import { bucketKeysOf, haveBucketMasters, serveBucketMasters, type ServedBucketM
 //   • with the switch on, the plate's rim sits in the pill's colour — on a
 //     walker 26 px higher (the bottom rim on row 271.5), on a front on 6.3a's
 //     rows (297.5);
+//   • a walker's name line (risen 24, not the plate's 26 — owner
+//     2026-12-19) clears the pill's keyline (rows 208–211): its first ink
+//     row is 212 or below at HD, 106 or below at 750 px;
 //   • outside the plate a plated card is the card without one, pixel for
 //     pixel — so the walker's rows and the front's rules box, the art, the
 //     icon well and a crowned front's band and feet are untouched (a crowned
@@ -158,6 +161,42 @@ describe.skipIf(!available)("the nickname plate on the borderless walkers and do
     const rise = isWalker(template) ? WALKER_NICKNAME_PILL.rise : 0;
     expect(await differOutsidePlate(without.raw, withPlate.raw, w, rise, stroke)).toEqual([]);
   }, 60_000);
+
+  // The first row the name line inks: where the plated card with the name
+  // differs from the same card whose name is a lone "." (its ink on the
+  // baseline, far below), over the line's own columns.
+  async function firstInkRow(template: Template, title: string, preset: "hd" | "default", w: number): Promise<number> {
+    const style = { template, finish: "regular", nicknamePlate: true } as const;
+    const named = await bakeRaw(card(template, { title, nickname: "MEIKO, Explosive Entertainer", frameStyle: style }), preset);
+    const dot = await bakeRaw(card(template, { title: ".", nickname: "MEIKO, Explosive Entertainer", frameStyle: style }), preset);
+    const scale = w / 1500;
+    const [x0, x1] = [Math.floor(NICKNAME_LINE_BOX.x * scale), Math.ceil((NICKNAME_LINE_BOX.x + NICKNAME_LINE_BOX.w) * scale)];
+    for (let y = Math.floor(170 * scale); y < Math.ceil(300 * scale); y += 1) {
+      for (let x = x0; x < x1; x += 1) {
+        const p = px(named.raw, x, y);
+        const q = px(dot.raw, x, y);
+        if (Math.max(Math.abs(p[0]! - q[0]!), Math.abs(p[1]! - q[1]!), Math.abs(p[2]! - q[2]!)) > 2) return y;
+      }
+    }
+    return Number.POSITIVE_INFINITY;
+  }
+
+  it.each(
+    (["m15borderlesspw", "m15borderlesspwtall"] as const).flatMap((template) => [
+      [template, "hd", 1500, 212],
+      [template, "default", 750, 106],
+    ] as const),
+  )("%s: the name line clears the walker pill's keyline — its first ink row at or below the keyline's last + 1 (%s)", async (template, preset, w, clear) => {
+    // The line rises 24, the plate 26: two px under print's line, so the
+    // tallest letters stop on the wash as they do on the spells (first ink
+    // 237, under their keyline 233–236).
+    expect(WALKER_NICKNAME_PILL.lineRise).toBe(24);
+    for (const title of ["Chandra, Flamecaller", "Kenrith, the Returned King"]) {
+      const row = await firstInkRow(template, title, preset, w);
+      expect(row, title).toBeGreaterThanOrEqual(clear);
+      expect(row, title).toBeLessThan(Number.POSITIVE_INFINITY);
+    }
+  }, 120_000);
 
   it.each(
     (["m15borderlessdfcfront", "m15borderlessmdfcfront"] as const).flatMap((template) => [

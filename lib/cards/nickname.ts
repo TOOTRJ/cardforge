@@ -93,13 +93,16 @@ import { TYPE_FACES } from "@/lib/cards/type-faces";
 //     its crowned twins 6.3a's crown band, cut and feet (SLD #1502 / #1612
 //     keep the skirt beside the plate, its edge at y ≈ 260);
 //   * a WALKER's pill floats higher (rim 196–207, keyline 208–211 on
-//     m15borderlesspw and its tall twin) and so does the plate: the whole
-//     plate and its line rise 26 px (WALKER_NICKNAME_PILL — the prints' name
-//     line 26 px above 6.3a's, ink 218 → baseline 249; the bottom rim 269,
-//     2.5 px above ours, which keeps 6.3a's depth under OUR pill, 1.5 px
-//     lower than print's), its clips on the walker pill's own rows. The
-//     walkers' prints wash lighter (α ≈ 0.42 on all six, as IKO's run): one
-//     wash for all, 6.3a's.
+//     m15borderlesspw and its tall twin) and so does the plate: the plate
+//     rises 26 px (WALKER_NICKNAME_PILL — the prints' bottom rim 269, 2.5 px
+//     above ours, which keeps 6.3a's depth under OUR pill, 1.5 px lower than
+//     print's), its clips on the walker pill's own rows; its NAME LINE rises
+//     24 (`lineRise`; owner 2026-12-19) — 2 px under print's line (ink 218 →
+//     baseline 249, 26 above 6.3a's), so its tallest letters clear the
+//     pill's keyline as they do on the spells (first ink row 212 at HD, 106
+//     at 750; at 26 it was 210, on the keyline). Even, both: whole px at
+//     750. The walkers' prints wash lighter (α ≈ 0.42 on all six, as IKO's
+//     run): one wash for all, 6.3a's.
 // The walkers have no crowned twins and no pair masters (a two-colour
 // walker wears gold), so neither part reaches them.
 // ---------------------------------------------------------------------------
@@ -122,12 +125,12 @@ export type NicknameSlot = {
 export type FloatingNicknameSlot = { ramp?: readonly [number, number]; pill?: FloatingNicknamePill };
 
 /** The floating pill a borderless plate hangs from (HD px on the frame's own
- *  masters): `rise` lifts the whole plate and its name line above 6.3a's
- *  rows (even: whole px at 750); the plate's rim is drawn from `rimFrom`
- *  (the pill's bottom rim — never over the pill's interior), its black
- *  keyline from `keylineFrom` (never over that rim) and its wash from
- *  `washFrom` (below the pill's keyline). */
-export type FloatingNicknamePill = { rise: number; rimFrom: number; keylineFrom: number; washFrom: number };
+ *  masters): `rise` lifts the plate above 6.3a's rows and `lineRise` its
+ *  name line (absent = `rise`; both even: whole px at 750); the plate's rim
+ *  is drawn from `rimFrom` (the pill's bottom rim — never over the pill's
+ *  interior), its black keyline from `keylineFrom` (never over that rim)
+ *  and its wash from `washFrom` (below the pill's keyline). */
+export type FloatingNicknamePill = { rise: number; lineRise?: number; rimFrom: number; keylineFrom: number; washFrom: number };
 
 /** The spells' pill (TODO 6.3a): m15borderless and its dresses, and the
  *  double-faced fronts (6.3c) — rim 222–232, keyline 233–236. */
@@ -135,8 +138,10 @@ export const FLOATING_NICKNAME_PILL: FloatingNicknamePill = { rise: 0, rimFrom: 
 
 /** The borderless walkers' pill (TODO 6.3c): m15borderlesspw and
  *  m15borderlesspwtall — rim 196–207, keyline 208–211, the same pixels on
- *  both. The plate rises 26 px with it (the prints' name line, 218 → 249). */
-export const WALKER_NICKNAME_PILL: FloatingNicknamePill = { rise: 26, rimFrom: 196, keylineFrom: 208, washFrom: 212 };
+ *  both. The plate rises 26 px with it (the prints' bottom rim, 297.5 →
+ *  269); the name line 24 (owner 2026-12-19: 2 px under print's 26, so its
+ *  tallest letters clear the keyline — first ink ≥ 212 at HD). */
+export const WALKER_NICKNAME_PILL: FloatingNicknamePill = { rise: 26, lineRise: 24, rimFrom: 196, keylineFrom: 208, washFrom: 212 };
 
 type Rgb = readonly [number, number, number];
 
@@ -235,22 +240,24 @@ export function floatingNicknamePillOf(slot: { floating?: FloatingNicknameSlot }
 }
 
 /** The borderless plate's box and its name line's, risen with the slot's
- *  pill (HD px; 6.3a's own boxes where it does not rise). */
+ *  pill — the plate by `rise`, the line by `lineRise` (else `rise`) (HD px;
+ *  6.3a's own boxes where neither rises). */
 export function floatingNicknameBoxesOf(slot: { floating?: FloatingNicknameSlot }): {
   plate: { x: number; y: number; w: number; h: number };
   line: { x: number; y: number; w: number; h: number };
 } {
-  const { rise } = floatingNicknamePillOf(slot);
+  const pill = floatingNicknamePillOf(slot);
   return {
-    plate: { ...FLOATING_NICKNAME_PLATE_BOX, y: FLOATING_NICKNAME_PLATE_BOX.y - rise },
-    line: { ...NICKNAME_LINE_BOX, y: NICKNAME_LINE_BOX.y - rise },
+    plate: { ...FLOATING_NICKNAME_PLATE_BOX, y: FLOATING_NICKNAME_PLATE_BOX.y - pill.rise },
+    line: { ...NICKNAME_LINE_BOX, y: NICKNAME_LINE_BOX.y - (pill.lineRise ?? pill.rise) },
   };
 }
 
-/** …as card rects (the renderers'): 6.3a's own objects where the plate
- *  does not rise. */
+/** …as card rects (the renderers'): 6.3a's own objects where neither the
+ *  plate nor its line rises. */
 function floatingNicknameRectsOf(slot: { floating?: FloatingNicknameSlot }) {
-  if (floatingNicknamePillOf(slot).rise === 0) return { plate: FLOATING_NICKNAME_PLATE_RECT, line: NICKNAME_LINE_RECT };
+  const pill = floatingNicknamePillOf(slot);
+  if (pill.rise === 0 && (pill.lineRise ?? 0) === 0) return { plate: FLOATING_NICKNAME_PLATE_RECT, line: NICKNAME_LINE_RECT };
   const boxes = floatingNicknameBoxesOf(slot);
   return { plate: rectOf(boxes.plate), line: rectOf(boxes.line) };
 }

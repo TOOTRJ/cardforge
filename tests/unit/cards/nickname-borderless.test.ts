@@ -120,18 +120,21 @@ describe("what a card draws", () => {
 });
 
 describe("the walkers' pill and the double-faced fronts' (TODO 6.3c)", () => {
-  it("a walker's plate and name line rise 26 px with its pill; a front's are 6.3a's, the same objects", () => {
+  it("a walker's plate rises 26 px with its pill and its name line 24 (owner 2026-12-19: clear of the pill's keyline); a front's are 6.3a's, the same objects", () => {
     expect(WALKER_NICKNAME_PILL.rise % 2).toBe(0);
+    expect(WALKER_NICKNAME_PILL.lineRise! % 2).toBe(0);
+    expect([WALKER_NICKNAME_PILL.rise, WALKER_NICKNAME_PILL.lineRise]).toEqual([26, 24]);
+    expect(FLOATING_NICKNAME_PILL.lineRise).toBeUndefined();
     for (const template of WALKERS) {
       const slot = getFrameProfile(template).nickname!;
       expect(floatingNicknamePillOf(slot)).toBe(WALKER_NICKNAME_PILL);
       expect(floatingNicknameBoxesOf(slot)).toEqual({
         plate: { ...FLOATING_NICKNAME_PLATE_BOX, y: 190 },
-        line: { ...NICKNAME_LINE_BOX, y: 212 },
+        line: { ...NICKNAME_LINE_BOX, y: 214 },
       });
       const drawn = resolveNickname(getFrameProfile(template), "MEIKO, Explosive Entertainer", "Chandra, Flamecaller", "r", ON)!;
       expect(drawn.plate.rect).toEqual({ ...FLOATING_NICKNAME_PLATE_RECT, topPct: (190 / 2100) * 100 });
-      expect(drawn.line.rect).toEqual({ ...NICKNAME_LINE_RECT, topPct: (212 / 2100) * 100 });
+      expect(drawn.line.rect).toEqual({ ...NICKNAME_LINE_RECT, topPct: (214 / 2100) * 100 });
       expect(drawn.crownFeet).toEqual([]);
     }
     for (const template of [...SPELLS, ...DFC_FRONTS]) {
