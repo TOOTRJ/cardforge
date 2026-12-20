@@ -5935,7 +5935,8 @@ local only — `design-backup/room/scans/`).
   Every other Room bakes byte for byte.
 - **The holofoil stamp on the left border** — an ADDITION (opt-in per
   card, `frame_style.stamp`, "auto" = a rare or mythic, as on M15; no bump,
-  no sweep). 33 of the 51 plain printings print it: the portrait card's
+  no sweep). 36 of the 51 plain printings print it (Scryfall's
+  `security_stamp`: DSC ×5, DSK ×10, PDSK ×20, PLST ×1): the portrait card's
   bottom stamp TURNED — the black border risen into the left body's field
   strip (an arch on rows 657–838, centred on 747.6 px, one circle within
   0.25 px rms: `lift = √(121.5² − d²) − 81.68`, stopping at the window's
