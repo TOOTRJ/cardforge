@@ -11,10 +11,12 @@ import { NextRequest } from "next/server";
 //   * reads the session from the cookie on every such request
 //     (`getSession()`: no call unless the token is about to run out, when it
 //     refreshes it and writes the new cookies);
-//   * asks NOTHING on a public page or an API route — nothing there depends
-//     on the answer, and the page verifies for itself;
-//   * asks on a PROTECTED page, but takes a token Supabase confirmed in the
-//     last five minutes (on this instance) as confirmed;
+//   * asks whether it is real at most once per access token per five
+//     minutes (on this instance) — on EVERY path. A public page is asked
+//     about too: `getUser()` is what clears a session revoked elsewhere, and
+//     a public page that reads through the cookie's client (the owner's
+//     private card or deck) would otherwise draw for it until the token
+//     runs out, an hour;
 //   * ALWAYS asks on a sign-in page, which redirects a signed-in visitor
 //     away — a revoked session remembered as live would bounce between
 //     /login and the page that sent it there.
@@ -24,8 +26,13 @@ const COOKIE = "sb-abcdefgh-auth-token";
 
 const s = vi.hoisted(() => ({
   /** The access token of the session the cookie holds; null = no session
-   *  the client can read or refresh (it clears the cookie). */
+   *  the client can use. */
   token: "token-a" as string | null,
+  /** With no token: "refused" = a session that is not one, or whose refresh
+   *  Supabase refuses — the client CLEARS the cookie; "undecodable" = a
+   *  cookie it cannot even decode, which it treats as absent and leaves
+   *  alone (as it always did). */
+  dead: "refused" as "refused" | "undecodable",
   /** Does Supabase still know the session? */
   live: true,
   /** getSession() finds the token about to run out and refreshes to this. */
@@ -33,6 +40,10 @@ const s = vi.hoisted(() => ({
   /** getUser()'s own read of the session refreshes to this. */
   refreshInGetUser: null as string | null,
   getUserThrows: false,
+  /** Supabase unreachable while a token is refreshed: the client throws. */
+  getSessionThrows: false,
+  /** getUser() waits for this before it answers (two requests at once). */
+  gate: null as Promise<void> | null,
   getSessionCalls: 0,
   getUserCalls: 0,
 }));
@@ -59,8 +70,9 @@ vi.mock("@supabase/ssr", () => ({
       auth: {
         getSession: async () => {
           s.getSessionCalls += 1;
+          if (s.getSessionThrows) throw new TypeError("fetch failed");
           if (s.token === null) {
-            write("");
+            if (s.dead === "refused") write("");
             return { data: { session: null } };
           }
           if (s.refreshTo) {
@@ -82,6 +94,7 @@ vi.mock("@supabase/ssr", () => ({
         },
         getUser: async () => {
           s.getUserCalls += 1;
+          if (s.gate) await s.gate;
           if (s.getUserThrows) throw new Error("fetch failed");
           if (s.refreshInGetUser) {
             s.token = s.refreshInGetUser;
@@ -112,6 +125,8 @@ import {
 
 const request = (path: string) =>
   new NextRequest(`http://localhost:3000${path}`, { headers: { cookie: `${COOKIE}=session` } });
+/** Lets every pending promise run (setImmediate is not faked here). */
+const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
 const locationOf = (response: Response) => response.headers.get("location");
 const pathOf = (response: Response) => new URL(locationOf(response) ?? "http://none/none").pathname;
 
@@ -122,7 +137,10 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-12-19T12:00:00Z"));
   s.token = "token-a";
+  s.dead = "refused";
   s.live = true;
+  s.getSessionThrows = false;
+  s.gate = null;
   s.refreshTo = null;
   s.refreshInGetUser = null;
   s.getUserThrows = false;
@@ -134,27 +152,78 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("a public page or an API route", () => {
-  it("never asks Supabase who the visitor is — it only reads the session", async () => {
-    for (const path of PUBLIC) {
+describe("every page and route", () => {
+  it("asks once per token, then takes it as confirmed for five minutes — public pages, API routes and protected pages alike", async () => {
+    for (const path of [...PUBLIC, ...PROTECTED, ...PUBLIC]) {
       const response = await updateSession(request(path));
       expect(locationOf(response), path).toBeNull();
     }
-    expect(s.getSessionCalls).toBe(PUBLIC.length);
-    expect(s.getUserCalls).toBe(0);
-    // …and confirms nothing a protected page could then lean on.
-    expect(verifiedSessionCount()).toBe(0);
+    expect(s.getSessionCalls).toBe(PUBLIC.length * 2 + PROTECTED.length);
+    expect(s.getUserCalls).toBe(1);
+
+    vi.setSystemTime(Date.now() + VERIFIED_FOR_MS - 1);
+    await updateSession(request("/gallery"));
+    expect(s.getUserCalls).toBe(1);
+    vi.setSystemTime(Date.now() + 1);
+    await updateSession(request("/gallery"));
+    expect(s.getUserCalls).toBe(2);
   });
 
-  it("still refreshes a token that is about to run out, and hands the new cookies on", async () => {
+  it("a public page's question is the one a protected page then leans on, and the other way round", async () => {
+    await updateSession(request("/api/me"));
+    await updateSession(request("/dashboard"));
+    expect(s.getUserCalls).toBe(1);
+    resetVerifiedSessions();
+    await updateSession(request("/dashboard"));
+    await updateSession(request("/card/ember-sphinx/storm-drake"));
+    expect(s.getUserCalls).toBe(2);
+  });
+
+  it("refreshes a token that is about to run out, hands the new cookies on, and asks about the new token", async () => {
+    await updateSession(request("/gallery"));
     s.refreshTo = "token-b";
     const response = await updateSession(request("/gallery"));
     expect(response.cookies.get(COOKIE)?.value).toBe("session:token-b");
     expect(locationOf(response)).toBeNull();
-    expect(s.getUserCalls).toBe(0);
+    expect(s.getUserCalls).toBe(2);
+  });
+});
+
+describe("a public page or an API route", () => {
+  it("a session Supabase no longer knows is CLEARED there too: the page behind it reads as a signed-out visitor", async () => {
+    // The owner's private card or deck is read through the cookie's client
+    // with no question of its own; the database honours the token until it
+    // runs out. So the proxy's question is what ends a revoked session here.
+    s.live = false;
+    for (const path of ["/card/ember-sphinx/storm-drake", "/deck/burn", "/api/me"]) {
+      const incoming = request(path);
+      const response = await updateSession(incoming);
+      expect(locationOf(response), path).toBeNull();
+      expect(response.headers.get("set-cookie"), path).toContain(`${COOKIE}=;`);
+      // …on THIS request: what the page reads is already the cleared cookie.
+      expect(incoming.cookies.get(COOKIE)?.value, path).toBe("");
+    }
+    expect(s.getUserCalls).toBe(3);
+    expect(verifiedSessionCount()).toBe(0);
   });
 
-  it("still clears a cookie that holds no session, without a redirect", async () => {
+  it("a session revoked INSIDE the five minutes is cleared once they are over (and not before: the trade)", async () => {
+    await updateSession(request("/card/ember-sphinx/storm-drake"));
+    s.live = false;
+
+    vi.setSystemTime(Date.now() + VERIFIED_FOR_MS - 1);
+    const inside = await updateSession(request("/card/ember-sphinx/storm-drake"));
+    expect(inside.headers.get("set-cookie")).toBeNull();
+    expect(s.getUserCalls).toBe(1);
+
+    vi.setSystemTime(Date.now() + 1);
+    const after = await updateSession(request("/card/ember-sphinx/storm-drake"));
+    expect(after.headers.get("set-cookie")).toContain(`${COOKIE}=;`);
+    expect(locationOf(after)).toBeNull();
+    expect(s.getUserCalls).toBe(2);
+  });
+
+  it("a session the client cannot use is cleared with no call and no redirect", async () => {
     s.token = null;
     const response = await updateSession(request("/gallery"));
     expect(response.headers.get("set-cookie")).toContain(`${COOKIE}=;`);
@@ -162,11 +231,34 @@ describe("a public page or an API route", () => {
     expect(s.getUserCalls).toBe(0);
   });
 
-  it("lets a session Supabase no longer knows through as the hint it always was", async () => {
-    s.live = false;
-    const response = await updateSession(request("/card/ember-sphinx/storm-drake"));
+  it("a cookie the client cannot decode is left as it is: no call, no redirect, nothing written", async () => {
+    s.token = null;
+    s.dead = "undecodable";
+    const response = await updateSession(request("/gallery"));
+    expect(response.headers.get("set-cookie")).toBeNull();
     expect(locationOf(response)).toBeNull();
     expect(s.getUserCalls).toBe(0);
+  });
+
+  it("Supabase unreachable while the session is read is no session — never an error page", async () => {
+    s.getSessionThrows = true;
+    const response = await updateSession(request("/gallery"));
+    expect(response.status).toBe(200);
+    expect(locationOf(response)).toBeNull();
+    expect(s.getUserCalls).toBe(0);
+    expect(pathOf(await updateSession(request("/dashboard")))).toBe("/login");
+    expect(verifiedSessionCount()).toBe(0);
+  });
+
+  it("a call that fails clears nothing and remembers nothing: the page still renders, asked again next time", async () => {
+    s.getUserThrows = true;
+    const response = await updateSession(request("/gallery"));
+    expect(locationOf(response)).toBeNull();
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(verifiedSessionCount()).toBe(0);
+    s.getUserThrows = false;
+    await updateSession(request("/gallery"));
+    expect(s.getUserCalls).toBe(2);
   });
 });
 
@@ -222,12 +314,41 @@ describe("a protected page", () => {
     expect(verifiedSessionCount()).toBe(0);
   });
 
-  it("a cookie that holds no session is sent to /login with no call at all", async () => {
+  it("a session the client cannot use is sent to /login with no call at all, its cookie cleared", async () => {
     s.token = null;
     const response = await updateSession(request("/create"));
     expect(pathOf(response)).toBe("/login");
     expect(response.headers.get("set-cookie")).toContain(`${COOKIE}=;`);
     expect(s.getUserCalls).toBe(0);
+  });
+
+  it("a cookie the client cannot decode is sent to /login with no call (and is left, as it always was)", async () => {
+    s.token = null;
+    s.dead = "undecodable";
+    const response = await updateSession(request("/create"));
+    expect(pathOf(response)).toBe("/login");
+    expect(s.getUserCalls).toBe(0);
+  });
+
+  it("two requests at once: the second does not pass on a question the first has not had answered", async () => {
+    let open: () => void = () => {};
+    s.gate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    const first = updateSession(request("/dashboard"));
+    await settle();
+    expect(s.getUserCalls).toBe(1);
+    const second = updateSession(request("/settings"));
+    await settle();
+    // Not remembered before the answer: the second asks for itself…
+    expect(s.getUserCalls).toBe(2);
+    expect(verifiedSessionCount()).toBe(0);
+    // …and the answer, when it comes, is "no" for both.
+    s.live = false;
+    open();
+    expect(pathOf(await first)).toBe("/login");
+    expect(pathOf(await second)).toBe("/login");
+    expect(verifiedSessionCount()).toBe(0);
   });
 
   it("a call that fails is not a sign-in: /login, nothing remembered, asked again next time", async () => {
@@ -290,7 +411,21 @@ describe("a sign-in page", () => {
     expect(s.getUserCalls).toBe(calls + 1);
   });
 
-  it("a cookie that holds no session renders the page: no call, no redirect, cookie cleared", async () => {
+  it("carries a token refreshed on this very request onto its redirect", async () => {
+    // Without it the browser follows the redirect with the old cookie — a
+    // refresh token Supabase has already used.
+    s.refreshTo = "token-b";
+    const read = await updateSession(request("/login"));
+    expect(pathOf(read)).toBe("/dashboard");
+    expect(read.cookies.get(COOKIE)?.value).toBe("session:token-b");
+
+    s.refreshInGetUser = "token-c";
+    const asked = await updateSession(request("/signup"));
+    expect(pathOf(asked)).toBe("/dashboard");
+    expect(asked.cookies.get(COOKIE)?.value).toBe("session:token-c");
+  });
+
+  it("a session the client cannot use renders the page: no call, no redirect, cookie cleared", async () => {
     s.token = null;
     const response = await updateSession(request("/login"));
     expect(locationOf(response)).toBeNull();

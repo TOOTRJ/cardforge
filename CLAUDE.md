@@ -188,24 +188,25 @@ Rules and gotchas:
   ONE callback (`/auth/callback`; a provider's refusal → a calm `/login`
   message, `lib/auth/oauth-callback-error.ts`).
 - The proxy's session check (2026-12 Vercel cost audit; `updateSession`,
-  `lib/supabase/middleware.ts`): the proxy ROUTES, it is never the only
-  gate — every protected layout, route and action verifies the session
-  itself (`getCurrentUser`). So it asks Supabase who the visitor is
-  (`getUser()`: a network call, a median 118 ms and a billed outbound call)
-  only where its own answer decides something. NEVER on a public page or an
-  API route: there it only reads the cookie's session (`getSession()`, which
-  refreshes a token about to run out and clears a cookie that holds none —
-  never read `session.user` from it; nobody verified it). On a PROTECTED
-  page once per access token per five minutes per instance
-  (`lib/supabase/verified-sessions.ts`: keyed by the WHOLE token, written
-  only from a `getUser()` that answered with a user for it) — so a session
-  revoked elsewhere can pass the proxy for five minutes; the page's own
-  check still ends it at once. ALWAYS on a sign-in page (`/login`,
-  `/signup`), which sends a signed-in visitor away: a revoked session
-  remembered as live would bounce between /login and the page that sent it
-  there. A new redirect that turns on "is this visitor signed in" asks as
-  the sign-in pages do, and a new signed-in-only page still checks for
-  itself.
+  `lib/supabase/middleware.ts`): on a request with a session cookie the
+  proxy reads the cookie's session (`getSession()`: it refreshes a token
+  about to run out — never read `session.user` from it; nobody verified it)
+  and asks Supabase whether it is real (`getUser()`: a network call, a
+  median 118 ms and a billed outbound call) at most once per access token
+  per five minutes per instance (`lib/supabase/verified-sessions.ts`: keyed
+  by the WHOLE token, written only AFTER a `getUser()` answered with a user
+  for it) — on EVERY path, public pages and API routes too: `getUser()` is
+  what clears a session revoked elsewhere, and a public page that reads
+  through the cookie's client (the owner's private card or deck) would draw
+  for it until the token runs out (an hour). So a revoked session can pass
+  the proxy for five minutes; a protected page's own check
+  (`getCurrentUser`) still ends it on that click. A sign-in page (`/login`,
+  `/signup`) ALWAYS asks: it sends a signed-in visitor away, and a revoked
+  session remembered as live would bounce between /login and the page that
+  sent it there. The proxy routes, it is never the only gate: a new
+  signed-in-only page, route or action still checks for itself, a new
+  redirect that turns on "is this visitor signed in" asks as the sign-in
+  pages do, and no path skips the check.
 - Email: ONE shell, `lib/email/layout.ts` (dependency-free; BRAND hexes).
   Supabase auth templates are GENERATED from it
   (`npm run email:build-auth-templates` → `supabase/templates/`, never

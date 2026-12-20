@@ -4,20 +4,24 @@
 // 118 ms from production, 358 ms at the 95th percentile — 2026-12-19). The
 // proxy made it on EVERY request that carried a session cookie: about
 // 106,000 calls a day, each a wait for the signed-in visitor and a billed
-// outbound call. A protected page still needs the proxy to know the session
-// is real — but not to ask again on the very next click.
+// outbound call. The proxy still has to know the session is real — but not
+// to ask again on the very next click.
 //
 // So an access token Supabase has just confirmed is remembered HERE, in the
 // memory of this server instance, for five minutes. The rules:
 //   * the WHOLE token is the key. A JWT's signature covers its payload, so a
 //     token with another payload under a remembered signature is another
 //     string and was never confirmed;
-//   * only `updateSession` writes it, and only from a `getUser()` that
-//     answered with a user for exactly that token;
+//   * only `updateSession` writes it, and only AFTER a `getUser()` answered
+//     with a user for exactly that token;
 //   * five minutes is how long a session revoked elsewhere (sign out
-//     everywhere, a ban) can still pass the PROXY on this instance. Pages
-//     and actions ask Supabase themselves (`getCurrentUser`) and notice at
-//     once — the proxy routes, it is never the only gate;
+//     everywhere, a password change) can still pass the proxy on this
+//     instance, on any path. A protected page's own check
+//     (`getCurrentUser`) still ends it on that click; a public page that
+//     reads through the cookie's client — the owner's private card or deck
+//     — draws for it until the five minutes are over. (The database itself
+//     honours the token until it runs out, an hour by default, whatever the
+//     app does.) A shorter window is more calls; it is this one constant;
 //   * it is per instance and lost on a restart: a miss costs one call.
 
 /** How long a confirmed access token is taken as confirmed. Well under the

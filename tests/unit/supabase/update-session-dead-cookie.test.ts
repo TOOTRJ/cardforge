@@ -9,11 +9,13 @@ import { NextRequest } from "next/server";
 // the stale cookie outlived every redirect (and proxy.ts's guest rewrite of
 // /create, which copies this response's cookies, passed nothing on).
 //
-// A cookie is dead in two ways, and both must end the same: "unreadable" —
-// it holds no session, or one whose refresh Supabase refuses, which
-// getSession() clears with no call — and "revoked" — a session signed out
-// elsewhere whose token has not run out yet, which getSession() still hands
-// over and only getUser() finds gone.
+// A cookie is dead in two ways, and both must end the same: "refused" —
+// what it holds is not a session, or its refresh is refused by Supabase,
+// which getSession() clears with no call — and "revoked" — a session signed
+// out elsewhere whose token has not run out yet, which getSession() still
+// hands over and only getUser() finds gone. (A cookie the client cannot
+// even DECODE is treated as absent and left alone, as it always was:
+// update-session-verification.test.ts.)
 //
 // The same redirect and a friend's referral code (owner 2026-11-11): a link
 // to a page that needs a sign-in (`/dashboard/…?ref=<code>`) buried the code
@@ -25,7 +27,7 @@ import { NextRequest } from "next/server";
 
 const s = vi.hoisted(() => ({
   user: null as null | { id: string },
-  dead: "unreadable" as "unreadable" | "revoked",
+  dead: "refused" as "refused" | "revoked",
 }));
 
 vi.mock("@/lib/supabase/env", () => ({
@@ -42,8 +44,8 @@ vi.mock("@supabase/ssr", () => ({
       };
     },
   ) => {
-    // What @supabase/ssr does with a session it can't read, can't refresh
-    // or no longer knows.
+    // What @supabase/ssr does with a session that is not one, that it can't
+    // refresh or that Supabase no longer knows.
     const clear = () =>
       options.cookies.setAll([
         { name: "sb-abcdefgh-auth-token", value: "", options: { maxAge: 0, path: "/" } },
@@ -74,12 +76,12 @@ const request = (path: string) =>
 
 beforeEach(() => {
   s.user = null;
-  s.dead = "unreadable";
+  s.dead = "refused";
   resetVerifiedSessions();
 });
 
 describe("updateSession with a dead session's cookie", () => {
-  it.each(["unreadable", "revoked"] as const)("redirects a protected path to /login AND clears the dead cookie on that redirect (%s)", async (dead) => {
+  it.each(["refused", "revoked"] as const)("redirects a protected path to /login AND clears the dead cookie on that redirect (%s)", async (dead) => {
     s.dead = dead;
     const response = await updateSession(request("/create"));
     expect(new URL(response.headers.get("location") ?? "").pathname).toBe("/login");
