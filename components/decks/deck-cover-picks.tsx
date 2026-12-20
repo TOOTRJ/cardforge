@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 // "Remove from cover"), so the focus stays on it across the refresh; at an
 // end of the list "Earlier" / "Later" are aria-disabled, never removed or
 // `disabled` (a focused control that disappears drops the focus to <body>).
-// The same holds on the commander zone and the maybeboard: the toggle stays,
+// The same holds on the commander zone, the maybeboard and the dungeons: the toggle stays,
 // aria-disabled with no click handler and the board's note as its
 // description — so "Remove from cover" on a pick that moved there leaves the
 // focus on the same button once the refresh unpicks it.
@@ -53,16 +53,19 @@ export function DeckCoverPicks({
   const picked = index >= 0;
   const full = !picked && ids.length >= FEATURED_PICKS_MAX;
 
-  // The commander leads the fan by itself; the maybeboard isn't the deck.
-  // An entry already picked there can still be taken off; one that isn't
-  // keeps the toggle, off, its reason the board's note.
-  const offBoard = board === "commander" || board === "maybe";
+  // The commander leads the fan by itself; the maybeboard and the dungeons
+  // (TODO 4.86 PR 5: never picked — 0221 clears a dungeon's rank) aren't
+  // the deck. An entry already picked there can still be taken off; one
+  // that isn't keeps the toggle, off, its reason the board's note.
+  const offBoard = board === "commander" || board === "maybe" || board === "dungeon";
   const boardNote =
     board === "commander"
       ? "Commanders always lead the cover."
       : board === "maybe"
         ? "The maybeboard isn't shown on the cover."
-        : null;
+        : board === "dungeon"
+          ? "A dungeon isn't drawn on the cover."
+          : null;
   const noPick = offBoard && !picked;
 
   const move = (by: -1 | 1) => {

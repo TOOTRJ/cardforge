@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // ---------------------------------------------------------------------------
-// TODO 4.86, owner decision Q9: the deck add box (GET /api/decks/add-search
-// → searchDeckAddCards) never offers a DUNGEON — not in decks in v1. The
-// owner's own cards are read without one (the query says so, so the limit
-// isn't spent on them), and both lists are filtered through the one rule,
-// cardCanJoinDeck (the community list comes from the gallery's RPC).
+// TODO 4.86 PR 5: the deck add box (GET /api/decks/add-search →
+// searchDeckAddCards) offers a DUNGEON like any card — the deck lists it
+// with its dungeons (migration 0221 routes it there). v1 read the owner's
+// cards without one and filtered both lists; nothing is left out now.
 // ---------------------------------------------------------------------------
 
 const ME = "11111111-1111-4111-8111-111111111111";
@@ -58,15 +57,15 @@ beforeEach(() => {
   s.gallery = [card("c1", THEM, "dungeon"), card("c2", THEM, "instant")];
 });
 
-describe("searchDeckAddCards — never a dungeon (TODO 4.86, Q9)", () => {
-  it("leaves dungeons out of both lists", async () => {
+describe("searchDeckAddCards — a dungeon too (TODO 4.86 PR 5)", () => {
+  it("keeps dungeons in both lists", async () => {
     const results = await searchDeckAddCards(supabase() as never, ME, "card");
-    expect(results.mine.map((c) => c.card.id)).toEqual(["m1"]);
-    expect(results.community.map((c) => c.card.id)).toEqual(["c2"]);
+    expect(results.mine.map((c) => c.card.id)).toEqual(["m1", "m2"]);
+    expect(results.community.map((c) => c.card.id)).toEqual(["c1", "c2"]);
   });
 
-  it("reads the owner's cards without one", async () => {
+  it("reads the owner's cards with no card type left out", async () => {
     await searchDeckAddCards(supabase() as never, ME, "");
-    expect(s.calls).toContainEqual(["neq", "card_type", "dungeon"]);
+    expect(s.calls.some((call) => call[1] === "card_type")).toBe(false);
   });
 });

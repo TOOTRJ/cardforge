@@ -310,9 +310,9 @@ describe("the creator's Add to a deck box (TODO DK9.3)", () => {
     expect(actions.getDeckPickerDataAction).not.toHaveBeenCalled();
   });
 
-  // TODO 4.86, owner decision Q9: a dungeon is not in decks in v1
-  // (cardCanJoinDeck) — no box on its edit, its remix, or a new card the
-  // maker turns into one, and the deck it had picked is not sent.
+  // TODO 4.86 PR 5: a dungeon joins a deck like any card — the box on its
+  // edit and its remix, and a new card the maker turns into one KEEPS the
+  // deck it picked (the database lists it with the deck's dungeons).
   const DUNGEON_CARD = {
     title: "The Drowned Archive",
     card_type: "dungeon",
@@ -326,16 +326,16 @@ describe("the creator's Add to a deck box (TODO DK9.3)", () => {
     rules_text: "Gate — Scry 1. (Leads to: Vault)\nVault — Draw a card.",
     frame_style: { template: "dungeon", finish: "regular" },
   };
-  it("is never offered on a dungeon: its edit, its remix", () => {
+  it("is offered on a dungeon: its edit, its remix", async () => {
     renderForm("edit", { card: savedCard(DUNGEON_CARD), verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")] });
-    expect(screen.queryByTestId("creator-deck-box")).toBeNull();
+    expect(screen.getByTestId("creator-deck-box")).toBeTruthy();
+    await waitFor(() => expect(actions.getDeckPickerDataAction).toHaveBeenCalledWith([CARD_ID]));
     cleanup();
     renderForm("remix", { card: savedCard(DUNGEON_CARD), myDecks: MY_DECKS, verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")] });
-    expect(screen.queryByTestId("creator-deck-box")).toBeNull();
-    expect(actions.getDeckPickerDataAction).not.toHaveBeenCalled();
+    expect(deckSelect()).toBeTruthy();
   });
 
-  it("a new card turned into a dungeon loses its box and the deck it picked", async () => {
+  it("a new card turned into a dungeon keeps its box and the deck it picked", async () => {
     renderForm("create", { myDecks: MY_DECKS, verifiedFrameKeys: [...VERIFIED, frameComboKey("dungeon", "c")] });
     await act(async () => {
       fireEvent.change(deckSelect(), { target: { value: DECK } });
@@ -345,13 +345,7 @@ describe("the creator's Add to a deck box (TODO DK9.3)", () => {
     await act(async () => {
       fireEvent.click(kindChip(/^Dungeon/));
     });
-    expect(screen.queryByTestId("creator-deck-box")).toBeNull();
-    // Back to a creature: the box again, with no deck — the dungeon's
-    // entry cleared it (DUNGEON_ENTRY_VALUES), so its save names none.
-    await act(async () => {
-      fireEvent.click(kindChip(/^Creature/));
-    });
-    expect(deckSelect().value).toBe("");
+    expect(deckSelect().value).toBe(DECK);
   });
 });
 

@@ -595,9 +595,8 @@ export const DUNGEON_ENTRY_VALUES = {
   loyalty: "",
   defense: "",
   rarity: "common",
-  // …and no deck: a dungeon doesn't join one in v1 (TODO 4.86, Q9 —
-  // lib/decks/deck-joinable.ts); the creator's deck box hides.
-  deck_id: "",
+  // (A deck picked stays: a dungeon joins it with the deck's dungeons —
+  // TODO 4.86 PR 5.)
 } as const;
 
 /**

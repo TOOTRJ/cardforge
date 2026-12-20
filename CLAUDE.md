@@ -1020,7 +1020,7 @@ Rules and gotchas:
   of the AI's design types AND its output enum (`designedCardsSchema`: a
   fill may only PIN one); the lint errors on an emblem's cost or colour.
   An emblem names no rarity on its card page (`cardTypeHasRarity`).
-- Dungeons (TODO 4.86, migration 0220): `card_type` 'dungeon' and the
+- Dungeons (TODO 4.86, migrations 0220 + 0221): `card_type` 'dungeon' and the
   `dungeon` kind (its own chip, exclusive: the `dungeon` frame alone, both
   ways), saved like an emblem (`withEmblemShape`: colourless, no cost,
   supertype or stats; common, chips hidden; no rarity named). Its ROOMS are
@@ -1059,16 +1059,58 @@ Rules and gotchas:
   amethyst b: the master, its floor and the `frame_reviews` tick —
   `dungeonMasterKey` / `dungeonGateColors`), never the card's colour.
   `buildTypeLine` says "Dungeon"; the card prints no type line. No AI on a
-  dungeon (Q10). NOT IN DECKS in v1 (Q9; PR 5 lists them beside a deck's
-  tokens): ONE rule, `cardCanJoinDeck` (`lib/decks/deck-joinable.ts`) — every
-  surface that offers a deck hides it (the creator's box, My Cards' chips and
-  bulk bar, the card page's Add to deck / Build around, the add box's search)
-  and every server path refuses it, typed `DUNGEON_NOT_IN_DECKS` (the
-  creator's `deck_id`, the membership writer, `linkDeckCardAction`, a new
-  deck's first card), and 0220's `deck_cards_guard_dungeon` refuses a
-  dungeon's id on `deck_cards` for EVERY role. PR 5 lifts the helper and drops
-  that trigger (and `cards_guard_dungeon_in_deck`: a card in a deck never
-  becomes one). `~` names the card in a room's DRAWN name / effect only —
+  dungeon (Q10). IN A DECK it is LISTED, never COUNTED (Q9, PR 5, migration
+  0221; CR 309.2): it joins through every way a card joins (v1's
+  `cardCanJoinDeck` is gone) and lands on a board of its own, `dungeon`
+  ("Dungeons", `DUNGEON_BOARD`) — the DATABASE decides that on every write
+  (`route_deck_entry_dungeon`: a dungeon card, or with no card a PRINTING —
+  `scryfall_id` set — whose type line starts with "Dungeon", goes there
+  whatever was asked; a card-brought line's copied type line is never read;
+  a known other card asked there goes to `main`; a MOVE across the line is
+  refused `dungeon_board_only`; one copy, never a cover pick). A card's
+  type change INTO or OUT OF dungeon is REFUSED while a deck of ANOTHER
+  person links it (`cards_guard_dungeon_type_change`,
+  `dungeon_in_others_decks` → the save's typed `DUNGEON_IN_OTHERS_DECKS`
+  refusal, `dungeonInOthersDecksMessage` — WHETHER, never how many, in the
+  database's message or the app's: other people's decks include PRIVATE
+  ones, owner 2026-12-19) — never a move in someone else's deck; in the MAKER's own decks the entries move
+  (`cards_move_dungeon_entries`, out of the dungeons onto `main`) and the
+  save says which (`UpdateCardSuccess.dungeonDeckMoves` → one toast,
+  `dungeonDeckMovesMessage`). A card that crossed while on two boards of one
+  deck leaves two dungeon lines (never merged by a trigger: that would write
+  remove history); they count nothing and are listed once — the owner
+  removes one. `lib/decks/deck-dungeons.ts` is the app's mirror (the add
+  box's and the import's board, `importBoardOf`; a link never across the
+  line, `dungeonLinkError`; 0220's `dungeon_not_in_decks` and 0221's
+  `dungeon_board_only` in words, `dungeonDeckWriteError`) — never a second
+  rule. The owner's writes leave a dungeon line out BEFORE the write and
+  name it (`updateDeckEntriesAction`'s `kept` / `note`, a version restore's
+  `plan.kept`, the cover picks; a client may never ask for the dungeons'
+  board — the schemas take `PLACEABLE_BOARD_VALUES`), so one dungeon never
+  fails a batch. An undo of a dungeons' line is staged where the commit
+  routes its printing and links its card FIRST (`stagedLineKeys`, the
+  database then routes it). Customize on a dungeons' line (a printing, no
+  card) is offered only once the dungeon frame is published in ANY stone
+  (`dungeonFramePublished`, `lib/decks/dungeon-customize.ts`: the creator
+  moves an import onto a published stone, and with none can't save it) —
+  `entryCustomizable` reads the owner's page's mark, `markDungeonCustomize`
+  over the VERIFIED LIST alone, read only for a deck with such a line, an
+  unread list marking nothing; no Scryfall call for Customize (the page's
+  streamed Tokens & emblems batch is main's). Bulk Customize skips it in
+  words before a charge (`dungeonCustomizeRefusal`: that rule, then a
+  planned import that is no dungeon) and is STRICTER than one Customize: it
+  goes through #921's remix rule, so a printing whose OWN stone isn't
+  published is skipped ("The dungeon frame isn't published in <stone>
+  yet.") where the creator would move it onto another stone. A dungeon's
+  own Scryfall parts are its fellow dungeons, never dungeons it ventures
+  into (`isDungeonSource`). A deck is
+  counted through `countsInDeck(board)` (`types/deck.ts`: not the maybeboard,
+  not the dungeons — `card_count`, analytics, charts, the format check, the
+  cover, the fan, status counts, the text decklists), never `!== "maybe"`; a
+  menu, select or drop offers `PLACEABLE_BOARD_VALUES` (every board but the
+  dungeons'). The deck LISTS its dungeons in "Tokens & emblems" (kind
+  `dungeon`, "In this deck · never counted") and in a "Dungeons" group after
+  the maybeboard (no stepper, no Move to, no drag). `~` names the card in a room's DRAWN name / effect only —
   the map is read once from the typed text. The stone floor is the card's
   picture (`frontHasPicture`, `lib/cards/card-picture.ts`): a floor-only
   dungeon may be public. A frame row's key is its tone in the compare tool,
@@ -3904,7 +3946,7 @@ Rules and gotchas:
   ancestor inside it.
 - Decks (2026-10-28 plan, TODO DK0–DK2; owner decisions D1–D13): a deck
   STORES `card_count` / `linked_card_count` (0143: physical cards,
-  maybeboard out; kept by ONE statement trigger, `sync_deck_from_entries`,
+  maybeboard out — and the dungeons, 0221; kept by ONE statement trigger, `sync_deck_from_entries`,
   which also touches `updated_at`) — tiles, lists, hubs and robots read
   them, never the entry rows (PostgREST's 1000-row cap). Counters
   (`likes_count`, `view_count`, the two counts, `created_at`; cards' too)
@@ -4082,10 +4124,10 @@ Rules and gotchas:
   its strong-language rule included). The sticky summary bar's format check
   and "Edit next" are the owner's. The page's status numbers — the filter
   chips, the bar's composition, the breakdown's "Card status" — are ONE
-  count, `deckStatusCountsOf` (the deck's cards: the maybeboard never
-  counts; each card under the badge it wears, "No longer available" its
-  own); never a second count. Group by "None" keeps the sideboard and the
-  maybeboard apart from the deck. Every group stays in the accessibility
+  count, `deckStatusCountsOf` (the deck's cards: the maybeboard and the
+  dungeons never count — `countsInDeck`; each card under the badge it wears, "No longer available" its
+  own); never a second count. Group by "None" keeps the sideboard, the
+  maybeboard and the dungeons apart from the deck. Every group stays in the accessibility
   tree: no `content-visibility` or windowing on the card area (it hid
   off-screen groups from screen readers and made the page jump).
   The OWNER's page is the deck's editor (DK5 part 2): ONE provider,
@@ -4187,7 +4229,7 @@ Rules and gotchas:
   restore per deck at a time).
   The breakdown's charts (TODO DK7, free for everyone) are
   `computeDeckCharts` (`lib/decks/deck-charts.ts`, over `deckRowsOf`: the
-  effective fields, the maybeboard never counted; its curve adds up to
+  effective fields, the maybeboard and the dungeons never counted; its curve adds up to
   `computeDeckAnalytics`' card for card), both over the VIEWER's rows
   (`viewerDeckBreakdown`: through `publicDeckItems`, so a visitor's
   counts never name the type a "Private card" tile hides): ONE curve bucket,

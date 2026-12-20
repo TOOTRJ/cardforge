@@ -105,7 +105,6 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import { createDeckAction } from "@/lib/decks/actions";
-import { DUNGEON_NOT_IN_DECKS_MESSAGE } from "@/lib/decks/deck-joinable";
 
 beforeEach(() => {
   s.user = { id: USER };
@@ -293,14 +292,16 @@ describe("createDeckAction — signed out", () => {
   });
 });
 
-// TODO 4.86, owner decision Q9: a dungeon never joins a deck in v1 — the
-// card page offers no "Build a deck around" for one, and a request that
-// names one makes the deck without it, in words.
+// TODO 4.86 PR 5: a dungeon may be the card a deck is built around — it goes
+// in like any card (the database puts it with the deck's dungeons) and never
+// into the commander zone, whatever its words say.
 describe("createDeckAction — a dungeon as the first card", () => {
-  it("makes the deck, adds nothing, and says why", async () => {
-    s.card = { id: CARD, title: "The Drowned Archive", card_type: "dungeon" };
-    const result = await createDeckAction({ title: "Around a dungeon" }, { surface: "dialog", firstCardId: CARD });
-    expect(result).toMatchObject({ ok: true, firstCardError: DUNGEON_NOT_IN_DECKS_MESSAGE });
-    expect(s.addCalls).toEqual([]);
+  it.each(["commander", "oathbreaker", "casual"])("adds it and never moves it to the commander zone (%s)", async (format) => {
+    s.card = { id: CARD, title: "The Drowned Archive", card_type: "dungeon", supertype: "Legendary Creature" };
+    const result = await createDeckAction({ title: "Around a dungeon", format }, { surface: "dialog", firstCardId: CARD });
+    expect(result).toMatchObject({ ok: true });
+    expect(result).not.toHaveProperty("firstCardError");
+    expect(s.addCalls).toEqual([[USER, "deck-new", CARD, "The Drowned Archive"]]);
+    expect(s.moves).toEqual([]);
   });
 });

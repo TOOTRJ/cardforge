@@ -11,8 +11,10 @@ import type { DeckFormat } from "@/types/deck";
 //   • Oathbreaker — a planeswalker (the Oathbreaker; its signature spell is
 //     the maker's to add). A legendary creature is no Oathbreaker.
 // Anything else goes on the main board (add_custom_deck_entry's board): a
-// card no rule lets lead, every format without a commander zone, and a token
-// or an emblem, which is never one. validateDeck reads the commander zone
+// card no rule lets lead, every format without a commander zone, and a token,
+// an emblem or a dungeon, which is never one (a dungeon is not even in the
+// deck: the database puts it with the deck's dungeons — TODO 4.86 PR 5).
+// validateDeck reads the commander zone
 // the same way for all four (one or two entries there, never a type check),
 // so a leader put there is no warning and anything else waits for its maker.
 // Pure; what a card IS reads `card_type` and `supertype`, never its printed
@@ -24,9 +26,9 @@ export type FirstCardFacts = {
   supertype: string | null;
 };
 
-/** A token or an emblem leads nothing, whatever its words say. */
+/** A token, an emblem or a dungeon leads nothing, whatever its words say. */
 function neverLeads(card: FirstCardFacts): boolean {
-  return card.card_type === "token" || card.card_type === "emblem";
+  return card.card_type === "token" || card.card_type === "emblem" || card.card_type === "dungeon";
 }
 
 /** A legendary creature card: "Legendary" in its supertype, and a creature

@@ -22,6 +22,7 @@ import {
 } from "@/lib/decks/card-actions";
 import { addManyToDeckAction, addToDeckAction, type DeckAddManyResult, type DeckAddResult } from "@/lib/decks/add-actions";
 import { addTargetEntry, type AddPick } from "@/lib/decks/add-search";
+import { dungeonAlreadyMessage, dungeonIdsAmong, dungeonsLeftAloneNote } from "@/lib/decks/deck-dungeons";
 import { createEntryQueue, type QueueOutcome } from "@/lib/decks/entry-queue";
 import {
   applyEntryOp,
@@ -47,7 +48,7 @@ import {
 import { useLeaveWarning } from "@/components/ai/use-leave-warning";
 import type { RemovedEntry } from "@/lib/decks/entry-batch";
 import type { DeckItem, DeckPageCard } from "@/lib/decks/queries";
-import type { DeckBoard, DeckFormat } from "@/types/deck";
+import { DUNGEON_BOARD, type DeckBoard, type DeckFormat } from "@/types/deck";
 import type { Visibility } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -368,8 +369,12 @@ export function DeckEditorProvider({
       /** What the reverse writes, when the caller knows it (an undo's
        *  reverse is the edit's own patches) — else read off the rows. */
       known?: EntryPatch[],
+      /** Said with the edit: the selection's dungeons it left alone (TODO
+       *  4.86 PR 5) — said alone when nothing else changes. */
+      note?: string | null,
     ) {
       if (patches.length === 0) {
+        if (note) announce(note);
         if (to !== "edit") to(null);
         return;
       }
@@ -380,30 +385,45 @@ export function DeckEditorProvider({
       const said = describeEdit(op, namesOf(ids));
       const sink = sinkFor(to === "edit" ? { label: said.replace(/\.$/, "") } : to);
       // Said at once — the page already shows it.
-      announce(said);
+      announce(note ? `${said} ${note}` : said);
       if (!heldFocus.current) holdActive();
       void send(op, () => updateDeckEntriesAction({ deckId: deck.id, updates: patches }), {
         coalesce: kind,
         failure: kind === "board" ? `Couldn't move ${who} — back where it was.` : `Couldn't change ${who} — back to what it was.`,
-        onDone: () =>
+        onDone: (value) => {
+          // Lines the server left as they are (a card that crossed the
+          // dungeons' line meanwhile): said, never silent.
+          if (value.ok && value.note) {
+            toast.info(value.note);
+            announce(value.note);
+          }
           sink((done) => {
             const here = (list: EntryPatch[]) =>
               list.map((patch) => ({ ...patch, id: resolveId(patch.id) })).filter((patch) => isHere(patch.id));
             update(here(before), kind, done, here(patches));
-          }),
+          });
+        },
         onMissed: () => sink(null),
       });
     },
     [announce, deck.id, holdActive, isHere, namesOf, resolveId, send, sinkFor],
   );
 
+  // A selection's dungeons are left as they are — and said, as the row's
+  // keys say it (TODO 4.86 PR 5).
+  const dungeonNoteOf = useCallback(
+    (entryIds: readonly string[]) => dungeonsLeftAloneNote(namesOf(dungeonIdsAmong(drawnRef.current, entryIds))),
+    [namesOf],
+  );
   const step = useCallback(
-    (entryIds: readonly string[], by: number) => update(stepPatches(drawnRef.current, entryIds, by), "quantity"),
-    [update],
+    (entryIds: readonly string[], by: number) =>
+      update(stepPatches(drawnRef.current, entryIds, by), "quantity", "edit", undefined, dungeonNoteOf(entryIds)),
+    [dungeonNoteOf, update],
   );
   const move = useCallback(
-    (entryIds: readonly string[], board: DeckBoard) => update(movePatches(drawnRef.current, entryIds, board), "board"),
-    [update],
+    (entryIds: readonly string[], board: DeckBoard) =>
+      update(movePatches(drawnRef.current, entryIds, board), "board", "edit", undefined, dungeonNoteOf(entryIds)),
+    [dungeonNoteOf, update],
   );
 
   // ---- removal, and the way back -----------------------------------------
@@ -547,13 +567,18 @@ export function DeckEditorProvider({
       preview: EditorItem | null,
       privateCard: "keep" | "publish" = "keep",
     ): Promise<DeckAddResult> => {
+      const rows = drawnRef.current.filter((item) => !item.pending).map((item) => item.entry);
+      // A dungeon the deck already lists: one copy, never more (TODO 4.86
+      // PR 5) — said here, as the server would say it.
+      const listed = addTargetEntry(rows, pick, DUNGEON_BOARD);
+      if (listed) {
+        const error = dungeonAlreadyMessage(listed.name);
+        announce(error);
+        return { ok: false, error };
+      }
       // The row it lands on, as the server will pick it (one copy more), or
       // the new line's preview.
-      const target = addTargetEntry(
-        drawnRef.current.filter((item) => !item.pending).map((item) => item.entry),
-        pick,
-        board,
-      );
+      const target = addTargetEntry(rows, pick, board);
       const op: EntryOp = target
         ? { kind: "update", updates: [{ id: target.id, quantity: target.quantity + 1 }] }
         : preview
@@ -578,7 +603,7 @@ export function DeckEditorProvider({
       }
       return { ok: false, error: LOST_REQUEST };
     },
-    [addedReverse, deck.id, send],
+    [addedReverse, announce, deck.id, send],
   );
 
   // ---- the add box's "Add N" (TODO DK5.17) ------------------------------
@@ -590,6 +615,8 @@ export function DeckEditorProvider({
       const bumped = new Map<string, number>();
       const inserts: Array<EditorItem & { pending: true }> = [];
       for (const { pick, preview } of picks) {
+        // A dungeon the deck already lists: the server refuses it, alone.
+        if (addTargetEntry(rows, pick, DUNGEON_BOARD)) continue;
         const target = addTargetEntry(rows, pick, board);
         if (target) bumped.set(target.id, (bumped.get(target.id) ?? target.quantity) + 1);
         else if (preview) inserts.push({ ...preview, pending: true as const });

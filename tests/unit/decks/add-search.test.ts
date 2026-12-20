@@ -35,15 +35,21 @@ describe("in deck ×N", () => {
   ];
 
   it("a real card by its name — any printing, your version of it too — the maybeboard named apart", () => {
-    expect(inDeckCountForName(entries, "Sol Ring")).toEqual({ deck: 3, maybe: 3 });
+    expect(inDeckCountForName(entries, "Sol Ring")).toEqual({ deck: 3, maybe: 3, dungeons: 0 });
     expect(inDeckLabel(inDeckCountForName(entries, "sol ring"))).toBe("In deck ×3");
-    expect(inDeckCountForName(entries, "Delver of Secrets")).toEqual({ deck: 1, maybe: 0 });
+    expect(inDeckCountForName(entries, "Delver of Secrets")).toEqual({ deck: 1, maybe: 0, dungeons: 0 });
     expect(inDeckLabel(inDeckCountForName(entries, "Llanowar Elves"))).toBeNull();
   });
 
   it("a PipGlyph card by its id", () => {
     expect(inDeckLabel(inDeckCountForCard(entries, "C-1"))).toBe("In deck ×2");
-    expect(inDeckLabel({ deck: 0, maybe: 1 })).toBe("In the maybeboard ×1");
+    expect(inDeckLabel({ deck: 0, maybe: 1, dungeons: 0 })).toBe("In the maybeboard ×1");
+  });
+
+  it("one of the deck's dungeons is named apart — never \"In deck\" (TODO 4.86 PR 5)", () => {
+    const withDungeon = [...entries, entry({ name: "Lost Mine of Phandelver", scryfall_id: "sf-lm", quantity: 1, board: "dungeon" })];
+    expect(inDeckCountForName(withDungeon, "Lost Mine of Phandelver")).toEqual({ deck: 0, maybe: 0, dungeons: 1 });
+    expect(inDeckLabel(inDeckCountForName(withDungeon, "Lost Mine of Phandelver"))).toBe("With the dungeons");
   });
 
   it("names compare as typed and printed alike", () => {

@@ -66,6 +66,28 @@ describe("DeckTokensList", () => {
     expect(screen.queryByText(/couldn't be loaded/)).toBeNull();
   });
 
+  it("lists the deck's dungeons, in the deck and never counted, linked to their page (TODO 4.86 PR 5)", () => {
+    const archive: DeckToken = {
+      key: "dungeon|the drowned archive",
+      kind: "dungeon",
+      name: "The Drowned Archive",
+      typeLine: "Dungeon",
+      details: null,
+      scryfallId: null,
+      imageUrl: null,
+      makers: [],
+      inDeck: true,
+      href: "/card/dev_artist/the-drowned-archive",
+    };
+    const tomb: DeckToken = { ...archive, key: "dungeon|tomb of annihilation", name: "Tomb of Annihilation", inDeck: undefined, href: null, makers: ["Acererak the Archlich"] };
+    render(<DeckTokensList tokens={[treasure, archive, tomb]} realCardsFailed={false} />);
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("1 token · 2 dungeons");
+    expect(screen.getByRole("link", { name: "The Drowned Archive" }).getAttribute("href")).toBe("/card/dev_artist/the-drowned-archive");
+    expect(screen.getAllByText("In this deck · never counted")).toHaveLength(1);
+    expect(screen.getByText("Ventured into by Acererak the Archlich")).toBeTruthy();
+    expect(screen.getByText(/Its dungeons start outside the game/)).toBeTruthy();
+  });
+
   it("says so when the real cards' answer failed", () => {
     render(<DeckTokensList tokens={[beast]} realCardsFailed />);
     expect(screen.getByText(/couldn't be loaded just now/)).toBeTruthy();

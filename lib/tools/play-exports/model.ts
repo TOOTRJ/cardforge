@@ -134,6 +134,9 @@ export type PlayExport = {
     hidden: number;
     /** Maybeboard entries (never exported). */
     maybeboard: number;
+    /** The deck's dungeons (TODO 4.86 PR 5): no part of the deck, never
+     *  exported. Absent on an export built before them. */
+    dungeons?: number;
   };
   /** Absolute URL of PipGlyph's own card back (TTS needs one). */
   cardBackUrl: string;

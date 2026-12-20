@@ -909,8 +909,8 @@ export const REART_SKIP_COPY = {
   maybeboard: "On the maybeboard — not part of the deck.",
   other_creator: "Another creator's card keeps its own art.",
   emblem: "Emblems keep their art.",
-  // (A dungeon is never in a deck in v1 — TODO 4.86, Q9 — and keeps its
-  // own floor or picture: never re-painted, whatever reaches here.)
+  // (A dungeon is listed with a deck's dungeons — TODO 4.86 PR 5, never
+  // counted — and keeps its own floor or picture: never re-painted.)
   dungeon: "Dungeons keep their own picture.",
   gone: "No longer available.",
   not_real: "Not a real card yet — pick its printing or make it first.",
@@ -933,6 +933,9 @@ export function classifyReartEntry(input: {
 }): ReartClassified {
   const skip = (reason: keyof typeof REART_SKIP_COPY): ReartClassified => ({ kind: "skip", reason, message: REART_SKIP_COPY[reason] });
   if (input.board === "maybe") return skip("maybeboard");
+  // The deck's dungeons (TODO 4.86 PR 5): a dungeon, or a line the database
+  // keeps with them — never re-painted.
+  if (input.board === "dungeon") return skip("dungeon");
   if (input.cardId) {
     if (!input.card) return skip("gone");
     if (input.card.owner_id !== input.ownerId) return skip("other_creator");

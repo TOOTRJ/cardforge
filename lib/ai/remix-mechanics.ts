@@ -649,10 +649,11 @@ export function isEmblemRemixSource(source: { card_type?: string | null } | null
  *  card is never remixed), which are counted instead. ONE filter for the estimate and the plan, so
  *  the batch cap cuts the same list in both. (A printed emblem is known
  *  only once its printing is resolved: the estimate prices it 0 and the
- *  plan drops what the estimate priced 0.) */
+ *  plan drops what the estimate priced 0.) The deck's DUNGEONS are no part
+ *  of the deck (TODO 4.86 PR 5): never remixed, never priced. */
 export function remixableDeckItems<
   T extends {
-    entry: { card_id: string | null; scryfall_id: string | null };
+    entry: { card_id: string | null; scryfall_id: string | null; board?: string };
     card: { card_type?: string | null; moderation_hidden_at?: string | null } | null;
   },
 >(items: readonly T[]): { remixable: T[]; ownEmblems: number; moderationLocked: number } {
@@ -661,6 +662,7 @@ export function remixableDeckItems<
   let moderationLocked = 0;
   for (const item of items) {
     if (!item.entry.card_id && !item.entry.scryfall_id) continue;
+    if (item.entry.board === "dungeon") continue;
     if (item.entry.card_id && isModerationLocked(item.card)) moderationLocked += 1;
     else if (item.entry.card_id && isEmblemRemixSource(item.card)) ownEmblems += 1;
     else remixable.push(item);

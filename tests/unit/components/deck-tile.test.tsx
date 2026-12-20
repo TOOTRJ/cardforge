@@ -274,9 +274,9 @@ describe("Build a deck around this card (TODO DK8.3) — where it is wired", () 
     expect(row).not.toContain("radial-gradient");
   });
 
-  it("the card page's Decks with this card: a public card (anyone's, D3) or the viewer's own — never a dungeon (TODO 4.86, Q9)", () => {
+  it("the card page's Decks with this card: a public card (anyone's, D3) or the viewer's own — a dungeon too (TODO 4.86 PR 5)", () => {
     const source = read("components/cards/card-detail-content.tsx");
-    expect(source).toContain('const canBuildAround = (card.visibility === "public" || isOwner) && cardCanJoinDeck(card);');
+    expect(source).toContain('const canBuildAround = card.visibility === "public" || isOwner;');
     expect(source).toContain("buildAround={canBuildAround ? { cardId: card.id, cardTitle: card.title } : null}");
     expect(source).toMatch(/<BuildDeckAroundButton cardId=\{buildAround\.cardId\} cardTitle=\{buildAround\.cardTitle\} \/>/);
   });

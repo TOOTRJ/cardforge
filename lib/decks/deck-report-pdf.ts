@@ -42,13 +42,15 @@ const INK = rgb(0.12, 0.11, 0.1);
 const MUTED = rgb(0.42, 0.4, 0.38);
 const RULE = rgb(0.78, 0.7, 0.5);
 
-const BOARD_ORDER: DeckBoard[] = ["commander", "companion", "main", "side", "maybe"];
+// The dungeons last: listed with the deck, never counted (TODO 4.86 PR 5).
+const BOARD_ORDER: DeckBoard[] = ["commander", "companion", "main", "side", "maybe", "dungeon"];
 const BOARD_LABEL: Record<DeckBoard, string> = {
   commander: "Commander",
   companion: "Companion",
   main: "Main deck",
   side: "Sideboard",
   maybe: "Maybeboard",
+  dungeon: "Dungeons",
 };
 
 /** Helvetica only knows WinAnsi; anything outside it would throw on draw. */

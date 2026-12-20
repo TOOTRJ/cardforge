@@ -62,13 +62,15 @@ beforeEach(() => {
 
 describe("a deck's entries", () => {
   it("are read through their deck, by its foreign key's NAME, held to the caller", async () => {
-    m.answers.deck_cards = { data: [{ id: ENTRY(1), name: "Llanowar Elves", scryfall_id: PRINTING, card_id: null }], error: null };
+    m.answers.deck_cards = { data: [{ id: ENTRY(1), name: "Llanowar Elves", scryfall_id: PRINTING, card_id: null, board: "main" }], error: null };
     const { resolved, skipped } = await resolveBulkSources(ME, [{ kind: "deck_entry", id: ENTRY(1) }]);
-    expect(resolved).toMatchObject([{ scryfallId: PRINTING, name: "Llanowar Elves", deckEntryId: ENTRY(1) }]);
+    // The entry's board rides along (TODO 4.86 PR 5: a line of the deck's
+    // dungeons is customized only into a dungeon).
+    expect(resolved).toMatchObject([{ scryfallId: PRINTING, name: "Llanowar Elves", deckEntryId: ENTRY(1), deckEntryBoard: "main" }]);
     expect(skipped).toEqual([]);
     const [read] = m.calls;
     expect(read.table).toBe("deck_cards");
-    expect(read.select).toBe("id, name, scryfall_id, card_id, decks!deck_cards_deck_id_fkey!inner(owner_id)");
+    expect(read.select).toBe("id, name, scryfall_id, card_id, board, decks!deck_cards_deck_id_fkey!inner(owner_id)");
     expect(read.filters).toEqual([
       ["in", "id", [ENTRY(1)]],
       ["eq", "decks.owner_id", ME],

@@ -25,7 +25,7 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("next/image", () => ({ default: ({ alt }: { alt: string }) => <span aria-label={alt} /> }));
 const toast = vi.hoisted(() =>
-  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn(), message: vi.fn() }),
+  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn(), message: vi.fn(), info: vi.fn() }),
 );
 vi.mock("sonner", () => ({ toast }));
 vi.mock("@/components/creator/card-glossary", () => ({ CardGlossary: () => null }));
@@ -46,6 +46,7 @@ vi.mock("@/lib/decks/membership-actions", () => offers);
 
 import { DeckCardList } from "@/components/decks/deck-card-list";
 import type { DeckItem } from "@/lib/decks/queries";
+import { DUNGEON_ENTRY_NOTE, dungeonEntriesKeptMessage } from "@/lib/decks/deck-dungeons";
 
 // The owner's parts are `next/dynamic` chunks: in before any test draws.
 beforeAll(() => dynamicReady());
@@ -90,7 +91,7 @@ function deckPage(items: DeckItem[] = [BOLT(), RING()], deck: typeof DECK & { vi
       canManage
       deck={deck}
       initialPrefs={{ view: "list", group: "none", sort: "name" }}
-      summary={{ format: "casual", analytics: { total: 3, byBoard: { main: 3, side: 0, maybe: 0, commander: 0, companion: 0 }, averageManaValue: 1, totalManaValue: 3, lands: 0 }, formatIssues: [] }}
+      summary={{ format: "casual", analytics: { total: 3, byBoard: { main: 3, side: 0, maybe: 0, commander: 0, companion: 0, dungeon: 0 }, averageManaValue: 1, totalManaValue: 3, lands: 0 }, formatIssues: [] }}
     />,
   );
 }
@@ -113,7 +114,7 @@ const flush = () => act(async () => new Promise((resolve) => setTimeout(resolve,
 
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://auth.pipglyph.com");
-  for (const fn of [...Object.values(actions), ...Object.values(adds), ...Object.values(offers), ...Object.values(router), toast.error, toast.warning, toast]) fn.mockReset?.();
+  for (const fn of [...Object.values(actions), ...Object.values(adds), ...Object.values(offers), ...Object.values(router), toast.error, toast.warning, toast.info, toast]) fn.mockReset?.();
 });
 afterEach(() => {
   cleanup();
@@ -322,6 +323,36 @@ describe("Remove, with an Undo (DK5.4)", () => {
   });
 });
 
+// TODO 4.86 PR 5, fix round 1 (SF2): a dungeon's row menu offers Customize
+// only where the owner's page marked the line (its printing imports as a
+// dungeon) — never a door to a card that couldn't take its place.
+describe("a dungeon's row menu", () => {
+  const tomb = (over: Record<string, unknown> = {}) =>
+    ({ ...item(3, { name: "Tomb of Annihilation", board: "dungeon", type_line: "Dungeon", mana_cost: null, mana_value: 0, color_identity: [] }), ...over }) as DeckItem;
+  const menuOf = async () => {
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "More for Tomb of Annihilation" }));
+    });
+    return screen.findByRole("menu", { name: "Tomb of Annihilation: actions" });
+  };
+
+  it("no Customize and no Move; Select and Remove stay", async () => {
+    deckPage([BOLT(), tomb()]);
+    const menu = await menuOf();
+    expect(within(menu).queryByRole("menuitem", { name: "Customize" })).toBeNull();
+    expect(within(menu).queryByRole("menuitemradio")).toBeNull();
+    expect(within(menu).getByRole("menuitem", { name: "Remove" })).toBeTruthy();
+  });
+
+  it("Customize where the page marked it", async () => {
+    deckPage([BOLT(), tomb({ dungeonCustomize: true })]);
+    const menu = await menuOf();
+    expect(within(menu).getByRole("menuitem", { name: "Customize" }).getAttribute("href")).toBe(
+      `/create?deckCard=${id(3)}&returnTo=${encodeURIComponent(`/deck/ness#entry-${id(3)}`)}`,
+    );
+  });
+});
+
 describe("the selection and its bulk bar (DK5.4 / DK5.10)", () => {
   it("Select turns every card into its toggle; Move to sends the whole selection in ONE write", async () => {
     actions.updateDeckEntriesAction.mockResolvedValue({ ok: true, entries: [] });
@@ -359,6 +390,59 @@ describe("the selection and its bulk bar (DK5.4 / DK5.10)", () => {
       fireEvent.keyDown(screen.getByRole("button", { name: /^Lightning Bolt/ }), { key: "Escape" });
     });
     expect(screen.queryByRole("region", { name: "Selected cards" })).toBeNull();
+  });
+
+  // TODO 4.86 PR 5, fix round 1 (nit 3): a selection's move leaves its
+  // dungeons where they are — and SAYS so, as the row's keys do; a
+  // selection of dungeons alone writes nothing and says only that.
+  it("Move to with dungeons in the selection: they stay, and the move says so — alone, it writes nothing", async () => {
+    actions.updateDeckEntriesAction.mockResolvedValue({ ok: true, entries: [] });
+    const tomb = item(3, { name: "Tomb of Annihilation", board: "dungeon", type_line: "Dungeon", mana_cost: null, mana_value: 0, color_identity: [] });
+    const mine = item(4, { name: "Lost Mine of Phandelver", board: "dungeon", type_line: "Dungeon", mana_cost: null, mana_value: 0, color_identity: [] });
+    deckPage([BOLT(), tomb, mine]);
+    const moveSelected = async (names: RegExp[], board: string) => {
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Select" }));
+      });
+      await act(async () => {
+        for (const name of names) fireEvent.click(screen.getByRole("button", { name }));
+      });
+      const bar = screen.getByRole("region", { name: "Selected cards" });
+      await act(async () => {
+        fireEvent.click(within(bar).getByRole("button", { name: "Move to…" }));
+      });
+      const menu = await screen.findByRole("menu", { name: "Move the selected cards" });
+      await act(async () => {
+        fireEvent.click(within(menu).getByRole("menuitemradio", { name: board }));
+      });
+      await flush();
+      await act(async () => {
+        fireEvent.keyDown(screen.getByRole("button", { name: names[0] }), { key: "Escape" });
+      });
+    };
+
+    await moveSelected([/^Tomb of Annihilation/, /^Lost Mine of Phandelver/], "Sideboard");
+    expect(actions.updateDeckEntriesAction).not.toHaveBeenCalled();
+    expect(status()).toBe(`Tomb of Annihilation and Lost Mine of Phandelver: ${DUNGEON_ENTRY_NOTE}`);
+
+    await moveSelected([/^Lightning Bolt/, /^Tomb of Annihilation/], "Sideboard");
+    expect(actions.updateDeckEntriesAction).toHaveBeenCalledTimes(1);
+    expect(actions.updateDeckEntriesAction).toHaveBeenCalledWith({ deckId: DECK.id, updates: [{ id: id(1), board: "side" }] });
+    expect(status()).toContain(`Tomb of Annihilation: ${DUNGEON_ENTRY_NOTE}`);
+  });
+
+  // F3: a line the server left as it is (its card crossed the dungeons' line
+  // meanwhile) is said — a toast and the live region — never silent.
+  it("lines the server kept as they are are said", async () => {
+    const kept = dungeonEntriesKeptMessage(["Lightning Bolt"]);
+    actions.updateDeckEntriesAction.mockResolvedValue({ ok: true, entries: [], kept: [{ id: id(1), name: "Lightning Bolt" }], note: kept });
+    deckPage();
+    await act(async () => {
+      fireEvent.click(copiesOf("Sol Ring").getByRole("button", { name: "One more" }));
+    });
+    await flush();
+    await waitFor(() => expect(toast.info).toHaveBeenCalledWith(kept));
+    expect(status()).toBe(kept);
   });
 
   it("Done hands the focus to the card picked last — never to <body>; with none picked, to the Select toggle", async () => {

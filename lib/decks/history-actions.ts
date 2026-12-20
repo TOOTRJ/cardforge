@@ -6,6 +6,7 @@ import { isUuid } from "@/lib/ids";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { selectAllRows } from "@/lib/supabase/select-all-rows";
+import { dungeonEntriesKeptMessage } from "@/lib/decks/deck-dungeons";
 import {
   removeDeckEntriesAction,
   restoreDeckEntriesAction,
@@ -269,10 +270,15 @@ export async function restoreDeckVersionAction(payload: unknown): Promise<DeckVe
       if (out.ok) result.removed = out.removed.length;
       else if (!out.stale) return { ok: false, error: out.error };
     }
+    // Lines of the dungeons' line the version would step or move: left as
+    // they are, and said (0221).
+    if (plan.kept.length > 0) result.notes.push(dungeonEntriesKeptMessage(plan.kept));
     if (plan.update.length > 0) {
       const changed = await updateDeckEntriesAction({ deckId: deck.id, updates: plan.update });
-      if (changed.ok) result.changed = changed.entries.length;
-      else if (!changed.stale) result.notes.push(`Some cards kept their count or board: ${changed.error}`);
+      if (changed.ok) {
+        result.changed = changed.entries.length;
+        if (changed.note) result.notes.push(changed.note);
+      } else if (!changed.stale) result.notes.push(`Some cards kept their count or board: ${changed.error}`);
     }
     if (plan.restore.length > 0) {
       const back = await restoreDeckEntriesAction({ deckId: deck.id, entries: plan.restore });

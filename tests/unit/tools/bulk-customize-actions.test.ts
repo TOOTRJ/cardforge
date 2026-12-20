@@ -9,6 +9,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // ---------------------------------------------------------------------------
 
 const m = vi.hoisted(() => ({
+  /** The verified frame list (default none). */
+  verified: vi.fn(),
   access: vi.fn(),
   event: vi.fn(),
   insert: vi.fn(),
@@ -41,7 +43,7 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 vi.mock("@/lib/scryfall/rate-limit", () => ({ checkScryfallRateLimit: m.scryfallRate, logScryfallCall: vi.fn() }));
-vi.mock("@/lib/cards/frame-reviews", () => ({ getVerifiedFrameKeys: async () => [] }));
+vi.mock("@/lib/cards/frame-reviews", () => ({ getVerifiedFrameKeys: async () => (await m.verified()) ?? [] }));
 vi.mock("@/lib/billing/entitlements", () => ({ getEntitlements: async () => ({ removeWatermark: true }) }));
 vi.mock("@/lib/cards/capacity", () => ({ getCardCapacity: m.capacity }));
 vi.mock("@/lib/billing/flags", () => ({ isBillingEnabled: m.billing }));
@@ -62,6 +64,7 @@ vi.mock("@/lib/tools/bulk-customize/step", () => ({ bulkStepKey: (i: number) => 
 
 import { prepareBulkCustomizeAction, startBulkCustomizeAction } from "@/lib/tools/bulk-customize/actions";
 import { BULK_EXACT_COPY_CODE, DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
+import { DUNGEON_CUSTOMIZE_SKIP, DUNGEON_CUSTOMIZE_UNPUBLISHED } from "@/lib/decks/dungeon-customize";
 
 const ACCESS = { userId: "u1", via: "grant" };
 const ID = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -205,6 +208,70 @@ describe("exact copies", () => {
     expect(result.skipped).toEqual([{ name: "Card 0", reason: "Nothing would change." }]);
     const row = m.insert.mock.calls[0][0] as { steps: Array<{ key: string; label: string }> };
     expect(row.steps.map((step) => step.label)).toEqual(["Card 1"]);
+  });
+});
+
+// TODO 4.86 PR 5, fix round 1 (SF2) / round 2: a line of the deck's
+// dungeons is made only once the dungeon frame is published in a stone (the
+// creator couldn't save one before), and only into a DUNGEON — the card its
+// printing imports as (importPatchOf). Anything else is skipped with words
+// before anything is priced or charged.
+describe("a line of the deck's dungeons", () => {
+  function resolvedWithDungeon(patch: Record<string, unknown>) {
+    resolvedTwo();
+    m.resolve.mockResolvedValue({
+      resolved: SOURCES.map((source, i) => ({
+        key: `deck_entry:${source.id}`,
+        source,
+        scryfallId: `sf-${i}`,
+        name: i === 0 ? "Tomb of Annihilation" : `Card ${i}`,
+        deckEntryId: source.id,
+        deckEntryBoard: i === 0 ? "dungeon" : "main",
+      })),
+      skipped: [],
+    });
+    m.importPatch.mockImplementation(async (card: { id: string }) => (card.id === "sf-0" ? patch : {}));
+  }
+
+  it("no stone published: skipped with words before any price — a dungeon import too — the rest made", async () => {
+    resolvedWithDungeon({ card_type: "dungeon" });
+    const result = await startBulkCustomizeAction({ sources: SOURCES, choices: RETRO });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.skipped).toEqual([{ name: "Tomb of Annihilation", reason: DUNGEON_CUSTOMIZE_UNPUBLISHED }]);
+    expect(m.plan).toHaveBeenCalledTimes(1);
+    const prepared = await prepareBulkCustomizeAction(SOURCES);
+    expect(prepared.ok && prepared.skipped).toEqual([{ key: `deck_entry:${ID(1)}`, name: "Tomb of Annihilation", reason: DUNGEON_CUSTOMIZE_UNPUBLISHED }]);
+  });
+
+  it("whose printing doesn't import as a dungeon: skipped with words before any price, the rest made", async () => {
+    m.verified.mockResolvedValue(["dungeon/c"]);
+    resolvedWithDungeon({ card_type: "enchantment" });
+    const result = await startBulkCustomizeAction({ sources: SOURCES, choices: RETRO });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.skipped).toEqual([{ name: "Tomb of Annihilation", reason: DUNGEON_CUSTOMIZE_SKIP }]);
+    // Never planned, never a step: no credit asked for it.
+    expect(m.plan).toHaveBeenCalledTimes(1);
+    const row = m.insert.mock.calls[0][0] as { steps: Array<{ label: string }> };
+    expect(row.steps.map((step) => step.label)).toEqual(["Card 1"]);
+
+    const prepared = await prepareBulkCustomizeAction(SOURCES);
+    expect(prepared.ok).toBe(true);
+    if (!prepared.ok) return;
+    expect(prepared.skipped).toEqual([{ key: `deck_entry:${ID(1)}`, name: "Tomb of Annihilation", reason: DUNGEON_CUSTOMIZE_SKIP }]);
+    expect(prepared.cards.map((card) => card.name)).toEqual(["Card 1"]);
+  });
+
+  it("whose printing imports as a dungeon, a stone published: made as any card", async () => {
+    m.verified.mockResolvedValue(["dungeon/b"]);
+    resolvedWithDungeon({ card_type: "dungeon" });
+    const result = await startBulkCustomizeAction({ sources: SOURCES, choices: RETRO });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.skipped).toEqual([]);
+    const row = m.insert.mock.calls[0][0] as { steps: Array<{ label: string }> };
+    expect(row.steps.map((step) => step.label)).toEqual(["Tomb of Annihilation", "Card 1"]);
   });
 });
 

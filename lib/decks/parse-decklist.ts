@@ -58,6 +58,12 @@ const SECTION_BOARDS: Record<string, DeckBoard> = {
   maybeboard: "maybe",
   maybe: "maybe",
   considering: "maybe",
+  // The deck's dungeons (TODO 4.86 PR 5): a "Dungeons" section. The commit
+  // still routes every line by what it IS (lib/decks/import-plan.ts
+  // importBoardOf): a dungeon goes there from any section, another card
+  // never does.
+  dungeon: "dungeon",
+  dungeons: "dungeon",
 };
 
 // Type-group headers some exports include between cards ("Creatures (24)").
@@ -95,6 +101,8 @@ const CATEGORY_BOARDS: Record<string, DeckBoard> = {
   maybeboard: "maybe",
   considering: "maybe",
   companion: "companion",
+  dungeon: "dungeon",
+  dungeons: "dungeon",
 };
 
 /** NFC-normalize + map typographic characters that break name matching. */

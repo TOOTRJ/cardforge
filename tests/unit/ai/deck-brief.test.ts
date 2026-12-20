@@ -4,7 +4,7 @@ import type { DeckAnalytics } from "@/lib/decks/analytics";
 
 function analytics(over: Partial<DeckAnalytics> = {}): DeckAnalytics {
   return {
-    byBoard: { main: 60, side: 0, maybe: 0, commander: 0, companion: 0 },
+    byBoard: { main: 60, side: 0, maybe: 0, commander: 0, companion: 0, dungeon: 0 },
     total: 60,
     byStatus: { imported: 60, edited: 0, remix: 0, original: 0, not_found: 0 },
     linked: 0,
@@ -45,7 +45,7 @@ describe("deck brief — what the deck-aware designer is told", () => {
         { name: "Sky Prowler", type_line: "Creature — Bird", rules_text: "Flying" },
         { name: "Refuse", type_line: "Instant", rules_text: "Counter target spell." },
       ],
-      analytics: analytics({ total: 100, byBoard: { main: 99, side: 0, maybe: 0, commander: 1, companion: 0 } }),
+      analytics: analytics({ total: 100, byBoard: { main: 99, side: 0, maybe: 0, commander: 1, companion: 0, dungeon: 0 } }),
     });
     expect(brief.context).toContain('FOR the deck "Mono Blue Tempo" — counter and swing (commander format, 100 cards)');
     expect(brief.context).toContain("Color identity: blue. The new card MUST stay inside this identity.");

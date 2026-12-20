@@ -1,4 +1,4 @@
-import { DECK_ENTRY_STATUS_VALUES, type DeckBoard, type DeckCardEntry, type DeckEntryStatus } from "@/types/deck";
+import { DECK_BOARD_VALUES, DECK_ENTRY_STATUS_VALUES, countsInDeck, type DeckBoard, type DeckCardEntry, type DeckEntryStatus } from "@/types/deck";
 import type { OwnerSymbols } from "@/lib/symbols/symbol-token";
 import { effectiveEntryFields, type EffectiveEntryCard } from "@/lib/decks/effective-entry";
 import { deckEntryStatus } from "@/lib/decks/entry-status";
@@ -162,13 +162,7 @@ const COLOR_KEYS = ["W", "U", "B", "R", "G", "C"] as const;
 export function computeDeckAnalytics(
   items: Array<{ entry: DeckCardEntry; card?: EffectiveEntryCard | null; ownerSymbols?: OwnerSymbols }>,
 ): DeckAnalytics {
-  const byBoard = emptyCounter<DeckBoard>([
-    "main",
-    "side",
-    "maybe",
-    "commander",
-    "companion",
-  ]);
+  const byBoard = emptyCounter<DeckBoard>(DECK_BOARD_VALUES);
   const byColor = emptyCounter(COLOR_KEYS);
   const byType = emptyCounter(TYPE_BUCKETS);
   const byStatus = emptyCounter(DECK_ENTRY_STATUS_VALUES);
@@ -183,7 +177,9 @@ export function computeDeckAnalytics(
 
   for (const { entry, card, ownerSymbols } of items) {
     byBoard[entry.board] += entry.quantity;
-    if (entry.board === "maybe") continue;
+    // The maybeboard and the dungeons are no part of the deck (decks.
+    // card_count, countsInDeck): off every count below.
+    if (!countsInDeck(entry.board)) continue;
 
     total += entry.quantity;
     if (entry.card_id) linked += entry.quantity;

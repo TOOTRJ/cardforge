@@ -11,6 +11,8 @@ import type { JobStep } from "@/lib/ai/generation-jobs";
 // ---------------------------------------------------------------------------
 
 const m = vi.hoisted(() => ({
+  /** The verified frame list (default none). */
+  verified: vi.fn(),
   access: vi.fn(),
   resolve: vi.fn(),
   importPatch: vi.fn(),
@@ -44,7 +46,7 @@ vi.mock("@/lib/scryfall/import-art", () => ({ storeScryfallArt: m.storeArt }));
 vi.mock("@/lib/scryfall/art-crop", () => ({ fetchScryfallArtCrop: m.artCrop }));
 vi.mock("@/lib/media/upload-rate-limit", () => ({ checkUploadRateLimit: m.uploadRate }));
 vi.mock("@/lib/media/user-storage", () => ({ userFolder: () => ({ remove: m.remove }) }));
-vi.mock("@/lib/cards/frame-reviews", () => ({ getVerifiedFrameKeys: async () => [] }));
+vi.mock("@/lib/cards/frame-reviews", () => ({ getVerifiedFrameKeys: async () => (await m.verified()) ?? [] }));
 vi.mock("@/lib/billing/entitlements", () => ({ getEntitlements: async () => ({ removeWatermark: true }) }));
 vi.mock("@/lib/cards/capacity", () => ({ getCardCapacity: m.capacity }));
 vi.mock("@/lib/cards/actions", () => ({ createCardAction: m.create }));
@@ -58,6 +60,7 @@ import { bulkStepFailureReason, customizeSourceStep, DUNGEON_ART_NOT_IMPORTED_NO
 import { generateImageWithFallbacks, restyleWithFallbacks } from "@/lib/ai/image-gen";
 import { persistGeneratedArt } from "@/lib/ai/random-art";
 import { DEFAULT_BULK_CHOICES, type BulkChoices } from "@/lib/tools/bulk-customize/model";
+import { DUNGEON_CUSTOMIZE_SKIP, DUNGEON_CUSTOMIZE_UNPUBLISHED } from "@/lib/decks/dungeon-customize";
 
 const ENTRY_ID = "00000000-0000-4000-8000-000000000001";
 const DEPS = { gameSystemId: async () => "gs-1", artistCredit: async () => "AI" };
@@ -227,6 +230,59 @@ describe("saving", () => {
     const result = await run(planOf({ art: "later" }));
     expect(result.status).toBe("done");
     expect(result.note).toMatch(/not linked/);
+  });
+});
+
+// TODO 4.86 PR 5, fix round 1 (SF2) / round 2: a line of the deck's dungeons
+// becomes a card only once the dungeon frame is published in a stone and its
+// printing imports as a dungeon — judged again at the step (the plan is the
+// owner's to insert), before any picture or credit.
+describe("a line of the deck's dungeons", () => {
+  const onDungeons = () =>
+    m.resolve.mockResolvedValue({
+      resolved: [
+        {
+          key: `deck_entry:${ENTRY_ID}`,
+          source: { kind: "deck_entry", id: ENTRY_ID },
+          scryfallId: "sf-1",
+          name: "Tomb of Annihilation",
+          deckEntryId: ENTRY_ID,
+          deckEntryBoard: "dungeon",
+        },
+      ],
+      skipped: [],
+    });
+
+  it("no stone published (since the plan): fails in words before any picture, credit or save — a dungeon import too", async () => {
+    onDungeons();
+    m.importPatch.mockResolvedValue({ card_type: "dungeon" });
+    const result = await run(planOf({ art: "ai" }, 1));
+    expect(result).toMatchObject({ status: "failed", error: DUNGEON_CUSTOMIZE_UNPUBLISHED });
+    expect(m.plan).not.toHaveBeenCalled();
+    expect(m.credited).not.toHaveBeenCalled();
+    expect(m.storeArt).not.toHaveBeenCalled();
+    expect(m.create).not.toHaveBeenCalled();
+  });
+
+  it("whose printing doesn't import as a dungeon fails in words before any picture, credit or save", async () => {
+    m.verified.mockResolvedValue(["dungeon/c"]);
+    onDungeons();
+    m.importPatch.mockResolvedValue({ card_type: "enchantment" });
+    const result = await run(planOf({ art: "ai" }, 1));
+    expect(result).toMatchObject({ status: "failed", error: DUNGEON_CUSTOMIZE_SKIP });
+    expect(m.plan).not.toHaveBeenCalled();
+    expect(m.credited).not.toHaveBeenCalled();
+    expect(m.storeArt).not.toHaveBeenCalled();
+    expect(m.create).not.toHaveBeenCalled();
+  });
+
+  it("whose printing imports as a dungeon, a stone published, goes on as any card", async () => {
+    m.verified.mockResolvedValue(["dungeon/g"]);
+    onDungeons();
+    m.importPatch.mockResolvedValue({ card_type: "dungeon" });
+    const result = await run(planOf({ art: "keep" }));
+    expect(result.status).toBe("done");
+    expect(m.create).toHaveBeenCalledTimes(1);
   });
 });
 

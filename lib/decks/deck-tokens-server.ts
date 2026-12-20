@@ -10,9 +10,12 @@ import {
   realTokenSourceIds,
   tokenPartsOf,
   type DeckToken,
+  type DungeonLook,
   type TokenPart,
   type TokenSourceItem,
 } from "@/lib/decks/deck-tokens";
+import { buildCardPath } from "@/lib/cards/utils";
+import { isStoredRenderUrl, toRenderCdnUrl } from "@/lib/cards/render-cdn";
 
 // ---------------------------------------------------------------------------
 // The deck page's tokens (TODO DK5.16), server side: the real cards'
@@ -109,14 +112,44 @@ function tokenCaches() {
   return caches;
 }
 
-/** The tokens and emblems the rows (as THIS viewer reads them) make. A deck
- *  with no printing calls nothing; Scryfall failing (or a failure in the
- *  last few minutes) lists the PipGlyph cards' tokens alone
- *  (`realCardsFailed`). `viewerId`: the signed-in viewer, whose view's
- *  lookup — if it reached Scryfall — is logged. */
+/** A row as the deck page holds it: the card's page and its stored bake
+ *  (a DeckItem; only what a listed dungeon's picture and link read). */
+export type DeckTokenPageItem = TokenSourceItem & {
+  card:
+    | (NonNullable<TokenSourceItem["card"]> & {
+        slug?: string | null;
+        rendered_image_url?: string | null;
+        rendered_thumb_url?: string | null;
+      })
+    | null;
+  /** Another creator's card's maker (D3); null for the deck owner's own. */
+  cardOwner?: { username: string | null } | null;
+};
+
+/** A PipGlyph dungeon's picture (its stored 600 px thumb, through the
+ *  render CDN — never the HD PNG) and its card page (the maker's, else the
+ *  deck owner's handle) — TODO 4.86 PR 5. */
+export function dungeonLookOf(item: DeckTokenPageItem, deckOwnerUsername: string | null): DungeonLook {
+  const card = item.card;
+  if (!card) return { imageUrl: null, href: null };
+  const thumb =
+    isStoredRenderUrl(card.rendered_image_url ?? null) && isStoredRenderUrl(card.rendered_thumb_url ?? null)
+      ? (toRenderCdnUrl(card.rendered_thumb_url!) ?? card.rendered_thumb_url!)
+      : null;
+  const username = item.cardOwner ? item.cardOwner.username : deckOwnerUsername;
+  const href = card.slug && username ? buildCardPath({ slug: card.slug, owner: { username } }) : null;
+  return { imageUrl: thumb, href };
+}
+
+/** The tokens and emblems the rows (as THIS viewer reads them) make, and
+ *  the deck's dungeons. A deck with no printing calls nothing; Scryfall
+ *  failing (or a failure in the last few minutes) lists the PipGlyph cards'
+ *  tokens alone (`realCardsFailed`). `viewerId`: the signed-in viewer, whose
+ *  view's lookup — if it reached Scryfall — is logged. `ownerUsername`: the
+ *  deck owner's handle (a listed PipGlyph dungeon's card page). */
 export async function listDeckTokens(
-  items: readonly TokenSourceItem[],
-  options: { viewerId?: string | null } = {},
+  items: readonly DeckTokenPageItem[],
+  options: { viewerId?: string | null; ownerUsername?: string | null } = {},
 ): Promise<{ tokens: DeckToken[]; realCardsFailed: boolean }> {
   const ids = realTokenSourceIds(items).slice(0, MAX_PRINTINGS);
   let parts: Record<string, TokenPart[]> = {};
@@ -130,5 +163,9 @@ export async function listDeckTokens(
     }
     if (counter.calls > 0 && options.viewerId) await logScryfallCall(options.viewerId, "deck_tokens");
   }
-  return { tokens: collectDeckTokens(items, parts), realCardsFailed };
+  const ownerUsername = options.ownerUsername ?? null;
+  return {
+    tokens: collectDeckTokens(items, parts, (item) => dungeonLookOf(item as DeckTokenPageItem, ownerUsername)),
+    realCardsFailed,
+  };
 }

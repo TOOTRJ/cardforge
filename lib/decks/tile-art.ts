@@ -98,7 +98,10 @@ export async function listDeckTileArt(
         // did, and every tile lost its art; deck-entry-embeds.test.ts).
         .select(`id, owner_id, deck_cards!deck_cards_deck_id_fkey(${entryColumns(withRank)})`)
         .in("id", decks.map((deck) => deck.id))
+        // The deck's cards: never the maybeboard or the dungeons (0221) —
+        // two filters on the one column, ANDed by the API.
         .neq("deck_cards.board", "maybe")
+        .neq("deck_cards.board", "dungeon")
         .order("position", { referencedTable: "deck_cards" })
         .order("created_at", { referencedTable: "deck_cards" })
         .order("id", { referencedTable: "deck_cards" })

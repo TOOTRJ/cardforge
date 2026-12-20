@@ -16,7 +16,6 @@ import { mediaUrlViolationField, refusedDeckCoverMessage } from "@/lib/media/med
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { recordFunnelEvent } from "@/lib/analytics/funnel-server";
 import { afterResponse } from "@/lib/api/after-response";
-import { DUNGEON_NOT_IN_DECKS_MESSAGE, cardCanJoinDeck } from "@/lib/decks/deck-joinable";
 import { addCustomCardEntryToDeck } from "@/lib/decks/membership";
 import { FIRST_CARD_NOT_COMMANDER, firstCardBoard } from "@/lib/decks/first-card";
 import type { DeckFormat } from "@/types/deck";
@@ -274,8 +273,8 @@ async function addFirstCard(
     .eq("id", cardId)
     .maybeSingle();
   if (!card) return unavailable;
-  // A dungeon never joins a deck in v1 (TODO 4.86, owner decision Q9).
-  if (!cardCanJoinDeck(card)) return { firstCardError: DUNGEON_NOT_IN_DECKS_MESSAGE };
+  // (A dungeon goes with the deck's dungeons — the database's routing, 0221 —
+  // and never leads one: firstCardBoard.)
   const added = await addCustomCardEntryToDeck(supabase, userId, deckId, card.id, card.title);
   if (!added.ok) return unavailable;
   if (firstCardBoard(format, card) === "commander") {

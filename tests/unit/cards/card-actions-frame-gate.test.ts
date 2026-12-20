@@ -76,7 +76,12 @@ vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 import { createCardAction, updateCardAction } from "@/lib/cards/actions";
-import { DUNGEON_IN_DECK_MESSAGE, DUNGEON_NOT_IN_DECKS } from "@/lib/decks/deck-joinable";
+import {
+  DUNGEON_IN_DECK_MESSAGE,
+  DUNGEON_IN_OTHERS_DECKS,
+  DUNGEON_NOT_IN_DECKS,
+  dungeonDeckMovesMessage,
+} from "@/lib/decks/deck-dungeons";
 
 function db() {
   const stub = chainClient((table): ChainAnswer =>
@@ -428,8 +433,9 @@ describe("a frame list that can't be read", () => {
 //     stays public (every other card's rule unchanged);
 //   • its rooms keep the map's rules and caps on a new or changed text (an
 //     untouched edit is never asked);
-//   • a card in a deck never becomes one (Q9), typed DUNGEON_NOT_IN_DECKS —
-//     the decks the caller reads, and the database's guard for the rest.
+//   • a card in decks MAY become one (TODO 4.86 PR 5): the server reads no
+//     deck — the database moves its entries onto each deck's dungeons
+//     (migration 0221's cards_move_dungeon_entries).
 // ---------------------------------------------------------------------------
 
 const ROOMS = "Gate — Scry 1. (Leads to: Vault)\nVault — Draw a card.";
@@ -589,32 +595,121 @@ describe("a dungeon's rooms keep the map's rules on the server (TODO 4.86, Q4)",
   });
 });
 
-describe("a card in a deck never becomes a dungeon (TODO 4.86, Q9)", () => {
+describe("a card in decks may become a dungeon (TODO 4.86 PR 5)", () => {
   beforeEach(() => {
     state.verified = ["dungeon/c", "m15/w"];
     state.existing = storedRow({ color_identity: ["white"], frame_style: { template: "m15" } });
   });
   const toDungeon = { card_type: "dungeon", rules_text: ROOMS, frame_style: { template: "dungeon" }, color_identity: ["colorless"], subtypes: [] };
-  it("refused, typed, while a deck the caller reads links it — and nothing is written", async () => {
-    const stub = dbWith({ entries: [{ id: "e1" }] });
-    expect(await updateCardAction(CARD, toDungeon)).toEqual({ ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE });
-    expect(stub.forTable("cards").some((e) => e.calls.some((c) => c.method === "update"))).toBe(false);
-  });
-  it("the database's guard (another creator's deck) reads as the same refusal", async () => {
-    dbWith({ cardsError: { message: "dungeon_not_in_decks: a card in a deck can't become a dungeon yet" } });
-    expect(await updateCardAction(CARD, toDungeon)).toEqual({ ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE });
-  });
-  it("a deck read that FAILS is logged, never passed off as \"in no deck\" — the database's guard decides", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    dbWith({ entriesError: { message: "connection reset" }, cardsError: { message: "dungeon_not_in_decks: a card in a deck can't become a dungeon yet" } });
-    expect(await updateCardAction(CARD, toDungeon)).toEqual({ ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE });
-    expect(warn.mock.calls.some((call) => String(call[0]).includes("couldn't be read") && String(call[1]).includes("connection reset"))).toBe(true);
-    warn.mockRestore();
+  const OTHER = "99999999-9999-4999-8999-999999999999";
+  const deckRow = (deck: string, board: string, owner: string, title: string) => ({
+    deck_id: deck,
+    board,
+    decks: { title, slug: title.toLowerCase().replace(/\s+/g, "-"), owner_id: owner },
   });
 
-  it("in no deck, it may", async () => {
-    dbWith();
-    expect(await updateCardAction(CARD, toDungeon)).toMatchObject({ ok: true });
+  // Fix round 1 (F1): the database moves the entries in the MAKER's own
+  // decks only (and refuses while another person's deck links the card) —
+  // the save reads which of the maker's decks it moves, and says so.
+  it("saves, and says which of the maker's own decks moved onto their dungeons", async () => {
+    const stub = dbWith({
+      entries: [
+        deckRow("d1", "main", USER, "Goblins"),
+        deckRow("d1", "side", USER, "Goblins"),
+        deckRow("d2", "maybe", USER, "Dragons"),
+        deckRow("d3", "dungeon", USER, "Already There"),
+      ],
+    });
+    const result = await updateCardAction(CARD, toDungeon);
+    expect(result).toMatchObject({
+      ok: true,
+      dungeonDeckMoves: { direction: "in", decks: [{ title: "Goblins", slug: "goblins" }, { title: "Dragons", slug: "dragons" }] },
+    });
+    if (!result.ok || !result.dungeonDeckMoves) throw new Error("no notice");
+    expect(dungeonDeckMovesMessage(result.dungeonDeckMoves)).toBe(
+      "Now a dungeon: it moved to the dungeons of “Goblins” and “Dragons” — listed once, never counted.",
+    );
+    // The entries are read by the card, embedding the deck by its key's NAME.
+    const read = stub.forTable("deck_cards")[0]!.calls;
+    expect(read.find((c) => c.method === "select")?.args[0]).toMatch(/decks!deck_cards_deck_id_fkey\(title, slug, owner_id\)/);
+    expect(read).toContainEqual({ method: "eq", args: ["card_id", CARD] });
+    expect(stub.forTable("cards").some((e) => e.calls.some((c) => c.method === "update"))).toBe(true);
+  });
+
+  it("a card in no deck of the maker's: no notice", async () => {
+    dbWith({ entries: [] });
+    const result = await updateCardAction(CARD, toDungeon);
+    expect(result.ok).toBe(true);
+    expect(result).not.toHaveProperty("dungeonDeckMoves");
+  });
+
+  it("an edit that doesn't cross the line reads no deck", async () => {
+    const stub = dbWith({ entries: [deckRow("d1", "main", USER, "Goblins")] });
+    expect(await updateCardAction(CARD, { title: "Gatekeeper II" })).toMatchObject({ ok: true });
+    expect(stub.forTable("deck_cards")).toEqual([]);
+  });
+
+  it("out of the dungeons: back onto the main deck, and the notice says so", async () => {
+    state.existing = storedDungeon({ color_identity: ["white"] });
+    dbWith({ entries: [deckRow("d1", "dungeon", USER, "Goblins"), deckRow("d2", "main", USER, "Elves")] });
+    const result = await updateCardAction(CARD, {
+      card_type: "creature",
+      frame_style: { template: "m15" },
+      color_identity: ["white"],
+      power: "2",
+      toughness: "2",
+      rules_text: "Flying",
+    });
+    expect(result).toMatchObject({ ok: true, dungeonDeckMoves: { direction: "out", decks: [{ title: "Goblins", slug: "goblins" }] } });
+    if (!result.ok || !result.dungeonDeckMoves) throw new Error("no notice");
+    expect(dungeonDeckMovesMessage(result.dungeonDeckMoves)).toBe(
+      "No longer a dungeon: it moved onto the main deck of “Goblins” (a dungeon has no other board to go back to) — move it where it belongs.",
+    );
+  });
+
+  it("entries that couldn't be read are said as “your decks”, never as none", async () => {
+    dbWith({ entriesError: { message: "connection reset" } });
+    const result = await updateCardAction(CARD, toDungeon);
+    expect(result).toMatchObject({ ok: true, dungeonDeckMoves: { direction: "in", decks: null } });
+    if (!result.ok || !result.dungeonDeckMoves) throw new Error("no notice");
+    expect(dungeonDeckMovesMessage(result.dungeonDeckMoves)).toBe("Now a dungeon: it moved to the dungeons of your decks — listed once, never counted.");
+  });
+
+  it("refused while other people's decks hold it: a typed refusal that never says how many (owner 2026-12-19), never the database's words", async () => {
+    dbWith({
+      entries: [deckRow("d1", "main", USER, "Goblins"), deckRow("d9", "main", OTHER, "Theirs")],
+      cardsError: { message: "dungeon_in_others_decks — this card is in other people's decks, so it can't become a dungeon or stop being one" },
+    });
+    expect(await updateCardAction(CARD, toDungeon)).toEqual({
+      ok: false,
+      code: DUNGEON_IN_OTHERS_DECKS,
+      formError: "This card is in other people's decks, so it can't become a dungeon.",
+    });
+  });
+
+  it("…and out of the dungeons: the same refusal in its words", async () => {
+    state.existing = storedDungeon({ color_identity: ["white"] });
+    dbWith({ cardsError: { message: "dungeon_in_others_decks — this card is in other people's decks" } });
+    expect(
+      await updateCardAction(CARD, { card_type: "creature", frame_style: { template: "m15" }, color_identity: ["white"], power: "2", toughness: "2", rules_text: "Flying" }),
+    ).toEqual({
+      ok: false,
+      code: DUNGEON_IN_OTHERS_DECKS,
+      formError: "This card is in other people's decks, so it can't stop being a dungeon.",
+    });
+  });
+
+  it("a database still on round 1's guard (a count in its message) never has that count said", async () => {
+    dbWith({ cardsError: { message: "dungeon_in_others_decks: 3 — this card is in other people's decks, so it can't become a dungeon or stop being one" } });
+    const result = await updateCardAction(CARD, toDungeon);
+    expect(result).toEqual({ ok: false, code: DUNGEON_IN_OTHERS_DECKS, formError: "This card is in other people's decks, so it can't become a dungeon." });
+    if (result.ok) throw new Error("saved");
+    expect(result.formError).not.toMatch(/\d/);
+  });
+
+  it("0220's guard (a database 0221 hasn't reached) reads in words too (F8)", async () => {
+    dbWith({ cardsError: { message: "dungeon_not_in_decks: a card in a deck can't become a dungeon yet" } });
+    expect(await updateCardAction(CARD, toDungeon)).toEqual({ ok: false, code: DUNGEON_NOT_IN_DECKS, formError: DUNGEON_IN_DECK_MESSAGE });
   });
 
   // The re-check: a card BECOMING a dungeon has its text read as rooms even

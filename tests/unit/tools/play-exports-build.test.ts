@@ -61,12 +61,14 @@ describe("buildDeckExport", () => {
         item({ name: "Ember Wolf", quantity: 1, board: "side" }, wolf),
         item({ name: "Sol Ring", scryfall_id: BOLT_ID, board: "commander" }),
         item({ name: "Maybe Card", scryfall_id: BOLT_ID, board: "maybe", quantity: 2 }),
+        // TODO 4.86 PR 5: the deck's dungeons stay out of a play export, counted.
+        item({ name: "Tomb of Annihilation", scryfall_id: BOLT_ID, board: "dungeon" }),
       ],
       CTX,
     );
     expect(exp.cards).toHaveLength(1);
     expect(exp.lines.map((line) => line.board)).toEqual(["commander", "main", "side"]);
-    expect(exp.leftOut).toEqual({ hidden: 0, maybeboard: 2 });
+    expect(exp.leftOut).toEqual({ hidden: 0, maybeboard: 2, dungeons: 1 });
   });
 
   it("points a public card at its stored bake through this site's /render-cdn", () => {

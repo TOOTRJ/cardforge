@@ -16,6 +16,7 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import type { Json } from "@/types/supabase";
 import { checkToolAccess } from "@/lib/tools/queries";
 import { recordToolEventLater } from "@/lib/tools/events";
+import { dungeonCustomizeRefusal } from "@/lib/decks/dungeon-customize";
 import {
   BULK_CUSTOMIZE_TOOL_SLUG,
   BULK_EXACT_COPY_CODE,
@@ -150,6 +151,14 @@ export async function prepareBulkCustomizeAction(sourcesInput: unknown): Promise
         skipped.push({ key: source.key, name: source.name || "A card", reason: "Scryfall doesn't know this printing." });
         continue;
       }
+      const patch = await importPatchOf(card, verifiedKeys);
+      // A line of the deck's dungeons: only into a dungeon (0221), once the
+      // dungeon frame is published — said before anything is priced.
+      const dungeonSkip = dungeonCustomizeRefusal(source.deckEntryBoard, patch, verifiedKeys);
+      if (dungeonSkip) {
+        skipped.push({ key: source.key, name: source.name || card.name, reason: dungeonSkip });
+        continue;
+      }
       cards.push({
         key: source.key,
         source: source.source,
@@ -157,7 +166,7 @@ export async function prepareBulkCustomizeAction(sourcesInput: unknown): Promise
         setName: card.set_name ?? null,
         collectorNumber: card.collector_number ?? null,
         thumbUrl: printingThumbOf(card),
-        patch: await importPatchOf(card, verifiedKeys),
+        patch,
         scryfallSet: card.set ?? null,
       });
     }
@@ -256,8 +265,16 @@ export async function startBulkCustomizeAction(input: unknown): Promise<BulkStar
       skipped.push({ name: source.name || "A card", reason: "Scryfall doesn't know this printing." });
       continue;
     }
+    const patch = await importPatchOf(card, verifiedKeys);
+    // A line of the deck's dungeons: only into a dungeon (0221), once the
+    // dungeon frame is published — left out before any charge, in words.
+    const dungeonSkip = dungeonCustomizeRefusal(source.deckEntryBoard, patch, verifiedKeys);
+    if (dungeonSkip) {
+      skipped.push({ name: source.name || card.name, reason: dungeonSkip });
+      continue;
+    }
     const planned = planCustomizedCard({
-      patch: await importPatchOf(card, verifiedKeys),
+      patch,
       fallbackTitle: source.name || card.name,
       scryfallSet: card.set ?? null,
       choices: choices.data,

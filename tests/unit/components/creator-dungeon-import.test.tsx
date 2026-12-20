@@ -8,7 +8,7 @@ import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import { describeFrame, finalizeImportMatch } from "@/lib/creator/frame-resolve";
 import { printTypographyPatch } from "@/lib/validation/print-typography";
-import { EXACT_COPY_DUNGEON_SAVE_REASON, EXACT_COPY_SAVE_REASON } from "@/lib/cards/exact-copy";
+import { EXACT_COPY_SAVE_REASON } from "@/lib/cards/exact-copy";
 import dungeonData from "../scryfall/fixtures/dungeon-printings.json";
 import importPrintings from "../scryfall/fixtures/import-printings.json";
 
@@ -16,7 +16,8 @@ import importPrintings from "../scryfall/fixtures/import-printings.json";
 // TODO 4.86 PR 3 — an imported dungeon through the real CardCreatorForm: it
 // lands on the dungeon kind and frame in its printing's stone, opens with
 // its rooms in the room editor (#920), and while untouched is an exact copy
-// — Save says so in a dungeon's words (no deck: a dungeon joins none in v1),
+// — Save says so and offers the real card for a deck, as every import's
+// does (TODO 4.86 PR 5: a dungeon joins a deck, with the deck's dungeons),
 // and the save's claim is `import_unchanged: true`. A stone that isn't
 // published moves to one that is, said once in the stone's words; with no
 // stone published the kind keeps the current frame, as an emblem's does.
@@ -53,6 +54,9 @@ vi.mock("@/lib/cards/actions", () => ({
 }));
 vi.mock("@/lib/decks/card-actions", () => ({ linkDeckCardAction: actions.linkDeckCardAction }));
 vi.mock("@/lib/frames/frame-request-actions", () => ({ recordFrameRequestAction: actions.recordFrameRequestAction }));
+// (The exact-copy notice's deck picker: never opened here.)
+vi.mock("@/lib/decks/membership-actions", () => ({ getDeckPickerDataAction: vi.fn(async () => ({ ok: false })) }));
+vi.mock("@/lib/decks/add-actions", () => ({ addToDeckAction: vi.fn() }));
 const importer = vi.hoisted(() => ({ payload: null as unknown }));
 vi.mock("@/components/creator/scryfall-import-dialog", () => ({
   ScryfallImportDialog: ({ onImport }: { onImport: (payload: unknown) => unknown }) => (
@@ -193,14 +197,13 @@ describe.each([
     expect(entryBox.textContent).toBe(title === "Undercity" ? "You can’t enter this dungeon unless you “venture into Undercity.”" : "");
   });
 
-  it("untouched, it is an exact copy: Save says so in a dungeon's words — no deck — and the claim is import_unchanged", async () => {
+  it("untouched, it is an exact copy: Save says so and offers the real card for a deck (PR 5) — and the claim is import_unchanged", async () => {
     const card = dungeon(set, cn);
     renderForm([...M15, ...ALL_TONES]);
     await importPayload(payloadOf(card, [...M15, ...ALL_TONES]));
-    expect(screen.getByText(EXACT_COPY_DUNGEON_SAVE_REASON)).toBeTruthy();
-    expect(screen.queryByText(EXACT_COPY_SAVE_REASON)).toBeNull();
-    expect(screen.queryByTestId("exact-copy-notice")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Add the real card to a deck/ })).toBeNull();
+    expect(screen.getByText(EXACT_COPY_SAVE_REASON)).toBeTruthy();
+    expect(screen.getByTestId("exact-copy-notice")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Add the real card to a deck/ })).toBeTruthy();
     const sent = await submitDraft();
     expect(sent.import_unchanged).toBe(true);
     expect(sent.source_scryfall_id).toBe(card.id);
@@ -249,7 +252,7 @@ describe("Undercity keeps its entry line (PR 4, reconciled with #921)", () => {
       fireEvent.blur(box);
       box.blur();
     });
-    expect(screen.getByText(EXACT_COPY_DUNGEON_SAVE_REASON)).toBeTruthy();
+    expect(screen.getByText(EXACT_COPY_SAVE_REASON)).toBeTruthy();
     const sent = await submitDraft();
     expect(sent.import_unchanged).toBe(true);
     const lines = String(sent.rules_text).split("\n");
@@ -293,7 +296,7 @@ describe("a stone that isn't published", () => {
     expect(infos()).toEqual(["Slate isn't available yet — switched the stone to Stone."]);
     // Not the printing's look any more, but still the import's: an exact
     // copy until the maker changes something.
-    expect(screen.getByText(EXACT_COPY_DUNGEON_SAVE_REASON)).toBeTruthy();
+    expect(screen.getByText(EXACT_COPY_SAVE_REASON)).toBeTruthy();
   });
 
   it("no stone published (production before the ticks): the card type changes, the frame stays — as an emblem's", async () => {
@@ -321,8 +324,8 @@ describe("Baldur's Gate Wilderness (unsupported: its paths are only printed)", (
     expect(actions.recordFrameRequestAction).toHaveBeenCalledWith(
       expect.objectContaining({ signature: "dungeon/unmapped", status: "unsupported", cause: "missing" }),
     );
-    // Untouched: an exact copy, in a dungeon's words.
-    expect(screen.getByText(EXACT_COPY_DUNGEON_SAVE_REASON)).toBeTruthy();
+    // Untouched: an exact copy.
+    expect(screen.getByText(EXACT_COPY_SAVE_REASON)).toBeTruthy();
   });
 });
 
@@ -432,10 +435,10 @@ describe("the stone picked back is no edit (the #883 H2 rule for the dungeon's t
     await importPayload(payloadOf(dungeon("tafr", "21"), [...M15, ...ALL_TONES]));
     await pickStone("Slate");
     expect(preview().tone).toBe("slate");
-    expect(screen.queryByText(EXACT_COPY_DUNGEON_SAVE_REASON)).toBeNull();
+    expect(screen.queryByText(EXACT_COPY_SAVE_REASON)).toBeNull();
     await pickStone("Stone");
     expect(preview().tone).toBe("stone");
-    expect(screen.getByText(EXACT_COPY_DUNGEON_SAVE_REASON)).toBeTruthy();
+    expect(screen.getByText(EXACT_COPY_SAVE_REASON)).toBeTruthy();
     const sent = await submitDraft();
     expect(sent.import_unchanged).toBe(true);
     // (The form's "stone" — which the save stores as no key at all.)
@@ -446,7 +449,7 @@ describe("the stone picked back is no edit (the #883 H2 rule for the dungeon's t
     renderForm([...M15, ...ALL_TONES]);
     await importPayload(payloadOf(dungeon("tafr", "21"), [...M15, ...ALL_TONES]));
     await pickStone("Moss");
-    expect(screen.queryByText(EXACT_COPY_DUNGEON_SAVE_REASON)).toBeNull();
+    expect(screen.queryByText(EXACT_COPY_SAVE_REASON)).toBeNull();
     const sent = await submitDraft();
     expect(sent.import_unchanged ?? false).toBe(false);
     expect((sent.frame_style as { dungeonTone?: string }).dungeonTone).toBe("moss");
@@ -457,7 +460,7 @@ describe("the stone picked back is no edit (the #883 H2 rule for the dungeon's t
     await importPayload(payloadOf(dungeon("tafr", "20"), [...M15, ...ALL_TONES]));
     await pickStone("Stone");
     expect(preview().tone).toBe("stone");
-    expect(screen.queryByText(EXACT_COPY_DUNGEON_SAVE_REASON)).toBeNull();
+    expect(screen.queryByText(EXACT_COPY_SAVE_REASON)).toBeNull();
     const sent = await submitDraft();
     expect(sent.import_unchanged ?? false).toBe(false);
   });

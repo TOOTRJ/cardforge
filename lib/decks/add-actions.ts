@@ -8,11 +8,11 @@ import { selectAllRows } from "@/lib/supabase/select-all-rows";
 import { addTargetEntry, cardElsewhere, MAX_ADD_BATCH, type AddPick } from "@/lib/decks/add-search";
 import { restoreStagingKeys, rowMergeKey } from "@/lib/decks/entry-batch";
 import { changeDeckMembershipAction } from "@/lib/decks/membership-actions";
-import type { DungeonNotInDecks } from "@/lib/decks/deck-joinable";
+import { dungeonAlreadyMessage } from "@/lib/decks/deck-dungeons";
 import { commitImportLines } from "@/lib/decks/import-commit";
 import { revalidateDeckEntryChange } from "@/lib/decks/revalidate";
 import { MAX_ENTRY_QUANTITY } from "@/lib/decks/parse-decklist";
-import { DECK_BOARD_LABELS, DECK_BOARD_VALUES, isDeckBoard, type DeckBoard } from "@/types/deck";
+import { DECK_BOARD_LABELS, DUNGEON_BOARD, isDeckBoard, PLACEABLE_BOARD_VALUES, type DeckBoard } from "@/types/deck";
 
 // ---------------------------------------------------------------------------
 // The deck page's add box's add (TODO DK5.2; its searches:
@@ -46,6 +46,11 @@ import { DECK_BOARD_LABELS, DECK_BOARD_VALUES, isDeckBoard, type DeckBoard } fro
 //            real card its own one-line decklist on the `named` quota, as a
 //            single add spends it. A card refused (on another board, the
 //            quota, the deck full) fails alone — the others still land.
+//
+// A dungeon (TODO 4.86 PR 5, migration 0221) lands with the deck's dungeons
+// whatever board the box names — the database routes it — ONE copy: a
+// dungeon the deck already lists is refused in words, never bumped, and a
+// new one is never moved onto the board asked for.
 // ---------------------------------------------------------------------------
 
 
@@ -67,8 +72,6 @@ export type DeckAddResult =
       error: string;
       /** The PipGlyph card is already in the deck, on another board. */
       elsewhere?: { entryId: string; board: DeckBoard };
-      /** A dungeon (TODO 4.86, Q9): never in a deck in v1. */
-      code?: DungeonNotInDecks;
     };
 
 const pickSchema = z.discriminatedUnion("kind", [
@@ -85,7 +88,8 @@ const pickSchema = z.discriminatedUnion("kind", [
 
 const addSchema = z.object({
   deckId: z.string().refine((id) => isUuid(id), "Invalid deck id."),
-  board: z.enum(DECK_BOARD_VALUES),
+  // Never the dungeons by hand: a dungeon goes there by itself (0221).
+  board: z.enum(PLACEABLE_BOARD_VALUES),
   pick: pickSchema,
   privateCard: z.enum(["keep", "publish"]).default("keep"),
 });
@@ -93,7 +97,7 @@ const addSchema = z.object({
 const addManySchema = z
   .object({
     deckId: z.string().refine((id) => isUuid(id), "Invalid deck id."),
-    board: z.enum(DECK_BOARD_VALUES),
+    board: z.enum(PLACEABLE_BOARD_VALUES),
     picks: z.array(pickSchema).min(1, "No cards to add.").max(MAX_ADD_BATCH, `At most ${MAX_ADD_BATCH} cards at a time.`),
     /** PipGlyph cards (of `picks`) to make public before the add. */
     publish: z.array(z.string().refine((id) => isUuid(id), "Invalid card id.")).max(MAX_ADD_BATCH).default([]),
@@ -164,12 +168,21 @@ async function commitPrinting(
   );
   if (!commit.ok) return { result: { ok: false, error: commit.error }, wrote: false };
   const after = (await readDeckRows(supabase, deckId)) ?? [];
-  const keys = new Set(restoreStagingKeys({ scryfallId: pick.scryfallId, name: pick.name }, board));
+  // A dungeon's printing lands with the deck's dungeons (the plan routes it,
+  // lib/decks/import-plan.ts importBoardOf): its keys there too.
+  const keys = new Set([
+    ...restoreStagingKeys({ scryfallId: pick.scryfallId, name: pick.name }, board),
+    ...restoreStagingKeys({ scryfallId: pick.scryfallId, name: pick.name }, DUNGEON_BOARD),
+  ]);
   const landed = after.filter((r) => keys.has(rowMergeKey(r)));
-  const row = landed.find((r) => !known.has(r.id)) ?? landed[0];
+  const row = landed.find((r) => !known.has(r.id)) ?? landed.find((r) => r.board === board) ?? landed[0];
   if (!row) return { result: { ok: false, error: "Added, but the deck didn't show it yet — reload the page." }, wrote: true };
+  // Merged into a dungeon the deck already listed: nothing changed (one copy).
+  if (row.board === DUNGEON_BOARD && known.has(row.id)) {
+    return { result: { ok: false, error: dungeonAlreadyMessage(row.name) }, wrote: true };
+  }
   return {
-    result: { ok: true, entryId: row.id, board, quantity: row.quantity, merged: commit.merged > 0, name: row.name },
+    result: { ok: true, entryId: row.id, board: row.board, quantity: row.quantity, merged: commit.merged > 0, name: row.name },
     wrote: true,
   };
 }
@@ -198,6 +211,10 @@ export async function addToDeckAction(payload: unknown): Promise<DeckAddResult> 
     parsed.data.pick.kind === "card"
       ? { kind: "card", cardId: parsed.data.pick.cardId, title: "" }
       : { kind: "printing", scryfallId: parsed.data.pick.scryfallId, name: parsed.data.pick.name };
+
+  // ---- a dungeon the deck already lists: one copy, never more ------------
+  const listed = addTargetEntry(rows, pick, DUNGEON_BOARD);
+  if (listed) return { ok: false, error: dungeonAlreadyMessage(listed.name) };
 
   // ---- one copy more on a row the board has ------------------------------
   const target = addTargetEntry(rows, pick, board);
@@ -231,11 +248,12 @@ export async function addToDeckAction(payload: unknown): Promise<DeckAddResult> 
     }
     const entry = result.entries.find((row) => row.cardId.toLowerCase() === pick.cardId.toLowerCase());
     if (!outcome || (outcome.status !== "added" && outcome.status !== "already") || !entry) {
-      return { ok: false, error: outcome?.error ?? "Couldn't add the card. Try again.", ...(outcome?.code ? { code: outcome.code } : {}) };
+      return { ok: false, error: outcome?.error ?? "Couldn't add the card. Try again." };
     }
     let landed: DeckBoard = entry.board;
-    if (outcome.status === "added" && entry.board !== board) {
-      // The RPC writes the mainboard: then the board the box names.
+    if (outcome.status === "added" && entry.board !== board && entry.board !== DUNGEON_BOARD) {
+      // The RPC writes the mainboard: then the board the box names (a
+      // dungeon stays with the dungeons, where the database put it).
       const { error } = await supabase.from("deck_cards").update({ board }).eq("deck_id", deck.id).eq("id", entry.entryId);
       if (!error) landed = board;
     }
@@ -294,6 +312,11 @@ export async function addManyToDeckAction(payload: unknown): Promise<DeckAddMany
   // ---- one copy more on a row the board has (in order: each bump is read
   // by the next pick that lands on the same row) ----------------------------
   for (const [index, pick] of picks.entries()) {
+    const listed = addTargetEntry(rows, pick, DUNGEON_BOARD);
+    if (listed) {
+      results[index] = { ok: false, error: dungeonAlreadyMessage(listed.name) };
+      continue;
+    }
     const target = addTargetEntry(rows, pick, board);
     if (target) {
       const bumped = await bumpRow(supabase, deck.id, target, board);
@@ -342,12 +365,14 @@ export async function addManyToDeckAction(payload: unknown): Promise<DeckAddMany
           continue;
         }
         if (!outcome || (outcome.status !== "added" && outcome.status !== "already") || !entry) {
-          results[index] = { ok: false, error: outcome?.error ?? "Couldn't add the card. Try again.", ...(outcome?.code ? { code: outcome.code } : {}) };
+          results[index] = { ok: false, error: outcome?.error ?? "Couldn't add the card. Try again." };
           continue;
         }
         if (outcome.status === "added") changed = true;
-        // The RPC writes the mainboard: then the board the box names.
-        if (outcome.status === "added" && entry.board !== board) moveToBoard.push(entry.entryId);
+        // The RPC writes the mainboard: then the board the box names — never
+        // a dungeon, which stays where the database put it (one batch
+        // update: a dungeon in it would refuse them all).
+        if (outcome.status === "added" && entry.board !== board && entry.board !== DUNGEON_BOARD) moveToBoard.push(entry.entryId);
         results[index] = {
           ok: true,
           entryId: entry.entryId,

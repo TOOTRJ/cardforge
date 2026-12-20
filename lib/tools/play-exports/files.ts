@@ -53,6 +53,8 @@ export type PlaySummary = {
   /** Entries hidden from the viewer (or gone) and maybeboard cards. */
   hiddenEntries: number;
   maybeboard: number;
+  /** The deck's dungeons, left out (TODO 4.86 PR 5). */
+  dungeons: number;
 };
 
 export type PlayDownload = { blob: Blob; filename: string; summary: PlaySummary };
@@ -122,6 +124,7 @@ export async function buildPlayDownload(exp: PlayExport, target: PlayTarget, dep
     unpictured: unpicturedOf(exp),
     hiddenEntries: exp.leftOut.hidden,
     maybeboard: exp.leftOut.maybeboard,
+    dungeons: exp.leftOut.dungeons ?? 0,
   };
 
   if (target === "draftmancer") {

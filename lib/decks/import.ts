@@ -29,7 +29,8 @@ import {
   toResolvedCardData,
   type ResolvedCardData,
 } from "@/lib/decks/import-resolution";
-import { DECK_BOARD_VALUES } from "@/types/deck";
+import { DECK_BOARD_VALUES, DUNGEON_BOARD } from "@/types/deck";
+import { importBoardOf } from "@/lib/decks/import-plan";
 import { collectionOrNull, commitImportLines, type CommitImportResult } from "@/lib/decks/import-commit";
 
 // ---------------------------------------------------------------------------
@@ -210,7 +211,17 @@ export async function resolveDecklistAction(
     };
   });
 
-  return { ok: true, title, lines, parseWarnings: warnings };
+  // Each line on the board it will land on (TODO 4.86 PR 5): a dungeon
+  // with the deck's dungeons, one copy, whatever section named it — the
+  // commit's own routing (importBoardOf), shown before the commit.
+  return { ok: true, title, lines: lines.map(onImportBoard), parseWarnings: warnings };
+}
+
+/** A review line on the board the commit will write it to. */
+function onImportBoard(line: ImportReviewLine): ImportReviewLine {
+  const board = importBoardOf(line);
+  if (board === line.board) return board === DUNGEON_BOARD && line.quantity !== 1 ? { ...line, quantity: 1 } : line;
+  return { ...line, board: board as ImportReviewLine["board"], ...(board === DUNGEON_BOARD ? { quantity: 1 } : {}) };
 }
 
 

@@ -44,12 +44,6 @@ export const EXACT_COPY_MESSAGE =
 export const EXACT_COPY_SAVE_REASON =
   "This is still exactly the real card. Change anything — the art, the frame, a word — to save it as your own, or add the real card to a deck.";
 
-/** Above Save while an imported DUNGEON is untouched (TODO 4.86 PR 3): a
- *  dungeon joins no deck in v1 (lib/decks/deck-joinable.ts), so no deck is
- *  offered. */
-export const EXACT_COPY_DUNGEON_SAVE_REASON =
-  "This is still exactly the real dungeon. Change anything — the stone, a room, a word — to save it as your own.";
-
 /** The edit's notice, when a save asked for public and got unlisted. */
 export const EXACT_COPY_UNLISTED_MESSAGE =
   "Saved as unlisted: it's still exactly the real card, and only customised cards go public. Change anything on it and you can publish it.";

@@ -86,6 +86,18 @@ describe("the deck card pop-up", () => {
     expect(dialog.textContent).not.toMatch(NOT_THESE);
   });
 
+  // TODO 4.86 PR 5, fix rounds 1–2: a line of the deck's dungeons offers
+  // Customize only where the owner's page marked it (`dungeonCustomize`: the
+  // dungeon frame published in a stone); any other offers no door.
+  it("one of the deck's dungeons: Customize only where the page marked it", () => {
+    const tomb = { entry: entry("e-9", "Tomb of Annihilation", { board: "dungeon", type_line: "Dungeon", mana_cost: null }), card: null } as unknown as DeckItem;
+    modal(tomb);
+    expect(within(screen.getByRole("dialog")).queryByRole("link", { name: /Customize|Make your own/ })).toBeNull();
+    cleanup();
+    modal({ ...tomb, dungeonCustomize: true } as DeckItem);
+    expect(within(screen.getByRole("dialog")).getByRole("link", { name: "Customize" }).getAttribute("href")).toBe("/create?deckCard=e-9");
+  });
+
   // (Its "Real card | Custom card" image switch: two-faces-surfaces.test.tsx.)
   it("an edited real card: “Edited”, and “Use the real card”", () => {
     modal(edited);

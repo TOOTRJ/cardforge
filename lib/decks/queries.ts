@@ -600,6 +600,10 @@ export type DeckItem<C = Card> = {
    *  value and colours, and the pictures its cost draws in the list. Absent
    *  = the cost names none (or the owner's symbols could not be read). */
   ownerSymbols?: OwnerSymbols;
+  /** The OWNER's page only: a line of the deck's dungeons Customize may
+   *  start from — a printing, no card, while the dungeon frame is published
+   *  in any stone (lib/decks/dungeon-customize.ts; TODO 4.86 PR 5). */
+  dungeonCustomize?: true;
 };
 
 /** Every entry of a deck, in list order. Paged past PostgREST's 1000-row
