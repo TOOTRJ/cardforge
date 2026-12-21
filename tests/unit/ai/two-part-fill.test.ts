@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { fillPromptNote, type CardFillLocked, type CardFillResult } from "@/lib/ai/card-fill-shared";
-import { fillSendsKeptPart, isKeptPartKind, keptPartFillNote, withKeptPartColours, type KeptOtherPart } from "@/lib/ai/two-part-fill";
+import {
+  fillSendsKeptPart,
+  isKeptPartKind,
+  keptPartColourRefusal,
+  keptPartFillNote,
+  leftPartColours,
+  withKeptPartColours,
+  type KeptOtherPart,
+} from "@/lib/ai/two-part-fill";
 
 // TODO 4.27's Room follow-up (e): a PLAIN fill (Card type unticked) of a
 // split, aftermath or Room card designs the LEFT part alone; the right part
@@ -62,13 +70,26 @@ describe("the whole card's colour after a Colour fill (M2)", () => {
     expect(fill({ cost: "{1}{W}", color_identity: ["white"] }, { ...HALL, template: "m15borderlessroom" })).toEqual(want);
   });
 
-  it("the right part's colour is its cost's, its rules text's symbols and the part colour the card holds", () => {
+  it("the right part's colour is its cost's, its rules text's symbols and — while it is drawn — the part colour the card holds", () => {
     // No cost: its rules text's {U}.
     expect(fill({ color_identity: ["red"] }, { kind: "split", rules_text: "{U}: Draw a card." }).color_identity).toEqual(["red", "blue", "multicolor"]);
-    // No cost or symbol: the part colour the card holds for it.
-    expect(fill({ color_identity: ["red"] }, { kind: "split", title: "Ice", color_identity: ["blue"] }).color_identity).toEqual(["red", "blue", "multicolor"]);
+    // No cost or symbol: the part colour the card holds for it, the look on.
+    expect(fill({ color_identity: ["red"] }, { kind: "split", title: "Ice", color_identity: ["blue"], template: "split", part_color: true }).color_identity).toEqual(["red", "blue", "multicolor"]);
     // A hybrid cost counts both its colours.
     expect(fill({ color_identity: ["red"] }, { kind: "split", cost: "{U/B}" }).color_identity).toEqual(["black", "red", "blue", "multicolor"]);
+  });
+
+  it("with the look off, the part colour the card holds is not drawn and adds nothing — a colour picked there once is no colour of the card's", () => {
+    // Ice's cost and text are blue; a green picked in its colour row, then
+    // the look switched off: blue joins the card's colour, never green.
+    const stale: KeptOtherPart = { ...ICE, color_identity: ["green"], part_color: undefined };
+    expect(fill({ cost: "{1}{R}", color_identity: ["red"] }, stale).color_identity).toEqual(["red", "blue", "multicolor"]);
+    // …and a part with no cost or symbol adds nothing at all.
+    expect(fill({ color_identity: ["red"] }, { kind: "split", title: "Ice", color_identity: ["blue"], template: "split" }).color_identity).toEqual(["red"]);
+    // (On a frame that draws no part colour, the same.)
+    expect(fill({ color_identity: ["red"] }, { kind: "split", title: "Ice", color_identity: ["blue"], template: "m15", part_color: true }).color_identity).toEqual(["red"]);
+    // With the look on the same green is the part's drawn colour.
+    expect(fill({ cost: "{1}{R}", color_identity: ["red"] }, { ...ICE, color_identity: ["green"] }).color_identity).toEqual(["green", "red", "blue", "multicolor"]);
   });
 
   it("the left half's cost is the kept one when only the colour is designed", () => {
@@ -78,9 +99,9 @@ describe("the whole card's colour after a Colour fill (M2)", () => {
 
   it("a colour that already holds the right part's, or a bare gold, is left as designed", () => {
     const both: CardFillResult = { cost: "{1}{R}", color_identity: ["red", "blue", "multicolor"] };
-    expect(withKeptPartColours(both, { kept_part: { ...ICE, part_color: undefined } }, [...COLOUR_FILL], VERIFIED)).toBe(both);
+    expect(withKeptPartColours(both, { kept_part: { ...ICE, part_color: undefined } }, [...COLOUR_FILL], VERIFIED)).toEqual({ ...both, part_color: false });
     const gold: CardFillResult = { cost: "{1}{R}", color_identity: ["multicolor"] };
-    expect(withKeptPartColours(gold, { kept_part: { ...ICE, part_color: undefined } }, [...COLOUR_FILL], VERIFIED)).toBe(gold);
+    expect(withKeptPartColours(gold, { kept_part: { ...ICE, part_color: undefined } }, [...COLOUR_FILL], VERIFIED)).toEqual({ ...gold, part_color: false });
     // (…and the first half's own colour still named where the look is on.)
     expect(fill(gold, ICE)).toEqual({ ...gold, part_color: true, first_part_color: ["red"] });
   });
@@ -100,10 +121,13 @@ describe("the whole card's colour after a Colour fill (M2)", () => {
     expect(fill({ cost: "{1}{W}", color_identity: ["white"] }, HALL, {}, noBlueRoom)).toMatchObject({ part_color: false });
   });
 
-  it("with the look off, or on a frame that draws no part colour, only the whole colour moves", () => {
-    expect(fill({ cost: "{1}{R}", color_identity: ["red"] }, { ...ICE, part_color: undefined })).toEqual({ cost: "{1}{R}", color_identity: ["red", "blue", "multicolor"] });
-    expect(fill({ cost: "{1}{R}", color_identity: ["red"] }, { ...ICE, template: "m15" })).toEqual({ cost: "{1}{R}", color_identity: ["red", "blue", "multicolor"] });
-    expect(fill({ cost: "{1}{R}", color_identity: ["red"] }, { ...ICE, template: undefined })).toEqual({ cost: "{1}{R}", color_identity: ["red", "blue", "multicolor"] });
+  it("with the look off, on a frame that draws no part colour or on an unknown one: the whole colour, and the look named off — no first-half colour of the card before the fill stays", () => {
+    const off = { cost: "{1}{R}", color_identity: ["red", "blue", "multicolor"], part_color: false };
+    expect(fill({ cost: "{1}{R}", color_identity: ["red"] }, { ...ICE, part_color: undefined })).toEqual(off);
+    expect(fill({ cost: "{1}{R}", color_identity: ["red"] }, { ...ICE, template: "m15" })).toEqual(off);
+    expect(fill({ cost: "{1}{R}", color_identity: ["red"] }, { ...ICE, template: undefined })).toEqual(off);
+    // A left part in the card's colour already, the look off: still named.
+    expect(fill({ cost: "{1}{U}", color_identity: ["blue"] }, { ...ICE, part_color: undefined })).toEqual({ cost: "{1}{U}", color_identity: ["blue"], part_color: false });
   });
 
   it("every other fill's fields are returned untouched", () => {
@@ -115,6 +139,63 @@ describe("the whole card's colour after a Colour fill (M2)", () => {
     expect(withKeptPartColours(cost, { color_identity: ["multicolor"], kept_part: ICE }, ["cost"], VERIFIED)).toBe(cost);
     // A fill that writes the type is the layout fill's.
     expect(withKeptPartColours(fields, { kept_part: ICE }, ["card_type", "color_identity", "cost"], VERIFIED)).toBe(fields);
+  });
+});
+
+describe("a whole colour the card's frame isn't published in is refused at plan time (before any charge)", () => {
+  const SPLIT_R_U = new Set(["r", "u"].map((key) => frameComboKey("split", key)));
+  const refusal = (fields: CardFillResult, kept: KeptOtherPart, verified: ReadonlySet<string>, want: readonly string[] = COLOUR_FILL) => {
+    const locked: CardFillLocked = { kept_part: kept };
+    const out = withKeptPartColours(fields, locked, want as never, verified);
+    return keptPartColourRefusal(out, locked, want as never, verified);
+  };
+
+  it("split published in red and blue but not gold, the look off: Fire // Ice's red and blue can't be saved — refused, in plain words", () => {
+    expect(refusal({ cost: "{1}{R}", color_identity: ["red"] }, { ...ICE, part_color: undefined }, SPLIT_R_U)).toBe(
+      "With its right half kept, this card would be blue and red, and its frame isn't published in multicolor yet. Try again, or set the card's colors yourself. No credits were used.",
+    );
+  });
+
+  it("…and the look on but turned off by M1 (black not published): the whole gold is judged, and refused", () => {
+    expect(refusal({ cost: "{1}{B}", color_identity: ["black"] }, ICE, SPLIT_R_U)).toMatch(/^With its right half kept, this card would be blue and black, and its frame isn't published in multicolor yet\./);
+  });
+
+  it("each part in its own colour where both are published: the first half is what the frame paints — no refusal", () => {
+    expect(refusal({ cost: "{1}{R}", color_identity: ["red"] }, ICE, SPLIT_R_U)).toBeNull();
+  });
+
+  it("a whole colour the frame is published in: no refusal", () => {
+    expect(refusal({ cost: "{1}{R}", color_identity: ["red"] }, { ...ICE, part_color: undefined }, VERIFIED)).toBeNull();
+    // (A left part in the right part's colour: the card is blue alone.)
+    expect(refusal({ cost: "{1}{U}", color_identity: ["blue"] }, { ...ICE, part_color: undefined }, SPLIT_R_U)).toBeNull();
+  });
+
+  it("the Room's words; nothing for a Cost fill, any other fill or an unknown frame", () => {
+    const roomUW = new Set(["w", "u"].map((key) => frameComboKey("room", key)));
+    expect(refusal({ cost: "{1}{W}", color_identity: ["white"] }, { ...HALL, part_color: undefined }, roomUW)).toMatch(/^With its right door kept, this card would be white and blue/);
+    expect(keptPartColourRefusal({ cost: "{1}{R}" }, { color_identity: ["multicolor"], kept_part: ICE }, ["cost"], SPLIT_R_U)).toBeNull();
+    expect(keptPartColourRefusal({ color_identity: ["red", "blue", "multicolor"] }, { kept_part: ICE }, ["card_type", "color_identity"], SPLIT_R_U)).toBeNull();
+    expect(keptPartColourRefusal({ color_identity: ["red", "blue", "multicolor"] }, {}, [...COLOUR_FILL], SPLIT_R_U)).toBeNull();
+    expect(refusal({ cost: "{1}{R}", color_identity: ["red"] }, { ...ICE, template: undefined }, SPLIT_R_U)).toBeNull();
+  });
+});
+
+describe("a Cost fill tells the designer the left part's own colours", () => {
+  it("from its cost as it stands, else its first-half colour — none when neither names one", () => {
+    expect(leftPartColours("{1}{R}", null)).toEqual(["red"]);
+    expect(leftPartColours("{W}{U}", ["red"])).toEqual(["blue", "white", "multicolor"]);
+    expect(leftPartColours("{3}", ["red"])).toEqual(["red"]);
+    expect(leftPartColours("", ["multicolor"])).toBeUndefined();
+    expect(leftPartColours(null, null)).toBeUndefined();
+  });
+
+  it("names them beside the card's kept colour — words for one colour and for two, in print's order", () => {
+    const one = keptPartFillNote({ color_identity: ["multicolor"], kept_part: { ...ICE, left_colors: ["red"] } }, ["cost"])!;
+    expect(one).toContain("The left half's own color is red: its mana cost keeps to it.");
+    const two = keptPartFillNote({ color_identity: ["multicolor"], kept_part: { ...HALL, left_colors: ["blue", "white", "multicolor"] } }, ["cost"])!;
+    expect(two).toContain("The left door's own colors are white and blue: its mana cost keeps to them.");
+    // Never on a Colour fill: the colour is what is designed.
+    expect(keptPartFillNote({ kept_part: { ...ICE, left_colors: ["red"] } }, [...COLOUR_FILL])).not.toContain("own color is");
   });
 });
 

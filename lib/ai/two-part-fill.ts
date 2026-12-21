@@ -14,9 +14,15 @@
 // where the card draws each part in its own colour (TODO 4.26), names the
 // left half's own colour as the import and the layout fill do
 // (`first_part_color`), with the look kept on only where both parts'
-// colours are verified on the frame (M1), else off. A Cost fill keeps the
-// right part's cost and the card's colour as they are: the designer is
-// told the right part is kept, so the left cost is the left part's own.
+// colours are verified on the frame (M1), else off — and with the look off
+// the answer says so (`part_color: false`), so no first-half colour of the
+// card before the fill stays beside the new left part. A whole colour the
+// frame isn't published in (the look off) is refused at PLAN time, before
+// any charge (keptPartColourRefusal), never at the save after it. A Cost
+// fill keeps the right part's cost and the card's colour as they are: the
+// designer is told the right part is kept, so the left cost is the left
+// part's own — and the left part's own colours where the card's colour (a
+// bare gold, as the creator holds two colours) names none (`left_colors`).
 //
 // Only the Colour and the Cost fills send the kept part (and only on these
 // three kinds): every other fill's request — and so its prompt and payload —
@@ -26,9 +32,11 @@
 
 import type { SymbolMeanings } from "@/lib/symbols/symbol-token";
 import { colorLettersFromWords, colorWordsFromLetters, deriveColorLetters } from "@/lib/ai/mtg-rules";
+import { colorWord } from "@/components/cards/frame-layer";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
+import { frameGateError } from "@/lib/cards/frame-availability";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
-import { drawsPartColor, partColorFromCost, partColourVerdict } from "@/lib/cards/part-color";
+import { drawsPartColor, frameGateColors, partColorFromCost, partColourVerdict } from "@/lib/cards/part-color";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { stripTextMarkup } from "@/lib/cards/text-markup";
 import type { ColorIdentity } from "@/types/card";
@@ -59,12 +67,19 @@ export type KeptOtherPart = {
   cost?: string;
   rules_text?: string;
   /** The part colour the card holds for it (`back_face.color_identity`),
-   *  when it names one. */
+   *  when it names one — sent and read only while each part is drawn in its
+   *  own colour: with the look off it isn't drawn, and a colour picked by
+   *  hand there once is no colour of the card's. */
   color_identity?: ColorIdentity[];
   /** The card's frame (`frame_style.template`), when it is a known one. */
   template?: string;
   /** Each part in its own colour is on (`frame_style.partColor`). */
   part_color?: true;
+  /** The DESIGNED (left) part's own colours as the card holds them — its
+   *  current cost's, else its first-half colour — sent on a Cost fill only
+   *  (the Colour is the card's, kept): the whole colour the creator pins for
+   *  two colours is a bare gold that names none. */
+  left_colors?: ColorIdentity[];
 };
 
 const WORDS: Record<KeptPartKind, { card: string; part: string; other: string; both: string }> = {
@@ -98,27 +113,68 @@ export function keptPartFillNote(locked: CardFillLocked, want: readonly CardFill
     lines.push(
       `color_identity is the ${words.part}'s own (the mana symbols of its own cost and rules text): the ${words.other}'s color is added to the card's afterwards.`,
     );
-  } else if (want.includes("cost") && locked.color_identity?.length) {
-    lines.push(`The kept color identity is the whole card's and covers both ${words.both}: the ${words.part}'s mana cost uses its own colors from it.`);
+  } else if (want.includes("cost")) {
+    if (locked.color_identity?.length) {
+      lines.push(`The kept color identity is the whole card's and covers both ${words.both}: the ${words.part}'s mana cost uses its own colors from it.`);
+    }
+    const own = (kept.left_colors ?? []).filter((color) => color !== "multicolor");
+    if (own.length > 0) {
+      lines.push(`The ${words.part}'s own ${own.length > 1 ? "colors are" : "color is"} ${wordList(own)}: its mana cost keeps to ${own.length > 1 ? "them" : "it"}.`);
+    }
   }
   return lines.join(" ");
 }
 
+/** The colour words in print's order (WUBRG). */
+const PRINT_ORDER = ["white", "blue", "black", "red", "green", "colorless"];
+
+/** "red", "blue and red", "white, blue and black" — in print's order. */
+function wordList(words: readonly string[]): string {
+  const ordered = [...words].sort((a, b) => PRINT_ORDER.indexOf(a) - PRINT_ORDER.indexOf(b));
+  return ordered.length <= 1 ? (ordered[0] ?? "") : `${ordered.slice(0, -1).join(", ")} and ${ordered.at(-1)}`;
+}
+
+/** The designed part's own colours a Cost fill tells the designer
+ *  (`left_colors`): its current cost's colours, else its first-half colour
+ *  (`frame_style.firstPartColor`) — undefined when neither names one. */
+export function leftPartColours(
+  cost: string | null | undefined,
+  firstPartColor: readonly ColorIdentity[] | null | undefined,
+): ColorIdentity[] | undefined {
+  const fromCost = deriveColorLetters(cost, null);
+  if (fromCost.length > 0) return colorWordsFromLetters(fromCost);
+  const first = colorLettersFromWords([...(firstPartColor ?? [])]);
+  return first.length > 0 ? colorWordsFromLetters(first) : undefined;
+}
+
+/** Whether the card draws each part in its own colour: the look on, on a
+ *  known frame that draws it. */
+function keptLookOn(kept: KeptOtherPart): boolean {
+  return kept.part_color === true && Boolean(kept.template) && drawsPartColor(normalizeFrameTemplate(kept.template));
+}
+
 /** The kept right part's colour letters: its cost's and rules text's mana
- *  symbols, and the part colour the card holds for it. */
+ *  symbols — and, while the part is drawn in its own colour, the part
+ *  colour the card holds for it. */
 function keptPartLetters(kept: KeptOtherPart, meanings?: SymbolMeanings | null) {
-  return new Set([...deriveColorLetters(kept.cost, kept.rules_text, meanings), ...colorLettersFromWords(kept.color_identity ?? [])]);
+  return new Set([
+    ...deriveColorLetters(kept.cost, kept.rules_text, meanings),
+    ...(keptLookOn(kept) ? colorLettersFromWords(kept.color_identity ?? []) : []),
+  ]);
 }
 
 /**
  * A plain Colour fill's colours with the kept right part in them (M2): the
  * designed `color_identity` (the left part's own) with the right part's
  * colour added — a bare gold ["multicolor"] covers any, and a colour that
- * already holds it is left as designed — and, on a frame that draws each
- * part in its own colour with the look on, the left half's own colour where
- * it is not the whole card's (`first_part_color`), the look kept on where
- * both parts are verified (`part_color: true`) and turned off where they
- * are not (M1: never a save the gate refuses). `fields` itself, untouched,
+ * already holds it is left as designed — and the look, always named: on a
+ * frame that draws each part in its own colour with the look on, the left
+ * half's own colour where it is not the whole card's (`first_part_color`),
+ * the look kept on where both parts are verified (`part_color: true`) and
+ * turned off where they are not (M1); with the look off (the maker's
+ * switch, or a frame that draws none) `part_color: false` — the creator
+ * then clears the card's first-half colour, as a layout fill with the look
+ * off does: it named the left part as it WAS. `fields` itself, untouched,
  * for every fill that sends no kept part or designs no colour.
  */
 export function withKeptPartColours(
@@ -137,10 +193,8 @@ export function withKeptPartColours(
   const own = colorLettersFromWords(designed);
   const letters = new Set([...own, ...keptPartLetters(kept, meanings)]);
   const whole: ColorIdentity[] = bareGold || letters.size === own.length ? designed : colorWordsFromLetters([...letters].sort());
+  if (!keptLookOn(kept)) return { ...fields, color_identity: whole, part_color: false };
   const template = normalizeFrameTemplate(kept.template);
-  if (kept.part_color !== true || !drawsPartColor(template)) {
-    return whole === designed ? fields : { ...fields, color_identity: whole };
-  }
   // The left half's own colour, from its cost (the designed one, else the
   // one the maker keeps), where the frame paints the halves past a seam and
   // it is not the whole card's — as the layout fill names it.
@@ -156,4 +210,38 @@ export function withKeptPartColours(
     color_identity: whole,
     ...(verdict.ok ? { part_color: true, ...(first ? { first_part_color: first } : {}) } : { part_color: false }),
   };
+}
+
+/**
+ * Why a plain Colour fill's answer can't be saved on the card's frame — the
+ * save's own gate (frameGateError over frameGateColors: the first half's
+ * colour with the look on, which partColourVerdict has already held to the
+ * frame; the WHOLE card's colour with it off) — or null. Read at PLAN time,
+ * before the job exists, so a colour the frame isn't published in is
+ * refused before any charge (`frame_unfit`), never at the save after it:
+ * main's answer, the left part's colour alone, was published where the
+ * whole card's gold may not be. Null for every other fill, and where the
+ * frame is unknown (the save gates it).
+ */
+export function keptPartColourRefusal(
+  fields: CardFillResult,
+  locked: CardFillLocked,
+  want: readonly CardFillField[],
+  verifiedKeys: ReadonlySet<string>,
+): string | null {
+  const kept = locked.kept_part;
+  if (!kept || !isKeptPartKind(kept.kind) || !fillSendsKeptPart(want) || !want.includes("color_identity") || !fields.color_identity || !kept.template) {
+    return null;
+  }
+  const template = normalizeFrameTemplate(kept.template);
+  const gateColours = frameGateColors(
+    template,
+    { partColor: fields.part_color, ...(fields.first_part_color ? { firstPartColor: fields.first_part_color } : {}) },
+    fields.color_identity,
+  );
+  if (frameGateError(template, gateColours, verifiedKeys) === null) return null;
+  const words = WORDS[kept.kind];
+  const named = fields.color_identity.filter((color) => color !== "multicolor");
+  const key = pickFrameColorKey([...(gateColours ?? [])]);
+  return `With its ${words.other} kept, this card would be ${named.length > 0 ? wordList(named) : colorWord(key)}, and its frame isn't published in ${colorWord(key)} yet. Try again, or set the card's colors yourself. No credits were used.`;
 }

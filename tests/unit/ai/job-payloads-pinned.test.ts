@@ -581,7 +581,9 @@ type TwoPartPlainKind = keyof typeof TWO_PART_PLAIN;
 const TWO_PART_PLAIN_KINDS = Object.keys(TWO_PART_PLAIN) as TwoPartPlainKind[];
 /** The two fills each kind is pinned on: the Colour and the Cost together
  *  (create — Colors is never offered on an edit or a remix), and the Cost
- *  alone with the card's whole colour kept. */
+ *  alone with the card's colour kept — as the creator holds two colours, a
+ *  bare gold ["multicolor"] (normalizeColorSelection), which is what it
+ *  pins. */
 const TWO_PART_PLAIN_WANTS = {
   "colour and cost": ["color_identity", "cost"],
   "cost alone": ["cost"],
@@ -591,13 +593,17 @@ const TWO_PART_PLAIN_CASES = TWO_PART_PLAIN_KINDS.flatMap((kind) =>
   (Object.keys(TWO_PART_PLAIN_WANTS) as TwoPartPlainWant[]).map((want) => [kind, want] as const),
 );
 /** The fill's request as a creator sends it, with or without the kept right
- *  part (`kept_part`, this branch's creator). */
+ *  part (`kept_part`, this branch's creator) — on a Cost fill with the left
+ *  part's own colours, from its cost as it stands (`left_colors`,
+ *  leftPartColours: the answer's cost is the one it had). */
 function twoPartPlainLocked(kind: TwoPartPlainKind, want: TwoPartPlainWant, withKept: boolean): Record<string, unknown> {
   const card = TWO_PART_PLAIN[kind];
   return {
     ...card.locked,
-    ...(want === "cost alone" ? { color_identity: [...card.whole] } : {}),
-    ...(withKept ? { kept_part: structuredClone(card.kept) } : {}),
+    ...(want === "cost alone" ? { color_identity: ["multicolor"] } : {}),
+    ...(withKept
+      ? { kept_part: { ...structuredClone(card.kept), ...(want === "cost alone" ? { left_colors: [...card.answer.color_identity] } : {}) } }
+      : {}),
   };
 }
 async function runTwoPartPlainFill(kind: TwoPartPlainKind, want: TwoPartPlainWant, withKept: boolean) {
@@ -659,6 +665,30 @@ describe("a plain Colour or Cost fill of a two-part card, keeping its right part
     // The price is main's request's, whatever the kept part says.
     expect(step.credits).toEqual((recorded[`two-part plain fill step · ${kind} · ${want}`] as { credits: unknown }).credits);
     expect(step.refunds).toBe(0);
+  });
+
+  // A whole colour the card's frame isn't published in (#935's check, item
+  // 2): refused at PLAN time — no job, no step, nothing reserved — never a
+  // save the gate refuses after the step's credit. (Not recorded: a refusal
+  // has no payload.)
+  it.each(TWO_PART_PLAIN_KINDS)("%s · a Colour fill whose whole colour isn't published on the frame (the look off) is refused before any charge", async (kind) => {
+    const card = TWO_PART_PLAIN[kind];
+    const template = card.kept.template;
+    // Published in each part's own colour, never in gold.
+    s.verified = EVERY.filter((key) => !key.startsWith(`${template}/`) || ["w", "u", "r", "g"].some((c) => key === frameComboKey(template, c)));
+    s.answers = [[structuredClone(card.answer)], [structuredClone(card.answer)]];
+    const locked = { ...twoPartPlainLocked(kind, "colour and cost", true), kept_part: { ...card.kept, part_color: undefined } };
+    const out = await createCardFillJob({ want: ["color_identity", "cost"] as never, locked: locked as never, steer: {}, frame: undefined });
+    expect(out).toEqual({ ok: false, code: "frame_unfit", error: expect.stringMatching(/^With its (right half|aftermath half|right door) kept, this card would be .+, and its frame isn't published in multicolor yet\. Try again, or set the card's colors yourself\. No credits were used\.$/) });
+    expect(s.inserted).toHaveLength(0);
+    expect(s.spend).not.toHaveBeenCalled();
+    // …and published in gold, the same fill plans (the look off, named).
+    s.verified = EVERY;
+    s.answers = [[structuredClone(card.answer)], [structuredClone(card.answer)]];
+    const ok = await createCardFillJob({ want: ["color_identity", "cost"] as never, locked: locked as never, steer: {}, frame: undefined });
+    expect(ok.ok).toBe(true);
+    expect((s.inserted.at(-1)!.plan as { fields: Record<string, unknown> }).fields).toMatchObject({ color_identity: card.whole, part_color: false });
+    expect((s.inserted.at(-1)!.plan as { fields: Record<string, unknown> }).fields).not.toHaveProperty("first_part_color");
   });
 });
 

@@ -52,7 +52,7 @@ import {
 } from "@/lib/ai/rate-limit";
 import { generateRandomCard } from "@/lib/ai/random-card";
 import { designCardFill } from "@/lib/ai/card-fill";
-import { withKeptPartColours } from "@/lib/ai/two-part-fill";
+import { keptPartColourRefusal, withKeptPartColours } from "@/lib/ai/two-part-fill";
 import { designSymbolsFor } from "@/lib/symbols/queries";
 import { unknownSymbolFieldError } from "@/lib/symbols/card-check";
 import { hasCustomSymbol } from "@/lib/symbols/symbol-token";
@@ -1528,11 +1528,18 @@ export async function createCardFillJob(
   // part's colour joins the card's whole colour (M2) — and the left half's
   // own colour is named where the card draws each part in its own. Every
   // other fill's fields are the design's, untouched.
+  // …and a whole colour the card's frame isn't published in is refused HERE,
+  // before the job exists — never a save the gate refuses after the charge.
   if (input.locked.kept_part) {
     designed = {
       ...designed,
       fields: withKeptPartColours(designed.fields, input.locked, input.want, verifiedKeys, designSymbolMeanings(ownSymbols)),
     };
+    const keptColourGap = keptPartColourRefusal(designed.fields, input.locked, input.want, verifiedKeys);
+    if (keptColourGap) {
+      console.warn(`[ai:design] card_fill's whole colour isn't published on ${input.locked.kept_part.template}`);
+      return { ok: false, error: keptColourGap, code: "frame_unfit" };
+    }
   }
 
   // A generated card type needs a frame that can wear it (create only —

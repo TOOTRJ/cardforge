@@ -231,6 +231,7 @@ const requestSchema = z.discriminatedUnion("kind", [
             color_identity: z.array(z.enum(COLOR_IDENTITY_VALUES)).max(6).optional().catch(undefined),
             template: z.enum(FRAME_TEMPLATE_VALUES).optional().catch(undefined),
             part_color: z.literal(true).optional().catch(undefined),
+            left_colors: z.array(z.enum(COLOR_IDENTITY_VALUES)).max(6).optional().catch(undefined),
           })
           .optional()
           .catch(undefined),

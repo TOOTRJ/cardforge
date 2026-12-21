@@ -320,7 +320,7 @@ describe("POST /api/ai/jobs — the art fill's frame", () => {
 // to the plan, its strings clipped like every pin, and anything malformed
 // dropped, never a refused fill; the price is the fill's one credit.
 describe("POST /api/ai/jobs — a two-part card's kept right part", () => {
-  const KEPT = { kind: "room", title: "Hall of Portraits", cost: "{3}{U}", rules_text: "When you unlock this door, draw two cards.", color_identity: ["blue"], template: "room", part_color: true };
+  const KEPT = { kind: "room", title: "Hall of Portraits", cost: "{3}{U}", rules_text: "When you unlock this door, draw two cards.", color_identity: ["blue"], template: "room", part_color: true, left_colors: ["white"] };
 
   it("passes it on in the locked fields", async () => {
     const { status, json } = await post({ kind: "card_fill", want: ["color_identity", "cost"], locked: { title: "Mildewed Study", kept_part: KEPT } });
@@ -330,13 +330,14 @@ describe("POST /api/ai/jobs — a two-part card's kept right part", () => {
   });
 
   it("clips its text and drops what isn't a pin — never refusing the fill", async () => {
-    const long = await post({ kind: "card_fill", want: ["cost"], locked: { kept_part: { ...KEPT, title: "x".repeat(400), template: "../../etc", part_color: "yes", color_identity: ["teal"] } } });
+    const long = await post({ kind: "card_fill", want: ["cost"], locked: { kept_part: { ...KEPT, title: "x".repeat(400), template: "../../etc", part_color: "yes", color_identity: ["teal"], left_colors: "white" } } });
     expect(long.status).toBe(200);
     const kept = (s.created.at(-1)?.input as { locked: { kept_part: Record<string, unknown> } }).locked.kept_part;
     expect((kept.title as string).length).toBeLessThan(400);
     expect(kept.template).toBeUndefined();
     expect(kept.part_color).toBeUndefined();
     expect(kept.color_identity).toBeUndefined();
+    expect(kept.left_colors).toBeUndefined();
     expect(kept).toMatchObject({ kind: "room", cost: KEPT.cost, rules_text: KEPT.rules_text });
     for (const kind of ["flip", "adventure", 42]) {
       const dropped = await post({ kind: "card_fill", want: ["cost"], locked: { title: "Fire", kept_part: { ...KEPT, kind } } });
