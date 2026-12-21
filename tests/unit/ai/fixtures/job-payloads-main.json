@@ -4419,5 +4419,278 @@
    }
   ],
   "refunds": 0
+ },
+ "two-part plain fill plan · split · colour and cost": {
+  "plan": {
+   "want": [
+    "color_identity",
+    "cost"
+   ],
+   "fields": {
+    "cost": "{1}{R}",
+    "color_identity": [
+     "red"
+    ]
+   },
+   "art_prompt": "A gout of flame splitting a frozen lake.",
+   "style": null,
+   "frame_template": null,
+   "deck_id": null,
+   "step_labels": {
+    "fill:0": "Fire"
+   }
+  },
+  "steps": [
+   {
+    "key": "fill:0",
+    "label": "Your card",
+    "status": "pending"
+   }
+  ],
+  "prompts": [
+   "Design exactly 1 card:\nCard 1: rarity uncommon. card_type instant. This card already exists in part. Keep these EXACTLY as given, reproducing them verbatim in your output: title \"Fire\"; type line \"instant\"; rarity uncommon; rules text \"Fire deals 2 damage divided as you choose among one or two targets.\". Design only: colors, mana cost — make them fit the kept parts naturally."
+  ]
+ },
+ "two-part plain fill step · split · colour and cost": {
+  "status": "done",
+  "fill": {
+   "cost": "{1}{R}",
+   "color_identity": [
+    "red"
+   ],
+   "frame_template": null,
+   "deck_id": null
+  },
+  "credits": [
+   {
+    "amount": 1,
+    "reason": "fill_card"
+   }
+  ],
+  "refunds": 0
+ },
+ "two-part plain fill plan · split · cost alone": {
+  "plan": {
+   "want": [
+    "cost"
+   ],
+   "fields": {
+    "cost": "{1}{R}"
+   },
+   "art_prompt": "A gout of flame splitting a frozen lake.",
+   "style": null,
+   "frame_template": null,
+   "deck_id": null,
+   "step_labels": {
+    "fill:0": "Fire"
+   }
+  },
+  "steps": [
+   {
+    "key": "fill:0",
+    "label": "Your card",
+    "status": "pending"
+   }
+  ],
+  "prompts": [
+   "Design exactly 1 card:\nCard 1: rarity uncommon. card_type instant. color: red. This card already exists in part. Keep these EXACTLY as given, reproducing them verbatim in your output: title \"Fire\"; type line \"instant\"; color identity red/blue/multicolor; rarity uncommon; rules text \"Fire deals 2 damage divided as you choose among one or two targets.\". Design only: mana cost — make them fit the kept parts naturally."
+  ]
+ },
+ "two-part plain fill step · split · cost alone": {
+  "status": "done",
+  "fill": {
+   "cost": "{1}{R}",
+   "frame_template": null,
+   "deck_id": null
+  },
+  "credits": [
+   {
+    "amount": 1,
+    "reason": "fill_card"
+   }
+  ],
+  "refunds": 0
+ },
+ "two-part plain fill plan · aftermath · colour and cost": {
+  "plan": {
+   "want": [
+    "color_identity",
+    "cost"
+   ],
+   "fields": {
+    "cost": "{2}{R}",
+    "color_identity": [
+     "red"
+    ]
+   },
+   "art_prompt": "An axe splitting a boulder.",
+   "style": null,
+   "frame_template": null,
+   "deck_id": null,
+   "step_labels": {
+    "fill:0": "Cleave"
+   }
+  },
+  "steps": [
+   {
+    "key": "fill:0",
+    "label": "Your card",
+    "status": "pending"
+   }
+  ],
+  "prompts": [
+   "Design exactly 1 card:\nCard 1: rarity uncommon. card_type sorcery. This card already exists in part. Keep these EXACTLY as given, reproducing them verbatim in your output: title \"Cleave\"; type line \"sorcery\"; rarity uncommon; rules text \"Cleave deals 4 damage to target creature.\". Design only: colors, mana cost — make them fit the kept parts naturally."
+  ]
+ },
+ "two-part plain fill step · aftermath · colour and cost": {
+  "status": "done",
+  "fill": {
+   "cost": "{2}{R}",
+   "color_identity": [
+    "red"
+   ],
+   "frame_template": null,
+   "deck_id": null
+  },
+  "credits": [
+   {
+    "amount": 1,
+    "reason": "fill_card"
+   }
+  ],
+  "refunds": 0
+ },
+ "two-part plain fill plan · aftermath · cost alone": {
+  "plan": {
+   "want": [
+    "cost"
+   ],
+   "fields": {
+    "cost": "{2}{R}"
+   },
+   "art_prompt": "An axe splitting a boulder.",
+   "style": null,
+   "frame_template": null,
+   "deck_id": null,
+   "step_labels": {
+    "fill:0": "Cleave"
+   }
+  },
+  "steps": [
+   {
+    "key": "fill:0",
+    "label": "Your card",
+    "status": "pending"
+   }
+  ],
+  "prompts": [
+   "Design exactly 1 card:\nCard 1: rarity uncommon. card_type sorcery. color: green. This card already exists in part. Keep these EXACTLY as given, reproducing them verbatim in your output: title \"Cleave\"; type line \"sorcery\"; color identity green/red/multicolor; rarity uncommon; rules text \"Cleave deals 4 damage to target creature.\". Design only: mana cost — make them fit the kept parts naturally."
+  ]
+ },
+ "two-part plain fill step · aftermath · cost alone": {
+  "status": "done",
+  "fill": {
+   "cost": "{2}{R}",
+   "frame_template": null,
+   "deck_id": null
+  },
+  "credits": [
+   {
+    "amount": 1,
+    "reason": "fill_card"
+   }
+  ],
+  "refunds": 0
+ },
+ "two-part plain fill plan · room · colour and cost": {
+  "plan": {
+   "want": [
+    "color_identity",
+    "cost"
+   ],
+   "fields": {
+    "cost": "{1}{W}",
+    "color_identity": [
+     "white"
+    ]
+   },
+   "art_prompt": "A haunted manor's parlor, candles guttering.",
+   "style": null,
+   "frame_template": null,
+   "deck_id": null,
+   "step_labels": {
+    "fill:0": "Mildewed Study"
+   }
+  },
+  "steps": [
+   {
+    "key": "fill:0",
+    "label": "Your card",
+    "status": "pending"
+   }
+  ],
+  "prompts": [
+   "Design exactly 1 card:\nCard 1: rarity uncommon. card_type enchantment. This card already exists in part. Keep these EXACTLY as given, reproducing them verbatim in your output: title \"Mildewed Study\"; type line \"enchantment — Room\"; rarity uncommon; rules text \"When you unlock this door, create a 1/1 white Spirit creature token with flying.\". Design only: colors, mana cost — make them fit the kept parts naturally."
+  ]
+ },
+ "two-part plain fill step · room · colour and cost": {
+  "status": "done",
+  "fill": {
+   "cost": "{1}{W}",
+   "color_identity": [
+    "white"
+   ],
+   "frame_template": null,
+   "deck_id": null
+  },
+  "credits": [
+   {
+    "amount": 1,
+    "reason": "fill_card"
+   }
+  ],
+  "refunds": 0
+ },
+ "two-part plain fill plan · room · cost alone": {
+  "plan": {
+   "want": [
+    "cost"
+   ],
+   "fields": {
+    "cost": "{1}{W}"
+   },
+   "art_prompt": "A haunted manor's parlor, candles guttering.",
+   "style": null,
+   "frame_template": null,
+   "deck_id": null,
+   "step_labels": {
+    "fill:0": "Mildewed Study"
+   }
+  },
+  "steps": [
+   {
+    "key": "fill:0",
+    "label": "Your card",
+    "status": "pending"
+   }
+  ],
+  "prompts": [
+   "Design exactly 1 card:\nCard 1: rarity uncommon. card_type enchantment. color: blue. This card already exists in part. Keep these EXACTLY as given, reproducing them verbatim in your output: title \"Mildewed Study\"; type line \"enchantment — Room\"; color identity blue/white/multicolor; rarity uncommon; rules text \"When you unlock this door, create a 1/1 white Spirit creature token with flying.\". Design only: mana cost — make them fit the kept parts naturally."
+  ]
+ },
+ "two-part plain fill step · room · cost alone": {
+  "status": "done",
+  "fill": {
+   "cost": "{1}{W}",
+   "frame_template": null,
+   "deck_id": null
+  },
+  "credits": [
+   {
+    "amount": 1,
+    "reason": "fill_card"
+   }
+  ],
+  "refunds": 0
  }
 }
