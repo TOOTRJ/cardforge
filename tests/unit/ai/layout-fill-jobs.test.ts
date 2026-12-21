@@ -232,6 +232,30 @@ const HANDED: Record<AiLayoutKind, Record<string, unknown>> = {
     part_color: true,
     first_part_color: ["red"],
   },
+  // The Room (Room PR 2c): ONE enchantment, "Enchantment — Room", the whole
+  // card's colour (M2), each door in its own colour; the right door the
+  // left door's type, as the import lands it (its title, cost and rules are
+  // the model's), no P/T, no picture of its own.
+  room: {
+    card_type: "enchantment",
+    supertype: null,
+    subtypes: ["Room"],
+    color_identity: ["white", "blue", "multicolor"],
+    power: null,
+    toughness: null,
+    frame_template: "room",
+    back_face: {
+      card_type: "enchantment",
+      supertype: null,
+      subtypes: ["Room"],
+      title: "Hall of Portraits",
+      cost: "{3}{U}",
+      rules_text: "When you unlock this door, draw two cards.",
+      color_identity: ["blue"],
+    },
+    part_color: true,
+    first_part_color: ["white"],
+  },
   flip: {
     card_type: "creature",
     supertype: "Legendary",
@@ -311,6 +335,26 @@ describe("design → plan → step → what the creator is handed, per kind", ()
     expect((await fill("prepare", { layoutSkin: "extendedartprepare" })).ok).toBe(true);
     expect(designPrompts()).toHaveLength(1);
     expect(plan().frame_template).toBe("prepare");
+  });
+
+  // Room PR 2c: the borderless Room is a PICK — never a landing — but a
+  // card already on it keeps it where the filled card fits there, as the
+  // extended-art Prepare dress.
+  it("a card on the borderless Room is planned and handed back on it, where it is verified", async () => {
+    s.answers = [[structuredClone(LAYOUT_DESIGNS.room)]];
+    expect((await fill("room", { layoutSkin: "m15borderlessroom" })).ok).toBe(true);
+    expect(plan().frame_template).toBe("m15borderlessroom");
+    expect(plan().fields).toMatchObject({ part_color: true, first_part_color: ["white"], back_face: { color_identity: ["blue"] } });
+    const step = await stepOf(plan());
+    expect(step.fill).toMatchObject({ frame_template: "m15borderlessroom" });
+  });
+
+  it("…and on the bordered Room where the borderless one isn't verified in the card's colour (one design, no refusal)", async () => {
+    s.verified = EVERY.filter((key) => !key.startsWith("m15borderlessroom/"));
+    s.answers = [[structuredClone(LAYOUT_DESIGNS.room)]];
+    expect((await fill("room", { layoutSkin: "m15borderlessroom" })).ok).toBe(true);
+    expect(designPrompts()).toHaveLength(1);
+    expect(plan().frame_template).toBe("room");
   });
 
   it("a fill that doesn't paint leaves the second half's window as it is", async () => {
@@ -446,6 +490,76 @@ describe("what the maker keeps", () => {
     expect(designPrompts()[0]).not.toContain("second_part");
     expect(plan().fields).not.toHaveProperty("back_face");
     expect(plan().fields).not.toHaveProperty("part_color");
+  });
+});
+
+// Room PR 2c: a Room, planned — the shape print gives it, judged before
+// anything is reserved.
+describe("a Room, planned", () => {
+  it("the designer is told print's shape: two doors, one type line, the reminder never in a door", async () => {
+    s.answers = [[structuredClone(LAYOUT_DESIGNS.room)]];
+    expect((await fill("room")).ok).toBe(true);
+    const prompt = designPrompts()[0]!;
+    expect(prompt).toContain("It is a ROOM card");
+    expect(prompt).toContain('subtypes ["Room"]');
+    expect(prompt).toContain("Never write the unlock reminder");
+  });
+
+  it("the unlock reminder a door was written with is taken out of BOTH doors — the frame prints it once", async () => {
+    const reminder = "(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)";
+    const design = structuredClone(LAYOUT_DESIGNS.room);
+    design.rules_text = `${design.rules_text}\n${reminder}`;
+    design.second_part = { ...design.second_part!, rules_text: `${design.second_part!.rules_text}\n${reminder}` };
+    s.answers = [[design]];
+    expect((await fill("room")).ok).toBe(true);
+    expect(plan().fields.rules_text).toBe(LAYOUT_DESIGNS.room.rules_text);
+    expect((plan().fields.back_face as Record<string, unknown>).rules_text).toBe("When you unlock this door, draw two cards.");
+  });
+
+  it("a door's colour not verified on the frame: the look OFF, the card's whole colour — never a refusal", async () => {
+    s.verified = EVERY.filter((key) => key !== "room/u");
+    s.answers = [[structuredClone(LAYOUT_DESIGNS.room)]];
+    expect((await fill("room")).ok).toBe(true);
+    expect(plan().fields).toMatchObject({ color_identity: ["white", "blue", "multicolor"], part_color: false, back_face: { color_identity: [] } });
+    expect(plan().fields).not.toHaveProperty("first_part_color");
+  });
+
+  it("a creature written for a Room is put back into print's shape by the machine: an enchantment, no stats, its Room subtype", async () => {
+    const creature = { ...structuredClone(LAYOUT_DESIGNS.room), card_type: "creature", subtypes: ["Spirit"], power: "2", toughness: "2" };
+    s.answers = [[creature], []];
+    expect((await fill("room")).ok).toBe(true);
+    expect(plan().fields).toMatchObject({ card_type: "enchantment", subtypes: ["Room", "Spirit"], power: null, toughness: null });
+    expect(plan().fields.back_face).toMatchObject({ card_type: "enchantment", subtypes: ["Room", "Spirit"] });
+  });
+
+  it("a Room with no right door twice is refused with frame_unfit — no job, nothing reserved", async () => {
+    const broken = { ...structuredClone(LAYOUT_DESIGNS.room), second_part: null };
+    s.answers = [[broken], [], [structuredClone(broken)], []];
+    const out = await fill("room");
+    expect(out).toMatchObject({ ok: false, code: "frame_unfit" });
+    expect(!out.ok && out.error).toContain("No credits were used.");
+    expect(s.inserted).toEqual([]);
+    expect(s.spend).not.toHaveBeenCalled();
+  });
+
+  it("a kept colour that doesn't cover the right door: redone, then refused", async () => {
+    s.answers = [[structuredClone(LAYOUT_DESIGNS.room)], [structuredClone(LAYOUT_DESIGNS.room)]];
+    const out = await fill("room", { want: ["card_type", "title", "cost", "rules_text", "art"], locked: { color_identity: ["white"] } });
+    expect(out).toMatchObject({ ok: false, code: "frame_unfit" });
+    expect(s.inserted).toEqual([]);
+  });
+
+  it("the right door's rules text the maker KEEPS is theirs: pinned, never written back — the reminder in it is theirs to keep", async () => {
+    const kept = "Draw a card. (You may cast either half.)";
+    s.answers = [[{ ...structuredClone(LAYOUT_DESIGNS.room), second_part: { ...LAYOUT_DESIGNS.room.second_part!, rules_text: kept } }]];
+    const out = await fill("room", {
+      want: ["card_type", "color_identity", "title", "cost", "art"],
+      locked: { rules_text: "When you unlock this door, scry 2.", back_face: { rules_text: kept } },
+    });
+    expect(out.ok).toBe(true);
+    const back = plan().fields.back_face as Record<string, unknown>;
+    expect(back).not.toHaveProperty("rules_text");
+    expect(back).toMatchObject({ card_type: "enchantment", subtypes: ["Room"], title: "Hall of Portraits", cost: "{3}{U}" });
   });
 });
 

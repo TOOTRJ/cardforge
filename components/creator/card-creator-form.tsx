@@ -349,7 +349,12 @@ import {
   typeLineHasWord,
   typeWordFrameFor,
   withTypeWord,
+  withoutTypeWord,
   kindTypeWord,
+  kindSubtypeWord,
+  subtypesHaveWord,
+  withSubtypeWord,
+  withoutSubtypeWord,
   KIND_DEFS,
   layoutKindTypeChoices,
   dfcFrontBodyFor,
@@ -423,7 +428,7 @@ import {
   watermarkFormValuesFromValue,
 } from "@/lib/creator/card-fields";
 import { EMPTY_BACK_FACE, type FormValues } from "@/lib/creator/form-types";
-import { printedSubtypesOut, titleMarkupOut } from "@/lib/creator/markup-fields";
+import { printedSubtypesOut, subtypesTwinAfter, titleMarkupOut } from "@/lib/creator/markup-fields";
 import {
   IMPORT_SETTLE_CAP_MS,
   IMPORT_SETTLE_GESTURES,
@@ -3362,24 +3367,20 @@ export function CardCreatorForm({
         shouldDirty: true,
       });
     }
-    // A NEW prototype (TODO 4.7, owner decision 5): every printed prototype
-    // is an Artifact Creature, so the kind's pick writes "Artifact" into the
-    // type words — a word the maker may remove (the frame stays the
-    // artifact frame whatever the words say), remembered as a word a pick
-    // wrote: it comes out again when the card leaves the kind
-    // (kindTypeWord, borrowed-words.tsx).
-    if (options.byUser && nextKind === "prototype" && prevKind !== "prototype") {
-      const word = kindTypeWord(nextKind);
-      const supertype = getValues("supertype") ?? "";
-      if (word && !typeLineHasWord({ cardType: patch.card_type, supertype }, word)) {
-        setValue("supertype", withTypeWord(supertype, word), { shouldDirty: true });
-        borrowedSeeds.seed(word);
-      }
-    }
+    // The word a KIND's pick wrote (the Prototype's "Artifact") and the
+    // subtype one wrote (the Room's "Room", borrowed-words.tsx) are the
+    // kind's, not the maker's: they never make the identity typed — they
+    // leave with the kind after this render (Prototype / Room → Land seeds
+    // the basic as from an untouched card).
+    const supertypeNow = getValues("supertype") ?? "";
+    const prevKindWord = kindTypeWord(prevKind);
     const identitySnapshot = {
       title: getValues("title") ?? "",
-      supertype: getValues("supertype") ?? "",
-      subtypes_text: getValues("subtypes_text") ?? "",
+      supertype:
+        prevKindWord && borrowedSeeds.words().includes(prevKindWord) ? withoutTypeWord(supertypeNow, prevKindWord) : supertypeNow,
+      subtypes_text: borrowedSeeds
+        .subtypeWords()
+        .reduce<string>((acc, word) => withoutSubtypeWord(acc, word), getValues("subtypes_text") ?? ""),
     };
     // Rows fold into rules_text on the way out and seed from it on the way
     // in — before anything else touches the text. (By the rows each side
@@ -3493,6 +3494,42 @@ export function CardCreatorForm({
         setValue("title", "", { shouldDirty: true });
         setValue("supertype", "", { shouldDirty: true });
         setValue("subtypes_text", "", { shouldDirty: true });
+      }
+    }
+    // A NEW prototype (TODO 4.7, owner decision 5): every printed prototype
+    // is an Artifact Creature, so the kind's pick writes "Artifact" into the
+    // type words — a word the maker may remove (the frame stays the
+    // artifact frame whatever the words say), remembered as a word a pick
+    // wrote: it comes out again when the card leaves the kind
+    // (kindTypeWord, borrowed-words.tsx). AFTER the land auto-identity:
+    // Land → Prototype clears a basic seed first, as for any kind (it kept
+    // "Forest" before the Room PR 2c check).
+    if (options.byUser && nextKind === "prototype" && prevKind !== "prototype") {
+      const word = kindTypeWord(nextKind);
+      const supertype = getValues("supertype") ?? "";
+      if (word && !typeLineHasWord({ cardType: patch.card_type, supertype }, word)) {
+        setValue("supertype", withTypeWord(supertype, word), { shouldDirty: true });
+        borrowedSeeds.seed(word);
+      }
+    }
+    // A NEW Room (Room PR 2c, owner decision 5 of 2026-12-02): every
+    // printed Room is an "Enchantment — Room", so the kind's pick writes
+    // "Room" into the subtypes — a word the maker may remove, remembered as
+    // a word a pick wrote: it comes out again when the card leaves the kind
+    // (kindSubtypeWord, borrowed-words.tsx' subtype twin). One that was
+    // there before the pick is the maker's and is never written or taken.
+    // AFTER the land auto-identity: Land → Room clears a basic seed first
+    // (a Room is never left named "Forest"), as it does for any kind.
+    if (options.byUser && !isRevise && prevKind !== nextKind) {
+      const subtype = kindSubtypeWord(nextKind);
+      const subtypesNow = getValues("subtypes_text") ?? "";
+      if (subtype && !subtypesHaveWord(subtypesNow, subtype)) {
+        const change = (text: string) => withSubtypeWord(text, subtype);
+        // The styled twin follows (the maker's italic subtypes stay theirs).
+        const twin = subtypesTwinAfter(subtypesNow, getValues("subtypes_markup"), change);
+        setValue("subtypes_text", change(subtypesNow), { shouldDirty: true });
+        if (twin !== null) setValue("subtypes_markup", twin, { shouldDirty: true });
+        borrowedSeeds.seedSubtype(subtype);
       }
     }
     // A new token is a Creature token (the picker's default, TODO 3b.15) and
@@ -4168,6 +4205,9 @@ export function CardCreatorForm({
     // …and they are the idea's: no word among them is a borrowed frame's to
     // take out again.
     if (patch.supertype !== undefined) forgetBorrowedWords();
+    // …and so are its subtypes: no "Room" among them is a kind pick's to
+    // take out again (Room PR 2c).
+    if (patch.subtypes_text !== undefined) borrowedSeeds.forgetSubtypes();
     setIfPresent("supertype", patch.supertype);
     setIfPresent("subtypes_text", patch.subtypes_text);
     setIfPresent("rarity", patch.rarity);
@@ -5000,6 +5040,11 @@ export function CardCreatorForm({
       ...(has("rules_text") && !has("card_type") && isFuseFrame(values.frame_style?.template)
         ? { fuse_text: values.rules_text }
         : {}),
+      // …and a Room keeping its kind (Room PR 2c): a fill of the rules text
+      // is its LEFT door's, which never holds the unlock reminder — the
+      // server takes it out (lib/ai/room-design.ts). Absent on every other
+      // card.
+      ...(has("rules_text") && !has("card_type") && kindNow === "room" ? { room_door: true as const } : {}),
       flavor_text: has("flavor_text") ? undefined : str(values.flavor_text),
       power: has("stats") || !statVis.pt ? undefined : str(values.power),
       toughness: has("stats") || !statVis.pt ? undefined : str(values.toughness),

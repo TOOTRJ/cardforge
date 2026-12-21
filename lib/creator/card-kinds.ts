@@ -1915,6 +1915,54 @@ export function kindTypeWord(kind: CardKind): BorrowedTypeWord | null {
   return KIND_TYPE_WORD[kind] ?? null;
 }
 
+/** A subtype a KIND writes on a new card of its own (Room PR 2c). */
+export type KindSubtypeWord = "Room";
+
+/** The SUBTYPE a kind writes on a new card of its own (Room PR 2c, owner
+ *  decision 5 of 2026-12-02: every printed Room is an "Enchantment — Room",
+ *  so the Room kind's pick writes "Room" into the subtypes — a word the
+ *  maker may remove, and one the card loses again when it leaves the kind,
+ *  as the Prototype kind's "Artifact": the subtype twin of the memory in
+ *  components/creator/borrowed-words.tsx). Null for every other kind. */
+const KIND_SUBTYPE_WORD: Partial<Record<CardKind, KindSubtypeWord>> = { room: "Room" };
+export function kindSubtypeWord(kind: CardKind): KindSubtypeWord | null {
+  return KIND_SUBTYPE_WORD[kind] ?? null;
+}
+
+/** True when the subtypes text (the form's comma-separated field) names
+ *  `word`, in any case. */
+export function subtypesHaveWord(subtypesText: string | null | undefined, word: string): boolean {
+  return (subtypesText ?? "")
+    .split(/[,\n]/)
+    .some((piece) => piece.trim().toLowerCase() === word.toLowerCase());
+}
+
+/** The subtypes text with `word` after its other words ("" → "Room",
+ *  "Haunt" → "Haunt, Room"); a text that already names it is returned as
+ *  it is. */
+export function withSubtypeWord(subtypesText: string | null | undefined, word: KindSubtypeWord): string {
+  const text = subtypesText ?? "";
+  if (subtypesHaveWord(text, word)) return text;
+  const pieces = text
+    .split(/[,\n]/)
+    .map((piece) => piece.trim())
+    .filter(Boolean);
+  return [...pieces, word].join(", ");
+}
+
+/** The subtypes text without `word` (every other subtype kept, in order) —
+ *  undoes withSubtypeWord. A text that doesn't name it is returned as it
+ *  is. */
+export function withoutSubtypeWord(subtypesText: string | null | undefined, word: KindSubtypeWord): string {
+  const text = subtypesText ?? "";
+  if (!subtypesHaveWord(text, word)) return text;
+  return text
+    .split(/[,\n]/)
+    .map((piece) => piece.trim())
+    .filter((piece) => piece && piece.toLowerCase() !== word.toLowerCase())
+    .join(", ");
+}
+
 /** True when the type line says `word`: the card type itself, or the word
  *  among the supertype words (an "Enchantment Creature — God" is the
  *  creature type with "Enchantment" in its supertype, as the importer and

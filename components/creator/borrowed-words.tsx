@@ -24,11 +24,30 @@
 // A NEW card only: an edit or a remix has no Card step (the type words are
 // locked), so nothing is ever remembered there and nothing is ever removed.
 // It is not form state and never travels with a save.
+//
+// Its SUBTYPE twin (Room PR 2c, owner decision 5 of 2026-12-02): a kind
+// whose every printing says one subtype writes it on a new card of its own —
+// the Room kind's "Room" (kindSubtypeWord) — and the same three rules hold
+// for the Subtypes field: the word comes out when the card leaves the kind,
+// only if the pick wrote it (a "Room" that was there before the pick, or an
+// imported Room's own, is never touched); a hand edit of the front face's
+// Subtypes field makes its words the maker's (forgetSubtypes); another card
+// forgets both halves (forget).
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import { borrowedTypeWord, kindTypeWord, withoutTypeWord, type BorrowedTypeWord, type CardKind } from "@/lib/creator/card-kinds";
+import {
+  borrowedTypeWord,
+  kindSubtypeWord,
+  kindTypeWord,
+  withoutSubtypeWord,
+  withoutTypeWord,
+  type BorrowedTypeWord,
+  type CardKind,
+  type KindSubtypeWord,
+} from "@/lib/creator/card-kinds";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
+import { subtypesTwinAfter } from "@/lib/creator/markup-fields";
 import { DEFAULT_FRAME_TEMPLATE, type FrameTemplate } from "@/types/card";
 import type { FormValues } from "@/lib/creator/form-types";
 
@@ -38,15 +57,30 @@ export type BorrowedWordSeeds = {
   /** The remembered words the card no longer wears a frame for, now that
    *  it is `kind` on `template` — forgotten as they are returned. */
   leave: (kind: CardKind, template: FrameTemplate) => BorrowedTypeWord[];
-  /** Nothing is the frame's any more (a hand edit, another card). */
+  /** Nothing is the frame's or the kind's any more (another card): both
+   *  halves forgotten. */
   forget: () => void;
+  /** The type words are the maker's (a hand edit of the Types field): the
+   *  supertype half forgotten, the subtype twin kept. */
+  forgetTypeWords: () => void;
   /** The words remembered (tests). */
   words: () => BorrowedTypeWord[];
+  /** The subtype twin (Room PR 2c): a kind's pick wrote `word` into the
+   *  subtypes. */
+  seedSubtype: (word: KindSubtypeWord) => void;
+  /** The remembered subtypes the card no longer is the kind for, now that
+   *  it is `kind` — forgotten as they are returned. */
+  leaveSubtypes: (kind: CardKind) => KindSubtypeWord[];
+  /** The subtypes are the maker's (a hand edit of the Subtypes field). */
+  forgetSubtypes: () => void;
+  /** The subtypes remembered (tests). */
+  subtypeWords: () => KindSubtypeWord[];
 };
 
-/** The memory itself. Pure but for its own set. */
+/** The memory itself. Pure but for its own sets. */
 export function createBorrowedWordSeeds(): BorrowedWordSeeds {
   const seeded = new Set<BorrowedTypeWord>();
+  const seededSubtypes = new Set<KindSubtypeWord>();
   return {
     seed: (word) => {
       seeded.add(word);
@@ -60,8 +94,24 @@ export function createBorrowedWordSeeds(): BorrowedWordSeeds {
       for (const word of left) seeded.delete(word);
       return left;
     },
-    forget: () => seeded.clear(),
+    forget: () => {
+      seeded.clear();
+      seededSubtypes.clear();
+    },
+    forgetTypeWords: () => seeded.clear(),
     words: () => [...seeded],
+    seedSubtype: (word) => {
+      seededSubtypes.add(word);
+    },
+    leaveSubtypes: (kind) => {
+      if (seededSubtypes.size === 0) return [];
+      const wearing = kindSubtypeWord(kind);
+      const left = [...seededSubtypes].filter((word) => word !== wearing);
+      for (const word of left) seededSubtypes.delete(word);
+      return left;
+    },
+    forgetSubtypes: () => seededSubtypes.clear(),
+    subtypeWords: () => [...seededSubtypes],
   };
 }
 
@@ -78,8 +128,10 @@ export function useProvidedBorrowedWordSeeds(): BorrowedWordSeeds | null {
 
 /**
  * Owns a memory: takes a remembered word out of the supertype when the card
- * leaves the frame that wrote it. `enabled` false (a panel under a form that
- * owns one already; an edit or a remix) keeps the hook inert.
+ * leaves the frame that wrote it — and a remembered subtype out of the
+ * subtypes when it leaves the kind that wrote it (Room PR 2c). `enabled`
+ * false (a panel under a form that owns one already; an edit or a remix)
+ * keeps the hook inert.
  */
 export function useBorrowedWordSeedsOwner(
   { getValues, setValue }: Pick<UseFormReturn<FormValues>, "getValues" | "setValue">,
@@ -110,5 +162,19 @@ export function useBorrowedWordSeedsOwner(
     onLeaveRef.current?.(next);
     setValue("supertype", next, { shouldDirty: true });
   }, [seeds, enabled, kind, template, getValues, setValue]);
+  // The subtype twin (Room PR 2c): the Room kind's "Room" leaves with it.
+  useEffect(() => {
+    if (!enabled) return;
+    const left = seeds.leaveSubtypes(kind);
+    if (left.length === 0) return;
+    const before = getValues("subtypes_text") ?? "";
+    const change = (text: string) => left.reduce<string>((acc, word) => withoutSubtypeWord(acc, word), text);
+    const next = change(before);
+    if (next === before) return;
+    // The styled twin follows (the maker's italic subtypes stay theirs).
+    const twin = subtypesTwinAfter(before, getValues("subtypes_markup"), change);
+    setValue("subtypes_text", next, { shouldDirty: true });
+    if (twin !== null) setValue("subtypes_markup", twin, { shouldDirty: true });
+  }, [seeds, enabled, kind, getValues, setValue]);
   return seeds;
 }

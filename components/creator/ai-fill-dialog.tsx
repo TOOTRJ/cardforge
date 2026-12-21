@@ -10,6 +10,7 @@ import {
   Columns2,
   Dices,
   Copy,
+  DoorOpen,
   FlipVertical2,
   Layers,
   Loader2,
@@ -180,6 +181,8 @@ const LAYOUT_KIND_ICONS: Record<AiLayoutKind, LucideIcon> = {
   prototype: Cog,
   split: Columns2,
   aftermath: Rows2,
+  // The Room (Room PR 2c): two doors, one enchantment.
+  room: DoorOpen,
   flip: FlipVertical2,
 };
 

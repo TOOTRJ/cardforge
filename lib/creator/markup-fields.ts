@@ -52,3 +52,21 @@ export function printedSubtypesOut(subtypesMarkup: string | null | undefined, su
   if (!subtypesMarkup || !hasTextMarkup(subtypesMarkup)) return null;
   return twinMarkup(parseSubtypes(subtypesMarkup).join(" "), subtypes.join(" "));
 }
+
+/** The subtypes' styled twin after the CREATOR itself changed the words (a
+ *  kind's pick wrote or took out its word — the Room's "Room", Room PR 2c,
+ *  components/creator/borrowed-words.tsx): the same change made to the twin
+ *  while the field shows it (a span, and the words before the change), kept
+ *  only if it is then the words after it — else null, nothing to write (a
+ *  twin out of step is shown and saved nowhere, as before). Without it the
+ *  pick left the twin behind and the maker's italic subtypes were dropped
+ *  from the save. */
+export function subtypesTwinAfter(
+  textBefore: string,
+  twin: string | null | undefined,
+  change: (text: string) => string,
+): string | null {
+  if (!twin || subtypesFieldText(textBefore, twin) !== twin) return null;
+  const next = change(twin);
+  return stripTextMarkup(next) === change(textBefore) ? next : null;
+}

@@ -6,7 +6,9 @@
 // Kinds: the creator's kind list (lib/creator/card-kinds.ts), but only the
 // kinds the design engine can write: the one-faced kinds (PR 1) and, since
 // PR 2, the saga and the one-picture two-part layouts (adventure, Prepare,
-// Omen, split, aftermath, flip — lib/ai/layout-design.ts; the leveler and
+// Omen, split, aftermath, Room — Room PR 2c, on the bordered Room frame
+// alone: its borderless dress is a pick — flip — lib/ai/layout-design.ts;
+// the leveler and
 // the prototype, whose structure is their one rules text) and, since PR 3, the
 // double-faced kinds (transform, modal, the double-faced saga, the
 // double-sided token — lib/ai/dfc-design.ts). A battle has no published

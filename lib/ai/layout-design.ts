@@ -17,6 +17,15 @@
 //     and rules (Fire // Ice).
 //   • Aftermath — the same, the lower half beginning "Aftermath (Cast this
 //     spell only from your graveyard. Then exile it.)" (Cut // Ribbons).
+//   • Room (Room PR 2c, TODO 4.27) — ONE enchantment with two DOORS side by
+//     side under one picture (DSK #227 Bottomless Pool // Locker Room, #230,
+//     #235): "Enchantment — Room", one type line for both — the right
+//     door's type is the left door's, derived at the save (sharedTypeLineOf;
+//     the AI never writes it: the door's design is its name, cost and rules
+//     text, roomDoorDesignSchema) — each door its own name, mana cost and
+//     rules text, no power / toughness. The unlock reminder is printed ONCE,
+//     by the frame's band: never in a door's text (the import drops it from
+//     each door; normalize, the lint and the autofix here too).
 //   • Adventure — a creature, and an instant or sorcery "— Adventure" on its
 //     storybook page (Bonecrusher Giant // Stomp).
 //   • Prepare — a creature that "enters prepared", and the instant or
@@ -47,10 +56,13 @@
 // loyalty or defense on any second part, a power / toughness on a flip side
 // only. The card is ONE painting (one credit): split and aftermath show it
 // in BOTH halves' windows (owner 2026-10-28, secondHalfSharesPicture); an
-// adventure's or Prepare's page and a flip side have no window of their own.
+// adventure's or Prepare's page, a flip side and a Room's right door have
+// no window of their own (the Room's one picture spans both doors).
 //
-// THE COLOURS. Split, aftermath and flip: the WHOLE card's colour covers
-// both parts (owner decision M2 — Fire // Ice is red and blue). The PAGE
+// THE COLOURS. Split, aftermath, Room and flip: the WHOLE card's colour
+// covers both parts (owner decision M2 — Fire // Ice is red and blue), each
+// half / door in its own colour where both are verified (4.26's part
+// colour, as the Room import lands it), else the look off. The PAGE
 // kinds — adventure, Prepare, Omen (LAYOUT_PAGE_KINDS) — as their imports
 // keep them (owner 2026-12-06, #878's Q1): the card is its CREATURE's
 // colour, and the spell on its page is printed in its own, its mana cost's
@@ -95,6 +107,8 @@ import {
 import { prototypeColorsOfText } from "@/lib/creator/prototype-rows";
 import { FUSE_SHAPE_RULES, autofixFuseHalves, fuseTextMiss, lintFuseDesign, normalizeFuseHalves } from "@/lib/ai/fuse-design";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
+import { ROOM_REMINDER_TEXT, roomDoorText } from "@/lib/cards/room";
+import { roomDoorTypeOf, roomReminderProblem, withoutRoomReminder } from "@/lib/ai/room-design";
 import { fuseBarText, isFuseLine } from "@/lib/cards/fuse";
 import { FRAME_TEMPLATE_LABELS, TEMPLATE_SKIN_VARIANTS, type CardType, type ColorIdentity, type FrameTemplate } from "@/types/card";
 
@@ -105,8 +119,8 @@ import { FRAME_TEMPLATE_LABELS, TEMPLATE_SKIN_VARIANTS, type CardType, type Colo
 /** The layout kinds the AI dialog can make, in the creator's chip order.
  *  (The double-faced kinds — and the double-faced saga front — are PR 3;
  *  the leveler, TODO 4.5e PR 2; the Omen and the prototype, their frames'
- *  AI PR — TODO 4.27 / 4.7.) */
-export const AI_LAYOUT_KINDS = ["saga", "adventure", "prepare", "omen", "leveler", "prototype", "split", "aftermath", "flip"] as const;
+ *  AI PR — TODO 4.27 / 4.7; the Room, Room PR 2c.) */
+export const AI_LAYOUT_KINDS = ["saga", "adventure", "prepare", "omen", "leveler", "prototype", "split", "aftermath", "room", "flip"] as const;
 export type AiLayoutKind = (typeof AI_LAYOUT_KINDS)[number];
 
 export function isAiLayoutKind(value: unknown): value is AiLayoutKind {
@@ -124,6 +138,11 @@ export const LAYOUT_TEMPLATE: Readonly<Record<AiLayoutKind, FrameTemplate>> = {
   prototype: "prototype",
   split: "split",
   aftermath: "aftermath",
+  // The Room (Room PR 2c): the bordered frame only — its borderless dress
+  // (m15borderlessroom) is a PICK, never a landing: a fill KEEPS a card
+  // already on it where it fits there (layoutSkinOf), and it is no taught
+  // skin (AI_LAYOUT_SKINS).
+  room: "room",
   flip: "flip",
 };
 
@@ -165,17 +184,20 @@ export const LAYOUT_FRONT_TYPES: Readonly<Record<AiLayoutKind, readonly CardType
   prototype: ["creature"],
   split: ["instant", "sorcery"],
   aftermath: ["instant", "sorcery"],
+  room: ["enchantment"],
   flip: ["creature"],
 };
 
 /** The card types the SECOND part may be; none for a saga, a leveler or a
- *  prototype. */
+ *  prototype. (A Room's right door is the left door's type — derived, never
+ *  designed: normalizeLayoutDesign.) */
 export const LAYOUT_SECOND_TYPES: Readonly<Partial<Record<AiLayoutKind, readonly CardType[]>>> = {
   adventure: ["instant", "sorcery"],
   prepare: ["instant", "sorcery"],
   omen: ["instant", "sorcery"],
   split: ["instant", "sorcery"],
   aftermath: ["instant", "sorcery"],
+  room: ["enchantment"],
   flip: ["creature"],
 };
 
@@ -278,8 +300,34 @@ export const secondPartDesignSchema = z
   })
   .strict();
 
+/** A Room's right door as the model writes it (Room PR 2c): its own name,
+ *  mana cost and rules text — nothing else. Its type line is the left
+ *  door's (the frame prints one for both), filled in by normalizeLayoutDesign
+ *  as the creator's save derives it (sharedTypeLineOf); a door draws no
+ *  power / toughness. Every other kind's second part is
+ *  secondPartDesignSchema, unchanged. */
+export const roomDoorDesignSchema = z
+  .object({
+    title: clamped(80).describe("The right door's own original name."),
+    cost: z.string().max(40).describe("The right door's own curly-brace mana cost."),
+    rules_text: clamped(600).describe("The right door's own templated rules text — never the unlock reminder (the frame prints it once)."),
+  })
+  .strict();
+
+/** The second part's schema the kind's design asks for: a Room's door
+ *  (roomDoorDesignSchema), else secondPartDesignSchema. */
+export function secondPartSchemaFor(kind: AiLayoutKind): typeof secondPartDesignSchema | typeof roomDoorDesignSchema {
+  return kind === "room" ? roomDoorDesignSchema : secondPartDesignSchema;
+}
+
 export type SagaDesign = z.infer<typeof sagaDesignSchema>;
-export type SecondPartDesign = z.infer<typeof secondPartDesignSchema>;
+/** A Room's right door as the model writes it (roomDoorDesignSchema). */
+export type RoomDoorDesign = z.infer<typeof roomDoorDesignSchema>;
+/** A second part as the layout code reads it — a Room's door with the type
+ *  normalizeLayoutDesign gives it (the left door's "enchantment"). */
+export type SecondPartDesign = Omit<z.infer<typeof secondPartDesignSchema>, "card_type"> & {
+  card_type: z.infer<typeof secondPartDesignSchema>["card_type"] | "enchantment";
+};
 
 /** The extra field a layout's design schema carries. */
 /** The design field a layout kind writes beside the one-faced card: a
@@ -480,6 +528,15 @@ export function layoutShapeRules(kind: AiLayoutKind): string {
         SECOND_PART_FIELDS,
         `The second part is an "instant" or "sorcery" with its own mana cost and no power / toughness (null); its rules_text begins with the line "${AFTERMATH_LINE}". Each half: under about 150 characters.`,
       ].join(" ");
+    case "room":
+      return [
+        'It is a ROOM card (as Duskmourn prints them): ONE enchantment with two doors side by side under one picture, its type line "Enchantment — Room" printed once for both; a player casts either door, and the other can be unlocked later.',
+        'The first part is the LEFT door — the card\'s own fields: card_type "enchantment", subtypes ["Room"], supertype null, no power or toughness (null).',
+        "Write `second_part` — the RIGHT door — with: title (its OWN original name, never the left door's), cost and rules_text; it has no type line of its own (the left door's prints for both).",
+        'Each door has its own mana cost, never empty, and one or two short abilities under about 150 characters — often one that triggers "When you unlock this door, …"; the right door is usually the costlier, stronger one.',
+        `Never write the unlock reminder "${ROOM_REMINDER_TEXT}" in either door's rules_text: the frame prints it once, in its band.`,
+        "The two doors are a matched pair: two rooms of one place.",
+      ].join(" ");
     case "adventure":
       return [
         "It is an ADVENTURE card: a creature, and the adventure spell on its storybook page (\"Bonecrusher Giant // Stomp\").",
@@ -601,6 +658,10 @@ export function normalizeLayoutDesign<T extends LayoutDesignCard>(card: T, kind:
   // A fuse card (TODO 4.7's fuse): each half's Fuse line in print's words,
   // its own last line — none added (the lint names a missing one).
   if (kind === "split" && options.fuse) return normalizeFuseHalves(card);
+  // A Room (Room PR 2c): each door without the line that IS the unlock
+  // reminder (the import's rule, roomDoorText — the frame prints it once),
+  // and the right door the left door's type, as the save derives it.
+  if (kind === "room") return normalizeRoomDesign(card);
   if (kind === "prototype") {
     const rules_text = repairPrototypeText(card.rules_text);
     return rules_text === card.rules_text ? card : { ...card, rules_text };
@@ -618,6 +679,26 @@ export function normalizeLayoutDesign<T extends LayoutDesignCard>(card: T, kind:
   const intro = rows.intro?.trim() || (last > 0 ? sagaReminder(last) : null);
   const saga = { intro, chapters };
   return { ...card, saga, rules_text: serializeSaga(intro, chapters) };
+}
+
+/** A Room's design normalized (normalizeLayoutDesign): the reminder's own
+ *  line out of each door, the right door typed as the left. A door the
+ *  model wrote is its name, cost and rules text alone (roomDoorDesignSchema);
+ *  the fields it lacks are given here. */
+function normalizeRoomDesign<T extends LayoutDesignCard>(card: T): T {
+  const rules_text = roomDoorText(card.rules_text) ?? card.rules_text;
+  const door = card.second_part;
+  if (!door) return rules_text === card.rules_text ? card : { ...card, rules_text };
+  return {
+    ...card,
+    rules_text,
+    second_part: {
+      title: door.title,
+      cost: door.cost,
+      rules_text: roomDoorText(door.rules_text) ?? door.rules_text,
+      ...roomDoorTypeOf(card),
+    },
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -697,12 +778,16 @@ export function pageKindColourProblem(card: LayoutDesignCard, kind: AiLayoutKind
  * `symbolMeanings`: the maker's own symbols (new pips PR 6), which the
  * first part may name. `fuse`: a split design for the FUSE frame (TODO
  * 4.7's fuse) — each half's Fuse line, its effect and both halves' types
- * too (lintFuseDesign).
+ * too (lintFuseDesign). A Room (Room PR 2c): "Enchantment — Room", no
+ * stats — and, where `roomPrint` is not false, print's shape the save does
+ * not gate: the left door's own mana cost, and the unlock reminder in
+ * neither door (the plan's fit sets it false and judges the reminder in the
+ * doors the AI wrote alone: layoutFitOf).
  */
 export function lintLayoutDesign(
   card: LayoutDesignCard,
   kind: AiLayoutKind,
-  options: { symbolMeanings?: SymbolMeanings | null; creatureColour?: boolean; fuse?: boolean } = {},
+  options: { symbolMeanings?: SymbolMeanings | null; creatureColour?: boolean; fuse?: boolean; roomPrint?: boolean } = {},
 ): { errors: LintIssue[]; warnings: LintIssue[] } {
   const errors: LintIssue[] = [];
   const warnings: LintIssue[] = [];
@@ -741,6 +826,22 @@ export function lintLayoutDesign(
     }
     for (const message of prototypeDesignWarnings(card)) warnings.push(issue(/mana cost is generic/.test(message) ? "cost" : "balance", message));
     return { errors, warnings };
+  }
+  // A Room (Room PR 2c): "Enchantment — Room", printed once for both doors;
+  // the frame draws no power / toughness.
+  const roomPrint = kind === "room" && options.roomPrint !== false;
+  if (kind === "room") {
+    if (!(card.subtypes ?? []).some((subtype) => subtype.trim().toLowerCase() === "room")) {
+      errors.push(issue("supertype", 'A Room\'s subtypes include "Room" — it prints "Enchantment — Room".'));
+    }
+    if (supertypeHasWord(card.supertype, "Creature") || card.power != null || card.toughness != null) {
+      errors.push(issue("power", "The Room frame draws no power / toughness: no Creature word, no stats."));
+    }
+    if (roomPrint) {
+      if (isNoCost(card.cost)) errors.push(issue("cost", "Each door has its own mana cost: the left door's is the card's cost."));
+      const reminder = roomReminderProblem(card.rules_text);
+      if (reminder) errors.push(issue("rules_text", reminder.replace("a door's", "the left door's")));
+    }
   }
   const second = card.second_part;
   if (!second) {
@@ -791,6 +892,11 @@ export function lintLayoutDesign(
   }
   if (kind === "aftermath" && !/^aftermath\b/i.test(second.rules_text.trim())) {
     errors.push(issue("rules_text", `The aftermath half's rules begin with "${AFTERMATH_LINE}".`));
+  }
+  // …and a Room's right door: never the unlock reminder (Room PR 2c).
+  if (roomPrint) {
+    const reminder = roomReminderProblem(second.rules_text);
+    if (reminder) errors.push(issue("rules_text", reminder.replace("a door's", "the right door's")));
   }
   // A page kind (owner 2026-12-06, #878's Q1): the card is its creature's
   // colour, the spell's page its own — never M2's whole card.
@@ -858,6 +964,14 @@ export function autofixLayoutFront<T extends LayoutDesignCard>(card: T, kind: Ai
       if (supertypeHasWord(fixed.supertype, word)) fixed.supertype = withoutSupertypeWord(fixed.supertype, word) || null;
     }
   }
+  // A Room (Room PR 2c): "Enchantment — Room" — its Room subtype, no
+  // Creature word (the frame draws no P/T) and no "Enchantment" of its own.
+  if (kind === "room") {
+    if (!fixed.subtypes.some((subtype) => subtype.trim().toLowerCase() === "room")) fixed.subtypes = ["Room", ...fixed.subtypes];
+    for (const word of ["Creature", "Enchantment"]) {
+      if (supertypeHasWord(fixed.supertype, word)) fixed.supertype = withoutSupertypeWord(fixed.supertype, word) || null;
+    }
+  }
   return fixed;
 }
 
@@ -895,6 +1009,13 @@ export function autofixLayoutParts<T extends LayoutDesignCard>(
     const rules_text = repairPrototypeText(fixed.rules_text);
     return { ...fixed, rules_text, color_identity: prototypeFillColors(rules_text, fixed.color_identity) };
   }
+  // A Room (Room PR 2c): no stats, and the left door without the unlock
+  // reminder (the frame prints it once).
+  if (kind === "room") {
+    fixed.power = null;
+    fixed.toughness = null;
+    fixed.rules_text = withoutRoomReminder(fixed.rules_text);
+  }
   const second = fixed.second_part;
   if (!second) return fixed;
   const part = { ...second, subtypes: [...second.subtypes] };
@@ -921,6 +1042,12 @@ export function autofixLayoutParts<T extends LayoutDesignCard>(
   if (kind === "omen") {
     part.subtypes = ["Omen", ...part.subtypes.filter((subtype) => !["omen", "adventure"].includes(subtype.trim().toLowerCase()))];
     part.rules_text = withOmenReminder(part.rules_text);
+  }
+  // A Room's right door (Room PR 2c): the left door's type as repaired, and
+  // never the unlock reminder.
+  if (kind === "room") {
+    Object.assign(part, roomDoorTypeOf(fixed));
+    part.rules_text = withoutRoomReminder(part.rules_text);
   }
   fixed.second_part = part;
   // A page kind's card is its CREATURE's colour (owner 2026-12-06, #878's
@@ -963,9 +1090,10 @@ export type LayoutFace = {
   /** The card's colour is the MAKER's (a fill with Colors unticked). */
   color_kept?: boolean;
   /** Each half's rules text is the MAKER's (a fill with Rules text unticked
-   *  on a card that holds one): read on the fuse dress alone (TODO 4.7's
-   *  fuse) — a kept half is the maker's, as the creator takes it; a half
-   *  the AI wrote must end with its Fuse line (fuseTextMiss). */
+   *  on a card that holds one): read on the fuse dress (TODO 4.7's fuse) —
+   *  a kept half is the maker's, as the creator takes it; a half the AI
+   *  wrote must end with its Fuse line (fuseTextMiss) — and on a Room (Room
+   *  PR 2c): a door the AI wrote never holds the unlock reminder. */
   rules_kept?: boolean;
   second_part_rules_kept?: boolean;
 };
@@ -1053,9 +1181,22 @@ export function layoutFitOf(
       second_part: face.second_part ?? null,
     },
     kind,
-    { creatureColour: false },
+    // (A Room's print shape beyond the save's gates — the left door's cost,
+    // the reminder — is the design's lint's; the doors the AI wrote are
+    // judged for the reminder below, the maker's own never: Room PR 2c.)
+    kind === "room" ? { creatureColour: false, roomPrint: false } : { creatureColour: false },
   );
   if (lint.errors.length > 0) return no(lint.errors.map((e) => e.message).join(" "));
+  if (kind === "room") {
+    const doors: [string | null | undefined, boolean | undefined, string][] = [
+      [face.rules_text, face.rules_kept, "the left door's"],
+      [face.second_part?.rules_text, face.second_part_rules_kept, "the right door's"],
+    ];
+    for (const [text, kept, which] of doors) {
+      const reminder = kept ? null : roomReminderProblem(text);
+      if (reminder) return no(reminder.replace("a door's", which));
+    }
+  }
   const kindError = frameKindGateError(
     template,
     cardFieldsFace({ card_type: face.card_type, supertype: face.supertype, subtypes: face.subtypes, title: face.title, rules_text: face.rules_text }),

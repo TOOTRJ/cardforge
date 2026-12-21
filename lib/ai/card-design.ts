@@ -28,6 +28,7 @@ import { PROTOTYPE_JUDGE_RULE } from "@/lib/ai/prototype-design";
 import { CLASS_CASE_JUDGE_RULE, lintClassCaseDesign, repairClassCaseText, type ClassCaseSections } from "@/lib/ai/class-case-design";
 import { MUTATE_JUDGE_RULE, lintMutateDesign, repairMutateText } from "@/lib/ai/mutate-design";
 import { FUSE_JUDGE_RULE } from "@/lib/ai/fuse-design";
+import { ROOM_JUDGE_RULE, roomDesignForJudge } from "@/lib/ai/room-design";
 import { repairStructuredText, structuredCall } from "@/lib/ai/structured-output";
 import { varietyPromptLines, type DesignVariety } from "@/lib/ai/design-variety";
 import { designSymbolMeanings, ownSymbolPromptLines, withoutUnknownSymbols, type DesignOwnSymbol } from "@/lib/ai/own-symbols";
@@ -39,7 +40,7 @@ import {
   lintLayoutDesign,
   normalizeLayoutDesign,
   sagaDesignSchema,
-  secondPartDesignSchema,
+  secondPartSchemaFor,
   type AiLayoutKind,
   type LayoutDesignFields,
 } from "@/lib/ai/layout-design";
@@ -193,7 +194,9 @@ export function designedCardsSchema(allowEmblem: boolean, layout?: DesignLayout 
     : layoutDesignPart(layout) === "saga"
       ? base.extend({ saga: sagaDesignSchema.nullable() })
       : layoutDesignPart(layout) === "second_part"
-        ? base.extend({ second_part: secondPartDesignSchema.nullable() })
+        ? // (A Room's right door: its name, cost and rules text alone —
+          // its type is the left door's, Room PR 2c.)
+          base.extend({ second_part: secondPartSchemaFor(layout).nullable() })
         : // A leveler (TODO 4.5e, PR 2): its levels are its rules text —
           // and a prototype (TODO 4.7): its Prototype line is.
           base;
@@ -513,7 +516,9 @@ async function judgeRepair(
     flawed
       .map(({ card, issues }, index) =>
         [
-          `Card ${index + 1}: ${JSON.stringify(card)}`,
+          // (A Room's right door as the model wrote it — the schema the
+          // judge answers in: Room PR 2c.)
+          `Card ${index + 1}: ${JSON.stringify(layout === "room" ? roomDesignForJudge(card) : card)}`,
           `Findings: ${issues.map((issue) => `[${issue.field}] ${issue.message}`).join(" | ")}`,
         ].join("\n"),
       )
@@ -532,7 +537,7 @@ async function judgeRepair(
           ...textModelOptions(judgeModel(), 0.2),
           schema: designedCardsSchema(allowEmblem, layout),
           system: layout
-            ? `${JUDGE_SYSTEM} ${isAiDfcKind(layout) ? DFC_JUDGE_RULE : layout === "leveler" ? LEVELER_JUDGE_RULE : layout === "prototype" ? PROTOTYPE_JUDGE_RULE : LAYOUT_JUDGE_RULE}${frameGrammar?.fuse ? ` ${FUSE_JUDGE_RULE}` : ""}`
+            ? `${JUDGE_SYSTEM} ${isAiDfcKind(layout) ? DFC_JUDGE_RULE : layout === "leveler" ? LEVELER_JUDGE_RULE : layout === "prototype" ? PROTOTYPE_JUDGE_RULE : layout === "room" ? ROOM_JUDGE_RULE : LAYOUT_JUDGE_RULE}${frameGrammar?.fuse ? ` ${FUSE_JUDGE_RULE}` : ""}`
             : frameRules
               ? `${JUDGE_SYSTEM} ${frameRules}`
               : JUDGE_SYSTEM,
