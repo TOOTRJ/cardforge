@@ -66,6 +66,9 @@ const PW = "img/frames/planeswalker/regular";
 /** CC's 'Tall' planeswalker pack (TODO 4.7's tall walker): m15pwtall. */
 const PW_TALL = "img/frames/planeswalker/tall";
 const PW_TALL_PACK = "packPlaneswalkerTall.js 'Tall' (groupPlaneswalker.js:5)";
+/** CC's 'Extended Art' planeswalker pack (TODO 4.5b b2): extendedartpw. */
+const PW_EXTENDED = "img/frames/planeswalker/boxTopper";
+const PW_EXTENDED_PACK = "packPlaneswalkerBoxTopper.js 'Extended Art' (groupPlaneswalker.js:4)";
 const TOKEN = "img/frames/token/m15/textless";
 /** CC 'Regular (Bordered M15)' — the 2014–19 arch token with a text box
  *  (packTokenRegularM15.js; TODO 4.49 (b)). */
@@ -996,6 +999,37 @@ export function sealUbExtendedSeams(buf, width, height) {
   }
   return `${sealed} seam px outside rows ${UB_EXTENDED_SEAM_ROWS.from}–${UB_EXTENDED_SEAM_ROWS.to - 1} made opaque (α ${sealed ? minAlpha : "–"} … 254 → 255, colour kept)`;
 }
+/**
+ * The extended-art planeswalker pack's SEAMS, sealed (TODO 4.5b b2): the
+ * pack's shield is drawn a hair off its frame, so every file holds a
+ * hairline at α 209–252 down the shield's right outline (x 1407–1410, rows
+ * 1840–1932) — where the regular pack's masters are opaque. Inside the art
+ * slot's rows the art shows through it (barely: ~12 %); below them it lets
+ * the card root's #101015 through as a hairline no print shows, past the
+ * slot (the art-window check, 7.6). So outside the slot's rows
+ * (EXTENDEDARTPW's artSlot, CC's artBounds: 3.62 → 91.62 %H, rows 76–1924
+ * at HD) every pixel is made opaque, its colour kept — as the Universes
+ * Beyond extended pack's (sealUbExtendedSeams); the corners are cut after.
+ */
+export const EXTENDED_PW_SEAM_ROWS = Object.freeze({ from: 76, to: 1925 });
+export function sealExtendedPwSeams(buf, width, height) {
+  if (buf.length !== width * height * 4) throw new Error(`sealExtendedPwSeams: the image is not ${width}x${height} RGBA`);
+  let sealed = 0;
+  let minAlpha = 255;
+  for (let y = 0; y < height; y += 1) {
+    if (y >= EXTENDED_PW_SEAM_ROWS.from && y < EXTENDED_PW_SEAM_ROWS.to) continue;
+    for (let x = 0; x < width; x += 1) {
+      const o = (y * width + x) * 4 + 3;
+      if (buf[o] === 255) continue;
+      minAlpha = Math.min(minAlpha, buf[o]);
+      buf[o] = 255;
+      sealed += 1;
+    }
+  }
+  return `${sealed} seam px outside rows ${EXTENDED_PW_SEAM_ROWS.from}–${EXTENDED_PW_SEAM_ROWS.to - 1} made opaque (α ${sealed ? minAlpha : "–"} … 254 → 255, colour kept)`;
+}
+const EXTENDED_PW_SEAM_NOTE =
+  "the pack's seams sealed (sealExtendedPwSeams): its shield is drawn a hair off the frame, a hairline at α 209–252 down the shield's right outline (x 1407–1410, rows 1840–1932) on every file, where the regular pack is opaque — made opaque outside the art slot's rows 76–1924 (CC's artBounds), its colour kept, so no #101015 hairline shows past the slot (7.6); inside the slot's rows it is left as drawn (the art ~12 % through one pixel's width)";
 const UB_EXTENDED_SEAM_NOTE =
   "the pack's seams sealed (sealUbExtendedSeams): ~790 hairline pixels at α 98–254 where its layers don't quite meet — the title bar's caps and the text box's side rims, the same pixels on every file — made opaque outside the art slot's rows 176–1318, their colour kept, so no #101015 hairline shows (no print has one) and the caps' seam no longer runs into the window's shade above the art slot (7.6); the window and the type bar's shade as drawn";
 const UB_EXTENDED_TONE_NOTE =
@@ -10294,6 +10328,26 @@ export const CC_TEMPLATES = {
       "the loyalty shield is the master's own pixels cut out through CC's maskLoyalty.png (loyalty/<colour>.png), drawn above the ability stripes, as on m15pw",
     ],
   },
+  // TODO 4.5b b2's extended-art planeswalker: Card Conjurer's 'Extended
+  // Art' planeswalker pack (BoxTopper) — m15pw's drawing with the art run
+  // to the side edges and the title and type bars see-through over it.
+  // Owner 2026-09-29: follow the pack and the prints (PUMA #U2 Karn, #U10
+  // Liliana) — the colourless key is the pack's 'Colorless Frame' (l.png).
+  extendedartpw: {
+    colors: perColor((k) => [layer(`${PW_EXTENDED}/${k === "c" ? "l" : k}.png`)]),
+    // As on m15pw: CC draws the ability stripes before the frame, so each
+    // master's shield is cut out and drawn again above them.
+    shield: { mask: "img/frames/planeswalker/maskLoyalty.png", box: SHIELD_BOX },
+    masterPass: (master, width, height) => sealExtendedPwSeams(master, width, height),
+    pack: PW_EXTENDED_PACK,
+    transforms: "native 1500x2100, pixels copied 1:1 (no resample), the seams sealed outside the art slot's rows, corners rounded to the importer radius; the loyalty shield cut out through maskLoyalty.png",
+    notes: [
+      "the extended-art planeswalker (PUMA #U2 Karn Liberated and #U10 Liliana of the Veil, the only two extended-art walker printings Scryfall lists, 2026-12-20): the pack's frames whole — m15pw's geometry (against the 'Regular' pack's masters: the bottom bar from row 1996 identical, the shield's box within 8 levels on 99.25 % of its pixels, the box's foot from row 1841 on 99.58 %) with the art window open to the side edges between the title bar's border (row 222) and the type bar (row 1175), and the title bar (rows 77–191) and the type bar (rows 1175–1314) see-through over the art",
+      "colourless planeswalker = the pack's 'Colorless Frame' (l.png; owner 2026-09-29: Karn Liberated is colourless, not an artifact): an OPAQUE rim, so no art runs under the frame for c. The pack's 'Artifact Frame' (a.png: a see-through silver rim, α 197) is not imported",
+      "the loyalty shield is the master's own pixels cut out through CC's maskLoyalty.png (loyalty/<colour>.png), drawn above the ability stripes, as on m15pw",
+      EXTENDED_PW_SEAM_NOTE,
+    ],
+  },
   m15token: {
     colors: {
       ...perColor((k) => [layer(`${TOKEN}/${k}.png`)], WUBRGM),
@@ -14319,6 +14373,27 @@ export const HOLO_STAMP_NOTCHES = {
       "the oval (45.54/91.39/8.94×3.2 %, 7 px higher than M15's) cut to transparent plus 2 px like m15pwholostamp's: CC's piece holds a capture of WotC's hologram there, which is never published; our own oval bitmap (lib/cards/holo-stamp-art.ts) covers the cut",
     ],
   },
+  // The extended-art planeswalker's notch (TODO 4.5b b2): m15pwholostamp's
+  // recipe over the extended masters' bars — PUMA #U2 and #U10 print the
+  // walker's oval in its notch.
+  extendedartpwholostamp: {
+    pack: "Planeswalker 'Holo Stamps' (packPlaneswalkerHoloStamps.js)",
+    shape: {
+      src: "img/frames/planeswalker/holo/u.png",
+      size: { width: 182, height: 107 },
+      bounds: { leftPct: 43.94, topPct: 90.15, widthPct: 12.14, heightPct: 5.1 },
+      arc: [0, 117, 190],
+    },
+    keys: ["w", "u", "b", "r", "g", "m", "c"],
+    barOf: { w: "extendedartpw/w", u: "extendedartpw/u", b: "extendedartpw/b", r: "extendedartpw/r", g: "extendedartpw/g", m: "extendedartpw/m", c: "extendedartpw/c" },
+    barSample: M15PW_BAR_SAMPLE,
+    oval: { leftPct: 45.54, topPct: 91.72 - (7 / 2100) * 100, widthPct: 8.94, heightPct: 3.2 },
+    cutMarginPx: 2,
+    notes: [
+      "the extended-art planeswalker's notch (TODO 4.5b b2): m15pwholostamp's arch, bounds, oval and cut over the extended masters' bars (x 750, rows 1932–1935) — PUMA #U2 and #U10 print the oval stamp in the walker's notch",
+      "the oval (45.54/91.39/8.94×3.2 %, 7 px higher than M15's) cut to transparent plus 2 px like m15pwholostamp's: CC's piece holds a capture of WotC's hologram there, which is never published; our own oval bitmap (lib/cards/holo-stamp-art.ts) covers the cut",
+    ],
+  },
 };
 
 /** The flat bar colour of a master (8-bit RGBA, W × H) at the sample: the
@@ -14577,6 +14652,7 @@ export const NOTCH_FOOT = Object.freeze({
   extendedartubholostamp: Object.freeze({ y: 1944 - UB_EXTENDED_NOTCH_BOX.y, runs: Object.freeze([Object.freeze([20, 42]), Object.freeze([183, 204])]) }),
   m15pwholostamp: Object.freeze({ y: 36, runs: Object.freeze([Object.freeze([2, 12]), Object.freeze([170, 181])]) }),
   m15pwtallholostamp: Object.freeze({ y: 36, runs: Object.freeze([Object.freeze([2, 12]), Object.freeze([170, 181])]) }),
+  extendedartpwholostamp: Object.freeze({ y: 36, runs: Object.freeze([Object.freeze([2, 12]), Object.freeze([170, 181])]) }),
 });
 
 /** Every Card Conjurer file a notch folder reads. */

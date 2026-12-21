@@ -492,6 +492,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "mh2sketchpw",
   // TODO 4.7's tall walker (the bordered walker's tall box).
   "m15pwtall",
+  // TODO 4.5b b2's extended-art walker.
+  "extendedartpw",
   // TODO 4.37's borderless light box.
   "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
@@ -624,6 +626,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "mh2sketchpw",
   // TODO 4.7's tall walker (the bordered walker's tall box).
   "m15pwtall",
+  // TODO 4.5b b2's extended-art walker.
+  "extendedartpw",
   // TODO 4.37's borderless light box.
   "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
@@ -1087,6 +1091,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "mh2sketchpw",
       // …and TODO 4.7's tall walker: the same, no bump.
       "m15pwtall",
+      // …and TODO 4.5b b2's extended-art walker: the same, no bump.
+      "extendedartpw",
       // …and TODO 4.37's borderless light box: the same, no bump.
       "m15borderlesslight",
       // …and TODO 4.37's borderless textless frame: the same, no bump.
@@ -2983,9 +2989,10 @@ describe("v52 — a name's room before a detached cost of Phyrexian symbols (TOD
         // OTJ Breaking News masthead, TODO 4.11 wave 2: costRectSharesTitleRows.)
         // (The MH2 sketch walker, a 4.67 follow-up, was BORN with the
         // walker's box — a new template, no bump.)
-        // (…and the walker double-faced bodies, TODO 5.13b / 5.13c, and the
-        // tall walker, TODO 4.7's: born with it too.)
-        return Boolean(p.costRect) && !p.hideCost && costRectSharesTitleRows(p) && t !== "mh2sketchpw" && !WALKER_DFC_BODIES.includes(t) && t !== "m15pwtall";
+        // (…and the walker double-faced bodies, TODO 5.13b / 5.13c, the
+        // tall walker, TODO 4.7's, and the extended-art walker, TODO 4.5b
+        // b2: born with it too.)
+        return Boolean(p.costRect) && !p.hideCost && costRectSharesTitleRows(p) && t !== "mh2sketchpw" && !WALKER_DFC_BODIES.includes(t) && t !== "m15pwtall" && t !== "extendedartpw";
       }).sort(),
     ).toEqual([...DETACHED].sort());
     // No second face draws its cost in a detached box: the front's cost alone is read.
@@ -3461,9 +3468,10 @@ describe("v60 — the planeswalker's cost row and name on its prints", () => {
         const p = getFrameProfile(t);
         // (The MH2 sketch walker, a 4.67 follow-up, was BORN on the
         // walker's rows — a new template, no bump.)
-        // (…and the walker double-faced bodies, TODO 5.13b / 5.13c, and the
-        // tall walker, TODO 4.7's: born on them too.)
-        return p.costDy === pw.costDy && p.title.dy === pw.title.dy && t !== "mh2sketchpw" && !WALKER_DFC_BODIES.includes(t) && t !== "m15pwtall";
+        // (…and the walker double-faced bodies, TODO 5.13b / 5.13c, the
+        // tall walker, TODO 4.7's, and the extended-art walker, TODO 4.5b
+        // b2: born on them too.)
+        return p.costDy === pw.costDy && p.title.dy === pw.title.dy && t !== "mh2sketchpw" && !WALKER_DFC_BODIES.includes(t) && t !== "m15pwtall" && t !== "extendedartpw";
       }),
     ).toEqual(WALKERS);
   });
@@ -3549,7 +3557,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["mh2sketchpw", "m15pwtall", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "classnyx", "casenyx", "prototype", "m15ubvehicle", ...WALKER_DFC_BODIES];
+    const later = ["mh2sketchpw", "m15pwtall", "extendedartpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "classnyx", "casenyx", "prototype", "m15ubvehicle", ...WALKER_DFC_BODIES];
     // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: a new
     // template BORN on the saga's row — no bump.)
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on
@@ -3576,9 +3584,10 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
       }
       // The family: 5 px down and 2 px right; the walkers: #597's place, 4 px right.
       // (…and the MH2 sketch walker, a 4.67 follow-up, born on the walkers' —
-      // and the walker double-faced bodies, TODO 5.13b / 5.13c.)
+      // and the walker double-faced bodies, TODO 5.13b / 5.13c, the tall
+      // walker and the extended-art walker, TODO 4.5b b2.)
       expect([p.costSizePct, p.costDy, p.costDx], t).toEqual(
-        WALKERS.includes(t) || t === "mh2sketchpw" || WALKER_DFC_BODIES.includes(t) || t === "m15pwtall" ? [70 / 1500, 2 / 1500, 4 / 1500] : [70 / 1500, -6.6 / 1500, 2 / 1500],
+        WALKERS.includes(t) || t === "mh2sketchpw" || WALKER_DFC_BODIES.includes(t) || t === "m15pwtall" || t === "extendedartpw" ? [70 / 1500, 2 / 1500, 4 / 1500] : [70 / 1500, -6.6 / 1500, 2 / 1500],
       );
     }
     // The portrait layouts and the MSE-framed showcases keep their rows
@@ -4202,8 +4211,9 @@ describe("v74 — rendering corrections, round 1 (TODO 3.5 / 3.16 / 3.19 / 3.22 
     // re-bake: the frozen list never names it.)
     // (…and the Omen frame, TODO 4.27: its page's ADV_SHADOW, no stored card.)
     // (…and the walker double-faced bodies, TODO 5.13b / 5.13c: M15PW's
-    // shadows, no stored card — and the tall walker, TODO 4.7's: the same.)
-    const BORN_AFTER_V74 = ["extendedartprepare", "omen", ...WALKER_DFC_BODIES, "m15pwtall"];
+    // shadows, no stored card — and the tall walker, TODO 4.7's, and the
+    // extended-art walker, TODO 4.5b b2: the same.)
+    const BORN_AFTER_V74 = ["extendedartprepare", "omen", ...WALKER_DFC_BODIES, "m15pwtall", "extendedartpw"];
     const declared = FRAME_TEMPLATE_VALUES.filter((t) => JSON.stringify(getFrameProfile(t)).includes("cqw") && !BORN_AFTER_V74.includes(t));
     expect([...V74_SHADOW_TEMPLATES].sort()).toEqual([...declared].sort());
   });

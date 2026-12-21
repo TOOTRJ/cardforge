@@ -144,6 +144,19 @@ const EXTENDED_ART_EDGES: EdgeContract = {
   left: { kind: "art", except: [[0, 11.3], [59.2, 100]] },
 };
 
+/** CC's 'Extended Art' planeswalker pack (TODO 4.5b b2; measured on all
+ *  seven masters at 1500 × 2100, the 2 % band): the black border top and
+ *  bottom; at the side edges the frame is opaque down to row 168 (the title
+ *  bar's border) and from row 1296 (the type bar's foot, the box's rim and
+ *  the bottom bar), its soft shade over the art between, and the art alone
+ *  shows from row 235 to 1228 — 11.19 → 58.48 % H. */
+const EXTENDED_PW_EDGES: EdgeContract = {
+  top: BORDER,
+  right: { kind: "art", except: [[0, 11.3], [58.4, 100]] },
+  bottom: BORDER,
+  left: { kind: "art", except: [[0, 11.3], [58.4, 100]] },
+};
+
 /** CC's 'Universes Beyond (Extended art)' pack (TODO 4.25; measured on its
  *  w u b r g m a l and land-tint files at 1500 × 2100): the same art to the
  *  side edges, see-through in the 2 % band from row 229 to row 1196 (10.9 →
@@ -364,6 +377,10 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // …and the Prepare frame's (TODO 4.27b): the pack's top over the Prepare
   // master's lower half, whose border is M15's.
   extendedartprepare: EXTENDED_ART_EDGES,
+  // The extended-art planeswalker (TODO 4.5b b2, CC 'Extended Art'
+  // planeswalker pack, frames bucket): the art to the side edges between
+  // the title bar and the type bar (EXTENDED_PW_EDGES).
+  extendedartpw: EXTENDED_PW_EDGES,
   // The Universes Beyond extended-art frames (TODO 4.25, CC 'Universes Beyond
   // (Extended art)', frames bucket): the art to the side edges, the type
   // bar's shade from 56.95 %H (UB_EXTENDED_ART_EDGES).

@@ -197,6 +197,16 @@ const MEANT_CHANGES: Record<string, (record: unknown) => unknown> = {
     (record as { lastFrame?: unknown }).lastFrame = "m20tokenartifacttext";
     return labelsWaitForTheStep(record);
   },
+  // feat(frames), the extended-art planeswalker (TODO 4.5b b2): a new
+  // walker template at the END of the walker kind's random pool, as the
+  // borderless walker is in it. The pool's first (the plan's frame) is
+  // main's; its LAST — reached only because every combo is ticked here —
+  // moves from m15borderlesspw to it. On a database that hasn't ticked it
+  // (production today) it is never drawn. Nothing else moves.
+  "card plan · planeswalker": (record) => {
+    (record as { lastFrame?: unknown }).lastFrame = "extendedartpw";
+    return labelsWaitForTheStep(record);
+  },
   // feat(ai), the page kinds keep EACH PART's colour (owner 2026-12-06,
   // from #878's Q1): an adventure's and a Prepare card's designer is told
   // the card is its CREATURE's colour and the spell's page its own, in place

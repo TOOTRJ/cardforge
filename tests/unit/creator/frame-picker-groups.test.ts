@@ -428,6 +428,12 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/scryfall/reference-preview-mdfc-walker.test.ts.
   "m15pwmdfcfront",
   "m15pwmdfcback",
+  // …and the extended-art walker (TODO 4.5b b2): a new M15 treatment the
+  // Planeswalker kind alone wears, a Variations pick — pinned in
+  // tests/unit/creator/extended-walker-frame.test.ts and
+  // tests/unit/scryfall/extended-walker-imports.test.ts (the two PUMA box
+  // toppers land there once verified; main's landing until then).
+  "extendedartpw",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"

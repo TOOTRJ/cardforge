@@ -415,8 +415,9 @@ describe("published to the frames bucket", () => {
     // (dnd-sourcebook-importer.test.ts).
     const all = Object.values(provenance).flatMap((p) => p.sourceFiles ?? []);
     // (The tall walker's notch, TODO 4.7's tall walker, reads the walker's
-    // same U piece: it is listed under both folders.)
-    expect(all.filter((f) => /holo/i.test(f) && f !== "img/frames/dndSourcebook/holo.png").sort()).toEqual([M15.shape.src, PW.shape.src, PW.shape.src]);
+    // same U piece: it is listed under both folders — and so does the
+    // extended-art walker's, TODO 4.5b b2.)
+    expect(all.filter((f) => /holo/i.test(f) && f !== "img/frames/dndSourcebook/holo.png").sort()).toEqual([M15.shape.src, PW.shape.src, PW.shape.src, PW.shape.src]);
   });
 
   const published = Object.entries(TINTED_NOTCHES).flatMap(([folder, def]) => def.keys.map((key) => [folder, key, onDisk(`${folder}/${key}.png`)] as const));
