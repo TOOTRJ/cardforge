@@ -53,7 +53,7 @@ vi.mock("@/lib/decks/card-actions", () => ({ linkDeckCardAction: vi.fn() }));
 vi.mock("@/lib/frames/frame-request-actions", () => ({ recordFrameRequestAction: vi.fn(async () => ({ ok: true })) }));
 vi.mock("@/components/creator/scryfall-import-dialog", () => ({ ScryfallImportDialog: () => null, toastImportNotice: () => {} }));
 const EVERY_FIELD = ["card_type", "color_identity", "title", "cost", "rarity", "rules_text", "flavor_text", "stats", "art"];
-const dialog = vi.hoisted(() => ({ kind: "saga", want: null as string[] | null }));
+const dialog = vi.hoisted(() => ({ kind: "saga", want: null as string[] | null, plain: false }));
 vi.mock("@/components/creator/ai-fill-dialog", () => ({
   AiFillDialog: ({ onGenerate }: { onGenerate: (options: Record<string, unknown>) => void }) => (
     <button
@@ -62,8 +62,11 @@ vi.mock("@/components/creator/ai-fill-dialog", () => ({
       onClick={() =>
         onGenerate({
           want: dialog.want ?? EVERY_FIELD,
-          design_kind: dialog.kind,
-          frame: dialog.kind,
+          // `plain`: as the real dialog asks a fill with Card type unticked —
+          // no kind and no frame (ai-fill-dialog.tsx handleGenerate).
+          ...(dialog.plain && !(dialog.want ?? EVERY_FIELD).includes("card_type")
+            ? {}
+            : { design_kind: dialog.kind, frame: dialog.kind }),
         })
       }
     >
@@ -105,6 +108,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   dialog.want = null;
+  dialog.plain = false;
   cleanup();
   vi.unstubAllGlobals();
   for (const fn of [...Object.values(toast), ...Object.values(router), ...Object.values(actions)]) fn.mockReset();
@@ -939,5 +943,176 @@ describe("a Room from the AI dialog", () => {
     const sent = await fillAndSave("room", { ...ROOM_FILL, frame_template: "m15borderlessroom" }, BORDERLESS, onBorderless("room"));
     expect(jobs.posted[1]).toMatchObject({ design_kind: "room", layout_skin: "m15borderlessroom" });
     expect(sent).toMatchObject({ frame_style: expect.objectContaining({ template: "room" }) });
+  });
+});
+
+// TODO 4.27's Room follow-up (e): a PLAIN fill (Card type unticked) of a
+// split, aftermath or Room card's Colour or Cost designs the LEFT part
+// alone. The creator sends the right part as the maker keeps it
+// (`kept_part`: context, and the colour the server keeps in the card's
+// whole colour — lib/ai/two-part-fill.ts) and pours back the whole colour
+// and the left half's own colour, never touching the right part.
+describe("a plain Colour or Cost fill of a two-part card keeps its right part", () => {
+  const VERIFIED_ALL = [...VERIFIED, ...COLOURS.map((k) => frameComboKey("room", k))];
+  const CARDS = {
+    split: {
+      fill: {
+        title: "Emberlash",
+        cost: "{1}{R}",
+        card_type: "instant",
+        supertype: null,
+        subtypes: [],
+        color_identity: ["red", "blue", "multicolor"],
+        rules_text: "Emberlash deals 2 damage to any target.",
+        flavor_text: null,
+        power: null,
+        toughness: null,
+        frame_template: "split",
+        back_face: { card_type: "instant", supertype: null, subtypes: [], title: "Frostbind", cost: "{1}{U}", rules_text: "Tap target permanent. Draw a card.", color_identity: ["blue"] },
+        part_color: true,
+        first_part_color: ["red"],
+      },
+      kept: { kind: "split", title: "Frostbind", cost: "{1}{U}", rules_text: "Tap target permanent. Draw a card.", color_identity: ["blue"], template: "split", part_color: true },
+    },
+    aftermath: {
+      fill: {
+        title: "Cleave",
+        cost: "{2}{R}",
+        card_type: "sorcery",
+        supertype: null,
+        subtypes: [],
+        color_identity: ["red", "green", "multicolor"],
+        rules_text: "Cleave deals 4 damage to target creature.",
+        flavor_text: null,
+        power: null,
+        toughness: null,
+        frame_template: "aftermath",
+        back_face: { card_type: "sorcery", supertype: null, subtypes: [], title: "Regrowth Rite", cost: "{3}{G}", rules_text: "Create two 2/2 green Wolf creature tokens.", color_identity: ["green"] },
+        part_color: true,
+        first_part_color: ["red"],
+      },
+      kept: { kind: "aftermath", title: "Regrowth Rite", cost: "{3}{G}", rules_text: "Create two 2/2 green Wolf creature tokens.", color_identity: ["green"], template: "aftermath", part_color: true },
+    },
+    room: {
+      fill: {
+        title: "Mildewed Study",
+        cost: "{1}{W}",
+        card_type: "enchantment",
+        supertype: null,
+        subtypes: ["Room"],
+        color_identity: ["white", "blue", "multicolor"],
+        rules_text: "When you unlock this door, create a 1/1 white Spirit creature token with flying.",
+        flavor_text: null,
+        power: null,
+        toughness: null,
+        frame_template: "room",
+        back_face: { card_type: "enchantment", supertype: null, subtypes: ["Room"], title: "Hall of Portraits", cost: "{3}{U}", rules_text: "When you unlock this door, draw two cards.", color_identity: ["blue"] },
+        part_color: true,
+        first_part_color: ["white"],
+      },
+      kept: { kind: "room", title: "Hall of Portraits", cost: "{3}{U}", rules_text: "When you unlock this door, draw two cards.", color_identity: ["blue"], template: "room", part_color: true },
+    },
+  } as const;
+  type Kind = keyof typeof CARDS;
+  const KINDS = Object.keys(CARDS) as Kind[];
+
+  /** A two-part card made by a layout fill, then a PLAIN fill of `want`
+   *  handing back `fill`: the request it sent, and the card it saves. */
+  async function plainFill(kind: Kind, want: string[], fill: Record<string, unknown>) {
+    dialog.kind = kind;
+    jobs.fill = { art_url: ART, ...CARDS[kind].fill };
+    render(<CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={VERIFIED_ALL} />);
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    toast.success.mockClear();
+    dialog.plain = true;
+    dialog.want = want;
+    jobs.fill = fill;
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    const save = () => screen.getByRole("button", { name: /^Save$/ }) as HTMLButtonElement;
+    await waitFor(() => expect(save().disabled).toBe(false));
+    await click(save());
+    await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
+    const sent = JSON.parse(JSON.stringify(actions.createCardAction.mock.calls[0]![0])) as Record<string, unknown>;
+    expect(createCardSchema.safeParse(sent).success).toBe(true);
+    return { request: jobs.posted[1]!, sent };
+  }
+
+  it.each(KINDS)("%s — a Colour fill sends the kept right part, and saves the whole card's colour with the left part's own", async (kind) => {
+    const card = CARDS[kind];
+    // The server's answer (withKeptPartColours): the left part designed
+    // BLACK, the whole card black and the right part's colour.
+    const { request, sent } = await plainFill(kind, ["color_identity", "cost"], {
+      cost: "{1}{B}",
+      color_identity: kind === "aftermath" ? ["black", "green", "multicolor"] : ["black", "blue", "multicolor"],
+      part_color: true,
+      first_part_color: ["black"],
+    });
+    expect(request).not.toHaveProperty("design_kind");
+    expect(request.locked).toMatchObject({ kept_part: card.kept, title: card.fill.title });
+    // (The layout fill's own pin is not sent: no kind was asked for.)
+    expect(request.locked).not.toHaveProperty("back_face");
+    expect(request.locked).not.toHaveProperty("color_identity");
+    expect(request.locked).not.toHaveProperty("cost");
+    // The whole card: two colours — the creator's single-select gold (M2) —
+    // never the left part's black alone.
+    expect(sent.color_identity).toEqual(["multicolor"]);
+    expect(sent).toMatchObject({
+      cost: "{1}{B}",
+      frame_style: expect.objectContaining({ template: card.fill.frame_template, partColor: true, firstPartColor: ["black"] }),
+      back_face: { title: card.kept.title, cost: card.kept.cost, rules_text: card.kept.rules_text, color_identity: card.kept.color_identity },
+    });
+    // Each part's colour verified on the frame, as the save gates it.
+    const frameStyle = sent.frame_style as { template: string };
+    expect(frameGateError(frameStyle.template, ["black"], new Set(VERIFIED_ALL))).toBeNull();
+    expect(partColorGateError(frameStyle.template, card.kept.color_identity as unknown as ColorIdentity[], new Set(VERIFIED_ALL))).toBeNull();
+  });
+
+  it.each(KINDS)("%s — a Cost fill sends the kept right part with the card's whole colour pinned, and changes the left cost alone", async (kind) => {
+    const card = CARDS[kind];
+    const cost = kind === "room" ? "{2}{W}" : "{3}{R}";
+    const { request, sent } = await plainFill(kind, ["cost"], { cost });
+    // (The creator holds a two-colour card as its single-select gold.)
+    expect(request.locked).toMatchObject({ kept_part: card.kept, color_identity: ["multicolor"] });
+    expect(request.locked).not.toHaveProperty("cost");
+    expect(sent.color_identity).toEqual(["multicolor"]);
+    expect(sent.cost).toBe(cost);
+    expect(sent).toMatchObject({
+      frame_style: expect.objectContaining({ partColor: true, firstPartColor: card.fill.first_part_color }),
+      back_face: { title: card.kept.title, cost: card.kept.cost, rules_text: card.kept.rules_text, color_identity: card.kept.color_identity },
+    });
+  });
+
+  it("any other plain fill of a two-part card sends no kept part — its request is what it was", async () => {
+    const { request } = await plainFill("split", ["rules_text"], { rules_text: "Emberlash deals 3 damage to any target." });
+    expect(request.locked).not.toHaveProperty("kept_part");
+  });
+
+  it("…nor does a Colour fill of a one-part card", async () => {
+    dialog.kind = "creature";
+    jobs.fill = { art_url: ART, title: "Hearthwood Giant", cost: "{3}{G}", card_type: "creature", supertype: null, subtypes: ["Giant"], color_identity: ["green"], rules_text: "Reach", flavor_text: null, power: "4", toughness: "4", frame_template: "m15" };
+    render(<CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={VERIFIED_ALL} />);
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    toast.success.mockClear();
+    dialog.plain = true;
+    dialog.want = ["color_identity", "cost"];
+    jobs.fill = { cost: "{3}{R}", color_identity: ["red"] };
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(jobs.posted[1]!.locked).not.toHaveProperty("kept_part");
+  });
+
+  it("a plan that turned the look off (a colour short on the frame): the card's whole colour, each part's look off", async () => {
+    const { sent } = await plainFill("split", ["color_identity", "cost"], {
+      cost: "{1}{B}",
+      color_identity: ["black", "blue", "multicolor"],
+      part_color: false,
+    });
+    expect(sent.color_identity).toEqual(["multicolor"]);
+    expect(sent.frame_style).toMatchObject({ partColor: false });
+    expect(sent.frame_style).not.toHaveProperty("firstPartColor");
+    expect(sent.back_face).toMatchObject({ title: "Frostbind", cost: "{1}{U}" });
   });
 });
