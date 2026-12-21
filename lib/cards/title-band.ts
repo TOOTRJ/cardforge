@@ -31,7 +31,7 @@ import {
 } from "@/lib/cards/render-tiers";
 import { pipScale } from "@/lib/cards/mana-gem";
 import { symbolStyleOf, type SymbolStyle, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
-import type { FrameProfile } from "@/lib/cards/template-layout";
+import type { FrameProfile, TextSlot } from "@/lib/cards/template-layout";
 import { smallCapsStyledExtraEm, smallCapsWidthEm } from "@/lib/cards/small-caps";
 import { segmentsOfCut, withMarkupMeasure } from "@/lib/cards/styled-line";
 import type { MarkupSegment } from "@/lib/cards/text-markup";
@@ -194,9 +194,10 @@ export function costRectSharesTitleRows(layout: Pick<FrameProfile, "title" | "co
  * - before a detached cost: up to DETACHED_COST_GAP_PCT before the first
  *   disc, and never past the band less half a pixel (the bake sets a
  *   full-size name at its rounded px, a hair over its fit);
- * - beside an inline cost: the band less the band gap and the cost row as
- *   the bake draws it (costRowWidthPct — discs, pip gaps, the hard shadow and
- *   whole-px rounding), so it is room the preview's narrower row leaves too;
+ * - beside an inline cost: the band less the band gap (titleBandGapPct: the
+ *   slot's own, else BAND_GAP_PCT) and the cost row as the bake draws it
+ *   (costRowWidthPct — discs, pip gaps, the hard shadow and whole-px
+ *   rounding), so it is room the preview's narrower row leaves too;
  * - alone, or with a detached cost off its rows (costRectSharesTitleRows):
  *   the band. The bake draws no filler span in a measured title band
  *   with no inline cost (the preview never has one), so nothing takes a gap
@@ -213,8 +214,16 @@ export function titleBandRoomPct(layout: TitleBandLayout, cost: string | null | 
     const pipsLeft = (layout.costRect.leftPct + layout.costRect.widthPct) / 100 - manaCostWidthPct(drawn, disc, symbolStyleOf(layout));
     return Math.min(band.widthPct / 100 - HALF_PX_PCT, pipsLeft - band.leftPct / 100 - DETACHED_COST_GAP_PCT);
   }
-  if (drawn) return band.widthPct / 100 - BAND_GAP_PCT - costRowWidthPct(drawn, disc, symbolStyleOf(layout));
+  if (drawn) return band.widthPct / 100 - titleBandGapPct(layout.title) - costRowWidthPct(drawn, disc, symbolStyleOf(layout));
   return band.widthPct / 100;
+}
+
+/** The gap a title band draws between its name and an inline cost — the
+ *  slot's own (TextSlot.bandGapPct: the Room's doors, layout v85), else the
+ *  band gap every band draws (BAND_GAP_PCT). The fit's room
+ *  (titleBandRoomPct) and both renderers' band gap read it. */
+export function titleBandGapPct(slot: Pick<TextSlot, "bandGapPct">): number {
+  return slot.bandGapPct ?? BAND_GAP_PCT;
 }
 
 /**

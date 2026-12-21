@@ -36,9 +36,14 @@ describe("set symbol", () => {
   });
 
   it("hands the profile's keyline to every set symbol in both renderers; the bake draws it as copies", () => {
-    // Both call sites (inline in the type band, and symbolRect's box).
-    expect(PREVIEW.match(/keyline=\{layout\.setSymbolKeyline\}/g)).toHaveLength(2);
-    expect(BAKE.match(/keyline=\{layout\.setSymbolKeyline\}/g)).toHaveLength(2);
+    // Both call sites (inline in the type band, and symbolRect's box), each
+    // through setSymbolKeylineOf — the rarity's own keyline where the profile
+    // names one (the Room's dark keyline on an uncommon, a rare and a mythic,
+    // layout v85), else the profile's.
+    expect(PREVIEW.match(/keyline=\{setSymbolKeylineOf\(layout, rarity\)\}/g)).toHaveLength(2);
+    expect(BAKE.match(/keyline=\{setSymbolKeylineOf\(layout, card\.rarity as Rarity \| null\)\}/g)).toHaveLength(2);
+    expect(PREVIEW).not.toContain("keyline={layout.setSymbolKeyline}");
+    expect(BAKE).not.toContain("keyline={layout.setSymbolKeyline}");
     expect(SET_SYMBOL).toContain("textShadow: keyline");
     // A multi-layer keyline never reaches Satori as a text-shadow (librsvg
     // keeps one layer): offset copies under the glyph.
@@ -100,8 +105,11 @@ describe("Satori layout traps", () => {
 
 describe("title band", () => {
   it("keeps the same name/cost gap and never truncates the title in the bake only", () => {
-    expect(PREVIEW).toContain('gap: "2cqw"');
-    expect(BAKE).toContain("gap: fpx(0.02, cardWidth)");
+    // The band gap (2 % of the card's width), or a title slot's own
+    // (TextSlot.bandGapPct: the Room's doors, layout v85) — the gap the fit's
+    // room is measured with (titleBandGapPct), in both renderers.
+    expect(PREVIEW).toContain('gap: slot.bandGapPct === undefined ? "2cqw" : cqw(titleBandGapPct(slot)),');
+    expect(BAKE).toContain("gap: fpx(titleBandGapPct(slot), cardWidth),");
     expect(BAKE).not.toContain(".slice(0, 80)");
   });
 });

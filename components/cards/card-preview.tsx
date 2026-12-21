@@ -82,7 +82,7 @@ import {
   secondFaceLineSizes,
 } from "@/lib/cards/render-tiers";
 import { endAlignedStatKeepOut, fitStatSizePct, ptValue } from "@/lib/cards/stat-fit";
-import { fitTitleBand } from "@/lib/cards/title-band";
+import { fitTitleBand, titleBandGapPct } from "@/lib/cards/title-band";
 import { FULL_CARD_RECT, nicknameLineSlot, resolveNickname } from "@/lib/cards/nickname";
 import { withSelfNames } from "@/lib/cards/self-name";
 import { cardFuseBarText, withFuseBarHalves } from "@/lib/cards/fuse";
@@ -177,6 +177,7 @@ import {
   type FlipsideSlots,
   type TextSlot,
   type TypeLineSplit,
+  setSymbolKeylineOf,
 } from "@/lib/cards/template-layout";
 import {
   resolveFrameProfile,
@@ -1989,7 +1990,7 @@ function CardFace({
             setCode={setIconCode}
             size={cqw(setSymbol.sizePct)}
             width={cqw(setSymbol.drawnWidthPct)}
-            keyline={layout.setSymbolKeyline}
+            keyline={setSymbolKeylineOf(layout, rarity)}
             style={inlineSymbolStyle}
           />
         ) : null}
@@ -2015,7 +2016,7 @@ function CardFace({
             setCode={setIconCode}
             size={cqw(setSymbol.sizePct)}
             width={cqw(setSymbol.drawnWidthPct)}
-            keyline={layout.setSymbolKeyline}
+            keyline={setSymbolKeylineOf(layout, rarity)}
             style={SYMBOL_RECT_STYLE}
           />
         </div>
@@ -2412,7 +2413,9 @@ function BandSlot({
         : slot.align === "end"
           ? "flex-end"
           : "space-between",
-    gap: "2cqw",
+    // The band gap (2cqw), or a title slot's own (TextSlot.bandGapPct: the
+    // Room's doors, layout v85) — the bake's Band reads the same.
+    gap: slot.bandGapPct === undefined ? "2cqw" : cqw(titleBandGapPct(slot)),
     fontFamily: slotFace(slot).previewFamily,
     fontSize: cqw(slot.sizePct),
     fontWeight: slot.weight ?? 600,
