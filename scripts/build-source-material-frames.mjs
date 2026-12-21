@@ -9,10 +9,13 @@
 //                                    (one drawing: the frame has no colour)
 //   sourcematerialholostamp/c        the stamp's notch: the bar lifted into
 //                                    the printed dome round the oval
+//   sourcematerialtriangleholostamp/c  FCA's triangle notch (TODO 4.36a):
+//                                    the bar raised into the printed
+//                                    round-cornered trapezoid
 //
 //   node scripts/build-source-material-frames.mjs              # → .frames-build
 //   node scripts/build-source-material-frames.mjs --out <dir> [--dry-run]
-//   npm run frames:publish -- --source .frames-build --only sourcematerial,sourcematerialholostamp --write
+//   npm run frames:publish -- --source .frames-build --only sourcematerial,sourcematerialholostamp,sourcematerialtriangleholostamp --write
 //
 // The output is gitignored and published to the frames bucket (the DEV
 // bucket by frames:publish; production only by the owner's frames:promote).
@@ -31,11 +34,13 @@ import {
   SOURCE_MATERIAL_BAR_TOP_PX,
   SOURCE_MATERIAL_KEYS,
   SOURCE_MATERIAL_NOTCH_BOX,
+  SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX,
   W,
   buildSourceMaterialMaster,
   buildSourceMaterialNotch,
+  buildSourceMaterialTriangleNotch,
 } from "./lib/source-material.mjs";
-import { SOURCE_MATERIAL_DOME_LIFT_PX } from "../lib/cards/holo-stamp.ts";
+import { SOURCE_MATERIAL_DOME_LIFT_PX, SOURCE_MATERIAL_TRIANGLE_HALF_WIDTH_PX, SOURCE_MATERIAL_TRIANGLE_TOP_PX } from "../lib/cards/holo-stamp.ts";
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -73,6 +78,9 @@ const box = SOURCE_MATERIAL_NOTCH_BOX;
 const notch = buildSourceMaterialNotch();
 const notchFile = await write("sourcematerialholostamp/c", notch, box.width, box.height);
 console.log(`${dryRun ? "(dry run) " : ""}${path.relative(process.cwd(), notchFile)}`);
+const triBox = SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX;
+const triFile = await write("sourcematerialtriangleholostamp/c", buildSourceMaterialTriangleNotch(), triBox.width, triBox.height);
+console.log(`${dryRun ? "(dry run) " : ""}${path.relative(process.cwd(), triFile)}`);
 
 if (!dryRun) {
   const provenance = JSON.parse(fs.readFileSync(PROVENANCE, "utf8"));
@@ -108,6 +116,22 @@ if (!dryRun) {
     notes: [
       ownNote,
       "The dome is print's (MAR #9 and TLE #53: the black's top edge per column, both halves folded, within 0.5 px of each other). The oval our renderers draw over it is holo-stamp-art's, at print's place (SOURCE_MATERIAL_HOLO_STAMP_OVAL).",
+    ],
+  };
+  provenance.sourcematerialtriangleholostamp = {
+    source: "pipglyph",
+    converter: "scripts/build-source-material-frames.mjs",
+    derivedFrom: "nothing: drawn from data (lib/cards/holo-stamp.ts SOURCE_MATERIAL_TRIANGLE_HALF_WIDTH_PX)",
+    output: `${triBox.width}x${triBox.height} at ${triBox.x},${triBox.y} of the ${W}x${H} card (1:1 at HD), webp q90 with the PNG's alpha exactly`,
+    recipe: {
+      trapezoid: `the bar's black where y >= ${SOURCE_MATERIAL_TRIANGLE_TOP_PX} and |x - 750| <= half-width(y), half-width at y = 1901, 1902, … (linear between): ${SOURCE_MATERIAL_TRIANGLE_HALF_WIDTH_PX.join(" ")}; coverage by ${DOME_SUPERSAMPLE}x${DOME_SUPERSAMPLE} samples`,
+      bar: `rows from ${SOURCE_MATERIAL_BAR_TOP_PX} are the bar's black`,
+    },
+    colors: { c: ["drawn (no source file): one piece for every key (the masters are one bar)"] },
+    sourceFiles: [],
+    notes: [
+      ownNote,
+      "TODO 4.36a (2026-12-21): Final Fantasy Through the Ages' notch round the Universes Beyond triangle, measured on FCA #1 / #4 / #8 / #14 / #17 / #20 / #43 / #62 (the black's edge at half its contrast, both halves folded about x 750): top 1901.2, flat to |x - 750| = 68, widest 83.6 at y 1915, the sides at 0.88 px a row; run on four rows to our bar (FCA's starts at 1947). No hole: the triangle our renderers draw over it is m15ub's (holo-stamp-art), at m15ub's box — FCA's printed face is the Universes Beyond prints' (UB_STAMP_FACE).",
     ],
   };
   const sorted = Object.fromEntries(Object.keys(provenance).sort().map((k) => [k, provenance[k]]));

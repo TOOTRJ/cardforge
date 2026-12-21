@@ -31934,6 +31934,26 @@
       "The dome is print's (MAR #9 and TLE #53: the black's top edge per column, both halves folded, within 0.5 px of each other). The oval our renderers draw over it is holo-stamp-art's, at print's place (SOURCE_MATERIAL_HOLO_STAMP_OVAL)."
     ]
   },
+  "sourcematerialtriangleholostamp": {
+    "source": "pipglyph",
+    "converter": "scripts/build-source-material-frames.mjs",
+    "derivedFrom": "nothing: drawn from data (lib/cards/holo-stamp.ts SOURCE_MATERIAL_TRIANGLE_HALF_WIDTH_PX)",
+    "output": "172x52 at 664,1900 of the 1500x2100 card (1:1 at HD), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "trapezoid": "the bar's black where y >= 1901.2 and |x - 750| <= half-width(y), half-width at y = 1901, 1902, … (linear between): 68 74.2 77.9 79 80.3 80.9 81.8 82.4 82.7 82.8 83 83.2 83.4 83.5 83.6 83.5 83.4 83.2 83 82.9 82.8 82.7 82.3 81.8 81.3 80.8 80.2 79.4 78.6 77.8 76.9 76 75.1 74.2 73.4 72.5 71.6 70.7 69.8 69 68.1 67.2 66.3 65.4 64.5 63.7 62.8 61.9 61 60.1 59.3; coverage by 4x4 samples",
+      "bar": "rows from 1951 are the bar's black"
+    },
+    "colors": {
+      "c": [
+        "drawn (no source file): one piece for every key (the masters are one bar)"
+      ]
+    },
+    "sourceFiles": [],
+    "notes": [
+      "PipGlyph's own drawing (TODO 4.36 part A; owner-approved frames order step 6, 2026-12-02): neither Card Conjurer's pinned fork (2024-06) nor the MSE packs have a source-material frame. Every number is data in scripts/lib/source-material.mjs and lib/cards/holo-stamp.ts, measured on Scryfall's PNGs at 1500 x 2100; no scan is read by the build.",
+      "TODO 4.36a (2026-12-21): Final Fantasy Through the Ages' notch round the Universes Beyond triangle, measured on FCA #1 / #4 / #8 / #14 / #17 / #20 / #43 / #62 (the black's edge at half its contrast, both halves folded about x 750): top 1901.2, flat to |x - 750| = 68, widest 83.6 at y 1915, the sides at 0.88 px a row; run on four rows to our bar (FCA's starts at 1947). No hole: the triangle our renderers draw over it is m15ub's (holo-stamp-art), at m15ub's box — FCA's printed face is the Universes Beyond prints' (UB_STAMP_FACE)."
+    ]
+  },
   "split": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",
