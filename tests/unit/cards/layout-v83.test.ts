@@ -54,7 +54,10 @@ describe("v83 — the Room's rims ramped across the doors' seam", () => {
 
   it("is scoped to the Room alone — the one profile with the ramp's pieces", () => {
     expect([...V83_ROOM_TEMPLATES]).toEqual(["room"]);
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => (getFrameProfile(t).overlays ?? []).some((o) => (ROOM_RIM_FADE_SLOTS as readonly unknown[]).includes(o)))).toEqual(["room"]);
+    // (…and its borderless dress, Room PR 2b — a template added AFTER v83
+    // shipped: no card was baked on it before, so the frozen scope never
+    // names it. It draws the same pieces over the same rims.)
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => (getFrameProfile(t).overlays ?? []).some((o) => (ROOM_RIM_FADE_SLOTS as readonly unknown[]).includes(o)))).toEqual(["room", "m15borderlessroom"]);
     for (const t of FRAME_TEMPLATE_VALUES.filter((t) => t !== "room")) {
       expect(isRenderStale(V - 1, t, undefined, V, { frame_style: { template: t } } as never), t).toBe(false);
     }

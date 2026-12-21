@@ -2141,7 +2141,7 @@ export function printingTreatmentOffer(
     | "color_identity"
     | "frame_template"
   > &
-    Partial<Pick<ScryfallImportPatch, "frame_match">>,
+    Partial<Pick<ScryfallImportPatch, "frame_match" | "printed_first_part_color" | "printed_part_color">>,
   verifiedKeys: ReadonlySet<string>,
 ): PrintingTreatmentOffer | null {
   const treatment = patch.printing_treatment;
@@ -2203,6 +2203,13 @@ export function printingTreatmentOffer(
         );
         return { template, frameLabel: "Borderless Planeswalker" };
       }
+      // A borderless Room (TODO 4.27, Room PR 2b) whose finalized match
+      // names the Room's borderless dress — once it is verified in each
+      // door's colour (finalizeImportMatch) — is offered it: the import
+      // lands on the Room frame (1.18). Nothing else dresses a Room.
+      if (kind === "room") {
+        return patch.frame_match?.template === "m15borderlessroom" ? { template: "m15borderlessroom" as const, frameLabel: "Borderless Room" } : null;
+      }
       // A light-box printing whose match names the borderless light box
       // (TODO 4.37: once it is verified in the card's colour — the
       // finalized match) is offered that frame.
@@ -2230,7 +2237,11 @@ export function printingTreatmentOffer(
     return null;
   })();
   if (!offer || offer.template === patch.frame_template) return null;
-  const colorKey = pickFrameColorKey(patch.color_identity ? [...patch.color_identity] : undefined);
+  // (A Room paints its FIRST door's master where each door is dressed in
+  // its own colour — the key its import is verified in, finalizeImportMatch.)
+  const first = patch.printed_first_part_color;
+  const roomDoor = offer.template === "m15borderlessroom" && patch.printed_part_color !== false && first && first.length > 0;
+  const colorKey = pickFrameColorKey(roomDoor ? [...first] : patch.color_identity ? [...patch.color_identity] : undefined);
   if (!isFrameComboAvailable(offer.template, colorKey, verifiedKeys)) return null;
   return { ...offer, actionLabel: `Use ${offer.frameLabel}` };
 }

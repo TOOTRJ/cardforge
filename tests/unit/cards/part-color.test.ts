@@ -32,12 +32,13 @@ describe("the declaration", () => {
     const drawing = FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).partColor);
     // (…the extended-art Prepare dress since TODO 4.27b: the same page
     // overlays; the Omen frame since TODO 4.27: its own page overlays.)
-    // (…and the Room's doors since TODO 4.27: a seam in its gutter.)
+    // (…and the Room's doors since TODO 4.27: a seam in its gutter — on
+    // its borderless dress too, Room PR 2b.)
     // (…and the Modern Horizons 2 sketch aftermath since TODO 4.67's
     // follow-up: the aftermath's seam in its re-cut masters' black band.)
     // (…and the split frame's fuse dress since TODO 4.7's fuse: split's seam,
     // and the fuse bar's fade across it.)
-    expect(drawing.sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "fuse", "mh2sketchaftermath", "omen", "prepare", "room", "split"]);
+    expect(drawing.sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "fuse", "m15borderlessroom", "mh2sketchaftermath", "omen", "prepare", "room", "split"]);
     expect(getFrameProfile("fuse").partColorSeam).toEqual(SPLIT_PART_SEAM);
     expect((getFrameProfile("fuse").overlays ?? []).map((s) => s.anatomy)).toEqual(["partBar", "partBar"]);
     expect((getFrameProfile("omen").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([OMEN_PAGE]);

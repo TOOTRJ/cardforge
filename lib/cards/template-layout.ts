@@ -1700,12 +1700,22 @@ export function brandMarkLayout(
  *  v69: TLA #317, #343) in a window wider than tall (1500 × 1168) under
  *  opaque bars, box and footer — Scryfall's art_crop of its printings is
  *  the classic 626 × 457 (TLA #338), which fills that window with 6 % of its
- *  width trimmed, and the etched mask keeps the frame: not one either. */
+ *  width trimmed, and the etched mask keeps the frame: not one either.
+ *
+ *  A LANDSCAPE card is a portrait card turned a quarter (split, battle, the
+ *  Room): the portrait card's top and bottom are its SIDES, so its art
+ *  reaches the edge on the left or the right, in a window WIDER than it is
+ *  tall. The borderless Room (TODO 4.27, Room PR 2b: 1947.5 × 1500, from the
+ *  left border's black strip to the right edge) is the first; split, fuse,
+ *  battle and the plain Room reach no side. */
 export function artReachesCardEdge(profile: Pick<FrameProfile, "artSlot" | "orientation">): boolean {
   const a = profile.artSlot;
+  if (profile.orientation === "landscape") {
+    if (!(a.leftPct <= 0 || a.leftPct + a.widthPct >= 100 - 1e-9)) return false;
+    return a.widthPct * 2100 > a.heightPct * 1500;
+  }
   if (!(a.topPct <= 0 || a.topPct + a.heightPct >= 100)) return false;
-  const [cardW, cardH] = profile.orientation === "landscape" ? [2100, 1500] : [1500, 2100];
-  return a.heightPct * cardH > a.widthPct * cardW;
+  return a.heightPct * 2100 > a.widthPct * 1500;
 }
 
 /** A full-art basic's window spans at least this much of the card on both
@@ -1724,7 +1734,7 @@ const FULL_ART_WINDOW_MIN_PCT = 85;
  *  hedron, the two textless frames, Nyx) are not art-first: their tiles opt
  *  in by name (FrameProfile.pickerSampleArt, owner 2026-09-27; Anime, the
  *  sixth, is art-first since its full bleed, TODO 4.11 / 4.35 layout v70). */
-export function artFillsCard(profile: Pick<FrameProfile, "artSlot" | "basicSymbol">): boolean {
+export function artFillsCard(profile: Pick<FrameProfile, "artSlot" | "basicSymbol" | "orientation">): boolean {
   if (artReachesCardEdge(profile)) return true;
   const a = profile.artSlot;
   return (
@@ -6116,6 +6126,46 @@ export const ROOM_RIM_FADE_SLOTS: readonly FrameOverlaySlot[] = [
   { anatomy: "partBar", side: "in", rect: roomRimFadeRect(1028, 1096), assetPathTemplate: "/frames/room/rimfade/in/{key}.png", keys: ROOM_RIM_FADE_KEYS },
   { anatomy: "partBar", side: "out", rect: roomRimFadeRect(1096, 1158), assetPathTemplate: "/frames/room/rimfade/out/{key}.png", keys: ROOM_RIM_FADE_KEYS },
 ];
+
+// The Room's BORDERLESS dress (TODO 4.27, Room PR 2b) — Duskmourn's ten
+// borderless Rooms, DSK #334–343 (every one `inverted`, the oval stamp):
+// the art from the left border to the top, right and bottom edges; each
+// door's name on the borderless frame's floating bar; the type bar, the band
+// and the boxes where the plain Room has them, outlined in black, the boxes
+// the borderless frame's translucent dark box; the plain Room's left border
+// with its collector block, stamp and © line. Masters: PipGlyph's own
+// derivation of the published room and m15borderless masters
+// (scripts/build-room-borderless-frames.mjs, numbers scripts/lib/
+// room-borderless-2024.mjs). Measured on the ten printings (2026-12-19):
+//   • Every slot is the plain Room's: the names' ink from 225–230 px (the
+//     plain prints' 229–233), the doors' text from 223–226 (222–224), the
+//     type line, the set symbol and the reminder on the same bar and band —
+//     the floating bars sit on the Room's bars' rows within 2 px.
+//   • The ink: the names and the doors' text pure white (255 on all ten, as
+//     m15borderless's BORDERLESS_INK), the type line and the reminder the
+//     plain Room's (252 / 240 on both looks: ROOM_INK_WHITE).
+//   • The art: ONE picture from the left border's edge (154 px; 1.5 px of
+//     overscan) to the other three edges — under the bars, the band and the
+//     boxes, which are all translucent.
+//   • The stamp's notch and the collector line: the plain Room's pieces,
+//     unchanged (print's arch on the borderless Rooms within 2 px of
+//     ROOM_STAMP's: 182–191 px across rows 700–800 against 184–193).
+const ROOM_BORDERLESS_INK = "#ffffff";
+/** The borderless Room's art: from the left border's edge (154 px) to the
+ *  card's other three edges (+ 1.5 px of overscan on the left). */
+export const ROOM_BORDERLESS_ART_RECT: Rect = { topPct: 0, leftPct: roomPx(152.5), widthPct: roomPx(2100 - 152.5), heightPct: 100 };
+const M15BORDERLESSROOM: FrameProfile = {
+  ...ROOM,
+  label: "Borderless Room",
+  artSlot: ROOM_BORDERLESS_ART_RECT,
+  title: { ...ROOM_TITLE, colorHex: ROOM_BORDERLESS_INK },
+  rules: { ...ROOM_RULES, colorHex: ROOM_BORDERLESS_INK },
+  secondFace: {
+    ...ROOM.secondFace!,
+    title: roomRightDoor({ ...ROOM_TITLE, colorHex: ROOM_BORDERLESS_INK }),
+    rules: roomRightDoor({ ...ROOM_RULES, colorHex: ROOM_BORDERLESS_INK }),
+  },
+};
 
 // ---------------------------------------------------------------------------
 // Showcase set families — per-set "showcase" frame treatments from popular
@@ -12067,6 +12117,15 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // notch on the left border (ROOM_HOLO_STAMP) and the collector line down
   // it (ROOM_COLLECTOR: M15's, turned).
   room: { ...ROOM, partColorSeam: ROOM_PART_SEAM, collector: ROOM_COLLECTOR, overlays: [...ROOM_RIM_FADE_SLOTS, ROOM_HOLO_STAMP] },
+  // …and its borderless dress (TODO 4.27, Room PR 2b): the same seam, rim
+  // ramp, stamp and collector line — its masters keep the Room's rims and
+  // left border to the byte where those pieces draw.
+  m15borderlessroom: {
+    ...M15BORDERLESSROOM,
+    partColorSeam: ROOM_PART_SEAM,
+    collector: ROOM_COLLECTOR,
+    overlays: [...ROOM_RIM_FADE_SLOTS, ROOM_HOLO_STAMP],
+  },
   dungeon: DUNGEON_PROFILE,
   // The Class and Case frames (TODO 4.5e): the collector line on M15's rows
   // (every BLB / BLC / MKM / TMT print sets it there: line 1 ink 1965–1988,

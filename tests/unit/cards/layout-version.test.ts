@@ -502,6 +502,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "sourcematerial",
   // TODO 4.27's Room frame.
   "room",
+  // …and its borderless dress (Room PR 2b).
+  "m15borderlessroom",
   // TODO 4.86's dungeon.
   "dungeon",
   // TODO 4.5e's leveler frame.
@@ -632,6 +634,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "sourcematerial",
   // TODO 4.27's Room frame.
   "room",
+  // …and its borderless dress (Room PR 2b).
+  "m15borderlessroom",
   // TODO 4.86's dungeon.
   "dungeon",
   // TODO 4.5e's leveler frame.

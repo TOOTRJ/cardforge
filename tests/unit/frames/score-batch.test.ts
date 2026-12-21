@@ -55,6 +55,8 @@ describe("scope", () => {
       "m15borderlessstation",
       "m15borderlesspw",
       "m15borderlesspwtall",
+      // The Room's borderless dress (TODO 4.27 Room PR 2b).
+      "m15borderlessroom",
     ]);
     expect(templatesForTreatment("fullartset")).toEqual([
       "m15fullartland",

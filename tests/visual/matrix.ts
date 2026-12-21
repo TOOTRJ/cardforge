@@ -2475,6 +2475,12 @@ export function visualCases(): VisualCase[] {
   partCase("room", "room", "wu", "long", "@part-u-hd", { colors: ["blue"], cost: "{5}{U}{U}" }, { preset: "hd", style: { firstPartColor: ["white"] } });
   partCase("room", "room", "r", "short", "@part-u-foil", { colors: ["blue"], cost: "{3}{U}" }, { finish: "foil" });
   partCase("room", "room", "r", "long", "@part-u-etched", { colors: ["blue"], cost: "{3}{U}" }, { finish: "etched" });
+  // …and its borderless dress (Room PR 2b): DSK #343's r | u and #342's
+  // w | u (the card both doors', M2) past the same seam, at HD, and the foil
+  // mask on it (no etched case: an edge-to-edge frame, art-framing.ts).
+  partCase("m15borderlessroom", "room", "r", "short", "@part-u", { colors: ["blue"], cost: "{3}{U}" });
+  partCase("m15borderlessroom", "room", "wu", "long", "@part-u-hd", { colors: ["blue"], cost: "{5}{U}{U}" }, { preset: "hd", style: { firstPartColor: ["white"] } });
+  partCase("m15borderlessroom", "room", "r", "short", "@part-u-foil", { colors: ["blue"], cost: "{3}{U}" }, { finish: "foil" });
   partCase("aftermath", "aftermath", "r", "short", "@part-b", { colors: ["black"], cost: "{X}{B}{B}" });
   partCase("aftermath", "aftermath", "r", "long", "@part-b-hd", { colors: ["black"], cost: "{X}{B}{B}" }, { preset: "hd" });
   partCase("aftermath", "aftermath", "g", "short", "@part-u-foil", { colors: ["blue"], cost: "{4}{U}{U}" }, { finish: "foil" });
@@ -3926,6 +3932,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.27 Room PR 2: the Room's (the black border risen into the left
   // body's field strip, the oval upright — one piece for every master).
   "room",
+  // …and Room PR 2b: its borderless dress's (the same piece on the same
+  // left border).
+  "m15borderlessroom",
 ];
 
 /** The templates with BOTH the notch and pair masters — the pair notch's

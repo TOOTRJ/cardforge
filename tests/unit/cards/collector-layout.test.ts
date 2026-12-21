@@ -100,8 +100,9 @@ describe("when the line is drawn", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
       const profile = getFrameProfile(template);
       if (!profile.collector) continue;
-      // The Room's slot is TURNED (Room PR 2): below.
-      if (template === "room") continue;
+      // The Room's slot is TURNED (Room PR 2; its borderless dress's too,
+      // Room PR 2b): below.
+      if (template === "room" || template === "m15borderlessroom") continue;
       const rows = ROWS[template];
       if (rows) {
         expect(profile.collector, template).toBe(rows);
@@ -145,6 +146,10 @@ describe("a turned slot (the Room, TODO 4.27 Room PR 2)", () => {
     expect(round({ ...turned, turn: undefined }, 1)).toEqual(round(portrait, 1500 / 2100));
     // A portrait frame never turns its slot.
     expect(collectorLayout({ ...m15, collector: slot }, dmu(), display)?.turn).toBeUndefined();
+    // The borderless dress (Room PR 2b) lays the same line out, run for run.
+    const dress = getFrameProfile("m15borderlessroom");
+    expect(dress.collector).toBe(slot);
+    expect(collectorLayout(dress, dmu({ plates: { pt: false, loyalty: false, defense: false } }), display)).toEqual(turned);
   });
 });
 

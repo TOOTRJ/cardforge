@@ -138,11 +138,12 @@ describe("what a second part's frame never draws — both renderers, every frame
     // (…the Prepare card's since TODO 4.27: the adventure's page anatomy.)
     // (…and its extended-art dress since TODO 4.27b.)
     // (…and the Omen card's since TODO 4.27: the same page, on the left.)
-    // (…and the Room's right door since TODO 4.27.)
+    // (…and the Room's right door since TODO 4.27 — on its borderless
+    // dress too, Room PR 2b.)
     // (…and the Modern Horizons 2 sketch aftermath since TODO 4.67's
     // follow-up: the aftermath's profile on its own masters.)
     // (…and the split frame's fuse dress since TODO 4.7's fuse: split's.)
-    expect([...SECOND_PART_TEMPLATES].sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "flip", "fuse", "mh2sketchaftermath", "omen", "prepare", "room", "split"]);
+    expect([...SECOND_PART_TEMPLATES].sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "flip", "fuse", "m15borderlessroom", "mh2sketchaftermath", "omen", "prepare", "room", "split"]);
   });
 
   it("the table, per frame", () => {
@@ -165,6 +166,8 @@ describe("what a second part's frame never draws — both renderers, every frame
       fuse: ["pt", "loyalty", "defense", "flavor", "artist"],
       // The Room's right door (TODO 4.27): no picture of its own either.
       room: ["pt", "loyalty", "defense", "flavor", "artist", "art"],
+      // …and its borderless dress (Room PR 2b): the same.
+      m15borderlessroom: ["pt", "loyalty", "defense", "flavor", "artist", "art"],
     });
     // …and it agrees with the two helpers that already answer a part of it.
     for (const template of SECOND_PART_TEMPLATES) {

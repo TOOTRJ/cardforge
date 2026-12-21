@@ -12,7 +12,7 @@
 import { manaValueOfCost } from "@/lib/cards/mana-value";
 import type { SymbolMeanings } from "@/lib/symbols/symbol-token";
 
-export const SPLIT_MANA_VALUE_TEMPLATES: ReadonlySet<string> = new Set(["split", "fuse", "aftermath", "room"]);
+export const SPLIT_MANA_VALUE_TEMPLATES: ReadonlySet<string> = new Set(["split", "fuse", "aftermath", "room", "m15borderlessroom"]);
 
 /** True when a card on `template` totals its two parts' costs. */
 export function sumsPartsManaValue(template: string | null | undefined): boolean {

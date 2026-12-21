@@ -323,6 +323,7 @@ function sampleBackFace(template: FrameTemplate, colorKey: FrameColorKey) {
       };
     // The Room's right door (TODO 4.27): an enchantment door of its own.
     case "room":
+    case "m15borderlessroom":
       return {
         title: "Sample Door",
         cost: SAMPLE_COST[colorKey],
@@ -499,7 +500,7 @@ export function sampleFramePreview(template: FrameTemplate, colorKey: FrameColor
   // A Room sample is a Room (TODO 4.27): an "Enchantment — Room" door on
   // each side — no P/T, no flavour (no Room prints one); the band prints
   // the frame's own reminder.
-  if (template === "room") {
+  if (template === "room" || template === "m15borderlessroom") {
     return {
       title: "Sample Room",
       cost: SAMPLE_COST[colorKey],

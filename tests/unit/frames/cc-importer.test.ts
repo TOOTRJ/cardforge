@@ -2250,6 +2250,11 @@ describe("provenance and hygiene", () => {
         // their own test: tests/unit/frames/room-pr2-pieces.test.ts.
         "room/rimfade",
         "roomholostamp",
+        // …and its borderless dress (TODO 4.27 Room PR 2b): PipGlyph's own
+        // derivation (scripts/build-room-borderless-frames.mjs) of the
+        // published room and m15borderless masters; its own test:
+        // tests/unit/frames/room-borderless-recipe.test.ts.
+        "m15borderlessroom",
         // …and the dungeon (TODO 4.86): PipGlyph's tone (scripts/build-
         // dungeon-frames.mjs) of Card Conjurer's dungeon pack at the pinned
         // commit onto print's four stones; its own test:

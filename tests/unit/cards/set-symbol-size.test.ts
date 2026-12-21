@@ -111,10 +111,12 @@ describe("the family's set-symbol boxes", () => {
         // of its own: the prints' 48 px on its thin type bar.
         // …and the 1993 pair (TODO 4.10c, owner round 44): pinned at the
         // 49.5 px it drew at before its type line grew to 70 px.
-        // …and the Room (TODO 4.27): DSK's 39 px symbol on its bar.
+        // …and the Room (TODO 4.27): DSK's 39 px symbol on its bar — its
+        // borderless dress's too (Room PR 2b: DSK #334–343 print the symbol
+        // at the plain Room's size and place).
         // …and the 2024 futureshifted pair (TODO 4.15d): pinned at the 2007
         // frame's box, the same ring under a larger type line.
-        const own = template === "split" || template === "fuse" ? SPLIT_SET_SYMBOL_BOX_PCT : template === "room" ? ROOM_SET_SYMBOL_BOX_PCT : ALPHA_1993.includes(template) ? ALPHA_SET_SYMBOL_BOX_PCT : FUTURE_2024.includes(template) ? FUTURE_REPRINT_SET_SYMBOL_BOX_PCT : undefined;
+        const own = template === "split" || template === "fuse" ? SPLIT_SET_SYMBOL_BOX_PCT : template === "room" || template === "m15borderlessroom" ? ROOM_SET_SYMBOL_BOX_PCT : ALPHA_1993.includes(template) ? ALPHA_SET_SYMBOL_BOX_PCT : FUTURE_2024.includes(template) ? FUTURE_REPRINT_SET_SYMBOL_BOX_PCT : undefined;
         expect(p.symbolSizePct, template).toBe(own);
         continue;
       }
@@ -250,14 +252,16 @@ describe("setSymbolSize on the family", () => {
     // family: its "ink-height" box is the ink's, the ring round it.
     // …and the Ixalan parchment land back (TODO 5.8): a BLACK ring, the
     // symbol over the art's torn edge (the prints' 90 × 87 px, ring included).
-    expect(keylined.sort()).toEqual(["extendedart", "extendedartland", "extendedartnyx", "extendedartprepare", "extendedartsnow", "extendedartstation", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "fullart", "ixalanlandback", "m15borderless", "m15borderlessartifact", "m15borderlessdfcback", "m15borderlessdfcfront", "m15borderlessland", "m15borderlessmdfcback", "m15borderlessmdfcfront", "m15borderlessstation", "m15borderlesstextless", "room"]);
+    expect(keylined.sort()).toEqual(["extendedart", "extendedartland", "extendedartnyx", "extendedartprepare", "extendedartsnow", "extendedartstation", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "fullart", "ixalanlandback", "m15borderless", "m15borderlessartifact", "m15borderlessdfcback", "m15borderlessdfcfront", "m15borderlessland", "m15borderlessmdfcback", "m15borderlessmdfcfront", "m15borderlessroom", "m15borderlessstation", "m15borderlesstextless", "room"]);
     const m15 = getFrameProfile("m15");
     // The Room's "ink-height" box is the ink alone (DSK's 34 px), whatever
     // the set: the printed-size table is the family's "ink" fit's.
     const room = getFrameProfile("room");
     const dsk = setSymbolSize(room, glyph("dsk"));
     expect(dsk.sizePct * ink(KEYRUNE_CODEPOINTS.dsk).heightEm * HD).toBeCloseTo(34 * (HD / 2100), 9);
-    for (const template of keylined.filter((t) => t !== "room")) {
+    // (…and its borderless dress's, Room PR 2b: the same box.)
+    expect(setSymbolSize(getFrameProfile("m15borderlessroom"), glyph("dsk"))).toEqual(dsk);
+    for (const template of keylined.filter((t) => t !== "room" && t !== "m15borderlessroom")) {
       const p = getFrameProfile(template);
       // DMU (the matrix's set): 91.5 × 83 printed, keyline included. M15
       // draws the ink at 91.5 px tall; the borderless bar fits the ink + ring
@@ -352,7 +356,7 @@ describe("setSymbolSize on the family", () => {
       const p = getFrameProfile(template);
       const basic = template.startsWith("m15fullartland") || template === "fullartland";
       // (…and the Room's, TODO 4.27, the same "ink-height".)
-      const outside = template === "split" || template === "fuse" || template === "room" ? "ink-height" : undefined;
+      const outside = template === "split" || template === "fuse" || template === "room" || template === "m15borderlessroom" ? "ink-height" : undefined;
       expect(p.setSymbolFit, template).toBe(M15_FAMILY_TEMPLATES.includes(template) ? (basic ? "ink-box" : "ink") : outside);
     }
     // An override's symbolSizePct on a frame outside the family resizes the
@@ -398,7 +402,7 @@ describe("setSymbolSize off the family (byte-identical fallback)", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
       // (Split has a box and a fit of its own — the next block — and so
       // does the Room, TODO 4.27.)
-      if (M15_FAMILY_TEMPLATES.includes(template) || template === "split" || template === "fuse" || template === "room") continue;
+      if (M15_FAMILY_TEMPLATES.includes(template) || template === "split" || template === "fuse" || template === "room" || template === "m15borderlessroom") continue;
       const p = getFrameProfile(template);
       // The 1993 pair's box is pinned (49.5 px, what 45 px × 1.1 gave it
       // before v48): same rule — the box is every source's size — off the

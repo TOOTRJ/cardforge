@@ -253,7 +253,7 @@ describe("the © slot — the black border under the frame", () => {
     // black border's right end, where print's "™ & ©" line ends.)
     for (const t of FRAME_TEMPLATE_VALUES) {
       const slot = getFrameProfile(t).copyrightSlot;
-      if (slot) expect(slot.endPct !== undefined, t).toBe(["agclassic", "alphaland", "split", "fuse", "battle", "room", "future", "futureland", "futuretextless", "futurereprint", "futurelandreprint", "dungeon"].includes(t));
+      if (slot) expect(slot.endPct !== undefined, t).toBe(["agclassic", "alphaland", "split", "fuse", "battle", "room", "m15borderlessroom", "future", "futureland", "futuretextless", "futurereprint", "futurelandreprint", "dungeon"].includes(t));
     }
   });
 });

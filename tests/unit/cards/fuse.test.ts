@@ -196,7 +196,7 @@ describe("the profile (lib/cards/template-layout.ts FUSE)", () => {
       expect(Boolean(profile.fuseBar), template).toBe(template === "fuse");
       // (The Room's rims fade door to door through the same partBar overlays —
       // TODO 4.27 Room PR 2 — with no fuse bar.)
-      expect((profile.overlays ?? []).some((s) => s.anatomy === "partBar"), template).toBe(template === "fuse" || template === "room");
+      expect((profile.overlays ?? []).some((s) => s.anatomy === "partBar"), template).toBe(template === "fuse" || template === "room" || template === "m15borderlessroom");
     }
     expect(FRAME_TEMPLATE_VALUES.filter(isFuseFrame)).toEqual(["fuse"]);
   });

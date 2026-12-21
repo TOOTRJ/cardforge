@@ -207,6 +207,30 @@ function asBefore63c(card: ScryfallCard, outcome: ReturnType<typeof everyList>):
   return put.every((o, i) => o === outcome[i]) ? outcome : put;
 }
 
+/** A two-colour printing short of a part-colour dress (TODO 4.27, Room PR
+ *  2b's independent check): its words now name BOTH colours the dress waits
+ *  for ("…in green and red"), where main named the first part's alone on
+ *  production's list ("…in green": the very slip the check found on the
+ *  borderless Rooms) and the gold key with nothing ticked ("…in
+ *  multicolor"). Only the words; the landing, status and every plan are
+ *  main's. The MH2 sketch aftermath's Road // Ruin (MH2 #376) is the one
+ *  such printing outside the borderless Rooms, which move on their own. */
+const MAIN_929_WORDS: Record<string, string> = {
+  prod: "not yet verified in green",
+  none: "not yet verified in multicolor",
+};
+function asBefore929Words(card: ScryfallCard, outcome: ReturnType<typeof everyList>): ReturnType<typeof everyList> {
+  const states = Object.keys(STATES);
+  const put = outcome.map((o, i) => {
+    const imported = o.import as Record<string, unknown> & { frame_match?: Record<string, unknown> };
+    const match = imported.frame_match;
+    const mainWords = MAIN_929_WORDS[states[i]];
+    if (!match || !mainWords || match.onceVerified !== "mh2sketchaftermath" || match.reason !== "not yet verified in green and red") return o;
+    return { ...o, import: { ...imported, frame_match: { ...match, reason: mainWords } } } as (typeof outcome)[number];
+  });
+  return put.every((o, i) => o === outcome[i]) ? outcome : put;
+}
+
 /** Re-art's choices (lib/tools/re-art/server.ts reartBulkChoices). */
 const REART_CHOICES: typeof DEFAULT_BULK_CHOICES = { ...DEFAULT_BULK_CHOICES, art: "ai", visibility: "private" };
 
@@ -274,6 +298,14 @@ const isExtendedVehiclePrinting = (card: ScryfallCard) => frameMatchFromScryfall
  *  the import's whole patch, the remix, Bulk Customize and Re-art. Held by
  *  tests/unit/scryfall/dungeon-imports.test.ts instead. */
 const isDungeonPrinting = (card: ScryfallCard) => kindFromScryfall(card) === "dungeon";
+
+/** A BORDERLESS Room printing (TODO 4.27 Room PR 2b): its own rule
+ *  (`borderless/room`) names the Room's borderless dress once verified — its
+ *  MATCH moves on every list (main: `borderless/layout`, 4.38), its landing
+ *  never (the Room frame, 1.18, or main's short of it). Held by
+ *  tests/unit/scryfall/room-imports.test.ts instead: with the rule taken out
+ *  every fixture printing lands as with it, on every list. */
+const isBorderlessRoomPrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).signature === "borderless/room";
 
 /** A fuse printing's outcome as origin/main made it, on this tree (TODO
  *  4.7's fuse, its AI PR — owner Q14 (a): a printing's remix lands where its
@@ -345,10 +377,14 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const extendedVehicleMoves: string[] = [];
     /** Dungeon printings (isDungeonPrinting). */
     const dungeonMoves: string[] = [];
+    /** Borderless Room printings (isBorderlessRoomPrinting). */
+    const borderlessRoomMoves: string[] = [];
     /** Gold 1993-frame printings whose item asBefore430cGold put back. */
     const gold1993: string[] = [];
     /** Flavour-name printings whose nickname gap asBefore63c put back. */
     const nickname63c: string[] = [];
+    /** Two-colour printings whose dress words asBefore929Words put back. */
+    const dressWords929: string[] = [];
     const strangers: string[] = [];
     const wrong: string[] = [];
     let list = 0;
@@ -360,8 +396,10 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
       const before430c = asBefore430b(card, outcome);
       const asMainGold = asBefore430cGold(card, before430c);
       if (asMainGold !== before430c) gold1993.push(key);
-      const asMainOutcome = asBefore63c(card, asMainGold);
-      if (asMainOutcome !== asMainGold) nickname63c.push(key);
+      const asMain63c = asBefore63c(card, asMainGold);
+      if (asMain63c !== asMainGold) nickname63c.push(key);
+      const asMainOutcome = asBefore929Words(card, asMain63c);
+      if (asMainOutcome !== asMain63c) dressWords929.push(key);
       if (hash(withoutListStampKeys(asMainOutcome)) !== main.outcomes[key]) {
         const asMain = isClassCaseCard(card) ? hash(withoutListStampKeys(Object.values(STATES).map((verified) => mainClassCaseOutcomeOf(card, verified)))) : null;
         const asMainFuse = isFuseCard(card) ? hash(withoutListStampKeys(Object.values(STATES).map((verified) => mainFuseOutcomeOf(card, verified)))) : null;
@@ -371,6 +409,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         else if (isUbExtendedVehiclePrinting(card)) ubExtendedVehicleMoves.push(key);
         else if (isExtendedVehiclePrinting(card)) extendedVehicleMoves.push(key);
         else if (isDungeonPrinting(card)) dungeonMoves.push(key);
+        else if (isBorderlessRoomPrinting(card)) borderlessRoomMoves.push(key);
         else moved.push(key);
       }
       const keys = listKeysIn(outcome);
@@ -435,6 +474,13 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // Customize or Re-art landing reaches a Class / Case frame on one of the
     // three lists: 127 — and nothing else of theirs moved.)
     expect(classCaseMoves.length).toBe(127);
+    // (The sketch aftermath's Road // Ruin, both fixture copies: unticked,
+    // its words name the two colours the dress waits for — asBefore929Words
+    // puts main's word back and the rest is main's, hash for hash.)
+    expect(dressWords929.sort()).toEqual([
+      "tests/unit/cards/fixtures/reference-printings.json#edf8a080-2327-4ae0-97bc-ed488a619797",
+      "tests/unit/scryfall/fixtures/mh2-sketch-printings.json#mh2-376",
+    ]);
     // (Every fuse printing the fixtures hold whose remix, Bulk Customize or
     // Re-art landing reaches the fuse dress on one of the three lists — and
     // nothing else of theirs moved. import-printings.json's dgm-123 Beck //
@@ -463,6 +509,11 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // the dungeon frame's 8 references in reference-printings.json and
     // Undercity's two in dft-printings.json — every one's outcome moved.)
     expect(dungeonMoves.length).toBe(19);
+    // (Every fixture copy of a borderless Room printing: room-printings
+    // .json's ten, DSK #334–343, signature-printings.json's DSK #334 and the
+    // dress's eight references in reference-printings.json — every one's
+    // match moved, its landing nowhere.)
+    expect(borderlessRoomMoves.length).toBe(19);
     // (The fixtures' one gold 1993-frame printing, whose item moved to
     // 4.30c — asBefore430cGold puts main's back — and nothing else of it.)
     expect(gold1993).toEqual(["tests/unit/scryfall/fixtures/gold-border-printings.json#ptc-bl1sb"]);

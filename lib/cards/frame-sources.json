@@ -12697,6 +12697,72 @@
       "the loyalty shield is the master's own pixels cut out through CC's maskLoyalty.png (loyalty/<colour>.png), drawn above the ability stripes, as on m15pw"
     ]
   },
+  "m15borderlessroom": {
+    "source": "pipglyph",
+    "converter": "scripts/build-room-borderless-frames.mjs",
+    "derivedFrom": "the published room/<key> masters (scripts/build-room-frames.mjs: see \"room\") and m15borderless/<key> masters (Card Conjurer's 'Borderless (Alt)' as the importer cut it: see \"m15borderless\")",
+    "output": "2100x1500 (landscape), the art edge to edge right of the left border, webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "border": "columns 0..153: black, room's alpha (its cut corners)",
+      "nameBars": "rows 54..205: m15borderless's title bar (its rows +31); per door its left end at column x − dx (93 / 1055) up to its column 400, its right end at x − dx (-362 / 599) from its column 1100, its column 750 between",
+      "block": "from row 796: room's pixels inside the outer rims (a flood from the card's edges stopped by pixels within 30 of the rim on r / g / u), 1116393 px; outside it a black line, alpha clamp(4.5 − d)",
+      "boxes": "204..1026 × 1048..1428, 1166..1987 × 1048..1428: m15borderless's text box (its sides at 111 / 1388 / 1314 / 1936, bevels 7 px, its middle (750, 1600))"
+    },
+    "colors": {
+      "w": [
+        "room/w.png (published, sha256 36b421c1e019)",
+        "m15borderless/w.png (published, sha256 531155a88e6a)"
+      ],
+      "u": [
+        "room/u.png (published, sha256 3af6dd4e0f0d)",
+        "m15borderless/u.png (published, sha256 87c400f4d071)"
+      ],
+      "b": [
+        "room/b.png (published, sha256 fbb90ec180cb)",
+        "m15borderless/b.png (published, sha256 c573d23b57ee)"
+      ],
+      "r": [
+        "room/r.png (published, sha256 718adfd3abf4)",
+        "m15borderless/r.png (published, sha256 571db4dcff8b)"
+      ],
+      "g": [
+        "room/g.png (published, sha256 e14a8f417494)",
+        "m15borderless/g.png (published, sha256 1a9b6b421832)"
+      ],
+      "m": [
+        "room/m.png (published, sha256 599651e82626)",
+        "m15borderless/m.png (published, sha256 f82882504e2b)"
+      ],
+      "c": [
+        "room/c.png (published, sha256 9dc512c1d594)",
+        "m15borderless/c.png (published, sha256 253ec4f70feb)",
+        "the pills' rim (192,191,188) toned onto room/c's (246,247,245): 42168 px"
+      ]
+    },
+    "sourceFiles": [
+      "m15borderless/b.png",
+      "m15borderless/c.png",
+      "m15borderless/g.png",
+      "m15borderless/m.png",
+      "m15borderless/r.png",
+      "m15borderless/u.png",
+      "m15borderless/w.png",
+      "room/b.png",
+      "room/c.png",
+      "room/g.png",
+      "room/m.png",
+      "room/r.png",
+      "room/u.png",
+      "room/w.png"
+    ],
+    "notes": [
+      "PipGlyph's own derivation (TODO 4.27, Room PR 2b): Duskmourn's borderless Rooms (DSK #334–343: borderless, inverted, the oval stamp) print the art from the left border to the other three edges, each door's name on the borderless frame's floating bar, the type bar, band and boxes where the plain Room has them, outlined in black, the boxes the borderless frame's translucent dark box, and keep the plain Room's left border with its collector block, stamp and © line.",
+      "The numbers are scripts/lib/room-borderless-2024.mjs (measured 2026-12-19, the ten borderless Room printings DSK #334–343 (Scryfall PNGs turned and resized to 2100 × 1500) against the published room/<key> and m15borderless/<key> masters); no scan is read by the build.",
+      "Drawn, not moved: the black line round the block (a distance from it). Every other opaque or translucent pixel is a published master's, moved: the Room's border, type bar, band, rims and boxes' rims; m15borderless's title bar and text box.",
+      "The rims under the Room's ramp pieces (room/rimfade, rows 797–810 / 890–903 / 1038–1048 across 1028–1157) are room's to the byte on every key: the pieces draw on this dress unchanged.",
+      "Gold and colourless print no borderless Room: their masters are built the same way (the colourless pills' rim toned onto the Room's)."
+    ]
+  },
   "m15borderlessstation": {
     "source": "pipglyph",
     "converter": "scripts/build-station-frames.mjs",

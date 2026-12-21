@@ -464,8 +464,9 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // shorter than split's halves under the shared bar and band, at 72 px.
   // A door's text is a line or five (DSK #91's five fit); the long texts,
   // the level-up card's paragraphs and the typed five-paragraph card clip
-  // at the floor, as on any short box.
-  [["room/main", "room/second face"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "level up", "typed, as printed"]],
+  // at the floor, as on any short box. (The borderless dress, Room PR 2b,
+  // is the same doors with white ink: the same clips.)
+  [["room/main", "room/second face", "m15borderlessroom/main", "m15borderlessroom/second face"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "level up", "typed, as printed"]],
   // (…and the Modern Horizons 2 sketch aftermath's, TODO 4.67 follow-up:
   // the aftermath's boxes, its top half's rules from the sketch box's paper.)
   [["aftermath/second face", "mh2sketchaftermath/second face"], ["1200 chars", "EOE #30"]],

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import printingsData from "./fixtures/reference-printings.json";
 import fixture from "../scryfall/fixtures/part-colour-printings.json";
 import fuseFixture from "../scryfall/fixtures/fuse-printings.json";
+import roomFixture from "../scryfall/fixtures/room-printings.json";
 import references from "@/lib/cards/frame-references.json";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
 import { PART_BY_PART_REFERENCE_TEMPLATES, validateReferenceForCombo } from "@/lib/cards/frame-reference-validation";
@@ -42,7 +43,8 @@ const CASES: [string, FrameTemplate, string[], string, string][] = [
 
 describe("two-part printings referenced part by part (owner 2026-12-05)", () => {
   it("covers exactly the frames drawn in each part's colour past a seam", () => {
-    expect([...PART_BY_PART_REFERENCE_TEMPLATES].sort()).toEqual(["aftermath", "fuse", "mh2sketchaftermath", "room", "split"]);
+    // (…and the Room's borderless dress, Room PR 2b.)
+    expect([...PART_BY_PART_REFERENCE_TEMPLATES].sort()).toEqual(["aftermath", "fuse", "m15borderlessroom", "mh2sketchaftermath", "room", "split"]);
     for (const t of PART_BY_PART_REFERENCE_TEMPLATES) expect(getFrameProfile(t).partColorSeam, t).toBeDefined();
     // Every frame with a seam is in the set: a new one is a decision.
     const seamed = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).partColorSeam);
@@ -105,6 +107,23 @@ describe("a part's colour only from a printing of exactly that frame", () => {
     expect(whole.errors).toEqual([]);
     expect(whole.warnings.join(" ")).toMatch(/only this printing's nearest frame/);
     for (const key of ["g", "r"]) expect(validateReferenceForCombo(card(ROAD_RUIN), "mh2sketchaftermath", key).errors, key).toEqual([]);
+  });
+
+  it("takes a borderless Room's door colours on the Room's borderless dress, never on the plain Room — and the reverse (Room PR 2b)", () => {
+    const ROOMS = (roomFixture as unknown as { printings: Record<string, unknown> }).printings;
+    const roomCard = (key: string) => scryfallCardSchema.parse(ROOMS[key]);
+    // DSK #342 Restricted Office // Lecture Hall, the borderless W | U Room.
+    const borderless = roomCard("dsk-342");
+    for (const key of ["w", "u"]) {
+      expect(validateReferenceForCombo(borderless, "m15borderlessroom", key).errors, `m15borderlessroom/${key}`).toEqual([]);
+      expect(validateReferenceForCombo(borderless, "room", key).errors, `room/${key}`).not.toEqual([]);
+    }
+    // DSK #227 Restricted Office // Lecture Hall, the plain one.
+    const plain = roomCard("dsk-227");
+    for (const key of ["w", "u"]) {
+      expect(validateReferenceForCombo(plain, "room", key).errors, `room/${key}`).toEqual([]);
+      expect(validateReferenceForCombo(plain, "m15borderlessroom", key).errors, `m15borderlessroom/${key}`).not.toEqual([]);
+    }
   });
 
   it("refuses a plain aftermath card's part colours on the sketch aftermath, takes them on the aftermath frame", () => {

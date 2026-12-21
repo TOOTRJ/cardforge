@@ -5616,6 +5616,68 @@
       "m": null
     }
   },
+  "m15borderlessroom": {
+    "note": "The Room's borderless dress (TODO 4.27, Room PR 2b): Duskmourn's (2024) ten borderless Rooms, DSK #334–343, every one 'inverted' — the art from the left border to the other three edges, each door's name on the borderless frame's floating pill, the type bar, band and boxes outlined in black, the boxes dark and translucent. Each reference is a one-colour rare or mythic (every borderless Room is one; the oval stamp is the Room's). The two two-colour ones (DSK #342 Restricted Office // Lecture Hall w|u, #343 Roaring Furnace // Steaming Sauna r|u) print each door in its own colour (TODO 4.26's part colour) and may reference either door's colour (part by part, as the Room). m and c: no borderless Room is printed gold or colourless (the masters are built the same way, so no colour resolves to a missing master, and stay unverified until a print appears).",
+    "colors": {
+      "w": [
+        {
+          "name": "Dazzling Theater // Prop Room",
+          "set": "dsk",
+          "scryfallId": "988219dd-1b39-4c46-a3e3-844ca38e6e26",
+          "curated": true
+        },
+        {
+          "name": "Dollmaker's Shop // Porcelain Gallery",
+          "set": "dsk",
+          "scryfallId": "4b9225ce-f29d-4235-8e9d-98a4fd159f73"
+        }
+      ],
+      "u": [
+        {
+          "name": "Central Elevator // Promising Stairs",
+          "set": "dsk",
+          "scryfallId": "8634ba10-0312-4efe-9ddd-786c87d22131",
+          "curated": true
+        },
+        {
+          "name": "Mirror Room // Fractured Realm",
+          "set": "dsk",
+          "scryfallId": "f0c32b23-0586-4ac2-9304-d90b4636e7ae"
+        }
+      ],
+      "b": [
+        {
+          "name": "Funeral Room // Awakening Hall",
+          "set": "dsk",
+          "scryfallId": "da30e940-acba-4f10-bd0e-3a0b165233f9",
+          "curated": true
+        },
+        {
+          "name": "Unholy Annex // Ritual Chamber",
+          "set": "dsk",
+          "scryfallId": "681caa94-e95e-47f0-8305-eca0ed55cb5e"
+        }
+      ],
+      "r": [
+        {
+          "name": "Charred Foyer // Warped Space",
+          "set": "dsk",
+          "scryfallId": "c802966b-642c-4560-9c8e-e04adc9f41a4",
+          "curated": true
+        }
+      ],
+      "g": [
+        {
+          "name": "Walk-In Closet // Forgotten Cellar",
+          "set": "dsk",
+          "scryfallId": "c2e9868b-da2a-474d-8560-8bc4eb672cd3",
+          "curated": true
+        }
+      ],
+      "c": null,
+      "m": null
+    }
+  },
   "dungeon": {
     "note": "The dungeon (TODO 4.86): one frame in print's four stones, keyed by tone (frame_style.dungeonTone) — c Stone (Lost Mine of Phandelver), u Slate (Dungeon of the Mad Mage), g Moss (Tomb of Annihilation), b Amethyst (Undercity, its FRONT face). A dungeon is colourless: w, r and m have no master. Compare the stone surround, the title pill and the floor's tone; the map (walls, doorways, arrows, room text) is laid out from the rules text, so compare a dungeon whose rooms are the reference's Oracle text. Undercity's entry line (its reminder band) is PR 4.",
     "colors": {

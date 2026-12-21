@@ -140,6 +140,11 @@ describe("the Etched finish on edge-to-edge frames", () => {
       "m15borderlessdfcback",
       "m15borderlessmdfcfront",
       "m15borderlessmdfcback",
+      // The Room's borderless dress (TODO 4.27 Room PR 2b): the first
+      // LANDSCAPE frame whose art runs off the card — to the top, right and
+      // bottom edges, wider than tall. The bordered Room, split, fuse and
+      // battle keep Etched.
+      "m15borderlessroom",
       // The Bloomburrow anime (TODO 4.11 / 4.35, layout v70): full bleed as
       // printed.
       "bloomanime",
@@ -149,6 +154,8 @@ describe("the Etched finish on edge-to-edge frames", () => {
       // The source-material frame (TODO 4.36): the same.
       "sourcematerial",
     ]);
+    for (const t of ["room", "split", "fuse", "battle"] as const) expect(finishAvailableOn(getFrameProfile(t), "etched"), t).toBe(true);
+    expect(finishAvailableOn(getFrameProfile("m15borderlessroom"), "etched")).toBe(false);
     // The Avatar elemental showcase's art runs out of the top edge (TODO
     // 4.11, layout v69) in a window wider than tall under opaque bars: like
     // extended art, not an edge-to-edge treatment — Etched stays.

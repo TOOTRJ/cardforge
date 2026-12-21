@@ -69,6 +69,8 @@ describe("buildTreatmentView", () => {
       "m15borderlessstation",
       "m15borderlesspw",
       "m15borderlesspwtall",
+      // The Room's borderless dress (TODO 4.27 Room PR 2b).
+      "m15borderlessroom",
     ]);
     expect(view!.templates[0].label).toBe("label:m15borderless");
     const states = Object.fromEntries(view!.templates[0].colours.map((c) => [c.colorKey, c.state]));
@@ -77,8 +79,9 @@ describe("buildTreatmentView", () => {
     // Every colour the five frames have a printing for (all seven, per the
     // registry) — and the Spacecraft's borderless dress's one (gold, 4.27a
     // step 2) — and the light box's five (w u b r g; TODO 4.37: no gold or
-    // colourless light print).
-    expect(view!.combos).toHaveLength(41);
+    // colourless light print) — and the Room's borderless dress's five
+    // (w u b r g; Room PR 2b: no gold or colourless borderless Room print).
+    expect(view!.combos).toHaveLength(46);
 
     // The artifact kind and the land spread the borderless profile: title is
     // ONE slot, voted on by the three current colours of the scored frames

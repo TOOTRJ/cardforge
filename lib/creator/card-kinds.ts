@@ -910,6 +910,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // the split frame never dresses a Room and the Room frame never a split
   // card, though both are two landscape halves.
   room: ["room"],
+  // …and its borderless dress (TODO 4.27, Room PR 2b): new as well, the
+  // Room kind's alone, as the Room frame it re-dresses.
+  m15borderlessroom: ["room"],
   // The Class and Case frames (TODO 4.5e) are new — no stored card sits on
   // them — and the Enchantment kind's alone: every printed Class and Case is
   // "Enchantment — Class" / "Enchantment — Case" (100 of 100 printings,
@@ -1054,6 +1057,8 @@ const LAYOUT_FRAME_CARD_TYPES: Partial<Record<FrameTemplate, readonly CardType[]
   // The Room (TODO 4.27): an enchantment, every printing — new, so no
   // stored card of another type predates it.
   room: LAYOUT_KIND_CARD_TYPES.room,
+  // …and its borderless dress (Room PR 2b): the same.
+  m15borderlessroom: LAYOUT_KIND_CARD_TYPES.room,
   // The leveler (TODO 4.5e): a creature, every printing it draws — new, so
   // no stored card of another type predates it.
   m15leveler: LAYOUT_KIND_CARD_TYPES.leveler,

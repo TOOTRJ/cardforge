@@ -210,7 +210,7 @@ export async function buildFrameComparePayload(
   // (withRoomDoorTexts — else the reference drew it three times).
   const comparePatch: ScryfallImportPatch = walkerBack
     ? { ...patch, back_face: mapScryfallBackFacePatch(card) }
-    : template === "room"
+    : template === "room" || template === "m15borderlessroom"
       ? withRoomDoorTexts(patch)
       : patch;
   const hasBackScan = hasBackFaceImage(card) && (!patch.dropped_face || walkerBack);

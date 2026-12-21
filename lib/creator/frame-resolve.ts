@@ -1113,7 +1113,15 @@ export function finalizeImportMatch<
       match = onIt;
       patch = onSkin.drawn && !lookOn ? { ...given, frame_match: given.frame_match, printed_part_color: false as const } : { ...given, frame_match: given.frame_match };
     } else {
-      match = verify(new Set([...verifiedKeys].filter((key) => !key.startsWith(`${skin}/`))));
+      // Short of the dress, the landing it always had — and where the dress
+      // draws each part in its own colour and waits for ONE of them, the
+      // words name the colour it waits for (a w | u Room ticked in white
+      // waits for BLUE), never the first part's, as the fuse dress does.
+      const short = verify(new Set([...verifiedKeys].filter((key) => !key.startsWith(`${skin}/`))));
+      match =
+        onSkin.drawn && !onSkin.ok
+          ? fuseDressWaits(short, skin, partColourKeysMissing(skin, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys))
+          : short;
     }
   } else {
     match = verify(verifiedKeys);

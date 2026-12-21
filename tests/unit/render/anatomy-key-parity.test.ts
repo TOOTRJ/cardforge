@@ -193,8 +193,11 @@ describe("bake path = preview path", () => {
                 `${stripFolderOf(template)}/strip`
             : slot.anatomy === "partBar"
               ? // The fuse bar's fade pieces (TODO 4.7's fuse), each side its own
-                // folder — and the Room's rims faded door to door (4.27 Room PR 2).
-                `${template}/${template === "room" ? "rimfade" : "barfade"}/${slot.side}`
+                // folder — and the Room's rims faded door to door (4.27 Room PR 2;
+                // its borderless dress, Room PR 2b, draws the same pieces).
+                template === "room" || template === "m15borderlessroom"
+                ? `room/rimfade/${slot.side}`
+                : `${template}/barfade/${slot.side}`
             : slot.anatomy === "holoStamp"
               ? // The Zendikar Rising hedron showcase (4.11): the notch split
                 // off its own masters, beside them.
@@ -300,8 +303,9 @@ describe("bake path = preview path", () => {
                                     : template === "class" || template === "case" || template === "classnyx" || template === "casenyx"
                                       ? // …and the Class and Case frames' risen border (4.5e PR 2; their textured looks, PR 3).
                                         "classholostamp"
-                                    : template === "room"
-                                      ? // …and the Room's (4.27 Room PR 2): ONE piece, the left border risen.
+                                    : template === "room" || template === "m15borderlessroom"
+                                      ? // …and the Room's (4.27 Room PR 2): ONE piece, the left border risen
+                                        // (its borderless dress's too, Room PR 2b: the same border).
                                         "roomholostamp"
                                       : "m15holostamp"
               : template === "fullart"
@@ -481,8 +485,9 @@ describe("bake path = preview path", () => {
     // …and the extended-art Vehicle's (TODO 4.5f): m15vehicle's slot whole,
     // its 9 bar keys + 10 pairs.
     // …and the Room's (TODO 4.27 Room PR 2): ONE key (`k`, the left border
-    // risen — the same piece over every master).
-    expect(notches).toBe(1 + 7 + 6 + 10 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10) + (8 + 10) + (9 + 10));
+    // risen — the same piece over every master) — and its borderless
+    // dress's (Room PR 2b): the same one key.
+    expect(notches).toBe(1 + 7 + 6 + 10 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10) + (8 + 10) + (9 + 10) + 1);
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

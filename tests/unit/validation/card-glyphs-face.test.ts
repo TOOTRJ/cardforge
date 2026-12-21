@@ -63,8 +63,9 @@ describe("cardGlyphFields reads each field's face from its frame", () => {
             // So is the landscape pair's turned © slot (layout v77: split and
             // battle — a clean download's footer text in MPlantin).
             // (…and the futureshifted pair's, TODO 4.15; and the dungeon's,
-            // TODO 4.86 — print's © line is MPlantin.)
-            template === "modern" || template === "modernland" || template === "split" || template === "fuse" || template === "battle" || template === "room" || template === "future" || template === "futureland" || template === "futuretextless" || template === "futurereprint" || template === "futurelandreprint" || template === "dungeon"
+            // TODO 4.86 — print's © line is MPlantin; and the Room's
+            // borderless dress, Room PR 2b: the Room's turned © slot.)
+            template === "modern" || template === "modernland" || template === "split" || template === "fuse" || template === "battle" || template === "room" || template === "m15borderlessroom" || template === "future" || template === "futureland" || template === "futuretextless" || template === "futurereprint" || template === "futurelandreprint" || template === "dungeon"
             ? { ...SINGLE, "Footer mark": "body" }
             : // The 1993 pair (TODO 4.10c): the type line, the P/T, the
               // `Illus.` credit and its © slot's footer text are MPlantin.

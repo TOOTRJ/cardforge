@@ -60,19 +60,23 @@ describe("the Room kind", () => {
     expect([...capabilitiesOf(getFrameProfile("room"))].sort()).toEqual(["landscape", "secondFace"]);
   });
 
+  // …and its borderless dress (Room PR 2b), the same way.
+  const ROOM_FRAMES = ["room", "m15borderlessroom"] as const;
   it("wears the Room frame alone, and the frame dresses it alone — the split frame neither way", () => {
-    for (const kind of CARD_KIND_VALUES) {
-      expect(templateRefusesKind("room", kind), `room/${kind}`).toBe(kind !== "room");
-      expect(templateSupportsKind("room", kind), `room/${kind}`).toBe(kind === "room");
+    for (const template of ROOM_FRAMES) {
+      for (const kind of CARD_KIND_VALUES) {
+        expect(templateRefusesKind(template, kind), `${template}/${kind}`).toBe(kind !== "room");
+        expect(templateSupportsKind(template, kind), `${template}/${kind}`).toBe(kind === "room");
+      }
     }
     for (const template of FRAME_TEMPLATE_VALUES) {
-      expect(templateRefusesKind(template, "room"), `${template}/room`).toBe(template !== "room");
+      expect(templateRefusesKind(template, "room"), `${template}/room`).toBe(!(ROOM_FRAMES as readonly string[]).includes(template));
     }
     expect(templateRefusesKind("split", "room")).toBe(true);
     expect(templateRefusesKind("room", "split")).toBe(true);
     for (const kind of CARD_KIND_VALUES) {
       const listed = framesForKind(kind, EVERY_COMBO).map((f) => f.template);
-      expect(listed.includes("room"), kind).toBe(kind === "room");
+      for (const template of ROOM_FRAMES) expect(listed.includes(template), `${template} for ${kind}`).toBe(kind === "room");
     }
   });
 

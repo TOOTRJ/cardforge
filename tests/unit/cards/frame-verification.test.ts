@@ -162,6 +162,9 @@ describe("frame reference registry", () => {
       // The Room (TODO 4.27): no gold or colourless Room is printed.
       "room/m",
       "room/c",
+      // …and its borderless dress (Room PR 2b): the same.
+      "m15borderlessroom/m",
+      "m15borderlessroom/c",
       // The dungeon (TODO 4.86): colourless, its four stones keyed c u g b —
       // w, r and m have no master.
       "dungeon/w",
@@ -343,7 +346,9 @@ describe("frame reference registry", () => {
     //   blue or green print — the documented nulls).
     // + 4.5f's extended-art Vehicle (every colour referenced).
     // + 4.86's dungeon (its four tones referenced; w, r, m have no master).
-    expect(m15Templates.length).toBe(105);
+    // + 4.27 Room PR 2b's borderless Room (its five colours referenced; no
+    //   gold or colourless print — the documented nulls).
+    expect(m15Templates.length).toBe(106);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {
