@@ -267,8 +267,9 @@ export function TypesField({
     // The front face's words typed BY HAND are the maker's from here on: a
     // word a borrowed frame wrote ("Artifact", "Enchantment") that the maker
     // keeps or types here is never taken out again when the card leaves
-    // that frame (components/creator/borrowed-words.tsx).
-    if (face === "front") borrowedSeeds?.forget();
+    // that frame (components/creator/borrowed-words.tsx). (The Subtypes
+    // field's own memory — a kind's "Room" — is that field's: Room PR 2c.)
+    if (face === "front") borrowedSeeds?.forgetTypeWords();
     const next = supertypeFromTypes(typed, getValues(paths.cardType));
     if (next !== (getValues(paths.supertype) ?? "")) {
       setValue(paths.supertype, next, { shouldDirty: true, shouldValidate: invalid });
@@ -298,6 +299,9 @@ export function TypesField({
         if (added.length) {
           setValue(paths.subtypes, [...have, ...added].join(", "), { shouldDirty: true, shouldValidate: true });
         }
+        // (Subtypes typed after a dash are the maker's, as the Subtypes
+        // field's own typing is — Room PR 2c.)
+        if (subtypes.length > 0 && face === "front") borrowedSeeds?.forgetSubtypes();
         tidied = types;
       }
     }

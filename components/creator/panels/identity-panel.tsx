@@ -14,6 +14,7 @@ import {
 } from "@/components/creator/field-group";
 import { TypesField } from "@/components/creator/types-field";
 import { MarkupTwinField } from "@/components/creator/markup-fields";
+import { useProvidedBorrowedWordSeeds } from "@/components/creator/borrowed-words";
 import { SwitchRow } from "@/components/creator/panels/anatomy-panel";
 import { ChipGroup } from "@/components/ui/chip-group";
 import type { FormValues } from "@/lib/creator/form-types";
@@ -75,6 +76,9 @@ export function IdentityPanel({
   const nicknamePlate = useWatch({ control, name: "frame_style.nicknamePlate" });
   const cardType = useWatch({ control, name: "card_type" });
   const subtypesText = useWatch({ control, name: "subtypes_text" }) ?? "";
+  // The creator form's memory of the words a pick wrote (Room PR 2c: the
+  // Room kind's "Room"); null outside a creator form.
+  const borrowedSeeds = useProvidedBorrowedWordSeeds();
   // A revise's Subtypes field is read-only — offered only while there are
   // words to style (an empty locked field would hold nothing to select).
   const lockedSubtypes = revise && subtypesText.trim() !== "";
@@ -214,6 +218,9 @@ export function IdentityPanel({
               paths={{ text: "subtypes_text", twin: "subtypes_markup" }}
               kind="subtypes"
               locked={lockedSubtypes}
+              // Typed by hand, the subtypes are the maker's: a kind's "Room"
+              // kept or typed here never comes out again (Room PR 2c).
+              onTyped={() => borrowedSeeds?.forgetSubtypes()}
               placeholder="Dragon, Elder"
               className={lockedClass(inputClass(Boolean(errors.subtypes_text)), lockedSubtypes)}
             />

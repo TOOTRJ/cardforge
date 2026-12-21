@@ -350,6 +350,9 @@ import {
   typeWordFrameFor,
   withTypeWord,
   kindTypeWord,
+  kindSubtypeWord,
+  subtypesHaveWord,
+  withSubtypeWord,
   KIND_DEFS,
   layoutKindTypeChoices,
   dfcFrontBodyFor,
@@ -3376,6 +3379,20 @@ export function CardCreatorForm({
         borrowedSeeds.seed(word);
       }
     }
+    // A NEW Room (Room PR 2c, owner decision 5 of 2026-12-02): every
+    // printed Room is an "Enchantment — Room", so the kind's pick writes
+    // "Room" into the subtypes — a word the maker may remove, remembered as
+    // a word a pick wrote: it comes out again when the card leaves the kind
+    // (kindSubtypeWord, borrowed-words.tsx' subtype twin). One that was
+    // there before the pick is the maker's and is never written or taken.
+    if (options.byUser && !isRevise && prevKind !== nextKind) {
+      const subtype = kindSubtypeWord(nextKind);
+      const subtypesNow = getValues("subtypes_text") ?? "";
+      if (subtype && !subtypesHaveWord(subtypesNow, subtype)) {
+        setValue("subtypes_text", withSubtypeWord(subtypesNow, subtype), { shouldDirty: true });
+        borrowedSeeds.seedSubtype(subtype);
+      }
+    }
     const identitySnapshot = {
       title: getValues("title") ?? "",
       supertype: getValues("supertype") ?? "",
@@ -4168,6 +4185,9 @@ export function CardCreatorForm({
     // …and they are the idea's: no word among them is a borrowed frame's to
     // take out again.
     if (patch.supertype !== undefined) forgetBorrowedWords();
+    // …and so are its subtypes: no "Room" among them is a kind pick's to
+    // take out again (Room PR 2c).
+    if (patch.subtypes_text !== undefined) borrowedSeeds.forgetSubtypes();
     setIfPresent("supertype", patch.supertype);
     setIfPresent("subtypes_text", patch.subtypes_text);
     setIfPresent("rarity", patch.rarity);
