@@ -82,8 +82,12 @@ describe("v83 — the Room's rims ramped across the doors' seam", () => {
       ["no back", room({ partColor: true, firstPartColor: ["white"] }, ["white"], null), "stamp"],
     ];
     for (const [what, card, verdict] of cases) {
-      expect(classifyForSweep(card as never), what).toBe(verdict);
-      expect(rebakeVerdictFor(card as never, { kind: "sweep" }), what).toBe(verdict);
+      // Judged as at v83: a later bump (v84, the Room's left-border hairline)
+      // re-bakes EVERY Room, so the full sweep no longer tells v83's scope.
+      expect(classifyForSweep(card as never, undefined, { current: V }), what).toBe(verdict);
+      // A sweep targeted at v83 re-bakes exactly v83's Rooms ("opt-in" =
+      // classifyForSweep's "pending, but not this target").
+      expect(rebakeVerdictFor(card as never, { kind: "version", version: V }), what).toBe(verdict === "rebake" ? "rebake" : "opt-in");
     }
     // A row without the columns the scope reads is affected (it can't be judged).
     const unread: Record<string, unknown> = { ...room({ partColor: true }, ["white"], null) };

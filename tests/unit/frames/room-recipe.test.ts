@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import manifestJson from "@/lib/frames/frame-manifest.json";
 import provenanceJson from "@/lib/cards/frame-sources.json";
 import { ROOM_ART_RECT, ROOM_DOOR_DX_PX, ROOM_PART_SEAM, getFrameProfile, type Rect } from "@/lib/cards/template-layout";
-import { BOX_PRINT, ROOM_RECIPE as R } from "@/scripts/lib/room-2024.mjs";
+import { BOX_PRINT, ROOM_HAIRLINE, ROOM_RECIPE as R } from "@/scripts/lib/room-2024.mjs";
 
 // ---------------------------------------------------------------------------
 // TODO 4.27 — the Room frame's masters are PipGlyph's own derivation
@@ -22,7 +22,8 @@ import { BOX_PRINT, ROOM_RECIPE as R } from "@/scripts/lib/room-2024.mjs";
 //     PNG and a WebP of every key at 2100 × 1500;
 //   • on the real masters (FRAMES_BUILD_DIR at the manifest's sha256): the
 //     window is clear across the gutter, the bar's and the band's faces
-//     translucent at the recipe's alpha, the bodies and the gutter opaque.
+//     translucent at the recipe's alpha, the bodies and the gutter opaque;
+//     the left border black to 153 on every row (layout v84: no hairline).
 // ---------------------------------------------------------------------------
 
 type Entry = { hash: string; sha256: string; bytes: number; width: number; height: number };
@@ -44,6 +45,19 @@ const haveMasters = KEYS.every((k) => published(`room/${k}.png`) !== null);
 
 describe("the Room recipe", () => {
   const room = getFrameProfile("room");
+
+  it("moves the left body's soft edge with the body — no hairline left in the border (layout v84)", () => {
+    // split's left body starts on column 149 (its soft edge): the border's
+    // unmoved pixels must end before it, or that column stays behind while
+    // the body moves leftDx px right.
+    expect(R.outerBorder.left).toBe(ROOM_HAIRLINE.x);
+    expect(R.halves.leftDx).toBe(5);
+    // From there the left half reads split's column x − leftDx: black to 153,
+    // the body's soft edge on 154 (print's: black to 151–152, the body from
+    // 152–157).
+    expect(ROOM_HAIRLINE.blackTo).toBe(R.outerBorder.left + R.halves.leftDx - 1);
+    expect(ROOM_HAIRLINE.rows).toEqual([72, 1270]);
+  });
 
   it("builds the seven keys from the published split masters", () => {
     expect(KEYS).toEqual(["w", "u", "b", "r", "g", "m", "c"]);
@@ -124,6 +138,26 @@ describe("the Room recipe", () => {
       ] as const) {
         expect(alpha(x, y), `${key}: ${what}`).toBe(255);
       }
+    }
+  });
+
+  it.skipIf(!haveMasters)("on the published masters: the left border black to 153 on every row — the hairline on x 149 gone, the body's soft edge on 154", async () => {
+    for (const key of KEYS) {
+      const { data } = await sharp(published(`room/${key}.png`)!).raw().toBuffer({ resolveWithObject: true });
+      let light = 0;
+      for (let y = 0; y < H; y += 1)
+        for (let x = 0; x <= ROOM_HAIRLINE.blackTo; x += 1) {
+          const o = (y * W + x) * 4;
+          if (data[o]! || data[o + 1]! || data[o + 2]!) light += 1;
+        }
+      expect(light, `${key}: non-black px left of ${ROOM_HAIRLINE.blackTo + 1}`).toBe(0);
+      // The body's soft edge, on 154, all down the field (rows 100–1250).
+      let edge = 0;
+      for (let y = 100; y <= 1250; y += 1) {
+        const o = (y * W + ROOM_HAIRLINE.blackTo + 1) * 4;
+        if (Math.max(data[o]!, data[o + 1]!, data[o + 2]!) > 20) edge += 1;
+      }
+      expect(edge, `${key}: the soft edge on ${ROOM_HAIRLINE.blackTo + 1}`).toBeGreaterThan(900);
     }
   });
 });

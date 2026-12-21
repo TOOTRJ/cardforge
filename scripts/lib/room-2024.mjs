@@ -54,9 +54,15 @@ export const ROOM_RECIPE = {
   top: { bodyTop: 58, topDy: 32, edgeRows: 40 },
   /** The card's black border and its cut corners (64.5 px), outside the
    *  bodies on every side: split's own pixels, unmoved — the bodies move
-   *  inside it (split's bodies 150–2037 × 58–1443; the Room's 155–2039 ×
-   *  58–1439). */
-  outerBorder: { left: 150, right: 2045, top: 56, bottom: 1446 },
+   *  inside it (split's bodies 150–2037 × 58–1443, the left one's soft
+   *  edge on column 149; the Room's 155–2039 × 58–1439, its soft edge on
+   *  154). `left` is 149, not 150 (layout v84, ROOM_HAIRLINE): split's
+   *  black ends at 148, so column 149 — the left body's soft edge — must
+   *  move with the body; read unmoved, it stayed behind as a light hairline
+   *  down x = 149 (rows 72–1270, every key) that no printed Room has
+   *  (print's left border is black to ~152, soft over 153–156). From 149 on
+   *  the left half reads split's column x − 5: black to 153. */
+  outerBorder: { left: 149, right: 2045, top: 56, bottom: 1446 },
   /** The art window — cleared (print: the art 210–1983 across, 206–795
    *  down, the black line under it from 796). */
   window: { x0: 210, x1: 1984, y0: 206, y1: 796 },
@@ -198,6 +204,32 @@ export const BOX_PRINT = {
   r: [241, 221, 210],
   g: [213, 229, 220],
 };
+
+/**
+ * The left border's hairline (layout v84, TODO 4.27 "Room follow-ups" (a)):
+ * up to v83 every room/<key> master carried a light column at x = 149, rows
+ * 72–1270 (b 73–1270; Rec. 709 luma up to 205 on g, 218 u, 231 r, 242 b,
+ * 243 m and c, 246 w), black on both sides of it (150–153) — split's own column
+ * 149, the left body's soft edge, read UNMOVED because `outerBorder.left`
+ * was 150 while the left body moved 5 px right (its soft edge is on 154 in
+ * the Room, as print's). No printed Room has it: on the 51 plain paper
+ * printings (DSK, PDSK, DSC, PLST; medians over rows 100–639 and 860–1259,
+ * clear of the stamp) the border is black (Scryfall's 12–14) from the card's
+ * edge to 151–152 and rises into the body from 152–157 — not one shows a
+ * light column inside the black. `outerBorder.left` 149 fixes it at the
+ * source; the build refuses a non-black pixel left of `blackTo` + 1 on any
+ * row. Nothing else of the masters changed: rebuilt against the published
+ * v83 masters, they differ on column 149 alone (1198–1199 px a key, now
+ * black, alpha unchanged); `tests/unit/frames/room-recipe.test.ts` holds
+ * the border black to 153 and the soft edge on 154.
+ */
+export const ROOM_HAIRLINE = Object.freeze({
+  x: 149,
+  rows: Object.freeze([72, 1270]),
+  /** The border is black from the card's edge to this column on every row. */
+  blackTo: 153,
+  measured: "2026-12-20, the 51 plain paper printings (DSK, PDSK, DSC, PLST) turned and resized to 2100 × 1500: black to 151–152, the body from 152–157, no light column inside the black",
+});
 
 /** When and on what the numbers were measured. */
 export const ROOM_MEASURED = "2026-12-02, 51 plain paper printings (DSK, PDSK, DSC, PLST), Scryfall PNGs turned and resized to 2100 × 1500";

@@ -13,7 +13,8 @@
 // the rim across the gutter is a published master's, moved — the bars' and
 // the band's translucent faces are flat greys at an alpha, fitted on print;
 // said so in provenance):
-//   1. the two door bodies: split's halves, the left one moved 5 px right,
+//   1. the two door bodies: split's halves, the left one moved 5 px right
+//      (its soft edge column with it: the border black to 153 — layout v84),
 //      the name-bar block 32 px up (the body's own outline kept), the box
 //      block 4 px up;
 //   2. one art window across both doors (cleared, the gutter under it);
@@ -44,7 +45,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { WEBP } from "./lib/cc-frames.mjs";
-import { BOX_PRINT, ROOM_MEASURED, ROOM_RECIPE as R } from "./lib/room-2024.mjs";
+import { BOX_PRINT, ROOM_HAIRLINE, ROOM_MEASURED, ROOM_RECIPE as R } from "./lib/room-2024.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -287,6 +288,15 @@ async function build(key, geo) {
     put(N.x1, y, [0, 1, 2, 3].map((c) => (rimRight[c] + edgeR[c]) / 2));
   }
 
+  // The left border: black from the card's edge to ROOM_HAIRLINE.blackTo on
+  // every row (its cut corners' alpha aside) — never split's soft column
+  // left behind (layout v84: the light hairline on x 149 no print has).
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x <= ROOM_HAIRLINE.blackTo; x++) {
+      const o = at(x, y);
+      if (out[o] || out[o + 1] || out[o + 2]) throw new Error(`room/${key}: ${x},${y} in the left border is not black (${out[o]},${out[o + 1]},${out[o + 2]})`);
+    }
+
   // 5. The box paper toned onto print.
   let gain = [1, 1, 1];
   if (BOX_PRINT[key]) {
@@ -351,6 +361,7 @@ if (!dryRun) {
     output: `${W}x${H} (landscape), one art window across both doors, webp q${WEBP.quality} with the PNG's alpha exactly`,
     recipe: {
       halves: `x < ${R.halves.seamX}: split's left half moved ${R.halves.leftDx} px right; the rest its right half (the seam in the black gutter)`,
+      border: `outside ${R.outerBorder.left}..${R.outerBorder.right - 1} × ${R.outerBorder.top}..${R.outerBorder.bottom - 1}: split's own border and cut corners, unmoved; black to column ${ROOM_HAIRLINE.blackTo} on every row (layout v84: split's soft column ${ROOM_HAIRLINE.x}, the left body's edge, moves with the body — read unmoved, it was a light hairline down x ${ROOM_HAIRLINE.x}, rows ${ROOM_HAIRLINE.rows.join("..")}, that no print has)`,
       top: `rows ${R.top.bodyTop}..${R.artZone.from - 1}: split's rows ${R.top.topDy} lower (the name-bar block up onto print), the body's outline unmoved`,
       window: `cleared: ${R.window.x0}..${R.window.x1 - 1} × ${R.window.y0}..${R.window.y1 - 1}`,
       typeBar: `split's two type bars' outer ends (left of ${R.typeBar.ends.left}, right of ${R.typeBar.ends.right - 1}) with split's column ${R.typeBar.ends.middleSrcX} between them, rows re-cut onto print's; inside rows ${R.typeBar.insideRows.join("..")} a flat grey at a per-row alpha (fitted on print), a light bevel at the right end`,

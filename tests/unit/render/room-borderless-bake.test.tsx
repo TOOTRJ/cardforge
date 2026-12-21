@@ -174,11 +174,11 @@ describe.skipIf(!haveMasters)("the Room's borderless dress, baked", () => {
     const lined = { setCode: "DSK", collectorNumber: "342", lang: "en" } as never;
     const dress = await bake(office("m15borderlessroom", lined, { collector: "2023" }), "wu-borderless-collector", "hd", true);
     const room = await bake(office("room", lined, { collector: "2023" }), "wu-room-collector", "hd", true);
-    expect(sameIn(dress, room, 0, 0, 149, 1500)).toBe(true);
-    // (…but the plain Room's masters' stray light hairline on x 149, rows
-    // 72–1270 — no print has it, the dress leaves it out: black there.)
+    expect(sameIn(dress, room, 0, 0, 150, 1500)).toBe(true);
+    // (…the plain Room's masters' stray light hairline on x 149, rows
+    // 72–1270, is gone since layout v84 — no print has it: black on both.)
     expect(region(dress, 149, 0, 150, 1500).max).toBeLessThan(30);
-    expect(region(room, 149, 72, 150, 1270).max).toBeGreaterThan(150);
+    expect(region(room, 149, 72, 150, 1270).max).toBeLessThan(30);
     // (…the line drew: line 1's capitals on x 110.5.)
     expect(region(dress, 113, 98, 134, 200).max, "line 1").toBeGreaterThan(200);
   }, 120_000);

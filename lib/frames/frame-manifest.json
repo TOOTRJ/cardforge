@@ -42479,72 +42479,72 @@
       "height": 2100
     },
     "room/b.png": {
-      "hash": "fbb90ec180cb",
-      "sha256": "fbb90ec180cbce0a6dd083a8c3845a77a9015c78e712dac002492cfe6791d4bd",
-      "bytes": 1535285,
+      "hash": "be8c38c7120a",
+      "sha256": "be8c38c7120a275f01ab65bd7fa71477703967e06bed4fdc71abd156b305d285",
+      "bytes": 1528759,
       "width": 2100,
       "height": 1500
     },
     "room/b.webp": {
-      "hash": "140130396fac",
-      "sha256": "140130396fac465c9ebedef2f344839304f4fcbcf1d6ecafb9bfbd3c4eeba165",
-      "bytes": 76698,
+      "hash": "436ef912fd4d",
+      "sha256": "436ef912fd4d0b3586712f6afb167c2d7c84a878f96c019905f1767d70182e02",
+      "bytes": 75450,
       "width": 2100,
       "height": 1500
     },
     "room/c.png": {
-      "hash": "9dc512c1d594",
-      "sha256": "9dc512c1d59401a2b5c5bd39e3e55e8837ce9c3315319d3d92ac65d7b89662d8",
-      "bytes": 1709374,
+      "hash": "0947d4d8f564",
+      "sha256": "0947d4d8f564a09fb670dd54c3dca33f4f0d2e3a4b13fc6f7d6218bc9f446500",
+      "bytes": 1702329,
       "width": 2100,
       "height": 1500
     },
     "room/c.webp": {
-      "hash": "18afc69fe86a",
-      "sha256": "18afc69fe86aa391fb95d121f88f4b5137b06fbd49848e07ef048afb1af9e6c7",
-      "bytes": 93412,
+      "hash": "366bc7a73697",
+      "sha256": "366bc7a736973ff31e6896d95a0420a8f6cce09b58f9ff640483b66884c6947f",
+      "bytes": 92074,
       "width": 2100,
       "height": 1500
     },
     "room/g.png": {
-      "hash": "e14a8f417494",
-      "sha256": "e14a8f4174942565d2d001fcde3bf7b6fb0397f038e4ee438254f38aa3912abc",
-      "bytes": 1398575,
+      "hash": "0f7eb56a31b2",
+      "sha256": "0f7eb56a31b2215abdbf1f9b3027a9c3b9cd54245a3c50d7c095bb72eaadfa45",
+      "bytes": 1393050,
       "width": 2100,
       "height": 1500
     },
     "room/g.webp": {
-      "hash": "fd756e739c74",
-      "sha256": "fd756e739c74f1f7f773e350780cfb4a816dfba2e1f6b8b274ad275711071de2",
-      "bytes": 77534,
+      "hash": "9b255759336c",
+      "sha256": "9b255759336cd029bb92829f2b40e90d9560ee04a50075b954cf2df3370762b5",
+      "bytes": 76422,
       "width": 2100,
       "height": 1500
     },
     "room/m.png": {
-      "hash": "599651e82626",
-      "sha256": "599651e82626a2176918aad8facfb2fb5d6f77fc3a7793b56efe4a512de80fe9",
-      "bytes": 1285522,
+      "hash": "6b3dba63cf5c",
+      "sha256": "6b3dba63cf5cf9c222b86187b23768cbce6dfed050f615c6b03599d5f03c51e4",
+      "bytes": 1280226,
       "width": 2100,
       "height": 1500
     },
     "room/m.webp": {
-      "hash": "1d87c83786e6",
-      "sha256": "1d87c83786e6914b97e1ba63dbf95a6e5485e276aae7fb15355cc06c56e9fce7",
-      "bytes": 70124,
+      "hash": "7df40135d30d",
+      "sha256": "7df40135d30d4f62aecaf8a7e4d613fdec4a8dbfc119d26d06656167e624c0b4",
+      "bytes": 69502,
       "width": 2100,
       "height": 1500
     },
     "room/r.png": {
-      "hash": "718adfd3abf4",
-      "sha256": "718adfd3abf40b5f6513c419b2ea88f652f53e199208ffe155e1123330a35545",
-      "bytes": 1503354,
+      "hash": "286394985efa",
+      "sha256": "286394985efafea09825ac1b67300807386511f58b970ab61c069216e19e7bee",
+      "bytes": 1496172,
       "width": 2100,
       "height": 1500
     },
     "room/r.webp": {
-      "hash": "418defd0f3dc",
-      "sha256": "418defd0f3dcf0fbca1a71f03691812be9fa75fbe42975169bf7f3cebbc2f72c",
-      "bytes": 106554,
+      "hash": "86b60362977b",
+      "sha256": "86b60362977b829088b69e361e3ac363e84cc3d69041a8f6fd1effabf3cbae98",
+      "bytes": 105030,
       "width": 2100,
       "height": 1500
     },
@@ -42745,30 +42745,30 @@
       "height": 254
     },
     "room/u.png": {
-      "hash": "3af6dd4e0f0d",
-      "sha256": "3af6dd4e0f0d12d42d61b832f110be6eecb48a1dba8e584741a2c50ee3f94afa",
-      "bytes": 846849,
+      "hash": "298fe31ac41f",
+      "sha256": "298fe31ac41ff8d7cff021015a32a5e009190e0d1110e585464f8e44feef4ff1",
+      "bytes": 841702,
       "width": 2100,
       "height": 1500
     },
     "room/u.webp": {
-      "hash": "a899acba0fe4",
-      "sha256": "a899acba0fe41bdafd2dba045a82682891d30ed4abb6bb1e1cbdc8b6433c945c",
-      "bytes": 46388,
+      "hash": "009f1c3ac643",
+      "sha256": "009f1c3ac64309ac2ed4b0540d9309af18053fd681189397acc60eb8d3a81adf",
+      "bytes": 45456,
       "width": 2100,
       "height": 1500
     },
     "room/w.png": {
-      "hash": "36b421c1e019",
-      "sha256": "36b421c1e019a6cc1e29ef68a4327a4c243e8a34130c1a72baf909f5da3fae33",
-      "bytes": 926735,
+      "hash": "105548ae584e",
+      "sha256": "105548ae584e1a3760f8cc7ec019c68b8b5259e7e6b11680c6a6c7d9491b3cb0",
+      "bytes": 920669,
       "width": 2100,
       "height": 1500
     },
     "room/w.webp": {
-      "hash": "207f7fe22514",
-      "sha256": "207f7fe22514f8dc8edff270bfbe3b5c92c523942ddc7f59870ccc140ad761b2",
-      "bytes": 46874,
+      "hash": "ea381f4b6349",
+      "sha256": "ea381f4b63490ff628e46c54bbc17e4abf63cba37687ba2ccb22335a9e987bc8",
+      "bytes": 46292,
       "width": 2100,
       "height": 1500
     },
