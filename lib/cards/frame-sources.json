@@ -12831,31 +12831,31 @@
     },
     "colors": {
       "w": [
-        "room/w.png (published, sha256 36b421c1e019)",
+        "room/w.png (published, sha256 105548ae584e)",
         "m15borderless/w.png (published, sha256 531155a88e6a)"
       ],
       "u": [
-        "room/u.png (published, sha256 3af6dd4e0f0d)",
+        "room/u.png (published, sha256 298fe31ac41f)",
         "m15borderless/u.png (published, sha256 87c400f4d071)"
       ],
       "b": [
-        "room/b.png (published, sha256 fbb90ec180cb)",
+        "room/b.png (published, sha256 be8c38c7120a)",
         "m15borderless/b.png (published, sha256 c573d23b57ee)"
       ],
       "r": [
-        "room/r.png (published, sha256 718adfd3abf4)",
+        "room/r.png (published, sha256 286394985efa)",
         "m15borderless/r.png (published, sha256 571db4dcff8b)"
       ],
       "g": [
-        "room/g.png (published, sha256 e14a8f417494)",
+        "room/g.png (published, sha256 0f7eb56a31b2)",
         "m15borderless/g.png (published, sha256 1a9b6b421832)"
       ],
       "m": [
-        "room/m.png (published, sha256 599651e82626)",
+        "room/m.png (published, sha256 6b3dba63cf5c)",
         "m15borderless/m.png (published, sha256 f82882504e2b)"
       ],
       "c": [
-        "room/c.png (published, sha256 9dc512c1d594)",
+        "room/c.png (published, sha256 0947d4d8f564)",
         "m15borderless/c.png (published, sha256 253ec4f70feb)",
         "the pills' rim (192,191,188) toned onto room/c's (246,247,245): 42168 px"
       ]
@@ -30640,6 +30640,7 @@
     "output": "2100x1500 (landscape), one art window across both doors, webp q90 with the PNG's alpha exactly",
     "recipe": {
       "halves": "x < 1096: split's left half moved 5 px right; the rest its right half (the seam in the black gutter)",
+      "border": "outside 149..2044 × 56..1445: split's own border and cut corners, unmoved; black to column 153 on every row (layout v84: split's soft column 149, the left body's edge, moves with the body — read unmoved, it was a light hairline down x 149, rows 72..1270, that no print has)",
       "top": "rows 58..205: split's rows 32 lower (the name-bar block up onto print), the body's outline unmoved",
       "window": "cleared: 210..1983 × 206..795",
       "typeBar": "split's two type bars' outer ends (left of 260, right of 1939) with split's column 595 between them, rows re-cut onto print's; inside rows 812..886 a flat grey at a per-row alpha (fitted on print), a light bevel at the right end",
@@ -30703,25 +30704,25 @@
     },
     "colors": {
       "w": [
-        "room/w.png (published, sha256 36b421c1e019)"
+        "room/w.png (published, sha256 105548ae584e)"
       ],
       "u": [
-        "room/u.png (published, sha256 3af6dd4e0f0d)"
+        "room/u.png (published, sha256 298fe31ac41f)"
       ],
       "b": [
-        "room/b.png (published, sha256 fbb90ec180cb)"
+        "room/b.png (published, sha256 be8c38c7120a)"
       ],
       "r": [
-        "room/r.png (published, sha256 718adfd3abf4)"
+        "room/r.png (published, sha256 286394985efa)"
       ],
       "g": [
-        "room/g.png (published, sha256 e14a8f417494)"
+        "room/g.png (published, sha256 0f7eb56a31b2)"
       ],
       "m": [
-        "room/m.png (published, sha256 599651e82626)"
+        "room/m.png (published, sha256 6b3dba63cf5c)"
       ],
       "c": [
-        "room/c.png (published, sha256 9dc512c1d594)"
+        "room/c.png (published, sha256 0947d4d8f564)"
       ]
     },
     "sourceFiles": [
@@ -30749,13 +30750,13 @@
     },
     "colors": {
       "k": [
-        "room/w.png (published, sha256 36b421c1e019): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
-        "room/u.png (published, sha256 3af6dd4e0f0d): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
-        "room/b.png (published, sha256 fbb90ec180cb): the border black to column 153 on every row of the piece, the field and its shading under 4838 of its 4914 painted px",
-        "room/r.png (published, sha256 718adfd3abf4): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
-        "room/g.png (published, sha256 e14a8f417494): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
-        "room/m.png (published, sha256 599651e82626): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
-        "room/c.png (published, sha256 9dc512c1d594): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px"
+        "room/w.png (published, sha256 105548ae584e): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
+        "room/u.png (published, sha256 298fe31ac41f): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
+        "room/b.png (published, sha256 be8c38c7120a): the border black to column 153 on every row of the piece, the field and its shading under 4838 of its 4914 painted px",
+        "room/r.png (published, sha256 286394985efa): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
+        "room/g.png (published, sha256 0f7eb56a31b2): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
+        "room/m.png (published, sha256 6b3dba63cf5c): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px",
+        "room/c.png (published, sha256 0947d4d8f564): the border black to column 153 on every row of the piece, the field and its shading under 4914 of its 4914 painted px"
       ]
     },
     "sourceFiles": [

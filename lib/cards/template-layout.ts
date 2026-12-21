@@ -9223,7 +9223,7 @@ export const CLASS_HOLO_STAMP: FrameOverlaySlot = {
 
 /**
  * The holofoil stamp's notch on the ROOM (TODO 4.27, Room PR 2: an addition
- * each card opts into, `frame_style.stamp`): 33 of the 51 plain printings —
+ * each card opts into, `frame_style.stamp`): 36 of the 51 plain printings —
  * the rares and mythics — stamp the portrait card's bottom border, which the
  * landscape Room turns onto its LEFT border. As on the Class, print does not
  * arch a pinline: the black border RISES into the left body's field strip
