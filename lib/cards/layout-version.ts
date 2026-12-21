@@ -1955,6 +1955,29 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            VERIFICATION-NEUTRAL: no master, slot or plate moves (the ramp
 //            is two overlays over the masters' own rims).
 //            ROOM_RIM_FADE_LAYOUT_VERSION below — the ONE constant.
+//   v84 — the Room's left border without its hairline (TODO 4.27, "Room
+//            follow-ups" (a)): every room/<key> master carried a light column
+//            down x = 149, rows 72–1270, black on both sides of it — split's
+//            own soft edge column of the left body, read unmoved while the
+//            body moved 5 px right (scripts/lib/room-2024.mjs
+//            ROOM_RECIPE.outerBorder.left 150 → 149, ROOM_HAIRLINE). No
+//            printed Room has it (the 51 plain paper printings: the border
+//            black to 151–152, the body from 152–157). The seven masters are
+//            rebuilt; that ONE column is the only pixel that changes (black
+//            now, alpha unchanged; the WebP siblings re-encoded). Template-
+//            scoped to `room` (V84_ROOM_TEMPLATES): EVERY card on it re-bakes
+//            (the column is in the left border of every key, under every
+//            card) — no card scope; the borderless dress (m15borderlessroom),
+//            the ramp pieces (room/rimfade) and the stamp's notch
+//            (roomholostamp/k) read the room masters but none of that column:
+//            rebuilt byte for byte, and every other template bakes
+//            byte-identical. "sweep", never a badge — a correction of our own
+//            master against the prints, after the owner's before / after
+//            sheet. VERIFICATION-NEUTRAL: the frame's look the verifier ticked
+//            is unchanged but for one column of the black border no tick
+//            judged (owner question; a non-neutral bump would publish no
+//            Room until every colour is ticked again).
+//            ROOM_HAIRLINE_LAYOUT_VERSION below — the ONE constant.
 // ---------------------------------------------------------------------------
 
 /** The Lord of the Rings scroll showcase re-sourced from Card Conjurer
@@ -2360,7 +2383,16 @@ export const ROOM_RIM_FADE_LAYOUT_VERSION = 83;
 /** v83's template, card-scoped by v83Changed. Frozen with v83. */
 export const V83_ROOM_TEMPLATES: readonly string[] = ["room"];
 
-export const CARD_LAYOUT_VERSION = ROOM_RIM_FADE_LAYOUT_VERSION;
+/** The Room's left border without its hairline (TODO 4.27, "Room
+ *  follow-ups" (a)): ITS version lives here alone — CARD_LAYOUT_VERSION, the
+ *  template scope, the rollout and the verification list read this constant
+ *  — so a bump that merges first moves it in one place (this constant and
+ *  the test's `V` move together). Frozen once it ships. */
+export const ROOM_HAIRLINE_LAYOUT_VERSION = 84;
+/** v84's template: every card on it. Frozen with v84. */
+export const V84_ROOM_TEMPLATES: readonly string[] = ["room"];
+
+export const CARD_LAYOUT_VERSION = ROOM_HAIRLINE_LAYOUT_VERSION;
 
 /** The first layout whose stored bakes are ROUND (v31, TODO 3.26). An older
  *  stamp — or a null one, whose bake may predate it — is a square bake with
@@ -2638,6 +2670,10 @@ const TEMPLATE_SCOPED_VERSIONS: Readonly<Record<number, readonly string[]>> = {
   // below to a Room whose doors paint two masters (v83Changed).
   // Verification-neutral (VERIFICATION_NEUTRAL_VERSIONS).
   [ROOM_RIM_FADE_LAYOUT_VERSION]: V83_ROOM_TEMPLATES,
+  // The Room's left border without its hairline: every card on `room` (the
+  // column is in every key's left border). Verification-neutral
+  // (VERIFICATION_NEUTRAL_VERSIONS).
+  [ROOM_HAIRLINE_LAYOUT_VERSION]: V84_ROOM_TEMPLATES,
 };
 
 // v34 — the token frames 4.49 re-measured: EVERY card on them re-bakes (the
@@ -2871,6 +2907,7 @@ export const VERIFICATION_NEUTRAL_VERSIONS: readonly number[] = [
   FUTURE_FOLLOWUPS_LAYOUT_VERSION,
   ITALIC_TEXT_LAYOUT_VERSION,
   ROOM_RIM_FADE_LAYOUT_VERSION,
+  ROOM_HAIRLINE_LAYOUT_VERSION,
 ];
 
 /** TEMPLATE_SCOPED_VERSIONS with VERIFICATION_TEMPLATE_SCOPES laid over it
@@ -4073,6 +4110,7 @@ function pendingVersions(
 export type RolloutPolicy = "sweep" | "opt-in";
 
 export const VERSION_ROLLOUT: Readonly<Record<number, RolloutPolicy>> = {
+  [ROOM_HAIRLINE_LAYOUT_VERSION]: "sweep", // the Room's left border without its hairline (TODO 4.27, "Room follow-ups" (a)): every room/<key> master carried a light column down x 149 (rows 72–1270) that no printed Room has — split's soft edge column read unmoved while the left body moved 5 px right; the masters rebuilt with that one column black. A correction of our own master against the prints after the owner's before / after sheet, template-scoped to `room` (every card on it), never a badge
   [DUNGEON_PRINT_LAYOUT_VERSION]: "sweep", // the dungeon on its prints (TODO 4.86 PR 4): the entry line on the stone above the map (CLB #20 Undercity), a short room's name and effect on one line (AFR #20 Mad Mage), the walls in print's granite and the keyline band across the gaps — a correction of our own drawing against the prints after the owner's before / after sheet, template-scoped to `dungeon` (an unticked tone saves no card: no public or unlisted dungeon unless a tone was ticked before merge), never a badge
   [ROOM_RIM_FADE_LAYOUT_VERSION]: "sweep", // the Room's rims ramped across the doors' seam (TODO 4.27, Room PR 2; owner decision 3): a two-colour Room whose doors paint two masters fades its three cross-door rims from one door's colour into the other's as print does (DSK #227 / #230 / #235), where they switched at the seam — a correction of our own seam against the prints after the owner's before / after sheet, template-scoped to `room` and card-scoped (v83Changed: none public or unlisted on production at merge), never a badge
   [ITALIC_TEXT_LAYOUT_VERSION]: "sweep", // italic text (`*…*` spans, owner-approved 2026-12-10): an ADDITION that changes no stored card — migration 0219 flags every stored card whose rules areas or Types words held a span (its stars keep printing as typed). Card-scoped to the display twins alone (italicTextChanged: none stored at merge), so on ANY database — 0219 applied or not yet — the sweep stamps and re-bakes nothing. "sweep", not "opt-in": an opt-in bump badges, and a new opt-in version re-notifies every owner still holding a v22 newer look (render-update-notify keys on latestOptInVersion); never a badge

@@ -6035,9 +6035,9 @@ never in git or a bucket):
   (`printingTreatmentOffer`); until then the Room frame, nearest, "not
   yet verified". Short of the Room frame itself, main's answer
   (`borderless/layout`, the enchantment on M15) as before.
-- Not done: the plain Room masters' light hairline at column 149, rows
-  72–1270 on every key (a possible correction of `room`, out of scope; the
-  borderless strip is pure black there).
+- Not done here: the plain Room masters' light hairline at column 149,
+  rows 72–1270 on every key (the borderless strip is pure black there) —
+  corrected by layout v84, "Room hairline (v84)" below.
 
 **Room PR 2c** (TODO 4.27, 2026-12-20): the AI designs Rooms, and a new
 Room says Room. No renderer, profile, master, migration or bump.
@@ -6092,6 +6092,40 @@ Room says Room. No renderer, profile, master, migration or bump.
   — an import (an imported Room's own "Room" is never taken out), an AI
   fill, an idea, Start over — forgets; an edit or a remix never writes or
   removes it.
+
+**Room hairline (v84)** (TODO 4.27, "Room follow-ups" (a), 2026-12-20): a
+CORRECTION of our own masters. Every plain `room/<key>` master carried a
+light column down x = 149, rows 72–1270 (Rec. 709 luma up to 205–246 by
+key, black on both sides of it), that no print has — the 51 plain paper
+printings (turned and resized to 2100 × 1500, local only) are black to
+151–152 and start the body at 152–157. The cause: split's left body
+starts on column 149 (its soft edge) and `outerBorder.left` was 150, so
+that one column was read UNMOVED while the body moved `leftDx` 5 px right.
+
+- **The fix is data** (`scripts/lib/room-2024.mjs`): `outerBorder.left`
+  149, and `ROOM_HAIRLINE` (the column, its rows, `blackTo` 153 and the
+  print measurement). From 149 on the left half reads split's column
+  x − 5, black to 153, so the border is black to 153 on every row and the
+  body's soft edge is on 154. `scripts/build-room-frames.mjs` refuses a
+  master with a non-black pixel left of 154.
+- **Only that column moves.** The seven PNGs differ from the published
+  ones on x 149 alone (1198–1199 px each, now black, alpha unchanged);
+  the WebP siblings are re-encoded (the encoder is deterministic: the old
+  PNG gives back the old WebP byte for byte; the new one differs by
+  lossy-encoder noise elsewhere, its fidelity to its PNG as before).
+- **The dependents are byte-identical**: `m15borderlessroom/*` (reads the
+  room masters from x 154 and their alpha), `room/rimfade/*` and
+  `roomholostamp/k`, rebuilt from the new masters — only their provenance
+  names the new room shas.
+- **Layout v84** (`ROOM_HAIRLINE_LAYOUT_VERSION`): a "sweep" scoped to
+  `room` alone (`V84_ROOM_TEMPLATES`) — EVERY card on it (the column is
+  in every key's left border, under every door's colour) — never a badge,
+  after the owner's before / after sheet. Verification-neutral (one
+  column of the black border; the owner's call). Every other template's
+  bake is byte-identical; the visual baseline moves its `room/*` cases
+  alone.
+- Split and aftermath were checked and left alone: their masters and
+  prints have no such column (in split it is the body's own soft edge).
 
 **Left for later**: the stamp's and the collector line's landscape pieces
 for split and battle (4.9d).
