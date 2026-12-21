@@ -198,7 +198,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 100 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 101 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the split frame's fuse dress (4.7's fuse, an addition): fuse — the 'Fuse'
@@ -483,6 +483,13 @@ into `.frames-build/` — 100 templates today (`CC_TEMPLATES` in
   shield cut to `loyalty/` as on m15pw, and its own stamp notch
   `m15pwtallholostamp` (m15pwholostamp's recipe over its bars: the same
   bytes but `c`) ([The bordered tall walker](#the-bordered-tall-walker-47s-tall-walker));
+- the extended-art planeswalker from 'Extended Art' (BoxTopper, 4.5b b2, an
+  addition): extendedartpw. It is the pack's seven frames whole (`c` is its
+  opaque 'Colorless Frame' `l.png`) with the seams sealed outside the art
+  slot's rows (`sealExtendedPwSeams`). Each master's shield is cut to
+  `loyalty/` as on m15pw, and it has its own stamp notch,
+  `extendedartpwholostamp` ([The extended-art
+  planeswalker](#the-extended-art-planeswalker-45b-b2));
 - the borderless planeswalkers from 'Borderless' and 'Tall Borderless'
   (4.33): m15borderlesspw (three ability rows) and m15borderlesspwtall (four;
   its type bar and ability window 138 px higher), each with the master's own
@@ -1426,6 +1433,12 @@ badges to Exact the moment its `frame_reviews` row is ticked.
   #13 and its reprints, Comet UNF #166 / #452: tall on fewer rows) are
   `WALKER_ROW_BOX_PINS` too — the era rule's `row-box` gap. See [The
   bordered tall walker](#the-bordered-tall-walker-47s-tall-walker).
+- **An extended-art planeswalker names its own frame (4.5b b2).**
+  `planeswalker/extendedart` (PUMA #U2 Karn Liberated and #U10 Liliana of
+  the Veil, the only two; before it, the `masterpiece` rule took them by
+  their set type) is nearest on m15pw (main's landing) until `extendedartpw`
+  is verified in the card's colour. Then it is exact there. See [The
+  extended-art planeswalker](#the-extended-art-planeswalker-45b-b2).
 - **The borderless planeswalker's tall box follows the rows (4.33).**
   Card Conjurer draws two masters: the regular one for up to three printed
   ability rows and the tall one for four (a loyalty ability is a row, a run
@@ -12083,6 +12096,120 @@ Ashiok WOE #78, Wrenn and Seven MID #208, Tezzeret EOE #2: tall prints).
 m15pw's verified default `r`, Chandra, Torch of Defiance KLD #110 — a
 tall print — stays its default (allowlisted) and leads `m15pwtall/r`.
 
+### The extended-art planeswalker (4.5b b2)
+
+TODO 4.5b b2 (owner 2026-09-29: follow Card Conjurer's BoxTopper pack and
+the prints). The bordered walker with its art to the side edges. Template
+`extendedartpw`, label "Extended Art Planeswalker". Print has exactly two
+such printings (Scryfall `t:planeswalker frame:extendedart`, 2026-12-20),
+both Ultimate Masters box toppers from 2018:
+
+- PUMA #U2 Karn Liberated (colourless);
+- PUMA #U10 Liliana of the Veil (black).
+
+Both are oval-stamped, black-bordered, 2015 frame, three ability rows,
+the 2015 collector line. They are the frame's references (`c` and `b`).
+w, u, r, g and m have no print. They wait for the owner's sign-off by eye
+(`DOCUMENTED_NULLS`, `noRealPrinting`).
+
+**Masters.** Card Conjurer's 'Extended Art' planeswalker pack
+(`img/frames/planeswalker/boxTopper/*`, packPlaneswalkerBoxTopper.js), each
+colour's frame whole: 1:1, corners rounded, frames bucket only.
+
+Measured against the 'Regular' pack that m15pw is made from, it is m15pw's
+drawing:
+- the bottom bar from row 1996 is the same bytes;
+- the shield's box is within 8 levels on 99.25 % of its pixels;
+- the box's foot from row 1841 is within 8 levels on 99.58 %.
+
+What differs:
+- The art window opens to the side edges between the title bar's border
+  (row 222) and the type bar (row 1175).
+- The title bar (rows 77–191) and the type bar (rows 1175–1314) are
+  see-through over the art.
+
+Colourless is the pack's `l.png` 'Colorless Frame', because Karn Liberated
+is colourless, not an artifact (owner 2026-09-29). It has an OPAQUE tan rim,
+so no art runs under the frame on `c`. The pack's 'Artifact Frame' (`a.png`,
+a see-through silver rim at α 197) is not imported.
+
+Each master's shield is cut to `extendedartpw/loyalty/<k>` through
+`maskLoyalty.png`, as on m15pw. Its ink box is measured
+(`PLATE_INK`: 2.5 / 3.89 / 97.5 / 96.11 %).
+
+The importer changes ONE thing, `sealExtendedPwSeams` (a `masterPass`).
+The pack draws its shield a hair off the frame, leaving a hairline at
+α 209–252 down the shield's right outline (x 1407–1410, rows 1840–1932) on
+every file, plus about 800 seam pixels at α ≥ 163 in the top and bottom
+border rows. In the regular pack those pixels are opaque. The pass makes
+them opaque outside the art slot's rows 76–1924 and keeps their colour,
+so no `#101015` hairline shows past the slot (7.6). Inside the slot's rows
+they are left as drawn.
+
+The stamp notch is `extendedartpwholostamp/<k>`: m15pwholostamp's recipe
+over this pack's bars, keys w u b r g m c. 42 objects in all (7 masters,
+7 shields and 7 notches, each PNG + WebP).
+
+**Profile.** M15PW with these changes:
+- the pack's art bounds as the art slot: 0 / 3.62 / 100 × 88 (rows 76–1924,
+  under both bars and the ability window);
+- a WHITE type line, the pack's `color: 'white'`, as extendedart has;
+- the white set-symbol keyline that the dark bars wear
+  (`SET_SYMBOL_KEYLINE`);
+- the borderless walkers' NEUTRAL stripes and plain-box ground
+  (`borderlessWalker()`, 4.33's light prints): the ability window is a
+  cut-out over the art, as on the borderless walker.
+
+Everything else is m15pw's, so the frame is born into
+`M15_FAMILY_TEMPLATES` with no bump:
+- the cost row, the name, the set symbol's box, the rail;
+- the shield box and the rows' layout;
+- the footer.
+
+`tests/unit/cards/extended-walker-rows.test.ts` checks this: the same sizes
+and breaks as m15pw, and no line's ink under the shield at either target
+(4.19).
+
+Other pieces:
+- Edges: the art reaches the side edges from 11.3 to 58.4 % H
+  (`EXTENDED_PW_EDGES`).
+- No crown: the pack has none and no walker prints one.
+- No pair dress: no two-colour print. A gold walker wears `m`, and an
+  import keeps the `two-colour` gap.
+- No tall twin: a walker of four or more rows stays on this box, its rows
+  set smaller. That is m15pw's layout, never a clip m15pw doesn't have.
+
+Additions, opt-in per card as on m15pw:
+- the stamp notch;
+- M15's collector line, with the © on line 2 (`M15PW_COLLECTOR`), as the two
+  prints show it;
+- The List's stamp (`LIST_STAMP_M15_TEMPLATES`).
+
+**Who wears it.** The Planeswalker kind alone (`TREATMENT_KINDS`). It is an
+M15 treatment (`FRAME_TEMPLATE_SET` "extended"), so it is a pick under
+Variations beside the walker skins and never a new card's first frame:
+m15pw stays the kind's standard.
+
+It is in the AI's random walker pool, as the borderless walker is. It is
+not in `PICK_ONLY_FRAMES`, and the art brief is extended art's wide
+composition.
+
+**Imports.** The rule `planeswalker/extendedart` sits before `masterpiece`,
+which took the box toppers on main by their set type. It is
+`onceVerified: "extendedartpw"`, exact once verified in the colour:
+- until then, nearest on m15pw (main's landing), the answer saying the
+  frame isn't verified yet (`unverified`: "Not yet verified" in the
+  request log);
+- a two-colour or hybrid one (none printed) stays nearest on it, with the
+  gap.
+
+`tests/unit/scryfall/extended-walker-imports.test.ts` checks every fixture
+printing with the rule taken out: only the two box toppers move, and only
+where the frame is verified.
+
+An ADDITION: no layout bump, no sweep, no badge. Every existing visual case
+keeps its hash.
+
 ### The Zendikar Rising hedron showcase (4.11, layout v63)
 
 TODO 4.11, wave 1 (owner-approved 2026-10-22). `fullart` is the Zendikar
@@ -19673,11 +19800,11 @@ its owner's next save. Dev database 2026-12-10: 0 of 481 cards flagged.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 129 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 130 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.7's bordered tall
-walker, 4.34's borderless
+walker and 4.5b b2's extended-art walker, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies and 5.8's Ixalan parchment land back, 5.1b's four modal
 bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame and 4.5f's extended-art Vehicle, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle and its extended-art dress (4.25 follow-ups), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's

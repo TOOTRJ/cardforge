@@ -233,8 +233,9 @@ describe("framesForKind", () => {
     ]);
     // The bordered walker's tall box (TODO 4.7's tall walker) and 4.33's
     // borderless planeswalkers; each tall one is a row dress (the pickers
-    // hide it, isRowDress).
-    expect(skinsFor("planeswalker")).toEqual(["m15pwtall", "m15borderlesspw", "m15borderlesspwtall"]);
+    // hide it, isRowDress). …and the extended-art walker (TODO 4.5b b2), an
+    // M15 treatment like extended art: a Variations pick of its own.
+    expect(skinsFor("planeswalker")).toEqual(["m15pwtall", "m15borderlesspw", "m15borderlesspwtall", "extendedartpw"]);
     // A standard with its own geometry and no skin set stays bare.
     expect(skinsFor("battle")).toEqual([]);
   });

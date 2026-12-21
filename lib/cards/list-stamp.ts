@@ -207,6 +207,10 @@ export const LIST_STAMP_M15_TEMPLATES: readonly FrameTemplate[] = [
   // (M15's pixels below the box), black under the stamp — last for the
   // same reason.
   "extendedartvehicle",
+  // …and the extended-art planeswalker (TODO 4.5b b2): m15pw's foot (the
+  // pack's rows from 1996 are the regular pack's, byte for byte), black
+  // under the stamp — last for the same reason.
+  "extendedartpw",
 ];
 
 /** The older frames' looks (the tab), declared on these PROFILES entries:

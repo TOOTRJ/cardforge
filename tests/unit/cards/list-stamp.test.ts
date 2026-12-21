@@ -72,8 +72,9 @@ describe("where it is declared", () => {
     // (94 with the transform planeswalker front, TODO 5.13b.)
     // (95 with the bordered tall walker, TODO 4.7's tall walker; 96 with the
     // extended-art Universes Beyond Vehicle, a 4.25 follow-up; 97 with the
-    // regular extended-art Vehicle, TODO 4.5f.)
-    expect(m15.size).toBe(97);
+    // regular extended-art Vehicle, TODO 4.5f; 98 with the extended-art
+    // walker, TODO 4.5b b2.)
+    expect(m15.size).toBe(98);
     expect(tab.size).toBe(8);
   });
 

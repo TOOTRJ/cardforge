@@ -270,7 +270,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   picture — no sample).
     // + the Room's borderless dress (TODO 4.27 Room PR 2b: art-first, the
     //   sample drawn).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(147);
+    // + the extended-art planeswalker (TODO 4.5b b2: not art-first — its
+    //   black border rows round the art, as extendedart's — no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(148);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 
