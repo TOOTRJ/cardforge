@@ -197,10 +197,13 @@ const MEANT_CHANGES: Record<string, (record: unknown) => unknown> = {
     (record as { lastFrame?: unknown }).lastFrame = "m20tokenartifacttext";
     return labelsWaitForTheStep(record);
   },
-  // TODO 4.5b b3, the Tarkir ghostfire walker: a new walker template at the
-  // planeswalker pool's end (after m15borderlesspw), reached only because
-  // every combo is ticked here — on production nothing moves until the
-  // owner ticks it. The pool's first (the plan's frame) is unchanged.
+  // feat(frames), the extended-art planeswalker (TODO 4.5b b2) and the Tarkir
+  // ghostfire walker (TODO 4.5b b3): new walker templates at the END of the
+  // walker kind's random pool, as the borderless walker is in it. The pool's
+  // first (the plan's frame) is main's; its LAST — reached only because every
+  // combo is ticked here — moves from m15borderlesspw to the newest of them.
+  // On a database that hasn't ticked them (production today) they are never
+  // drawn. Nothing else moves.
   "card plan · planeswalker": (record) => {
     (record as { lastFrame?: unknown }).lastFrame = "tarkirghostfirepw";
     return labelsWaitForTheStep(record);

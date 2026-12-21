@@ -174,6 +174,10 @@ const DOCUMENTED_NULLS = new Set([
   // …and its walker (a 4.67 follow-up): the run's three walkers are gold
   // (#363 / #367 on m; #368 Grist on its pair dress, riding the m tick).
   "mh2sketchpw/w", "mh2sketchpw/u", "mh2sketchpw/b", "mh2sketchpw/r", "mh2sketchpw/g", "mh2sketchpw/c",
+  // The extended-art walker (TODO 4.5b b2): two walkers ever printed it, the
+  // PUMA box toppers — #U2 Karn Liberated (c) and #U10 Liliana of the Veil
+  // (b); no white, blue, red, green or gold one.
+  "extendedartpw/w", "extendedartpw/u", "extendedartpw/r", "extendedartpw/g", "extendedartpw/m",
   "tarkirghostfire/u", "tarkirghostfire/b",
   // …and its `c` since its one print, #399 Ugin, moved to the walker body
   // (TODO 4.5b b3): no colourless non-walker ghostfire card is printed.

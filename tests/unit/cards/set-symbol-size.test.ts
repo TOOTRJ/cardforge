@@ -103,7 +103,7 @@ describe("the family's set-symbol boxes", () => {
     // (…and its walker, a 4.67 follow-up: the walker's box.)
     // (…and the transform planeswalker bodies, TODO 5.13b: m15pw's box.)
     // (…and the modal walker bodies, TODO 5.13c: the walker's box.)
-    const thin = new Set(["m15pw", "m15pwtall", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "m15pwmdfcfront", "m15pwmdfcback", "saga", "sagadfcfront", "sagadfcback", "sagacreature", "sagacreaturedfcback", "saganyx", "mh2sketchsaga", "class", "case", "classnyx", "casenyx"]);
+    const thin = new Set(["m15pw", "m15pwtall", "extendedartpw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "m15pwmdfcfront", "m15pwmdfcback", "saga", "sagadfcfront", "sagadfcback", "sagacreature", "sagacreaturedfcback", "saganyx", "mh2sketchsaga", "class", "case", "classnyx", "casenyx"]);
     for (const template of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(template);
       if (!M15_FAMILY_TEMPLATES.includes(template)) {
@@ -201,7 +201,7 @@ describe("setSymbolSize on the family", () => {
         expect(s.sizePct, label).toBeCloseTo(bound, 12);
       }
     }
-  });
+  }, 20_000); // every family frame × every Keyrune glyph: ~5 s alone (130 frames since TODO 4.5b b2)
 
   it("draws a measured set's glyph at its PRINTED size on every ink-fit frame, the thin bars included (4.46, v36)", () => {
     for (const template of M15_FAMILY_TEMPLATES) {
@@ -252,7 +252,9 @@ describe("setSymbolSize on the family", () => {
     // family: its "ink-height" box is the ink's, the ring round it.
     // …and the Ixalan parchment land back (TODO 5.8): a BLACK ring, the
     // symbol over the art's torn edge (the prints' 90 × 87 px, ring included).
-    expect(keylined.sort()).toEqual(["extendedart", "extendedartland", "extendedartnyx", "extendedartprepare", "extendedartsnow", "extendedartstation", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "fullart", "ixalanlandback", "m15borderless", "m15borderlessartifact", "m15borderlessdfcback", "m15borderlessdfcfront", "m15borderlessland", "m15borderlessmdfcback", "m15borderlessmdfcfront", "m15borderlessroom", "m15borderlessstation", "m15borderlesstextless", "room"]);
+    // …and the extended-art walker (TODO 4.5b b2): the pack's dark
+    // see-through type bar, the ring on PUMA #U2 / #U10.
+    expect(keylined.sort()).toEqual(["extendedart", "extendedartland", "extendedartnyx", "extendedartprepare", "extendedartpw", "extendedartsnow", "extendedartstation", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "fullart", "ixalanlandback", "m15borderless", "m15borderlessartifact", "m15borderlessdfcback", "m15borderlessdfcfront", "m15borderlessland", "m15borderlessmdfcback", "m15borderlessmdfcfront", "m15borderlessroom", "m15borderlessstation", "m15borderlesstextless", "room"]);
     const m15 = getFrameProfile("m15");
     // The Room's "ink-height" box is the ink alone (DSK's 34 px), whatever
     // the set: the printed-size table is the family's "ink" fit's.
@@ -277,9 +279,12 @@ describe("setSymbolSize on the family", () => {
       expect(m20.sizePct * (ink(KEYRUNE_CODEPOINTS.m20).heightEm + 0.1) * HD, template).toBeCloseTo(86, 9);
       expect(m20.sizePct * (ink(KEYRUNE_CODEPOINTS.m20).widthEm + 0.1) * HD, template).toBeCloseTo(182.96, 2);
       // An unmeasured set keeps v32's fit exactly (its ring was never
-      // counted there; changing that would re-bake unlisted cards).
+      // counted there; changing that would re-bake unlisted cards) — the
+      // extended-art walker's (TODO 4.5b b2) on m15pw's thin bar, the box
+      // it shares.
+      const plain = template === "extendedartpw" ? getFrameProfile("m15pw") : m15;
       for (const code of ["xln", "m14", "war", "bfz"]) {
-        expect(setSymbolSize(p, glyph(code)), `${template} ${code}`).toEqual(setSymbolSize(m15, glyph(code)));
+        expect(setSymbolSize(p, glyph(code)), `${template} ${code}`).toEqual(setSymbolSize(plain, glyph(code)));
       }
     }
   });

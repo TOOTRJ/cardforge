@@ -99,6 +99,8 @@ describe("the switch values", () => {
       "m15pw",
       // …and its tall twin (TODO 4.7's tall walker).
       "m15pwtall",
+      // …and the extended-art walker (TODO 4.5b b2).
+      "extendedartpw",
       "m15token",
       "m15tokenartifact",
       "m15tokentext",

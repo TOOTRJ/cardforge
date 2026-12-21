@@ -31,7 +31,7 @@ describe("the collector slot", () => {
     // strip's bar.)
     // (…and the ghostfire walker, TODO 4.5b b3: m15pw's slot on the
     // ghostfire's, whose rows are M15's.)
-    const walkers = ["m15pw", "m15pwtall", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "m15pwmdfcfront", "m15pwmdfcback", "tarkirghostfirepw", "tarkirghostfirepwtall"];
+    const walkers = ["m15pw", "m15pwtall", "extendedartpw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "m15pwmdfcfront", "m15pwmdfcback", "tarkirghostfirepw", "tarkirghostfirepwtall"];
     // (…and the Expeditions', TODO 4.11 wave 1: M15's slot on each look's
     // printed rows — below.)
     // (…and the MUL Tarkir dragon wings', TODO 4.11: the ZNE rows, where
@@ -62,7 +62,7 @@ describe("the collector slot", () => {
     const SLOT = /collector: (?:M15(?:PW)?|EXPEDITION_(?:ZNR|BFZ)|DNDSOURCEBOOK|DOSSIER|ENCHANTINGTALES|STAINEDGLASS|TARDIS|RAVNICACITY|BREAKING_NEWS|DOUBLEFEATURE|ROOM)_COLLECTOR/g;
     for (const m of source.matchAll(SLOT)) expect(m.index, "a slot outside PROFILES").toBeGreaterThan(profiles);
     expect(source.match(SLOT)).toHaveLength(COLLECTOR_TEMPLATES.length);
-    expect(source.match(/collector: M15PW_COLLECTOR/g)).toHaveLength(13);
+    expect(source.match(/collector: M15PW_COLLECTOR/g)).toHaveLength(14);
     // The Expeditions' rows (TODO 4.11 wave 1): M15's slot on each look's
     // printed rows — ZNE 2 px lower, EXP 6.5 px higher; the MUL Tarkir
     // dragon wings on the ZNE rows (TODO 4.11).

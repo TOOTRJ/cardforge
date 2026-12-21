@@ -230,6 +230,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // …and its Vehicle (the 4.25 follow-up's extended-art leftover).
   extendedartubvehicle: { front: [1500, 1142] },
   extendedartvehicle: { front: [1500, 1142] },
+  // The extended-art walker (TODO 4.5b b2): the pack's artBounds, no
+  // see-through master (its colourless key is the opaque 'Colorless Frame').
+  extendedartpw: { front: [1500, 1848] },
   // Extended art in the Nyx and snow dresses (TODO 4.72): the extended
   // frame's window, no see-through master.
   extendedartnyx: { front: [1500, 1142] },
@@ -408,9 +411,11 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // (+2: the modal walker bodies, TODO 5.13c — m15pw's slot, 1296 × 1716.)
     // (+1: the bordered tall walker, TODO 4.7's — m15pw's slot, 1296 × 1716.)
     // (+1: the dungeon, TODO 4.86 — its map's window, 1284 × 1524.)
+    // (+1: the extended-art walker, TODO 4.5b b2 — the pack's artBounds,
+    // 1500 × 1848.)
     // (+2: the ghostfire walker, TODO 4.5b b3 — the ghostfire's window,
     // 1344 × 1806, on both heights.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(75);
+    expect(off.filter((m) => m > 0.25)).toHaveLength(76);
   });
 });
 

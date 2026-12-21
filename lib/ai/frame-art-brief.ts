@@ -63,7 +63,9 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   },
   {
     brief: "A wide composition that runs to both side edges of the card, the subject centred.",
-    templates: ["extendedart", "extendedartland", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "extendedartnyx", "extendedartsnow"],
+    // …and the extended-art walker (TODO 4.5b b2): the same window, down to
+    // the ability rows.
+    templates: ["extendedart", "extendedartland", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "extendedartnyx", "extendedartsnow", "extendedartpw"],
   },
   {
     brief: BASIC_LANDSCAPE,

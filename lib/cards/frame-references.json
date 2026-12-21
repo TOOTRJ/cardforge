@@ -7196,6 +7196,30 @@
       ]
     }
   },
+  "extendedartpw": {
+    "note": "The extended-art planeswalker (TODO 4.5b b2, Card Conjurer's 'Extended Art' planeswalker pack): Scryfall lists two extended-art walker printings (2026-12-20), both Ultimate Masters box toppers — PUMA #U2 Karn Liberated (colourless) and #U10 Liliana of the Veil (black), mono-colour, three printed ability rows, the oval stamp in the walker's notch and the 2015 collector line. c = the pack's opaque 'Colorless Frame' (owner 2026-09-29: Karn is colourless, not an artifact). No white, blue, red, green or gold extended-art walker is printed: w u r g m are built, never referenced — published only on the owner's sign-off by eye. The ability rows are the borderless walkers' neutral stripes and the type line white, as the two prints show.",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": [
+        {
+          "name": "Liliana of the Veil",
+          "set": "puma",
+          "scryfallId": "1e945c79-6c1e-404a-8993-655851566928"
+        }
+      ],
+      "r": null,
+      "g": null,
+      "c": [
+        {
+          "name": "Karn Liberated",
+          "set": "puma",
+          "scryfallId": "247689bc-b97c-4a2a-8854-1cde24a185b0"
+        }
+      ],
+      "m": null
+    }
+  },
   "fullart": {
     "note": "ZNR showcase (hedron) frame — confirm the thumbnail shows the hedron treatment.",
     "confirm": true,

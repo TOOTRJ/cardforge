@@ -3204,6 +3204,11 @@ export function visualCases(): VisualCase[] {
   add("m15pwtall", "planeswalker", "r", "long", { suffix: "@tall-rows-hd", preset: "hd", row: { rules_text: WALKER_TALL_ROWS, face_content: WALKER_TALL_FACE } });
   add("m15pwtall", "planeswalker", "b", "long", { suffix: "@tall-rows-five", row: { rules_text: WALKER_TALL_ROWS_FIVE, face_content: null } });
   add("m15pwtall", "planeswalker", "g", "long", { suffix: "@stamp-arch", row: stampRow("m15pwtall", "auto", { rarity: "mythic", rules_text: WALKER_STAMP_ARCH_ROWS_TALL, face_content: null }) });
+  // The extended-art walker (TODO 4.5b b2): the loops above bake it with the
+  // sample's three rows in every colour; the stamp's arch under its own
+  // notch, and five rows on the one box it has (no tall twin).
+  add("extendedartpw", "planeswalker", "b", "long", { suffix: "@stamp-arch", row: stampRow("extendedartpw", "auto", { rarity: "mythic", rules_text: WALKER_STAMP_ARCH_ROWS, face_content: null }) });
+  add("extendedartpw", "planeswalker", "c", "long", { suffix: "@tall-rows-five", row: { rules_text: WALKER_TALL_ROWS_FIVE, face_content: null } });
   add("m15borderlesspw", "planeswalker", "u", "short", { suffix: "@stamp-triangle", row: stampRow("m15borderlesspw", "triangle", { rarity: "mythic" }) });
   add("m15borderlesspw", "planeswalker", "r", "long", {
     suffix: "@stamp-collector-hd",
@@ -3857,6 +3862,8 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "m15snow", "m15devoid", "m15pw",
   // TODO 4.7's tall walker: m15pw's notch over the tall masters' bars.
   "m15pwtall",
+  // TODO 4.5b b2: the extended-art walker (m15pw's notch over its own bars).
+  "extendedartpw",
   // TODO 4.27a step 2: the Spacecraft's extended-art dress (M15's bottom border).
   "extendedartstation",
   // TODO 4.5f: the extended-art Vehicle (m15vehicle's notch: M15's bottom

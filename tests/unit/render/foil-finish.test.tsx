@@ -541,6 +541,9 @@ describe("foil backdrops — which frames have one", () => {
       // …and the MH2 sketch walker (a 4.67 follow-up): a NEW template with
       // the walker's see-through box and its own wash.
       "mh2sketchpw",
+      // …and the extended-art walker (TODO 4.5b b2): a NEW template with the
+      // borderless walkers' neutral wash.
+      "extendedartpw",
       // (bloomanime's 0.55 scrim left with TODO 4.11 / 4.35's layout v70:
       // print's slate boxes are in its master.)
     ]);

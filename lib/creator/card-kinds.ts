@@ -732,6 +732,11 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // …and the regular extended-art Vehicle (TODO 4.5f), new too: an artifact
   // whose subtype says Vehicle (SUBTYPE_DRESSES).
   extendedartvehicle: ["artifact"],
+  // …and the extended-art planeswalker (TODO 4.5b b2), new too — no stored
+  // card sits on it — the planeswalker kind's alone, as the m15pw it
+  // re-dresses: a NEW body template, never the walker anatomy added to
+  // `extendedart` (which keeps refusing a walker).
+  extendedartpw: ["planeswalker"],
   // Extended art in the Nyx and snow dresses (TODO 4.72) are new — no stored
   // card sits on them. The Nyx dress dresses the kinds an enchantment can be,
   // as m15nyx does (ENCHANTMENT_DRESSES, below, is the per-card half: the

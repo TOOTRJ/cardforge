@@ -3658,6 +3658,35 @@ const M15BORDERLESSPW: FrameProfile = {
   loyaltyRows: M15BORDERLESSPW_WALKER.loyaltyRows,
   loyalty: M15BORDERLESSPW_WALKER.loyalty,
 };
+// Extended Art Planeswalker — TODO 4.5b b2 (owner 2026-09-29: follow Card
+// Conjurer's 'Extended Art' planeswalker pack, packPlaneswalkerBoxTopper.js
+// @2fcddba, and the prints — PUMA #U2 Karn Liberated and #U10 Liliana of the
+// Veil, the only extended-art walker printings Scryfall lists). The pack's
+// masters are m15pw's drawing (the bottom bar from row 1996 the same bytes,
+// the shield's box and the box's foot within 8 levels on > 99 % of their
+// pixels) with the art window open to the side edges between the title
+// bar's border (row 222) and the type bar (row 1175), and both bars
+// see-through over the art: the frosted title bar keeps m15pw's dark name,
+// the dark type bar takes the white type line (the pack's `color: 'white'`,
+// as extendedart's) and the white set-symbol keyline the dark bars wear.
+// The art slot is the pack's artBounds (0 / 3.62 / 100 × 88: rows 76–1924,
+// under both bars and the ability window). The rows are the borderless
+// walkers' NEUTRAL stripes (4.33's light prints, owner 2026-09-29), with the
+// plain box on the first stripe's ground — the window is a cut-out over the
+// art, as the borderless walker's. Everything else — the cost row, the
+// name, the set symbol's box, the rail, the shield cut from each master
+// (loyalty/), the footer — is m15pw's, so it is in the M15 family.
+const EXTENDEDARTPW_WALKER = borderlessWalker("/frames/extendedartpw/loyalty/{color}.png");
+const EXTENDEDARTPW: FrameProfile = {
+  ...M15PW,
+  label: "Extended Art Planeswalker",
+  artSlot: { topPct: 3.62, leftPct: 0, widthPct: 100, heightPct: 88 },
+  setSymbolKeyline: SET_SYMBOL_KEYLINE,
+  type: { ...M15PW.type, colorHex: "#ffffff" },
+  rules: { ...M15PW.rules, ...EXTENDEDARTPW_WALKER.rulesPatch },
+  loyaltyRows: EXTENDEDARTPW_WALKER.loyaltyRows,
+  loyalty: EXTENDEDARTPW_WALKER.loyalty,
+};
 /** How far Card Conjurer's TALL planeswalker masters draw the type bar and
  *  the ability window above the regular ones: the type bar's top edge at
  *  1022 px vs 1160 px on every colour of both packs (CC type y 0.4967 vs
@@ -10284,6 +10313,16 @@ export const M15PWTALL_HOLO_STAMP: FrameOverlaySlot = {
   keys: ["w", "u", "b", "r", "g", "m", "c"],
 };
 
+/** The extended-art planeswalker's notch (TODO 4.5b b2): M15PW_HOLO_STAMP
+ *  through its own pieces, the same recipe over the extended masters' bars
+ *  (PUMA #U2 and #U10 print the walker's oval in its notch). The colour
+ *  keys alone: the frame draws no pair masters (none printed). */
+export const EXTENDEDARTPW_HOLO_STAMP: FrameOverlaySlot = {
+  ...M15PW_HOLO_STAMP,
+  assetPathTemplate: "/frames/extendedartpwholostamp/{key}.png",
+  keys: ["w", "u", "b", "r", "g", "m", "c"],
+};
+
 /** The planeswalker's collector slot: M15's, with the © slot ALWAYS on line
  *  2. Every walker master draws the loyalty shield's outline itself (x
  *  1202–1427, y 1847–1984 px on all seven colour keys), so a walker saved
@@ -12059,6 +12098,17 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     ...M15PWTALL,
     underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: UNDER_FRAME_RECT },
     overlays: [M15PWTALL_HOLO_STAMP],
+    collector: M15PW_COLLECTOR,
+  },
+  // The extended-art walker (TODO 4.5b b2): its own stamp notch and m15pw's
+  // collector line — PUMA #U2 / #U10 print both (the oval in the notch,
+  // "U02/040 S" over "UMA★EN" on the 2015 line). Additions, opt-in per card.
+  // Its colourless key is the pack's OPAQUE 'Colorless Frame' (owner
+  // 2026-09-29), so no art runs under the frame; no crown, no pairs (none
+  // printed), no nickname plate (m15pw has none).
+  extendedartpw: {
+    ...EXTENDEDARTPW,
+    overlays: [EXTENDEDARTPW_HOLO_STAMP],
     collector: M15PW_COLLECTOR,
   },
   // The white border (TODO 4.30b; `whiteBorder`, opt-in per card —

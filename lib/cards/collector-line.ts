@@ -131,6 +131,10 @@ export const COLLECTOR_TEMPLATES = [
   // …and its tall twin (TODO 4.7's tall walker): the same foot and bottom
   // bar, the © slot on line 2 beside the shield (M15PW_COLLECTOR).
   "m15pwtall",
+  // …and its extended-art dress (TODO 4.5b b2): the bottom bar from row 1996
+  // is m15pw's, byte for byte, and PUMA #U2 / #U10 print the 2015 line
+  // there ("U02/040 S" over "UMA★EN"), the © on line 2 (M15PW_COLLECTOR).
+  "extendedartpw",
   "m15token",
   "m15tokenartifact",
   "m15tokentext",

@@ -117,7 +117,9 @@ describe("the rows pick the box", () => {
       }
     }
     const offered = framesForKind("planeswalker", allOf("m15pw", "m15borderlesspw", "m15borderlesspwtall"));
-    expect(offered.filter((c) => c.group === "skin").map((c) => c.template)).toEqual(["m15pwtall", "m15borderlesspw", "m15borderlesspwtall"]);
+    // (…and the extended-art walker, TODO 4.5b b2: a Variations pick with no
+    // tall twin — tests/unit/creator/extended-walker-frame.test.ts.)
+    expect(offered.filter((c) => c.group === "skin").map((c) => c.template)).toEqual(["m15pwtall", "m15borderlesspw", "m15borderlesspwtall", "extendedartpw"]);
     expect(framesForKind("creature", allOf("m15borderlesspw")).some((c) => c.template.startsWith("m15borderlesspw"))).toBe(false);
   });
 

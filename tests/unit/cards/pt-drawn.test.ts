@@ -79,6 +79,8 @@ const NO_PT_SLOT: FrameTemplate[] = [
   "mh2sketchsaga",
   // …and its walker (a 4.67 follow-up): the walker's — no slot.
   "mh2sketchpw",
+  // …and the extended-art walker (TODO 4.5b b2): the walker's — no slot.
+  "extendedartpw",
 ];
 
 /** Templates that paint a second face on their own master → whether that

@@ -4255,6 +4255,127 @@
       "c is the pack's silver artifact frame over prepare/c (m15artifact/c's): no colourless Prepare is printed, and the see-through Eldrazi frame has no box under it."
     ]
   },
+  "extendedartpw": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packPlaneswalkerBoxTopper.js 'Extended Art' (groupPlaneswalker.js:4)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100, pixels copied 1:1 (no resample), the seams sealed outside the art slot's rows, corners rounded to the importer radius; the loyalty shield cut out through maskLoyalty.png",
+    "colors": {
+      "w": [
+        "img/frames/planeswalker/boxTopper/w.png"
+      ],
+      "u": [
+        "img/frames/planeswalker/boxTopper/u.png"
+      ],
+      "b": [
+        "img/frames/planeswalker/boxTopper/b.png"
+      ],
+      "r": [
+        "img/frames/planeswalker/boxTopper/r.png"
+      ],
+      "g": [
+        "img/frames/planeswalker/boxTopper/g.png"
+      ],
+      "c": [
+        "img/frames/planeswalker/boxTopper/l.png"
+      ],
+      "m": [
+        "img/frames/planeswalker/boxTopper/m.png"
+      ]
+    },
+    "shield": {
+      "mask": "img/frames/planeswalker/maskLoyalty.png",
+      "box": {
+        "x": 1194,
+        "y": 1841,
+        "width": 240,
+        "height": 154
+      },
+      "output": "loyalty/<colour>.png"
+    },
+    "sourceFiles": [
+      "img/frames/planeswalker/boxTopper/b.png",
+      "img/frames/planeswalker/boxTopper/g.png",
+      "img/frames/planeswalker/boxTopper/l.png",
+      "img/frames/planeswalker/boxTopper/m.png",
+      "img/frames/planeswalker/boxTopper/r.png",
+      "img/frames/planeswalker/boxTopper/u.png",
+      "img/frames/planeswalker/boxTopper/w.png",
+      "img/frames/planeswalker/maskLoyalty.png"
+    ],
+    "notes": [
+      "the extended-art planeswalker (PUMA #U2 Karn Liberated and #U10 Liliana of the Veil, the only two extended-art walker printings Scryfall lists, 2026-12-20): the pack's frames whole — m15pw's geometry (against the 'Regular' pack's masters: the bottom bar from row 1996 identical, the shield's box within 8 levels on 99.25 % of its pixels, the box's foot from row 1841 on 99.58 %) with the art window open to the side edges between the title bar's border (row 222) and the type bar (row 1175), and the title bar (rows 77–191) and the type bar (rows 1175–1314) see-through over the art",
+      "colourless planeswalker = the pack's 'Colorless Frame' (l.png; owner 2026-09-29: Karn Liberated is colourless, not an artifact): an OPAQUE rim, so no art runs under the frame for c. The pack's 'Artifact Frame' (a.png: a see-through silver rim, α 197) is not imported",
+      "the loyalty shield is the master's own pixels cut out through CC's maskLoyalty.png (loyalty/<colour>.png), drawn above the ability stripes, as on m15pw",
+      "the pack's seams sealed (sealExtendedPwSeams): its shield is drawn a hair off the frame, a hairline at α 209–252 down the shield's right outline (x 1407–1410, rows 1840–1932) on every file, where the regular pack is opaque — made opaque outside the art slot's rows 76–1924 (CC's artBounds), its colour kept, so no #101015 hairline shows past the slot (7.6); inside the slot's rows it is left as drawn (the art ~12 % through one pixel's width)"
+    ]
+  },
+  "extendedartpwholostamp": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "Planeswalker 'Holo Stamps' (packPlaneswalkerHoloStamps.js)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "kind": "overlay",
+    "output": "182x107 notch piece (1:1 at 1500x2100, stretched over 43.94/90.15/12.14×5.1 %), the oval region cut to transparent, webp q90",
+    "colors": {
+      "w": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to extendedartpw/w.png's bar (252,254,255) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "u": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to extendedartpw/u.png's bar (0,117,190) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "b": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to extendedartpw/b.png's bar (39,38,36) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "r": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to extendedartpw/r.png's bar (239,56,39) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "g": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to extendedartpw/g.png's bar (0,123,67) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "m": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to extendedartpw/m.png's bar (246,210,98) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "c": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted to extendedartpw/c.png's bar (174,151,135) sampled at x 750, rows 1932–1935",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ]
+    },
+    "cut": {
+      "oval": {
+        "leftPct": 45.54,
+        "topPct": 91.38666666666667,
+        "widthPct": 8.94,
+        "heightPct": 3.2
+      },
+      "marginPx": 2,
+      "what": "the hologram capture inside CC's oval (WotC's planeswalker symbol tiled) — never published"
+    },
+    "sourceFiles": [
+      "img/frames/planeswalker/holo/u.png"
+    ],
+    "notes": [
+      "the extended-art planeswalker's notch (TODO 4.5b b2): m15pwholostamp's arch, bounds, oval and cut over the extended masters' bars (x 750, rows 1932–1935) — PUMA #U2 and #U10 print the oval stamp in the walker's notch",
+      "the oval (45.54/91.39/8.94×3.2 %, 7 px higher than M15's) cut to transparent plus 2 px like m15pwholostamp's: CC's piece holds a capture of WotC's hologram there, which is never published; our own oval bitmap (lib/cards/holo-stamp-art.ts) covers the cut"
+    ]
+  },
   "extendedartsnow": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

@@ -74,6 +74,9 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // …and its tall twin's (TODO 4.7's tall walker): CC's same shield, through
   // the same mask.
   "/frames/m15pwtall/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
+  // …and the extended-art walker's (TODO 4.5b b2): CC's same shield, through
+  // the same mask.
+  "/frames/extendedartpw/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
   // …and the borderless planeswalkers' (4.33): CC's same shield, through
   // the same mask.
   "/frames/m15borderlesspw/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },

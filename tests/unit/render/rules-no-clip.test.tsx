@@ -350,6 +350,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "mh2sketchpw/main", "mh2sketchpw/walker",
       // …and the bordered tall walker (TODO 4.7's tall walker): the same box.
       "m15pwtall/main", "m15pwtall/walker",
+      // …and the extended-art walker (TODO 4.5b b2): m15pw's box.
+      "extendedartpw/main", "extendedartpw/walker",
       // …and the Tarkir ghostfire walker (TODO 4.5b b3), both heights: the
       // ghostfire's box at the walker's width.
       "tarkirghostfirepw/main", "tarkirghostfirepw/walker", "tarkirghostfirepwtall/main", "tarkirghostfirepwtall/walker",

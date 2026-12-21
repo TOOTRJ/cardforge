@@ -307,6 +307,14 @@ const isDungeonPrinting = (card: ScryfallCard) => kindFromScryfall(card) === "du
  *  every fixture printing lands as with it, on every list. */
 const isBorderlessRoomPrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).signature === "borderless/room";
 
+/** An extended-art PLANESWALKER printing (TODO 4.5b b2): its own rule
+ *  (`planeswalker/extendedart`) names the extended-art walker frame once
+ *  verified — its MATCH moves on every list (main: `masterpiece`, the PUMA
+ *  box toppers' set type), its landing only where that frame is verified.
+ *  Held by tests/unit/scryfall/extended-walker-imports.test.ts instead: with
+ *  the rule taken out every fixture printing lands as with it wherever the
+ *  frame isn't verified. */
+const isExtendedWalkerPrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).signature === "planeswalker/extendedart";
 /** A black-bordered ghostfire WALKER printing (TODO 4.5b b3: TDM #399 Ugin,
  *  #401 Elspeth): its own rules (`showcase/tdm/ghostfire/walker…`) name the
  *  ghostfire walker body once verified — its MATCH moves on every list
@@ -395,6 +403,8 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const dungeonMoves: string[] = [];
     /** Borderless Room printings (isBorderlessRoomPrinting). */
     const borderlessRoomMoves: string[] = [];
+    /** Extended-art planeswalker printings (isExtendedWalkerPrinting). */
+    const extendedWalkerMoves: string[] = [];
     /** Black ghostfire walker printings (isGhostfireWalkerPrinting). */
     const ghostfireWalkerMoves: string[] = [];
     /** Gold 1993-frame printings whose item asBefore430cGold put back. */
@@ -428,6 +438,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         else if (isExtendedVehiclePrinting(card)) extendedVehicleMoves.push(key);
         else if (isDungeonPrinting(card)) dungeonMoves.push(key);
         else if (isBorderlessRoomPrinting(card)) borderlessRoomMoves.push(key);
+        else if (isExtendedWalkerPrinting(card)) extendedWalkerMoves.push(key);
         else if (isGhostfireWalkerPrinting(card)) ghostfireWalkerMoves.push(key);
         else moved.push(key);
       }
@@ -533,6 +544,14 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // dress's eight references in reference-printings.json — every one's
     // match moved, its landing nowhere.)
     expect(borderlessRoomMoves.length).toBe(19);
+    // (The fixtures' two extended-art planeswalkers, the frame's references
+    // PUMA #U2 Karn Liberated and #U10 Liliana of the Veil in
+    // reference-printings.json — every one's match moved, its landing
+    // nowhere but on the new frame.)
+    expect(extendedWalkerMoves.sort()).toEqual([
+      "tests/unit/cards/fixtures/reference-printings.json#1e945c79-6c1e-404a-8993-655851566928",
+      "tests/unit/cards/fixtures/reference-printings.json#247689bc-b97c-4a2a-8854-1cde24a185b0",
+    ]);
     // (Every fixture copy of a black ghostfire walker printing: TDM #399 and
     // #401 in signature-printings.json and the walker body's two references
     // in reference-printings.json — every one's match moved.)

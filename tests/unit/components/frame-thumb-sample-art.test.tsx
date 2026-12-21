@@ -274,9 +274,11 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   picture — no sample).
     // + the Room's borderless dress (TODO 4.27 Room PR 2b: art-first, the
     //   sample drawn).
+    // + the extended-art planeswalker (TODO 4.5b b2: not art-first — its
+    //   black border rows round the art, as extendedart's — no sample).
     // + the Tarkir ghostfire walker's two (TODO 4.5b b3: the base's clear
     //   masters, opted in by name as the base is — the sample drawn).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(149);
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(150);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 
