@@ -9924,7 +9924,10 @@ bakes of the same cards; sheet: the owner's design-backup
   print sets the credit there, in the collector line's second row).
 - **References.** The ghostfire's eight pointed at the white halo-foil run
   (#409–418); they are the black run's now — w #400 / #401, r #402 / #403,
-  g #404, c #399, m #408 / #405 (u and b have no printing). The white run
+  g #404, c #399, m #408 / #405 (u and b have no printing; since 4.5b b3
+  the two walkers, #401 and #399, are the ghostfire walker's — [The Tarkir
+  ghostfire walker](#the-tarkir-ghostfire-walker-45b-b3) — and `c` has
+  none). The white run
   stays `nearest` on its border (`showcase/tdm/ghostfire/white`, 4.30:
   Scryfall says white, the scans show its halo foil there; its footer is
   black). Imports: `showcase/tdm/draconic` and `showcase/tdm/ghostfire` are
@@ -12030,6 +12033,118 @@ three-colour ones for `m`; four of them moved off m15pw (Tezzeret NEO #84,
 Ashiok WOE #78, Wrenn and Seven MID #208, Tezzeret EOE #2: tall prints).
 m15pw's verified default `r`, Chandra, Torch of Defiance KLD #110 — a
 tall print — stays its default (allowlisted) and leads `m15pwtall/r`.
+
+### The Tarkir ghostfire walker (4.5b b3)
+
+TODO 4.5b b3 (owner 2026-12-05: the walker rule lifted): the ghostfire
+showcase's planeswalkers wear their own body, as print does — the frame
+`tarkirghostfire` draws no loyalty shield or rows, and the kind gate keeps
+the anatomy off it (rule 1: a new pair is a new template). Two templates,
+`tarkirghostfirepw` (fewer than four ability rows) and
+`tarkirghostfirepwtall` (four or more), the third pair of
+`WALKER_ROW_TWINS` (`lib/cards/walker-row-twins.ts`): the tall box is never
+a pick of its own, the rows pick it, and the regular box stands in where it
+isn't verified in the card's colour ([The bordered tall
+walker](#the-bordered-tall-walker-47s-tall-walker)'s rule, read by the same
+`walkerRowsFrameWhere`). An ADDITION: no layout bump, no sweep, no badge;
+no stored card is on either template.
+
+**Print.** TDM prints two black-bordered ghostfire walkers, both on the
+TALL box (a static run over three loyalty rows): #399 Ugin, Eye of the
+Storms (`c`) and #401 Elspeth, Storm Slayer (`w`); their white halo-foil
+twins #409 / #411 are 4.30's. Measured 2026-12-20 on Scryfall's PNGs
+(1500 × 2100):
+
+- the name on the base's baseline (187 px, as #400 / #403);
+- the type line 73 px above the base's (1083–1084 against 1155–1158; MSE's
+  own `move_typeline` is 37 of 1039 px = 74.8 HD px, and its type bar reads
+  ~3 px above print's — MSE's drawing, not re-cut);
+- the starting-loyalty shield's black face 1227–1401 × 1866–1970 px on
+  both, its digits' ink centred on 1313.5 × 1925;
+- each loyalty badge's black face x 97–212 on every badge, 70 px tall on a
+  "+" and a "−", 65 on a "0", centred 4 / 3 / 1.5 px above its colon's
+  centre; the digits' ink ~3 px above the colon on every shape (45–47 px
+  tall);
+- the text columns where every walker's start (an ability's at 275 px, a
+  static's at 207).
+
+The regular box has NO print (no ghostfire walker with fewer than four
+rows exists): it is MSE's drawing on the base's slots, signed off by eye
+against the tall box's references.
+
+**Masters.** PipGlyph's own build of MSE's
+`magic-m15-showcase-tarkir-ghostfire-walker` style
+(`scripts/build-ghostfire-walker-frames.mjs`, the numbers in
+`scripts/lib/ghostfire-walker.mjs`; frames bucket only), built as the base
+ghostfire's are (`build-showcase-frames.mjs`): the name, type and text
+boxes at the style's 60 % UNDER the drawing (`card.png` /
+`card_tall.png`; the tall drawing's `typebox_tall` / `textbox_tall`),
+upscaled 744 × 1039 → 1500 × 2100, the art window cut see-through from the
+base's seed, and print's black ring and footer painted under it
+(`GHOSTFIRE_WINDOW`, `scripts/lib/mse-showcase-borders.mjs`). The walker
+style is the base's drawing — its `card.png`, name box and type box are
+the same bytes — with a walker text box (a lighter rail down the box's
+left, where the badges sit). One drawing under every key (`w u b r g c m`),
+as the base's seven are one file; no pairs, no crown (MSE's is off; none
+prints), no stamp notch.
+
+- **The shield** is the style's `loyalty/loyalty.png` (a black face in a
+  teal rim — print's), resampled so its face lands on print's
+  (`faceFit`), published as `tarkirghostfirepw/loyalty/<k>` — the plate
+  both heights draw in m15pw's shield box (`ccWalkerShield`); the badges'
+  digits are the ghostfire's white ink.
+- **The badges** are the style's `loyalty cost {+,−,0}.png`, each resampled
+  so its face lands on print's face in the M15 badge art's own geometry
+  (`LOYALTY_BADGE_ART`: `badgeArtTarget`), so the one drawing path
+  (`loyaltyBadgeAssetFor(cost, set)`) puts them on print —
+  `tarkirghostfirepw/loyalty{up,down,naught}`, the body's
+  `loyaltyRows.badgeSet` through `walkerAnatomy({ badges })` (4.5b's
+  mechanism, #871; every other walker keeps the M15 set, byte for byte).
+  Their digits sit where print sets them, 3 px above the colon on every
+  shape: `loyaltyRows.badgeNumeralDyPx` (`walkerAnatomy({ badgeNumeralDyPx
+  })`, read by `loyaltyBadgesDrawing` in both renderers; unset = the M15
+  set's place, so no other walker moves).
+
+`tests/unit/frames/ghostfire-walker.test.ts` holds the recipe to the
+manifest, the profile to the recipe and — where the published masters are
+on disk at the manifest's sha256 — the masters to the recipe's shapes.
+
+**Profile.** The base's name, cost and type slots (the tall one's type
+slot 73 px up), the base's art slot (the ring's window), M15PW's walker
+geometry with the ghostfire's shield, badges and ink. No stripes and no
+backdrop (the style's `loyalty_stripe_alpha` and
+`loyalty_textbox_background_alpha` are 0): the master's translucent box IS
+the backdrop. The art slot runs under the bars and the box, so the profile
+tells the art-window check where the window is (`artWindowSeed`, clear of
+the tall box's type bar). M15's collector line on m15pw's rows
+(`M15PW_COLLECTOR`), opt-in per card. In the M15-era family (sizes) from
+birth.
+
+**Who wears it.**
+
+- **The creator.** A pick in the Frame section's Tarkir: Dragonstorm
+  showcase set, beside the base (the regular box; the tall one is its row
+  twin, never a chip). A new walker on it follows
+  its rows onto the tall box where that is verified in its colour. The
+  kind change keeps the TREATMENT (`TREATMENT_KIND_BODIES` /
+  `treatmentFrameForKindChange`, `lib/creator/card-kinds.ts`): a ghostfire
+  card made a planeswalker moves onto the ghostfire walker at once
+  (main asked to confirm a move to m15pw), and a ghostfire walker made a
+  creature, land, instant or any kind the base dresses goes back onto the
+  base; a kind neither dresses plans as before.
+- **Imports.** `showcase/tdm/ghostfire` picks by kind:
+  `showcase/tdm/ghostfire/walker/tall` (four printed rows or more — both
+  prints) and `showcase/tdm/ghostfire/walker` name the body EXACT once
+  verified in the card's colour (`onceVerified` + `exactOnceVerified`);
+  until then main's landing — nearest on m15pw, its tall twin where that is
+  verified. The white run keeps `showcase/tdm/ghostfire/white` (4.30).
+- **References.** Ugin (`c`) and Elspeth (`w`) moved from `tarkirghostfire`
+  to `tarkirghostfirepwtall`; the regular box has none. With them gone the
+  base's `c` has NO reference (Ugin was its only print: no colourless
+  non-walker ghostfire card is printed); its `w` keeps #400. A walker
+  pinned on the base is now an error (the 4.5a "this printing is that
+  frame" warning only holds while the printing's signature resolves to the
+  pinned frame).
 
 ### The Zendikar Rising hedron showcase (4.11, layout v63)
 
@@ -19621,13 +19736,13 @@ its owner's next save. Dev database 2026-12-10: 0 of 481 cards flagged.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 129 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 131 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.7's bordered tall
 walker, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies and 5.8's Ixalan parchment land back, 5.1b's four modal
-bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame and 4.5f's extended-art Vehicle, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle and its extended-art dress (4.25 follow-ups), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, new templates that joined without a bump, and the battle, which
+bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame and 4.5f's extended-art Vehicle, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle and its extended-art dress (4.25 follow-ups), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, and 4.5b b3's two Tarkir ghostfire walkers, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of
