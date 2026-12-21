@@ -63,7 +63,9 @@ export function GalleryCardTile({
           <a
             href={remixHref}
             target="_blank"
-            rel="noopener noreferrer"
+            // The Scryfall hop leaves the site (robots.txt keeps crawlers off
+            // it too); the parent-card hop is one of our own pages.
+            rel={card.parent_card_id ? "noopener noreferrer" : "nofollow noopener noreferrer"}
             aria-label={remixLabel}
             title={remixLabel}
             className="absolute right-2 top-2 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/60 bg-background/85 text-muted shadow-sm backdrop-blur-sm transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright/60"

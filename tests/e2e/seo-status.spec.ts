@@ -181,16 +181,37 @@ test("robots.txt keeps /create crawlable, blocks auth surfaces, names the sitema
   const text = await response.text();
   expect(text).toContain("Sitemap:");
   expect(text).toContain("Disallow: /dashboard");
+  // The Scryfall hop (a redirect off the site) — never the hop to our own cards.
+  expect(text).toContain("Disallow: /go/scryfall/");
+  expect(text).not.toMatch(/Disallow: \/go\/?\n/);
   expect(text).not.toContain("Disallow: /create");
   expect(text).not.toMatch(/\/sets?\b/);
 });
 
-test("sitemap.xml is query-free and lists the public surfaces", async ({ request }) => {
-  const response = await request.get("/sitemap.xml");
-  expect(response.status()).toBe(200);
-  const xml = await response.text();
-  expect(xml).toContain("<urlset");
-  const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+test("sitemap.xml is an index whose files are query-free and list the public surfaces", async ({ request }) => {
+  const locsOf = (xml: string) => [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+
+  // The index: the address robots.txt names, listing the files.
+  const index = await request.get("/sitemap.xml");
+  expect(index.status()).toBe(200);
+  const indexXml = await index.text();
+  expect(indexXml).toContain("<sitemapindex");
+  const files = locsOf(indexXml);
+  expect(files.some((loc) => loc.endsWith("/sitemaps/sitemap/pages.xml"))).toBe(true);
+  for (const loc of files) expect(loc, loc).toMatch(/\/sitemaps\/sitemap\/(pages|profiles|cards-[1-9]\d*)\.xml$/);
+
+  // Every file it lists answers a sitemap (the host in a <loc> is the
+  // configured site URL, so each is asked for by its path).
+  for (const loc of files) {
+    const file = await request.get(new URL(loc).pathname);
+    expect(file.status(), loc).toBe(200);
+    expect(await file.text(), loc).toContain("<urlset");
+  }
+
+  // The pages file: the static pages and hubs.
+  const pages = await request.get("/sitemaps/sitemap/pages.xml");
+  expect(pages.status()).toBe(200);
+  const locs = locsOf(await pages.text());
   expect(locs.length).toBeGreaterThan(30);
   expect(locs.some((loc) => loc.endsWith("/news"))).toBe(true);
   expect(locs.some((loc) => loc.endsWith("/create"))).toBe(true);
@@ -198,6 +219,9 @@ test("sitemap.xml is query-free and lists the public surfaces", async ({ request
     expect(loc, loc).not.toContain("?");
     expect(loc, loc).not.toMatch(/\/sets?(\/|$)/);
   }
+
+  // A file the index doesn't list is not there.
+  expect((await request.get("/sitemaps/sitemap/nope.xml")).status()).toBe(404);
 });
 
 test("llms.txt is generated from the live site map", async ({ request }) => {

@@ -105,7 +105,7 @@ describe("announceDueArticles", () => {
     expect(spies.notifyIndexNow.mock.invocationCallOrder[0]).toBeGreaterThan(
       spies.revalidateTag.mock.invocationCallOrder[0],
     );
-    for (const path of ["/articles/naming-custom-cards", "/sitemap.xml", "/llms.txt", "/"]) {
+    for (const path of ["/articles/naming-custom-cards", "/sitemaps/sitemap/pages.xml", "/sitemap.xml", "/llms.txt", "/"]) {
       expect(spies.revalidatePath).toHaveBeenCalledWith(path);
     }
     expect(spies.revalidatePath).toHaveBeenCalledWith("/articles", "layout");
