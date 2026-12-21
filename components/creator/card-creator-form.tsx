@@ -353,6 +353,7 @@ import {
   kindSubtypeWord,
   subtypesHaveWord,
   withSubtypeWord,
+  withoutSubtypeWord,
   KIND_DEFS,
   layoutKindTypeChoices,
   dfcFrontBodyFor,
@@ -426,7 +427,7 @@ import {
   watermarkFormValuesFromValue,
 } from "@/lib/creator/card-fields";
 import { EMPTY_BACK_FACE, type FormValues } from "@/lib/creator/form-types";
-import { printedSubtypesOut, titleMarkupOut } from "@/lib/creator/markup-fields";
+import { printedSubtypesOut, subtypesTwinAfter, titleMarkupOut } from "@/lib/creator/markup-fields";
 import {
   IMPORT_SETTLE_CAP_MS,
   IMPORT_SETTLE_GESTURES,
@@ -3379,24 +3380,16 @@ export function CardCreatorForm({
         borrowedSeeds.seed(word);
       }
     }
-    // A NEW Room (Room PR 2c, owner decision 5 of 2026-12-02): every
-    // printed Room is an "Enchantment — Room", so the kind's pick writes
-    // "Room" into the subtypes — a word the maker may remove, remembered as
-    // a word a pick wrote: it comes out again when the card leaves the kind
-    // (kindSubtypeWord, borrowed-words.tsx' subtype twin). One that was
-    // there before the pick is the maker's and is never written or taken.
-    if (options.byUser && !isRevise && prevKind !== nextKind) {
-      const subtype = kindSubtypeWord(nextKind);
-      const subtypesNow = getValues("subtypes_text") ?? "";
-      if (subtype && !subtypesHaveWord(subtypesNow, subtype)) {
-        setValue("subtypes_text", withSubtypeWord(subtypesNow, subtype), { shouldDirty: true });
-        borrowedSeeds.seedSubtype(subtype);
-      }
-    }
     const identitySnapshot = {
       title: getValues("title") ?? "",
       supertype: getValues("supertype") ?? "",
-      subtypes_text: getValues("subtypes_text") ?? "",
+      // A subtype a kind's pick wrote (the Room's "Room", borrowed-words.tsx)
+      // is the kind's, not the maker's: it never makes the identity typed —
+      // it leaves with the kind after this render (Room → Land seeds the
+      // basic as main does from an untouched card).
+      subtypes_text: borrowedSeeds
+        .subtypeWords()
+        .reduce<string>((acc, word) => withoutSubtypeWord(acc, word), getValues("subtypes_text") ?? ""),
     };
     // Rows fold into rules_text on the way out and seed from it on the way
     // in — before anything else touches the text. (By the rows each side
@@ -3510,6 +3503,26 @@ export function CardCreatorForm({
         setValue("title", "", { shouldDirty: true });
         setValue("supertype", "", { shouldDirty: true });
         setValue("subtypes_text", "", { shouldDirty: true });
+      }
+    }
+    // A NEW Room (Room PR 2c, owner decision 5 of 2026-12-02): every
+    // printed Room is an "Enchantment — Room", so the kind's pick writes
+    // "Room" into the subtypes — a word the maker may remove, remembered as
+    // a word a pick wrote: it comes out again when the card leaves the kind
+    // (kindSubtypeWord, borrowed-words.tsx' subtype twin). One that was
+    // there before the pick is the maker's and is never written or taken.
+    // AFTER the land auto-identity: Land → Room clears a basic seed first
+    // (a Room is never left named "Forest"), as it does for any kind.
+    if (options.byUser && !isRevise && prevKind !== nextKind) {
+      const subtype = kindSubtypeWord(nextKind);
+      const subtypesNow = getValues("subtypes_text") ?? "";
+      if (subtype && !subtypesHaveWord(subtypesNow, subtype)) {
+        const change = (text: string) => withSubtypeWord(text, subtype);
+        // The styled twin follows (the maker's italic subtypes stay theirs).
+        const twin = subtypesTwinAfter(subtypesNow, getValues("subtypes_markup"), change);
+        setValue("subtypes_text", change(subtypesNow), { shouldDirty: true });
+        if (twin !== null) setValue("subtypes_markup", twin, { shouldDirty: true });
+        borrowedSeeds.seedSubtype(subtype);
       }
     }
     // A new token is a Creature token (the picker's default, TODO 3b.15) and

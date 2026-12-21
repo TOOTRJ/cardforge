@@ -259,6 +259,66 @@ describe("a new Room says Room (Room PR 2c)", () => {
   }, 60_000);
 });
 
+// The independent check's two findings (2026-12-20): the pick wrote "Room"
+// before the Land kind's basic auto-identity judged the card, so Land → Room
+// left a Room named "Forest" and Room → Land started no basic; and it wrote
+// the words without their styled twin, so the maker's italic subtypes were
+// dropped from the save.
+describe("the pick beside the land's basic and the italic subtypes", () => {
+  const WITH_LAND = [...VERIFIED, ...["w", "u", "b", "r", "g", "c", "m"].map((key) => frameComboKey("m15land", key))];
+  const titleValue = async () => (await reach(() => document.querySelector<HTMLInputElement>("[name='title']"), "title")).value;
+
+  it("Land → Room clears the basic's seed, as for any kind — never a Room named Forest", async () => {
+    renderForm({ verifiedFrameKeys: WITH_LAND });
+    await chip("Color identity", /^green/i);
+    await kind(/^Land/);
+    expect(await titleValue()).toBe("Forest");
+    await kind(/^Room/);
+    expect(await titleValue()).toBe("");
+    expect(await subtypes()).toBe("Room");
+  }, 60_000);
+
+  it("Room → Land: the pick's \"Room\" is the kind's, so the land still starts on its basic", async () => {
+    renderForm({ verifiedFrameKeys: WITH_LAND });
+    await chip("Color identity", /^green/i);
+    await kind(/^Room/);
+    expect(await subtypes()).toBe("Room");
+    await kind(/^Land/);
+    expect(await titleValue()).toBe("Forest");
+    expect(await subtypes()).toBe("Forest");
+  }, 60_000);
+
+  it("the maker's italic subtypes stay styled through the pick and the leave, and are saved styled", async () => {
+    renderForm();
+    await kind(/^Enchantment/);
+    await chip("Color identity", /^white/i);
+    await typeSubtypes("*Haunt*");
+    await kind(/^Room/);
+    expect(await subtypes()).toBe("*Haunt*, Room");
+    await kind(/^Enchantment/);
+    expect(await subtypes()).toBe("*Haunt*");
+    await kind(/^Room/);
+    await reach(() => document.querySelector<HTMLInputElement>("[name='title']"), "title");
+    await act(async () => {
+      fireEvent.change(document.querySelector<HTMLInputElement>("[name='title']")!, { target: { value: "Mildewed Study" } });
+    });
+    await goTo(/^publish/i);
+    const draft = await waitFor(() => {
+      const el = document.querySelector("[data-testid='save-as-draft']");
+      if (!el) throw new Error("no draft toggle");
+      return el;
+    });
+    await click(draft);
+    const save = () => screen.getByRole("button", { name: /^Save$/ }) as HTMLButtonElement;
+    await waitFor(() => expect(save().disabled).toBe(false));
+    await click(save());
+    await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
+    const payload = JSON.parse(JSON.stringify(actions.createCardAction.mock.calls[0]![0])) as { subtypes: string[]; printed_subtypes?: string };
+    expect(payload.subtypes).toEqual(["Haunt", "Room"]);
+    expect(payload.printed_subtypes).toBe("*Haunt* Room");
+  }, 60_000);
+});
+
 describe("an edit and a remix of a stored Room are untouched", () => {
   const storedRoom = (subtypes: string[]): Card =>
     ({

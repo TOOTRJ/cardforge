@@ -47,6 +47,7 @@ import {
   type KindSubtypeWord,
 } from "@/lib/creator/card-kinds";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
+import { subtypesTwinAfter } from "@/lib/creator/markup-fields";
 import { DEFAULT_FRAME_TEMPLATE, type FrameTemplate } from "@/types/card";
 import type { FormValues } from "@/lib/creator/form-types";
 
@@ -167,9 +168,13 @@ export function useBorrowedWordSeedsOwner(
     const left = seeds.leaveSubtypes(kind);
     if (left.length === 0) return;
     const before = getValues("subtypes_text") ?? "";
-    const next = left.reduce<string>((acc, word) => withoutSubtypeWord(acc, word), before);
+    const change = (text: string) => left.reduce<string>((acc, word) => withoutSubtypeWord(acc, word), text);
+    const next = change(before);
     if (next === before) return;
+    // The styled twin follows (the maker's italic subtypes stay theirs).
+    const twin = subtypesTwinAfter(before, getValues("subtypes_markup"), change);
     setValue("subtypes_text", next, { shouldDirty: true });
+    if (twin !== null) setValue("subtypes_markup", twin, { shouldDirty: true });
   }, [seeds, enabled, kind, getValues, setValue]);
   return seeds;
 }
