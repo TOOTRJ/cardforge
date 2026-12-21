@@ -711,6 +711,8 @@ const PICKS: readonly Pick[] = [
   { from: "m15borderlesspwtall/r/planeswalker-long@stamp-hd", why: "tall borderless walker: the same piece under the tall window's four rows" },
   { from: "m15borderlesspw/w/planeswalker-short@stamp-foil", why: "borderless walker foil: the notch's own sheen over the stripes' (as a plate's)" },
   { from: "m15borderlesspw/g/planeswalker-short@stamp-etched", why: "borderless walker etched: the frame's hatch over the notch drawn above the rows (owner Round 72)" },
+  // --- the extended-art walker (TODO 4.5b b2) --------------------------------
+  { from: "extendedartpw/b/planeswalker-long@stamp-arch", why: "extended-art walker: the art to the side edges under the see-through bars, the white type line and keyline, the neutral stripes, the shield cut from its own master, its own notch over m15pw's arch" },
   // --- the old frames (era symbol styles, footers, © slots) ----------------
   { from: "agclassic/g/creature-long", why: "1993: image pips, the Illus. line, right-set P/T" },
   { from: "retro/r/creature-long", why: "1997: shadowed white ink, flat discs, centred © slot" },

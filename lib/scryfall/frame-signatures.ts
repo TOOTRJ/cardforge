@@ -4459,6 +4459,29 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // they landed on. Secret Lair's drops (mixed designs), The List's copies
   // and Time Spiral's timeshifted cards are not this look and never reach it.
   ...retroReprintRules(),
+  // An extended-art PLANESWALKER (TODO 4.5b b2): Scryfall lists two, both
+  // Ultimate Masters box toppers (PUMA #U2 Karn Liberated, #U10 Liliana of
+  // the Veil, 2018 — a `masterpiece` set, so this rule stands before that
+  // one) — Card Conjurer's 'Extended Art' planeswalker pack, PipGlyph's
+  // `extendedartpw`, the oval stamp in its notch and the 2015 collector
+  // line drawn there. Once it is verified in the card's colour the rule
+  // names it and is exact; until then the import lands where main landed
+  // it, m15pw (the family's walker), nearest. A two-colour one (none
+  // printed) keeps its gold frame with the gap: the frame draws no pairs.
+  {
+    key: "planeswalker/extendedart",
+    exactLabel: "Extended-art planeswalker frame",
+    match: { effectsAny: ["extendedart"], kinds: ["planeswalker"], layouts: ["normal"] },
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "extendedartpw",
+      exactOnceVerified: true,
+      reason: "PipGlyph's extended-art planeswalker frame isn't verified yet",
+      blockedBy: "4.5b",
+    },
+    gapsOnceVerified: ["two-colour", "two-colour-hybrid"],
+  },
   {
     key: "masterpiece",
     exactLabel: ({ card, set }) => `${card.set_name ?? set.toUpperCase()} masterpiece`,

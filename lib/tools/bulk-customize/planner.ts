@@ -167,7 +167,9 @@ export function lookTemplateFor(
       if (cardType === "land") return "m15borderlessland";
       return artifactWord ? "m15borderlessartifact" : "m15borderless";
     case "extended":
-      if (cardType === "planeswalker") return null;
+      // A walker's extended art is its own frame (TODO 4.5b b2); the save's
+      // gates (frameRefusal) hold it back until it is verified in the colour.
+      if (cardType === "planeswalker") return "extendedartpw";
       return cardType === "land" ? "extendedartland" : "extendedart";
     case "retro":
     case "modern":

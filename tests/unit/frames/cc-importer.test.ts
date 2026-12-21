@@ -187,6 +187,8 @@ describe("Card Conjurer recipe", () => {
       // …and their Universes Beyond dress (TODO 4.25; tests/unit/frames/ub-extended-art.test.ts).
       // …and its Nyx and snow dresses (TODO 4.72; tests/unit/frames/extended-nyx-snow.test.ts).
       "extendedartnyx",
+      // The extended-art walker (TODO 4.5b b2).
+      "extendedartpw",
       "extendedartsnow",
       "extendedartub",
       "extendedartubland",
@@ -746,7 +748,7 @@ describe("Card Conjurer recipe", () => {
     for (const template of [
       "m15land", "m15snow", "m15pw", "m15token", "m15tokentext", "m15devoid",
       "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15fullartland", "fullartland",
-      "m15borderlesspw", "m15borderlesspwtall", "m15pwtall",
+      "m15borderlesspw", "m15borderlesspwtall", "m15pwtall", "extendedartpw",
     ]) {
       expect(templates[template].notes.join(" "), template).toMatch(/colourless/);
     }
@@ -764,9 +766,24 @@ describe("Card Conjurer recipe", () => {
     expect(Object.entries(templates).filter(([, d]) => d.shield).map(([t]) => t)).toEqual([
       "m15pw",
       "m15pwtall",
+      "extendedartpw",
       "m15borderlesspw",
       "m15borderlesspwtall",
     ]);
+  });
+
+  it("imports the extended-art planeswalker 1:1 per colour from the 'Extended Art' pack, with m15pw's shield cut (TODO 4.5b b2)", () => {
+    const ext = templates.extendedartpw;
+    for (const k of ["w", "u", "b", "r", "g", "m"]) {
+      expect(ext.colors[k]).toEqual([{ src: `img/frames/planeswalker/boxTopper/${k}.png` }]);
+    }
+    // Colourless = the pack's opaque 'Colorless Frame' (l.png), never its
+    // see-through 'Artifact Frame' (a.png): Karn PUMA #U2 is colourless, not
+    // an artifact (owner 2026-09-29).
+    expect(ext.colors.c).toEqual([{ src: "img/frames/planeswalker/boxTopper/l.png" }]);
+    expect(ext.shield).toEqual(templates.m15pw.shield);
+    expect(ext.pack).toMatch(/packPlaneswalkerBoxTopper\.js 'Extended Art'/);
+    expect(ext.notes.join(" ")).toMatch(/sealExtendedPwSeams/);
   });
 
   it("imports the bordered tall planeswalker 1:1 per colour from the 'Tall' pack, with m15pw's shield cut (TODO 4.7's tall walker)", () => {

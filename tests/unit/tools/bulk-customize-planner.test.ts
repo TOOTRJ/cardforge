@@ -169,8 +169,29 @@ describe("planCustomizedCard — the look", () => {
   it("names the frame each look gives a card type", () => {
     expect(lookTemplateFor("borderless", "land", undefined, "m15land")).toBe("m15borderlessland");
     expect(lookTemplateFor("borderless", "creature", "Artifact", "m15artifact")).toBe("m15borderlessartifact");
-    expect(lookTemplateFor("extended", "planeswalker", undefined, "m15pw")).toBeNull();
+    expect(lookTemplateFor("extended", "planeswalker", undefined, "m15pw")).toBe("extendedartpw");
     expect(lookTemplateFor("m15", "creature", undefined, "m15nyx")).toBe("m15nyx");
+  });
+
+  it("puts a walker on the extended-art walker frame only once it is verified in the colour (TODO 4.5b b2)", () => {
+    // Production's ticks: the frame isn't verified yet — the card keeps its
+    // printing's frame and the note says so truthfully (never "no extended
+    // art for this card type").
+    const waiting = plan("Liliana, Dreadhorde General", "war", { look: "extended" });
+    // (Nothing else changes, so it is an exact copy and isn't made — the
+    // message carries the note.)
+    const waitingNotes = waiting.ok ? waiting.notes.join(" ") : waiting.message;
+    if (waiting.ok) expect(waiting.payload.frame_style.template).toBe("m15pw");
+    expect(waitingNotes).not.toMatch(/no extended art/);
+    expect(waitingNotes).toMatch(/Extended Art Planeswalker frame isn't ready for this card yet/);
+    // Ticked in black: the walker wears it.
+    const ticked = new Set([...VERIFIED, frameComboKey("extendedartpw" as FrameTemplate, "b")]);
+    const result = plan("Liliana, Dreadhorde General", "war", { look: "extended" }, { verified: ticked });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.payload.frame_style.template).toBe("extendedartpw");
+      expect(result.changes).toContain("frame");
+    }
   });
 });
 

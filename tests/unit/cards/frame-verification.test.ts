@@ -298,6 +298,10 @@ describe("frame reference registry", () => {
       // (STX #156 a Rowan, STX #153 b Lukka); the other colours by eye on
       // the review sheet, `c` a stand-in no walker printed.
       ...["w", "u", "b", "g", "c", "m"].flatMap((k) => [`m15pwmdfcfront/${k}`, `m15pwmdfcback/${k}`]),
+      // The extended-art walker (TODO 4.5b b2): two walkers ever printed it,
+      // the PUMA box toppers (#U2 Karn c, #U10 Liliana b); the other colours
+      // by eye on the owner's sheet.
+      ...["w", "u", "r", "g", "m"].map((k) => `extendedartpw/${k}`),
     ]);
     const m15Templates = FRAME_TEMPLATE_VALUES.filter(
       (t) => eraForTemplate(t) === "m15",
@@ -348,7 +352,9 @@ describe("frame reference registry", () => {
     // + 4.86's dungeon (its four tones referenced; w, r, m have no master).
     // + 4.27 Room PR 2b's borderless Room (its five colours referenced; no
     //   gold or colourless print — the documented nulls).
-    expect(m15Templates.length).toBe(106);
+    // + 4.5b b2's extended-art walker (b and c referenced: the PUMA box
+    //   toppers; the other five the documented nulls).
+    expect(m15Templates.length).toBe(107);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

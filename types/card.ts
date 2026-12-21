@@ -861,6 +861,14 @@ export const FRAME_TEMPLATE_VALUES = [
   // import only, never a new card's frame (lib/creator/card-kinds.ts
   // SUBTYPE_DRESSES `follow: false`).
   "extendedartvehicle",
+  // …and the extended-art PLANESWALKER (TODO 4.5b b2, Card Conjurer's
+  // 'Extended Art' planeswalker pack, frames bucket): m15pw's drawing with
+  // the art to the side edges and see-through bars — PUMA #U2 Karn
+  // Liberated and #U10 Liliana of the Veil (2018), the only extended-art
+  // walker printings. A Variations pick or an import's landing, never a new
+  // card's default frame (the AI's random draw may take it, as it takes the
+  // borderless walker).
+  "extendedartpw",
   // Extended art in the Nyx and snow dresses (TODO 4.72, owner 2026-12-01):
   // the printed enchantment frame's starfield in the extended frame's field
   // (THB 2020 → today, 116 plain printings) and Kaldheim's frosted snow
@@ -1120,6 +1128,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   extendedartubland: "Extended Art Universes Beyond Land",
   extendedartubvehicle: "Extended Art Universes Beyond Vehicle",
   extendedartvehicle: "Extended Art Vehicle",
+  extendedartpw: "Extended Art Planeswalker",
   extendedartnyx: "Extended Art Nyx",
   extendedartsnow: "Extended Art Snow",
   // Set-relative like the other showcase labels: the picker prints
@@ -1351,6 +1360,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   extendedartubland: "extended",
   extendedartubvehicle: "extended",
   extendedartvehicle: "extended",
+  extendedartpw: "extended",
   extendedartnyx: "extended",
   extendedartsnow: "extended",
   fullart: "zendikarrising",
