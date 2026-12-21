@@ -7468,7 +7468,19 @@ a Prepare page's colour, a pair's gold key) and the landing is then verified
 in the first part's colour; short of it the card lands with the look OFF
 (`printed_part_color: false`, an own remix's `part_color_off`) in its whole
 colour — main's landing. The AI dialog's layout fill judges its plan the
-same way (`layoutFitOf`, before any credit is reserved). The creator's "Second part's colour" row offers a
+same way (`layoutFitOf`, before any credit is reserved). The import's frame
+CHOOSER keeps the same rule for every frame it offers (TODO 4.27's Room
+follow-up (b)): a frame that draws each part in its own colour — the
+landing's siblings, the fuse dress, the MH2 sketch aftermath, the borderless
+Room, the Prepare dress — is offered only where the look the import lands
+with keeps BOTH parts' colours there (`importPartColoursShortOn`, read by
+`frameFitsImport` — the options, "Keep my current frame", the creator's
+re-check of a pick — and the toast's `printingTreatmentOffer`); it once
+judged them in the first part's colour alone, and a pick of a dress ticked
+in that colour only could not keep the second (the save's
+`partColorGateError`). "Keep my current frame" on such a frame names the
+colour it waits for ("…isn't published for room cards in blue"). A card
+landing with the look off is judged in its whole colour, as before. The creator's "Second part's colour" row offers a
 colour only where the frame is verified in it (aria-disabled with its
 reason), the cost never fills an unverified one, a colour the cost filled
 never crosses onto a double-faced body (nor a back's onto the part tab, L3),
