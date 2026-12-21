@@ -1901,6 +1901,8 @@ that count.
         - **Creator**: the planeswalker kind only (`TREATMENT_KINDS`), a Variations pick (`FRAME_TEMPLATE_SET` "extended"). It is never a new card's first frame, but it IS in the AI's random walker pool, as m15borderlesspw is (owner question). It has no tall twin: four rows or more stay on it.
         - **Import**: rule `planeswalker/extendedart` before `masterpiece` — nearest on m15pw (main's landing) until verified in the colour, then exact. Only the two box toppers move, and only once it is verified (`tests/unit/scryfall/extended-walker-imports.test.ts`).
         - Addition: no bump, no sweep, no badge. Every existing visual case keeps its hash.
+        - Bulk Customize's "Extended art" look puts a walker on it (`lookTemplateFor`), held back by the save's gates until it is verified in the colour.
+        - From its check (2026-12-20, not done here): (i) the loyalty badges' column is drawn LIGHT (m15pw's stripes; neutral here) where both prints — PUMA U10 and the regular UMA #104 — show the dark frame (≈58–77 grey at x 130–180): m15pw's long-standing look, a correction for every walker body if ever made; (ii) a walker asked onto `extendedart` by name (an AI request, an own-card remix: `extendedArtDressFor`) still falls back as on main — it could map to `extendedartpw` as the land maps to `extendedartland`; (iii) any production frame-request row logged under `masterpiece` for PUMA U2 / U10 before this frame can't be answered by its tick (`signatureAnsweredOnceVerified`) — dismiss by hand if any exist.
         - Original plan:
         - the shield cut through `maskLoyalty.png` → `extendedartpw/loyalty/*`;
         - art 0/3.62/100 × 88;
