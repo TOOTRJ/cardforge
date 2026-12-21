@@ -37,8 +37,9 @@ import { frameKindGateError } from "@/lib/cards/frame-kind-gate";
 //   • a landscape frame everywhere the app asks: downloads and tiles upright,
 //     the deck pop-up, the preview pane and the creator sideways;
 //   • each door may wear its own colour (TODO 4.26's seam);
-//   • the AI remix names the doors as two rooms of one building; the AI
-//     never DESIGNS one (lib/ai/layout-design.ts AI_LAYOUT_KINDS).
+//   • the AI remix names the doors as two rooms of one building; since Room
+//     PR 2c the AI designs one too (lib/ai/layout-design.ts AI_LAYOUT_KINDS,
+//     tests/unit/ai/room-design.test.ts).
 // ---------------------------------------------------------------------------
 
 const EVERY_COMBO = new Set(FRAME_TEMPLATE_VALUES.flatMap((t) => ["w", "u", "b", "r", "g", "m", "c"].map((k) => `${t}/${k}`)));

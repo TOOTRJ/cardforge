@@ -202,6 +202,9 @@ const requestSchema = z.discriminatedUnion("kind", [
         // PR): its left half's text, whose Fuse line a fill of the rules
         // text keeps byte for byte. Never clipped, as the others.
         fuse_text: z.string().max(4000).optional().catch(undefined),
+        // A Room's left door keeping its kind (Room PR 2c): a fill of its
+        // rules text is a door's — the server takes the unlock reminder out.
+        room_door: z.literal(true).optional().catch(undefined),
         // A two-part card's second part as the maker keeps it (the AI
         // dialog, PR 2) — context, clipped like every other pin.
         back_face: z

@@ -836,3 +836,108 @@ describe("an Omen card and a prototype from the AI dialog", () => {
     expect(jobs.posted.at(-1)).toMatchObject({ kind: "card_fill", design_kind: "prototype" });
   });
 });
+
+// Room PR 2c: a Room from the AI dialog — the doors poured into the
+// creator's own paths (the left door the card's fields, the right door
+// back_face.*), saved as a Room made by hand saves.
+describe("a Room from the AI dialog", () => {
+  const ROOM_VERIFIED = [...VERIFIED, ...COLOURS.map((k) => frameComboKey("room", k))];
+  const ROOM_FILL = {
+    title: "Mildewed Study",
+    cost: "{1}{W}",
+    card_type: "enchantment",
+    supertype: null,
+    subtypes: ["Room"],
+    color_identity: ["white", "blue", "multicolor"],
+    rules_text: "When you unlock this door, create a 1/1 white Spirit creature token with flying.",
+    flavor_text: null,
+    power: null,
+    toughness: null,
+    frame_template: "room",
+    back_face: {
+      card_type: "enchantment",
+      supertype: null,
+      subtypes: ["Room"],
+      title: "Hall of Portraits",
+      cost: "{3}{U}",
+      rules_text: "When you unlock this door, draw two cards.",
+      color_identity: ["blue"],
+    },
+    part_color: true,
+    first_part_color: ["white"],
+  };
+
+  it("lands on the Room frame as the Room kind: the right door in back_face, each door in its own colour, one picture", async () => {
+    const sent = await fillAndSave("room", ROOM_FILL, ROOM_VERIFIED);
+    expect(sent).toMatchObject({
+      title: "Mildewed Study",
+      cost: "{1}{W}",
+      card_type: "enchantment",
+      subtypes: ["Room"],
+      rules_text: ROOM_FILL.rules_text,
+      frame_style: expect.objectContaining({ template: "room", partColor: true, firstPartColor: ["white"] }),
+      back_face: {
+        title: "Hall of Portraits",
+        cost: "{3}{U}",
+        card_type: "enchantment",
+        subtypes: ["Room"],
+        rules_text: "When you unlock this door, draw two cards.",
+        color_identity: ["blue"],
+      },
+    });
+    // The whole card's colour (M2), the creator's single-select gold.
+    expect(sent.color_identity).toEqual(["multicolor"]);
+    // ONE picture: the right door has no window of its own.
+    expect(sent.back_face).not.toHaveProperty("art_url");
+    expect(confirm.calls.at(-1)!.description).toContain("paints its one picture");
+    expect(jobs.posted.at(-1)).toMatchObject({ kind: "card_fill", design_kind: "room" });
+    expect(jobs.posted.at(-1)!.locked).not.toHaveProperty("room_door");
+  });
+
+  it("a fill of the left door's rules text alone: marked a door's, the right door pinned and saved as it was", async () => {
+    dialog.kind = "room";
+    jobs.fill = { art_url: ART, ...ROOM_FILL };
+    render(<CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={ROOM_VERIFIED} />);
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    dialog.want = ["rules_text"];
+    jobs.fill = { rules_text: "When you unlock this door, you gain 3 life." };
+    toast.success.mockClear();
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    // (The Rules text tick is both doors' in the dialog; a fill that keeps
+    // the kind writes the left door's alone — the right door's stays.)
+    expect(jobs.posted[1]!.locked).toMatchObject({ room_door: true, back_face: { title: "Hall of Portraits", cost: "{3}{U}" } });
+    actions.createCardAction.mockClear();
+    await click(screen.getByRole("button", { name: /^Save$/ }));
+    await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
+    const sent = actions.createCardAction.mock.calls[0]![0] as Record<string, unknown>;
+    expect(sent).toMatchObject({ rules_text: "When you unlock this door, you gain 3 life.", title: "Mildewed Study", cost: "{1}{W}" });
+    expect(sent.back_face).toMatchObject({ title: "Hall of Portraits", cost: "{3}{U}", rules_text: "When you unlock this door, draw two cards." });
+  });
+
+  // The borderless Room is a pick, never a landing — but a card already on
+  // it keeps it through a fill (the request names it: layout_skin), and the
+  // plan's frame is the answer, as the extended-art Prepare dress's.
+  const onBorderless = (planFrame: string) => async () => {
+    jobs.fill = { ...jobs.fill, frame_template: "m15borderlessroom" };
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(jobs.posted[0]).not.toHaveProperty("layout_skin");
+    toast.success.mockClear();
+    jobs.fill = { ...jobs.fill, frame_template: planFrame, title: "Mildewed Library" };
+  };
+  const BORDERLESS = [...ROOM_VERIFIED, ...COLOURS.map((k) => frameComboKey("m15borderlessroom", k))];
+
+  it("a card on the borderless Room is asked to keep it, and a fill the plan kept there stays there", async () => {
+    const sent = await fillAndSave("room", { ...ROOM_FILL, frame_template: "m15borderlessroom" }, BORDERLESS, onBorderless("m15borderlessroom"));
+    expect(jobs.posted[1]).toMatchObject({ design_kind: "room", layout_skin: "m15borderlessroom" });
+    expect(sent).toMatchObject({ title: "Mildewed Library", frame_style: expect.objectContaining({ template: "m15borderlessroom", partColor: true }) });
+  });
+
+  it("…and a fill the plan moved to the Room frame stays there, never put back on the borderless one", async () => {
+    const sent = await fillAndSave("room", { ...ROOM_FILL, frame_template: "m15borderlessroom" }, BORDERLESS, onBorderless("room"));
+    expect(jobs.posted[1]).toMatchObject({ design_kind: "room", layout_skin: "m15borderlessroom" });
+    expect(sent).toMatchObject({ frame_style: expect.objectContaining({ template: "room" }) });
+  });
+});
