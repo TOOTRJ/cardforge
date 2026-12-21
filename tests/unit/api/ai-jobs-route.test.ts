@@ -315,6 +315,37 @@ describe("POST /api/ai/jobs — the art fill's frame", () => {
   });
 });
 
+// TODO 4.27's Room follow-up (e): a plain Colour / Cost fill of a split,
+// aftermath or Room card names the right part the maker keeps — passed on
+// to the plan, its strings clipped like every pin, and anything malformed
+// dropped, never a refused fill; the price is the fill's one credit.
+describe("POST /api/ai/jobs — a two-part card's kept right part", () => {
+  const KEPT = { kind: "room", title: "Hall of Portraits", cost: "{3}{U}", rules_text: "When you unlock this door, draw two cards.", color_identity: ["blue"], template: "room", part_color: true };
+
+  it("passes it on in the locked fields", async () => {
+    const { status, json } = await post({ kind: "card_fill", want: ["color_identity", "cost"], locked: { title: "Mildewed Study", kept_part: KEPT } });
+    expect(status).toBe(200);
+    expect(json.credits).toBeDefined();
+    expect((s.created.at(-1)?.input as { locked: Record<string, unknown> }).locked.kept_part).toEqual(KEPT);
+  });
+
+  it("clips its text and drops what isn't a pin — never refusing the fill", async () => {
+    const long = await post({ kind: "card_fill", want: ["cost"], locked: { kept_part: { ...KEPT, title: "x".repeat(400), template: "../../etc", part_color: "yes", color_identity: ["teal"] } } });
+    expect(long.status).toBe(200);
+    const kept = (s.created.at(-1)?.input as { locked: { kept_part: Record<string, unknown> } }).locked.kept_part;
+    expect((kept.title as string).length).toBeLessThan(400);
+    expect(kept.template).toBeUndefined();
+    expect(kept.part_color).toBeUndefined();
+    expect(kept.color_identity).toBeUndefined();
+    expect(kept).toMatchObject({ kind: "room", cost: KEPT.cost, rules_text: KEPT.rules_text });
+    for (const kind of ["flip", "adventure", 42]) {
+      const dropped = await post({ kind: "card_fill", want: ["cost"], locked: { title: "Fire", kept_part: { ...KEPT, kind } } });
+      expect(dropped.status, String(kind)).toBe(200);
+      expect((s.created.at(-1)?.input as { locked: Record<string, unknown> }).locked.kept_part, String(kind)).toBeUndefined();
+    }
+  });
+});
+
 // TODO 4.27b: a layout fill names the Variations skin the card wears (the
 // extended-art Prepare dress) so the plan keeps it — a skin of THAT kind's
 // frame only; anything else is dropped, never a refused fill.
