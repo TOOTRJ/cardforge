@@ -37,6 +37,7 @@ import { importedWalkerPair, walkerTallDropsPair } from "@/lib/creator/walker-ta
 import { isM15Treatment, standardFrameFor } from "@/lib/creator/frame-picker";
 import { colorWord, pickFrameColorKey } from "@/components/cards/frame-layer";
 import { DUNGEON_TONE_LABELS, dungeonToneForKey, type DungeonTone } from "@/lib/cards/dungeon";
+import { importPartColoursShortOn } from "@/lib/cards/part-color";
 
 // ---------------------------------------------------------------------------
 // The import dialog's frame chooser (TODO 1.5, with 1.18's owner decision):
@@ -76,6 +77,11 @@ export type ImportChooserPatch = Pick<
   | "printed_dungeon_tone"
   | "printed_two_color"
   | "color_pair"
+  // (Each part in its own colour, TODO 4.26: the look the import lands
+  // with and the parts' colours — importPartColoursShortOn.)
+  | "printed_first_part_color"
+  | "printed_part_color"
+  | "back_face"
 >;
 
 export type ImportFrameOption = {
@@ -171,19 +177,45 @@ export function importedKindOf(patch: Pick<ScryfallImportPatch, "kind" | "card_t
  *  the kind's published frames in that colour, never a basic-only frame for
  *  a card that isn't one basic land, never a frame the kind borrows from
  *  another type (the artifact dress, Nyx — owner decision A3) for a card
- *  whose type line doesn't say that type. The chooser's filter and the
- *  creator's re-check when it applies a choice. The colour is the key the
- *  card paints on THAT frame (importFrameColorKey): a two-colour
- *  Expedition's plain land master `c` on the Expedition frames, its gold on
- *  any other (TODO 4.11). */
+ *  whose type line doesn't say that type, and — on a frame that draws each
+ *  part in its own colour — never one short of a part's colour
+ *  (importPartColoursShortOn). The chooser's filter and the creator's
+ *  re-check when it applies a choice. The colour is the key the card paints
+ *  on THAT frame (importFrameColorKey): a two-colour Expedition's plain
+ *  land master `c` on the Expedition frames, its gold on any other (TODO
+ *  4.11). */
 export function frameFitsImport(
   template: FrameTemplate,
   input: { kind: CardKind; verifiedKeys: ReadonlySet<string>; patch: ImportChooserPatch },
 ): boolean {
+  return frameFitsImportBesidesParts(template, input) && partColoursShortOn(template, input).length === 0;
+}
+
+/** The type-checked verified combos frameFitsImport judges a frame in. (An
+ *  artifact on a frame that dresses its colour as the artifact master needs
+ *  that master's review too, TODO 5.9 — the save's gate.) */
+const importVerifiedKeys = (input: { verifiedKeys: ReadonlySet<string>; patch: ImportChooserPatch }) =>
+  verifiedKeysForType(input.verifiedKeys, { cardType: input.patch.card_type, supertype: input.patch.supertype });
+
+/** A frame that draws each part in its own colour (split, aftermath, the
+ *  Room and their dresses, TODO 4.26) dresses the import only where the
+ *  look it lands with keeps BOTH parts' colours there — never one verified
+ *  in the first part's colour alone (TODO 4.27's Room follow-up (b)): the
+ *  colour keys it is short of, empty where it isn't. */
+function partColoursShortOn(
+  template: FrameTemplate,
+  input: { verifiedKeys: ReadonlySet<string>; patch: ImportChooserPatch },
+): string[] {
+  return importPartColoursShortOn(template, input.patch, importVerifiedKeys(input));
+}
+
+/** frameFitsImport short of the parts' colours. */
+function frameFitsImportBesidesParts(
+  template: FrameTemplate,
+  input: { kind: CardKind; verifiedKeys: ReadonlySet<string>; patch: ImportChooserPatch },
+): boolean {
   const { kind, patch } = input;
-  // (An artifact on a frame that dresses its colour as the artifact master
-  // needs that master's review too, TODO 5.9 — the save's gate.)
-  const verifiedKeys = verifiedKeysForType(input.verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype });
+  const verifiedKeys = importVerifiedKeys(input);
   if (!isFrameComboAvailable(template, importFrameColorKey(template, patch), verifiedKeys)) return false;
   if (!framesForKind(kind, verifiedKeys).some((choice) => choice.template === template)) {
     return false;
@@ -427,11 +459,21 @@ export function importFramePlan(
 
   const current = currentTemplate ? normalizeFrameTemplate(currentTemplate) : null;
   const keepAvailable = current !== null && fits(current);
+  // A frame that would dress the card but for a part's colour (TODO 4.27's
+  // Room follow-up (b): a two-colour Room on the borderless dress verified
+  // in its first door's colour alone) is not kept: its reason names the
+  // colour it waits for, never the card's own.
+  const partsShort =
+    current !== null && !keepAvailable && frameFitsImportBesidesParts(current, { kind, verifiedKeys, patch })
+      ? partColoursShortOn(current, { verifiedKeys, patch })
+      : [];
   const keepCurrent = {
     template: current,
     available: keepAvailable,
     reason: keepAvailable
       ? null
+      : current && partsShort.length > 0
+        ? `${describeFrame(current)} isn't published for ${KIND_DEFS[kind].label.toLowerCase()} cards in ${partsShort.map((key) => colorWord(key)).join(" and ")}`
       : current
         ? // A dungeon on a frame the kind gate refuses: no stone would help —
           // the frame can't dress a dungeon at all (TODO 4.86 PR 3; the

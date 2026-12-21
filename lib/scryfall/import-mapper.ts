@@ -1,6 +1,6 @@
 import type { ScryfallCard, ScryfallSet } from "@/lib/scryfall/client";
 import { isPrototypeShaped, parsePrototypeText, prototypeBandColors } from "@/lib/cards/prototype";
-import { frameGateColors, partColorFromCost } from "@/lib/cards/part-color";
+import { frameGateColors, importPartColoursShortOn, partColorFromCost } from "@/lib/cards/part-color";
 import { dungeonTextError, type DungeonTone } from "@/lib/cards/dungeon";
 import { resolvePrintedTypes } from "@/lib/cards/type-line-field";
 import { oracleSelfNamesAsTokens } from "@/lib/cards/self-name";
@@ -2141,7 +2141,7 @@ export function printingTreatmentOffer(
     | "color_identity"
     | "frame_template"
   > &
-    Partial<Pick<ScryfallImportPatch, "frame_match" | "printed_first_part_color" | "printed_part_color">>,
+    Partial<Pick<ScryfallImportPatch, "frame_match" | "printed_first_part_color" | "printed_part_color" | "back_face">>,
   verifiedKeys: ReadonlySet<string>,
 ): PrintingTreatmentOffer | null {
   const treatment = patch.printing_treatment;
@@ -2243,6 +2243,10 @@ export function printingTreatmentOffer(
   const roomDoor = offer.template === "m15borderlessroom" && patch.printed_part_color !== false && first && first.length > 0;
   const colorKey = pickFrameColorKey(roomDoor ? [...first] : patch.color_identity ? [...patch.color_identity] : undefined);
   if (!isFrameComboAvailable(offer.template, colorKey, verifiedKeys)) return null;
+  // …and, on a frame that draws each part in its own colour, never one
+  // short of a part's colour with the look the import lands with (the
+  // chooser's rule, TODO 4.27's Room follow-up (b)).
+  if (importPartColoursShortOn(offer.template, patch, verifiedKeys).length > 0) return null;
   return { ...offer, actionLabel: `Use ${offer.frameLabel}` };
 }
 
