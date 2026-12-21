@@ -113,11 +113,17 @@ const ZOOMED_ART_WHY =
   "Art at a zoom above 1 sits further RIGHT in the preview: +1 px at 750 and +2 at HD (+1 on one HD case on macOS) on every zoomed case — zooms 1.2, 1.3, 1.6 and 3, focal points 0, 0.3, 0.5 and 0.8 — and 0 at zoom 1 whatever the focal point. Measured on the coded picture's grid lines (2026-10-13, darwin): the BAKE's zoomed picture is where the arithmetic puts it in the whole-pixel window yoga lays out (58 + 635 px for the M15 window's 57.525 + 635.7 at 750: the centre line of a 3× zoom at 377.95 against 377.88 computed); the PREVIEW's is +0.6 CSS px from that at zoom 1.3, +0.7 at 1.6 and +1.0 at 3, the same at both sizes. Both renderers are given the same three declarations (object-position, scale(), transform-origin), so it is not a disagreement of ours in one line: Chromium snaps an untransformed picture's box to whole pixels (as yoga does — hence 0 at zoom 1) and scales a transformed one from its fractional box, and the zoom magnifies that sub-pixel difference. It grows slowly with the zoom, so at the maximum (4) it may pass the HD limit — no case measures that yet. Not fixed here: either renderer's fix is a layout question.";
 
 /** The source-material frame's long boxes (TODO 4.36): the matrix's long
- *  text, Centred, and ~1,200 characters at the floor. */
-const SOURCE_MATERIAL_LONG = /^sourcematerial\/r\/creature-long@stamp-hd(@centred|@floor)?$/;
+ *  text, Centred, and ~1,200 characters at the floor — and the same long
+ *  text and type line under FCA's triangle (4.36a) and under the real-name
+ *  line (4.36b), which measure the very same rules and type regions. */
+const SOURCE_MATERIAL_LONG =
+  /^sourcematerial\/(r\/creature-long@stamp-hd(@centred|@floor)?|r\/creature-long@nickname-hd|w\/creature-long@stamp-triangle-hd)$/;
 /** …and the print-length case, whose shorter type line ("Creature — Human
  *  Soldier") sits AT the HD type mad limit (17.8 on darwin). */
-const SOURCE_MATERIAL_TYPE_LINE = /^sourcematerial\/r\/creature-long@stamp-hd(@centred|@floor|@print)?$/;
+const SOURCE_MATERIAL_TYPE_LINE =
+  /^sourcematerial\/(r\/creature-long@stamp-hd(@centred|@floor|@print)?|r\/creature-long@nickname-hd|w\/creature-long@stamp-triangle-hd)$/;
+const SOURCE_MATERIAL_NICKNAME_TITLE_WHY =
+  "The source-material name band printing a NICKNAME at 750 px (TODO 4.36b): the nickname is a plain-text band — no markup segments (`titleSegments` is null for a nickname on every frame, bandLineBake's `!segments` path) — so the 750 px bake sets it with Satori's own glyph advances, which drift from the browser's about 0.3 px a glyph at the case's shrunk size (the matrix's five-pip cost leaves \"Spider-Gwen, Web-Warrior\" ~30 px at 750): measured 2026-12-21 (darwin), the bake's white ink 66–445 px against the preview's 65–438, the HD bake within 1 px; m15's nickname case (unshrunk, 40 px, no outline) is 1 px apart and inside every limit. The on-art outline doubles the contrast of every misplaced edge, so the worst tile is the title's: tileMad 99.4 at 300,75 (darwin). The card's name under it (the real-name line, MPlantin italic) is inside the limits. A fix is the nickname band's segments in BOTH renderers — every nickname frame's bake, a layout bump — not this frame's.";
 const SOURCE_MATERIAL_PITCH_WHY =
   "The source-material frame's long boxes at 750 px: the rules sit up to 5 px HIGHER in the preview, more the further down the box. The 750 px bake places each line at ITS OWN whole-px pitch (lib/cards/rules-layout.ts metricsFor: round(0.98 em) per target — 24 px at 48 HD px, where the HD bake's is 47, i.e. 23.5 at 750) and the preview draws the HD bake's positions on every frame; a long box drifts 0.5 px a line (measured 2026-12-02: line 9 of the matrix's long text 4 px apart, the floor's ~1,200 characters 6). Recorded (darwin / linux): the rules region's dy −3 / −3 (long, Centred) and −5 / −5 (floor), mad 32.2–45.6 / 32.4–46.3, hot 27–38 % / 28–39 %; the card's mad 9.2–12.4 / 9.3–12.7; the floor's worst tile 97.5 / 98.3, in the rules box at 300,925. On a plain box the drift stays inside the limits; the on-art outline (white ink in an 11 HD px black ring) doubles the contrast of every misplaced edge — the rules region's dy, mad and hot, and the card's mad with them. A fix is the shared rules layout's (a layout bump on every frame), not this frame's.";
 const SOURCE_MATERIAL_RISE_WHY =
@@ -138,6 +144,17 @@ const SOURCE_MATERIAL_KNOWN_DIFFERENCES: readonly KnownDifference[] = [
     max: 108,
     tilesIn: "rules",
     why: `${SOURCE_MATERIAL_PITCH_WHY} At the floor the worst tile is in the rules box (\`tilesIn\`: one anywhere else fails the run).`,
+  },
+  {
+    name: "source-material-750-nickname-title-tile",
+    size: "750",
+    cases: /^sourcematerial\/r\/creature-long@nickname-hd$/,
+    regions: ["card"],
+    metric: "tileMad",
+    min: 95,
+    max: 110,
+    tilesIn: "title",
+    why: `${SOURCE_MATERIAL_NICKNAME_TITLE_WHY} (\`tilesIn\`: a tile over the limit anywhere but the name band fails the run.)`,
   },
   { name: "source-material-hd-type-mad", size: "hd", cases: SOURCE_MATERIAL_TYPE_LINE, regions: ["type"], metric: "mad", min: 18, max: 26, why: SOURCE_MATERIAL_RISE_WHY },
   { name: "source-material-hd-type-hot", size: "hd", cases: SOURCE_MATERIAL_LONG, regions: ["type"], metric: "hot", min: 0.17, max: 0.21, why: SOURCE_MATERIAL_RISE_WHY },

@@ -12892,7 +12892,14 @@ a new card's default.
   (the trapezoid and the triangle on a rare) and
   `sourcematerial/r/creature-long@nickname-hd` (the name line), the bake test's
   "FCA's triangle and the name line, baked" block, and
-  `tests/unit/components/nickname-preview.test.tsx` (the preview's line). The outline doubles the contrast of two places the renderers
+  `tests/unit/components/nickname-preview.test.tsx` (the preview's line) —
+  both cases measure the long box's known differences below, and the
+  nickname case one of its own: at 750 px a NICKNAME in the name band is a
+  plain-text band (no markup segments, on every frame), set by Satori's own
+  glyph advances, ~0.3 px a glyph from the browser's at the case's shrunk
+  size, which the outline doubles into the name band's worst tile
+  (`source-material-750-nickname-title-tile`; the fix is the nickname band's
+  segments in both renderers — every nickname frame, a bump). The outline doubles the contrast of two places the renderers
   set a text differently on every frame — the 750 px bake's own line pitch
   on a long box, and the HD type line's 3 px rise (`hd-text-rise`) — the
   `source-material-…` entries of `KNOWN_DIFFERENCES`
