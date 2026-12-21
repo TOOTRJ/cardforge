@@ -7,6 +7,7 @@ import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { createCardSchema } from "@/lib/validation/card";
 import { frameGateError, partColorGateError } from "@/lib/cards/frame-availability";
 import { sagaReminder } from "@/lib/ai/layout-design";
+import { withKeptPartColours } from "@/lib/ai/two-part-fill";
 import { fitArtToWindow } from "@/lib/cards/art-fit";
 
 // ---------------------------------------------------------------------------
@@ -86,7 +87,13 @@ const COLOURS = ["w", "u", "b", "r", "g", "c", "m"];
 const VERIFIED = ["m15", "m15artifact", "m15land", "saga", "split", "aftermath", "adventure", "prepare", "flip"].flatMap((t) => COLOURS.map((k) => frameComboKey(t, k)));
 const ART = `https://example.supabase.co/storage/v1/object/public/card-art/${USER}/x.png`;
 
-const jobs = { posted: [] as Record<string, unknown>[], fill: {} as Record<string, unknown> };
+const jobs = {
+  posted: [] as Record<string, unknown>[],
+  fill: {} as Record<string, unknown>,
+  /** When set, the step's fill is computed from the request just posted
+   *  (the server's own function over it) instead of `fill`. */
+  answer: null as ((request: Record<string, unknown>) => Record<string, unknown>) | null,
+};
 
 beforeEach(() => {
   jobs.posted = [];
@@ -99,7 +106,8 @@ beforeEach(() => {
         return new Response(JSON.stringify({ ok: true, job: { id: "job-1" }, credits: 5 }), { status: 200 });
       }
       if (String(url).startsWith("/api/ai/jobs/job-1/step")) {
-        return new Response(JSON.stringify({ ok: true, credits: 4, job: { steps: [{ status: "done", fill: jobs.fill }] } }), { status: 200 });
+        const fill = jobs.answer ? jobs.answer(jobs.posted.at(-1)!) : jobs.fill;
+        return new Response(JSON.stringify({ ok: true, credits: 4, job: { steps: [{ status: "done", fill }] } }), { status: 200 });
       }
       return new Response(JSON.stringify({ ok: false }), { status: 200 });
     }),
@@ -109,6 +117,7 @@ beforeEach(() => {
 afterEach(() => {
   dialog.want = null;
   dialog.plain = false;
+  jobs.answer = null;
   cleanup();
   vi.unstubAllGlobals();
   for (const fn of [...Object.values(toast), ...Object.values(router), ...Object.values(actions)]) fn.mockReset();
@@ -1051,6 +1060,7 @@ describe("a plain Colour or Cost fill of a two-part card keeps its right part", 
     });
     expect(request).not.toHaveProperty("design_kind");
     expect(request.locked).toMatchObject({ kept_part: card.kept, title: card.fill.title });
+    expect((request.locked as { kept_part: Record<string, unknown> }).kept_part).not.toHaveProperty("left_colors");
     // (The layout fill's own pin is not sent: no kind was asked for.)
     expect(request.locked).not.toHaveProperty("back_face");
     expect(request.locked).not.toHaveProperty("color_identity");
@@ -1102,6 +1112,57 @@ describe("a plain Colour or Cost fill of a two-part card keeps its right part", 
     await click(screen.getByTestId("run-fill"));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
     expect(jobs.posted[1]!.locked).not.toHaveProperty("kept_part");
+  });
+
+  it.each(KINDS)("%s — the look switched OFF, then a Colour fill: the save holds no first-half colour of the card before (#935's check)", async (kind) => {
+    const card = CARDS[kind];
+    dialog.kind = kind;
+    jobs.fill = { art_url: ART, ...card.fill };
+    render(<CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={VERIFIED_ALL} />);
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    toast.success.mockClear();
+    // The maker switches "Each part in its own colour" off — on the second
+    // part's Identity tab.
+    const rail = screen.getByRole("navigation", { name: /card editor steps/i });
+    await click(Array.from(rail.querySelectorAll("button")).find((b) => /^identity/i.test(b.textContent ?? ""))!);
+    await click(screen.getByRole("tab", { name: /^(Right half|Aftermath half|Right door)/ }));
+    const partColour = screen.getByRole("switch", { name: /each part in its own colour/i });
+    expect(partColour.getAttribute("aria-checked")).toBe("true");
+    await click(partColour);
+    expect(partColour.getAttribute("aria-checked")).toBe("false");
+    // A plain Colour + Cost fill designs the left part BLACK; the answer is
+    // the server's own over the request the creator sent.
+    dialog.plain = true;
+    dialog.want = ["color_identity", "cost"];
+    jobs.answer = (request) =>
+      withKeptPartColours({ cost: "{1}{B}", color_identity: ["black"] }, request.locked as never, request.want as never, new Set(VERIFIED_ALL)) as Record<string, unknown>;
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    // With the look off, the right part's colour row is not drawn and is not
+    // sent: its colour is read from its cost and text alone.
+    const kept = (jobs.posted.at(-1)!.locked as { kept_part: Record<string, unknown> }).kept_part;
+    expect(kept).not.toHaveProperty("color_identity");
+    expect(kept).not.toHaveProperty("part_color");
+    const save = () => screen.getByRole("button", { name: /^Save$/ }) as HTMLButtonElement;
+    await waitFor(() => expect(save().disabled).toBe(false));
+    await click(save());
+    await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
+    const sent = JSON.parse(JSON.stringify(actions.createCardAction.mock.calls[0]![0])) as Record<string, unknown>;
+    expect(createCardSchema.safeParse(sent).success).toBe(true);
+    expect(sent.cost).toBe("{1}{B}");
+    expect(sent.color_identity).toEqual(["multicolor"]);
+    // The red (white) first half the layout fill named is gone: it was the
+    // left part BEFORE the fill.
+    expect(sent.frame_style).toMatchObject({ partColor: false });
+    expect(sent.frame_style).not.toHaveProperty("firstPartColor");
+    expect(sent.back_face).toMatchObject({ title: card.kept.title, cost: card.kept.cost });
+  });
+
+  it("a Cost fill tells the designer the left part's own colours, from its cost as it stands", async () => {
+    const { request } = await plainFill("room", ["cost"], { cost: "{2}{W}" });
+    expect((request.locked as { kept_part: Record<string, unknown> }).kept_part).toMatchObject({ left_colors: ["white"] });
+    // (Never on a Colour fill: the colour is what is designed.)
   });
 
   it("a plan that turned the look off (a colour short on the frame): the card's whole colour, each part's look off", async () => {

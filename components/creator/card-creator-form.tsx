@@ -81,7 +81,7 @@ import {
 } from "@/components/creator/ai-fill-dialog";
 import { aiDialogColorKey } from "@/lib/ai/frame-choices";
 import { isAiLayoutKind, layoutHasSecondPart, layoutSkinOf } from "@/lib/ai/layout-design";
-import { fillSendsKeptPart, isKeptPartKind } from "@/lib/ai/two-part-fill";
+import { fillSendsKeptPart, isKeptPartKind, leftPartColours } from "@/lib/ai/two-part-fill";
 import { fillCreditsFor, isAiDfcKind } from "@/lib/ai/dfc-design";
 import {
   fillHiddenFieldsFor,
@@ -5093,19 +5093,30 @@ export function CardCreatorForm({
       ...(() => {
         if (!fillSendsKeptPart(want) || !isKeptPartKind(kindNow) || !values.has_back_face) return {};
         const back = values.back_face;
+        const lookOn = values.frame_style?.partColor === true;
         const part = {
           title: str(back.title),
           cost: str(back.cost),
           rules_text: str(back.rules_text),
-          color_identity: back.color_identity.length > 0 ? back.color_identity : undefined,
+          // (Its part colour only while it is drawn: with the look off a
+          // colour picked there once is no colour of the card's.)
+          color_identity: lookOn && back.color_identity.length > 0 ? back.color_identity : undefined,
         };
         if (Object.values(part).every((value) => value === undefined)) return {};
+        // A Cost fill keeps the card's colour, which the creator holds as a
+        // bare gold for two colours: the left part's own, from its cost as
+        // it stands (else its first-half colour), so the new cost keeps to it.
+        const leftColors =
+          want.includes("cost") && !want.includes("color_identity")
+            ? leftPartColours(values.cost, lookOn ? values.frame_style?.firstPartColor : undefined)
+            : undefined;
         return {
           kept_part: {
             kind: kindNow,
             ...part,
             template: values.frame_style?.template || undefined,
-            part_color: values.frame_style?.partColor === true ? (true as const) : undefined,
+            part_color: lookOn ? (true as const) : undefined,
+            left_colors: leftColors,
           },
         };
       })(),
