@@ -5,7 +5,7 @@ import { hasCustomSymbol } from "@/lib/symbols/symbol-token";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { buildTypeLine, displayLine, normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { statLayoutChanged } from "@/lib/cards/stat-fit";
-import { getFrameProfile } from "@/lib/cards/template-layout";
+import { ROOM_DARK_KEYLINE_RARITIES, getFrameProfile, type TextSlot } from "@/lib/cards/template-layout";
 import { fitTitleBand } from "@/lib/cards/title-band";
 import { basicLandManaKey } from "@/lib/cards/watermark";
 import { isColorIdentity, type CardType } from "@/types/card";
@@ -1978,6 +1978,36 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            judged (owner question; a non-neutral bump would publish no
 //            Room until every colour is ticked again).
 //            ROOM_HAIRLINE_LAYOUT_VERSION below — the ONE constant.
+//   v85 — the Room's door names at print size and its set symbol's dark
+//            keyline (TODO 4.27, "Room follow-ups" (c) and (d); owner
+//            decision 2026-12-21). (c) Print sets EVERY door name at the
+//            full 76 px (the 51 plain paper printings and the ten
+//            borderless): ours kept the landscape band's 2 % gap (42 px)
+//            before the cost and set ten long names 1–13 % small
+//            (Porcelain Gallery {4}{W}{W} 66 px, Restricted Office
+//            {2}{W}{W} 67). A door's title band keeps no gap of its own now
+//            (ROOM_TITLE `bandGapPct: 0`, read by the fit's room and both
+//            renderers' band gap): every printed door name but three is set
+//            at 76 px, those three at 71–74 (print's cost row is tighter;
+//            ours keeps its shadow, its rounding and the measure's 2 %
+//            headroom, so any card name ever printed keeps at least 18.5 px
+//            of air before the first disc — print's own least is 20). (d)
+//            The set symbol's keyline on the dark bar: print outlines a
+//            common's black symbol in white and an uncommon's, a rare's and
+//            a mythic's in BLACK (every such Room, plain and borderless);
+//            ours was white on all four (FrameProfile.setSymbolKeylineByRarity,
+//            ROOM_DARK_KEYLINE_RARITIES, the same 0.05 em ring).
+//            Template-scoped to `room` and `m15borderlessroom`
+//            (V85_ROOM_TEMPLATES) and card-scoped (v85Changed) to a Room
+//            whose door name the fit now sets differently, or whose Keyrune
+//            set symbol is an uncommon's, a rare's or a mythic's: every
+//            other Room bakes byte-identical, and so does every other
+//            template. "sweep", never a badge — a correction of our own fit
+//            and keyline against the prints, after the owner's before /
+//            after sheet. VERIFICATION-NEUTRAL: no master, slot, plate or
+//            text box moves (owner question; the name's size and the
+//            keyline's colour are what the sheet signs off).
+//            ROOM_DOOR_NAMES_LAYOUT_VERSION below — the ONE constant.
 // ---------------------------------------------------------------------------
 
 /** The Lord of the Rings scroll showcase re-sourced from Card Conjurer
@@ -2392,7 +2422,19 @@ export const ROOM_HAIRLINE_LAYOUT_VERSION = 84;
 /** v84's template: every card on it. Frozen with v84. */
 export const V84_ROOM_TEMPLATES: readonly string[] = ["room"];
 
-export const CARD_LAYOUT_VERSION = ROOM_HAIRLINE_LAYOUT_VERSION;
+/** The Room's door names at print size and its set symbol's dark keyline
+ *  (TODO 4.27, "Room follow-ups" (c) and (d)): ITS version lives here alone
+ *  — CARD_LAYOUT_VERSION, the template and card scopes, the rollout and the
+ *  verification list read this constant — so a bump that merges first moves
+ *  it in one place (this constant and the test's `V` move together). Frozen
+ *  once it ships. */
+export const ROOM_DOOR_NAMES_LAYOUT_VERSION = 85;
+/** v85's templates — the plain Room and its borderless dress, which shares
+ *  its door names' slot and its keyline — card-scoped by v85Changed. Frozen
+ *  with v85. */
+export const V85_ROOM_TEMPLATES: readonly string[] = ["room", "m15borderlessroom"];
+
+export const CARD_LAYOUT_VERSION = ROOM_DOOR_NAMES_LAYOUT_VERSION;
 
 /** The first layout whose stored bakes are ROUND (v31, TODO 3.26). An older
  *  stamp — or a null one, whose bake may predate it — is a square bake with
@@ -2674,6 +2716,10 @@ const TEMPLATE_SCOPED_VERSIONS: Readonly<Record<number, readonly string[]>> = {
   // column is in every key's left border). Verification-neutral
   // (VERIFICATION_NEUTRAL_VERSIONS).
   [ROOM_HAIRLINE_LAYOUT_VERSION]: V84_ROOM_TEMPLATES,
+  // The Room's door names at print size and its set symbol's dark keyline:
+  // `room` and `m15borderlessroom` — card-scoped below (v85Changed).
+  // Verification-neutral (VERIFICATION_NEUTRAL_VERSIONS).
+  [ROOM_DOOR_NAMES_LAYOUT_VERSION]: V85_ROOM_TEMPLATES,
 };
 
 // v34 — the token frames 4.49 re-measured: EVERY card on them re-bakes (the
@@ -2908,6 +2954,7 @@ export const VERIFICATION_NEUTRAL_VERSIONS: readonly number[] = [
   ITALIC_TEXT_LAYOUT_VERSION,
   ROOM_RIM_FADE_LAYOUT_VERSION,
   ROOM_HAIRLINE_LAYOUT_VERSION,
+  ROOM_DOOR_NAMES_LAYOUT_VERSION,
 ];
 
 /** TEMPLATE_SCOPED_VERSIONS with VERIFICATION_TEMPLATE_SCOPES laid over it
@@ -3884,6 +3931,49 @@ function v83Changed(card: ScopeCard): boolean {
 }
 
 /**
+ * Whether layout v85 (the Room's door names at print size, its set symbol's
+ * dark keyline) changed a card's bake, on `room` or `m15borderlessroom` (the
+ * template scope):
+ *   * the keyline — a Keyrune set symbol (`set_icon_code`) on an uncommon,
+ *     a rare or a mythic (ROOM_DARK_KEYLINE_RARITIES): outlined in black now.
+ *     Read wider than drawn: an uploaded icon (`set_icon_url`), which wins
+ *     over the code and wears no keyline, is not ruled out;
+ *   * a door's name — the front's (`title`, `cost`) or the second door's
+ *     (`back_face.title`, `.cost`) — whose fit (fitTitleBand) sets it at
+ *     another size or cuts it otherwise once its band keeps no gap before
+ *     the cost (ROOM_TITLE `bandGapPct`). A name that fitted the old room
+ *     at the same size draws at the same place: the band's gap only spaces
+ *     a name and a cost that fill it. A name with italic words
+ *     (`title_markup`, the back face's) is affected whatever it says.
+ * Every other Room bakes byte-identical. A row without what this reads →
+ * affected.
+ */
+function v85Changed(card: ScopeCard): boolean {
+  if (card.frame_style === undefined) return true;
+  const template = normalizeFrameTemplate(templateOfFrameStyle(card.frame_style), card);
+  if (!V85_ROOM_TEMPLATES.includes(template)) return false;
+  if (card.rarity === undefined || card.set_icon_code === undefined) return true;
+  if (nonBlank(card.set_icon_code) && (ROOM_DARK_KEYLINE_RARITIES as readonly string[]).includes(card.rarity ?? "common")) return true;
+  if (card.title === undefined || card.cost === undefined || card.title_markup === undefined || card.back_face === undefined) return true;
+  const profile = getFrameProfile(template);
+  const doorChanged = (slot: TextSlot, name: string, cost: unknown, markup: unknown): boolean => {
+    if (!nonBlank(cost)) return false;
+    if (typeof markup === "string" && hasTextMarkup(markup)) return true;
+    const layout = { title: slot, costSizePct: profile.costSizePct, symbolStyle: profile.symbolStyle };
+    const was = fitTitleBand({ ...layout, title: { ...slot, bandGapPct: undefined } }, name, cost as string, "landscape");
+    const now = fitTitleBand(layout, name, cost as string, "landscape");
+    return was?.sizePct !== now?.sizePct || was?.text !== now?.text;
+  };
+  const front = (typeof card.title === "string" ? card.title.trim() : "") || "Untitled Card";
+  if (doorChanged(profile.title, front, card.cost, card.title_markup)) return true;
+  const back = backFaceOf(card);
+  const secondSlot = profile.secondFace?.title;
+  if (!back || !secondSlot) return false;
+  const second = (typeof back.title === "string" ? back.title.trim() : "") || "Untitled";
+  return doorChanged(secondSlot, second, back.cost, back.title_markup);
+}
+
+/**
  * Bumps that changed the output of only SOME cards regardless of template,
  * keyed by the version they introduced: the predicate says whether a card's
  * bake actually changed. Cards it returns false for are stamped current by
@@ -3981,6 +4071,11 @@ export const VERSION_SCOPES: Readonly<Record<number, (card: ScopeCard) => boolea
   // v83 — the Room's rims ramped across the doors' seam: on `room` (the
   // template scope), a Room whose doors paint two masters — v83Changed.
   [ROOM_RIM_FADE_LAYOUT_VERSION]: v83Changed,
+  // v85 — the Room's door names at print size and its set symbol's dark
+  // keyline: on `room` and `m15borderlessroom` (the template scope), a Room
+  // whose door name the fit now sets differently, or an uncommon, rare or
+  // mythic with a Keyrune set symbol — v85Changed.
+  [ROOM_DOOR_NAMES_LAYOUT_VERSION]: v85Changed,
 };
 
 /**
@@ -4110,6 +4205,7 @@ function pendingVersions(
 export type RolloutPolicy = "sweep" | "opt-in";
 
 export const VERSION_ROLLOUT: Readonly<Record<number, RolloutPolicy>> = {
+  [ROOM_DOOR_NAMES_LAYOUT_VERSION]: "sweep", // the Room's door names at print size and its set symbol's dark keyline (TODO 4.27, "Room follow-ups" (c) and (d); owner decision 2026-12-21): print sets every door name at the full 76 px where ours kept the landscape band's 42 px gap before the cost and set ten long names 1–13 % small, and outlines an uncommon's, a rare's and a mythic's set symbol in black where ours drew white — a correction of our own fit and keyline against the prints after the owner's before / after sheet, template-scoped to `room` and `m15borderlessroom` and card-scoped (v85Changed), never a badge
   [ROOM_HAIRLINE_LAYOUT_VERSION]: "sweep", // the Room's left border without its hairline (TODO 4.27, "Room follow-ups" (a)): every room/<key> master carried a light column down x 149 (rows 72–1270) that no printed Room has — split's soft edge column read unmoved while the left body moved 5 px right; the masters rebuilt with that one column black. A correction of our own master against the prints after the owner's before / after sheet, template-scoped to `room` (every card on it), never a badge
   [DUNGEON_PRINT_LAYOUT_VERSION]: "sweep", // the dungeon on its prints (TODO 4.86 PR 4): the entry line on the stone above the map (CLB #20 Undercity), a short room's name and effect on one line (AFR #20 Mad Mage), the walls in print's granite and the keyline band across the gaps — a correction of our own drawing against the prints after the owner's before / after sheet, template-scoped to `dungeon` (an unticked tone saves no card: no public or unlisted dungeon unless a tone was ticked before merge), never a badge
   [ROOM_RIM_FADE_LAYOUT_VERSION]: "sweep", // the Room's rims ramped across the doors' seam (TODO 4.27, Room PR 2; owner decision 3): a two-colour Room whose doors paint two masters fades its three cross-door rims from one door's colour into the other's as print does (DSK #227 / #230 / #235), where they switched at the seam — a correction of our own seam against the prints after the owner's before / after sheet, template-scoped to `room` and card-scoped (v83Changed: none public or unlisted on production at merge), never a badge

@@ -81,9 +81,12 @@ describe("v84 — the Room's left border without its hairline", () => {
   });
 
   it("leaves every other template's card stamped, never re-baked — the borderless Room and split included", () => {
+    // Judged as at v84: v85 (the Room's door names and keyline) reaches the
+    // borderless Room too, and this row carries none of the columns its
+    // card scope reads.
     for (const t of ["m15borderlessroom", "split", "aftermath", "m15", "battle", "prepare"]) {
       const row = card(t, { partColor: true, firstPartColor: ["white"] }, ["multicolor"], door(["blue"]));
-      expect(classifyForSweep(row as never), t).toBe("stamp");
+      expect(classifyForSweep(row as never, undefined, { current: V }), t).toBe("stamp");
     }
   });
 });
