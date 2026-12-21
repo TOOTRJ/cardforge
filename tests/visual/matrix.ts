@@ -3169,6 +3169,26 @@ export function visualCases(): VisualCase[] {
     preset: "hd",
     row: collectorRow("sourcematerial", "2023", { rarity: "mythic", frame_style: { stamp: "auto" } as CardRowForBake["frame_style"] }),
   });
+  // TODO 4.36a (an addition: new cases, no bump): FCA's triangle in its own
+  // notch — the bar raised into the round-cornered trapezoid, the Universes
+  // Beyond triangle in it — on a card whose value says "triangle", every
+  // rarity: matte grey on an uncommon (FCA #4), the hologram on a rare; the
+  // collector line beside it.
+  add("sourcematerial", "instant", "u", "short", { suffix: "@stamp-triangle", row: stampRow("sourcematerial", "triangle", { rarity: "uncommon" }) });
+  add("sourcematerial", "creature", "w", "long", { suffix: "@stamp-triangle-hd", preset: "hd", row: stampRow("sourcematerial", "triangle", { rarity: "rare" }) });
+  add("sourcematerial", "artifact", "c", "short", {
+    suffix: "@stamp-collector-triangle",
+    row: collectorRow("sourcematerial", "2023", { rarity: "rare", frame_style: { stamp: "triangle" } as CardRowForBake["frame_style"] }),
+  });
+  // TODO 4.36b (an addition: new cases): the flavour-named prints' own name
+  // line — no plate, the card's name LEFT under the nickname in MPlantin
+  // italic in the frame's stroke (the 750 px cases come from the nickname
+  // loop above): at HD, and a name long enough to step down.
+  add("sourcematerial", "creature", "r", "long", { suffix: "@nickname-hd", preset: "hd", row: { nickname: "Spider-Gwen, Web-Warrior" } });
+  add("sourcematerial", "creature", "b", "long", {
+    suffix: "@nickname-long",
+    row: { nickname: "Sephiroth", title: "Atraxa, Grand Unifier of Every Phyrexian Thing That Ever Was Compleated" },
+  });
   add("m15borderless", "instant", "u", "short", { suffix: "@collector-noplate", row: collectorRow("m15borderless", "2023") });
   add("m15borderless", "creature", "g", "long", { suffix: "@collector-hd", preset: "hd", row: collectorRow("m15borderless", "2023") });
   add("m15borderless", "creature", "r", "long", {
