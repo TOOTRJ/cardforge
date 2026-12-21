@@ -349,6 +349,7 @@ import {
   typeLineHasWord,
   typeWordFrameFor,
   withTypeWord,
+  withoutTypeWord,
   kindTypeWord,
   kindSubtypeWord,
   subtypesHaveWord,
@@ -3366,27 +3367,17 @@ export function CardCreatorForm({
         shouldDirty: true,
       });
     }
-    // A NEW prototype (TODO 4.7, owner decision 5): every printed prototype
-    // is an Artifact Creature, so the kind's pick writes "Artifact" into the
-    // type words — a word the maker may remove (the frame stays the
-    // artifact frame whatever the words say), remembered as a word a pick
-    // wrote: it comes out again when the card leaves the kind
-    // (kindTypeWord, borrowed-words.tsx).
-    if (options.byUser && nextKind === "prototype" && prevKind !== "prototype") {
-      const word = kindTypeWord(nextKind);
-      const supertype = getValues("supertype") ?? "";
-      if (word && !typeLineHasWord({ cardType: patch.card_type, supertype }, word)) {
-        setValue("supertype", withTypeWord(supertype, word), { shouldDirty: true });
-        borrowedSeeds.seed(word);
-      }
-    }
+    // The word a KIND's pick wrote (the Prototype's "Artifact") and the
+    // subtype one wrote (the Room's "Room", borrowed-words.tsx) are the
+    // kind's, not the maker's: they never make the identity typed — they
+    // leave with the kind after this render (Prototype / Room → Land seeds
+    // the basic as from an untouched card).
+    const supertypeNow = getValues("supertype") ?? "";
+    const prevKindWord = kindTypeWord(prevKind);
     const identitySnapshot = {
       title: getValues("title") ?? "",
-      supertype: getValues("supertype") ?? "",
-      // A subtype a kind's pick wrote (the Room's "Room", borrowed-words.tsx)
-      // is the kind's, not the maker's: it never makes the identity typed —
-      // it leaves with the kind after this render (Room → Land seeds the
-      // basic as main does from an untouched card).
+      supertype:
+        prevKindWord && borrowedSeeds.words().includes(prevKindWord) ? withoutTypeWord(supertypeNow, prevKindWord) : supertypeNow,
       subtypes_text: borrowedSeeds
         .subtypeWords()
         .reduce<string>((acc, word) => withoutSubtypeWord(acc, word), getValues("subtypes_text") ?? ""),
@@ -3503,6 +3494,22 @@ export function CardCreatorForm({
         setValue("title", "", { shouldDirty: true });
         setValue("supertype", "", { shouldDirty: true });
         setValue("subtypes_text", "", { shouldDirty: true });
+      }
+    }
+    // A NEW prototype (TODO 4.7, owner decision 5): every printed prototype
+    // is an Artifact Creature, so the kind's pick writes "Artifact" into the
+    // type words — a word the maker may remove (the frame stays the
+    // artifact frame whatever the words say), remembered as a word a pick
+    // wrote: it comes out again when the card leaves the kind
+    // (kindTypeWord, borrowed-words.tsx). AFTER the land auto-identity:
+    // Land → Prototype clears a basic seed first, as for any kind (it kept
+    // "Forest" before the Room PR 2c check).
+    if (options.byUser && nextKind === "prototype" && prevKind !== "prototype") {
+      const word = kindTypeWord(nextKind);
+      const supertype = getValues("supertype") ?? "";
+      if (word && !typeLineHasWord({ cardType: patch.card_type, supertype }, word)) {
+        setValue("supertype", withTypeWord(supertype, word), { shouldDirty: true });
+        borrowedSeeds.seed(word);
       }
     }
     // A NEW Room (Room PR 2c, owner decision 5 of 2026-12-02): every

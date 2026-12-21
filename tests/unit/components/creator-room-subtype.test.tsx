@@ -265,7 +265,8 @@ describe("a new Room says Room (Room PR 2c)", () => {
 // the words without their styled twin, so the maker's italic subtypes were
 // dropped from the save.
 describe("the pick beside the land's basic and the italic subtypes", () => {
-  const WITH_LAND = [...VERIFIED, ...["w", "u", "b", "r", "g", "c", "m"].map((key) => frameComboKey("m15land", key))];
+  const WITH_LAND = [...VERIFIED, ...["m15land", "prototype"].flatMap((template) => ["w", "u", "b", "r", "g", "c", "m"].map((key) => frameComboKey(template, key)))];
+  const supertypeOf = () => document.querySelector<HTMLInputElement>("[name='supertype']")?.value ?? null;
   const titleValue = async () => (await reach(() => document.querySelector<HTMLInputElement>("[name='title']"), "title")).value;
 
   it("Land → Room clears the basic's seed, as for any kind — never a Room named Forest", async () => {
@@ -286,6 +287,29 @@ describe("the pick beside the land's basic and the italic subtypes", () => {
     await kind(/^Land/);
     expect(await titleValue()).toBe("Forest");
     expect(await subtypes()).toBe("Forest");
+  }, 60_000);
+
+  // The Prototype kind's "Artifact" (TODO 4.7) had the same bug on main —
+  // fixed with it (owner 2026-12-20).
+  it("Land → Prototype clears the basic's seed too — never a Prototype named Forest", async () => {
+    renderForm({ verifiedFrameKeys: WITH_LAND });
+    await chip("Color identity", /^green/i);
+    await kind(/^Land/);
+    expect(await titleValue()).toBe("Forest");
+    await kind(/^Prototype/);
+    expect(await titleValue()).toBe("");
+    expect(await subtypes()).toBe("");
+  }, 60_000);
+
+  it("Prototype → Land: the pick's \"Artifact\" is the kind's, so the land still starts on its basic", async () => {
+    renderForm({ verifiedFrameKeys: WITH_LAND });
+    await chip("Color identity", /^green/i);
+    await kind(/^Prototype/);
+    await kind(/^Land/);
+    expect(await titleValue()).toBe("Forest");
+    expect(await subtypes()).toBe("Forest");
+    const supertype = supertypeOf();
+    if (supertype !== null) expect(supertype).not.toMatch(/Artifact/);
   }, 60_000);
 
   it("the maker's italic subtypes stay styled through the pick and the leave, and are saved styled", async () => {
