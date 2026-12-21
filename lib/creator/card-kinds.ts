@@ -2858,7 +2858,15 @@ export type KindChangePatch = {
 };
 
 export type KindChangePlan =
-  | { action: "apply"; patch: KindChangePatch }
+  | {
+      action: "apply";
+      patch: KindChangePatch;
+      /** True where the plan keeps a TREATMENT across the change
+       *  (treatmentFrameForKindChange): the creator takes it only where that
+       *  frame is published in the card's colour, else plans again with
+       *  `keepTreatment: false` — never a silent stand-in. */
+      treatment?: true;
+    }
   | {
       action: "confirm";
       reason: "era-lacks-kind";
@@ -2878,15 +2886,30 @@ export const TREATMENT_KIND_BODIES: Readonly<Partial<Record<FrameTemplate, Parti
   tarkirghostfire: { planeswalker: "tarkirghostfirepw" },
 };
 
+/** The kinds a treatment's body goes back to its BASE for: the kinds a
+ *  spell showcase prints (TDM's ghostfire run: creatures and enchantments,
+ *  and the base dresses the other spells as M15 does). A land, a token or
+ *  any other kind made from the body is planned as from the base itself
+ *  (the era rule: confirm the M15 frame) — never the full treatment on a
+ *  kind no print wears it on. */
+const TREATMENT_BASE_RETURN_KINDS: ReadonlySet<CardKind> = new Set<CardKind>([
+  "creature",
+  "instant",
+  "sorcery",
+  "artifact",
+  "enchantment",
+]);
+
 /**
  * The frame a kind change keeps a TREATMENT on (TODO 4.5b): from the
  * treatment's base onto its body for the new kind (a ghostfire creature
  * made a planeswalker → the ghostfire walker), and from a body (either
  * height) back onto the base, or onto another of its bodies, when that
  * dresses the new kind (the ghostfire walker made a creature → the
- * ghostfire). Null otherwise — a change between two kinds the base itself
- * dresses, or into a kind the treatment has nothing for, is planned as
- * before (planKindChange).
+ * ghostfire) for a spell kind (TREATMENT_BASE_RETURN_KINDS). Null otherwise
+ * — a change between two kinds the base itself dresses, into a land, a
+ * token or any kind the treatment has nothing for, is planned as before
+ * (planKindChange).
  */
 export function treatmentFrameForKindChange(template: FrameTemplate, next: CardKind): FrameTemplate | null {
   const regular = walkerTallStandIn(template) ?? template;
@@ -2896,7 +2919,7 @@ export function treatmentFrameForKindChange(template: FrameTemplate, next: CardK
     if (!bodyList.includes(regular)) continue;
     const body = bodies[next];
     if (body) return body === regular ? template : body;
-    return templateRefusesKind(base, next) ? null : base;
+    return TREATMENT_BASE_RETURN_KINDS.has(next) && !templateRefusesKind(base, next) ? base : null;
   }
   return null;
 }
@@ -2906,7 +2929,9 @@ export function treatmentFrameForKindChange(template: FrameTemplate, next: CardK
  *  (m15 creature → m15pw); otherwise returns a CONFIRM plan that falls
  *  forward to the M15 era only if the user accepts — never silently.
  *  A treatment with a body of its own for the new kind keeps the card on
- *  it (treatmentFrameForKindChange, TODO 4.5b: the ghostfire ↔ its walker).
+ *  it (treatmentFrameForKindChange, TODO 4.5b: the ghostfire ↔ its walker),
+ *  marked `treatment` — the creator takes it only where it is published in
+ *  the card's colour and else asks again with `keepTreatment: false`.
  *  Everything not in the patch is untouched by design: title, text, art,
  *  cost, and colors always survive a kind change. */
 export function planKindChange(
@@ -2915,6 +2940,7 @@ export function planKindChange(
     cardType: CardType | "" | null | undefined;
     template: FrameTemplate | string | null | undefined;
   },
+  opts: { keepTreatment?: boolean } = {},
 ): KindChangePlan {
   const def = KIND_DEFS[next];
   const backFace = def.inlineSecondFace ? { has_back_face: true as const } : {};
@@ -2935,9 +2961,9 @@ export function planKindChange(
     };
   }
 
-  const treatment = treatmentFrameForKindChange(normalizeFrameTemplate(current.template), next);
+  const treatment = opts.keepTreatment === false ? null : treatmentFrameForKindChange(normalizeFrameTemplate(current.template), next);
   if (treatment) {
-    return { action: "apply", patch: { card_type: def.cardType, template: treatment, ...backFace } };
+    return { action: "apply", patch: { card_type: def.cardType, template: treatment, ...backFace }, treatment: true };
   }
 
   const era = eraForTemplate(normalizeFrameTemplate(current.template));

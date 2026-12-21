@@ -3594,10 +3594,27 @@ export function CardCreatorForm({
       toLabel: KIND_DEFS[next].label,
     });
   };
+  /** planKindChange, with a kept TREATMENT (TODO 4.5b: the ghostfire ↔
+   *  its walker) taken only where its frame is published in the card's
+   *  colour — a walker body in either height (the rows then pick it) — and
+   *  else planned again as main did (the era's frame, or the M15 confirm):
+   *  never a silent stand-in for a frame nobody can pick yet. */
+  const kindPlanFor = (next: CardKind, current: Parameters<typeof planKindChange>[1]): KindChangePlan => {
+    const plan = planKindChange(next, current);
+    if (plan.action !== "apply" || !plan.treatment) return plan;
+    const twins = walkerRowTwinsOf(plan.patch.template);
+    const heights = twins ? [plan.patch.template, twins.tall] : [plan.patch.template];
+    for (const template of heights) {
+      if (resolveKindPatchFrame({ ...plan.patch, template }).resolution.status === "exact") {
+        return template === plan.patch.template ? plan : { ...plan, patch: { ...plan.patch, template } };
+      }
+    }
+    return planKindChange(next, current, { keepTreatment: false });
+  };
   const kindChipFocusRef = useRef<HTMLElement | null>(null);
   const handleKindSelect = (next: CardKind) => {
     if (next === kind) return;
-    const plan = planKindChange(next, {
+    const plan = kindPlanFor(next, {
       cardType: watched.card_type,
       template: watched.frame_style?.template,
     });
@@ -4013,7 +4030,7 @@ export function CardCreatorForm({
    *  watermark follow it; the kind is unchanged, since a layout template
    *  decides the kind whatever the card type. */
   const applyKindProgrammatic = (nextKind: CardKind, cardType?: CardType, importColors?: ImportFrameColors) => {
-    const plan = planKindChange(nextKind, {
+    const plan = kindPlanFor(nextKind, {
       cardType: watched.card_type,
       template: getValues("frame_style.template"),
     });

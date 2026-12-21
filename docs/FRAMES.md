@@ -12128,10 +12128,14 @@ birth.
   its rows onto the tall box where that is verified in its colour. The
   kind change keeps the TREATMENT (`TREATMENT_KIND_BODIES` /
   `treatmentFrameForKindChange`, `lib/creator/card-kinds.ts`): a ghostfire
-  card made a planeswalker moves onto the ghostfire walker at once
-  (main asked to confirm a move to m15pw), and a ghostfire walker made a
-  creature, land, instant or any kind the base dresses goes back onto the
-  base; a kind neither dresses plans as before.
+  card made a planeswalker moves onto the ghostfire walker at once where
+  that is published in the card's colour (either height; main asked to
+  confirm a move to m15pw — and still does while the walker isn't: the
+  creator plans again with `keepTreatment: false`, never a silent stand-in),
+  and a ghostfire walker made a creature, instant, sorcery, artifact or
+  enchantment goes back onto the base where that is published
+  (`TREATMENT_BASE_RETURN_KINDS`); a land, a token or a kind neither dresses
+  plans as from the base itself (confirm the M15 frame).
 - **Imports.** `showcase/tdm/ghostfire` picks by kind:
   `showcase/tdm/ghostfire/walker/tall` (four printed rows or more — both
   prints) and `showcase/tdm/ghostfire/walker` name the body EXACT once

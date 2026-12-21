@@ -241,6 +241,14 @@ describe("the ghostfire walker's row twins and kind", () => {
     expect(treatmentFrameForKindChange("tarkirghostfire", "instant")).toBeNull();
     // A kind the treatment has nothing for: planned as before.
     expect(treatmentFrameForKindChange(PW, "battle")).toBeNull();
+    // A land or a token from the walker: planned as from the base itself
+    // (the M15 question) — never the full ghostfire frame on a kind no
+    // print wears it on (#934's check, F2).
+    expect(treatmentFrameForKindChange(PW, "land")).toBeNull();
+    expect(treatmentFrameForKindChange(TALL, "token")).toBeNull();
+    for (const kind of ["creature", "instant", "sorcery", "artifact", "enchantment"] as const) {
+      expect(treatmentFrameForKindChange(PW, kind), kind).toBe("tarkirghostfire");
+    }
     // Any other frame: nothing.
     expect(treatmentFrameForKindChange("m15", "planeswalker")).toBeNull();
     expect(treatmentFrameForKindChange("m15pw", "creature")).toBeNull();
@@ -248,11 +256,20 @@ describe("the ghostfire walker's row twins and kind", () => {
     expect(planKindChange("planeswalker", { cardType: "creature", template: "tarkirghostfire" })).toEqual({
       action: "apply",
       patch: { card_type: "planeswalker", template: PW },
+      treatment: true,
     });
     expect(planKindChange("creature", { cardType: "planeswalker", template: TALL })).toEqual({
       action: "apply",
       patch: { card_type: "creature", template: "tarkirghostfire" },
+      treatment: true,
     });
+    // Without the treatment (the creator's second ask where its frame isn't
+    // published in the colour, #934's check F1): main's plan, the M15
+    // question.
+    const kept = planKindChange("planeswalker", { cardType: "creature", template: "tarkirghostfire" }, { keepTreatment: false });
+    expect(kept.action).toBe("confirm");
+    expect(kept.patch.template).toBe("m15pw");
+    expect(planKindChange("land", { cardType: "planeswalker", template: PW }).action).toBe("confirm");
     // The base's other kind changes ask, as on main (showcase → M15).
     expect(planKindChange("instant", { cardType: "creature", template: "tarkirghostfire" }).action).toBe("confirm");
     // A walker made a battle from the ghostfire walker: main's era rule.
