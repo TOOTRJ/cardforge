@@ -16,6 +16,7 @@ import {
 } from "@/components/creator/pip-text-editor";
 import {
   FieldGroup,
+  joinIds,
   textareaClass,
   useFaceLabel,
 } from "@/components/creator/field-group";
@@ -35,6 +36,7 @@ import { selfReferenceFor } from "@/lib/cards/self-name";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
 import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import { FuseBarNote } from "@/components/creator/fuse-bar-note";
+import { useRoomReminderNote } from "@/components/creator/room-reminder-note";
 import { FlavorMarkupField } from "@/components/creator/markup-fields";
 import { parseSubtypes } from "@/lib/creator/card-fields";
 import type { RulesAlign } from "@/types/card";
@@ -118,6 +120,9 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
   const cardType = useWatch({ control, name: "card_type" });
   const subtypesText = useWatch({ control, name: "subtypes_text" });
   const selfReference = selfReferenceFor(cardType, parseSubtypes(subtypesText ?? ""));
+  // A Room's left door holding the unlock reminder (TODO 4.27's Room
+  // follow-up (f)): one gentle line under the box, part of its description.
+  const roomReminder = useRoomReminderNote("rules_text");
 
   return (
     <>
@@ -166,12 +171,13 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
               onChange={field.onChange}
               onBlur={field.onBlur}
               aria-label={faceLabel ? `${faceLabel} rules text` : "Rules text"}
-              aria-describedby={aria["aria-describedby"]}
+              aria-describedby={joinIds(aria["aria-describedby"], roomReminder.describedBy)}
               aria-invalid={Boolean(fieldState.error)}
               placeholder="Add text and rules here."
               rows={6}
               className={textareaClass(Boolean(fieldState.error))}
             />
+            {roomReminder.note}
             {mutate ? <MutateCutNoteLine /> : null}
           </div>
         )}

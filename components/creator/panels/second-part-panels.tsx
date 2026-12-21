@@ -49,6 +49,7 @@ import { RulesSymbolToolbar } from "@/components/creator/rules-symbol-toolbar";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
 import { MarkupLiteralNote } from "@/components/creator/markup-literal-note";
 import { FuseBarNote } from "@/components/creator/fuse-bar-note";
+import { useRoomReminderNote } from "@/components/creator/room-reminder-note";
 import {
   PipTextEditor,
   type PipTextEditorHandle,
@@ -60,6 +61,7 @@ import {
   FieldGroup,
   MoreOptions,
   inputClass,
+  joinIds,
   textareaClass,
 } from "@/components/creator/field-group";
 import {
@@ -346,6 +348,9 @@ export function SecondPartRulesField({
   // The words row (TODO 6.2): this face's own "this …".
   const backType = useWatch({ control, name: "back_face.card_type" });
   const backSubtypes = useWatch({ control, name: "back_face.subtypes_text" });
+  // A Room's right door holding the unlock reminder (TODO 4.27's Room
+  // follow-up (f)): the left door's note, under this box.
+  const roomReminder = useRoomReminderNote("back_face.rules_text");
   return (
     <FieldGroup kind="control" label="Rules text" error={errors.back_face?.rules_text?.message}>
       {(aria) => (
@@ -367,12 +372,13 @@ export function SecondPartRulesField({
             onChange={backRulesField.onChange}
             onBlur={backRulesField.onBlur}
             aria-label={secondPartFieldName(partWords, "rules text")}
-            aria-describedby={aria["aria-describedby"]}
+            aria-describedby={joinIds(aria["aria-describedby"], roomReminder.describedBy)}
             aria-invalid={aria["aria-invalid"]}
             placeholder={partWords.rulesPlaceholder}
             rows={4}
             className={textareaClass(false)}
           />
+          {roomReminder.note}
         </div>
       )}
     </FieldGroup>
