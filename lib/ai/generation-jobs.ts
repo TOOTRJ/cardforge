@@ -52,6 +52,7 @@ import {
 } from "@/lib/ai/rate-limit";
 import { generateRandomCard } from "@/lib/ai/random-card";
 import { designCardFill } from "@/lib/ai/card-fill";
+import { withKeptPartColours } from "@/lib/ai/two-part-fill";
 import { designSymbolsFor } from "@/lib/symbols/queries";
 import { unknownSymbolFieldError } from "@/lib/symbols/card-check";
 import { hasCustomSymbol } from "@/lib/symbols/symbol-token";
@@ -1521,6 +1522,17 @@ export async function createCardFillJob(
       return { ok: false, error: aiFailureMessage("frame_unfit"), code: "frame_unfit" };
     }
     return planDesignFailure(error, "card_fill");
+  }
+  // A plain Colour fill of a split, aftermath or Room card (TODO 4.27's
+  // Room follow-up (e)): the left part was designed alone, so the kept right
+  // part's colour joins the card's whole colour (M2) — and the left half's
+  // own colour is named where the card draws each part in its own. Every
+  // other fill's fields are the design's, untouched.
+  if (input.locked.kept_part) {
+    designed = {
+      ...designed,
+      fields: withKeptPartColours(designed.fields, input.locked, input.want, verifiedKeys, designSymbolMeanings(ownSymbols)),
+    };
   }
 
   // A generated card type needs a frame that can wear it (create only —

@@ -630,6 +630,38 @@ describe("a plain Colour or Cost fill of a two-part card, as main's creator asks
   });
 });
 
+/** …and the same fills as THIS branch's creator asks them, with the kept
+ *  right part (`kept_part`, fix/two-part-ai-fill): NEW cases, recorded on
+ *  that branch — main's creator never sent it. Every entry above is main's,
+ *  unchanged. What moves against main's request: the prompt names the kept
+ *  part; a Colour fill's `color_identity` is the WHOLE card's (Fire // Ice
+ *  red and blue, M2) with the left half's own colour (`first_part_color`)
+ *  and the look the plan judged (`part_color`); a Cost fill hands back the
+ *  same cost. The credits are main's: one, for the one step. */
+describe("a plain Colour or Cost fill of a two-part card, keeping its right part (new cases)", () => {
+  it.each(TWO_PART_PLAIN_CASES)("%s · %s", async (kind, want) => {
+    const { plan, step } = await runTwoPartPlainFill(kind, want, true);
+    pinned(`two-part plain fill plan, right part kept · ${kind} · ${want}`, plan);
+    pinned(`two-part plain fill step, right part kept · ${kind} · ${want}`, step);
+    // A Colour fill: the WHOLE card's colour, the left part's own named; a
+    // Cost fill: the left cost alone, the card's colour untouched.
+    const card = TWO_PART_PLAIN[kind];
+    const fill = step.fill as Record<string, unknown>;
+    if (want === "colour and cost") {
+      expect(fill.color_identity).toEqual(card.whole);
+      expect(fill).toMatchObject({ part_color: true, first_part_color: card.answer.color_identity });
+    } else {
+      expect(fill).not.toHaveProperty("color_identity");
+      expect(fill).not.toHaveProperty("part_color");
+      expect(fill.cost).toBe(card.answer.cost);
+    }
+    expect(plan.prompts.join("\n")).toContain(`(title "${card.kept.title}"; mana cost ${card.kept.cost};`);
+    // The price is main's request's, whatever the kept part says.
+    expect(step.credits).toEqual((recorded[`two-part plain fill step · ${kind} · ${want}`] as { credits: unknown }).credits);
+    expect(step.refunds).toBe(0);
+  });
+});
+
 /** The ONE single-card change (owner 2026-10-14): an Artifact Creature
  *  asked onto the creature's M15 frame by name lands on the artifact frame
  *  it borrows (resolveGeneratedFrame, artifactCreatureFrameFor) — main kept

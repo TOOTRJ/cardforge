@@ -20,6 +20,7 @@ import { classCaseFillNote } from "@/lib/ai/class-case-design";
 import { fuseFillNote } from "@/lib/ai/fuse-design";
 import { ROOM_DOOR_FILL_NOTE } from "@/lib/ai/room-design";
 import type { FillSecondPart, LockedSecondPart } from "@/lib/ai/layout-design";
+import { keptPartFillNote, type KeptOtherPart } from "@/lib/ai/two-part-fill";
 import { stripTextMarkup } from "@/lib/cards/text-markup";
 
 export const CARD_FILL_FIELDS = [
@@ -183,6 +184,12 @@ export type CardFillLocked = {
    *  PR 2): sent only while the open card is already of the kind asked for,
    *  with the fields the fill is NOT writing. Absent on every other fill. */
   back_face?: LockedSecondPart;
+  /** A split, aftermath or Room card's RIGHT part as the maker keeps it,
+   *  sent only by a plain Colour or Cost fill (Card type unticked) of a card
+   *  already of that kind (TODO 4.27's Room follow-up (e),
+   *  lib/ai/two-part-fill.ts): context for the designer, and the colour the
+   *  server adds to the card's whole colour. Absent on every other fill. */
+  kept_part?: KeptOtherPart;
 };
 
 /** Steering for fields that ARE being generated (the dialog's selects). */
@@ -361,6 +368,10 @@ export function fillPromptNote(
   if (has("rules_text") && locked.fuse_text !== undefined) lines.push(fuseFillNote(locked.fuse_text));
   // A Room's left door (Room PR 2c): a door's text, never the reminder.
   if (has("rules_text") && locked.room_door) lines.push(ROOM_DOOR_FILL_NOTE);
+  // A plain Colour / Cost fill of a split, aftermath or Room card (TODO
+  // 4.27's Room follow-up (e)): the left part alone, the right part kept.
+  const keptPart = keptPartFillNote(locked, want);
+  if (keptPart) lines.push(keptPart);
   if (generate.length > 0) {
     lines.push(
       `Design only: ${generate.join(", ")} — make them fit the kept parts naturally.`,
