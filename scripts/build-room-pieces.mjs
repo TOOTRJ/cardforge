@@ -213,7 +213,7 @@ provenance.roomholostamp = {
   colors: { k: notchSources },
   sourceFiles: KEYS.map((k) => `room/${k}.png`).sort(),
   notes: [
-    "PipGlyph's own derivation (TODO 4.27, Room PR 2): the holofoil stamp's notch on the Room — the black border risen into the left body's field strip over the oval, as every stamped Room print draws it (33 of the 51 plain printings: the rares and mythics). The landscape card is the portrait card turned a quarter turn clockwise, so the stamp is on the left border, the oval upright. No CC file and no scan is read by the build.",
+    "PipGlyph's own derivation (TODO 4.27, Room PR 2): the holofoil stamp's notch on the Room — the black border risen into the left body's field strip over the oval, as every stamped Room print draws it (36 of the 51 plain printings: the rares and mythics). The landscape card is the portrait card turned a quarter turn clockwise, so the stamp is on the left border, the oval upright. No CC file and no scan is read by the build.",
     `The arch is ROOM_STAMP.lift: the mean of 22 stamped plain printings against 15 unstamped ones, measured ${S.measuredOn} (one circle within 0.25 px rms). The oval (our own art, lib/cards/holo-stamp-art.ts, the portrait oval turned) is drawn by both renderers over the black at ROOM_HOLO_STAMP_OVAL.`,
   ],
 };

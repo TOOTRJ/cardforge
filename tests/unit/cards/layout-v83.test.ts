@@ -89,10 +89,12 @@ describe("v83 — the Room's rims ramped across the doors' seam", () => {
       // classifyForSweep's "pending, but not this target").
       expect(rebakeVerdictFor(card as never, { kind: "version", version: V }), what).toBe(verdict === "rebake" ? "rebake" : "opt-in");
     }
-    // A row without the columns the scope reads is affected (it can't be judged).
+    // A row without the columns the scope reads is affected (it can't be
+    // judged) — judged as at v83 too: v84 re-bakes every Room whatever
+    // v83's scope says, so the full sweep would pass without it.
     const unread: Record<string, unknown> = { ...room({ partColor: true }, ["white"], null) };
     delete unread.back_face;
-    expect(classifyForSweep(unread as never)).toBe("rebake");
+    expect(classifyForSweep(unread as never, undefined, { current: V })).toBe("rebake");
     // Stamped at v83: current.
     expect(classifyForSweep(room({ partColor: true, firstPartColor: ["white"] }, ["multicolor"], door(["blue"]), CARD_LAYOUT_VERSION) as never)).toBe("current");
   });

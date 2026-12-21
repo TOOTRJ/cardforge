@@ -360,7 +360,7 @@ export function cutRoomRimFade(master, width, height, mask, side, fade = ROOM_RI
 }
 
 /**
- * The holofoil stamp on the Room (33 of the 51 plain printings: the rares
+ * The holofoil stamp on the Room (36 of the 51 plain printings: the rares
  * and mythics, `security_stamp: oval`). The landscape card is the portrait
  * card turned a quarter turn clockwise, so the stamp sits on the LEFT
  * border, its oval upright. Like the Class's (scripts/lib/class-stamp.mjs)
