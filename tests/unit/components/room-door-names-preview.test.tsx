@@ -5,7 +5,7 @@ import { CardPreview } from "@/components/cards/card-preview";
 import { fitTitleBand } from "@/lib/cards/title-band";
 import { measuredLinePreviewPct } from "@/lib/cards/render-tiers";
 import { SET_SYMBOL_KEYLINE, SET_SYMBOL_KEYLINE_BLACK, getFrameProfile } from "@/lib/cards/template-layout";
-import type { Rarity } from "@/types/card";
+import type { FrameTemplate, Rarity } from "@/types/card";
 
 // ---------------------------------------------------------------------------
 // Layout v85 (TODO 4.27, "Room follow-ups" (c) and (d)) in the LIVE PREVIEW
@@ -25,7 +25,7 @@ const prop = (el: Element, name: string) =>
   new RegExp(`(?:^|;)${name}:([^;]+)`).exec(el.getAttribute("style") ?? "")?.[1] ?? null;
 const cqw = (pct: number) => `${(pct * 100).toFixed(3)}cqw`;
 
-function room(template: string, rarity: Rarity) {
+function room(template: FrameTemplate, rarity: Rarity) {
   return (
     <CardPreview
       title="Ritual Chamber"
@@ -56,7 +56,7 @@ function nameBand(body: HTMLElement, name: string): Element {
 }
 
 describe("CardPreview — the Room's door names and set-symbol keyline (layout v85)", () => {
-  for (const template of ["room", "m15borderlessroom"]) {
+  for (const template of ["room", "m15borderlessroom"] as const) {
     it(`${template}: the door's band keeps no gap before its cost, and the name is set at the fit's size`, () => {
       const body = markup(room(template, "rare"));
       const profile = getFrameProfile(template);
