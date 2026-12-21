@@ -159,7 +159,9 @@ describe("AI and random frames (resolveGeneratedFrame)", () => {
     for (let i = 0; i < 60; i += 1) {
       pool.add(resolveGeneratedFrame({ cardType: "planeswalker", requested: "random", colorIdentity, verifiedKeys: EVERY, face, random: () => i / 60 }));
     }
-    expect([...pool].sort()).toEqual(["extendedartpw", "m15borderlesspw", "m15pw"]);
+    // (…and the ghostfire walker, TODO 4.5b b3: another walker skin, also
+    // drawn at random once ticked.)
+    expect([...pool].sort()).toEqual(["extendedartpw", "m15borderlesspw", "m15pw", "tarkirghostfirepw"]);
     expect(resolveGeneratedFrame({ cardType: "planeswalker", requested: "extendedartpw", colorIdentity, verifiedKeys: EVERY, face })).toBe("extendedartpw");
     // Unverified in the colour: never drawn, and a request for it falls back.
     const unticked = new Set([...EVERY].filter((k) => k !== frameComboKey("extendedartpw", "b")));

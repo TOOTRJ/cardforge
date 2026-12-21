@@ -505,8 +505,13 @@ describe("frame-references.json", () => {
     let withAlternates = 0;
     let total = 0;
     // The Nyx dress of the full-art tokens (TODO 4.51) lists every printing
-    // there is — one per combo — so it is left out of the share.
-    const ALL_PRINTINGS_LISTED = (t: string) => t.startsWith("m20token") && t.includes("nyx");
+    // there is — one per combo — so it is left out of the share. So do the
+    // two walker frames of TODO 4.5b: the extended-art walker's two PUMA box
+    // toppers (b2) and the ghostfire walker's two black-bordered TDM prints
+    // (b3, the tall box) are every printing either frame has.
+    const ALL_PRINTINGS_LISTED = (t: string) =>
+      (t.startsWith("m20token") && t.includes("nyx")) ||
+      t === "extendedartpw" || t === "tarkirghostfirepw" || t === "tarkirghostfirepwtall";
     for (const template of FRAME_TEMPLATE_VALUES) {
       for (const key of FRAME_COLOR_KEYS) {
         const options = frameReferenceOptions(template, key);
