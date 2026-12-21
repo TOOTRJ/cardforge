@@ -192,6 +192,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       "m15pwmdfcfront", "m15pwmdfcback",
       // The dungeon (TODO 4.86): its rooms centred by the map's own layout.
       "dungeon",
+      // The ghostfire walker (TODO 4.5b b3), both heights: the walker's rows.
+      "tarkirghostfirepw", "tarkirghostfirepwtall",
     ].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
     // (…and 4.40 / 4.41's three older full-art basics offer it: a basic
     // prints no rules, but the switch is harmless on a frame that draws none.)

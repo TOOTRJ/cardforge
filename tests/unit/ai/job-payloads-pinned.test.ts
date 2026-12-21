@@ -197,6 +197,14 @@ const MEANT_CHANGES: Record<string, (record: unknown) => unknown> = {
     (record as { lastFrame?: unknown }).lastFrame = "m20tokenartifacttext";
     return labelsWaitForTheStep(record);
   },
+  // TODO 4.5b b3, the Tarkir ghostfire walker: a new walker template at the
+  // planeswalker pool's end (after m15borderlesspw), reached only because
+  // every combo is ticked here — on production nothing moves until the
+  // owner ticks it. The pool's first (the plan's frame) is unchanged.
+  "card plan · planeswalker": (record) => {
+    (record as { lastFrame?: unknown }).lastFrame = "tarkirghostfirepw";
+    return labelsWaitForTheStep(record);
+  },
   // feat(ai), the page kinds keep EACH PART's colour (owner 2026-12-06,
   // from #878's Q1): an adventure's and a Prepare card's designer is told
   // the card is its CREATURE's colour and the spell's page its own, in place

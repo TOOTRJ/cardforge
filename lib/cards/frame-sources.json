@@ -32769,5 +32769,196 @@
       "keys = the masters' w u b r g m c, every one the same piece: the pack draws one stamp for every colour, and the masters' rim under it is the same pixels on every key (they differ only on the wings)",
       "the hologram: the pack paints a capture of WotC's oval in the well (685–815 × 1924.5–1987.5 px, measured on the piece); the prints' oval (134 × 64 at 683, 1924 — MUL #1 / #60 / #131 / #190, on the well's centre) plus 2 px is cut to transparent and the 2 px round it painted opaque black, and the importer holds every lit pixel of the well inside the cut and its ring: no pixel of the capture is published; our own oval bitmap (lib/cards/holo-stamp-art.ts) covers the cut"
     ]
+  },
+  "tarkirghostfirepw": {
+    "source": "pipglyph",
+    "style": "magic-m15-showcase-tarkir-ghostfire-walker.mse-style",
+    "converter": "scripts/build-ghostfire-walker-frames.mjs",
+    "numbers": "scripts/lib/ghostfire-walker.mjs (TDM #399 / #401 measured 2026-12-20; no scan is read by the build)",
+    "derivedFrom": "MSE's magic-m15-showcase-tarkir-ghostfire-walker.mse-style (card.png, the walker textbox.png; namebox / typebox the base style's bytes), built as tarkirghostfire (scripts/build-showcase-frames.mjs): the boxes at 60 % under the drawing, upscaled 744x1039 -> 1500x2100 (fill), the window see-through, print's black ring and footer painted under it (scripts/lib/mse-showcase-borders.mjs GHOSTFIRE_WINDOW)",
+    "output": "1500x2100, the ring cut at the one card corner, webp q90 with the PNG's alpha exactly; loyalty/<k> 240x154 (MSE's loyalty/loyalty.png, its face on print's 1227-1401 x 1866-1970); loyalty<up|down|naught> 265x210 in the M15 badge art's geometry (MSE's loyalty cost <+|-|0>.png, each face on print's)",
+    "colors": {
+      "w": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card.png@2ae333022452",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox.png@a8f012275134",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox.png@34bff1077ceb"
+      ],
+      "u": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card.png@2ae333022452",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox.png@a8f012275134",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox.png@34bff1077ceb"
+      ],
+      "b": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card.png@2ae333022452",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox.png@a8f012275134",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox.png@34bff1077ceb"
+      ],
+      "r": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card.png@2ae333022452",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox.png@a8f012275134",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox.png@34bff1077ceb"
+      ],
+      "g": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card.png@2ae333022452",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox.png@a8f012275134",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox.png@34bff1077ceb"
+      ],
+      "c": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card.png@2ae333022452",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox.png@a8f012275134",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox.png@34bff1077ceb"
+      ],
+      "m": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card.png@2ae333022452",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox.png@a8f012275134",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox.png@34bff1077ceb"
+      ]
+    },
+    "sourceFiles": [
+      "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card.png",
+      "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/loyalty/loyalty cost +.png",
+      "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/loyalty/loyalty cost -.png",
+      "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/loyalty/loyalty cost 0.png",
+      "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/loyalty/loyalty.png",
+      "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png",
+      "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox.png",
+      "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox.png"
+    ],
+    "pieces": {
+      "shield": {
+        "file": "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/loyalty/loyalty.png@1421a0954cf8",
+        "scale": [
+          1.8229166666666667,
+          1.8103448275862069
+        ],
+        "size": [
+          230,
+          188
+        ],
+        "at": [
+          6,
+          -9
+        ]
+      },
+      "badges": {
+        "loyaltyup": {
+          "file": "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/loyalty/loyalty cost +.png@33362f262a5f",
+          "scale": [
+            2.9027607779137767,
+            2.8535353535353543
+          ],
+          "size": [
+            270,
+            203
+          ],
+          "at": [
+            -1,
+            20
+          ]
+        },
+        "loyaltydown": {
+          "file": "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/loyalty/loyalty cost -.png@38b5a1d065bd",
+          "scale": [
+            2.9027607779137767,
+            2.781293952180028
+          ],
+          "size": [
+            270,
+            197
+          ],
+          "at": [
+            0,
+            11
+          ]
+        },
+        "loyaltynaught": {
+          "file": "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/loyalty/loyalty cost 0.png@90055fa7a7a6",
+          "scale": [
+            2.918536651706786,
+            2.635135135135135
+          ],
+          "size": [
+            271,
+            187
+          ],
+          "at": [
+            -1,
+            20
+          ]
+        }
+      }
+    },
+    "notes": [
+      "MSE (Magic Set Editor) Full-Magic-Pack style — the same source as the git tarkirghostfire masters; nothing drawn or synthesised but the border black (the ring the base frame paints too).",
+      "Every colour key is the same drawing (MSE's style has no colour pieces)."
+    ]
+  },
+  "tarkirghostfirepwtall": {
+    "source": "pipglyph",
+    "style": "magic-m15-showcase-tarkir-ghostfire-walker.mse-style",
+    "converter": "scripts/build-ghostfire-walker-frames.mjs",
+    "numbers": "scripts/lib/ghostfire-walker.mjs (TDM #399 / #401 measured 2026-12-20; no scan is read by the build)",
+    "derivedFrom": "MSE's magic-m15-showcase-tarkir-ghostfire-walker.mse-style TALL drawing (card_tall.png, typebox_tall.png, textbox_tall.png; namebox the base style's) — the type bar and the box's top 37 MSE px (75 HD px) higher — built as tarkirghostfirepw; the shield and badges are tarkirghostfirepw's",
+    "output": "1500x2100, the ring cut at the one card corner, webp q90 with the PNG's alpha exactly",
+    "colors": {
+      "w": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card_tall.png@ab64ff2052da",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox_tall.png@b74b3c775cec",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox_tall.png@fe46f11f08d1"
+      ],
+      "u": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card_tall.png@ab64ff2052da",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox_tall.png@b74b3c775cec",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox_tall.png@fe46f11f08d1"
+      ],
+      "b": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card_tall.png@ab64ff2052da",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox_tall.png@b74b3c775cec",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox_tall.png@fe46f11f08d1"
+      ],
+      "r": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card_tall.png@ab64ff2052da",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox_tall.png@b74b3c775cec",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox_tall.png@fe46f11f08d1"
+      ],
+      "g": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card_tall.png@ab64ff2052da",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox_tall.png@b74b3c775cec",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox_tall.png@fe46f11f08d1"
+      ],
+      "c": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card_tall.png@ab64ff2052da",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox_tall.png@b74b3c775cec",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox_tall.png@fe46f11f08d1"
+      ],
+      "m": [
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card_tall.png@ab64ff2052da",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png@abc58eda17f7",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox_tall.png@b74b3c775cec",
+        "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox_tall.png@fe46f11f08d1"
+      ]
+    },
+    "sourceFiles": [
+      "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/card_tall.png",
+      "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/namebox.png",
+      "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/textbox_tall.png",
+      "magic-m15-showcase-tarkir-ghostfire-walker.mse-style/typebox_tall.png"
+    ],
+    "notes": [
+      "Every colour key is the same drawing (MSE's style has no colour pieces)."
+    ]
   }
 }

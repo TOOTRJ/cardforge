@@ -274,7 +274,10 @@ describe("N5 — crossing four rows where the tall box isn't ticked says nothing
 
 describe("N6 — the Variations note shows only where a tall box is ticked in the card's colour", () => {
   it("no tall box ticked in red: no note; ticked: the note", async () => {
-    await newWalker(without(...ALL_TALL, ...["w", "u", "b", "r", "g", "c", "m"].map((k) => frameComboKey("m15borderlesspwtall", k))), /^red/i, 1);
+    // (Every walker's tall box: the borderless one and the Tarkir ghostfire
+    // walker's, TODO 4.5b b3, are Variations chips here too.)
+    const otherTall = ["m15borderlesspwtall", "tarkirghostfirepwtall"] as const;
+    await newWalker(without(...ALL_TALL, ...otherTall.flatMap((t) => ["w", "u", "b", "r", "g", "c", "m"].map((k) => frameComboKey(t, k)))), /^red/i, 1);
     await goTo(/^card/i);
     expect(noteShown()).toBe(false);
     cleanup();

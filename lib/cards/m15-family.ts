@@ -235,6 +235,11 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // ghostfire on its own bars — both at the family's sizes, with their bump.
   "tarkirdraconic",
   "tarkirghostfire",
+  // …and the ghostfire walker bodies (TODO 4.5b b3): new templates with no
+  // stored card — the ghostfire's bars at the family's sizes — so they
+  // joined without a bump.
+  "tarkirghostfirepw",
+  "tarkirghostfirepwtall",
   // The Avatar elemental and the Bloomburrow woodland (TODO 4.11, MSE
   // masters with what MSE paints at render time built in; layout v69): M15's
   // slots at the family's sizes, with their bump.

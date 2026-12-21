@@ -165,9 +165,19 @@ describe("buildFrameWalkthrough", () => {
   });
 
   it("a reference whose kind the frame can't dress walks the frame's own kind with sample content (TODO 4.5a)", async () => {
-    // tarkirghostfire/c's only reference is Ugin #409, a planeswalker.
-    const reference = FRAME_REFERENCES.tarkirghostfire.c!;
+    // Ugin, Eye of the Storms (TDM #399), a planeswalker, was
+    // tarkirghostfire/c's only reference until TODO 4.5b b3 moved the
+    // ghostfire walkers to the walker body's tall box — the frame keeps no
+    // walker reference now, but an admin's pin can still name one.
+    expect(FRAME_REFERENCES.tarkirghostfire.c).toBeNull();
+    const reference = FRAME_REFERENCES.tarkirghostfirepwtall.c!;
     expect(reference.name).toMatch(/^Ugin/);
+    state.reviews = new Map([
+      [
+        "tarkirghostfire/c",
+        { referenceScryfallId: reference.scryfallId, referenceName: reference.name, referenceSet: reference.set },
+      ],
+    ]);
     state.payload = {
       cardName: reference.name,
       scryfallUri: "https://scryfall.com/card/x",

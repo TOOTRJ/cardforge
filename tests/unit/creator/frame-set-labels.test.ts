@@ -35,7 +35,8 @@ describe("Dragon Wing lives in its own Multiverse Legends set", () => {
 
   it("the Tarkir: Dragonstorm set is only the TDM frames", () => {
     const tarkir = FRAME_TEMPLATE_VALUES.filter((t) => FRAME_TEMPLATE_SET[t] === "tarkir");
-    expect(tarkir).toEqual(["tarkirdraconic", "tarkirghostfire"]);
+    // (…and the ghostfire walker's two heights, TODO 4.5b b3: TDM's frames too.)
+    expect(tarkir).toEqual(["tarkirdraconic", "tarkirghostfire", "tarkirghostfirepw", "tarkirghostfirepwtall"]);
   });
 
   it("is still offered as a showcase treatment, right after the Tarkir pair", () => {

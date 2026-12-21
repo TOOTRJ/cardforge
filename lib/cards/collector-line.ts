@@ -271,6 +271,11 @@ export const COLLECTOR_TEMPLATES = [
   // …and its borderless dress (Room PR 2b): DSK #334–343 the same way, on
   // the same left border.
   "m15borderlessroom",
+  // The Tarkir ghostfire walker bodies (TODO 4.5b b3): TDM #399 / #401 set
+  // both lines on the black footer as the base frame's cards do, the © on
+  // line 2 (M15PW_COLLECTOR) — last, so the cases above keep their colours.
+  "tarkirghostfirepw",
+  "tarkirghostfirepwtall",
 ] as const;
 
 export type CollectorLetter = "T" | "E" | "L" | "C" | "U" | "R" | "M";

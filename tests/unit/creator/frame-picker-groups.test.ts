@@ -428,6 +428,14 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/scryfall/reference-preview-mdfc-walker.test.ts.
   "m15pwmdfcfront",
   "m15pwmdfcback",
+  // …and the Tarkir ghostfire walker (TODO 4.5b b3): two new templates, the
+  // ghostfire's planeswalker body and its row-dressed tall twin — every row
+  // naming either dropped; pinned in tests/unit/frames/ghostfire-walker
+  // .test.ts (the kinds, the kind change that keeps the treatment, the
+  // profile) and tests/unit/scryfall/frame-signatures.test.ts (TDM #399 /
+  // #401 land there once verified; m15pw until then).
+  "tarkirghostfirepw",
+  "tarkirghostfirepwtall",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"
@@ -1018,7 +1026,15 @@ describe("the frame picker's groups: a classification change only", () => {
       // still nearest, the showcase frame named; where it isn't (production)
       // main's adventure landing, unchanged.
       "all|tdm-320",
+      // TDM #399 Ugin / #401 Elspeth, the black ghostfire run's walkers
+      // (TODO 4.5b b3): the ghostfire WALKER body names them — exact on it
+      // once verified ("all"; the trimmed fixture holds no rules text, so
+      // the regular height's rule), and under every other policy the match
+      // names m15pw instead of the ghostfire with m15pw as its landing (the
+      // landing, chooser and remix are main's — below).
+      "all|tdm-399",
       "all|tdm-400",
+      "all|tdm-401",
       "all|tdsk-10", "all|tdsk-4", "all|teoc-13",
       "all|tla-338",
       // TLE #1, a source-material printing: EXACT on the source-material
@@ -1035,9 +1051,32 @@ describe("the frame picker's groups: a classification change only", () => {
       "all|unh-120",
       "all|woe-297",
       "all|zne-1",
-      "prodPlusMoved|blb-343", "prodPlusMoved|fut-18", "prodPlusMoved|iko-275", "prodPlusMoved|ltc-361", "prodPlusMoved|ltc-366", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
-      "prod|blb-343", "prod|fut-18", "prod|iko-275", "prod|ltc-361", "prod|ltc-366", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
+      "prodPlusMoved|blb-343", "prodPlusMoved|fut-18", "prodPlusMoved|iko-275", "prodPlusMoved|ltc-361", "prodPlusMoved|ltc-366", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tdm-399", "prodPlusMoved|tdm-401", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
+      "prod|blb-343", "prod|fut-18", "prod|iko-275", "prod|ltc-361", "prod|ltc-366", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tdm-399", "prod|tdm-401", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
     ]);
+    // …and the black ghostfire walkers (TODO 4.5b b3): where the walker body
+    // isn't verified (production) the import is main's but for the frame its
+    // match NAMES — m15pw, the landing it always had, instead of the
+    // ghostfire with m15pw as its landOn: that row with main's match is the
+    // recording's, hash for hash; where it is ("all") exact on the body.
+    for (const [key, colour] of [["tdm-399", "c"], ["tdm-401", "w"]] as const) {
+      for (const policy of ["prod", "prodPlusMoved"]) {
+        const k = `${policy}|${key}`;
+        const row = raw.imports[k] as { match: unknown; plan: { moreOptions: string[] } };
+        expect(row, k).toMatchObject({ frame_template: "m15pw", match: ["nearest", "m15pw", null], landing: `exact|m15pw|${colour}`, remix: "m15pw|planeswalker" });
+        const asMain = { ...row, match: ["nearest", "tarkirghostfire", "m15pw"], plan: { ...row.plan, moreOptions: [...row.plan.moreOptions].sort() } };
+        expect(`1:${createHash("sha256").update(`${k}=${JSON.stringify(asMain)}`).digest("hex").slice(0, 16)}`, k).toBe(main.imports[k]);
+      }
+      expect(raw.imports[`all|${key}`], key).toMatchObject({
+        kind: "planeswalker",
+        frame_template: "tarkirghostfirepw",
+        // (the dump drops the new template's name from the match's list)
+        match: ["exact", null],
+        landing: `exact|tarkirghostfirepw|${colour}`,
+        plan: "none",
+        remix: "tarkirghostfirepw|planeswalker",
+      });
+    }
     expect(raw.imports["all|fut-18"]).toMatchObject({ frame_template: "future", match: ["exact", null] });
     expect(raw.imports["all|fut-19"]).toMatchObject({ frame_template: "futuretextless", match: ["exact", null], landing: "exact|futuretextless|w", remix: "futuretextless|creature" });
     expect(raw.imports["all|mb2-194"]).toMatchObject({ frame_template: "futuretextless", match: ["exact", null], landing: "exact|futuretextless|r" });
@@ -1274,7 +1313,12 @@ describe("the frame picker's groups: a classification change only", () => {
   });
 
   it("a kind change on a card wearing a moved frame keeps the M15 era without asking — the same frame as before", () => {
-    const keys = changed("kindChange");
+    // …and a ghostfire card made a planeswalker keeps the treatment on its
+    // walker body (TODO 4.5b b3, treatmentFrameForKindChange), where main
+    // asked to move it to m15pw — tests/unit/frames/ghostfire-walker.test.ts.
+    expect(main.kindChange["tarkirghostfire|planeswalker"]).toBe("confirm|m15pw|planeswalker|");
+    expect(branch.kindChange["tarkirghostfire|planeswalker"]).toBe("apply|tarkirghostfirepw|planeswalker|");
+    const keys = changed("kindChange").filter((key) => key !== "tarkirghostfire|planeswalker");
     expect(keys.length).toBeGreaterThan(0);
     for (const key of keys) {
       const [template] = key.split("|");

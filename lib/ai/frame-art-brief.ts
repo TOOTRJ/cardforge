@@ -99,7 +99,8 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   },
   {
     brief: "A pale, ghostly subject on a dark ground, wreathed in wisps of spectral flame, like an ink wash.",
-    templates: ["tarkirghostfire"],
+    // (…and its walker bodies, TODO 4.5b b3: the same window, the same art.)
+    templates: ["tarkirghostfire", "tarkirghostfirepw", "tarkirghostfirepwtall"],
   },
   {
     brief: "A figure drawn in starlight against the night sky, like a constellation of stars joined by fine lines of light.",

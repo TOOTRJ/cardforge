@@ -455,6 +455,11 @@ const PICKS: readonly Pick[] = [
   { from: "mh2sketchaftermath/b/aftermath-long", why: "sketch aftermath: a long name and a dense turned half on the re-cut masters" },
   { from: "mh2sketchsaga/c/saga-long", why: "sketch saga: the chapters, the reminder and the badges on the re-cut land frame (MH2 #380)" },
   { from: "mh2sketchpw/wub/planeswalker-long", why: "sketch walker: the tall box's rows and the inverted shield's dark digits (MH2 #363 / #367, the gold m)" },
+  // TODO 4.5b b3: the ghostfire walker — its own shield and badges, their
+  // digits on print's row (loyaltyRows.badgeNumeralDyPx, both renderers),
+  // the tall box's rows over the see-through ghostfire box.
+  { from: "tarkirghostfirepwtall/c/planeswalker-short@badges", why: "ghostfire walker: print's shape (a static over three rows, the tall box), its teal-rimmed badges with the naught, the digits on print's row, its own shield (TDM #399 Ugin)" },
+  { from: "tarkirghostfirepw/b/planeswalker-long", why: "ghostfire walker: the regular box's rows and the long name over the ghostfire's bars" },
   // …and the adventure's storybook page in its spell's colour (owner
   // decision 2026-10-22: the pre-cut `adventure/page/<key>` through the
   // same partPage slot — WOE #221's red page beside a black frame).

@@ -175,6 +175,14 @@ const DOCUMENTED_NULLS = new Set([
   // (#363 / #367 on m; #368 Grist on its pair dress, riding the m tick).
   "mh2sketchpw/w", "mh2sketchpw/u", "mh2sketchpw/b", "mh2sketchpw/r", "mh2sketchpw/g", "mh2sketchpw/c",
   "tarkirghostfire/u", "tarkirghostfire/b",
+  // …and its `c` since its one print, #399 Ugin, moved to the walker body
+  // (TODO 4.5b b3): no colourless non-walker ghostfire card is printed.
+  "tarkirghostfire/c",
+  // The ghostfire walker (TODO 4.5b b3): both printed ghostfire walkers are
+  // TALL (#401 Elspeth w, #399 Ugin c) — the regular box has no print, and
+  // no blue, black, red, green or gold one is printed.
+  "tarkirghostfirepw/w", "tarkirghostfirepw/u", "tarkirghostfirepw/b", "tarkirghostfirepw/r", "tarkirghostfirepw/g", "tarkirghostfirepw/c", "tarkirghostfirepw/m",
+  "tarkirghostfirepwtall/u", "tarkirghostfirepwtall/b", "tarkirghostfirepwtall/r", "tarkirghostfirepwtall/g", "tarkirghostfirepwtall/m",
   // The New Capenna Art Deco (TODO 4.11 wave 2): every card of the run is
   // three colours — one gold master, referenced on `m` alone.
   "sncartdeco/w", "sncartdeco/u", "sncartdeco/b", "sncartdeco/r", "sncartdeco/g", "sncartdeco/c",

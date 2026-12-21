@@ -4318,7 +4318,7 @@ function LoyaltyRows({
   const onTop = foil ? { position: "relative" as const } : {};
   // The printed badges and colons (layout v75): card-absolute HD px in cqw,
   // in a layer of their own after the rows — the bake's twin.
-  const badges = loyaltyBadgesDrawing(rowsLayout, abilities, "hd");
+  const badges = loyaltyBadgesDrawing(rowsLayout, abilities, "hd", rows.badgeNumeralDyPx);
   return (
     <>
     <div

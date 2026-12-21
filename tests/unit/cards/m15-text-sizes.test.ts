@@ -138,7 +138,9 @@ describe("one M15-era display size (layout v32)", () => {
     // …and the extended-art Universes Beyond Vehicle (a 4.25 follow-up: a
     // new template, no bump).
     // …and TODO 4.5f's extended-art Vehicle (a new template, no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(129);
+    // …and TODO 4.5b b3's ghostfire walker, both heights (new templates, no
+    // bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(131);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -250,6 +252,9 @@ describe("one M15-era display size (layout v32)", () => {
         t === "tarkirdragon" ||
         t === "tarkirdraconic" ||
         t === "tarkirghostfire" ||
+        // …and its walker bodies (TODO 4.5b b3): the ghostfire's row.
+        t === "tarkirghostfirepw" ||
+        t === "tarkirghostfirepwtall" ||
         t === "avatar" ||
         t === "bloomburrow" ||
         t === "bloomanime" ||
@@ -626,6 +631,10 @@ describe("baselines (TextSlot.dy)", () => {
     // each band's baseline kept from its old print-measured size (0.0535 /
     // 0.0445), the type line 2 px up onto TDM #399–408's 1158.
     ["tarkirghostfire", kept(0.0535, TITLE_SIZE_PCT), kept(0.0445, TYPE_SIZE_PCT) - 2 / 1500],
+    // …and its walker bodies (TODO 4.5b b3): the ghostfire's name and type
+    // slots (the tall body's type band moved up with its bar, its dy kept).
+    ["tarkirghostfirepw", kept(0.0535, TITLE_SIZE_PCT), kept(0.0445, TYPE_SIZE_PCT) - 2 / 1500],
+    ["tarkirghostfirepwtall", kept(0.0535, TITLE_SIZE_PCT), kept(0.0445, TYPE_SIZE_PCT) - 2 / 1500],
     // The Avatar elemental and Bloomburrow woodland (layout v69): M15's slots
     // on their MSE masters — the name M15's (print's 188–188.5 px, ours 189),
     // the type line the CC baseline (print's 1259–1260, ours 1260).

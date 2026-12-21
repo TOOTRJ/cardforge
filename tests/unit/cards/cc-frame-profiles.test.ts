@@ -46,6 +46,12 @@ describe("Card Conjurer frame profiles", () => {
     // …and its reprint look (TODO 4.10e): the 2024 reprints set their discs
     // on the same row (the name alone moved, `TextSlot.dy`, text only).
     retroreprint: undefined,
+    // The ghostfire walker (TODO 4.5b b3): PipGlyph's masters in the bucket
+    // from the ghostfire's MSE walker style — the ghostfire's own row (no
+    // lift; the base, an MSE master in git, has none either), measured on
+    // TDM #399 / #401.
+    tarkirghostfirepw: undefined,
+    tarkirghostfirepwtall: undefined,
   };
 
   it("sets the inline mana cost where CURRENT print does on every CC frame that shows one (layout v61)", () => {

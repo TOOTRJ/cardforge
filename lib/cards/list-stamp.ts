@@ -207,6 +207,10 @@ export const LIST_STAMP_M15_TEMPLATES: readonly FrameTemplate[] = [
   // (M15's pixels below the box), black under the stamp — last for the
   // same reason.
   "extendedartvehicle",
+  // The Tarkir ghostfire walker bodies (TODO 4.5b b3): the base frame's
+  // black footer — last for the same reason.
+  "tarkirghostfirepw",
+  "tarkirghostfirepwtall",
 ];
 
 /** The older frames' looks (the tab), declared on these PROFILES entries:

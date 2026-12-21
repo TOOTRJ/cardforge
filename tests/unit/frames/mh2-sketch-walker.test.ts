@@ -71,8 +71,11 @@ describe("the sketch walker's own loyalty-cost badges (4.5b b3)", () => {
     expect(loyaltyBadgeAssetFor("+1", set)).toBe("/frames/mh2sketchpw/loyaltyup.png");
     expect(loyaltyBadgeAssetFor("−3", set)).toBe("/frames/mh2sketchpw/loyaltydown.png");
     expect(loyaltyBadgeAssetFor("0", set)).toBe("/frames/mh2sketchpw/loyaltynaught.png");
-    // Every other walker: no set, the M15 badges as before.
-    const others = FRAME_TEMPLATE_VALUES.filter((t) => t !== "mh2sketchpw" && getFrameProfile(t).loyaltyRows);
+    // Every other walker: no set, the M15 badges as before — but the
+    // ghostfire walker's two heights, which name their own (TODO 4.5b b3:
+    // tests/unit/frames/ghostfire-walker.test.ts).
+    const OWN_SETS = ["mh2sketchpw", "tarkirghostfirepw", "tarkirghostfirepwtall"];
+    const others = FRAME_TEMPLATE_VALUES.filter((t) => !OWN_SETS.includes(t) && getFrameProfile(t).loyaltyRows);
     expect(others.length).toBeGreaterThan(0);
     for (const t of others) expect(getFrameProfile(t).loyaltyRows?.badgeSet, t).toBeUndefined();
     expect(loyaltyBadgeAssetFor("+1")).toBe("/frames/m15pw/loyaltyup.png");
