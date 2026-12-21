@@ -2,7 +2,7 @@
 // one per saga / two-part kind, each clean under the lint (no warning, so
 // no judge call), and the frame each is made on.
 
-import type { SagaDesign, SecondPartDesign } from "@/lib/ai/layout-design";
+import type { RoomDoorDesign, SagaDesign, SecondPartDesign } from "@/lib/ai/layout-design";
 
 export type FixtureDesign = {
   title: string;
@@ -20,7 +20,7 @@ export type FixtureDesign = {
   defense: string | null;
   art_prompt: string;
   saga?: SagaDesign | null;
-  second_part?: SecondPartDesign | null;
+  second_part?: SecondPartDesign | RoomDoorDesign | null;
 };
 
 export const designedCard = (over: Partial<FixtureDesign> = {}): FixtureDesign => ({
@@ -223,6 +223,28 @@ export const PROTOTYPE = designedCard({
   art_prompt: "A towering bronze sentinel guarding a city gate at dusk.",
 });
 
+/** A Room (Room PR 2c): one enchantment, two doors — the right door as the
+ *  model writes it, its name, cost and rules text alone (its type is the
+ *  left door's, roomDoorDesignSchema); the whole card's colour covers both
+ *  doors (M2). */
+export const ROOM = designedCard({
+  title: "Dusty Parlor",
+  cost: "{1}{W}",
+  card_type: "enchantment",
+  subtypes: ["Room"],
+  color_identity: ["white", "blue", "multicolor"],
+  rules_text: "When you unlock this door, create a 1/1 white Spirit creature token with flying.",
+  flavor_text: null,
+  power: null,
+  toughness: null,
+  second_part: {
+    title: "Portrait Gallery",
+    cost: "{3}{U}",
+    rules_text: "When you unlock this door, draw two cards.",
+  },
+  art_prompt: "A haunted manor's parlor and portrait gallery side by side, candles guttering, painted eyes watching.",
+});
+
 export const LAYOUT_DESIGNS = {
   saga: SAGA,
   adventure: ADVENTURE,
@@ -232,6 +254,7 @@ export const LAYOUT_DESIGNS = {
   prototype: PROTOTYPE,
   split: SPLIT,
   aftermath: AFTERMATH,
+  room: ROOM,
   flip: FLIP,
 } as const;
 

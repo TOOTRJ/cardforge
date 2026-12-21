@@ -24,6 +24,7 @@ import { PrototypeTextUnfitError, prototypeFillColors, prototypeFillText } from 
 import { mergeMutateFill } from "@/lib/cards/mutate";
 import { ClassCaseTextUnfitError, classCaseFillRefusal, classCaseFillText, type ClassCaseSections } from "@/lib/ai/class-case-design";
 import { mergeFuseFill } from "@/lib/ai/fuse-design";
+import { withoutRoomReminder } from "@/lib/ai/room-design";
 import type { DesignVariety } from "@/lib/ai/design-variety";
 import { fillSecondPartOf, secondPartPinNote, type AiLayoutKind, type SecondPartDesign } from "@/lib/ai/layout-design";
 import { isAiDfcKind, type AiDfcKind, type BackFaceDesign, type DfcDesignFrame } from "@/lib/ai/dfc-design";
@@ -218,6 +219,10 @@ export async function designCardFill(
     // has none — HERE, so the fill's receipt is the text the creator
     // receives and the bar never empties.
     if (input.locked.fuse_text !== undefined) fields.rules_text = mergeFuseFill(input.locked.fuse_text, fields.rules_text);
+    // A Room's left door (Room PR 2c): never the unlock reminder — the
+    // frame prints it once — taken out HERE, so the fill's receipt is the
+    // text the creator receives.
+    if (input.locked.room_door) fields.rules_text = withoutRoomReminder(fields.rules_text);
     // A card on a Class / Case frame (TODO 4.5e PR 4, owner Q6 (a)): its own
     // structure kept byte for byte and its parts written — or, with none yet,
     // a whole text in print's shape; out of shape, the fill is refused HERE,
