@@ -194,6 +194,9 @@ describe("a Cost fill tells the designer the left part's own colours", () => {
     expect(one).toContain("The left half's own color is red: its mana cost keeps to it.");
     const two = keptPartFillNote({ color_identity: ["multicolor"], kept_part: { ...HALL, left_colors: ["blue", "white", "multicolor"] } }, ["cost"])!;
     expect(two).toContain("The left door's own colors are white and blue: its mana cost keeps to them.");
+    // A hand-made request's repeated colour is named once.
+    const repeated = keptPartFillNote({ color_identity: ["multicolor"], kept_part: { ...ICE, left_colors: ["red", "red"] } }, ["cost"])!;
+    expect(repeated).toContain("The left half's own color is red: its mana cost keeps to it.");
     // Never on a Colour fill: the colour is what is designed.
     expect(keptPartFillNote({ kept_part: { ...ICE, left_colors: ["red"] } }, [...COLOUR_FILL])).not.toContain("own color is");
   });

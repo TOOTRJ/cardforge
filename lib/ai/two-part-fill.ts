@@ -117,7 +117,7 @@ export function keptPartFillNote(locked: CardFillLocked, want: readonly CardFill
     if (locked.color_identity?.length) {
       lines.push(`The kept color identity is the whole card's and covers both ${words.both}: the ${words.part}'s mana cost uses its own colors from it.`);
     }
-    const own = (kept.left_colors ?? []).filter((color) => color !== "multicolor");
+    const own = [...new Set(kept.left_colors ?? [])].filter((color) => color !== "multicolor");
     if (own.length > 0) {
       lines.push(`The ${words.part}'s own ${own.length > 1 ? "colors are" : "color is"} ${wordList(own)}: its mana cost keeps to ${own.length > 1 ? "them" : "it"}.`);
     }
