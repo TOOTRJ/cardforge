@@ -401,8 +401,9 @@ describe("the gates (5.13b: a walker face on its bodies, where verified)", () =>
 });
 
 describe("the walker box's two heights, keyed by template (owner Q5)", () => {
-  it("two pairs today — the bordered walker's (TODO 4.7's tall walker) and the borderless walker's (4.33) — the planeswalker kind's, as ROW_DRESSES was", () => {
-    expect(WALKER_ROW_TWINS).toEqual({ m15pw: "m15pwtall", m15borderlesspw: "m15borderlesspwtall" });
+  it("three pairs today — the bordered walker's (TODO 4.7's tall walker), the borderless walker's (4.33) and the ghostfire walker's (4.5b b3) — the planeswalker kind's, as ROW_DRESSES was", () => {
+    expect(WALKER_ROW_TWINS).toEqual({ m15pw: "m15pwtall", m15borderlesspw: "m15borderlesspwtall", tarkirghostfirepw: "tarkirghostfirepwtall" });
+    expect(walkerRowTwinsOf("tarkirghostfirepwtall")).toEqual({ regular: "tarkirghostfirepw", tall: "tarkirghostfirepwtall" });
     expect(walkerRowTwinsOf("m15borderlesspw")).toEqual({ regular: "m15borderlesspw", tall: "m15borderlesspwtall" });
     expect(walkerRowTwinsOf("m15borderlesspwtall")).toEqual({ regular: "m15borderlesspw", tall: "m15borderlesspwtall" });
     expect(walkerRowTwinsOf("m15pw")).toEqual({ regular: "m15pw", tall: "m15pwtall" });

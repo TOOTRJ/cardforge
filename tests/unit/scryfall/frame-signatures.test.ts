@@ -655,6 +655,12 @@ describe("full-art and textless families (TODO 1.19)", () => {
         expect(match.onceVerified, key).toBe("m15borderlessroom");
         continue;
       }
+      // …and the black ghostfire walkers, which name the ghostfire walker
+      // body once verified, landing on m15pw (TODO 4.5b b3; the test below).
+      if (match.signature.startsWith("showcase/tdm/ghostfire/walker")) {
+        expect(match.onceVerified, key).toMatch(/^tarkirghostfirepw(tall)?$/);
+        continue;
+      }
       expect(match.signature, key).toBe("textless/old-frame");
     }
   });
@@ -741,11 +747,14 @@ describe("the general signatures (TODO 1.4)", () => {
     // (An Omen since TODO 4.27: the Omen kind, its landing the Omen frame.)
     ["tdm-320", "nearest", "tarkirdraconic", "omen"],
     // The Ghostfire walkers (Ugin #399 / #409, Elspeth #401 / #411) print
-    // the frame, but it draws no loyalty shield or ability rows: they land
-    // on m15pw until the walker body exists (TODO 4.5a / 4.5b).
-    ["tdm-399", "nearest", "tarkirghostfire", "m15pw"],
+    // the frame, but it draws no loyalty shield or ability rows. The black
+    // run names the ghostfire WALKER body once verified (TODO 4.5b b3: the
+    // `showcase/tdm/ghostfire/walker` rules, nearest on m15pw until the
+    // tick — these trimmed printings hold no rules text, so the regular
+    // box's rule); the white run keeps 4.5a's landing until 4.30.
+    ["tdm-399", "nearest", "m15pw", undefined],
     ["tdm-400", "exact", "tarkirghostfire", undefined],
-    ["tdm-401", "nearest", "tarkirghostfire", "m15pw"],
+    ["tdm-401", "nearest", "m15pw", undefined],
     ["tdm-409", "nearest", "tarkirghostfire", "m15pw"],
     ["tdm-411", "nearest", "tarkirghostfire", "m15pw"],
     // The MUL Tarkir dragon wings left the border cap with their Card
@@ -883,6 +892,60 @@ describe("the general signatures (TODO 1.4)", () => {
     expect(black.blockedBy).toBeUndefined();
   });
 
+  // TODO 4.5b b3: the black ghostfire run's walkers name the ghostfire
+  // WALKER body — the tall box for print's four rows (TDM #399 Ugin and
+  // #401 Elspeth print a static over three loyalty rows, both TALL), the
+  // regular one for three — nearest on m15pw until the owner ticks the
+  // colour, exact on the body after. A printing's text with print's shape
+  // (the trimmed fixtures hold none; the words are ours).
+  it("lands the black ghostfire walkers on their own body once verified, by the printed rows (4.5b b3)", () => {
+    const FOUR_ROWS = "A static ability.\n+1: Draw a card.\n0: Scry 2.\n−3: Destroy target creature.";
+    const THREE_ROWS = "+1: Draw a card.\n0: Scry 2.\n−3: Destroy target creature.";
+    const withText = (key: "tdm-399" | "tdm-401" | "tdm-409" | "tdm-411", oracle_text: string) =>
+      scryfallCardSchema.parse({ ...printingsData[key], oracle_text });
+    for (const [key, colour] of [["tdm-399", "c"], ["tdm-401", "w"]] as const) {
+      const tall = frameMatchFromScryfall(withText(key, FOUR_ROWS));
+      expect(tall, key).toMatchObject({
+        status: "nearest",
+        template: "m15pw",
+        signature: "showcase/tdm/ghostfire/walker/tall",
+        onceVerified: "tarkirghostfirepwtall",
+        blockedBy: "4.5b",
+      });
+      expect(tall.landOn, key).toBeUndefined();
+      // Before the tick: m15pw, "not yet verified in <colour>".
+      expect(withVerification(tall, colour, new Set()), key).toMatchObject({ status: "nearest", template: "m15pw", unverified: true });
+      // After: exact on the tall body — and the regular body's tick alone
+      // does not move it there.
+      expect(withVerification(tall, colour, new Set([`tarkirghostfirepwtall/${colour}`])), key).toMatchObject({
+        status: "exact",
+        template: "tarkirghostfirepwtall",
+        reason: null,
+      });
+      expect(withVerification(tall, colour, new Set([`tarkirghostfirepw/${colour}`])).template, key).toBe("m15pw");
+      // Three rows: the regular body's rule.
+      const regular = frameMatchFromScryfall(withText(key, THREE_ROWS));
+      expect(regular, key).toMatchObject({ signature: "showcase/tdm/ghostfire/walker", onceVerified: "tarkirghostfirepw", template: "m15pw" });
+      expect(withVerification(regular, colour, new Set([`tarkirghostfirepw/${colour}`])).template, key).toBe("tarkirghostfirepw");
+      // The import itself: on m15pw today; on the body once verified.
+      expect(mapScryfallToFormPatch(withText(key, FOUR_ROWS)).frame_template, key).toBe("m15pw");
+      const finalized = finalizeImportMatch(mapScryfallToFormPatch(withText(key, FOUR_ROWS)), new Set([`tarkirghostfirepwtall/${colour}`]));
+      expect(finalized.frame_template, key).toBe("tarkirghostfirepwtall");
+      expect(finalized.kind, key).toBe("planeswalker");
+    }
+    // The white run keeps 4.5a's landing and its border blocker (4.30).
+    for (const key of ["tdm-409", "tdm-411"] as const) {
+      expect(frameMatchFromScryfall(withText(key, FOUR_ROWS)), key).toMatchObject({
+        signature: "showcase/tdm/ghostfire/white",
+        template: "tarkirghostfire",
+        landOn: "m15pw",
+        blockedBy: "4.30",
+      });
+    }
+    // The run's other kinds keep the ghostfire frame itself.
+    expect(frameMatchFromScryfall(printing("tdm-400"))).toMatchObject({ signature: "showcase/tdm/ghostfire", template: "tarkirghostfire" });
+  });
+
   it("says why a frame that can't dress the kind lands elsewhere", () => {
     expect(frameMatchFromScryfall(printing("khm-244")).reason).toBe(
       "PipGlyph's M15 (2015) Snow frame doesn't dress artifacts yet",
@@ -890,16 +953,20 @@ describe("the general signatures (TODO 1.4)", () => {
   });
 
   // TODO 4.5a: the IP showcases draw no loyalty shield and no ability rows,
-  // so their walker printings land on m15pw — the Ghostfire run (a walker
-  // body is 4.5b's) and the Bloomburrow anime Ral (BLB #353, which the owner
-  // refused a body for, 2026-09-29). Captured from Scryfall 2026-09-29.
-  it("lands a showcase walker printing on m15pw, naming the missing kind", () => {
+  // so their walker printings land on m15pw — the Bloomburrow anime Ral
+  // (BLB #353, which the owner refused a body for, 2026-09-29) and the white
+  // Ghostfire run (its border is 4.30's). The black Ghostfire walkers name
+  // their own body once verified (TODO 4.5b b3, below). Captured from
+  // Scryfall 2026-09-29.
+  it("lands a showcase walker printing on m15pw, naming the missing kind or the unverified body", () => {
     expect(frameMatchFromScryfall(printing("tdm-399"))).toMatchObject({
       status: "nearest",
-      template: "tarkirghostfire",
-      landOn: "m15pw",
-      reason: "PipGlyph's Tarkir: Dragonstorm Ghostfire frame doesn't dress planeswalkers yet",
+      template: "m15pw",
+      signature: "showcase/tdm/ghostfire/walker",
+      onceVerified: "tarkirghostfirepw",
+      reason: "PipGlyph's Tarkir: Dragonstorm Ghostfire planeswalker frame isn't verified yet",
     });
+    expect(frameMatchFromScryfall(printing("tdm-399")).landOn).toBeUndefined();
     expect(frameMatchFromScryfall(printing("blb-353"))).toMatchObject({
       status: "nearest",
       signature: "showcase/blb/anime",

@@ -1275,6 +1275,15 @@ export type FrameProfile = {
      *  badges, TODO 4.67 follow-up). Read through loyaltyBadgeAssetFor by
      *  both renderers and the bake's preload. Code-owned. */
     badgeSet?: LoyaltyBadgeSet;
+    /** Where the body's badge set prints its numerals (TODO 4.5b b3): each
+     *  shape's digits centred this many HD px from their row's centre.
+     *  Unset = the M15 set's place, on its face (lib/cards/loyalty-rows.ts
+     *  LOYALTY_BADGE_PRINT: faceDyPx + numeralDyPx — −11 / +5 / −1 for
+     *  "+" / "−" / "0"). The Tarkir ghostfire walker's prints set every
+     *  shape's digits ~3 px above the colon (TDM #399 / #401), its smaller
+     *  badges centred there too. Read by loyaltyBadgesDrawing (both
+     *  renderers). Code-owned. */
+    badgeNumeralDyPx?: Readonly<Record<"up" | "down" | "zero", number>>;
   };
   /** Saga chapter rail (TODO 4.21c = 3.7). When set, the card's rules text is
    *  parsed into a reminder block and chapters (parseChapters in
@@ -7606,6 +7615,83 @@ const TARKIRGHOSTFIRE: FrameProfile = {
   },
 };
 
+// …and its WALKER bodies (TODO 4.5b b3): MSE's
+// magic-m15-showcase-tarkir-ghostfire-walker style, built as the base's
+// masters are (scripts/build-ghostfire-walker-frames.mjs, frames bucket):
+// the base's drawing, name bar and type bar, the box with a lighter rail
+// strip down its left, and a TALL drawing — the type bar and the box's top
+// higher (MSE: 37 of 1039 px). Print has two ghostfire walkers, both TALL
+// (a static run over three loyalty rows): TDM #399 Ugin, Eye of the Storms
+// (c) and #401 Elspeth, Storm Slayer (w), and their white halo-foil twins
+// #409 / #411. Measured 2026-12-20 on Scryfall's PNGs (1500 × 2100): the
+// name on the base's baseline (187 px on #399 / #401 as on #400 / #403);
+// the type line 73 px higher (1083–1084 against the base's 1155–1158 —
+// MSE's own move is 74.8; the master's bar reads ~3 px above print's, MSE's
+// drawing, not re-cut); the starting-loyalty shield's black face 1227–1401 ×
+// 1866–1970 (MSE's teal-rimmed shield, cut to m15pw's plate box), its digit
+// centred on 1313.5 × 1925; the badges' faces x 97–212, the digits ~3 px
+// above the colon on every shape (badgeNumeralDyPx); the text columns where
+// every walker's start (ability 275 px, static 207 — the rows' rail from
+// m15pw's 127.5 px box edge). No stripes and no backdrop (the style's
+// `loyalty_stripe_alpha` and `loyalty_textbox_background_alpha` are 0):
+// the baked translucent box is the backdrop. No crown (MSE's is off; none
+// prints), no stamp; M15's collector line, opt-in. The regular box has no
+// print (no ghostfire walker with fewer than four rows is printed): it is
+// MSE's drawing on the base's slots, picked by the rows like m15pw / m15pwtall
+// (WALKER_ROW_TWINS).
+const GHOSTFIRE_TALL_SHIFT_PCT = (73 / 2100) * 100;
+const GHOSTFIRE_WALKER_STRIPE = "rgba(0,0,0,0)";
+const GHOSTFIRE_SHIELD = ccWalkerShield("/frames/tarkirghostfirepw/loyalty/{color}.png");
+const TARKIRGHOSTFIREPW_WALKER = walkerAnatomy({
+  shield: GHOSTFIRE_SHIELD,
+  stripes: { a: GHOSTFIRE_WALKER_STRIPE, b: GHOSTFIRE_WALKER_STRIPE },
+  badges: {
+    up: "/frames/tarkirghostfirepw/loyaltyup.png",
+    down: "/frames/tarkirghostfirepw/loyaltydown.png",
+    zero: "/frames/tarkirghostfirepw/loyaltynaught.png",
+  },
+  badgeNumeralDyPx: { up: -3, down: -3, zero: -3 },
+  badgeTextHex: GHOSTFIRE_INK,
+  maxSizePct: WALKER_MAX_SIZE_PCT,
+});
+/** The walker's box: the base's text field from m15pw's left edge (the
+ *  rows' rail puts the ability text at 275 px and a static's at 207.5, as
+ *  print sets both), to the base's right edge (1375.5 px). */
+const TARKIRGHOSTFIREPW_RULES_RECT: Rect = { topPct: 58.71, leftPct: 8.5, widthPct: 83.2, heightPct: 28.39 };
+const TARKIRGHOSTFIREPW: FrameProfile = {
+  label: "Ghostfire Planeswalker",
+  artSlot: TARKIRGHOSTFIRE_ART_SLOT,
+  // The window's middle (the art-window check's seed): clear of the tall
+  // body's type bar.
+  artWindowSeed: { leftPct: 50, topPct: (616 / 2100) * 100 },
+  costSizePct: TARKIRGHOSTFIRE.costSizePct,
+  symbolSizePct: TARKIRGHOSTFIRE.symbolSizePct,
+  setSymbolFit: TARKIRGHOSTFIRE.setSymbolFit,
+  title: TARKIRGHOSTFIRE.title,
+  type: TARKIRGHOSTFIRE.type,
+  rules: {
+    ...TARKIRGHOSTFIRE.rules,
+    rect: TARKIRGHOSTFIREPW_RULES_RECT,
+    ...TARKIRGHOSTFIREPW_WALKER.rulesPatch,
+  },
+  loyaltyRows: TARKIRGHOSTFIREPW_WALKER.loyaltyRows,
+  footer: TARKIRGHOSTFIRE.footer,
+  loyalty: TARKIRGHOSTFIREPW_WALKER.loyalty,
+};
+const TARKIRGHOSTFIREPWTALL: FrameProfile = {
+  ...TARKIRGHOSTFIREPW,
+  label: "Ghostfire Planeswalker, tall",
+  type: { ...TARKIRGHOSTFIRE.type, rect: { ...TARKIRGHOSTFIRE.type.rect, topPct: TARKIRGHOSTFIRE.type.rect.topPct - GHOSTFIRE_TALL_SHIFT_PCT } },
+  rules: {
+    ...TARKIRGHOSTFIREPW.rules,
+    rect: {
+      ...TARKIRGHOSTFIREPW_RULES_RECT,
+      topPct: TARKIRGHOSTFIREPW_RULES_RECT.topPct - GHOSTFIRE_TALL_SHIFT_PCT,
+      heightPct: TARKIRGHOSTFIREPW_RULES_RECT.heightPct + GHOSTFIRE_TALL_SHIFT_PCT,
+    },
+  },
+};
+
 // ---------------------------------------------------------------------------
 // 2026-07 variation frames (scripts/build-variation-frames.mjs). Geometry
 // from the MSE style specs (375×523 / 750×1046 → percent); fine-tune in the
@@ -12328,6 +12414,10 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // (no notch piece yet: TODO 4.11).
   tarkirdraconic: { ...TARKIRDRACONIC, overlays: [TARKIRDRACONIC_HOLO_STAMP], collector: M15_COLLECTOR },
   tarkirghostfire: { ...TARKIRGHOSTFIRE, pickerSampleArt: true, collector: M15_COLLECTOR },
+  // The ghostfire walker bodies (TODO 4.5b b3): print's © on line 2, as
+  // every walker's (M15PW_COLLECTOR); no crown, no stamp.
+  tarkirghostfirepw: { ...TARKIRGHOSTFIREPW, pickerSampleArt: true, collector: M15PW_COLLECTOR },
+  tarkirghostfirepwtall: { ...TARKIRGHOSTFIREPWTALL, pickerSampleArt: true, collector: M15PW_COLLECTOR },
   // The extended-art frame draws the floating crown as an overlay band
   // (TODO 4.6f, wave 2b; EXTENDED_CROWN) — opt-in per card, so no stored
   // card changes (and production holds none on this frame). The two-colour

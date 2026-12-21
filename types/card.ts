@@ -740,6 +740,11 @@ export const FRAME_TEMPLATE_VALUES = [
   "bloomanime",
   "tarkirdraconic",
   "tarkirghostfire",
+  // …and its walker bodies (TODO 4.5b b3): MSE's ghostfire walker style,
+  // regular and tall (the rows pick, WALKER_ROW_TWINS) — the planeswalker
+  // kind's treatment, a pick. An addition: no stored card sits on them.
+  "tarkirghostfirepw",
+  "tarkirghostfirepwtall",
   // Multiverse Legends (MOM 2023) Tarkir frame. The key keeps its historical
   // "tarkir" prefix because it is stored in cards.frame_style, frame_reviews
   // and the frames bucket. Its set is "multiverselegends", not "tarkir".
@@ -1101,6 +1106,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   tarkirdragon: "Dragon Wing (Multiverse Legends)",
   tarkirdraconic: "Draconic",
   tarkirghostfire: "Ghostfire",
+  tarkirghostfirepw: "Ghostfire Planeswalker",
+  tarkirghostfirepwtall: "Ghostfire Planeswalker, 4+ abilities",
   // Set-relative: the picker prints "Streets of New Capenna — Art Deco".
   sncartdeco: "Art Deco",
   // Set-relative: the picker prints "Murders at Karlov Manor — Dossier".
@@ -1340,6 +1347,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   bloomanime: "bloomburrow",
   tarkirdraconic: "tarkir",
   tarkirghostfire: "tarkir",
+  tarkirghostfirepw: "tarkir",
+  tarkirghostfirepwtall: "tarkir",
   stainedglass: "dominariaunited",
   tarkirdragon: "multiverselegends",
   sncartdeco: "newcapenna",

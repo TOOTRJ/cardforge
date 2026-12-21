@@ -207,6 +207,9 @@ export function walkerAnatomy(p: {
   /** The body's own loyalty-cost badges (loyaltyRows.badgeSet); unset =
    *  the M15 set. */
   badges?: { up: string; down: string; zero: string };
+  /** Where that set prints its numerals, HD px from the row's centre per
+   *  shape (loyaltyRows.badgeNumeralDyPx); unset = the M15 set's place. */
+  badgeNumeralDyPx?: { up: number; down: number; zero: number };
   /** The badges' ink. */
   badgeTextHex: string;
   /** The walker text's ceiling (FrameProfile.loyaltyRows.maxSizePct). */
@@ -228,6 +231,7 @@ export function walkerAnatomy(p: {
       stripeAHex: p.stripes.a,
       stripeBHex: p.stripes.b,
       ...(p.badges ? { badgeSet: { ...p.badges } } : {}),
+      ...(p.badgeNumeralDyPx ? { badgeNumeralDyPx: { ...p.badgeNumeralDyPx } } : {}),
     },
     rulesPatch,
   });

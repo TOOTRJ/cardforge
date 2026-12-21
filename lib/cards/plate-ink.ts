@@ -181,6 +181,10 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   "/frames/bloomanime/pt/{color}.png": { left: 0.0078, top: 0, right: 0.9882, bottom: 0.9868 },
   "/frames/tarkirdraconic/pt/{color}.png": { left: 0.0054, top: 0.0106, right: 0.9973, bottom: 0.9841 },
   "/frames/tarkirghostfire/pt/{color}.png": { left: 0.0051, top: 0.0048, right: 0.9949, bottom: 0.9952 },
+  // The ghostfire walker's shield (TODO 4.5b b3): MSE's loyalty.png put on
+  // print's face (scripts/build-ghostfire-walker-frames.mjs), its teal rim
+  // inside m15pw's plate box.
+  "/frames/tarkirghostfirepw/loyalty/{color}.png": { left: 0.0458, top: 0.0649, right: 0.9625, bottom: 0.9416 },
 };
 
 type Rect = { topPct: number; leftPct: number; widthPct: number; heightPct: number };

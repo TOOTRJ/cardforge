@@ -352,6 +352,9 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "m15pwtall/main", "m15pwtall/walker",
       // …and the extended-art walker (TODO 4.5b b2): m15pw's box.
       "extendedartpw/main", "extendedartpw/walker",
+      // …and the Tarkir ghostfire walker (TODO 4.5b b3), both heights: the
+      // ghostfire's box at the walker's width.
+      "tarkirghostfirepw/main", "tarkirghostfirepw/walker", "tarkirghostfirepwtall/main", "tarkirghostfirepwtall/walker",
       // 5.13b's transform planeswalker bodies: m15pw's box on every face.
       "m15pwdfcfront/main", "m15pwdfcfront/walker", "m15pwdfcbackspark/main", "m15pwdfcbackspark/walker",
       "m15pwdfcbackleft/main", "m15pwdfcbackleft/walker", "m15pwdfcback/main", "m15pwdfcback/walker",

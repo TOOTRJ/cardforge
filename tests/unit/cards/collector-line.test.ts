@@ -189,6 +189,10 @@ describe("the switch values", () => {
       "room",
       // …and its borderless dress (Room PR 2b): the same slot.
       "m15borderlessroom",
+      // The Tarkir ghostfire walker, both heights (TODO 4.5b b3): the
+      // walker's slot on the ghostfire's black footer.
+      "tarkirghostfirepw",
+      "tarkirghostfirepwtall",
     ]);
   });
 });

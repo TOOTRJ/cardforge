@@ -18,7 +18,9 @@ import { getFrameProfile } from "@/lib/cards/template-layout";
 // allowlist below. The printings were captured once from Scryfall
 // (/cards/collection, 2026-09-28; TODO 4.49's token pins 2026-09-29; TODO
 // 5.8's Ixalan parchment land backs 2026-12-05; TODO 5.13b's walker
-// printings, the 5.13 research's capture of 2026-12-05) and
+// printings, the 5.13 research's capture of 2026-12-05; TODO 4.5b b3's two
+// ghostfire walkers gained their rules text, cost and loyalty from the
+// capture of 2026-12-20 — the rows pick the walker body's height) and
 // trimmed to the fields the validator and the resolver read
 // (tests/unit/cards/fixtures/reference-printings.json, keyed by Scryfall id;
 // it keeps the M20+ token prints 4.49 moved off the arch frames for 4.48 /
@@ -317,19 +319,26 @@ describe("the pin check reads the signature (TODO 1.4)", () => {
     ]);
   });
 
-  it("keeps the Ghostfire walker references through the 'this printing is that frame' warning (TODO 4.5a)", () => {
-    // The Ghostfire frame dresses no planeswalker since 4.5a, but its w and
-    // (only) c references are the Elspeth #411 / Ugin #409 walkers, which
-    // print it: accepted with a warning until 4.5b re-homes them.
+  it("re-homes the Ghostfire walker references on the walker body's tall box (TODO 4.5b b3; 4.5a kept them with a warning)", () => {
+    // The Ghostfire frame dresses no planeswalker since 4.5a; its w and
+    // (only) c walker references — Elspeth #401 / Ugin #399, both printing
+    // a static run over three loyalty rows — are the ghostfire WALKER's
+    // tall box's now, accepted there outright.
     for (const [colour, name] of [
       ["c", "Ugin"],
       ["w", "Elspeth"],
     ] as const) {
-      const result = validateReferenceForCombo(card(idOf("tarkirghostfire", colour, name)), "tarkirghostfire", colour);
+      expect(registry.tarkirghostfire!.colors[colour]?.some((ref) => ref.name.startsWith(name)) ?? false, name).toBe(false);
+      const walker = card(idOf("tarkirghostfirepwtall", colour, name));
+      const result = validateReferenceForCombo(walker, "tarkirghostfirepwtall", colour);
       expect(result.errors, name).toEqual([]);
-      expect(result.warnings.join(" "), name).toMatch(
-        /is a planeswalker, which the .*Ghostfire frame doesn't dress in the creator yet — accepted because this printing is that frame/,
-      );
+      expect(result.warnings.join(" "), name).not.toMatch(/accepted because this printing is that frame/);
+      // …and no longer a print of the ghostfire itself: a pin of one there
+      // is refused as any walker's (4.5a's warning let them through while
+      // they had no body of their own).
+      expect(validateReferenceForCombo(walker, "tarkirghostfire", colour).errors, name).toEqual([
+        `${walker.name} is a planeswalker; the Tarkir: Dragonstorm — Ghostfire frame doesn't dress that kind.`,
+      ]);
     }
   });
 

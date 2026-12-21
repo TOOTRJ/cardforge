@@ -181,6 +181,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // painted ring.
   tarkirdraconic: { front: [1390, 944] },
   tarkirghostfire: { front: [1344, 1806] },
+  // …and its walker bodies (TODO 4.5b b3): the ghostfire's window.
+  tarkirghostfirepw: { front: [1344, 1806] },
+  tarkirghostfirepwtall: { front: [1344, 1806] },
   // Card Conjurer's Tarkir window (TODO 4.11, layout v67): its shadow + 0.05 %.
   tarkirdragon: { front: [1237, 929] },
   // The New Capenna Art Deco showcase (TODO 4.11 wave 2): its window with
@@ -410,7 +413,9 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // (+1: the dungeon, TODO 4.86 — its map's window, 1284 × 1524.)
     // (+1: the extended-art walker, TODO 4.5b b2 — the pack's artBounds,
     // 1500 × 1848.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(74);
+    // (+2: the ghostfire walker, TODO 4.5b b3 — the ghostfire's window,
+    // 1344 × 1806, on both heights.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(76);
   });
 });
 

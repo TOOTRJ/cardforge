@@ -2387,6 +2387,12 @@ describe("provenance and hygiene", () => {
         // tests/unit/frames/mdfc-walker-masters.test.ts.
         "m15pwmdfcfront",
         "m15pwmdfcback",
+        // …and the Tarkir ghostfire walker (TODO 4.5b b3): PipGlyph's build
+        // (scripts/build-ghostfire-walker-frames.mjs) of MSE's ghostfire
+        // walker style, as the git tarkirghostfire masters are of MSE's
+        // ghostfire style; its own test: tests/unit/frames/ghostfire-walker.test.ts.
+        "tarkirghostfirepw",
+        "tarkirghostfirepwtall",
       ].sort(),
     );
     expect(provenance.classholostamp.source).toBe("pipglyph");

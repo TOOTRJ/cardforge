@@ -132,7 +132,7 @@ export const LOYALTY_BADGE_PRINT = {
  *  in the art's own px, measured on the files. The art is drawn so its face
  *  lands on the print's (x and y scaled apart — MSE's flat badge is 7 %
  *  flatter than print's). */
-const LOYALTY_BADGE_ART = {
+export const LOYALTY_BADGE_ART = {
   width: 265,
   height: 210,
   shapes: {
@@ -858,6 +858,9 @@ export function loyaltyBadgesDrawing(
   rows: Pick<LoyaltyRowsLayout, "text" | "rowFractions">,
   abilities: readonly LoyaltyAbility[],
   target: RulesTarget,
+  /** The body's badge set's numeral rows (FrameProfile.loyaltyRows
+   *  .badgeNumeralDyPx, TODO 4.5b b3); unset = the M15 set's. */
+  numeralDyPx?: Readonly<Record<LoyaltyBadgeShape, number>>,
 ): LoyaltyBadgeDrawing[] {
   const first = rows.text[0];
   if (!first) return [];
@@ -878,7 +881,7 @@ export function loyaltyBadgesDrawing(
     const x = span(art.left * k, art.width * k);
     const y = span(centre + art.top * k, art.height * k);
     const fontPx = Math.round(loyaltyBadgeNumeralPx(loyaltyBadgeLabel(ab.cost)) * k);
-    const faceCentre = centre + (p.shapes[shape].faceDyPx + p.numeralDyPx) * k;
+    const faceCentre = centre + (numeralDyPx?.[shape] ?? p.shapes[shape].faceDyPx + p.numeralDyPx) * k;
     const nx = span(p.faceLeftPx * k, p.faceWidthPx * k);
     const dot = Math.round(p.colon.dotPx * k);
     const dotLeft = Math.round(p.colon.centreXPx * k - dot / 2);

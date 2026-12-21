@@ -258,8 +258,9 @@ describe("planeswalker ability rows", () => {
     // One set of badges (TODO 3.3: the preview's was 1.6 em, the bake's 1.5;
     // layout v75: where print draws them), from loyaltyBadgesDrawing — the
     // bake's target, the preview the HD bake's — never a literal here.
-    expect(BAKE_ROWS).toContain("loyaltyBadgesDrawing(rowsLayout, abilities, target)");
-    expect(PREVIEW_ROWS).toContain('loyaltyBadgesDrawing(rowsLayout, abilities, "hd")');
+    // …the body's badge set's numeral rows passed by both (TODO 4.5b b3).
+    expect(BAKE_ROWS).toContain("loyaltyBadgesDrawing(rowsLayout, abilities, target, rows.badgeNumeralDyPx)");
+    expect(PREVIEW_ROWS).toContain('loyaltyBadgesDrawing(rowsLayout, abilities, "hd", rows.badgeNumeralDyPx)');
     for (const rows of [BAKE_ROWS, PREVIEW_ROWS]) {
       expect(rows).not.toMatch(/\* (1\.6|1\.5|2\.3|0\.22|0\.4)\b/);
       expect(rows).not.toContain("LOYALTY_ROW.");

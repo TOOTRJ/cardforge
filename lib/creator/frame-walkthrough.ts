@@ -132,9 +132,10 @@ export async function buildFrameWalkthrough(
     templateRefusesKind(cardTemplate, payload.patch.kind)
       ? finalizeImportMatch(payload.patch, new Set([frameComboKey(cardTemplate, color)]))
       : payload.patch;
-  // A reference the frame prints but the save refuses on it (the Ghostfire
-  // frame's Ugin #409, its only colourless printing: a walker, and the
-  // showcases draw no loyalty since TODO 4.5a) would walk a card that can't
+  // A reference the frame prints but the save refuses on it (an admin's pin
+  // of a walker on the Ghostfire frame — its walkers were its references
+  // until TODO 4.5b b3 gave them a body of their own: the showcases draw no
+  // loyalty since TODO 4.5a) would walk a card that can't
   // be saved — walk the frame's own kind with sample content instead. The
   // SAVE's rule (templateRefusesKind, the kind gate), not the gallery's: a
   // snow artifact on m15snow (Replicating Ring KHM #244) isn't in the

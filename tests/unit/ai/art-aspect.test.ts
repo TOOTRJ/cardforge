@@ -163,6 +163,9 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // painted ring, 1344 × 1806.
   tarkirdraconic: ["1232x832", "3:2", 1.4725],
   tarkirghostfire: ["880x1184", "3:4", 0.7442],
+  // …and its walker bodies (TODO 4.5b b3): the ghostfire's window.
+  tarkirghostfirepw: ["880x1184", "3:4", 0.7442],
+  tarkirghostfirepwtall: ["880x1184", "3:4", 0.7442],
   // The Card Conjurer Tarkir window (TODO 4.11, v67): 1237 × 929 px.
   tarkirdragon: ["1168x880", "4:3", 1.332],
   // The New Capenna Art Deco window (TODO 4.11 wave 2): 1262 × 934 px — the

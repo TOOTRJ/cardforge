@@ -59,7 +59,10 @@ describe("v78 — the MH2 sketch walker's own white loyalty badges", () => {
 
   it("is scoped to the sketch walker alone — the one profile with a badge set", () => {
     expect([...V78_MH2_SKETCH_WALKER_TEMPLATES]).toEqual(["mh2sketchpw"]);
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).loyaltyRows?.badgeSet)).toEqual(["mh2sketchpw"]);
+    // (The ghostfire walker, TODO 4.5b b3, was BORN with its own badge set
+    // after v78 — new templates, no stored card, so never in its scope.)
+    const BORN_AFTER_V78 = ["tarkirghostfirepw", "tarkirghostfirepwtall"];
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).loyaltyRows?.badgeSet && !BORN_AFTER_V78.includes(t))).toEqual(["mh2sketchpw"]);
     for (const t of FRAME_TEMPLATE_VALUES) {
       expect(isRenderStale(V - 1, t, undefined, V, { frame_style: { template: t } } as never), t).toBe(t === "mh2sketchpw");
     }

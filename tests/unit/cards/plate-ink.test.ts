@@ -103,6 +103,7 @@ const MEASURED_ON: Readonly<Record<string, Readonly<Record<string, string>>>> = 
   "/frames/mh2sketchartifact/pt/{color}.png": { w: "cde28c2bd107", u: "cde28c2bd107", b: "cde28c2bd107", r: "cde28c2bd107", g: "cde28c2bd107", c: "cde28c2bd107", m: "cde28c2bd107" },
   "/frames/enchantingtales/pt/{color}.png": { w: "2c961d4b54c9", u: "12e32a5d7361", b: "c42ea1b5197b", r: "c1440201173b", g: "eed2b3699d5c", c: "2c961d4b54c9", m: "30ab59fe1985" },
   "/frames/lotr/pt/{color}.png": { w: "caa4db7dc77d", u: "50e582ea8089", b: "ae34f219042a", r: "3e5c61ae9f6a", g: "25fa07910ca3", c: "e577c1bacc6e", m: "3be4849e81cb" },
+  "/frames/tarkirghostfirepw/loyalty/{color}.png": { w: "2e9741732f0d", u: "2e9741732f0d", b: "2e9741732f0d", r: "2e9741732f0d", g: "2e9741732f0d", c: "2e9741732f0d", m: "2e9741732f0d" },
 };
 
 /** A plate template's bucket plates: plate key (FRAME_PLATE_KEYS — the

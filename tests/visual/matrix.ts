@@ -2516,6 +2516,29 @@ export function visualCases(): VisualCase[] {
       flavor_text: null,
     },
   });
+  // The Tarkir ghostfire walker (TODO 4.5b b3): print's shape — a static
+  // over three loyalty rows, the TALL box (TDM #399 Ugin / #401 Elspeth) —
+  // with its own three badges in one card (the naught included) and their
+  // digits on print's row (loyaltyRows.badgeNumeralDyPx), at the default
+  // bake and HD; and the foil's mask over the regular box.
+  const ghostfireBadgesRow: Partial<CardRowForBake> = {
+    rules_text: "Whenever you cast a colorless spell, draw a card.\n+2: You gain 3 life.\n0: Add {C}{C}{C}.\n-11: Exile target permanent.",
+    face_content: {
+      v: 1,
+      loyalty: {
+        abilities: [
+          { cost: null, text: "Whenever you cast a colorless spell, draw a card." },
+          { cost: "+2", text: "You gain 3 life." },
+          { cost: "0", text: "Add {C}{C}{C}." },
+          { cost: "-11", text: "Exile target permanent." },
+        ],
+      },
+    },
+    flavor_text: null,
+  };
+  add("tarkirghostfirepwtall", "planeswalker", "c", "short", { suffix: "@badges", row: ghostfireBadgesRow });
+  add("tarkirghostfirepwtall", "planeswalker", "c", "short", { suffix: "@badges-hd", preset: "hd", row: ghostfireBadgesRow });
+  add("tarkirghostfirepw", "planeswalker", "w", "long", { finish: "foil", suffix: "@foil" });
   // The adventure's storybook page in its spell's colour (owner decision
   // 2026-10-22: pre-cut pieces, `adventure/page/<key>`): WOE #221's red page
   // beside a black frame, WOE #229's white page beside red, a green page at

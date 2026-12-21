@@ -315,6 +315,21 @@ const isBorderlessRoomPrinting = (card: ScryfallCard) => frameMatchFromScryfall(
  *  the rule taken out every fixture printing lands as with it wherever the
  *  frame isn't verified. */
 const isExtendedWalkerPrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).signature === "planeswalker/extendedart";
+/** A black-bordered ghostfire WALKER printing (TODO 4.5b b3: TDM #399 Ugin,
+ *  #401 Elspeth): its own rules (`showcase/tdm/ghostfire/walker…`) name the
+ *  ghostfire walker body once verified — its MATCH moves on every list
+ *  (main: the ghostfire itself, landing on m15pw), its landing on the
+ *  `all` list (the body). Held by tests/unit/scryfall/frame-signatures
+ *  .test.ts and tests/unit/creator/frame-picker-groups.test.ts instead
+ *  (where the body isn't verified the landing, chooser and remix are
+ *  main's, hash for hash). */
+const isGhostfireWalkerPrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).signature.startsWith("showcase/tdm/ghostfire/walker");
+const GHOSTFIRE_WALKER_COPIES = [
+  "tests/unit/cards/fixtures/reference-printings.json#43085bc6-4d16-4a78-af31-b10cea602fc8",
+  "tests/unit/cards/fixtures/reference-printings.json#f421da3b-b88d-4e9f-865b-61120bff917a",
+  "tests/unit/scryfall/fixtures/signature-printings.json#tdm-399",
+  "tests/unit/scryfall/fixtures/signature-printings.json#tdm-401",
+];
 
 /** A fuse printing's outcome as origin/main made it, on this tree (TODO
  *  4.7's fuse, its AI PR — owner Q14 (a): a printing's remix lands where its
@@ -390,6 +405,8 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const borderlessRoomMoves: string[] = [];
     /** Extended-art planeswalker printings (isExtendedWalkerPrinting). */
     const extendedWalkerMoves: string[] = [];
+    /** Black ghostfire walker printings (isGhostfireWalkerPrinting). */
+    const ghostfireWalkerMoves: string[] = [];
     /** Gold 1993-frame printings whose item asBefore430cGold put back. */
     const gold1993: string[] = [];
     /** Flavour-name printings whose nickname gap asBefore63c put back. */
@@ -422,6 +439,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         else if (isDungeonPrinting(card)) dungeonMoves.push(key);
         else if (isBorderlessRoomPrinting(card)) borderlessRoomMoves.push(key);
         else if (isExtendedWalkerPrinting(card)) extendedWalkerMoves.push(key);
+        else if (isGhostfireWalkerPrinting(card)) ghostfireWalkerMoves.push(key);
         else moved.push(key);
       }
       const keys = listKeysIn(outcome);
@@ -534,6 +552,10 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
       "tests/unit/cards/fixtures/reference-printings.json#1e945c79-6c1e-404a-8993-655851566928",
       "tests/unit/cards/fixtures/reference-printings.json#247689bc-b97c-4a2a-8854-1cde24a185b0",
     ]);
+    // (Every fixture copy of a black ghostfire walker printing: TDM #399 and
+    // #401 in signature-printings.json and the walker body's two references
+    // in reference-printings.json — every one's match moved.)
+    expect(ghostfireWalkerMoves.sort()).toEqual(GHOSTFIRE_WALKER_COPIES);
     // (The fixtures' one gold 1993-frame printing, whose item moved to
     // 4.30c — asBefore430cGold puts main's back — and nothing else of it.)
     expect(gold1993).toEqual(["tests/unit/scryfall/fixtures/gold-border-printings.json#ptc-bl1sb"]);

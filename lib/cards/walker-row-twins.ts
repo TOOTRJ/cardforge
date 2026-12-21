@@ -8,8 +8,9 @@
 // bar and the window's top moved up). The two heights of one frame are
 // TWINS: never a choice of their own — the rows pick (walkerRowsTwinFor):
 //
-//   • m15pw ↔ m15pwtall (TODO 4.7's tall walker) and
-//     m15borderlesspw ↔ m15borderlesspwtall (4.33): the planeswalker kind's
+//   • m15pw ↔ m15pwtall (TODO 4.7's tall walker),
+//     m15borderlesspw ↔ m15borderlesspwtall (4.33) and
+//     tarkirghostfirepw ↔ tarkirghostfirepwtall (4.5b b3): the planeswalker kind's
 //     front — the creator, the import, the import chooser and the AI's frame
 //     pick follow the rows (lib/creator/card-kinds.ts ROW_DRESSES, which
 //     reads this table for the kind that wears each regular template);
@@ -40,6 +41,9 @@ export const WALKER_ROW_TWINS: Readonly<Partial<Record<FrameTemplate, FrameTempl
   // rows don't pick is a pick).
   m15pw: "m15pwtall",
   m15borderlesspw: "m15borderlesspwtall",
+  // The Tarkir ghostfire walker (TODO 4.5b b3): MSE's two drawings, the
+  // tall one TDM #399 / #401's (a static run over three loyalty rows).
+  tarkirghostfirepw: "tarkirghostfirepwtall",
 };
 
 /** The ability rows a planeswalker PRINTS: one per loyalty ability, and one

@@ -4228,6 +4228,41 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     match: { collectors: { tdm: [[292, 326]] } },
     outcome: { status: "exact", template: "tarkirdraconic" },
   },
+  // The black run's walkers (TODO 4.5b b3; #399 Ugin, Eye of the Storms,
+  // #401 Elspeth, Storm Slayer): the ghostfire walker body, exact once
+  // verified in the card's colour — the TALL one for four printed rows or
+  // more (both prints: a static run over three loyalty rows), named
+  // directly because an exact match on the regular box never moves to its
+  // twin (finalizeImportMatch); the regular one otherwise (no print yet).
+  // Until then main's landing: m15pw, and its tall twin where that is
+  // verified (finalizeImportMatch), as before. The white halo-foil run
+  // (#409 / #411) keeps the white-border rule below (4.30).
+  {
+    key: "showcase/tdm/ghostfire/walker/tall",
+    exactLabel: "Tarkir: Dragonstorm ghostfire showcase (planeswalker)",
+    match: { collectors: { tdm: [[399, 408]] }, kinds: ["planeswalker"], walkerRows: { min: TALL_WALKER_MIN_ROWS } },
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "tarkirghostfirepwtall",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Tarkir: Dragonstorm Ghostfire planeswalker frame isn't verified yet",
+      blockedBy: "4.5b",
+    },
+  },
+  {
+    key: "showcase/tdm/ghostfire/walker",
+    exactLabel: "Tarkir: Dragonstorm ghostfire showcase (planeswalker)",
+    match: { collectors: { tdm: [[399, 408]] }, kinds: ["planeswalker"] },
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "tarkirghostfirepw",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Tarkir: Dragonstorm Ghostfire planeswalker frame isn't verified yet",
+      blockedBy: "4.5b",
+    },
+  },
   {
     key: "showcase/tdm/ghostfire",
     exactLabel: "Tarkir: Dragonstorm ghostfire showcase",

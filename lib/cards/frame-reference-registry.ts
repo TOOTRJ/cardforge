@@ -366,8 +366,9 @@ export function sampleFramePreview(template: FrameTemplate, colorKey: FrameColor
   const isToken = template.includes("token");
   // (…and its tall twin, TODO 4.7's tall walker: four rows, so the walk
   // stays on the box it verifies — the rows pick it.)
-  const isPwTall = template === "m15pwtall";
-  const isPw = template === "m15pw" || isPwTall;
+  // (The Tarkir ghostfire walker's two heights too, TODO 4.5b b3.)
+  const isPwTall = template === "m15pwtall" || template === "tarkirghostfirepwtall";
+  const isPw = template === "m15pw" || template === "tarkirghostfirepw" || isPwTall;
   const isBattle = template === "battle";
   // Split/aftermath halves are spells — a 3/3 creature front would hide the
   // very geometry (no P/T, spell type line) the frame is verified for.

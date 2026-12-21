@@ -3927,7 +3927,7 @@ function LoyaltyRowsBake({
   // The printed badges and colons (layout v75): card-absolute, in a layer
   // of their own after the rows — they straddle the frame's edge, outside
   // the rules box the rows clip to.
-  const badges = loyaltyBadgesDrawing(rowsLayout, abilities, target);
+  const badges = loyaltyBadgesDrawing(rowsLayout, abilities, target, rows.badgeNumeralDyPx);
   const badgeFamily = faceOf({ loyaltyRows: rows }, "badge").bakeFamily;
   return (
     <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", display: "flex", zIndex: 20 }}>

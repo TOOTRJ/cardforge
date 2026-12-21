@@ -9066,19 +9066,13 @@
     }
   },
   "tarkirghostfire": {
-    "note": "Ghostfire = the TDM black-bordered run (#399–408; TODO 4.11 / 4.35: the white halo-foil run #409–418 is 4.30's), foil-only prints.",
+    "note": "Ghostfire = the TDM black-bordered run (#399–408; TODO 4.11 / 4.35: the white halo-foil run #409–418 is 4.30's), foil-only prints. Its two walkers (#401 Elspeth, Storm Slayer w, #399 Ugin, Eye of the Storms c) moved to the walker body's tall box, tarkirghostfirepwtall (TODO 4.5b b3): the frame draws no loyalty shield or rows, and Ugin was c's only print — no colourless non-walker ghostfire card is printed, so c is left with no reference (its tick, production's at v75, was made against Ugin).",
     "colors": {
       "w": [
         {
           "name": "Clarion Conqueror",
           "set": "tdm",
           "scryfallId": "5aa73d25-c887-487a-ba77-0d4ca992f106",
-          "tier": 2
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "set": "tdm",
-          "scryfallId": "f421da3b-b88d-4e9f-865b-61120bff917a",
           "tier": 2
         }
       ],
@@ -9106,14 +9100,7 @@
           "tier": 2
         }
       ],
-      "c": [
-        {
-          "name": "Ugin, Eye of the Storms",
-          "set": "tdm",
-          "scryfallId": "43085bc6-4d16-4a78-af31-b10cea602fc8",
-          "tier": 2
-        }
-      ],
+      "c": null,
       "m": [
         {
           "name": "Skirmish Rhino",
@@ -9128,6 +9115,44 @@
           "tier": 2
         }
       ]
+    }
+  },
+  "tarkirghostfirepw": {
+    "note": "The ghostfire walker's regular box (TODO 4.5b b3): MSE's walker style drawn for fewer than four ability rows. No ghostfire walker prints it — TDM's two (#399 Ugin, #401 Elspeth) both print the tall box (tarkirghostfirepwtall) — so no combo has a print: compare against the tall box's references (the same drawing above the type bar, the same shield, badges and box art).",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": null,
+      "g": null,
+      "c": null,
+      "m": null
+    }
+  },
+  "tarkirghostfirepwtall": {
+    "note": "The ghostfire walker's tall box (TODO 4.5b b3; four printed ability rows or more): TDM's two black-bordered ghostfire walkers, each a static run over three loyalty rows — #401 Elspeth, Storm Slayer (w) and #399 Ugin, Eye of the Storms (c), moved here from tarkirghostfire. Their white halo-foil twins (#411 / #409) are 4.30's. No blue, black, red, green or gold ghostfire walker is printed: those keys are built, never referenced. The frame is one drawing under every key (MSE's style has no colours), so every key compares to these two.",
+    "colors": {
+      "w": [
+        {
+          "name": "Elspeth, Storm Slayer",
+          "set": "tdm",
+          "scryfallId": "f421da3b-b88d-4e9f-865b-61120bff917a",
+          "tier": 2
+        }
+      ],
+      "u": null,
+      "b": null,
+      "r": null,
+      "g": null,
+      "c": [
+        {
+          "name": "Ugin, Eye of the Storms",
+          "set": "tdm",
+          "scryfallId": "43085bc6-4d16-4a78-af31-b10cea602fc8",
+          "tier": 2
+        }
+      ],
+      "m": null
     }
   },
   "m15borderlessdfcfront": {

@@ -73,7 +73,7 @@ const M20_TOKENS: FrameTemplate[] = [
 // …and its extended-art dress (step 2), whose picture runs under it too.
 const STATION: FrameTemplate[] = ["m15station", "m15stationland", "extendedartstation"];
 // …and 4.40's stone ring, whose window is 72 % of the card's height.
-const OPT_IN: FrameTemplate[] = ["m15station", "m15stationland", ...M20_TOKENS, "tarkirghostfire", "fullart", "extendedartstation", "m15fullartlandzen", "m15textless", "m15textlessland", "nyx"];
+const OPT_IN: FrameTemplate[] = ["m15station", "m15stationland", ...M20_TOKENS, "tarkirghostfire", "tarkirghostfirepw", "tarkirghostfirepwtall", "fullart", "extendedartstation", "m15fullartlandzen", "m15textless", "m15textlessland", "nyx"];
 /** Every tile that draws the sample — exactly these 19 of the 52 templates,
  *  in FRAME_TEMPLATE_VALUES order. Spelled out, not derived, so a flag that
  *  leaks through a profile spread (or a widened rule) fails here. */
@@ -98,6 +98,10 @@ const SAMPLED: FrameTemplate[] = [
   "m15borderlessroom",
   "bloomanime",
   "tarkirghostfire",
+  // The Tarkir ghostfire walker (TODO 4.5b b3): the base's clear masters and
+  // window, so its tiles opt in as the base does.
+  "tarkirghostfirepw",
+  "tarkirghostfirepwtall",
   "fullart",
   "extendedartstation",
   "m15fullartland",
@@ -272,7 +276,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   sample drawn).
     // + the extended-art planeswalker (TODO 4.5b b2: not art-first — its
     //   black border rows round the art, as extendedart's — no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(148);
+    // + the Tarkir ghostfire walker's two (TODO 4.5b b3: the base's clear
+    //   masters, opted in by name as the base is — the sample drawn).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(150);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 
@@ -313,6 +319,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     const expected: Record<string, [number, number]> = {
       // Inside its painted ring since TODO 4.11 (layout v68).
       tarkirghostfire: [(1344 / 1500) * 100, (1806 / 2100) * 100],
+      // …and its walker bodies (TODO 4.5b b3), on the base's slot.
+      tarkirghostfirepw: [(1344 / 1500) * 100, (1806 / 2100) * 100],
+      tarkirghostfirepwtall: [(1344 / 1500) * 100, (1806 / 2100) * 100],
       // Layout v35 (4.17b): nyx's and fullart's art run under the whole text
       // box (fullart's out past its ring's rim too).
       // …and since TODO 4.11 (layout v63) fullart's is Card Conjurer's art

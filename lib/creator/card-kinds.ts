@@ -795,6 +795,11 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   mh2sketchaftermath: ["aftermath"],
   mh2sketchsaga: ["saga"],
   mh2sketchpw: ["planeswalker"],
+  // The Tarkir ghostfire walker bodies (TODO 4.5b b3) are new — no stored
+  // card sits on them — and the planeswalker kind's alone: the ghostfire
+  // treatment's walker (TREATMENT_KIND_BODIES), its two heights row twins.
+  tarkirghostfirepw: ["planeswalker"],
+  tarkirghostfirepwtall: ["planeswalker"],
   // The split frame's fuse dress (TODO 4.7's fuse) is new — no stored card
   // sits on it — and the Split kind's alone, as the split frame it
   // re-dresses.
@@ -2906,7 +2911,15 @@ export type KindChangePatch = {
 };
 
 export type KindChangePlan =
-  | { action: "apply"; patch: KindChangePatch }
+  | {
+      action: "apply";
+      patch: KindChangePatch;
+      /** True where the plan keeps a TREATMENT across the change
+       *  (treatmentFrameForKindChange): the creator takes it only where that
+       *  frame is published in the card's colour, else plans again with
+       *  `keepTreatment: false` — never a silent stand-in. */
+      treatment?: true;
+    }
   | {
       action: "confirm";
       reason: "era-lacks-kind";
@@ -2915,10 +2928,63 @@ export type KindChangePlan =
       patch: KindChangePatch;
     };
 
+/** A treatment's body of its own for a kind its base frame can't dress
+ *  (TODO 4.5b): base → kind → body. A showcase that prints walkers gets its
+ *  walker as a NEW template (never the anatomy added to the base, the
+ *  kind gate's rule 1), and the creator's kind change keeps the treatment
+ *  across the two (treatmentFrameForKindChange). A body with row twins is
+ *  named by its REGULAR height (the rows pick the tall one). */
+export const TREATMENT_KIND_BODIES: Readonly<Partial<Record<FrameTemplate, Partial<Record<CardKind, FrameTemplate>>>>> = {
+  // The Tarkir ghostfire walker (TODO 4.5b b3): TDM #399 / #401.
+  tarkirghostfire: { planeswalker: "tarkirghostfirepw" },
+};
+
+/** The kinds a treatment's body goes back to its BASE for: the kinds a
+ *  spell showcase prints (TDM's ghostfire run: creatures and enchantments,
+ *  and the base dresses the other spells as M15 does). A land, a token or
+ *  any other kind made from the body is planned as from the base itself
+ *  (the era rule: confirm the M15 frame) — never the full treatment on a
+ *  kind no print wears it on. */
+const TREATMENT_BASE_RETURN_KINDS: ReadonlySet<CardKind> = new Set<CardKind>([
+  "creature",
+  "instant",
+  "sorcery",
+  "artifact",
+  "enchantment",
+]);
+
+/**
+ * The frame a kind change keeps a TREATMENT on (TODO 4.5b): from the
+ * treatment's base onto its body for the new kind (a ghostfire creature
+ * made a planeswalker → the ghostfire walker), and from a body (either
+ * height) back onto the base, or onto another of its bodies, when that
+ * dresses the new kind (the ghostfire walker made a creature → the
+ * ghostfire) for a spell kind (TREATMENT_BASE_RETURN_KINDS). Null otherwise
+ * — a change between two kinds the base itself dresses, into a land, a
+ * token or any kind the treatment has nothing for, is planned as before
+ * (planKindChange).
+ */
+export function treatmentFrameForKindChange(template: FrameTemplate, next: CardKind): FrameTemplate | null {
+  const regular = walkerTallStandIn(template) ?? template;
+  for (const [base, bodies] of Object.entries(TREATMENT_KIND_BODIES) as [FrameTemplate, Partial<Record<CardKind, FrameTemplate>>][]) {
+    const bodyList = Object.values(bodies);
+    if (template === base) return bodies[next] ?? null;
+    if (!bodyList.includes(regular)) continue;
+    const body = bodies[next];
+    if (body) return body === regular ? template : body;
+    return TREATMENT_BASE_RETURN_KINDS.has(next) && !templateRefusesKind(base, next) ? base : null;
+  }
+  return null;
+}
+
 /** Plan the state transition for an explicit kind change. Stays in the
  *  current frame's era when it has an equivalent frame for the new kind
  *  (m15 creature → m15pw); otherwise returns a CONFIRM plan that falls
  *  forward to the M15 era only if the user accepts — never silently.
+ *  A treatment with a body of its own for the new kind keeps the card on
+ *  it (treatmentFrameForKindChange, TODO 4.5b: the ghostfire ↔ its walker),
+ *  marked `treatment` — the creator takes it only where it is published in
+ *  the card's colour and else asks again with `keepTreatment: false`.
  *  Everything not in the patch is untouched by design: title, text, art,
  *  cost, and colors always survive a kind change. */
 export function planKindChange(
@@ -2927,6 +2993,7 @@ export function planKindChange(
     cardType: CardType | "" | null | undefined;
     template: FrameTemplate | string | null | undefined;
   },
+  opts: { keepTreatment?: boolean } = {},
 ): KindChangePlan {
   const def = KIND_DEFS[next];
   const backFace = def.inlineSecondFace ? { has_back_face: true as const } : {};
@@ -2945,6 +3012,11 @@ export function planKindChange(
         ...backFace,
       },
     };
+  }
+
+  const treatment = opts.keepTreatment === false ? null : treatmentFrameForKindChange(normalizeFrameTemplate(current.template), next);
+  if (treatment) {
+    return { action: "apply", patch: { card_type: def.cardType, template: treatment, ...backFace }, treatment: true };
   }
 
   const era = eraForTemplate(normalizeFrameTemplate(current.template));
