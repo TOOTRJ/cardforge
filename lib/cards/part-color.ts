@@ -171,3 +171,40 @@ export function partColourVerdict(
   const ok = verified(first) && (!backColors || backColors.length === 0 || verified(backColors));
   return { drawn: true, ok, frameColors: ok ? first : whole };
 }
+
+/** What an import patch says about its parts' colours
+ *  (lib/scryfall/import-mapper.ts ScryfallImportPatch, finalized). */
+export type ImportedPartColourFacts = {
+  color_identity?: readonly ColorIdentity[] | null;
+  printed_first_part_color?: readonly ColorIdentity[] | null;
+  printed_part_color?: false;
+  back_face?: { color_identity?: readonly ColorIdentity[] | null } | null;
+};
+
+/**
+ * The parts' colour keys an imported card would be SHORT of on `template`
+ * if it were OFFERED that frame (TODO 4.27's Room follow-up (b)) — the ONE
+ * rule the import's frame chooser (frameFitsImport: its options, "Keep my
+ * current frame", the creator's re-check of a pick) and the toast's "Use …"
+ * offer (printingTreatmentOffer) read. A pick lands with the look the
+ * import's LANDING decided (`printed_part_color`, importedAnatomy): where
+ * that look is on, a frame that draws each part in its own colour keeps
+ * both only where both colours are verified there (partColourVerdict) —
+ * else the save's gate holds the second part to its colour
+ * (partColorGateError) after the pick, so the frame is not offered. Empty —
+ * nothing short — where the frame draws no part in its own colour, where
+ * the look is off (the card is judged in its whole colour, as before), or
+ * where both colours are verified; else the missing keys in part order
+ * (partColourKeysMissing), never empty.
+ */
+export function importPartColoursShortOn(
+  template: FrameTemplate | string | null | undefined,
+  patch: ImportedPartColourFacts,
+  verifiedKeys: ReadonlySet<string>,
+): string[] {
+  if (!drawsPartColor(template) || patch.printed_part_color === false) return [];
+  const back = patch.back_face?.color_identity;
+  if (partColourVerdict(template, patch.color_identity, patch.printed_first_part_color, back, verifiedKeys).ok) return [];
+  const missing = partColourKeysMissing(template, patch.color_identity, patch.printed_first_part_color, back, verifiedKeys);
+  return missing.length > 0 ? missing : [pickFrameColorKey([...(back ?? [])])];
+}

@@ -18,6 +18,7 @@ import { levelerFillNote } from "@/lib/ai/leveler-design";
 import { prototypeFillNote } from "@/lib/ai/prototype-design";
 import { classCaseFillNote } from "@/lib/ai/class-case-design";
 import { fuseFillNote } from "@/lib/ai/fuse-design";
+import { ROOM_DOOR_FILL_NOTE } from "@/lib/ai/room-design";
 import type { FillSecondPart, LockedSecondPart } from "@/lib/ai/layout-design";
 import { stripTextMarkup } from "@/lib/cards/text-markup";
 
@@ -172,6 +173,12 @@ export type CardFillLocked = {
    *  so the bar never empties and the receipt is the text the creator
    *  receives. */
   fuse_text?: string;
+  /** True when the rules text is being generated for a Room's LEFT door with
+   *  its kind kept (Room PR 2c) — never set otherwise. The designer is told
+   *  it is a door (ROOM_DOOR_FILL_NOTE) and the SERVER takes the unlock
+   *  reminder out of the text it wrote (withoutRoomReminder: the frame prints
+   *  it once), so the receipt is the text the creator receives. */
+  room_door?: true;
   /** A two-part card's SECOND part as the maker keeps it (the AI dialog,
    *  PR 2): sent only while the open card is already of the kind asked for,
    *  with the fields the fill is NOT writing. Absent on every other fill. */
@@ -352,6 +359,8 @@ export function fillPromptNote(
   // A card on the fuse dress (TODO 4.7's fuse): the half's shape — its Fuse
   // line kept by the server.
   if (has("rules_text") && locked.fuse_text !== undefined) lines.push(fuseFillNote(locked.fuse_text));
+  // A Room's left door (Room PR 2c): a door's text, never the reminder.
+  if (has("rules_text") && locked.room_door) lines.push(ROOM_DOOR_FILL_NOTE);
   if (generate.length > 0) {
     lines.push(
       `Design only: ${generate.join(", ")} — make them fit the kept parts naturally.`,

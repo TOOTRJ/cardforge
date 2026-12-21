@@ -64,8 +64,17 @@ export function MarkupTwinField({
   placeholder,
   className,
   locked = false,
+  onTyped,
   ...group
-}: FieldProps & { paths: Paths; kind: "name" | "subtypes"; locked?: boolean }) {
+}: FieldProps & {
+  paths: Paths;
+  kind: "name" | "subtypes";
+  locked?: boolean;
+  /** Told when the maker TYPES in the field (never a blur's typography):
+   *  the front Subtypes field's words are then the maker's (Room PR 2c,
+   *  components/creator/borrowed-words.tsx). */
+  onTyped?: () => void;
+}) {
   const { control, getValues, setValue, getFieldState } = useFormContext<FormValues>();
   const { field } = useController({ control, name: paths.text as FieldPath<FormValues> });
   const twin = useWatch({ control, name: paths.twin as FieldPath<FormValues> }) as string | undefined;
@@ -96,7 +105,10 @@ export function MarkupTwinField({
           name={field.name}
           value={shown}
           readOnly={locked}
-          onChange={(event) => write(event.target.value)}
+          onChange={(event) => {
+            onTyped?.();
+            write(event.target.value);
+          }}
           onKeyDown={onKeyDown}
           onBlur={() => {
             // The styled text as print sets it, with its words (see the

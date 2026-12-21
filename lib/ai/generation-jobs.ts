@@ -1755,8 +1755,11 @@ async function createLayoutFillJob(
         // card where that is verified — layoutFitOf.)
         second_part_cost_kept: secondPartCostKept(layout, input.want, input.locked.back_face),
         color_kept: !wants("color_identity"),
-        // (Read on the fuse dress alone: a half the maker kept is theirs.)
-        ...(fuse ? { rules_kept: !wants("rules_text"), second_part_rules_kept: secondPartRulesKept(input.want, input.locked.back_face) } : {}),
+        // (Read on the fuse dress and a Room alone: a half or a door the
+        // maker kept is theirs — Room PR 2c.)
+        ...(fuse || layout === "room"
+          ? { rules_kept: !wants("rules_text"), second_part_rules_kept: secondPartRulesKept(input.want, input.locked.back_face) }
+          : {}),
       },
       verifiedKeys,
       skinTried,

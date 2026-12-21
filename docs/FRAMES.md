@@ -5907,8 +5907,8 @@ Room — and a Prepare creature and a split / aftermath card drawn in each
 half's colour — as the import does; `printing-grid-layout-kinds.test.ts`).
 The AI deck remix lands where the import does — a Room finalized first, so
 on the frame each door has its own abilities — and names the doors as two
-rooms of one building (`SECOND_HALF_RELATIONSHIP.room`); the AI does not
-design Rooms.
+rooms of one building (`SECOND_HALF_RELATIONSHIP.room`); since Room PR 2c
+the AI also designs Rooms in the creator's AI dialog (below).
 
 **Owner decisions (2026-12-02)**, the PR's seven questions, all as
 recommended: (1) the band's reminder is the frame's own fixed words; (2) a
@@ -6039,10 +6039,62 @@ never in git or a bucket):
   72–1270 on every key (a possible correction of `room`, out of scope; the
   borderless strip is pure black there).
 
-**Left for later** (TODO 4.27's Room PR 2c): the AI designing Rooms; "Room"
-pre-filled in a new Room's subtypes (the borrowed-words memory holds
-supertype words only — it needs a subtype twin); the stamp's and the
-collector line's landscape pieces for split and battle.
+**Room PR 2c** (TODO 4.27, 2026-12-20): the AI designs Rooms, and a new
+Room says Room. No renderer, profile, master, migration or bump.
+
+- **The kind.** `room` is in `AI_LAYOUT_KINDS` (the creator's AI dialog —
+  the card job and its fills; deck AI stays paused), designed on ONE
+  frame, `room` (`LAYOUT_TEMPLATE`). The borderless Room is a PICK: never
+  a default, a random pool, a stand-in or a taught skin (`AI_LAYOUT_SKINS`
+  leaves it out, so the dialog never offers it) — but a fill KEEPS a card
+  already on it where the filled card fits there (`layoutSkinOf` /
+  `layoutFrameFitOf`, the request's `layout_skin`), else the Room frame,
+  as the extended-art Prepare dress.
+- **The shape the designer is told** (`layoutShapeRules("room")`, print:
+  DSK #227 / #230 / #235): ONE enchantment, "Enchantment — Room" once for
+  both doors, each door its own name, mana cost and rules text, no P/T —
+  and never the unlock reminder: the frame's band prints it once. The
+  right door is asked for as its name, cost and rules text ALONE
+  (`roomDoorDesignSchema`, `secondPartSchemaFor`); its type is the left
+  door's, given by normalize as the creator's save derives it
+  (`sharedTypeLineOf`), so the plan judges the card the save writes. Every
+  other kind's schema and prompt are main's.
+- **The reminder** (`lib/ai/room-design.ts`): normalize drops a door's
+  line that IS it (the import's rule, `roomDoorText`); the lint names it
+  in either door in any other shape (in brackets, a near miss, written
+  out) — with the missing "Room" subtype, stats or a Creature word, and a
+  left door with no cost — and the judge is asked
+  (`ROOM_JUDGE_RULE`, the door shown as the model wrote it); the autofix
+  restores the shape (enchantment, "Room", no stats, the door the left
+  door's type) and takes out what is the reminder beyond doubt
+  (`withoutRoomReminder`), never an effect's words.
+- **The plan's fit** (`layoutFitOf`) is every gate the save runs, before
+  any credit: the kind gate (an enchantment on `room`), the colours (M2:
+  the whole card's covers both doors; each door in its own colour — 4.26's
+  part colour, the seam's first door — where both are verified, else the
+  look off and the whole card's colour) and the reminder in a door the AI
+  WROTE (a kept door's text is the maker's: the save takes it). ONE
+  picture, one credit: the right door has no window.
+- **The fill** pours the right door into `back_face.*` as the import lands
+  it (`card_type` enchantment, the left door's supertype and subtypes, its
+  own title / cost / rules); a second run on a Room pins the kept door
+  fields. A fill of the left door's rules text alone is marked a door's
+  (`room_door`: the designer told so, the reminder taken out on the
+  server, so the receipt is the text the creator gets); a fill of one
+  field writes only that field.
+- **"Room" in a new Room's subtypes** (owner decision 5): the Room kind's
+  pick writes "Room" after the card's other subtypes, remembered by the
+  borrowed-words memory's SUBTYPE twin (`kindSubtypeWord`, `seedSubtype` /
+  `leaveSubtypes` in `components/creator/borrowed-words.tsx`): it comes
+  out when the card leaves the kind, only if the pick wrote it (a "Room"
+  there before the pick is the maker's); a hand edit of the Subtypes field
+  (or a dash in the Types field) makes the words the maker's; another card
+  — an import (an imported Room's own "Room" is never taken out), an AI
+  fill, an idea, Start over — forgets; an edit or a remix never writes or
+  removes it.
+
+**Left for later**: the stamp's and the collector line's landscape pieces
+for split and battle (4.9d).
 
 ### The leveler frame (4.5e)
 
@@ -7481,7 +7533,19 @@ a Prepare page's colour, a pair's gold key) and the landing is then verified
 in the first part's colour; short of it the card lands with the look OFF
 (`printed_part_color: false`, an own remix's `part_color_off`) in its whole
 colour — main's landing. The AI dialog's layout fill judges its plan the
-same way (`layoutFitOf`, before any credit is reserved). The creator's "Second part's colour" row offers a
+same way (`layoutFitOf`, before any credit is reserved). The import's frame
+CHOOSER keeps the same rule for every frame it offers (TODO 4.27's Room
+follow-up (b)): a frame that draws each part in its own colour — the
+landing's siblings, the fuse dress, the MH2 sketch aftermath, the borderless
+Room, the Prepare dress — is offered only where the look the import lands
+with keeps BOTH parts' colours there (`importPartColoursShortOn`, read by
+`frameFitsImport` — the options, "Keep my current frame", the creator's
+re-check of a pick — and the toast's `printingTreatmentOffer`); it once
+judged them in the first part's colour alone, and a pick of a dress ticked
+in that colour only could not keep the second (the save's
+`partColorGateError`). "Keep my current frame" on such a frame names the
+colour it waits for ("…isn't published for room cards in blue"). A card
+landing with the look off is judged in its whole colour, as before. The creator's "Second part's colour" row offers a
 colour only where the frame is verified in it (aria-disabled with its
 reason), the cost never fills an unverified one, a colour the cost filled
 never crosses onto a double-faced body (nor a back's onto the part tab, L3),
