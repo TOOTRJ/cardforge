@@ -222,7 +222,7 @@ describe("FCA's triangle (TODO 4.36a)", () => {
     expect(slot.rect.topPct).toBeCloseTo((box.y / 2100) * 100, 9);
     expect(slot.rect.widthPct).toBeCloseTo((box.width / 1500) * 100, 9);
     expect(slot.rect.heightPct).toBeCloseTo((box.height / 2100) * 100, 9);
-    expect(slot.stamp).toMatchObject({ shape: "triangle", oval: M15UB_HOLO_STAMP_BOX, ownShapeOnly: true, namedOnly: true });
+    expect(slot.anatomy === "holoStamp" ? slot.stamp : null).toMatchObject({ shape: "triangle", oval: M15UB_HOLO_STAMP_BOX, ownShapeOnly: true, namedOnly: true });
     const p = getFrameProfile(T);
     for (const colorKey of KEYS) {
       const stamp = resolveHoloStamp(p, { stamp: "triangle" }, facts("mythic", colorKey) as never);

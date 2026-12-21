@@ -2013,13 +2013,15 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     blockedBy: "5.7",
   },
   // The source-material frame's gaps (TODO 4.36 part A): what its prints
-  // set that the frame doesn't draw yet. A flavour-named printing (MAR,
-  // FCA, TLE) prints the card's own name in italics under the flavour name,
+  // set that the frame didn't draw. A flavour-named printing (MAR, FCA,
+  // TLE, PZA) prints the card's own name in italics under the flavour name,
   // on the art in the same stroke — no plate (not 6.3a's borderless plate);
   // an FCA printing stamps Final Fantasy's Universes Beyond TRIANGLE in a
-  // trapezoid notch (the frame's notch is the oval's); the two PMEI media
-  // inserts set the type line and text from the bottom up (the boosters'
-  // hang from a fixed type line).
+  // trapezoid notch; the two PMEI media inserts set the type line and text
+  // from the bottom up (the boosters' hang from a fixed type line). The
+  // first two are DRAWN since 4.36b / 4.36a (gapDrawnBy: the frame's on-art
+  // nickname line, its `namedOnly` triangle slot), so they no longer hold a
+  // match back once the frame is verified; the insert's still does.
   "source-material-name": {
     match: { flavorName: true },
     reason: "this printing sets the card's own name in italics under its flavour name, which PipGlyph's source-material frame doesn't print yet",
@@ -2883,8 +2885,9 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // the import still LANDS where the borderless frame's would (1.18: the
   // art_crop is the bordered window, 626 × 457, or FCA's 625 × 682), and the
   // creator offers the frame (printingTreatmentOffer). Its gaps name what
-  // the frame doesn't draw yet: the flavour-named printings' italic name
-  // line, FCA's triangle stamp, the media inserts' bottom-up text.
+  // the frame didn't draw: the flavour-named printings' italic name line
+  // and FCA's triangle stamp (both drawn since 4.36b / 4.36a — exact once
+  // verified), the media inserts' bottom-up text (still nearest).
   ...withGaps(
     {
       key: "borderless/sourcematerial",
