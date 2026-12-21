@@ -9,11 +9,14 @@ import {
   SOURCE_MATERIAL_BAR_TOP_PX,
   SOURCE_MATERIAL_KEYS,
   SOURCE_MATERIAL_NOTCH_BOX,
+  SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX,
   W,
   buildSourceMaterialMaster,
   buildSourceMaterialNotch,
+  buildSourceMaterialTriangleNotch,
   domeTopAt,
 } from "../../../scripts/lib/source-material.mjs";
+import { sourceMaterialTriangleHalfWidthAt, SOURCE_MATERIAL_TRIANGLE_TOP_PX } from "@/lib/cards/holo-stamp";
 import { cardCornerRadiusPx } from "@/lib/cards/card-corner";
 import manifestJson from "@/lib/frames/frame-manifest.json";
 import sourcesJson from "@/lib/cards/frame-sources.json";
@@ -77,29 +80,58 @@ describe("the recipe", () => {
     // The dome's top: 46 px above the bar at the centre.
     expect(SOURCE_MATERIAL_BAR_TOP_PX - domeTopAt(750)).toBeCloseTo(46.1, 1);
   });
+
+  it("the triangle notch (TODO 4.36a) raises the bar into the trapezoid: black inside it, clear outside, symmetric about x 750", () => {
+    const notch = buildSourceMaterialTriangleNotch();
+    const box = SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX;
+    expect(notch.length).toBe(box.width * box.height * 4);
+    const alpha = (x: number, y: number) => notch[((y - box.y) * box.width + (x - box.x)) * 4 + 3];
+    for (const y of [1905, 1915, 1930, 1945]) {
+      const hw = sourceMaterialTriangleHalfWidthAt(y + 0.5);
+      expect(alpha(Math.floor(750 - hw) + 2, y), `left inside ${y}`).toBe(255);
+      expect(alpha(Math.floor(750 - hw) - 2, y), `left outside ${y}`).toBe(0);
+      expect(alpha(Math.ceil(750 + hw) - 3, y), `right inside ${y}`).toBe(255);
+      expect(alpha(Math.ceil(750 + hw) + 1, y), `right outside ${y}`).toBe(0);
+    }
+    // Mirror about x 750 (the columns 749 and 750 straddle it).
+    for (let j = 0; j < box.height; j++) for (let i = 0; i < box.width; i++) expect(alpha(box.x + i, box.y + j)).toBe(alpha(box.x + box.width - 1 - i, box.y + j));
+    // Clear above its top, the bar's black from its first row; every pixel black or clear in colour.
+    expect(alpha(750, Math.floor(SOURCE_MATERIAL_TRIANGLE_TOP_PX) - 1)).toBe(0);
+    for (let i = 0; i < box.width; i++) expect(alpha(box.x + i, SOURCE_MATERIAL_BAR_TOP_PX)).toBe(255);
+    for (let o = 0; o < notch.length; o += 4) if (notch[o + 3]) expect([notch[o], notch[o + 1], notch[o + 2]]).toEqual([...SOURCE_MATERIAL_BAR_RGB]);
+  });
 });
 
 describe("its provenance and the manifest", () => {
   it("records the drawing as PipGlyph's own, from no source file", () => {
-    for (const folder of ["sourcematerial", "sourcematerialholostamp"]) {
+    for (const folder of ["sourcematerial", "sourcematerialholostamp", "sourcematerialtriangleholostamp"]) {
       expect(SOURCES[folder]?.source, folder).toBe("pipglyph");
       expect(SOURCES[folder]?.converter, folder).toBe("scripts/build-source-material-frames.mjs");
       expect(SOURCES[folder]?.sourceFiles, folder).toEqual([]);
     }
   });
 
-  it("lists every key's master and WebP, and the one notch piece", () => {
+  it("lists every key's master and WebP, and the one notch piece — and the one triangle piece (TODO 4.36a)", () => {
     for (const key of SOURCE_MATERIAL_KEYS) {
       for (const ext of ["png", "webp"]) expect(MANIFEST[`sourcematerial/${key}.${ext}`], `${key}.${ext}`).toMatchObject({ width: W, height: H });
     }
     expect(MANIFEST["sourcematerialholostamp/c.png"]).toMatchObject({ width: SOURCE_MATERIAL_NOTCH_BOX.width, height: SOURCE_MATERIAL_NOTCH_BOX.height });
     expect(Object.keys(MANIFEST).filter((k) => k.startsWith("sourcematerialholostamp/"))).toEqual(["sourcematerialholostamp/c.png", "sourcematerialholostamp/c.webp"]);
+    expect(MANIFEST["sourcematerialtriangleholostamp/c.png"]).toMatchObject({
+      width: SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX.width,
+      height: SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX.height,
+    });
+    expect(Object.keys(MANIFEST).filter((k) => k.startsWith("sourcematerialtriangleholostamp/"))).toEqual([
+      "sourcematerialtriangleholostamp/c.png",
+      "sourcematerialtriangleholostamp/c.webp",
+    ]);
   });
 });
 
 const masters = SOURCE_MATERIAL_KEYS.map((k) => [k, published(`sourcematerial/${k}.png`)] as const);
 const notchFile = published("sourcematerialholostamp/c.png");
-describe.skipIf(masters.some(([, b]) => !b) || !notchFile)("the published objects", () => {
+const triangleFile = published("sourcematerialtriangleholostamp/c.png");
+describe.skipIf(masters.some(([, b]) => !b) || !notchFile || !triangleFile)("the published objects", () => {
   it("every key's master is the recipe's drawing, pixel for pixel", async () => {
     const want = buildSourceMaterialMaster();
     for (const [key, bytes] of masters) expect((await rgba(bytes!)).equals(want), key).toBe(true);
@@ -107,5 +139,9 @@ describe.skipIf(masters.some(([, b]) => !b) || !notchFile)("the published object
 
   it("the notch is the recipe's dome, pixel for pixel", async () => {
     expect((await rgba(notchFile!)).equals(buildSourceMaterialNotch())).toBe(true);
+  });
+
+  it("the triangle notch is the recipe's trapezoid, pixel for pixel", async () => {
+    expect((await rgba(triangleFile!)).equals(buildSourceMaterialTriangleNotch())).toBe(true);
   });
 });

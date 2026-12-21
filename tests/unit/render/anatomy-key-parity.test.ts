@@ -233,8 +233,11 @@ describe("bake path = preview path", () => {
                       ? // …and the borderless textless frame's (4.37): ONE piece, its black bar's dome.
                         "m15borderlesstextlessholostamp"
                     : template === "sourcematerial"
-                      ? // …and the source-material frame's (4.36): ONE piece, its black bar's dome.
-                        "sourcematerialholostamp"
+                      ? // …and the source-material frame's (4.36): ONE piece, its black bar's dome —
+                        // and FCA's triangle notch (4.36a), its second slot's ONE piece.
+                        slot.stamp.shape === "triangle"
+                        ? "sourcematerialtriangleholostamp"
+                        : "sourcematerialholostamp"
                       : template === "m15borderlessstation"
                         ? "m15borderlessstationholostamp"
                         : template === "lotrscroll"
@@ -492,7 +495,9 @@ describe("bake path = preview path", () => {
     // dress's (Room PR 2b): the same one key.
     // …and the extended-art walker's (TODO 4.5b b2): its own pieces under the
     // walker's 7 keys, no pair.
-    expect(notches).toBe(7 + 1 + 7 + 6 + 10 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10) + (8 + 10) + (9 + 10) + 1);
+    // …and the source-material frame's second slot, FCA's triangle (TODO
+    // 4.36a): its ONE piece.
+    expect(notches).toBe(7 + 1 + 7 + 6 + 10 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10) + (8 + 10) + (9 + 10) + 1 + 1);
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",
