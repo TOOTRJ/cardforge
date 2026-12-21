@@ -6162,6 +6162,14 @@ function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): bool
     // back body.
     case "nickname":
       return getFrameProfile(template).nickname !== undefined;
+    // The source-material frame's flavour-name line (TODO 4.36b): the frame
+    // whose nickname slot is the on-art line (no plate).
+    case "source-material-name":
+      return getFrameProfile(template).nickname?.onArt !== undefined;
+    // …and FCA's triangle in its own notch (TODO 4.36a): a frame with a
+    // TRIANGLE stamp slot beside its oval.
+    case "source-material-triangle":
+      return (getFrameProfile(template).overlays ?? []).some((slot) => slot.anatomy === "holoStamp" && slot.stamp.shape === "triangle" && slot.stamp.namedOnly === true);
     default:
       return false;
   }
