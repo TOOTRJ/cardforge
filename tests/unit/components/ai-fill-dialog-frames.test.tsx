@@ -79,7 +79,7 @@ const generate = async () => {
 };
 
 describe("AI fill dialog — kinds", () => {
-  it("lists the kinds the AI can make — the saga, the leveler (TODO 4.5e), the prototype (TODO 4.7) and two-part layouts (PR 2; the Omen, TODO 4.27) and the double-faced kinds (PR 3) too — never a battle, a walker face or an emblem", () => {
+  it("lists the kinds the AI can make — the saga, the leveler (TODO 4.5e), the prototype (TODO 4.7) and two-part layouts (PR 2; the Omen, TODO 4.27; the Room, Room PR 2c) and the double-faced kinds (PR 3) too — never a battle, a walker face or an emblem", () => {
     open();
     const kinds = within(group("Card kind")).getAllByRole("radio").map((chip) => chip.textContent);
     expect(kinds).toEqual([
@@ -104,6 +104,8 @@ describe("AI fill dialog — kinds", () => {
       "PrototypeNo frame published yet",
       "SplitNo frame published yet",
       "AftermathNo frame published yet",
+      // The Room (Room PR 2c): dark until its frame is ticked.
+      "RoomNo frame published yet",
       "FlipNo frame published yet",
       // The double-faced kinds (PR 3): each where its front AND its default
       // back are published — a token pair wherever a token frame is.
@@ -124,6 +126,16 @@ describe("AI fill dialog — kinds", () => {
     openFrames();
     const frames = within(screen.getByRole("radiogroup", { name: "Frames for a saga" })).getAllByRole("radio");
     expect(frames.map((frame) => frame.textContent?.replace(/\s+/g, " ").trim())).toEqual(["Surprise meAny frame published for it", expect.stringMatching(/^Saga/)]);
+  });
+
+  // Room PR 2c: the Room is designed on the bordered Room frame alone — its
+  // borderless dress is a pick in the creator, never one the AI is asked for.
+  it("a Room lights where the Room frame is published, and offers it alone — never the borderless Room", () => {
+    open({ verified: [...VERIFIED, ...ALL_COLOURS.flatMap((colour) => [frameComboKey("room", colour), frameComboKey("m15borderlessroom", colour)])] });
+    pickKind("Room");
+    openFrames();
+    const frames = within(screen.getByRole("radiogroup", { name: /^Frames for an? room$/i })).getAllByRole("radio");
+    expect(frames.map((frame) => frame.textContent?.replace(/\s+/g, " ").trim())).toEqual(["Surprise meAny frame published for it", expect.stringMatching(/^Room/)]);
   });
 
   it("a kind with no published frame is an off chip that says why — seen and in its name", () => {

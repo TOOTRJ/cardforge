@@ -5000,6 +5000,11 @@ export function CardCreatorForm({
       ...(has("rules_text") && !has("card_type") && isFuseFrame(values.frame_style?.template)
         ? { fuse_text: values.rules_text }
         : {}),
+      // …and a Room keeping its kind (Room PR 2c): a fill of the rules text
+      // is its LEFT door's, which never holds the unlock reminder — the
+      // server takes it out (lib/ai/room-design.ts). Absent on every other
+      // card.
+      ...(has("rules_text") && !has("card_type") && kindNow === "room" ? { room_door: true as const } : {}),
       flavor_text: has("flavor_text") ? undefined : str(values.flavor_text),
       power: has("stats") || !statVis.pt ? undefined : str(values.power),
       toughness: has("stats") || !statVis.pt ? undefined : str(values.toughness),

@@ -96,8 +96,8 @@ describe("what the model writes for the right door", () => {
     expect(secondPartSchemaFor("split")).toBe(secondPartDesignSchema);
     expect(secondPartSchemaFor("flip")).toBe(secondPartDesignSchema);
     const door = secondPartSchemaFor("room");
-    expect(door.safeParse({ title: "Portrait Gallery", cost: "{3}{U}", rules_text: "Draw two cards." }).success).toBe(true);
-    expect(door.safeParse({ title: "Portrait Gallery", cost: "{3}{U}", rules_text: "Draw two cards.", card_type: "enchantment" }).success).toBe(false);
+    expect(door.safeParse({ title: "Hall of Portraits", cost: "{3}{U}", rules_text: "Draw two cards." }).success).toBe(true);
+    expect(door.safeParse({ title: "Hall of Portraits", cost: "{3}{U}", rules_text: "Draw two cards.", card_type: "enchantment" }).success).toBe(false);
   });
 
   it("the design call asks for the door's shape (and a split's for its half's)", () => {
@@ -110,11 +110,11 @@ describe("what the model writes for the right door", () => {
   it("normalize gives the door the left door's type (as the save derives it) and drops the reminder's own line from each door", () => {
     const card = room({
       rules_text: `${ROOM.rules_text}\n${ROOM_REMINDER_TEXT}`,
-      second_part: { title: "Portrait Gallery", cost: "{3}{U}", rules_text: `When you unlock this door, draw two cards.\n${ROOM_REMINDER_TEXT}` } as never,
+      second_part: { title: "Hall of Portraits", cost: "{3}{U}", rules_text: `When you unlock this door, draw two cards.\n${ROOM_REMINDER_TEXT}` } as never,
     });
     expect(card.rules_text).toBe(ROOM.rules_text);
     expect(card.second_part).toEqual({
-      title: "Portrait Gallery",
+      title: "Hall of Portraits",
       cost: "{3}{U}",
       rules_text: "When you unlock this door, draw two cards.",
       card_type: "enchantment",
@@ -136,7 +136,7 @@ describe("the designer and the judge are told print's shape — for a Room only"
     expect(judgeCalls()[0]!.system).toContain(ROOM_JUDGE_RULE);
     expect(judgeCalls()[0]!.system).not.toContain("a card with `second_part` keeps it complete");
     // The door as the model wrote it: no type the left door gave it.
-    expect(judgeCalls()[0]!.prompt).toContain('"second_part":{"title":"Portrait Gallery","cost":"{3}{U}","rules_text":"When you unlock this door, draw two cards."}');
+    expect(judgeCalls()[0]!.prompt).toContain('"second_part":{"title":"Hall of Portraits","cost":"{3}{U}","rules_text":"When you unlock this door, draw two cards."}');
     expect(roomDesignForJudge({ second_part: null })).toEqual({ second_part: null });
   });
 
@@ -261,7 +261,7 @@ describe("the fill into the creator's own paths", () => {
       card_type: "enchantment",
       supertype: null,
       subtypes: ["Room"],
-      title: "Portrait Gallery",
+      title: "Hall of Portraits",
       cost: "{3}{U}",
       rules_text: "When you unlock this door, draw two cards.",
     });
@@ -272,7 +272,7 @@ describe("the fill into the creator's own paths", () => {
       card_type: "enchantment",
       supertype: null,
       subtypes: ["Room"],
-      title: "Portrait Gallery",
+      title: "Hall of Portraits",
     });
   });
 });
@@ -282,7 +282,7 @@ describe("the per-field fill of a Room's left door (the creator's room_door mark
     s.answers = [[{ ...structuredClone(ROOM), rules_text: answer }]];
     return designCardFill({
       want: ["rules_text"],
-      locked: { title: "Dusty Parlor", card_type: "enchantment", subtypes: ["Room"], cost: "{1}{W}", color_identity: ["white"], ...(roomDoor ? { room_door: true as const } : {}) },
+      locked: { title: "Mildewed Study", card_type: "enchantment", subtypes: ["Room"], cost: "{1}{W}", color_identity: ["white"], ...(roomDoor ? { room_door: true as const } : {}) },
       steer: {},
     });
   };

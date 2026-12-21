@@ -228,7 +228,7 @@ export const PROTOTYPE = designedCard({
  *  left door's, roomDoorDesignSchema); the whole card's colour covers both
  *  doors (M2). */
 export const ROOM = designedCard({
-  title: "Dusty Parlor",
+  title: "Mildewed Study",
   cost: "{1}{W}",
   card_type: "enchantment",
   subtypes: ["Room"],
@@ -238,7 +238,7 @@ export const ROOM = designedCard({
   power: null,
   toughness: null,
   second_part: {
-    title: "Portrait Gallery",
+    title: "Hall of Portraits",
     cost: "{3}{U}",
     rules_text: "When you unlock this door, draw two cards.",
   },

@@ -248,7 +248,7 @@ const HANDED: Record<AiLayoutKind, Record<string, unknown>> = {
       card_type: "enchantment",
       supertype: null,
       subtypes: ["Room"],
-      title: "Portrait Gallery",
+      title: "Hall of Portraits",
       cost: "{3}{U}",
       rules_text: "When you unlock this door, draw two cards.",
       color_identity: ["blue"],
@@ -559,7 +559,7 @@ describe("a Room, planned", () => {
     expect(out.ok).toBe(true);
     const back = plan().fields.back_face as Record<string, unknown>;
     expect(back).not.toHaveProperty("rules_text");
-    expect(back).toMatchObject({ card_type: "enchantment", subtypes: ["Room"], title: "Portrait Gallery", cost: "{3}{U}" });
+    expect(back).toMatchObject({ card_type: "enchantment", subtypes: ["Room"], title: "Hall of Portraits", cost: "{3}{U}" });
   });
 });
 
