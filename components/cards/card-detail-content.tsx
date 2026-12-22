@@ -810,7 +810,7 @@ function CardProvenance({
         <a
           href={`/go/scryfall/${sourceScryfallId}`}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="nofollow noopener noreferrer"
           className="inline-flex w-fit items-center gap-1.5 text-sm text-muted underline-offset-2 transition-colors hover:text-foreground hover:underline"
         >
           <Sparkles className="h-4 w-4 text-accent" aria-hidden />

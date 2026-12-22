@@ -28,9 +28,19 @@ import {
   TYPE_HUB_MIN_CARDS,
 } from "@/lib/cards/hubs";
 import { isStoredRenderUrl, toRenderCdnUrl } from "@/lib/cards/render-cdn";
+import { selectAllRows } from "@/lib/supabase/select-all-rows";
+import { cardSitemapNumber, cardSitemapRange, SITEMAP_PROFILES_ID } from "@/lib/seo/sitemap-files";
+import { listSitemapIds } from "@/lib/seo/sitemap-file-list";
 
 // ---------------------------------------------------------------------------
 // Sitemap
+//
+// SEVERAL FILES under one index (lib/seo/sitemap-files.ts): /sitemap.xml is
+// the index (app/sitemap.xml/route.ts) and this module answers each file at
+// /sitemaps/sitemap/<id>.xml — `pages`, `profiles`, and `cards-1`,
+// `cards-2`… with CARDS_PER_SITEMAP public cards each. Until 2026-12 it was ONE file whose
+// card read stopped at the API's 1,000 rows: of 10,000+ public cards only
+// the 1,000 edited last were ever listed.
 //
 // Layers, in priority order:
 //
@@ -48,6 +58,10 @@ import { isStoredRenderUrl, toRenderCdnUrl } from "@/lib/cards/render-cdn";
 //      challenges. A public page that the app itself marks noindex (thin
 //      profile, empty deck, unlisted anything) never appears here.
 //
+// A read of cards is a COMPLETE read: paged through selectAllRows, ordered by
+// a unique key (created_at, then id). Never `.limit(n)` alone on a list that
+// can pass 1,000 rows — the API answers the first 1,000 and says nothing.
+//
 // Deliberately NO query-string URLs (e.g. /gallery?color=…&rarity=…):
 // Next's sitemap serializer does not XML-escape, so a raw "&" produces an
 // invalid document Google Search Console rejects — and the gallery filters
@@ -56,16 +70,18 @@ import { isStoredRenderUrl, toRenderCdnUrl } from "@/lib/cards/render-cdn";
 // and usernames are validation-constrained to XML-safe characters.
 //
 // Fail-soft: if Supabase isn't configured or the queries error, we still
-// return the static layer. We don't want a transient DB hiccup to drop the
-// entire sitemap.
+// return the static layer (and a card or profile file what was read before
+// the failure, logged). We don't want a transient DB hiccup to fail a build
+// or drop the entire sitemap.
 // ---------------------------------------------------------------------------
 
 // All reads are viewer-independent public rows, so they use the cookie-free
 // public client — cookies would force the route dynamic, regenerating the
-// whole sitemap on every crawler hit. ISR instead: rebuilt at most hourly.
+// whole sitemap on every crawler hit. ISR instead: the profiles and cards
+// files are rebuilt at most hourly, the pages file as often as the guides'
+// list it reads (5 minutes).
 export const revalidate = 3600;
 
-const MAX_DYNAMIC_CARDS = 5000;
 const MAX_DYNAMIC_DECKS = 500;
 const MAX_CHALLENGES = 100;
 const OWNER_LOOKUP_CHUNK = 200;
@@ -82,8 +98,24 @@ function staticEntry(
   return { url: `${baseUrl}${path}`, changeFrequency, priority };
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+/** The files this module answers for, one `/sitemaps/sitemap/<id>.xml` each (the
+ *  build prerenders them; a file the card count adds later is rendered on
+ *  its first request). */
+export async function generateSitemaps(): Promise<Array<{ id: string }>> {
+  return (await listSitemapIds()).map((id) => ({ id }));
+}
+
+export default async function sitemap(props: { id: Promise<string> }): Promise<MetadataRoute.Sitemap> {
+  const id = await props.id;
   const baseUrl = getSiteBaseUrl();
+  const cardFile = cardSitemapNumber(id);
+  if (cardFile !== null) return fetchCardEntries(baseUrl, cardFile);
+  if (id === SITEMAP_PROFILES_ID) return fetchProfileEntries(baseUrl);
+  return pageEntries(baseUrl);
+}
+
+/** The `pages` file: every static page, the hubs, challenges and decks. */
+async function pageEntries(baseUrl: string): Promise<MetadataRoute.Sitemap> {
   // The MDX guides and the released composer articles (fail-soft: a database
   // hiccup leaves the files).
   const articles = await listPublishedArticles();
@@ -152,8 +184,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     staticEntry(baseUrl, "/signup", "yearly", 0.2),
   ];
 
-  const [{ cards, profiles }, challengePages, deckPages, hubPages, communityPages] = await Promise.all([
-    fetchCardAndProfileEntries(baseUrl),
+  const [challengePages, deckPages, hubPages, communityPages] = await Promise.all([
     fetchChallengeEntries(baseUrl),
     fetchPublicDeckEntries(baseUrl),
     fetchHubEntries(baseUrl),
@@ -166,8 +197,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...hubPages,
     ...challengePages,
     ...deckPages,
-    ...profiles,
-    ...cards,
   ];
 }
 
@@ -175,54 +204,76 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 // DB reads — gathered in batch queries so we don't fan out per row.
 // ---------------------------------------------------------------------------
 
-/** Public cards + the profiles that own at least one of them. One card scan
- *  feeds both layers: a profile's freshness is its newest public card. */
-async function fetchCardAndProfileEntries(
-  baseUrl: string,
-): Promise<{ cards: MetadataRoute.Sitemap; profiles: MetadataRoute.Sitemap }> {
-  const empty = { cards: [], profiles: [] };
-  if (!isSupabaseConfigured()) return empty;
+type PublicClient = ReturnType<typeof createPublicClient>;
+
+/** The handles of these owners. Chunked: one `.in()` over thousands of ids
+ *  is a URL-length gamble on PostgREST, and its error used to be thrown away
+ *  — every card URL then silently vanished from the sitemap. A failed chunk
+ *  is logged and only its owners are skipped. */
+async function usernamesOf(supabase: PublicClient, ownerIds: string[]): Promise<Map<string, string>> {
+  const usernameById = new Map<string, string>();
+  for (let i = 0; i < ownerIds.length; i += OWNER_LOOKUP_CHUNK) {
+    const chunk = ownerIds.slice(i, i + OWNER_LOOKUP_CHUNK);
+    const { data: owners, error } = await supabase
+      .from("profiles")
+      .select("id, username")
+      .in("id", chunk);
+    if (error) {
+      console.error(`[sitemap] owner lookup failed for ${chunk.length} ids: ${error.message}`);
+      continue;
+    }
+    for (const owner of owners ?? []) {
+      if (owner.username) usernameById.set(owner.id, owner.username);
+    }
+  }
+  return usernameById;
+}
+
+type CardRow = {
+  id: string;
+  slug: string;
+  owner_id: string;
+  updated_at: string;
+  rendered_image_url: string | null;
+};
+
+/** One `cards-N` file: the public cards in its rows of the oldest-first
+ *  list, every one of them (the API answers 1,000 rows a read, so the file
+ *  is read in pages). */
+async function fetchCardEntries(baseUrl: string, fileNumber: number): Promise<MetadataRoute.Sitemap> {
+  if (!isSupabaseConfigured()) return [];
 
   try {
     const supabase = createPublicClient();
-    const { data: rows } = await supabase
-      .from("cards")
-      .select("id, slug, owner_id, updated_at, visibility, rendered_image_url")
-      .eq("visibility", "public")
-      .order("updated_at", { ascending: false })
-      .limit(MAX_DYNAMIC_CARDS);
-
-    if (!rows || rows.length === 0) return empty;
-
-    // Chunked owner lookup: one `.in()` over up to 5,000 ids is a URL-length
-    // gamble on PostgREST, and its error used to be thrown away — every card
-    // URL then silently vanished from the sitemap. A failed chunk is logged
-    // and only its cards are skipped.
-    const ownerIds = Array.from(new Set(rows.map((c) => c.owner_id)));
-    const usernameById = new Map<string, string>();
-    for (let i = 0; i < ownerIds.length; i += OWNER_LOOKUP_CHUNK) {
-      const chunk = ownerIds.slice(i, i + OWNER_LOOKUP_CHUNK);
-      const { data: owners, error } = await supabase
-        .from("profiles")
-        .select("id, username")
-        .in("id", chunk);
-      if (error) {
-        console.error(`[sitemap] owner lookup failed for ${chunk.length} ids: ${error.message}`);
-        continue;
-      }
-      for (const owner of owners ?? []) {
-        if (owner.username) usernameById.set(owner.id, owner.username);
-      }
+    const file = cardSitemapRange(fileNumber);
+    const { data: rows, error } = await selectAllRows<CardRow>((from, to) => {
+      // Past the file's last row: an empty page ends the read.
+      if (file.from + from > file.to) return Promise.resolve({ data: [], error: null });
+      return supabase
+        .from("cards")
+        .select("id, slug, owner_id, updated_at, rendered_image_url")
+        .eq("visibility", "public")
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(file.from + from, Math.min(file.from + to, file.to));
+    });
+    if (error) {
+      console.error(`[sitemap] cards file ${fileNumber} stopped after ${rows.length} rows: ${error.message}`);
     }
+    if (rows.length === 0) return [];
+
+    const usernameById = await usernamesOf(supabase, Array.from(new Set(rows.map((c) => c.owner_id))));
 
     const cards: MetadataRoute.Sitemap = [];
-    const newestByOwner = new Map<string, Date>(); // rows arrive newest-first
+    // A card that moved between two page reads is listed once.
+    const seen = new Set<string>();
     for (const card of rows) {
+      if (seen.has(card.id)) continue;
+      seen.add(card.id);
       const username = usernameById.get(card.owner_id);
       // Cards owned by profiles without a username aren't reachable via the
       // canonical /card/[username]/[slug] URL, so they're omitted entirely.
       if (!username) continue;
-      const updated = new Date(card.updated_at);
       // The card's picture as an image entry (TODO CP2b): its stored bake
       // through this site's /render-cdn path — the URL the page itself draws
       // and Google Images can index — only while the row names the card's
@@ -232,28 +283,68 @@ async function fetchCardAndProfileEntries(
         : null;
       cards.push({
         url: `${baseUrl}/card/${username}/${card.slug}`,
-        lastModified: updated,
+        lastModified: new Date(card.updated_at),
         changeFrequency: "weekly",
         priority: 0.7,
         ...(bake ? { images: [`${baseUrl}${bake}`] } : {}),
       });
-      if (!newestByOwner.has(username)) newestByOwner.set(username, updated);
+    }
+    return cards;
+  } catch (error) {
+    console.error(`[sitemap] cards file ${fileNumber} failed: ${error instanceof Error ? error.message : String(error)}`);
+    return [];
+  }
+}
+
+/** The `profiles` file: every profile that owns a public card, dated by its
+ *  newest one. Profiles earn a sitemap slot by publishing: a handle-only
+ *  profile is noindex on its own page
+ *  (app/(marketing)/profile/[username]/page.tsx), so listing it would only
+ *  advertise a page we ask crawlers to skip. One scan of the public cards'
+ *  owners, complete (two short columns a row). */
+async function fetchProfileEntries(baseUrl: string): Promise<MetadataRoute.Sitemap> {
+  if (!isSupabaseConfigured()) return [];
+
+  try {
+    const supabase = createPublicClient();
+    const { data: rows, error } = await selectAllRows<{ owner_id: string; updated_at: string }>((from, to) =>
+      supabase
+        .from("cards")
+        .select("owner_id, updated_at")
+        .eq("visibility", "public")
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to),
+    );
+    if (error) {
+      console.error(`[sitemap] profiles file stopped after ${rows.length} cards: ${error.message}`);
     }
 
-    // Profiles earn a sitemap slot by publishing: a handle-only profile is
-    // noindex on its own page (app/(marketing)/profile/[username]/page.tsx),
-    // so listing it would only advertise a page we ask crawlers to skip.
-    const profiles: MetadataRoute.Sitemap = [...newestByOwner].map(
-      ([username, updated]) => ({
+    // The newest public card of each owner, whatever order the rows came in.
+    const newestByOwner = new Map<string, number>();
+    for (const row of rows) {
+      const updated = Date.parse(row.updated_at);
+      const newest = newestByOwner.get(row.owner_id);
+      if (newest === undefined || updated > newest) newestByOwner.set(row.owner_id, updated);
+    }
+    if (newestByOwner.size === 0) return [];
+
+    const usernameById = await usernamesOf(supabase, [...newestByOwner.keys()]);
+    const profiles: MetadataRoute.Sitemap = [];
+    for (const [ownerId, updated] of newestByOwner) {
+      const username = usernameById.get(ownerId);
+      if (!username) continue;
+      profiles.push({
         url: `${baseUrl}/profile/${username}`,
-        lastModified: updated,
+        lastModified: new Date(updated),
         changeFrequency: "weekly",
         priority: 0.5,
-      }),
-    );
-    return { cards, profiles };
-  } catch {
-    return empty;
+      });
+    }
+    return profiles;
+  } catch (error) {
+    console.error(`[sitemap] profiles file failed: ${error instanceof Error ? error.message : String(error)}`);
+    return [];
   }
 }
 

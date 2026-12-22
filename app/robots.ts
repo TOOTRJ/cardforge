@@ -28,6 +28,14 @@ export default function robots(): MetadataRoute.Robots {
         // Auth-required routes and internal APIs only. NOT /create: signed-out
         // visitors get the ISR guest creator there (proxy.ts rewrite), which
         // is a self-canonical landing page listed in the sitemap.
+        //
+        // /go/scryfall/ is the one exception: not a page but a redirect off
+        // the site ("view on Scryfall") that asks Scryfall's API where to go
+        // on EVERY hit. Crawlers followed it about 4,200 times a day
+        // (2026-12: Googlebot alone 4,271 in eight days), each a function
+        // call here and an API call there, for an address that is never
+        // ours to index. NOT all of /go/: /go/card/<id> redirects to one of
+        // our own card pages and stays crawlable.
         disallow: [
           "/api/",
           "/auth/",
@@ -41,6 +49,7 @@ export default function robots(): MetadataRoute.Robots {
           "/admin",
           "/card/*/edit",
           "/deck/*/edit",
+          "/go/scryfall/",
         ],
       },
     ],

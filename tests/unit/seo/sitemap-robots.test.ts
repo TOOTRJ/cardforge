@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
 // ---------------------------------------------------------------------------
-// The crawler-facing files. The static layer of the sitemap must be a clean,
-// query-free list of real indexable pages with honest dates, and robots.txt
-// must never block a page that decides its own indexability with a noindex
-// meta (a crawler can only read that tag if it may fetch the page).
+// The crawler-facing files. The static layer of the sitemap (its `pages`
+// file) must be a clean, query-free list of real indexable pages with honest
+// dates, and robots.txt must never block a page that decides its own
+// indexability with a noindex meta (a crawler can only read that tag if it
+// may fetch the page). The card and profile files, and the index over them
+// all: sitemap-files.test.ts.
 // ---------------------------------------------------------------------------
 
 const flags = vi.hoisted(() => ({ billing: true }));
@@ -28,7 +30,7 @@ vi.mock("@/lib/creators/queries", () => ({ listPublicCreators: async () => commu
 vi.mock("@/lib/frames/requested-frames-queries", () => ({ getRequestedFrames: async () => community.frames }));
 vi.mock("@/lib/frames/frame-gallery-queries", () => ({ getFrameGalleryFrames: async () => community.gallery }));
 
-import sitemap from "@/app/sitemap";
+import sitemapFile, { generateSitemaps } from "@/app/sitemaps/sitemap";
 import robots from "@/app/robots";
 import { listArticles, listCategoryShelves } from "@/lib/content/articles";
 import { CATEGORY_MIN_ARTICLES } from "@/lib/content/article-categories";
@@ -36,6 +38,8 @@ import { HELP_SECTION_SLUGS } from "@/lib/content/help";
 
 const BASE = "https://www.pipglyph.com";
 const pathOf = (url: string) => url.slice(BASE.length) || "/";
+/** The `pages` file — every static page and hub. */
+const sitemap = () => sitemapFile({ id: Promise.resolve("pages") });
 
 describe("sitemap (static layer)", () => {
   it("emits only query-free absolute URLs on the site host", async () => {
@@ -156,6 +160,12 @@ describe("sitemap (static layer)", () => {
     expect((await sitemap()).some((e) => pathOf(e.url) === "/pricing")).toBe(false);
     flags.billing = true;
   });
+
+  it("with no database the pages file stands alone and the other files are empty, never an error", async () => {
+    expect(await generateSitemaps()).toEqual([{ id: "pages" }]);
+    expect(await sitemapFile({ id: Promise.resolve("profiles") })).toEqual([]);
+    expect(await sitemapFile({ id: Promise.resolve("cards-1") })).toEqual([]);
+  });
 });
 
 describe("robots", () => {
@@ -177,5 +187,17 @@ describe("robots", () => {
     }
     for (const path of disallow) expect(path, path).not.toMatch(/\/sets?\b/);
     expect(allow).toEqual(expect.arrayContaining(["/", "/api/oembed", "/api/cards/*/og"]));
+  });
+
+  it("keeps crawlers off the Scryfall hop and nothing else under /go/", () => {
+    // A redirect off the site that calls Scryfall's API on every hit — not a
+    // page, so no noindex is hidden by the rule.
+    expect(disallow).toContain("/go/scryfall/");
+    // /go/card/<id> redirects to one of our own card pages: crawlable.
+    for (const path of disallow) {
+      expect(path, path).not.toBe("/go");
+      expect(path, path).not.toBe("/go/");
+      expect(path, path).not.toMatch(/^\/go\/card/);
+    }
   });
 });

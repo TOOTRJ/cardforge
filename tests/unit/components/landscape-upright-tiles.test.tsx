@@ -651,7 +651,7 @@ describe("every caller that draws a card's picture is accounted for (source scan
     "components/cards/baked-card-flip.tsx": { kind: "component" },
     "components/cards/card-tile.tsx": { kind: "component" },
     // Reads a picture's address, draws nothing.
-    "app/sitemap.ts": { kind: "data", why: "the image sitemap lists the stored picture's URL" },
+    "app/sitemaps/sitemap.ts": { kind: "data", why: "the image sitemap lists the stored picture's URL" },
     // Exceptions.
     "app/(app)/admin/moderation/page.tsx": { kind: "exception", why: "the moderation queue reviews a card as it is drawn" },
     "app/(app)/admin/featured/page.tsx": { kind: "exception", why: "the admin hero pool's 40 px suggestion rows (hero-pool-manager.tsx)" },
