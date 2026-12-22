@@ -12804,9 +12804,13 @@ a new card's default.
   lower-rarity oval exists). `resolveHoloStamp` reads the slot whose piece
   the resolved notch is; `stampForTemplate` keeps a value any slot draws;
   the creator's chips on a two-shape frame are Auto · Oval · Triangle ·
-  Never (`holoStampShapesOf`, `TWO_SHAPE_STAMP_HELP`). An ADDITION: a stored
-  "triangle" drew nothing on the frame before (no stored card is on it with
-  one on dev, 2026-12-21).
+  Never (`holoStampShapesOf`, `TWO_SHAPE_STAMP_HELP`), and the switch turned
+  back on gives the card the triangle it wore when it was turned off (the
+  switch or Never; else the oval's "on", as on every other frame). An
+  ADDITION: before it every writer turned a "triangle" on this frame into
+  "none" (`stampForTemplate` — the oval slot was `ownShapeOnly` — through
+  `normalizeAnatomy`, `applyFrameAnatomyPatch` and the creator's chips), so
+  no stored card should hold one (none on dev, 2026-12-21).
 - **The real-name line (TODO 4.36b, built 2026-12-21; owner decision 2 on
   #855)** (`NicknameSlot.onArt`, `NICKNAME_SOURCE_MATERIAL_SLOT`): the 98
   flavour-named prints (FCA 64, TLE 15, MAR 14, PZA 5) set the flavour name
@@ -12829,8 +12833,11 @@ a new card's default.
   read `frameDrawsNickname` (true here). An ADDITION, but one a STORED card
   shows: a card already on the frame with a nickname printed the nickname
   in the band and nothing under it, and now draws the line (0 such cards on
-  dev, 2026-12-21; production is the owner's count — re-bake those few or
-  not, the PR's question).
+  dev, 2026-12-21). With no bump, no re-bake path picks such a card up
+  (`rebake-marked` reads a null `layout_version`, the cron a stale or null
+  stamp): production's count is the owner's, and where it is above 0 the
+  owner nulls those cards' stamp (0129's "null stamp, no bump") and the
+  cron re-bakes them — the PR's question.
 - **Kinds** (`TREATMENT_KINDS`): creature, instant, sorcery, enchantment,
   artifact and land (TLE #56–61, FCA #64 and PZA #20 are nonbasic lands; a
   land prints no cost anyway). Never a walker, saga, battle, token or
@@ -12892,14 +12899,16 @@ a new card's default.
   (the trapezoid and the triangle on a rare) and
   `sourcematerial/r/creature-long@nickname-hd` (the name line), the bake test's
   "FCA's triangle and the name line, baked" block, and
-  `tests/unit/components/nickname-preview.test.tsx` (the preview's line) —
-  both cases measure the long box's known differences below, and the
-  nickname case one of its own: at 750 px a NICKNAME in the name band is a
-  plain-text band (no markup segments, on every frame), set by Satori's own
-  glyph advances, ~0.3 px a glyph from the browser's at the case's shrunk
-  size, which the outline doubles into the name band's worst tile
-  (`source-material-750-nickname-title-tile`; the fix is the nickname band's
-  segments in both renderers — every nickname frame, a bump). The outline doubles the contrast of two places the renderers
+  `tests/unit/components/nickname-preview.test.tsx` (the preview's line),
+  `tests/unit/components/collector-panel.test.tsx` (the four-chip row and
+  the switch that gives the triangle back) — both cases measure the long box's known differences below, and the
+  nickname case one of its own: at 750 px ANY name the fit shrinks on this
+  outlined band is set by Satori's own glyph advances, ~0.3 px a glyph from
+  the browser's, which the outline doubles into the name band's worst tile
+  (`source-material-750-shrunk-title-tile`). The nickname case shows it
+  because its name is the long one; it is not the nickname's — the same
+  drift is seen with a plain title of the same words, on main too (a plain
+  title is a plain-text band as well). The outline doubles the contrast of two places the renderers
   set a text differently on every frame — the 750 px bake's own line pitch
   on a long box, and the HD type line's 3 px rise (`hd-text-rise`) — the
   `source-material-…` entries of `KNOWN_DIFFERENCES`
