@@ -704,6 +704,16 @@ const PICKS: readonly Pick[] = [
     why: "source material at the floor: ~1,200 characters clip at 42 px — the bake's stroke cut at the box by its clip path, round, never boxed per word (renderPng's unmaskStrokedText); the preview's outline clipped with its ink",
     row: () => ({ rules_text: FLOOR_RULES }),
   },
+  // TODO 4.36a / 4.36b (additions): FCA's triangle in its own notch, and the
+  // flavour-named prints' own name line on the art.
+  {
+    from: "sourcematerial/w/creature-long@stamp-triangle-hd",
+    why: "source material, FCA's triangle (TODO 4.36a): the bar raised into the round-cornered trapezoid (its own piece, sourcematerialtriangleholostamp) with the Universes Beyond triangle in it on a rare — the second stamp slot, drawn only when the card says triangle",
+  },
+  {
+    from: "sourcematerial/r/creature-long@nickname-hd",
+    why: "source material, the flavour-named prints' name line (TODO 4.36b): the nickname in the name band, the card's own name LEFT under it in MPlantin italic, white in the on-art stroke — no plate (the bake's stroke copies against the preview's outline layer)",
+  },
   {
     from: "sourcematerial/u/instant-short@stamp",
     as: "@symbols",

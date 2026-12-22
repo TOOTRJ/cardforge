@@ -6,14 +6,17 @@ import {
   CollectorSwitches,
   FOIL_FINISH_STAR_NOTE,
   NO_COLLECTOR_SLOT_NOTE,
+  TRIANGLE_STAMP_HELP,
   TURNED_COLLECTOR_HELP,
   TURNED_STAMP_HELP,
+  TWO_SHAPE_STAMP_HELP,
   collectorStyleExamples,
   holoStampAnswer,
 } from "@/components/creator/panels/collector-panel";
 import { ANATOMY_HINTS, COLLECTOR_ONLY_HINT } from "@/components/creator/panels/anatomy-panel";
 import { NEW_CARD_ANATOMY } from "@/lib/cards/anatomy";
 import type { FormValues } from "@/lib/creator/form-types";
+import { chipOff } from "@/tests/unit/helpers/chip";
 import type { FrameStyle } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -277,6 +280,100 @@ describe("the holofoil stamp (TODO 4.9c)", () => {
     expect(holoStampAnswer("oval", { cardType: "creature", rarity: "common" })).toBe("Common → stamp");
     expect(holoStampAnswer("none", { cardType: "creature", rarity: "rare" })).toBe("Rare → no stamp");
     expect(holoStampAnswer("auto", { cardType: "creature", rarity: null })).toBe("No rarity → no stamp");
+  });
+});
+
+describe("the source-material frame's two stamp shapes (TODO 4.36a)", () => {
+  const stampRow = () => screen.getByRole("radiogroup", { name: "Holofoil stamp" });
+  const chipNames = () => [...stampRow().querySelectorAll("[role='radio']")].map((chip) => chip.textContent);
+  // ChipGroup's single-select row (CLAUDE.md): one tab stop, no chip off.
+  const tabStops = () => [...stampRow().querySelectorAll("[role='radio']")].filter((chip) => chip.getAttribute("tabindex") !== "-1");
+
+  it("offers four chips in one radiogroup — Auto: rares & mythics / Oval / Triangle / Never — with the two-shape help", () => {
+    render(<Harness frameStyle={{ template: "sourcematerial", ...NEW_CARD_ANATOMY }} rarity="rare" />);
+    expect(chipNames()).toEqual(["Auto: rares & mythics", "Oval", "Triangle", "Never"]);
+    expect(tabStops()).toHaveLength(1);
+    expect([...stampRow().querySelectorAll("[role='radio']")].some((chip) => chipOff(chip))).toBe(false);
+    expect(document.getElementById("anatomy-stamp-help")?.textContent).toBe(TWO_SHAPE_STAMP_HELP);
+    fireEvent.click(screen.getByRole("radio", { name: "Oval" }));
+    expect(styleOf().stamp).toBe("oval");
+    fireEvent.click(screen.getByRole("radio", { name: "Triangle" }));
+    expect(styleOf().stamp).toBe("triangle");
+    expect(screen.getByRole("radio", { name: "Triangle" }).getAttribute("aria-checked")).toBe("true");
+    expect(stampSwitch()?.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByTestId("stamp-answer").textContent).toBe("Rare → silver triangle");
+  });
+
+  it("Triangle, then the switch off and on again, gives the triangle back — and so does Never, then the switch", () => {
+    render(<Harness frameStyle={{ template: "sourcematerial", ...NEW_CARD_ANATOMY }} rarity="rare" />);
+    fireEvent.click(screen.getByRole("radio", { name: "Triangle" }));
+    fireEvent.click(stampSwitch()!);
+    expect(styleOf().stamp).toBe("none");
+    expect(stampSwitch()?.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(stampSwitch()!);
+    expect(styleOf().stamp).toBe("triangle");
+    expect(stampSwitch()?.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(screen.getByRole("radio", { name: "Never" }));
+    expect(styleOf().stamp).toBe("none");
+    fireEvent.click(stampSwitch()!);
+    expect(styleOf().stamp).toBe("triangle");
+  });
+
+  it("an opened card on the triangle (an FCA import) keeps it through off and on", () => {
+    const style: FrameStyle = { template: "sourcematerial", ...NEW_CARD_ANATOMY, stamp: "triangle" };
+    render(<Harness frameStyle={style} stored={style} rarity="uncommon" />);
+    expect(stampSwitch()?.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(stampSwitch()!);
+    expect(styleOf().stamp).toBe("none");
+    fireEvent.click(stampSwitch()!);
+    expect(styleOf().stamp).toBe("triangle");
+  });
+
+  it("with no triangle to restore the switch is as before: a rare's Auto, a common's oval; picking Oval forgets the triangle", () => {
+    render(<Harness frameStyle={{ template: "sourcematerial", ...NEW_CARD_ANATOMY, stamp: "none" }} rarity="rare" />);
+    fireEvent.click(stampSwitch()!);
+    expect(styleOf().stamp).toBe("auto");
+    fireEvent.click(screen.getByRole("radio", { name: "Triangle" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Oval" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Never" }));
+    fireEvent.click(stampSwitch()!);
+    expect(styleOf().stamp).toBe("auto");
+    cleanup();
+    render(<Harness frameStyle={{ template: "sourcematerial", ...NEW_CARD_ANATOMY, stamp: "none" }} rarity="common" />);
+    fireEvent.click(stampSwitch()!);
+    expect(styleOf().stamp).toBe("oval");
+  });
+
+  it("an uncommon on the triangle answers the matte grey triangle; Auto answers no stamp (the oval's rule)", () => {
+    render(<Harness frameStyle={{ template: "sourcematerial", ...NEW_CARD_ANATOMY }} rarity="uncommon" />);
+    expect(stampSwitch()?.getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByTestId("stamp-answer").textContent).toBe("Uncommon → no stamp");
+    fireEvent.click(screen.getByRole("radio", { name: "Triangle" }));
+    expect(styleOf().stamp).toBe("triangle");
+    expect(stampSwitch()?.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByTestId("stamp-answer").textContent).toBe("Uncommon → matte grey triangle");
+    expect(holoStampAnswer("triangle", { cardType: "creature", rarity: "uncommon" }, "oval", "triangle")).toBe("Uncommon → matte grey triangle");
+  });
+
+  it("the three-chip frames are unchanged: M15's oval and the Universes Beyond triangle keep Auto / Always / Never and their help", () => {
+    render(<Harness frameStyle={{ template: "m15", ...NEW_CARD_ANATOMY }} rarity="rare" />);
+    expect(chipNames()).toEqual(["Auto: rares & mythics", "Always", "Never"]);
+    expect(tabStops()).toHaveLength(1);
+    expect(document.getElementById("anatomy-stamp-help")?.textContent).not.toBe(TWO_SHAPE_STAMP_HELP);
+    // Always, Never, the switch: "auto" as before (no shape is remembered).
+    fireEvent.click(screen.getByRole("radio", { name: "Always" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Never" }));
+    fireEvent.click(stampSwitch()!);
+    expect(styleOf().stamp).toBe("auto");
+    cleanup();
+    render(<Harness frameStyle={{ template: "m15ub", ...NEW_CARD_ANATOMY }} rarity="common" />);
+    expect(chipNames()).toEqual(["Auto: every rarity", "Always", "Never"]);
+    expect(document.getElementById("anatomy-stamp-help")?.textContent).toBe(TRIANGLE_STAMP_HELP);
+    fireEvent.click(screen.getByRole("radio", { name: "Always" }));
+    expect(styleOf().stamp).toBe("triangle");
+    fireEvent.click(stampSwitch()!);
+    fireEvent.click(stampSwitch()!);
+    expect(styleOf().stamp).toBe("auto");
   });
 });
 

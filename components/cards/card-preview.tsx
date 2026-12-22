@@ -1408,7 +1408,7 @@ function CardFace({
   const stationPieces = station?.drawing.pieces ?? NO_STATION_PIECES;
   // The nickname plate (TODO 6.3): a frame piece under both finishes, as
   // the station's — the bake's twin.
-  const nicknamePieces = nicknameDrawn ? [nicknameDrawn.plate] : NO_NICKNAME_PIECES;
+  const nicknamePieces = nicknameDrawn?.plate ? [nicknameDrawn.plate] : NO_NICKNAME_PIECES;
   // …and on a crowned borderless card, the crown's two feet the master's
   // cut takes back (TODO 6.3a): windows onto that crowned master itself —
   // right after the frame and first in both finish masks, the bake's twin.
@@ -1933,7 +1933,9 @@ function CardFace({
       ) : null}
 
       {/* The card's own name on the nickname plate (TODO 6.3): MPlantin
-          italic, white, centred — the bake's NicknameLineBake twin. */}
+          italic, white, centred — the bake's NicknameLineBake twin. On an
+          on-art line (TODO 4.36b) set left with no plate, in the frame's
+          stroke (BandSlot's outline layer). */}
       {nicknameDrawn ? (
         <BandSlot slot={nicknameLineSlot(nicknameDrawn)}>
           <span style={ELLIPSIS} data-nickname-line="">

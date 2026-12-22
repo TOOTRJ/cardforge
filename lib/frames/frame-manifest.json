@@ -44816,6 +44816,20 @@
       "width": 180,
       "height": 56
     },
+    "sourcematerialtriangleholostamp/c.png": {
+      "hash": "deb10b46ee6d",
+      "sha256": "deb10b46ee6d48660af7089cc3086523c94aa08eb46f17110cd8766be53953f9",
+      "bytes": 458,
+      "width": 172,
+      "height": 52
+    },
+    "sourcematerialtriangleholostamp/c.webp": {
+      "hash": "0df74a78826f",
+      "sha256": "0df74a78826fe79ae99fbe9e0c535492ff4e03a5d06a89f51588654476c8c12c",
+      "bytes": 350,
+      "width": 172,
+      "height": 52
+    },
     "split/b.png": {
       "hash": "cf588c412c28",
       "sha256": "cf588c412c2800c2147d2432349006e224ae86ca2bc2d86709a36424bf43b77c",

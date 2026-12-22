@@ -3300,7 +3300,11 @@ describe("v56 — the Universes Beyond triangle as printed (TODO 4.25 follow-up,
     // new template, no stored card, no bump — and so was the saga creature
     // (TODO 4.5d), and the Universes Beyond extended-art frames (TODO 4.25),
     // and the Universes Beyond full-art basic (TODO 4.25 / 4.39).
-    const later = ["lotrscroll", "lotr", "tardis", "sagacreature", "extendedartub", "extendedartubland", "m15fullartlandub", "m15ubvehicle", "extendedartubvehicle"];
+    // The source-material frame's SECOND slot, FCA's triangle (TODO 4.36a),
+    // is an addition beside its oval: drawn only when a card names it
+    // (`namedOnly` — never under "auto"), and no stored card named a
+    // triangle on the frame (it drew nothing there before): no bump.
+    const later = ["lotrscroll", "lotr", "tardis", "sagacreature", "extendedartub", "extendedartubland", "m15fullartlandub", "m15ubvehicle", "extendedartubvehicle", "sourcematerial"];
     expect(
       FRAME_TEMPLATE_VALUES.filter((t) => !later.includes(t) && (getFrameProfile(t).overlays ?? []).some((o) => o.anatomy === "holoStamp" && o.stamp.shape === "triangle")).sort(),
     ).toEqual([...lv.UB_STAMP_TONES_TEMPLATES].sort());

@@ -12772,10 +12772,72 @@ a new card's default.
   the build imports) — one piece for every key, the oval at print's place
   (`SOURCE_MATERIAL_HOLO_STAMP_OVAL`: 687.8–815.0 × 1921.4–1986.0 px, 5 px
   higher than M15's), the rules' keep-out the dome's shape in 4 px columns
-  with 4 px of air. A triangle draws nothing here (`ownShapeOnly`): FCA's
-  notch is a follow-up (owner decision 1, TODO 4.36a). The collector line is M15's in the bar, as
+  with 4 px of air. It is the frame's FIRST stamp slot: "auto" is its rule
+  (a rare or mythic — every MAR / TLE / PZA print is one), and a triangle is
+  the second slot's (below, 4.36a). The collector line is M15's in the bar, as
   print sets it (`COLLECTOR_TEMPLATES`). No crown (no legendary print wears
-  one), no pair masters (no colour in the frame), no nickname plate.
+  one), no pair masters (no colour in the frame), no nickname PLATE (the
+  real-name line is on the art, below, 4.36b).
+- **FCA's triangle (TODO 4.36a, built 2026-12-21; owner decision 1 on #855)**
+  (`SOURCE_MATERIAL_TRIANGLE_HOLO_STAMP`, `sourcematerialtriangleholostamp/c`):
+  Final Fantasy Through the Ages (FCA #1–64) stamps Final Fantasy's Universes
+  Beyond triangle on EVERY rarity — matte grey on its 17 uncommons (FCA #4),
+  the hologram on its rares and mythics — in a notch of its own: the bar
+  raised into a ROUND-CORNERED TRAPEZOID round the triangle. Measured on FCA
+  #1 / #4 / #8 / #14 / #17 / #20 / #43 / #62 (the black's edge at half its
+  contrast, both halves folded about x 750, the eight within 0.5 px): its top
+  flat at y 1901.2, the corners rounding to its widest row, 83.6 px either
+  side at y 1915, then the sides closing at 0.88 px a row (the triangle's
+  own 0.92) — run on four rows past FCA's bar (1947) to ours (1951, owner
+  decision 5). The numbers are `SOURCE_MATERIAL_TRIANGLE_HALF_WIDTH_PX` in
+  `lib/cards/holo-stamp.ts` (the one copy the build imports); the piece is
+  PipGlyph's own drawing (`buildSourceMaterialTriangleNotch`: solid black,
+  no hole, 172 × 52 at 664, 1900). FCA's printed triangle face is the
+  Universes Beyond prints' (`UB_STAMP_FACE`), so the art is m15ub's at
+  m15ub's box (`M15UB_HOLO_STAMP_BOX`) and its black margin falls inside the
+  notch all round; the keep-out is the trapezoid's columns with 4 px of air
+  (`SOURCE_MATERIAL_TRIANGLE_KEEP_OUT_SHAPE`). A SECOND `holoStamp` slot,
+  keyed by its SHAPE as m15ub's is — `namedOnly` (`HoloStampArt`): drawn only
+  when the card's value says "triangle" (an FCA import's `security_stamp`,
+  the Triangle chip), never under "auto", which stays the first slot's oval
+  rule (183 of the 247 prints are ovals, every one a rare or mythic; no
+  lower-rarity oval exists). `resolveHoloStamp` reads the slot whose piece
+  the resolved notch is; `stampForTemplate` keeps a value any slot draws;
+  the creator's chips on a two-shape frame are Auto · Oval · Triangle ·
+  Never (`holoStampShapesOf`, `TWO_SHAPE_STAMP_HELP`), and the switch turned
+  back on gives the card the triangle it wore when it was turned off (the
+  switch or Never; else the oval's "on", as on every other frame). An
+  ADDITION: before it every writer turned a "triangle" on this frame into
+  "none" (`stampForTemplate` — the oval slot was `ownShapeOnly` — through
+  `normalizeAnatomy`, `applyFrameAnatomyPatch` and the creator's chips), so
+  no stored card should hold one (none on dev, 2026-12-21).
+- **The real-name line (TODO 4.36b, built 2026-12-21; owner decision 2 on
+  #855)** (`NicknameSlot.onArt`, `NICKNAME_SOURCE_MATERIAL_SLOT`): the 98
+  flavour-named prints (FCA 64, TLE 15, MAR 14, PZA 5) set the flavour name
+  in the name's place and the card's own name UNDER it, on the art, white
+  italic (MPlantin italic here) in the same round black stroke — no plate. THIS
+  frame's own line (never 6.3's hanging plate or 6.3a's borderless plate):
+  a nickname slot with no plate and no switch, drawn wherever the card has a
+  nickname (`cards.nickname`; the title band prints the nickname, as on
+  every frame that draws one). Measured on 23 of the prints (MAR #24, FCA
+  #17, TLE #56 and 20 more: the ink's width against MPlantin italic's
+  advances and a pixel fit): LEFT on the name's edge (box from x 128; print's
+  ink 125–132), baseline 275 (print 274–277) at 52 px (the widths' median
+  52.3, the fit 52–54 — even at HD), its room the name band's whole width
+  (to x 1382), the floor 40 px with one "…" past it (no print needs a
+  step). Print's italic reads a little heavier than MPlantin's; no face is
+  added. `resolveNickname` gives an on-art drawing a null plate and the
+  line's `align: "start"` and `outline` (`nicknameLineSlot`); the preview's
+  `BandSlot` draws the outline layer, the bake its stroke copies
+  (`bandTextCopies`, as the name's). The creator's note and the card page
+  read `frameDrawsNickname` (true here). An ADDITION, but one a STORED card
+  shows: a card already on the frame with a nickname printed the nickname
+  in the band and nothing under it, and now draws the line (0 such cards on
+  dev, 2026-12-21). With no bump, no re-bake path picks such a card up
+  (`rebake-marked` reads a null `layout_version`, the cron a stale or null
+  stamp): production's count is the owner's, and where it is above 0 the
+  owner nulls those cards' stamp (0129's "null stamp, no bump") and the
+  cron re-bakes them — the PR's question.
 - **Kinds** (`TREATMENT_KINDS`): creature, instant, sorcery, enchantment,
   artifact and land (TLE #56–61, FCA #64 and PZA #20 are nonbasic lands; a
   land prints no cost anyway). Never a walker, saga, battle, token or
@@ -12784,10 +12846,12 @@ a new card's default.
   borderless frame until the frame is verified in the card's colour (main's
   answer), then the frame is named (`onceVerified`) and EXACT
   (`exactOnceVerified`) — but for its gaps, each naming 4.36: a
-  flavour-named printing's italic name line (`source-material-name`, the
-  MAR / FCA / TLE legends and their nicknamed spells), FCA's triangle
-  (`source-material-triangle`), a media insert's bottom-up text
-  (`source-material-insert`). The import LANDS where the borderless frame's
+  flavour-named printing's italic name line (`source-material-name`) and
+  FCA's triangle (`source-material-triangle`) — both DRAWN by the frame
+  since 4.36a / 4.36b (`gapDrawnBy`: a nickname slot `onArt`, a `namedOnly`
+  triangle slot), so FCA (a flavour name and the triangle) and the
+  flavour-named MAR / TLE / PZA printings are exact once verified — and a
+  media insert's bottom-up text (`source-material-insert`, still nearest). The import LANDS where the borderless frame's
   would, by kind — M15, the M15 artifact frame or the M15 land frame
   (1.18: the `art_crop` is the bordered window, 626 × 457, FCA's 625 × 682)
   — through `EDGE_FRAME_LANDINGS` (an edge-to-edge frame named once
@@ -12831,7 +12895,20 @@ a new card's default.
   long legendary type line), `…@print` (a print-length text), `…@centred`,
   `…@floor` (~1,200 characters clipped at 42 px) and
   `sourcematerial/u/instant-short@stamp@symbols` (every symbol, {E} in the
-  light ink). The outline doubles the contrast of two places the renderers
+  light ink); since 4.36a / 4.36b `sourcematerial/w/creature-long@stamp-triangle-hd`
+  (the trapezoid and the triangle on a rare) and
+  `sourcematerial/r/creature-long@nickname-hd` (the name line), the bake test's
+  "FCA's triangle and the name line, baked" block, and
+  `tests/unit/components/nickname-preview.test.tsx` (the preview's line),
+  `tests/unit/components/collector-panel.test.tsx` (the four-chip row and
+  the switch that gives the triangle back) — both cases measure the long box's known differences below, and the
+  nickname case one of its own: at 750 px ANY name the fit shrinks on this
+  outlined band is set by Satori's own glyph advances, ~0.3 px a glyph from
+  the browser's, which the outline doubles into the name band's worst tile
+  (`source-material-750-shrunk-title-tile`). The nickname case shows it
+  because its name is the long one; it is not the nickname's — the same
+  drift is seen with a plain title of the same words, on main too (a plain
+  title is a plain-text band as well). The outline doubles the contrast of two places the renderers
   set a text differently on every frame — the 750 px bake's own line pitch
   on a long box, and the HD type line's 3 px rise (`hd-text-rise`) — the
   `source-material-…` entries of `KNOWN_DIFFERENCES`

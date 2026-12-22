@@ -29,6 +29,8 @@ const KEYS = ["w", "u", "b", "r", "g", "m", "c"] as const;
 const WANTED = [
   ...bucketKeysOf("sourcematerial"),
   ...bucketKeysOf("sourcematerialholostamp"),
+  // FCA's triangle notch (TODO 4.36a).
+  ...bucketKeysOf("sourcematerialtriangleholostamp"),
   // The frame a card lands on today, for the review set's side by side.
   ...KEYS.map((k) => `m15borderless/${k}.png`),
   ...bucketKeysOf("m15borderless/pt"),
@@ -186,7 +188,74 @@ describe.skipIf(!haveMasters || CASES_FILE !== null)("the source-material frame,
     const paths = frameAssetPathsFor(card());
     expect(paths).toContain("/frames/sourcematerialholostamp/c.png");
     expect(paths.some((p) => p.includes("/pt/"))).toBe(false);
+    // FCA's triangle (TODO 4.36a): its own notch, never the dome's.
+    const triangle = frameAssetPathsFor(card({ frameStyle: { stamp: "triangle" } }));
+    expect(triangle).toContain("/frames/sourcematerialtriangleholostamp/c.png");
+    expect(triangle).not.toContain("/frames/sourcematerialholostamp/c.png");
   });
+});
+
+// TODO 4.36a — FCA's triangle in its own notch: the bar raised into the
+// round-cornered trapezoid, the Universes Beyond triangle in it (matte grey
+// on an uncommon, as FCA #4 prints), drawn only on a card that says
+// "triangle"; TODO 4.36b — the flavour-named prints' own name line: the
+// card's name under the nickname, white MPlantin italic in the black stroke,
+// left on the name's edge, no plate.
+describe.skipIf(!haveMasters || !haveBucketMasters(["sourcematerialtriangleholostamp/c.png"]) || CASES_FILE !== null)("FCA's triangle and the name line, baked", () => {
+  it("raises the bar into the trapezoid round the triangle — the dome's corners clear of it — on an uncommon, matte", async () => {
+    const counterspell = card({
+      title: "Counterspell",
+      cost: "{U}{U}",
+      cardType: "instant",
+      supertype: null,
+      subtypes: [],
+      rarity: "uncommon",
+      colorIdentity: ["blue"],
+      rulesText: "Counter target spell.",
+      power: null,
+      toughness: null,
+      frameStyle: { stamp: "triangle" },
+    } as never);
+    const hd = await bake(counterspell, "hd", "u-triangle-uncommon");
+    // The trapezoid's corner, where the dome is no higher than the bar's
+    // edge: black only under the triangle's notch.
+    expect(luma(px(hd, 670, 1915)), "the trapezoid's left shoulder").toBeLessThan(10);
+    expect(luma(px(hd, 830, 1915)), "…its right one").toBeLessThan(10);
+    expect(luma(px(hd, 750, 1903)), "its flat top").toBeLessThan(10);
+    expect(luma(px(hd, 660, 1915)), "the art beside it").toBeGreaterThan(150);
+    expect(luma(px(hd, 750, 1898)), "the art above it").toBeGreaterThan(150);
+    // The triangle's face: the matte grey of an uncommon (holoStampToneOf).
+    const face = px(hd, 750, 1945);
+    expect(luma(face)).toBeGreaterThan(70);
+    expect(luma(face)).toBeLessThan(130);
+    expect(Math.max(...face) - Math.min(...face), "grey, no hue").toBeLessThan(8);
+    // "auto" on the same uncommon: no stamp, the bar's straight edge.
+    const plain = await bake({ ...counterspell, frameStyle: { ...(counterspell.frameStyle as object), stamp: "auto" } } as never, "hd");
+    expect(luma(px(plain, 750, 1930)), "no notch under auto").toBeGreaterThan(150);
+  }, 120_000);
+
+  it("sets the card's own name under the nickname: white italic in the stroke, left on the name's edge, on the art", async () => {
+    const najeela = card({ nickname: "Spider-Gwen, Web-Warrior" } as never);
+    const hd = await bake(najeela, "hd", "r-najeela-nickname");
+    // The line's box: from the name's left edge, under the band.
+    const line = census(hd, 120, 240, 900, 290);
+    expect(line.white, "the line's ink").toBeGreaterThan(400);
+    expect(line.black, "its stroke").toBeGreaterThan(line.white * 0.5);
+    expect(whiteIsRinged(hd, 120, 240, 900, 290), "unringed white").toBe(0);
+    // Left-aligned: the ink starts at the name's edge and stops well short
+    // of the card's right half ("Najeela, the Blade-Blossom" at 52 px).
+    expect(census(hd, 120, 240, 160, 290).white, "ink at the left edge").toBeGreaterThan(20);
+    expect(census(hd, 760, 240, 1400, 290).white + census(hd, 760, 240, 1400, 290).black, "nothing past it").toBe(0);
+    // No plate: the art between the words' lines.
+    expect(census(hd, 900, 240, 1380, 290).art, "the art beside the line").toBeGreaterThan(20_000);
+    // Without a nickname, the same rows are the art.
+    const plain = await bake(card(), "hd");
+    expect(census(plain, 120, 240, 900, 290).white, "no line without a nickname").toBe(0);
+    // …and at the stored bake's size, the stroke kept.
+    const small = await bake(najeela, "default", "r-najeela-nickname-750");
+    expect(census(small, 60, 120, 450, 145).white).toBeGreaterThan(100);
+    expect(whiteIsRinged(small, 60, 120, 450, 145)).toBe(0);
+  }, 120_000);
 });
 
 // The review set (local): SOURCE_MATERIAL_BAKE_CASES=<json> SOURCE_MATERIAL_BAKE_SAVE_DIR=<dir>.

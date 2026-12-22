@@ -110,12 +110,12 @@ describe("what a card draws", () => {
     expect(drawn?.line.text).toBe("Lightning Bolt");
     // The name line is 6.3's (the prints set it where 6.3's prints do).
     expect(drawn?.line.rect).toEqual(NICKNAME_LINE_RECT);
-    expect(drawn?.plate.rect).toEqual(FLOATING_NICKNAME_PLATE_RECT);
-    expect(drawn?.plate.href).toBe(floatingNicknamePlateArt("r", getFrameProfile("m15borderless").nickname!));
+    expect(drawn?.plate!.rect).toEqual(FLOATING_NICKNAME_PLATE_RECT);
+    expect(drawn?.plate!.href).toBe(floatingNicknamePlateArt("r", getFrameProfile("m15borderless").nickname!));
     // …never 6.3's plate art.
-    expect(drawn?.plate.href).not.toBe(nicknamePlateArt("r"));
+    expect(drawn?.plate!.href).not.toBe(nicknamePlateArt("r"));
     // 6.3's bordered plate is untouched by the switch.
-    expect(resolveNickname(getFrameProfile("m15"), "Hadoken", "Lightning Bolt", "r")?.plate.rect).toEqual(NICKNAME_PLATE_RECT);
+    expect(resolveNickname(getFrameProfile("m15"), "Hadoken", "Lightning Bolt", "r")?.plate!.rect).toEqual(NICKNAME_PLATE_RECT);
   });
 });
 
@@ -133,7 +133,7 @@ describe("the walkers' pill and the double-faced fronts' (TODO 6.3c)", () => {
         line: { ...NICKNAME_LINE_BOX, y: 214 },
       });
       const drawn = resolveNickname(getFrameProfile(template), "MEIKO, Explosive Entertainer", "Chandra, Flamecaller", "r", ON)!;
-      expect(drawn.plate.rect).toEqual({ ...FLOATING_NICKNAME_PLATE_RECT, topPct: (190 / 2100) * 100 });
+      expect(drawn.plate!.rect).toEqual({ ...FLOATING_NICKNAME_PLATE_RECT, topPct: (190 / 2100) * 100 });
       expect(drawn.line.rect).toEqual({ ...NICKNAME_LINE_RECT, topPct: (214 / 2100) * 100 });
       expect(drawn.crownFeet).toEqual([]);
     }
@@ -141,7 +141,7 @@ describe("the walkers' pill and the double-faced fronts' (TODO 6.3c)", () => {
       const slot = getFrameProfile(template).nickname!;
       expect(floatingNicknamePillOf(slot), template).toBe(FLOATING_NICKNAME_PILL);
       const drawn = resolveNickname(getFrameProfile(template), "NOT A WOLF", "Tovolar, Dire Overlord", "r", ON)!;
-      expect(drawn.plate.rect, template).toBe(FLOATING_NICKNAME_PLATE_RECT);
+      expect(drawn.plate!.rect, template).toBe(FLOATING_NICKNAME_PLATE_RECT);
       expect(drawn.line.rect, template).toBe(NICKNAME_LINE_RECT);
     }
   });
@@ -172,7 +172,7 @@ describe("the walkers' pill and the double-faced fronts' (TODO 6.3c)", () => {
     for (const template of [...WALKERS, ...DFC_FRONTS]) {
       const layout = getFrameProfile(template);
       const drawn = resolveNickname(layout, "Nickname", "Name", "r", ON)!;
-      const bottom = drawn.plate.rect.topPct + drawn.plate.rect.heightPct;
+      const bottom = drawn.plate!.rect.topPct + drawn.plate!.rect.heightPct;
       expect(bottom, template).toBeLessThan(layout.rules.rect.topPct);
       expect(bottom, template).toBeLessThan(layout.type.rect.topPct);
       expect(bottom, template).toBeLessThan(layout.artSlot.topPct + layout.artSlot.heightPct);
