@@ -550,6 +550,148 @@ describe("the AI dialog's double-faced cards (new cases)", () => {
   });
 });
 
+/** The plain fills (Card type unticked) of a split, aftermath and Room
+ *  card's Colour and Cost (TODO 4.27's Room follow-up (e)): the left part
+ *  is designed alone. The request main's creator sends for them — the left
+ *  part's fields, nothing of the right part — is pinned here as main's
+ *  (ADDED on fix/two-part-ai-fill, recorded on origin/main 1cc38b383's
+ *  lib/ before any change): the plan, the prompt and what the step hands
+ *  the creator, byte for byte. */
+const TWO_PART_PLAIN = {
+  split: {
+    locked: { title: "Fire", card_type: "instant", subtypes: [], rarity: "uncommon", rules_text: "Fire deals 2 damage divided as you choose among one or two targets." },
+    kept: { kind: "split", title: "Ice", cost: "{1}{U}", rules_text: "Tap target permanent.\nDraw a card.", color_identity: ["blue"], template: "split", part_color: true },
+    whole: ["red", "blue", "multicolor"],
+    answer: designed({ title: "Fire", cost: "{1}{R}", card_type: "instant", subtypes: [], rarity: "uncommon", color_identity: ["red"], rules_text: "Fire deals 2 damage divided as you choose among one or two targets.", flavor_text: null, power: null, toughness: null, art_prompt: "A gout of flame splitting a frozen lake." }),
+  },
+  aftermath: {
+    locked: { title: "Cleave", card_type: "sorcery", subtypes: [], rarity: "uncommon", rules_text: "Cleave deals 4 damage to target creature." },
+    kept: { kind: "aftermath", title: "Regrowth Rite", cost: "{3}{G}", rules_text: "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nCreate two 2/2 green Wolf creature tokens.", color_identity: ["green"], template: "aftermath", part_color: true },
+    whole: ["green", "red", "multicolor"],
+    answer: designed({ title: "Cleave", cost: "{2}{R}", card_type: "sorcery", subtypes: [], rarity: "uncommon", color_identity: ["red"], rules_text: "Cleave deals 4 damage to target creature.", flavor_text: null, power: null, toughness: null, art_prompt: "An axe splitting a boulder." }),
+  },
+  room: {
+    locked: { title: "Mildewed Study", card_type: "enchantment", subtypes: ["Room"], rarity: "uncommon", rules_text: "When you unlock this door, create a 1/1 white Spirit creature token with flying." },
+    kept: { kind: "room", title: "Hall of Portraits", cost: "{3}{U}", rules_text: "When you unlock this door, draw two cards.", color_identity: ["blue"], template: "room", part_color: true },
+    whole: ["blue", "white", "multicolor"],
+    answer: designed({ title: "Mildewed Study", cost: "{1}{W}", card_type: "enchantment", subtypes: ["Room"], rarity: "uncommon", color_identity: ["white"], rules_text: "When you unlock this door, create a 1/1 white Spirit creature token with flying.", flavor_text: null, power: null, toughness: null, art_prompt: "A haunted manor's parlor, candles guttering." }),
+  },
+} as const;
+type TwoPartPlainKind = keyof typeof TWO_PART_PLAIN;
+const TWO_PART_PLAIN_KINDS = Object.keys(TWO_PART_PLAIN) as TwoPartPlainKind[];
+/** The two fills each kind is pinned on: the Colour and the Cost together
+ *  (create — Colors is never offered on an edit or a remix), and the Cost
+ *  alone with the card's colour kept — as the creator holds two colours, a
+ *  bare gold ["multicolor"] (normalizeColorSelection), which is what it
+ *  pins. */
+const TWO_PART_PLAIN_WANTS = {
+  "colour and cost": ["color_identity", "cost"],
+  "cost alone": ["cost"],
+} as const;
+type TwoPartPlainWant = keyof typeof TWO_PART_PLAIN_WANTS;
+const TWO_PART_PLAIN_CASES = TWO_PART_PLAIN_KINDS.flatMap((kind) =>
+  (Object.keys(TWO_PART_PLAIN_WANTS) as TwoPartPlainWant[]).map((want) => [kind, want] as const),
+);
+/** The fill's request as a creator sends it, with or without the kept right
+ *  part (`kept_part`, this branch's creator) — on a Cost fill with the left
+ *  part's own colours, from its cost as it stands (`left_colors`,
+ *  leftPartColours: the answer's cost is the one it had). */
+function twoPartPlainLocked(kind: TwoPartPlainKind, want: TwoPartPlainWant, withKept: boolean): Record<string, unknown> {
+  const card = TWO_PART_PLAIN[kind];
+  return {
+    ...card.locked,
+    ...(want === "cost alone" ? { color_identity: ["multicolor"] } : {}),
+    ...(withKept
+      ? { kept_part: { ...structuredClone(card.kept), ...(want === "cost alone" ? { left_colors: [...card.answer.color_identity] } : {}) } }
+      : {}),
+  };
+}
+async function runTwoPartPlainFill(kind: TwoPartPlainKind, want: TwoPartPlainWant, withKept: boolean) {
+  const card = TWO_PART_PLAIN[kind];
+  s.answers = [[structuredClone(card.answer)], [structuredClone(card.answer)]];
+  const out = await createCardFillJob({ want: [...TWO_PART_PLAIN_WANTS[want]] as never, locked: twoPartPlainLocked(kind, want, withKept) as never, steer: {}, frame: undefined });
+  expect(out.ok).toBe(true);
+  const row = s.inserted.at(-1)!;
+  expect(row.kind).toBe("card_fill");
+  // (No `kind` in the record: these plans were recorded with their step
+  // labels already waiting for the step — labelsWaitForTheStep is main's
+  // older records' and is never laid over these.)
+  const stored = { plan: row.plan, steps: row.steps };
+  job("card_fill", stored.plan as Record<string, unknown>, "fill:0");
+  s.job.steps = stored.steps as never;
+  const result = await runNextJobStep("job-1", "fill:0");
+  expect(result.ok).toBe(true);
+  const step = s.patched.at(-1)!;
+  return {
+    plan: { ...stored, prompts: s.prompts },
+    step: { status: step.status, fill: step.fill ?? null, credits: s.spend.mock.calls.map((call) => ({ amount: call[0], reason: call[1] })), refunds: s.refund.mock.calls.length },
+  };
+}
+
+describe("a plain Colour or Cost fill of a two-part card, as main's creator asks it", () => {
+  it.each(TWO_PART_PLAIN_CASES)("%s · %s", async (kind, want) => {
+    const { plan, step } = await runTwoPartPlainFill(kind, want, false);
+    pinned(`two-part plain fill plan · ${kind} · ${want}`, plan);
+    pinned(`two-part plain fill step · ${kind} · ${want}`, step);
+  });
+});
+
+/** …and the same fills as THIS branch's creator asks them, with the kept
+ *  right part (`kept_part`, fix/two-part-ai-fill): NEW cases, recorded on
+ *  that branch — main's creator never sent it. Every entry above is main's,
+ *  unchanged. What moves against main's request: the prompt names the kept
+ *  part; a Colour fill's `color_identity` is the WHOLE card's (Fire // Ice
+ *  red and blue, M2) with the left half's own colour (`first_part_color`)
+ *  and the look the plan judged (`part_color`); a Cost fill hands back the
+ *  same cost. The credits are main's: one, for the one step. */
+describe("a plain Colour or Cost fill of a two-part card, keeping its right part (new cases)", () => {
+  it.each(TWO_PART_PLAIN_CASES)("%s · %s", async (kind, want) => {
+    const { plan, step } = await runTwoPartPlainFill(kind, want, true);
+    pinned(`two-part plain fill plan, right part kept · ${kind} · ${want}`, plan);
+    pinned(`two-part plain fill step, right part kept · ${kind} · ${want}`, step);
+    // A Colour fill: the WHOLE card's colour, the left part's own named; a
+    // Cost fill: the left cost alone, the card's colour untouched.
+    const card = TWO_PART_PLAIN[kind];
+    const fill = step.fill as Record<string, unknown>;
+    if (want === "colour and cost") {
+      expect(fill.color_identity).toEqual(card.whole);
+      expect(fill).toMatchObject({ part_color: true, first_part_color: card.answer.color_identity });
+    } else {
+      expect(fill).not.toHaveProperty("color_identity");
+      expect(fill).not.toHaveProperty("part_color");
+      expect(fill.cost).toBe(card.answer.cost);
+    }
+    expect(plan.prompts.join("\n")).toContain(`(title "${card.kept.title}"; mana cost ${card.kept.cost};`);
+    // The price is main's request's, whatever the kept part says.
+    expect(step.credits).toEqual((recorded[`two-part plain fill step · ${kind} · ${want}`] as { credits: unknown }).credits);
+    expect(step.refunds).toBe(0);
+  });
+
+  // A whole colour the card's frame isn't published in (#935's check, item
+  // 2): refused at PLAN time — no job, no step, nothing reserved — never a
+  // save the gate refuses after the step's credit. (Not recorded: a refusal
+  // has no payload.)
+  it.each(TWO_PART_PLAIN_KINDS)("%s · a Colour fill whose whole colour isn't published on the frame (the look off) is refused before any charge", async (kind) => {
+    const card = TWO_PART_PLAIN[kind];
+    const template = card.kept.template;
+    // Published in each part's own colour, never in gold.
+    s.verified = EVERY.filter((key) => !key.startsWith(`${template}/`) || ["w", "u", "r", "g"].some((c) => key === frameComboKey(template, c)));
+    s.answers = [[structuredClone(card.answer)], [structuredClone(card.answer)]];
+    const locked = { ...twoPartPlainLocked(kind, "colour and cost", true), kept_part: { ...card.kept, part_color: undefined } };
+    const out = await createCardFillJob({ want: ["color_identity", "cost"] as never, locked: locked as never, steer: {}, frame: undefined });
+    expect(out).toEqual({ ok: false, code: "frame_unfit", error: expect.stringMatching(/^With its (right half|aftermath half|right door) kept, this card would be .+, and its frame isn't published in multicolor yet\. Try again, or set the card's colors yourself\. No credits were used\.$/) });
+    expect(s.inserted).toHaveLength(0);
+    expect(s.spend).not.toHaveBeenCalled();
+    // …and published in gold, the same fill plans (the look off, named).
+    s.verified = EVERY;
+    s.answers = [[structuredClone(card.answer)], [structuredClone(card.answer)]];
+    const ok = await createCardFillJob({ want: ["color_identity", "cost"] as never, locked: locked as never, steer: {}, frame: undefined });
+    expect(ok.ok).toBe(true);
+    expect((s.inserted.at(-1)!.plan as { fields: Record<string, unknown> }).fields).toMatchObject({ color_identity: card.whole, part_color: false });
+    expect((s.inserted.at(-1)!.plan as { fields: Record<string, unknown> }).fields).not.toHaveProperty("first_part_color");
+  });
+});
+
 /** The ONE single-card change (owner 2026-10-14): an Artifact Creature
  *  asked onto the creature's M15 frame by name lands on the artifact frame
  *  it borrows (resolveGeneratedFrame, artifactCreatureFrameFor) — main kept

@@ -33,6 +33,7 @@ import {
 } from "@/types/card";
 import { DFC_NON_WALKER_ICON_FAMILIES } from "@/lib/cards/dfc";
 import { CARD_FILL_FIELDS } from "@/lib/ai/card-fill-shared";
+import { KEPT_PART_KINDS } from "@/lib/ai/two-part-fill";
 import { AI_DESIGN_KINDS } from "@/lib/ai/frame-choices";
 import { AI_LAYOUT_KINDS, isAiLayoutKind, layoutSkinOf } from "@/lib/ai/layout-design";
 import { AI_DFC_KINDS, fillCreditsFor, isAiDfcKind } from "@/lib/ai/dfc-design";
@@ -214,6 +215,23 @@ const requestSchema = z.discriminatedUnion("kind", [
             rules_text: clipped(4000).optional(),
             power: clipped(16).optional(),
             toughness: clipped(16).optional(),
+          })
+          .optional()
+          .catch(undefined),
+        // A split, aftermath or Room card's right part as the maker keeps it,
+        // sent by a plain Colour or Cost fill (TODO 4.27's Room follow-up
+        // (e), lib/ai/two-part-fill.ts) — context, clipped like every other
+        // pin; its colour joins the card's whole colour.
+        kept_part: z
+          .object({
+            kind: z.enum(KEPT_PART_KINDS),
+            title: clipped(CARD_TITLE_MAX).optional(),
+            cost: clipped(64).optional(),
+            rules_text: clipped(4000).optional(),
+            color_identity: z.array(z.enum(COLOR_IDENTITY_VALUES)).max(6).optional().catch(undefined),
+            template: z.enum(FRAME_TEMPLATE_VALUES).optional().catch(undefined),
+            part_color: z.literal(true).optional().catch(undefined),
+            left_colors: z.array(z.enum(COLOR_IDENTITY_VALUES)).max(6).optional().catch(undefined),
           })
           .optional()
           .catch(undefined),
