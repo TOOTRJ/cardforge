@@ -68,6 +68,11 @@ export type HoloStampFacts = {
    *  borderless frames, TODO 4.9d): a value naming the other shape draws
    *  nothing there. */
   ownShapeOnly?: boolean | null;
+  /** The slot is a frame's SECOND shape (HoloStampArt.namedOnly — the
+   *  source-material frame's triangle, TODO 4.36a): drawn only when the
+   *  value names it, never under "auto" (the frame's "auto" is its first
+   *  slot's rule). */
+  namedOnly?: boolean | null;
 };
 
 /**
@@ -88,6 +93,9 @@ export function holoStampWanted(stamp: unknown, facts: HoloStampFacts): boolean 
   // the oval-arched borderless frame — draws nothing, until that frame has
   // a notch cut for it.
   if (facts.ownShapeOnly && stamp !== "auto" && stamp !== (facts.shape ?? "oval")) return false;
+  // A frame's second shape (the source-material frame's triangle, TODO
+  // 4.36a): only the value that names it — "auto" is the first slot's.
+  if (facts.namedOnly && stamp !== facts.shape) return false;
   if (stamp === "auto") return facts.shape === "triangle" || AUTO_RARITIES.has((facts.rarity ?? "").toLowerCase());
   return true;
 }
@@ -547,6 +555,117 @@ export const M15UB_HOLO_STAMP_BOX: Rect = roundTriangleBounds(UB_STAMP_HOLE);
  *  arch. */
 export const M15UB_HOLO_STAMP_KEEP_OUT: Rect = { leftPct: pctX(650), topPct: pctY(1897), widthPct: pctX(200), heightPct: pctY(27) };
 
+// ---------------------------------------------------------------------------
+// The source-material frame's TRIANGLE (TODO 4.36a, owner approval
+// 2026-12-21). Final Fantasy Through the Ages (FCA #1–64, every rarity)
+// stamps Final Fantasy's Universes Beyond triangle — MAR / TLE / PZA the
+// oval — in a notch of its own: the black bar raised into a ROUND-CORNERED
+// TRAPEZOID round the triangle, its top flat, its sides parallel to the
+// triangle's. Measured on Scryfall's PNGs at 1500 × 2100 (2026-12-21; FCA
+// #1 / #4 / #8 / #14 / #17 / #20 / #43 / #62 — light art round the notch,
+// the black's edge at half its contrast, both halves folded about x 750):
+//   * the top edge at y 1901.2 (1900.6–1901.4 on every scan), flat from
+//     x 682 to 818; the corners round down to the widest row, 83.6 px either
+//     side of the centre at y 1915;
+//   * the sides then close in at 0.88 px a row (the triangle's own 0.92 —
+//     the rim is ≈ 11 px on the sides, 16 over the triangle's top) to the
+//     bar: 64.5 at y 1945 on FCA, whose bar starts at 1947; ours starts at
+//     1951 (owner decision 5 on #855: MAR / TLE / PZA's), so the sides run
+//     on four rows more at the same slope;
+//   * the triangle's face is the Universes Beyond prints' (UB_STAMP_FACE:
+//     its top 1917.5–1919, 688–814 eight rows under it, 708–794 at 1950, the
+//     apex at 1990.5) — so the art is m15ub's, at m15ub's box
+//     (M15UB_HOLO_STAMP_BOX), its black margin inside this notch all round.
+// The piece is PipGlyph's own drawing from these numbers
+// (scripts/lib/source-material.mjs buildSourceMaterialTriangleNotch):
+// solid black, no hole — the triangle art draws over it.
+// ---------------------------------------------------------------------------
+
+/** The notch's top edge, HD px (continuous y: a pixel row r spans r … r+1). */
+export const SOURCE_MATERIAL_TRIANGLE_TOP_PX = 1901.2;
+/** The first row SOURCE_MATERIAL_TRIANGLE_HALF_WIDTH_PX is given at. */
+const SOURCE_MATERIAL_TRIANGLE_FIRST_ROW_PX = 1901;
+/** The notch's half-width (HD px either side of x 750) at y = 1901, 1902,
+ *  … 1951 (continuous y, linear between): the measured corners and
+ *  shoulders to y 1929, a straight side from 1930 (the prints' sides fitted
+ *  over 1926–1945, run on to our bar). The build's copy is this one
+ *  (scripts/lib/source-material.mjs imports it). */
+export const SOURCE_MATERIAL_TRIANGLE_HALF_WIDTH_PX: readonly number[] = [
+  68.0, 74.2, 77.9, 79.0, 80.3, 80.9, 81.8, 82.4, 82.7, 82.8, 83.0, 83.2, 83.4, 83.5, 83.6, 83.5, 83.4, 83.2, 83.0, 82.9,
+  82.8, 82.7, 82.3, 81.8, 81.3, 80.8, 80.2, 79.4, 78.6, 77.8, 76.9, 76.0, 75.1, 74.2, 73.4, 72.5, 71.6, 70.7, 69.8, 69.0,
+  68.1, 67.2, 66.3, 65.4, 64.5, 63.7, 62.8, 61.9, 61.0, 60.1, 59.3,
+];
+
+/** The notch's half-width at continuous y (HD px); 0 above its top edge,
+ *  the last row's past the table (the bar's own black below 1951). */
+export function sourceMaterialTriangleHalfWidthAt(y: number): number {
+  if (y < SOURCE_MATERIAL_TRIANGLE_TOP_PX) return 0;
+  const table = SOURCE_MATERIAL_TRIANGLE_HALF_WIDTH_PX;
+  const t = y - SOURCE_MATERIAL_TRIANGLE_FIRST_ROW_PX;
+  const i = Math.floor(t);
+  if (i >= table.length - 1) return table[table.length - 1]!;
+  const f = t - i;
+  return table[i]! * (1 - f) + table[i + 1]! * f;
+}
+
+/** Whether a point (continuous HD px) is inside the notch above the bar. */
+export function sourceMaterialTriangleNotchCovers(x: number, y: number): boolean {
+  return Math.abs(x - 750) <= sourceMaterialTriangleHalfWidthAt(y);
+}
+
+/** The notch's top in a column (continuous x, HD px): the first y whose
+ *  half-width reaches |x − 750| — the top edge over the flat top, lower on
+ *  the corners; Infinity outside the notch's widest row. */
+export function sourceMaterialTriangleTopAt(x: number): number {
+  const d = Math.abs(x - 750);
+  const top = SOURCE_MATERIAL_TRIANGLE_TOP_PX;
+  if (sourceMaterialTriangleHalfWidthAt(top) >= d) return top;
+  const table = SOURCE_MATERIAL_TRIANGLE_HALF_WIDTH_PX;
+  for (let i = 0; i < table.length - 1; i += 1) {
+    const y0 = Math.max(SOURCE_MATERIAL_TRIANGLE_FIRST_ROW_PX + i, top);
+    const y1 = SOURCE_MATERIAL_TRIANGLE_FIRST_ROW_PX + i + 1;
+    const w0 = sourceMaterialTriangleHalfWidthAt(y0);
+    const w1 = table[i + 1]!;
+    if (w1 >= d) return w1 === w0 ? y0 : y0 + ((d - w0) / (w1 - w0)) * (y1 - y0);
+  }
+  return Infinity;
+}
+
+/**
+ * The triangle notch's keep-out as its SHAPE: 4 px columns over the notch,
+ * each from SOURCE_MATERIAL_DOME_AIR_PX above its top in that column down
+ * past the rules box — the dome's rule (sourceMaterialDomeKeepOut) over the
+ * trapezoid. Glyph-level (lib/cards/rules-box.ts DrawnStats.stamp).
+ */
+export function sourceMaterialTriangleKeepOut(air = SOURCE_MATERIAL_DOME_AIR_PX): Rect[] {
+  const out: Rect[] = [];
+  for (let x0 = 664; x0 < 836; x0 += BORDERLESS_ARCH_STRIP_PX) {
+    let top = Infinity;
+    for (let x = x0; x < x0 + BORDERLESS_ARCH_STRIP_PX; x += 1) top = Math.min(top, sourceMaterialTriangleTopAt(x + 0.5));
+    if (!Number.isFinite(top) || top - air >= SOURCE_MATERIAL_KEEP_OUT_BOTTOM_PX) continue;
+    out.push({
+      leftPct: pctX(x0),
+      topPct: pctY(top - air),
+      widthPct: pctX(BORDERLESS_ARCH_STRIP_PX),
+      heightPct: pctY(SOURCE_MATERIAL_KEEP_OUT_BOTTOM_PX - (top - air)),
+    });
+  }
+  return out;
+}
+
+/** The triangle notch's keep-out columns (HoloStampArt.keepOutShape). */
+export const SOURCE_MATERIAL_TRIANGLE_KEEP_OUT_SHAPE: readonly Rect[] = sourceMaterialTriangleKeepOut();
+
+/** …and their bounds (HoloStampArt.keepOut). */
+export const SOURCE_MATERIAL_TRIANGLE_KEEP_OUT: Rect = (() => {
+  const shape = SOURCE_MATERIAL_TRIANGLE_KEEP_OUT_SHAPE;
+  const left = Math.min(...shape.map((r) => r.leftPct));
+  const top = Math.min(...shape.map((r) => r.topPct));
+  const right = Math.max(...shape.map((r) => r.leftPct + r.widthPct));
+  const bottom = Math.max(...shape.map((r) => r.topPct + r.heightPct));
+  return { leftPct: left, topPct: top, widthPct: right - left, heightPct: bottom - top };
+})();
+
 /**
  * The PREPARE arch (TODO 4.27b) — how far the text box's foot is lifted
  * (HD px) at |x − 750| = 0, 2, 4, … px (linear between; nothing from the
@@ -757,6 +876,12 @@ export type HoloStampArt = {
    *  frame then draws nothing (the borderless frames, owner Round 70: no
    *  triangle notch yet). */
   ownShapeOnly?: true;
+  /** A frame's SECOND shape, beside its first slot (the source-material
+   *  frame's triangle, TODO 4.36a — FCA's, its oval MAR's / TLE's): drawn
+   *  only when the card's value names it ("triangle"), never under "auto",
+   *  which is the first slot's rule. With `ownShapeOnly` the frame's two
+   *  slots each draw their own shape and nothing else. */
+  namedOnly?: true;
   /** The notch is drawn ABOVE the ability rows and the rules backdrop, not
    *  in the frame layer (the borderless walkers, TODO 4.9d): their window
    *  is see-through and the rows' translucent stripes are drawn over it, so

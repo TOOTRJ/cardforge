@@ -2,6 +2,7 @@ import { displayTextWidthEm, truncateDisplayLine } from "@/lib/cards/display-met
 import type { TextSlot } from "@/lib/cards/template-layout";
 import { withMarkupMeasure } from "@/lib/cards/styled-line";
 import type { MarkupSegment } from "@/lib/cards/text-markup";
+import type { TextOutline } from "@/lib/cards/text-outline";
 import { TYPE_FACES } from "@/lib/cards/type-faces";
 
 // ---------------------------------------------------------------------------
@@ -105,6 +106,32 @@ import { TYPE_FACES } from "@/lib/cards/type-faces";
 //     run): one wash for all, 6.3a's.
 // The walkers have no crowned twins and no pair masters (a two-colour
 // walker wears gold), so neither part reaches them.
+//
+// THE SOURCE-MATERIAL LINE (TODO 4.36b, owner approval 2026-12-21). The
+// flavour-named source-material printings — FCA (all 64), TLE (15), MAR (14),
+// PZA (5): 98 of the frame's 247 — print NO plate: the card's own name sits
+// straight on the art under the flavour name, in MPlantin italic, white,
+// in the same round black stroke as every other text of the frame
+// (SOURCE_MATERIAL_OUTLINE). Measured on 23 of their Scryfall PNGs at HD
+// (2026-12-21: MAR #24 Spider-Gwen's "Najeela, the Blade-Blossom", FCA #17
+// Warrior of Light's "Jodah, the Unifier", TLE #56 The Boy in the Iceberg's
+// "Dark Depths" and 20 more; the ink's width against
+// MPlantin italic's own advances, and a pixel fit of the glyphs):
+//   * LEFT-aligned on the name's own left edge — the ink starts at x 125–132
+//     where the name's starts at 129–134 — never centred;
+//   * the baseline at y 274–277 (275 on MAR #24, FCA #17, TLE #56): 52 px
+//     (the median of the 23 widths is 52.3, the pixel fit 52–54 — even at
+//     HD, whole at 750); no print shrinks it, and none needs to: the room
+//     is the name band's whole width;
+//   * the stroke the frame's (11 HD px round the glyphs on print as on our
+//     name); print's italic reads a little heavier than MPlantin's — no other
+//     face is added (CLAUDE.md: the card fonts are the committed `.ttf`s).
+// Drawn wherever the card has a nickname — no switch: the frame prints it
+// on every flavour-named printing, and a stored card on the frame WITH a
+// nickname printed its nickname in the name band and nothing under it
+// (0 such cards on the dev database 2026-12-21; production: the owner's
+// count). The title band prints the nickname, as on every frame that
+// draws one.
 // ---------------------------------------------------------------------------
 
 /** Declared on a PROFILES entry: the frame prints the nickname plate.
@@ -116,6 +143,22 @@ import { TYPE_FACES } from "@/lib/cards/type-faces";
 export type NicknameSlot = {
   keyMap?: Readonly<Partial<Record<string, string>>>;
   floating?: FloatingNicknameSlot;
+  /** The ON-ART line (TODO 4.36b): no plate — the card's own name in
+   *  MPlantin italic, white, LEFT under the name band, in the frame's
+   *  stroke (the source-material frame). Drawn wherever the card has a
+   *  nickname (no switch). Never beside `floating`. */
+  onArt?: OnArtNicknameLine;
+};
+
+/** The on-art name line (TODO 4.36b): its box (HD px; even edges — whole px
+ *  at 750; a line box centred in it sets the baseline at `px` × 0.2722 below
+ *  its centre), its size and floor (even HD px) and the stroke round it (the
+ *  frame's own TextSlot.outline). */
+export type OnArtNicknameLine = {
+  box: { x: number; y: number; w: number; h: number };
+  px: number;
+  floorPx: number;
+  outline: TextOutline;
 };
 
 /** The borderless plate (TODO 6.3a): `ramp` is the pair masters' rim ramp
@@ -322,7 +365,8 @@ export function frameAlwaysDrawsNickname(layout: { nickname?: NicknameSlot }): b
 
 /** Whether a card on this frame PRINTS its nickname (the creator's note
  *  under the field, the card page's line, `~`): a frame that declares the
- *  plate — a borderless one (TODO 6.3a) only with the card's switch on. */
+ *  plate — a borderless one (TODO 6.3a) only with the card's switch on —
+ *  or the on-art line (the source-material frame, TODO 4.36b: always). */
 export function frameDrawsNickname(layout: { nickname?: NicknameSlot }, frameStyle?: NicknamePlateStyle | null): boolean {
   if (!layout.nickname) return false;
   return !layout.nickname.floating || nicknamePlateOn(frameStyle);
@@ -532,17 +576,22 @@ export function floatingNicknamePlateArt(
   return url;
 }
 
-/** The name line fitted to the plate: the text both renderers draw (cut
- *  with one "…" only past the floor) and its size as a fraction of the
- *  card's width (an even HD px: whole at the 750 px target). */
-export function fitNicknameLine(name: string, segments?: readonly MarkupSegment[] | null): { text: string; sizePct: number } {
-  const room = NICKNAME_LINE_BOX.w;
+/** The name line fitted to the plate (or to an on-art line's box, TODO
+ *  4.36b): the text both renderers draw (cut with one "…" only past the
+ *  floor) and its size as a fraction of the card's width (an even HD px:
+ *  whole at the 750 px target). */
+export function fitNicknameLine(
+  name: string,
+  segments?: readonly MarkupSegment[] | null,
+  line: { room: number; px: number; floorPx: number } = { room: NICKNAME_LINE_BOX.w, px: NICKNAME_LINE_PX, floorPx: NICKNAME_LINE_FLOOR_PX },
+): { text: string; sizePct: number } {
+  const room = line.room;
   // A styled name's spans (cards.title_markup) set ROMAN here — the plate's
   // name is italic — measured in the roman face (lib/cards/styled-line.ts).
   const measure = withMarkupMeasure((s: string) => displayTextWidthEm(s, { face: "bodyItalic" }), segments, NICKNAME_LINE_MARKUP);
   const em = measure(name);
-  let px = NICKNAME_LINE_PX;
-  while (px > NICKNAME_LINE_FLOOR_PX && em * px > room) px -= 2;
+  let px = line.px;
+  while (px > line.floorPx && em * px > room) px -= 2;
   const text = em * px > room ? truncateDisplayLine(name, room / px, measure) : name;
   return { text, sizePct: px / HD_WIDTH };
 }
@@ -557,8 +606,11 @@ const NICKNAME_LINE_MARKUP = { face: TYPE_FACES.body, italic: true } as const;
  *  name on it. */
 export type NicknameDrawing = {
   titleText: string;
-  plate: { href: string; rect: typeof NICKNAME_PLATE_RECT };
-  line: { text: string; sizePct: number; rect: typeof NICKNAME_LINE_RECT };
+  /** The plate the line sits on — null for an on-art line (TODO 4.36b). */
+  plate: { href: string; rect: typeof NICKNAME_PLATE_RECT } | null;
+  /** The name line; `align` / `outline` only on an on-art line (TODO 4.36b:
+   *  left, in the frame's stroke) — the plate's is centred, unstroked. */
+  line: { text: string; sizePct: number; rect: typeof NICKNAME_LINE_RECT; align?: "start"; outline?: TextOutline };
   /** The windows onto the card's own (crowned) master the renderers draw
    *  right after the frame (TODO 6.3a): the crown's two feet, which the
    *  crowned master's cut under the plate would take
@@ -567,16 +619,19 @@ export type NicknameDrawing = {
 };
 
 /** The name line as a text slot both renderers' bands draw: MPlantin
- *  italic, white, centred in its box, at the fitted size. */
+ *  italic, white, centred in its box, at the fitted size — an on-art line
+ *  (TODO 4.36b) set LEFT in its box, in the frame's stroke (the bands'
+ *  outline layer / stroke copies, lib/cards/text-outline.ts). */
 export function nicknameLineSlot(drawing: NicknameDrawing): TextSlot {
   return {
     rect: drawing.line.rect,
     sizePct: drawing.line.sizePct,
     colorHex: NICKNAME_LINE_INK,
-    align: "center",
+    align: drawing.line.align ?? "center",
     font: "body",
     italic: true,
     weight: 400,
+    ...(drawing.line.outline ? { outline: drawing.line.outline } : {}),
   };
 }
 
@@ -598,6 +653,21 @@ export function resolveNickname(
   const shown = cardNickname(nickname);
   const slot = layout.nickname;
   if (!slot || !shown) return null;
+  if (slot.onArt) {
+    // The on-art line (TODO 4.36b): no plate, the name LEFT in its box.
+    const art = slot.onArt;
+    return {
+      titleText: shown,
+      plate: null,
+      line: {
+        ...fitNicknameLine(title, titleSegments, { room: art.box.w, px: art.px, floorPx: art.floorPx }),
+        rect: rectOf(art.box),
+        align: "start",
+        outline: art.outline,
+      },
+      crownFeet: [],
+    };
+  }
   if (slot.floating && !nicknamePlateOn(frameStyle)) return null;
   const line = fitNicknameLine(title, titleSegments);
   const rects = slot.floating ? floatingNicknameRectsOf(slot) : { plate: NICKNAME_PLATE_RECT, line: NICKNAME_LINE_RECT };

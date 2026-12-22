@@ -16,10 +16,15 @@
 //   - the stamp's notch: the bar lifted into a dome round the oval, 46 px at
 //     the centre, from x 666 to x 834 (MAR #9, TLE #53) — the lift is
 //     lib/cards/holo-stamp.ts SOURCE_MATERIAL_DOME_LIFT_PX, imported here
-//     (the one copy).
+//     (the one copy);
+//   - FCA's TRIANGLE notch (TODO 4.36a, 2026-12-21): the bar raised into a
+//     round-cornered trapezoid round the Universes Beyond triangle, its top
+//     at y 1901.2, 83.6 px either side of x 750 at its widest — the shape
+//     is lib/cards/holo-stamp.ts SOURCE_MATERIAL_TRIANGLE_HALF_WIDTH_PX,
+//     imported here (the one copy).
 // ---------------------------------------------------------------------------
 import { applyCardCornerMask, cardCornerRadiusPx } from "../../lib/cards/card-corner.ts";
-import { sourceMaterialDomeLiftAt } from "../../lib/cards/holo-stamp.ts";
+import { sourceMaterialDomeLiftAt, sourceMaterialTriangleNotchCovers } from "../../lib/cards/holo-stamp.ts";
 
 export const W = 1500;
 export const H = 2100;
@@ -37,6 +42,12 @@ export const SOURCE_MATERIAL_KEYS = ["w", "u", "b", "r", "g", "m", "c"];
  *  dome's whole width (666–834) with room, from above its top (1904.9) to
  *  the bar's first row and four rows into it. */
 export const SOURCE_MATERIAL_NOTCH_BOX = { x: 660, y: 1896, width: 180, height: 56 };
+/** The TRIANGLE notch piece's box on the card, HD px (TODO 4.36a;
+ *  lib/cards/template-layout.ts SOURCE_MATERIAL_TRIANGLE_HOLO_STAMP's rect,
+ *  a unit test holds the two equal): the trapezoid's widest row (666.4–
+ *  833.6) with room, from above its top (1901.2) to the bar's first row and
+ *  a row into it. Even edges: whole px at the 750 px bake too. */
+export const SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX = { x: 664, y: 1900, width: 172, height: 52 };
 /** Supersamples per axis for the dome's edge (its coverage, not a blur). */
 export const DOME_SUPERSAMPLE = 4;
 
@@ -83,6 +94,41 @@ export function buildSourceMaterialNotch() {
         for (let sx = 0; sx < n; sx += 1) {
           const top = domeTopAt(x + (sx + 0.5) / n);
           for (let sy = 0; sy < n; sy += 1) if (y + (sy + 0.5) / n >= top) inside += 1;
+        }
+      }
+      const a = Math.round((inside / (n * n)) * 255);
+      if (a === 0) continue;
+      const o = (j * box.width + i) * 4;
+      buf[o] = r;
+      buf[o + 1] = g;
+      buf[o + 2] = b;
+      buf[o + 3] = a;
+    }
+  }
+  return buf;
+}
+
+/** The TRIANGLE notch piece (TODO 4.36a): the bar's black over the
+ *  round-cornered trapezoid (coverage by DOME_SUPERSAMPLE² samples of
+ *  sourceMaterialTriangleNotchCovers), clear elsewhere, and the bar's own
+ *  rows black — drawn over the master, it is the master with its bar raised
+ *  round the triangle. No hole: the triangle art (lib/cards/holo-stamp-art.ts,
+ *  m15ub's) draws its face and its black margin over it. RGBA8,
+ *  SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX's size. */
+export function buildSourceMaterialTriangleNotch() {
+  const box = SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX;
+  const buf = Buffer.alloc(box.width * box.height * 4, 0);
+  const [r, g, b] = SOURCE_MATERIAL_BAR_RGB;
+  const n = DOME_SUPERSAMPLE;
+  for (let j = 0; j < box.height; j += 1) {
+    const y = box.y + j;
+    for (let i = 0; i < box.width; i += 1) {
+      const x = box.x + i;
+      let inside = 0;
+      if (y >= SOURCE_MATERIAL_BAR_TOP_PX) inside = n * n;
+      else {
+        for (let sx = 0; sx < n; sx += 1) {
+          for (let sy = 0; sy < n; sy += 1) if (sourceMaterialTriangleNotchCovers(x + (sx + 0.5) / n, y + (sy + 0.5) / n)) inside += 1;
         }
       }
       const a = Math.round((inside / (n * n)) * 255);

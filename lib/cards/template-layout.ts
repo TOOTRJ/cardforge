@@ -75,6 +75,8 @@ import {
   ROOM_HOLO_STAMP_OVAL,
   SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT,
   SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT_SHAPE,
+  SOURCE_MATERIAL_TRIANGLE_KEEP_OUT,
+  SOURCE_MATERIAL_TRIANGLE_KEEP_OUT_SHAPE,
   SOURCE_MATERIAL_HOLO_STAMP_OVAL,
   type HoloStampArt,
 } from "@/lib/cards/holo-stamp";
@@ -10247,9 +10249,10 @@ export const M15BORDERLESSTEXTLESS_HOLO_STAMP: FrameOverlaySlot = {
  *  PipGlyph's own piece (scripts/build-source-material-frames.mjs: the
  *  dome as data, black over clear), ONE for every key (the masters are one
  *  bar). Its oval is print's (SOURCE_MATERIAL_HOLO_STAMP_OVAL); the
- *  keep-out follows the dome. A triangle draws nothing here (the 64 FCA
- *  prints' Universes Beyond triangle has no notch cut yet: an owner
- *  question). Opt-in per card: declaring it changes no stored card. */
+ *  keep-out follows the dome. The frame's FIRST stamp slot: "auto" is its
+ *  rule (a rare or mythic, as MAR / TLE / PZA print); a triangle is the
+ *  second slot's (SOURCE_MATERIAL_TRIANGLE_HOLO_STAMP, TODO 4.36a). Opt-in
+ *  per card: declaring it changes no stored card. */
 export const SOURCE_MATERIAL_HOLO_STAMP: FrameOverlaySlot = {
   anatomy: "holoStamp",
   // SOURCE_MATERIAL_NOTCH_BOX in scripts/lib/source-material.mjs (a unit
@@ -10264,6 +10267,37 @@ export const SOURCE_MATERIAL_HOLO_STAMP: FrameOverlaySlot = {
     keepOut: SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT,
     keepOutShape: SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT_SHAPE,
     ownShapeOnly: true,
+  },
+};
+
+/** …and its SECOND stamp, FCA's TRIANGLE (TODO 4.36a, owner approval
+ *  2026-12-21): Final Fantasy Through the Ages (FCA #1–64) stamps the
+ *  Universes Beyond triangle on EVERY rarity — matte grey on an uncommon
+ *  (FCA #4), the hologram on a rare or mythic, as on the Universes Beyond
+ *  frames (holoStampToneOf) — in a notch of its own: the black bar raised
+ *  into a round-cornered trapezoid round it (lib/cards/holo-stamp.ts
+ *  SOURCE_MATERIAL_TRIANGLE_HALF_WIDTH_PX; PipGlyph's own piece,
+ *  scripts/build-source-material-frames.mjs, ONE for every key). Its face
+ *  is the Universes Beyond prints' (m15ub's art at m15ub's box); its
+ *  keep-out follows the trapezoid. `namedOnly`: drawn only on a card whose
+ *  value says "triangle" (an FCA import, the Triangle chip) — "auto" stays
+ *  the first slot's oval. An ADDITION: declaring it changes no stored card
+ *  (a stored "triangle" drew nothing here). */
+export const SOURCE_MATERIAL_TRIANGLE_HOLO_STAMP: FrameOverlaySlot = {
+  anatomy: "holoStamp",
+  // SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX in scripts/lib/source-material.mjs
+  // (a unit test holds them together).
+  rect: { leftPct: (664 / 1500) * 100, topPct: (1900 / 2100) * 100, widthPct: (172 / 1500) * 100, heightPct: (52 / 2100) * 100 },
+  assetPathTemplate: "/frames/sourcematerialtriangleholostamp/{key}.png",
+  keys: ["c"],
+  keyMap: { w: "c", u: "c", b: "c", r: "c", g: "c", m: "c" },
+  stamp: {
+    shape: "triangle",
+    oval: M15UB_HOLO_STAMP_BOX,
+    keepOut: SOURCE_MATERIAL_TRIANGLE_KEEP_OUT,
+    keepOutShape: SOURCE_MATERIAL_TRIANGLE_KEEP_OUT_SHAPE,
+    ownShapeOnly: true,
+    namedOnly: true,
   },
 };
 
@@ -11424,6 +11458,16 @@ const NICKNAME_BORDERLESS_ARTIFACT_SLOT: NicknameSlot = { keyMap: { c: "a" }, fl
 const NICKNAME_BORDERLESS_LAND_SLOT: NicknameSlot = { keyMap: { c: "l" }, floating: { ramp: [585, 915] } };
 const NICKNAME_BORDERLESS_WALKER_SLOT: NicknameSlot = { keyMap: { c: "a" }, floating: { pill: WALKER_NICKNAME_PILL } };
 const NICKNAME_BORDERLESS_DFC_FRONT_SLOT: NicknameSlot = { keyMap: { c: "a" }, floating: {} };
+/** The SOURCE-MATERIAL line (TODO 4.36b, lib/cards/nickname.ts): no plate —
+ *  the card's own name straight on the art under the name band, LEFT on the
+ *  band's edge (x 128; the prints' ink 125–132), baseline 275 (the prints'
+ *  274–277) at 52 px, the frame's stroke round it; the room is the name
+ *  band's whole width (to x 1382). Every flavour-named source-material print
+ *  sets it (FCA, TLE, MAR, PZA: 98 of 247), so it is drawn whenever the card
+ *  has a nickname — no switch. */
+const NICKNAME_SOURCE_MATERIAL_SLOT: NicknameSlot = {
+  onArt: { box: { x: 128, y: 240, w: 1254, h: 42 }, px: 52, floorPx: 40, outline: SOURCE_MATERIAL_OUTLINE },
+};
 
 const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // Colourless M15 is CC's see-through "Eldrazi" frame: art under the frame
@@ -12608,9 +12652,17 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // every stamped print's oval in its dome (SOURCE_MATERIAL_HOLO_STAMP)
   // and the collector line in the black bar, as print sets them — no crown
   // (no legendary print wears one), no pair masters (no colour in the
-  // frame), no nickname plate (the prints' flavour name under the title is
-  // TODO 6.3a's).
-  sourcematerial: { ...SOURCE_MATERIAL, overlays: [SOURCE_MATERIAL_HOLO_STAMP], collector: M15_COLLECTOR },
+  // frame). TODO 4.36a: FCA's triangle in its own notch, a SECOND stamp
+  // slot drawn only on a card whose value says "triangle"
+  // (SOURCE_MATERIAL_TRIANGLE_HOLO_STAMP). TODO 4.36b: the flavour-named
+  // prints' own name line under the name — on the art, no plate
+  // (NICKNAME_SOURCE_MATERIAL_SLOT).
+  sourcematerial: {
+    ...SOURCE_MATERIAL,
+    overlays: [SOURCE_MATERIAL_HOLO_STAMP, SOURCE_MATERIAL_TRIANGLE_HOLO_STAMP],
+    collector: M15_COLLECTOR,
+    nickname: NICKNAME_SOURCE_MATERIAL_SLOT,
+  },
   m15fullartlandzen: M15FULLARTLANDZEN,
   m15fullartlandsnc: M15FULLARTLANDSNC,
   m15fullartlandthb: M15FULLARTLANDTHB,

@@ -542,11 +542,18 @@ export function normalizeAnatomy<T extends FrameAnatomyStyle>(
  * The stamp value a card keeps on `template` (owner Round 70): "none" for a
  * shape the frame does not draw on a frame that draws only its own (a
  * Universes Beyond printing's "triangle" on a borderless frame — the import
- * and the "Use Borderless" offer), else the value as given.
+ * and the "Use Borderless" offer), else the value as given. A frame with a
+ * stamp slot per shape (the source-material frame's oval and triangle, TODO
+ * 4.36a) keeps a value ANY of its slots draws.
  */
 export function stampForTemplate<T>(stamp: T, template: FrameTemplate | string | null | undefined): T | "none" {
-  const slot = (getFrameProfile(template ?? undefined).overlays ?? []).find((s) => s.anatomy === "holoStamp");
-  return slot && slot.anatomy === "holoStamp" ? stampValueForFrame(stamp, slot.stamp) : stamp;
+  const slots = (getFrameProfile(template ?? undefined).overlays ?? []).flatMap((s) => (s.anatomy === "holoStamp" ? [s] : []));
+  if (slots.length === 0) return stamp;
+  for (const slot of slots) {
+    const kept = stampValueForFrame(stamp, slot.stamp);
+    if (kept === stamp) return stamp;
+  }
+  return "none";
 }
 
 /**
@@ -949,6 +956,10 @@ export type HoloStampFacts = Pick<AnatomyFacts, "cardType"> & {
   /** The frame draws only its own shape (the borderless frames, TODO 4.9d)
    *  — set by resolveFrameOverlays from the slot, never by a caller. */
   ownShapeOnly?: boolean | null;
+  /** The slot is the frame's second shape, drawn only when the value names
+   *  it (the source-material triangle, TODO 4.36a) — set by
+   *  resolveFrameOverlays from the slot, never by a caller. */
+  namedOnly?: boolean | null;
 };
 
 /**
@@ -1054,7 +1065,7 @@ export function resolveFrameOverlays(
     } else {
       const wanted =
         slot.anatomy === "holoStamp"
-          ? overlayWanted(slot.anatomy, style, { ...facts, shape: slot.stamp.shape, ownShapeOnly: slot.stamp.ownShapeOnly === true })
+          ? overlayWanted(slot.anatomy, style, { ...facts, shape: slot.stamp.shape, ownShapeOnly: slot.stamp.ownShapeOnly === true, namedOnly: slot.stamp.namedOnly === true })
           : overlayWanted(slot.anatomy, style, facts, slot.anatomy === "crown" && slot.tokens === true);
       if (!wanted) continue;
       const look = resolveTwoColor(profile, style, facts);
@@ -1196,8 +1207,11 @@ export function resolveHoloStamp(
 ): ResolvedHoloStamp | null {
   const notch = resolveFrameOverlays(profile, style, facts).find((o) => o.anatomy === "holoStamp");
   if (!notch) return null;
+  // The slot that drew it — a frame with a slot per shape (the
+  // source-material frame's oval and triangle, TODO 4.36a) draws at most
+  // one (the second is `namedOnly`): the one whose piece is this notch.
   const slot = (profile.overlays ?? []).find(
-    (s): s is Extract<FrameOverlaySlot, { anatomy: "holoStamp" }> => s.anatomy === "holoStamp",
+    (s): s is Extract<FrameOverlaySlot, { anatomy: "holoStamp" }> => s.anatomy === "holoStamp" && s.assetPathTemplate.replace("{key}", notch.key) === notch.path,
   );
   if (!slot) return null;
   const art: HoloStampArt = slot.stamp;

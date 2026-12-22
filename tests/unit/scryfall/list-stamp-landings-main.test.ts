@@ -324,6 +324,22 @@ const isExtendedWalkerPrinting = (card: ScryfallCard) => frameMatchFromScryfall(
  *  (where the body isn't verified the landing, chooser and remix are
  *  main's, hash for hash). */
 const isGhostfireWalkerPrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).signature.startsWith("showcase/tdm/ghostfire/walker");
+/** A source-material printing with a flavour name or FCA's triangle (TODO
+ *  4.36a / 4.36b): the frame draws the real-name line and the triangle's
+ *  notch now (gapDrawnBy), so once it is verified the match is EXACT where
+ *  main's stayed nearest on the gap (`borderless/sourcematerial+source-
+ *  material-name`) — its MATCH moves on every list (the once-verified
+ *  answer it records), its landing on the `all` list (the frame itself).
+ *  Held by tests/unit/creator/source-material-frame.test.ts (unverified,
+ *  the landing is main's). */
+const isSourceMaterialGapPrinting = (card: ScryfallCard) => /^borderless\/sourcematerial\+source-material-(name|triangle)/.test(frameMatchFromScryfall(card).signature);
+const SOURCE_MATERIAL_GAP_COPIES = [
+  "tests/unit/scryfall/fixtures/source-material-printings.json#fca-4",
+  "tests/unit/scryfall/fixtures/source-material-printings.json#fca-62",
+  "tests/unit/scryfall/fixtures/source-material-printings.json#mar-24",
+  "tests/unit/scryfall/fixtures/source-material-printings.json#mar-99",
+  "tests/unit/scryfall/fixtures/ub-vehicle-printings.json#printings.fca-62",
+];
 const GHOSTFIRE_WALKER_COPIES = [
   "tests/unit/cards/fixtures/reference-printings.json#43085bc6-4d16-4a78-af31-b10cea602fc8",
   "tests/unit/cards/fixtures/reference-printings.json#f421da3b-b88d-4e9f-865b-61120bff917a",
@@ -407,6 +423,8 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const extendedWalkerMoves: string[] = [];
     /** Black ghostfire walker printings (isGhostfireWalkerPrinting). */
     const ghostfireWalkerMoves: string[] = [];
+    /** Source-material printings whose gaps the frame draws now (isSourceMaterialGapPrinting). */
+    const sourceMaterialMoves: string[] = [];
     /** Gold 1993-frame printings whose item asBefore430cGold put back. */
     const gold1993: string[] = [];
     /** Flavour-name printings whose nickname gap asBefore63c put back. */
@@ -440,6 +458,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         else if (isBorderlessRoomPrinting(card)) borderlessRoomMoves.push(key);
         else if (isExtendedWalkerPrinting(card)) extendedWalkerMoves.push(key);
         else if (isGhostfireWalkerPrinting(card)) ghostfireWalkerMoves.push(key);
+        else if (isSourceMaterialGapPrinting(card)) sourceMaterialMoves.push(key);
         else moved.push(key);
       }
       const keys = listKeysIn(outcome);
@@ -556,6 +575,11 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // #401 in signature-printings.json and the walker body's two references
     // in reference-printings.json — every one's match moved.)
     expect(ghostfireWalkerMoves.sort()).toEqual(GHOSTFIRE_WALKER_COPIES);
+    // (Every fixture copy of a flavour-named or triangle-stamped
+    // source-material printing: MAR #24 / #99 and FCA #4 / #62, FCA #62
+    // again in ub-vehicle-printings.json — every one's match moved, its
+    // landing nowhere but on the frame once verified.)
+    expect(sourceMaterialMoves.sort()).toEqual(SOURCE_MATERIAL_GAP_COPIES);
     // (The fixtures' one gold 1993-frame printing, whose item moved to
     // 4.30c — asBefore430cGold puts main's back — and nothing else of it.)
     expect(gold1993).toEqual(["tests/unit/scryfall/fixtures/gold-border-printings.json#ptc-bl1sb"]);

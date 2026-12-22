@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import printingsData from "../scryfall/fixtures/source-material-printings.json";
-import { resolveHoloStamp } from "@/lib/cards/anatomy";
+import { resolveFrameOverlays, resolveHoloStamp, stampForTemplate } from "@/lib/cards/anatomy";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import {
   SOURCE_MATERIAL_DOME_LIFT_PX,
   SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT_SHAPE,
   SOURCE_MATERIAL_HOLO_STAMP_OVAL,
+  M15UB_HOLO_STAMP_BOX,
+  SOURCE_MATERIAL_TRIANGLE_KEEP_OUT_SHAPE,
+  SOURCE_MATERIAL_TRIANGLE_TOP_PX,
   sourceMaterialDomeLiftAt,
+  sourceMaterialTriangleHalfWidthAt,
+  sourceMaterialTriangleTopAt,
 } from "@/lib/cards/holo-stamp";
 import { M15_FAMILY_TEMPLATES } from "@/lib/cards/m15-family";
 import { symbolStyleOf } from "@/lib/cards/symbol-style";
@@ -15,6 +20,7 @@ import {
   SOURCE_MATERIAL_BAR_TOP_PX,
   SOURCE_MATERIAL_HOLO_STAMP,
   SOURCE_MATERIAL_OUTLINE,
+  SOURCE_MATERIAL_TRIANGLE_HOLO_STAMP,
   artReachesCardEdge,
   getFrameProfile,
   profileOffersRulesAlign,
@@ -29,6 +35,8 @@ import { frameMatchFromScryfall, mapScryfallToFormPatch, printingTreatmentOffer 
 import {
   SOURCE_MATERIAL_BAR_TOP_PX as BUILD_BAR_TOP_PX,
   SOURCE_MATERIAL_NOTCH_BOX,
+  SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX,
+  buildSourceMaterialTriangleNotch,
   domeTopAt,
 } from "@/scripts/lib/source-material.mjs";
 import { FRAME_TEMPLATE_LABELS, FRAME_TEMPLATE_SET, FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
@@ -139,11 +147,16 @@ describe("the profile", () => {
     expect(p.artSlot.heightPct).toBeGreaterThanOrEqual((SOURCE_MATERIAL_BAR_TOP_PX / 2100) * 100 + 0.05);
   });
 
-  it("no crown, no pairs, no plate; the stamp's dome and the collector line opt-in", () => {
+  it("no crown, no pairs, no plate; the stamp's dome, FCA's triangle and the collector line opt-in; the name line on the art", () => {
     expect(p.crownMasters).toBeFalsy();
     expect(p.twoColorMasters).toBeUndefined();
-    expect(p.overlays?.map((o) => o.anatomy)).toEqual(["holoStamp"]);
+    expect(p.overlays?.map((o) => o.anatomy)).toEqual(["holoStamp", "holoStamp"]);
+    expect(p.overlays).toEqual([SOURCE_MATERIAL_HOLO_STAMP, SOURCE_MATERIAL_TRIANGLE_HOLO_STAMP]);
     expect(p.collector).toBeDefined();
+    // TODO 4.36b: the flavour name's own line — no plate, no switch.
+    expect(p.nickname?.onArt).toBeDefined();
+    expect(p.nickname?.floating).toBeUndefined();
+    expect(p.nickname?.onArt?.outline).toBe(SOURCE_MATERIAL_OUTLINE);
   });
 });
 
@@ -162,9 +175,10 @@ describe("the stamp's dome", () => {
       expect(stamp?.notch.path, colorKey).toBe("/frames/sourcematerialholostamp/c.png");
       expect(stamp?.oval).toEqual(SOURCE_MATERIAL_HOLO_STAMP_OVAL);
     }
-    // A triangle printing's value draws nothing here (no notch cut for it).
+    // The oval named, on any rarity: the dome; "auto" on an uncommon: none.
     const facts = { colors: ["red"], cost: "{R}", cardType: "instant", supertype: null, rarity: "uncommon", colorKey: "r" };
-    expect(resolveHoloStamp(p, { stamp: "triangle" }, facts as never)).toBeNull();
+    expect(resolveHoloStamp(p, { stamp: "oval" }, facts as never)?.notch.path).toBe("/frames/sourcematerialholostamp/c.png");
+    expect(resolveHoloStamp(p, { stamp: "auto" }, facts as never)).toBeNull();
   });
 
   it("rises 46 px at the centre and meets the bar at x 666 / 834; the oval sits inside it", () => {
@@ -188,6 +202,97 @@ describe("the stamp's dome", () => {
       expect(top, `x ${x}`).toBeLessThanOrEqual(domeTopAt(x + 2) - 3.9);
     }
     expect(SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT_SHAPE.length).toBeGreaterThan(20);
+  });
+});
+
+describe("FCA's triangle (TODO 4.36a)", () => {
+  const facts = (rarity: string, colorKey: string) => ({
+    colors: [colorKey === "c" ? "colorless" : "red"],
+    cost: "{R}",
+    cardType: "instant",
+    supertype: null,
+    rarity,
+    colorKey,
+  });
+
+  it("is one piece for every key, on the build's box, the Universes Beyond triangle in it", () => {
+    const slot = SOURCE_MATERIAL_TRIANGLE_HOLO_STAMP;
+    const box = SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX;
+    expect(slot.rect.leftPct).toBeCloseTo((box.x / 1500) * 100, 9);
+    expect(slot.rect.topPct).toBeCloseTo((box.y / 2100) * 100, 9);
+    expect(slot.rect.widthPct).toBeCloseTo((box.width / 1500) * 100, 9);
+    expect(slot.rect.heightPct).toBeCloseTo((box.height / 2100) * 100, 9);
+    expect(slot.anatomy === "holoStamp" ? slot.stamp : null).toMatchObject({ shape: "triangle", oval: M15UB_HOLO_STAMP_BOX, ownShapeOnly: true, namedOnly: true });
+    const p = getFrameProfile(T);
+    for (const colorKey of KEYS) {
+      const stamp = resolveHoloStamp(p, { stamp: "triangle" }, facts("mythic", colorKey) as never);
+      expect(stamp?.notch.path, colorKey).toBe("/frames/sourcematerialtriangleholostamp/c.png");
+      expect(stamp?.shape).toBe("triangle");
+      expect(stamp?.oval).toEqual(M15UB_HOLO_STAMP_BOX);
+      expect(stamp?.keepOutShape).toBe(SOURCE_MATERIAL_TRIANGLE_KEEP_OUT_SHAPE);
+    }
+  });
+
+  it("is drawn only when the card says triangle — on every rarity, matte grey below a rare, as FCA prints — and never under auto", () => {
+    const p = getFrameProfile(T);
+    expect(resolveHoloStamp(p, { stamp: "triangle" }, facts("uncommon", "r") as never)).toMatchObject({ shape: "triangle", tone: "matte" });
+    expect(resolveHoloStamp(p, { stamp: "triangle" }, facts("common", "r") as never)).toMatchObject({ shape: "triangle", tone: "matte" });
+    expect(resolveHoloStamp(p, { stamp: "triangle" }, facts("rare", "r") as never)).toMatchObject({ shape: "triangle", tone: "holo" });
+    // "auto" is the oval's rule (MAR / TLE / PZA: rares and mythics).
+    expect(resolveHoloStamp(p, { stamp: "auto" }, facts("mythic", "r") as never)?.shape).toBe("oval");
+    expect(resolveHoloStamp(p, { stamp: "auto" }, facts("uncommon", "r") as never)).toBeNull();
+    expect(resolveHoloStamp(p, { stamp: "none" }, facts("mythic", "r") as never)).toBeNull();
+    // One notch at a time.
+    for (const stamp of ["auto", "oval", "triangle"] as const) {
+      expect(resolveFrameOverlays(p, { stamp }, facts("mythic", "r") as never).filter((o) => o.anatomy === "holoStamp").length, stamp).toBe(1);
+    }
+    // A stored "triangle" stays on the frame (it drew nothing here before
+    // 4.36a; stampForTemplate made it "none" on the offer's switch).
+    expect(stampForTemplate("triangle", T)).toBe("triangle");
+    expect(stampForTemplate("oval", T)).toBe("oval");
+    expect(stampForTemplate("triangle", "m15borderless")).toBe("none");
+  });
+
+  it("is the measured trapezoid: its top at 1901.2, 83.6 px either side at its widest, its sides closing to the bar", () => {
+    expect(sourceMaterialTriangleHalfWidthAt(1901)).toBe(0);
+    expect(sourceMaterialTriangleHalfWidthAt(1915)).toBeCloseTo(83.6, 6);
+    expect(sourceMaterialTriangleHalfWidthAt(1945)).toBeCloseTo(64.5, 6);
+    expect(sourceMaterialTriangleHalfWidthAt(1960)).toBeCloseTo(59.3, 6);
+    // Under the bar's first row the notch is the bar (the piece's rows).
+    const notch = buildSourceMaterialTriangleNotch();
+    const box = SOURCE_MATERIAL_TRIANGLE_NOTCH_BOX;
+    const alpha = (x: number, y: number) => notch[((y - box.y) * box.width + (x - box.x)) * 4 + 3];
+    expect(alpha(750, 1900)).toBe(0);
+    expect(alpha(750, 1902)).toBe(255);
+    expect(alpha(box.x, 1910)).toBe(0);
+    expect(alpha(box.x, BUILD_BAR_TOP_PX)).toBe(255);
+    expect(alpha(750 - 83, 1915)).toBe(255);
+    expect(alpha(750 + 84, 1915)).toBe(0);
+  });
+
+  it("holds the triangle's black margin inside the notch above the bar, so no art shows round it", () => {
+    // The art bitmap's black: the hole + its margin (holo-stamp-art) —
+    // its three corners, with the art's margin out from each.
+    const margin = 3;
+    for (const [x, y] of [
+      [687.1, 1924.6],
+      [812.1, 1924.6],
+      [749.6, 1992.5],
+    ] as const) {
+      if (y >= BUILD_BAR_TOP_PX) continue;
+      const hw = sourceMaterialTriangleHalfWidthAt(y);
+      expect(Math.abs(x - 750) + 6.7 + margin, `${x},${y}`).toBeLessThan(hw);
+      expect(y - 6.7 - margin).toBeGreaterThan(SOURCE_MATERIAL_TRIANGLE_TOP_PX);
+    }
+  });
+
+  it("keeps the rules out of the trapezoid column by column, with air", () => {
+    for (const r of SOURCE_MATERIAL_TRIANGLE_KEEP_OUT_SHAPE) {
+      const x = (r.leftPct / 100) * 1500;
+      const top = (r.topPct / 100) * 2100;
+      for (let dx = 0; dx < 4; dx++) expect(top, `x ${x + dx}`).toBeLessThanOrEqual(sourceMaterialTriangleTopAt(x + dx + 0.5) - 3.9);
+    }
+    expect(SOURCE_MATERIAL_TRIANGLE_KEEP_OUT_SHAPE.length).toBeGreaterThan(30);
   });
 });
 
@@ -222,13 +327,16 @@ describe("the import of the source-material printings", () => {
     }
   });
 
-  it("names what the frame doesn't draw yet: the italic name line, FCA's triangle, a media insert's bottom-up text", () => {
+  it("is exact on a flavour-named printing (4.36b) and on FCA's triangle (4.36a) once verified; a media insert's bottom-up text is still a gap", () => {
     const name = imported("mar-24", ALL).frame_match!;
-    expect(name).toMatchObject({ status: "nearest", template: T, blockedBy: "4.36" });
-    expect(name.reason).toMatch(/italics under its flavour name/);
-    const triangle = imported("fca-62", ALL).frame_match!;
-    expect(triangle).toMatchObject({ status: "nearest", template: T, blockedBy: "4.36" });
-    expect(triangle.reason).toMatch(/italics|triangle/);
+    expect(name).toMatchObject({ status: "exact", template: T });
+    // FCA: a flavour name AND the triangle — exact only with both parts.
+    const fca = imported("fca-62", ALL);
+    expect(fca.frame_match).toMatchObject({ status: "exact", template: T });
+    expect(fca.nickname).toBeTruthy();
+    expect(fca.printed_stamp).toBe("triangle");
+    // Before the tick: the borderless frame, nearest, as on main.
+    expect(imported("fca-62", WITHOUT).frame_match).toMatchObject({ status: "nearest", template: "m15borderlessartifact" });
     const insert = imported("pmei-2026-6", ALL).frame_match!;
     expect(insert).toMatchObject({ status: "nearest", template: T, blockedBy: "4.36" });
     expect(insert.reason).toMatch(/media-insert/);

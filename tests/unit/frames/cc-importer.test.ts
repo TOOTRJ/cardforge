@@ -2325,6 +2325,8 @@ describe("provenance and hygiene", () => {
         // tests/unit/frames/source-material.test.ts.
         "sourcematerial",
         "sourcematerialholostamp",
+        // (…and FCA's triangle notch, TODO 4.36a: the same script.)
+        "sourcematerialtriangleholostamp",
         // …and the Modern Horizons 2 sketch aftermath and saga (TODO 4.67
         // follow-ups): PipGlyph's re-cut (scripts/build-mh2-sketch-layout-
         // frames.mjs) of the published sketch masters onto the aftermath and

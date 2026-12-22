@@ -699,7 +699,12 @@ function CardImage({
   const nicknameDrawn = resolveNickname(layout, card.nickname, cardName, masterKey, card.frameStyle, nameSegments);
   const title = nicknameDrawn ? nicknameDrawn.titleText : cardName;
   const titleSegments = nicknameDrawn ? null : nameSegments;
-  const nicknamePieces = nicknameDrawn ? [nicknameDrawn.plate] : [];
+  const nicknamePieces = nicknameDrawn?.plate ? [nicknameDrawn.plate] : [];
+  // The name line's band, and — on an on-art line (TODO 4.36b: the
+  // source-material frame's) — its stroke copies under it, as the name's
+  // (bandTextCopies): the preview's BandSlot outline layer.
+  const nicknameLine = nicknameDrawn ? nicknameLineSlot(nicknameDrawn) : null;
+  const nicknameLineCopies = nicknameLine ? (bandTextCopies(nicknameLine, width) ?? []) : [];
   // …and on a crowned borderless card, the crown's two feet the master's
   // cut takes back: windows onto that crowned master itself (TODO 6.3a),
   // drawn right after the frame and first in both finish masks.
@@ -1591,12 +1596,19 @@ function CardImage({
       ) : null}
 
       {/* The card's own name on the nickname plate (TODO 6.3): MPlantin
-          italic, white, centred — the preview's twin. */}
-      {nicknameDrawn ? (
-        <Band slot={nicknameLineSlot(nicknameDrawn)} cardWidth={width}>
-          <span style={ELLIPSIS}>
-            {bandLineBake(nicknameLineSlot(nicknameDrawn), nameSegments, nicknameDrawn.line.text, fpx(nicknameDrawn.line.sizePct, width))}
-          </span>
+          italic, white, centred — the preview's twin. On an on-art line
+          (TODO 4.36b) it is set left with no plate, over its stroke copies
+          (the name's own rule, bandTextCopy). */}
+      {nicknameDrawn && nicknameLine
+        ? nicknameLineCopies.map((copy, i) => (
+            <Band key={`nickname-line-copy-${i}`} slot={nicknameLine} cardWidth={width}>
+              {bandTextCopy(ELLIPSIS, bandLineBake(nicknameLine, nameSegments, nicknameDrawn.line.text, fpx(nicknameDrawn.line.sizePct, width)), copy)}
+            </Band>
+          ))
+        : null}
+      {nicknameDrawn && nicknameLine ? (
+        <Band slot={nicknameLine} cardWidth={width}>
+          <span style={ELLIPSIS}>{bandLineBake(nicknameLine, nameSegments, nicknameDrawn.line.text, fpx(nicknameDrawn.line.sizePct, width))}</span>
         </Band>
       ) : null}
 

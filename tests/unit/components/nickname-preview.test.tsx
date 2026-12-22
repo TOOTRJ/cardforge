@@ -35,6 +35,37 @@ function card(over: Partial<CardPreviewData> = {}): CardPreviewData {
 
 const titleText = (root: HTMLElement) => root.querySelector("span[title]")?.getAttribute("title");
 
+describe("the source-material frame's name line (TODO 4.36b)", () => {
+  const frameStyle = { template: "sourcematerial" as const, finish: "regular" as const };
+
+  it("prints the nickname in the name band and the card's own name under it, left, in the stroke — no plate", () => {
+    const { container } = render(<CardPreview {...card({ frameStyle, nickname: "Wakandan War Panther" })} />);
+    expect(titleText(container)).toBe("Wakandan War Panther");
+    expect(container.querySelector("[data-nickname-plate]")).toBeNull();
+    const line = container.querySelector("[data-nickname-line]");
+    expect(line?.textContent?.normalize("NFKC").replace(/\s+/g, " ")).toBe("Fleecemane Lion");
+    const band = line!.parentElement as HTMLElement;
+    expect(band.style.fontStyle).toBe("italic");
+    // Left: the band's start ("space-between" with its one child), never
+    // the plate line's centre.
+    expect(band.style.justifyContent).toBe("space-between");
+    // The frame's stroke: the band's outline layer, beside the line.
+    const layers = [...container.querySelectorAll("[data-outline-layer]")].filter((el) =>
+      el.textContent?.normalize("NFKC").replace(/\s+/g, " ").includes("Fleecemane Lion"),
+    );
+    expect(layers.length).toBe(1);
+    const markup = renderToStaticMarkup(<CardPreview {...card({ frameStyle, nickname: "Wakandan War Panther" })} />);
+    // 52 px at HD (3.4667 cqw), not the plate's 54.
+    expect(markup).toContain("font-size:3.467cqw");
+  });
+
+  it("draws nothing of it without a nickname", () => {
+    const plain = renderToStaticMarkup(<CardPreview {...card({ frameStyle })} />);
+    expect(plain).not.toContain("data-nickname");
+    expect(renderToStaticMarkup(<CardPreview {...card({ frameStyle, nickname: "  " })} />)).toBe(plain);
+  });
+});
+
 describe("the nickname in the live preview", () => {
   it("prints the nickname in the title bar and the name on the plate", () => {
     const { container } = render(<CardPreview {...card({ nickname: "Wakandan War Panther" })} />);

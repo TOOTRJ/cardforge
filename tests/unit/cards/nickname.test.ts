@@ -47,8 +47,13 @@ const DECLARED = [
 
 describe("which frames print the nickname plate", () => {
   it("is the M15-skeleton entries the plate was measured on, and nothing else", () => {
-    const declared = FRAME_TEMPLATE_VALUES.filter((t) => frameDrawsNickname(getFrameProfile(t))).sort();
+    const declared = FRAME_TEMPLATE_VALUES.filter((t) => frameDrawsNickname(getFrameProfile(t)) && !getFrameProfile(t).nickname?.onArt).sort();
     expect(declared).toEqual([...DECLARED].sort());
+  });
+
+  it("…and the source-material frame's plate-less line (TODO 4.36b) is its own, the one on-art line", () => {
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).nickname?.onArt)).toEqual(["sourcematerial"]);
+    expect(frameDrawsNickname(getFrameProfile("sourcematerial"))).toBe(true);
   });
 
   it("every one of them opens its art window where the plate hangs from (238 px)", () => {
@@ -83,7 +88,7 @@ describe("a card's nickname", () => {
     expect(drawn?.titleText).toBe("Wakandan War Panther");
     expect(drawn?.line.text).toBe("Fleecemane Lion");
     expect(drawn?.line.sizePct).toBeCloseTo(NICKNAME_LINE_PX / 1500, 10);
-    expect(drawn?.plate.href.startsWith("data:image/svg+xml;utf8,")).toBe(true);
+    expect(drawn?.plate!.href.startsWith("data:image/svg+xml;utf8,")).toBe(true);
   });
 
   it("titles the card page with the name first (the canonical's), the nickname in brackets", () => {

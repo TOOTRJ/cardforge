@@ -15,11 +15,17 @@
 // sheen, free for every plan — a Foil finish prints it too). The stamp's
 // chips: "Auto" (as the frame's print: rares and mythics on an oval frame,
 // every rarity on a triangle frame — matte grey below a rare), "Always"
-// (the frame's own shape), "Never". Shown only where the template has the slot (COLLECTOR_TEMPLATES)
+// (the frame's own shape), "Never" — and on a frame with a stamp slot per
+// shape (the source-material frame's oval and triangle, TODO 4.36a): "Auto"
+// (the first shape's rule), "Oval", "Triangle", "Never", and the switch
+// turned back on gives the card the triangle it wore when it was turned off
+// (else the first shape's "on", as on every other frame). Shown only where
+// the template has the slot (COLLECTOR_TEMPLATES)
 // and, for the stamp, the notch (frameAnatomyOf(template).stamp) — never
 // on a token or an emblem (STAMPLESS_CARD_TYPES); elsewhere the frame
 // prints its own footer.
 
+import { useRef } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { ChipGroup, type ChipOption } from "@/components/ui/chip-group";
 import { ANATOMY_HINTS, COLLECTOR_ONLY_HINT, SwitchRow } from "@/components/creator/panels/anatomy-panel";
@@ -52,19 +58,38 @@ export const FOIL_FINISH_STAR_NOTE = "A Foil or Etched finish prints the ★ alr
 
 /** The stamp's chips (lib/cards/holo-stamp.ts): "Auto" says what it stamps
  *  on THIS frame (a triangle frame prints the stamp on every rarity);
- *  "Always" writes the frame's own shape — the oval on every wave-1 frame. */
-export function holoStampChipOptions(shape: HoloStampShape): ChipOption<HoloStampSwitch>[] {
-  return [
-    { value: "auto", label: shape === "triangle" ? "Auto: every rarity" : "Auto: rares & mythics" },
-    { value: shape, label: "Always" },
-    { value: "none", label: "Never" },
-  ];
+ *  "Always" writes the frame's own shape — the oval on every wave-1 frame.
+ *  A frame with a SECOND shape (`second`: the source-material frame's
+ *  triangle, TODO 4.36a — drawn only when named) names both shapes in
+ *  place of "Always". */
+export function holoStampChipOptions(shape: HoloStampShape, second: HoloStampShape | null = null): ChipOption<HoloStampSwitch>[] {
+  const auto: ChipOption<HoloStampSwitch> = { value: "auto", label: shape === "triangle" ? "Auto: every rarity" : "Auto: rares & mythics" };
+  if (second) {
+    const name = (s: HoloStampShape) => (s === "triangle" ? "Triangle" : "Oval");
+    return [auto, { value: shape, label: name(shape) }, { value: second, label: name(second) }, { value: "none", label: "Never" }];
+  }
+  return [auto, { value: shape, label: "Always" }, { value: "none", label: "Never" }];
+}
+
+/** A frame's stamp shapes: its first slot's (the one "auto" reads), and a
+ *  second slot's drawn only when named (HoloStampArt.namedOnly: the
+ *  source-material frame's triangle, TODO 4.36a), else null. */
+export function holoStampShapesOf(profile: ReturnType<typeof getFrameProfile>): { shape: HoloStampShape; second: HoloStampShape | null } {
+  const slots = (profile.overlays ?? []).flatMap((slot) => (slot.anatomy === "holoStamp" ? [slot] : []));
+  const first = slots.find((slot) => !slot.stamp.namedOnly);
+  const second = slots.find((slot) => slot.stamp.namedOnly === true);
+  return { shape: first?.stamp.shape ?? "oval", second: second?.stamp.shape ?? null };
 }
 
 /** The stamp row's help on a frame whose stamp is the TRIANGLE (the
  *  Universes Beyond frames, TODO 4.25); the oval's is the row's own. */
 export const TRIANGLE_STAMP_HELP =
   "The triangle Universes Beyond printed in the bottom border from 2021 to 2025, on every rarity. Auto does the same: matte grey on a common or uncommon, silver on a rare or mythic. Our own neutral triangle, no symbol.";
+
+/** The stamp row's help on the source-material frame (TODO 4.36a): its
+ *  oval (Auto) and Final Fantasy Through the Ages' triangle. */
+export const TWO_SHAPE_STAMP_HELP =
+  "The silver oval printed on rares and mythics (Auto), or the triangle Final Fantasy Through the Ages printed on every rarity: matte grey on a common or uncommon, silver on a rare or mythic. Our own neutral shapes, no symbol.";
 
 /** The two rows' help on a frame whose collector line runs down the LEFT
  *  border (`CollectorSlot.turn`: the Room, TODO 4.27 — the landscape card is
@@ -79,11 +104,15 @@ export const TURNED_STAMP_HELP =
 export function holoStampAnswer(
   stamp: unknown,
   card: { cardType?: string | null; rarity?: string | null },
-  shape: HoloStampShape = "oval",
+  frameShape: HoloStampShape = "oval",
+  /** The frame's second shape, drawn only when named (TODO 4.36a). */
+  second: HoloStampShape | null = null,
 ): string {
   const rarity = (card.rarity ?? "").trim();
   const label = rarity ? rarity.charAt(0).toUpperCase() + rarity.slice(1) : "No rarity";
-  if (!holoStampWanted(stamp, { ...card, shape })) return `${label} → no stamp`;
+  const named = second !== null && stamp === second;
+  const shape = named ? second : frameShape;
+  if (!holoStampWanted(stamp, { ...card, shape, namedOnly: named })) return `${label} → no stamp`;
   if (shape !== "triangle") return `${label} → stamp`;
   return holoStampToneOf(shape, card.rarity) === "matte" ? `${label} → matte grey triangle` : `${label} → silver triangle`;
 }
@@ -117,6 +146,12 @@ export function collectorStyleExamples(card: {
  */
 export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | null }) {
   const { control, setValue } = useFormContext<FormValues>();
+  // The template whose SECOND stamp shape (the source-material frame's
+  // triangle, TODO 4.36a) the card had when the maker turned the stamp off —
+  // by the switch or Never — so switching it back on restores that shape:
+  // the switch's own "on" is the first slot's ("auto" or its shape). Null
+  // when there is none to restore: a one-shape frame is unchanged.
+  const secondBeforeOff = useRef<string | null>(null);
   const [template, collector, star, stamp, finish, cardType, supertype, rarity, collectorNumber] = useWatch({
     control,
     name: [
@@ -156,10 +191,15 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
   // the card draws (the renderers key the notch by the master drawn — the
   // colour's, or the pair's on a two-colour card since the 4.9c follow-up).
   const profile = getFrameProfile(template);
-  const shape = (profile.overlays ?? []).find((slot) => slot.anatomy === "holoStamp")?.stamp.shape ?? "oval";
+  const { shape, second } = holoStampShapesOf(profile);
   // A turned card (the Room) prints both on its LEFT border.
   const turned = profile.collector?.turn === 90;
-  const stampOn = showStamp && holoStampWanted(stamp, { cardType, rarity, shape });
+  // True when a stamp value draws on this card: the second shape only by
+  // its own name (namedOnly), every other value by the first slot's rule.
+  const stampDraws = (value: unknown) =>
+    showStamp &&
+    (second !== null && value === second ? holoStampWanted(value, { cardType, rarity, shape: second, namedOnly: true }) : holoStampWanted(value, { cardType, rarity, shape }));
+  const stampOn = stampDraws(stamp);
   // The hint while the stored card names no stamp and the form still
   // holds none (a click on the switch or a chip sets a value and hides it).
   const stampHint = showStamp && editing && stored?.stamp === undefined && !isHoloStampSwitch(stamp) ? (ANATOMY_HINTS.stamp ?? null) : null;
@@ -169,6 +209,17 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
   // frame's common, "auto" would leave the switch off and the click dead.
   // "Off" is the owner's Never.
   const switchOn: HoloStampSwitch = holoStampWanted("auto", { cardType, rarity, shape }) ? "auto" : shape;
+  // Every write of the stamp goes through here: turning it off while the
+  // card wears the frame's second shape remembers it for the switch.
+  const setStamp = (next: HoloStampSwitch) => {
+    if (next === "none" && second !== null && stamp === second) secondBeforeOff.current = template ?? null;
+    else if (next !== "none") secondBeforeOff.current = null;
+    setValue("frame_style.stamp", next, { shouldDirty: true });
+  };
+  // The switch turned back on: the second shape the card had, while it is
+  // still this frame's and draws for the card; else the switch's own "on".
+  const stampBackOn = (): HoloStampSwitch =>
+    second !== null && secondBeforeOff.current !== null && secondBeforeOff.current === template && stampDraws(second) ? second : switchOn;
   return (
     <div className="flex flex-col gap-3" data-testid="collector-switches">
       <SwitchRow
@@ -213,8 +264,8 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
           anatomy="stamp"
           on={stampOn}
           hint={stampHint}
-          help={shape === "triangle" ? TRIANGLE_STAMP_HELP : turned ? TURNED_STAMP_HELP : undefined}
-          onToggle={(next) => setValue("frame_style.stamp", next ? switchOn : "none", { shouldDirty: true })}
+          help={second ? TWO_SHAPE_STAMP_HELP : shape === "triangle" ? TRIANGLE_STAMP_HELP : turned ? TURNED_STAMP_HELP : undefined}
+          onToggle={(next) => setStamp(next ? stampBackOn() : "none")}
         >
           <div className="flex flex-col gap-2" data-testid="stamp-rule">
             <ChipGroup
@@ -222,11 +273,11 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
               layout="wrap"
               size="sm"
               value={(stamp as HoloStampSwitch | undefined) ?? "none"}
-              onChange={(next) => setValue("frame_style.stamp", next, { shouldDirty: true })}
-              options={holoStampChipOptions(shape)}
+              onChange={(next) => setStamp(next)}
+              options={holoStampChipOptions(shape, second)}
             />
             <p className="text-[11px] leading-4 text-subtle" data-testid="stamp-answer">
-              {holoStampAnswer(stamp, { cardType, rarity }, shape)}
+              {holoStampAnswer(stamp, { cardType, rarity }, shape, second)}
             </p>
           </div>
         </SwitchRow>
