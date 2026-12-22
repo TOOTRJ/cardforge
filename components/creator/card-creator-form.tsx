@@ -81,6 +81,7 @@ import {
 } from "@/components/creator/ai-fill-dialog";
 import { aiDialogColorKey } from "@/lib/ai/frame-choices";
 import { isAiLayoutKind, layoutHasSecondPart, layoutSkinOf } from "@/lib/ai/layout-design";
+import { fillSendsKeptPart, isKeptPartKind, leftPartColours } from "@/lib/ai/two-part-fill";
 import { fillCreditsFor, isAiDfcKind } from "@/lib/ai/dfc-design";
 import {
   fillHiddenFieldsFor,
@@ -5083,6 +5084,42 @@ export function CardCreatorForm({
         };
         return Object.values(kept).some((value) => value !== undefined) ? { back_face: kept } : {};
       })(),
+      // A plain Colour or Cost fill of a split, aftermath or Room card (TODO
+      // 4.27's Room follow-up (e), lib/ai/two-part-fill.ts): the fill designs
+      // the LEFT part alone, so its right part goes along as the maker keeps
+      // it — context for the design, and the colour the server keeps in the
+      // card's whole colour. Absent on every other fill, so their requests
+      // are what they were.
+      ...(() => {
+        if (!fillSendsKeptPart(want) || !isKeptPartKind(kindNow) || !values.has_back_face) return {};
+        const back = values.back_face;
+        const lookOn = values.frame_style?.partColor === true;
+        const part = {
+          title: str(back.title),
+          cost: str(back.cost),
+          rules_text: str(back.rules_text),
+          // (Its part colour only while it is drawn: with the look off a
+          // colour picked there once is no colour of the card's.)
+          color_identity: lookOn && back.color_identity.length > 0 ? back.color_identity : undefined,
+        };
+        if (Object.values(part).every((value) => value === undefined)) return {};
+        // A Cost fill keeps the card's colour, which the creator holds as a
+        // bare gold for two colours: the left part's own, from its cost as
+        // it stands (else its first-half colour), so the new cost keeps to it.
+        const leftColors =
+          want.includes("cost") && !want.includes("color_identity")
+            ? leftPartColours(values.cost, lookOn ? values.frame_style?.firstPartColor : undefined)
+            : undefined;
+        return {
+          kept_part: {
+            kind: kindNow,
+            ...part,
+            template: values.frame_style?.template || undefined,
+            part_color: lookOn ? (true as const) : undefined,
+            left_colors: leftColors,
+          },
+        };
+      })(),
     };
   };
 
@@ -5364,6 +5401,12 @@ export function CardCreatorForm({
       setValue("frame_style.dfcIcon", DEFAULT_DFC_ICON, { shouldDirty: true });
     }
     if (fill.part_color !== undefined && !isRevise) {
+      // The first half's own colour arrives WITH the card's colour it was
+      // named for: that colour change is its baseline, never a hand pick
+      // (the import's rule, N1) — else a fill that keeps the first half's
+      // colour while the card's colour moves (a plain Colour fill adding the
+      // kept right part's, TODO 4.27's Room follow-up (e)) would clear it.
+      if (fill.first_part_color) partColorFollow.noteImport();
       setValue("frame_style.partColor", fill.part_color, { shouldDirty: true });
       setValue("frame_style.firstPartColor", fill.first_part_color, { shouldDirty: true });
     }
