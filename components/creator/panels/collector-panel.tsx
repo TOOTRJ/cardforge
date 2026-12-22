@@ -17,11 +17,15 @@
 // every rarity on a triangle frame — matte grey below a rare), "Always"
 // (the frame's own shape), "Never" — and on a frame with a stamp slot per
 // shape (the source-material frame's oval and triangle, TODO 4.36a): "Auto"
-// (the first shape's rule), "Oval", "Triangle", "Never". Shown only where the template has the slot (COLLECTOR_TEMPLATES)
+// (the first shape's rule), "Oval", "Triangle", "Never", and the switch
+// turned back on gives the card the triangle it wore when it was turned off
+// (else the first shape's "on", as on every other frame). Shown only where
+// the template has the slot (COLLECTOR_TEMPLATES)
 // and, for the stamp, the notch (frameAnatomyOf(template).stamp) — never
 // on a token or an emblem (STAMPLESS_CARD_TYPES); elsewhere the frame
 // prints its own footer.
 
+import { useRef } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { ChipGroup, type ChipOption } from "@/components/ui/chip-group";
 import { ANATOMY_HINTS, COLLECTOR_ONLY_HINT, SwitchRow } from "@/components/creator/panels/anatomy-panel";
@@ -142,6 +146,12 @@ export function collectorStyleExamples(card: {
  */
 export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | null }) {
   const { control, setValue } = useFormContext<FormValues>();
+  // The template whose SECOND stamp shape (the source-material frame's
+  // triangle, TODO 4.36a) the card had when the maker turned the stamp off —
+  // by the switch or Never — so switching it back on restores that shape:
+  // the switch's own "on" is the first slot's ("auto" or its shape). Null
+  // when there is none to restore: a one-shape frame is unchanged.
+  const secondBeforeOff = useRef<string | null>(null);
   const [template, collector, star, stamp, finish, cardType, supertype, rarity, collectorNumber] = useWatch({
     control,
     name: [
@@ -184,9 +194,12 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
   const { shape, second } = holoStampShapesOf(profile);
   // A turned card (the Room) prints both on its LEFT border.
   const turned = profile.collector?.turn === 90;
-  const stampOn =
+  // True when a stamp value draws on this card: the second shape only by
+  // its own name (namedOnly), every other value by the first slot's rule.
+  const stampDraws = (value: unknown) =>
     showStamp &&
-    (second !== null && stamp === second ? holoStampWanted(stamp, { cardType, rarity, shape: second, namedOnly: true }) : holoStampWanted(stamp, { cardType, rarity, shape }));
+    (second !== null && value === second ? holoStampWanted(value, { cardType, rarity, shape: second, namedOnly: true }) : holoStampWanted(value, { cardType, rarity, shape }));
+  const stampOn = stampDraws(stamp);
   // The hint while the stored card names no stamp and the form still
   // holds none (a click on the switch or a chip sets a value and hides it).
   const stampHint = showStamp && editing && stored?.stamp === undefined && !isHoloStampSwitch(stamp) ? (ANATOMY_HINTS.stamp ?? null) : null;
@@ -196,6 +209,17 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
   // frame's common, "auto" would leave the switch off and the click dead.
   // "Off" is the owner's Never.
   const switchOn: HoloStampSwitch = holoStampWanted("auto", { cardType, rarity, shape }) ? "auto" : shape;
+  // Every write of the stamp goes through here: turning it off while the
+  // card wears the frame's second shape remembers it for the switch.
+  const setStamp = (next: HoloStampSwitch) => {
+    if (next === "none" && second !== null && stamp === second) secondBeforeOff.current = template ?? null;
+    else if (next !== "none") secondBeforeOff.current = null;
+    setValue("frame_style.stamp", next, { shouldDirty: true });
+  };
+  // The switch turned back on: the second shape the card had, while it is
+  // still this frame's and draws for the card; else the switch's own "on".
+  const stampBackOn = (): HoloStampSwitch =>
+    second !== null && secondBeforeOff.current !== null && secondBeforeOff.current === template && stampDraws(second) ? second : switchOn;
   return (
     <div className="flex flex-col gap-3" data-testid="collector-switches">
       <SwitchRow
@@ -241,7 +265,7 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
           on={stampOn}
           hint={stampHint}
           help={second ? TWO_SHAPE_STAMP_HELP : shape === "triangle" ? TRIANGLE_STAMP_HELP : turned ? TURNED_STAMP_HELP : undefined}
-          onToggle={(next) => setValue("frame_style.stamp", next ? switchOn : "none", { shouldDirty: true })}
+          onToggle={(next) => setStamp(next ? stampBackOn() : "none")}
         >
           <div className="flex flex-col gap-2" data-testid="stamp-rule">
             <ChipGroup
@@ -249,7 +273,7 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
               layout="wrap"
               size="sm"
               value={(stamp as HoloStampSwitch | undefined) ?? "none"}
-              onChange={(next) => setValue("frame_style.stamp", next, { shouldDirty: true })}
+              onChange={(next) => setStamp(next)}
               options={holoStampChipOptions(shape, second)}
             />
             <p className="text-[11px] leading-4 text-subtle" data-testid="stamp-answer">
