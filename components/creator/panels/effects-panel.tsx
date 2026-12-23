@@ -56,15 +56,19 @@ export const FINISH_OPTIONS: ChipOption<CardFinish>[] = [
 /** The finish chips for a frame: Etched is hidden (shown disabled, with
  *  why) on an edge-to-edge treatment (TODO 3.23) — it masks by the frame's
  *  luminance and all but vanishes on a see-through frame, until the etched
- *  frame treatment (4.28). */
-export function finishOptionsFor(profile: Pick<FrameProfile, "artSlot">): ChipOption<CardFinish>[] {
+ *  frame treatment (4.28) — and on a frame whose art fades into an ink
+ *  wash (TODO 4.36 part B), which has no lit frame to etch at all. */
+export function finishOptionsFor(profile: Pick<FrameProfile, "artSlot" | "orientation" | "inkWash">): ChipOption<CardFinish>[] {
   return FINISH_OPTIONS.map((option) =>
     option.value !== "etched" || finishAvailableOn(profile, option.value)
       ? option
       : {
           ...option,
           disabled: true,
-          description: "Not on borderless frames yet — pick a bordered frame to etch it.",
+          description:
+            profile.inkWash !== undefined
+              ? "Not on this frame — its art fades into black, with no frame lines to etch."
+              : "Not on borderless frames yet — pick a bordered frame to etch it.",
         },
   );
 }

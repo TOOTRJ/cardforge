@@ -13055,8 +13055,12 @@ verified, never a new card's default and never a render-time pick.
 - **Kinds**: creature, instant, sorcery, enchantment and artifact
   (`TREATMENT_KINDS`) — never a land, walker, saga, battle, token or
   emblem. NOT edge to edge (`artReachesCardEdge`: the window is wider than
-  tall, the Avatar elemental's rule), so the etched finish is offered and
-  the edge contract is the art's on three sides with the body's 44 %
+  tall, the Avatar elemental's rule), but the etched finish is NOT
+  offered: it masks by the frame's luminance, and this frame is clear
+  above the body and pure black in it, its wash black too — the etched
+  bake drew nothing (`finishAvailableOn` reads `inkWash`: a frame whose
+  art fades into an ink wash has no lit frame to etch; a move onto it
+  drops Etched with the usual notice). The edge contract is the art's on three sides with the body's 44 %
   (`TDM_CLAN_EDGES`). Not art-first by rule either (`artFillsCard`), but
   its master is clear above the body, so the creator's tile draws the
   sample art by name (`pickerSampleArt`, as the Ghostfire's).

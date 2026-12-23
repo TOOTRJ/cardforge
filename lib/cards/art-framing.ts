@@ -153,7 +153,7 @@ export function planTreatmentSwitch({
   windows,
 }: {
   from: Pick<FrameProfile, "artSlot" | "orientation">;
-  to: Pick<FrameProfile, "artSlot" | "orientation">;
+  to: Pick<FrameProfile, "artSlot" | "orientation" | "inkWash">;
   finish: CardFinish | null | undefined;
   natural: Size | null | undefined;
   position: ArtPosition | null | undefined;
@@ -177,10 +177,13 @@ export function planTreatmentSwitch({
 }
 
 /** Whether a frame can show a finish (TODO 3.23): Etched is hidden on
- *  edge-to-edge treatments until 4.28. */
+ *  edge-to-edge treatments until 4.28 — and on a frame whose art fades into
+ *  an INK WASH (TODO 4.36 part B, the clan showcase): Etched masks by the
+ *  frame's luminance, and such a frame is clear over its art and black
+ *  under its text, so the etched bake drew nothing at all. */
 export function finishAvailableOn(
-  profile: Pick<FrameProfile, "artSlot" | "orientation">,
+  profile: Pick<FrameProfile, "artSlot" | "orientation" | "inkWash">,
   finish: CardFinish | null | undefined,
 ): boolean {
-  return !(finish === "etched" && artReachesCardEdge(profile));
+  return !(finish === "etched" && (artReachesCardEdge(profile) || profile.inkWash !== undefined));
 }
