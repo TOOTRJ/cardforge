@@ -781,7 +781,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // (…and the Modern Horizons 2 sketch aftermath, TODO 4.67 follow-up.)
       const part = template === "split" || template === "fuse" || template === "aftermath" || template === "mh2sketchaftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" || template === "omen" || template === "room" || template === "m15borderlessroom" ? { partColor: true as const } : {};
       // …and the borderless nickname plate (TODO 6.3a) on the three
-      // borderless entries that declare it (and 6.3c's four).
+      // borderless entries that declare it (and 6.3c's four, 6.3b's two backs).
       const plate = NICKNAME_PLATE_TEMPLATES.includes(template) ? { nicknamePlate: true as const } : {};
       expect(anatomyDefaults(template), template).toEqual({ ...(crown ? { crown: true } : {}), ...(pair ? { twoColor: true } : {}), ...line, ...stamp, ...family, ...part, ...plate });
       expect(normalizeAnatomy({ template, finish: "foil", crown: true, twoColor: false, stamp: "oval" }, template, "creature"), template).toEqual({
@@ -845,6 +845,11 @@ const NICKNAME_PLATE_TEMPLATES: readonly string[] = [
   "m15borderlesspwtall",
   "m15borderlessdfcfront",
   "m15borderlessmdfcfront",
+  // …and the borderless BACK bodies (TODO 6.3b: a back's own nickname, under
+  // the card's one switch — a back body is never a card's own template, so
+  // its default reaches no card).
+  "m15borderlessdfcback",
+  "m15borderlessmdfcback",
 ];
 
 describe("a crown baked into the masters (4.6f: FrameProfile.crownMasters)", () => {

@@ -294,16 +294,22 @@ export type SecondPartColorFollow = {
  * default, set here and not in NEW_CARD_ANATOMY so a card on any other
  * frame sends what it always did (useSecondPartColorFollow's pattern).
  * Only while the switch names nothing: an owner's off stays off, a remix
- * keeps its parent's value. And only once the card HAS a nickname: a card
+ * keeps its parent's value. And only once the card HAS a nickname (on
+ * either face: a double-faced back's own, TODO 6.3b): a card
  * without one sends what it always sent (the plate draws nothing for it),
  * and the save stamps the same default for a payload that names none
  * (lib/cards/anatomy.ts anatomyDefaults).
  */
 export function useNicknamePlateFollow(form: Pick<UseFormReturn<FormValues>, "control" | "setValue">, enabled: boolean): void {
   const { control, setValue } = form;
-  const [template, on, nickname] = useWatch({ control, name: ["frame_style.template", "frame_style.nicknamePlate", "nickname"] });
+  const [template, on, nickname, hasBack, backNickname] = useWatch({
+    control,
+    name: ["frame_style.template", "frame_style.nicknamePlate", "nickname", "has_back_face", "back_face.nickname"],
+  });
   const draws = frameAnatomyOf(template).nicknamePlate === true;
-  const named = Boolean(nickname?.trim());
+  // (…the front's nickname, or a back's own — TODO 6.3b: the ONE switch
+  // prints both faces'.)
+  const named = Boolean(nickname?.trim()) || (hasBack === true && Boolean(backNickname?.trim()));
   useEffect(() => {
     if (enabled && draws && named && on === undefined) setValue("frame_style.nicknamePlate", true);
   }, [enabled, draws, named, on, setValue]);

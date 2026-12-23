@@ -236,6 +236,14 @@ export type ArtPosition = {
 // owner decision Q1: ONE card holds both faces), its own BODY and colour.
 export type CardBackFace = {
   title: string;
+  /** The face's OWN nickname / flavour name (TODO 6.3b): printed in its
+   *  title pill and its `title` on the plate hung from it, where the BACK's
+   *  body declares the plate (the borderless transform and modal backs,
+   *  lib/cards/nickname.ts) — with the card's one switch,
+   *  `frame_style.nicknamePlate`. Never the front's `cards.nickname`, never
+   *  blank (absent = none; the schema drops an empty one). A legacy back
+   *  (no body) and a second part print none. */
+  nickname?: string;
   cost?: string;
   card_type?: CardType;
   supertype?: string;

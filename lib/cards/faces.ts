@@ -54,6 +54,7 @@ import {
 import type { CardFace } from "@/lib/cards/card-face";
 import { isTokenPairBack } from "@/lib/cards/token-faces";
 import { withoutListStamp } from "@/lib/cards/list-stamp";
+import { cardNickname } from "@/lib/cards/nickname";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import type { CardBackFace, CardType, ColorIdentity, FrameTemplate } from "@/types/card";
 
@@ -312,10 +313,14 @@ export function frontPreviewData(card: CardPreviewData): CardPreviewData {
 export function backPreviewData(card: CardPreviewData): CardPreviewData | null {
   const back = card.backFace;
   if (!back) return null;
+  const body = backBodyOf(card);
   const content = {
     title: back.title ?? null,
-    // The nickname is the FRONT's (TODO 6.3): a back face never prints it.
-    ...(card.nickname != null ? { nickname: null } : {}),
+    // The FRONT's nickname (TODO 6.3) is never the back's: a back with a
+    // BODY prints its OWN (TODO 6.3b, `back_face.nickname`) where that body
+    // declares the plate; a legacy back none. A card with no nickname on
+    // either face is, key for key, what it was.
+    ...(card.nickname != null || back.nickname ? { nickname: body ? cardNickname(back.nickname) : null } : {}),
     // The face's own styled name and subtypes (back_face's display twins,
     // migration 0219) — never the front's; a card with none on either face
     // is, key for key, what it was.
@@ -341,7 +346,6 @@ export function backPreviewData(card: CardPreviewData): CardPreviewData | null {
     backFace: null,
     backCard: null,
   };
-  const body = backBodyOf(card);
   if (!body) {
     // Legacy: the preview's backFaceData on the front's faceProps — no
     // structured content, no watermark, no collector fields, no block.

@@ -33,6 +33,8 @@ export const BACK_FIELD_STEP: Readonly<Record<string, StepKey>> = {
   frame_style: "card",
   // Identity: name, type line, artwork, artist.
   title: "identity",
+  // (…its own nickname, TODO 6.3b — beside the name, as the front's.)
+  nickname: "identity",
   supertype: "identity",
   printed_types: "identity",
   subtypes_text: "identity",

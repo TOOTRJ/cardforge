@@ -374,6 +374,9 @@ export function planCustomizedCard(input: BulkPlanInput): BulkPlannedCard {
   const backFace: CardBackFace | undefined = m.back_face
     ? {
         ...m.back_face,
+        // The back's own flavour name (TODO 6.3b), as the front's travels
+        // with the card: a double-faced back's, the import's.
+        ...(doubleFaced && patch.back_face?.nickname ? { nickname: patch.back_face.nickname } : {}),
         // The back's printed artist travels with its printed art.
         ...(keepArt && doubleFaced && patch.back_face?.artist_credit ? { artist_credit: patch.back_face.artist_credit } : {}),
       }

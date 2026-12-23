@@ -118,6 +118,8 @@ export const IMPORT_BASELINE_BACK_KEYS = [
   "title",
   "title_markup",
   "subtypes_markup",
+  // A double-faced back's own nickname (TODO 6.3b).
+  "nickname",
   "cost",
   "card_type",
   "supertype",

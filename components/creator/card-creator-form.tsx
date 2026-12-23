@@ -1440,6 +1440,14 @@ export function CardCreatorForm({
   // (A holder object, not a ref: the save reads it while its handler is
   // built, which the compiler's ref rule forbids.)
   const [aiOrigins] = useState<{ parts: AiFieldOrigins }>(() => ({ parts: new Map() }));
+  /** The back face's own nickname (TODO 6.3b) forgotten — an idea, a fill
+   *  or a remix's rename that names another card; nothing is written for a
+   *  back that holds none. True when it held one. */
+  const forgetBackNickname = (): boolean => {
+    if (!(getValues("back_face.nickname") ?? "").trim()) return false;
+    setValue("back_face.nickname", "", { shouldDirty: true });
+    return true;
+  };
   // The hand rename's clear, ONE rule for the two moments it is read: the
   // maker leaving the title field, and a save that never left it (Enter in
   // the title submitted with no blur until TODO 3b.21 — kept for any submit
@@ -1450,7 +1458,10 @@ export function CardCreatorForm({
     if (!isRemix || readOnly || remixNicknameClearedRef.current) return false;
     if (title.trim() === (defaults.title ?? "").trim()) return false;
     remixNicknameClearedRef.current = true;
-    if (!(getValues("nickname") ?? "").trim()) return false;
+    // (…and a double-faced back's own, TODO 6.3b: the renamed remix is
+    // another card, its parent's flavour names with it.)
+    const backCleared = forgetBackNickname();
+    if (!(getValues("nickname") ?? "").trim()) return backCleared;
     setValue("nickname", "", { shouldDirty: true });
     return true;
   };
@@ -4212,6 +4223,8 @@ export function CardCreatorForm({
     // keeps the card's own.
     if (patch.title !== undefined && !isEdit) {
       setValue("nickname", "", { shouldDirty: true });
+      // (…and the back's own, TODO 6.3b.)
+      forgetBackNickname();
       remixNicknameClearedRef.current = true;
     }
     // …and so is the imported printing's border (TODO 4.30d): another card.
@@ -4675,6 +4688,9 @@ export function CardCreatorForm({
         "back_face",
         {
           title: bf.title ?? "",
+          // The back face's own flavour name (TODO 6.3b), or none — the
+          // whole face is replaced, so a nickname typed before goes too.
+          ...(bf.nickname ? { nickname: bf.nickname } : {}),
           cost: bf.cost ?? "",
           card_type: bf.card_type ?? "",
           supertype: bf.supertype ?? "",
@@ -5138,6 +5154,8 @@ export function CardCreatorForm({
     // rename clears it). An edit keeps the card's own.
     if (fill.title !== undefined && !isEdit) {
       setValue("nickname", "", { shouldDirty: true });
+      // (…and the back's own, TODO 6.3b.)
+      forgetBackNickname();
       remixNicknameClearedRef.current = true;
     }
     // …and so is the imported printing's border (TODO 4.30d): another card.
@@ -5368,6 +5386,9 @@ export function CardCreatorForm({
         setValue("back_face", { ...EMPTY_BACK_FACE, card_type: back.card_type ?? EMPTY_BACK_FACE.card_type }, { shouldDirty: true });
       }
       if (back.title !== undefined) setValue("back_face.title", printTypography(back.title, "name"), { shouldDirty: true });
+      // A fill that names the back renames it (TODO 6.3b): its own nickname
+      // is forgotten, as the front's is by a new name — an edit keeps it.
+      if (back.title !== undefined && !isEdit) forgetBackNickname();
       if (back.cost !== undefined) setValue("back_face.cost", back.cost, { shouldDirty: true });
       if (back.card_type !== undefined) {
         setValue("back_face.card_type", back.card_type, { shouldDirty: true });
@@ -5932,6 +5953,12 @@ export function CardCreatorForm({
         ? withTransformBackShape(
             {
               ...backFaceContent,
+              // The back's OWN nickname (TODO 6.3b): a double-faced back
+              // ON A BODY alone (a body-less back keeps none — the import's
+              // rule; the page shows a back's nickname beside its baked
+              // back only), and only a back with one carries the key —
+              // every other back is, key for key, main's payload.
+              ...(submitBackBody && values.back_face.nickname?.trim() ? { nickname: values.back_face.nickname.trim() } : {}),
               ...(submitBackBody ? { frame_style: { template: submitBackBody } } : {}),
               color_identity:
                 values.back_face.color_identity.length > 0
@@ -6705,6 +6732,10 @@ export function CardCreatorForm({
     backFace: watched.has_back_face
       ? {
           title: watched.back_face.title,
+          // The back's own nickname (TODO 6.3b) — only a back with one
+          // carries the key; drawn only on a body that declares the plate
+          // (backPreviewData).
+          ...(dfcLayout && watched.back_face.nickname?.trim() ? { nickname: watched.back_face.nickname } : {}),
           cost: watched.back_face.cost || undefined,
           card_type:
             watched.back_face.card_type === ""
@@ -7230,6 +7261,37 @@ export function CardCreatorForm({
                       // A back with no body yet draws on the front's frame.
                       artWindow={artWindows.back ?? artWindows.front}
                       blankBackFace={blankSecondFaceFor(kind)}
+                      // The back's OWN nickname (TODO 6.3b): a double-faced
+                      // back's — printed where its body declares the plate,
+                      // under the card's one switch (the front's).
+                      // A back with NO body keeps no nickname (the save
+                      // leaves it out, as the import does): the field is
+                      // offered there only while it still holds one, to
+                      // say so. The plate is the FRONT's switch — offered
+                      // and printed only where the front's frame declares
+                      // it too (normalizeAnatomy drops it otherwise).
+                      nicknameField={
+                        dfcLayout && (dfcBackBody || watched.back_face.nickname?.trim())
+                          ? {
+                              unbodied: !dfcBackBody,
+                              printed: dfcBackBody && frameAnatomyOf(watched.frame_style?.template).nicknamePlate
+                                ? frameDrawsNickname(resolveFrameProfile(dfcBackBody, profileOverrides), watched.frame_style)
+                                : false,
+                              plateSwitch:
+                                dfcBackBody &&
+                                frameAnatomyOf(watched.frame_style?.template).nicknamePlate &&
+                                resolveFrameProfile(dfcBackBody, profileOverrides).nickname?.floating
+                                  ? {
+                                      hint:
+                                        isEdit && card && typeof (card.frame_style as { nicknamePlate?: unknown } | null)?.nicknamePlate !== "boolean"
+                                          ? (ANATOMY_HINTS.nicknamePlate ?? null)
+                                          : null,
+                                      defaultOn: !isEdit,
+                                    }
+                                  : null,
+                            }
+                          : null
+                      }
                       // The card's printed-pieces switches, as on the Front
                       // face tab: ONE legendary crown serves both faces
                       // (TODO 5.1d) — a legendary back under a plain front

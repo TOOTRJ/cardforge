@@ -207,6 +207,52 @@ function asBefore63c(card: ScryfallCard, outcome: ReturnType<typeof everyList>):
   return put.every((o, i) => o === outcome[i]) ? outcome : put;
 }
 
+/** TODO 6.3b (a back face's own nickname) moves exactly this, by design: a
+ *  printing that names a flavour name on its BACK face carries it as the
+ *  back's nickname where the back lands on a BODY — the import's
+ *  `back_face.nickname` and Bulk Customize / Re-art's plans of it (the
+ *  remix renames: it carries none) — and that back's rules write its own
+ *  name as `~` (as the front's do since 6.3, `oracleSelfNamesAsTokens`).
+ *  Main read no back flavour name at all, so main's outcome is this tree's
+ *  for the printing WITHOUT it; put back that way, every outcome is main's
+ *  hash for hash, and the two differ in nothing but those two back fields
+ *  (`backNicknameDiffs`: the landing, the match, the remix and every other
+ *  field are main's).
+ *  tests/unit/scryfall/import-borderless-nickname.test.ts pins the backs. */
+const backFlavourName = (card: ScryfallCard) => Boolean(card.card_faces?.[1]?.flavor_name?.trim());
+const withoutBackFlavourName = (card: ScryfallCard): ScryfallCard =>
+  ({ ...card, card_faces: card.card_faces!.map((face, i) => (i === 1 ? { ...face, flavor_name: undefined } : face)) }) as ScryfallCard;
+function asBefore63b(card: ScryfallCard, outcome: ReturnType<typeof everyList>): ReturnType<typeof everyList> {
+  if (!backFlavourName(card)) return outcome;
+  const before = everyList(withoutBackFlavourName(card));
+  return canonical(before) === canonical(outcome) ? outcome : before;
+}
+/** Every leaf path where two outcomes differ. */
+function diffPaths(a: unknown, b: unknown, at = "", out: string[] = []): string[] {
+  if (canonical(a) === canonical(b)) return out;
+  const objects = a && b && typeof a === "object" && typeof b === "object";
+  if (!objects) return [...out, at];
+  for (const key of new Set([...Object.keys(a as object), ...Object.keys(b as object)])) {
+    diffPaths((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], Array.isArray(a) ? `${at}[${key}]` : `${at}.${key}`, out);
+  }
+  return out;
+}
+/** The only places 6.3b moves: the back's nickname and its rules (`~`), on
+ *  the import and the two plans — never the remix, the landing or a match. */
+const BACK_NICKNAME_PLACES = /^\[\d+\]\.(import|bulk\.payload|reart\.payload)\.back_face\.(nickname|rules_text)$/;
+
+/** …the fixtures' copies of the nine back-flavour printings (LMAR #3, SLD
+ *  #1502 / #1612, VOW #332 / #335 / #336 / #338 / #341; SLD #2169 is in no
+ *  fixture) — the reference copies are LMAR #3's and SLD #1612's. */
+const BACK_NICKNAME_63B_COPIES: string[] = [
+  "tests/unit/cards/fixtures/reference-printings.json#54c92a0d-ab6e-45b2-b7a8-e13a5dd4e74e",
+  "tests/unit/cards/fixtures/reference-printings.json#64b5818e-7d5d-42ac-8d81-e3ad625eb11d",
+  ...["lmar-3", "sld-1502", "sld-1612", "vow-338"].map((at) => `tests/unit/scryfall/fixtures/borderless-nickname-printings.json#${at}`),
+  ...["lmar-3", "sld-1502", "sld-1612", "vow-332", "vow-335", "vow-336", "vow-338", "vow-341"].map((at) => `tests/unit/scryfall/fixtures/dfc-borderless-printings.json#${at}`),
+  "tests/unit/scryfall/fixtures/ixalan-land-back-printings.json#sld-1502",
+  "tests/unit/scryfall/fixtures/nickname-printings.json#vow-338",
+].sort();
+
 /** A two-colour printing short of a part-colour dress (TODO 4.27, Room PR
  *  2b's independent check): its words now name BOTH colours the dress waits
  *  for ("…in green and red"), where main named the first part's alone on
@@ -438,6 +484,8 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const gold1993: string[] = [];
     /** Flavour-name printings whose nickname gap asBefore63c put back. */
     const nickname63c: string[] = [];
+    /** Back-flavour-name printings whose back nickname asBefore63b put back. */
+    const backNickname63b: string[] = [];
     /** Two-colour printings whose dress words asBefore929Words put back. */
     const dressWords929: string[] = [];
     const strangers: string[] = [];
@@ -451,8 +499,13 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
       const before430c = asBefore430b(card, outcome);
       const asMainGold = asBefore430cGold(card, before430c);
       if (asMainGold !== before430c) gold1993.push(key);
-      const asMain63c = asBefore63c(card, asMainGold);
-      if (asMain63c !== asMainGold) nickname63c.push(key);
+      const asMain63b = asBefore63b(card, asMainGold);
+      if (asMain63b !== asMainGold) {
+        backNickname63b.push(key);
+        for (const place of diffPaths(asMainGold, asMain63b)) if (!BACK_NICKNAME_PLACES.test(place)) wrong.push(`${key}: 6.3b moved ${place}`);
+      }
+      const asMain63c = asBefore63c(card, asMain63b);
+      if (asMain63c !== asMain63b) nickname63c.push(key);
       const asMainOutcome = asBefore929Words(card, asMain63c);
       if (asMainOutcome !== asMain63c) dressWords929.push(key);
       if (hash(withoutListStampKeys(asMainOutcome)) !== main.outcomes[key]) {
@@ -613,6 +666,10 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         "tests/unit/scryfall/fixtures/dfc-borderless-printings.json#sld-1612",
       ].sort(),
     );
+    // (Every fixture copy of a printing that names a flavour name on its
+    // BACK — TODO 6.3b: the back's own nickname, beside a body — put back to
+    // main's, hash for hash.)
+    expect(backNickname63b.sort()).toEqual(BACK_NICKNAME_63B_COPIES);
     expect(strangers).toEqual([]);
     expect(wrong).toEqual([]);
     // Every List printing the fixtures hold (fixtures/list-stamp-printings.json

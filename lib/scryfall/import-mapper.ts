@@ -476,6 +476,11 @@ export type ScryfallImportPatch = {
 
 export type ScryfallImportBackFacePatch = {
   title?: string;
+  /** The back face's OWN flavour name (TODO 6.3b): only on a printing whose
+   *  back lands on a double-faced body (a legacy back prints none, and
+   *  withoutDfcLanding takes it off with the body), and only when the back
+   *  has one — every other patch is, key for key, what it was. */
+  nickname?: string;
   cost?: string;
   card_type?: CardType;
   supertype?: string;
@@ -3179,7 +3184,7 @@ export function mapScryfallToFormPatch(
       !droppedFace && card.card_faces && card.card_faces.length >= 2
         ? doubleFacedTokenShapeOf(card) === "pair"
           ? mapTokenBackFacePatch(card, frameTemplateFromScryfall(card, frameMatch))
-          : mapScryfallBackFacePatch(card, dfcLanding)
+          : mapScryfallBackFacePatch(card, dfcLanding, { oracleRules: options.oracleRules })
         : undefined,
     dropped_face: droppedFace,
   };
@@ -3248,6 +3253,8 @@ function mapTokenBackFacePatch(
 export function mapScryfallBackFacePatch(
   card: ScryfallCard,
   dfc: DfcImportFacts | null = null,
+  /** mapScryfallToFormPatch's: Oracle's rules as written, never `~`. */
+  options: { oracleRules?: boolean } = {},
 ): ScryfallImportBackFacePatch | undefined {
   const back = card.card_faces?.[1];
   if (!back) return undefined;
@@ -3260,6 +3267,12 @@ export function mapScryfallBackFacePatch(
       : undefined;
 
   const body = dfc?.kind && dfc.backBody ? dfc.backBody : null;
+  // The back face's own flavour name (TODO 6.3b: LMAR #3 "Man-Wolf", SLD
+  // #1612 "KING OF WOLVES"), on a back that lands on a BODY — the face its
+  // plate can be drawn on; its rules then write its own name as `~` (6.2),
+  // the FULL name only: the bodies that print it are borderless, whose
+  // plate its owner may switch off (frameAlwaysDrawsNickname).
+  const nickname = body ? back.flavor_name?.trim() || null : null;
 
   return {
     // The back's own frame colour and body, on the double-faced bodies only
@@ -3277,12 +3290,16 @@ export function mapScryfallBackFacePatch(
         ? { color_identity: partColorFromCost(back.mana_cost) }
         : {}),
     title: back.name ?? undefined,
+    ...nicknameKey(nickname),
     cost: back.mana_cost ?? undefined,
     card_type: cardType,
     supertype: typeParts.supertype,
     ...printedTypesKey(printedTypesOfPrinting(back.type_line, { cardType, supertype: typeParts.supertype })),
     subtypes_text: typeParts.subtypes_text,
-    rules_text: back.oracle_text ?? undefined,
+    rules_text:
+      nickname && back.name && !options.oracleRules
+        ? oracleSelfNamesAsTokens(back.oracle_text ?? undefined, back.name, { supertype: typeParts.supertype, shortForm: false })
+        : (back.oracle_text ?? undefined),
     flavor_text: back.flavor_text ?? undefined,
     power: back.power ?? undefined,
     toughness: back.toughness ?? undefined,

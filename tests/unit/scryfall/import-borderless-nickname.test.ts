@@ -6,6 +6,7 @@ import { getFrameProfile } from "@/lib/cards/template-layout";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
 import { frameMatchFromScryfall, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import { previewFromImportPatch } from "@/lib/scryfall/preview-from-patch";
+import { withoutDfcLanding } from "@/lib/scryfall/dfc-import";
 import { isForGoodSignature } from "@/lib/frames/frame-requests";
 import type { FrameStyle } from "@/types/card";
 
@@ -89,8 +90,9 @@ describe("the borderless walkers and double-faced fronts (TODO 6.3c)", () => {
     expect(patch.frame_match?.gaps).toBeUndefined();
     expect(newCardFrameStyle({ template: "m15borderlessdfcfront" } as FrameStyle, patch.card_type).nicknamePlate).toBe(true);
     expect(previewFromImportPatch(patch, title, "m15borderlessdfcfront").frameStyle?.nicknamePlate).toBe(true);
-    // The back body prints none — a back face's own nickname is 6.3b's.
-    expect(getFrameProfile("m15borderlessdfcback").nickname).toBeUndefined();
+    // …and the back body prints the back face's own (TODO 6.3b): the same
+    // floating slot, under the card's one switch.
+    expect(getFrameProfile("m15borderlessdfcback").nickname?.floating).toBeDefined();
   });
 
   it("a walker whose only gap was the nickname keeps its other gaps (SLD #1600's split pill, VOW #337's inverted frame)", () => {
@@ -124,5 +126,62 @@ describe("the one-off title designs (TODO 6.3a census)", () => {
     expect(match.status).toBe("nearest");
     // Off the public list, with the families PipGlyph won't build.
     expect(isForGoodSignature("borderless/one-off")).toBe(true);
+  });
+});
+
+describe("a back face's own flavour name (TODO 6.3b)", () => {
+  it.each([
+    ["lmar-3", "Ravager of the Fells", "Man-Wolf", "m15borderlessdfcback"],
+    ["sld-1612", "Tovolar, the Midnight Scourge", "KING OF WOLVES", "m15borderlessdfcback"],
+  ] as const)("%s: the back lands on its borderless body with its OWN nickname, the plate drawn there", (key, backTitle, backNickname, body) => {
+    const patch = mapScryfallToFormPatch(card(key));
+    const back = patch.back_face!;
+    expect(back.title).toBe(backTitle);
+    expect(back.nickname).toBe(backNickname);
+    expect(back.frame_style?.template).toBe(body);
+    // The front's stays the front's.
+    expect(patch.nickname).not.toBe(backNickname);
+    // The body prints it under the card's one switch — the name on the plate.
+    const drawn = resolveNickname(getFrameProfile(body), back.nickname, backTitle, "r", { nicknamePlate: true });
+    expect(drawn?.titleText).toBe(backNickname);
+    expect(drawn?.line.text).toBe(backTitle);
+    expect(resolveNickname(getFrameProfile(body), back.nickname, backTitle, "r", {})).toBeNull();
+  });
+
+  it("the back's rules write its own name as `~` (LMAR #3: \"transforms into Ravager of the Fells\")", () => {
+    const back = mapScryfallToFormPatch(card("lmar-3")).back_face!;
+    expect(back.rules_text).toContain("Whenever this creature transforms into ~, it deals 2 damage");
+    expect(back.rules_text).not.toContain("Ravager of the Fells");
+    // …and Oracle's words for a caller that asks for them (the AI deck remix).
+    const oracle = mapScryfallToFormPatch(card("lmar-3"), { oracleRules: true }).back_face!;
+    expect(oracle.rules_text).toContain("transforms into Ravager of the Fells");
+  });
+
+  it("a back that falls back to the legacy back (no body) carries no nickname", () => {
+    const patch = mapScryfallToFormPatch(card("lmar-3"));
+    const legacy = withoutDfcLanding(patch);
+    expect(legacy.back_face?.frame_style).toBeUndefined();
+    expect(legacy.back_face).not.toHaveProperty("nickname");
+    expect(legacy.back_face?.title).toBe("Ravager of the Fells");
+  });
+
+  it("a back with no flavour name has no key at all", () => {
+    const raw = structuredClone(printings["lmar-3"]) as { card_faces: Array<{ flavor_name?: string }> };
+    delete raw.card_faces[1].flavor_name;
+    const back = mapScryfallToFormPatch(scryfallCardSchema.parse(raw)).back_face;
+    expect(back?.title).toBe("Ravager of the Fells");
+    expect(back).not.toHaveProperty("nickname");
+    // …and Oracle's rules, as before.
+    expect(back?.rules_text).toContain("transforms into Ravager of the Fells");
+  });
+
+  it("VOW #338 (on the BORDERED bodies until 5.7): the back's nickname is kept as data the body doesn't print, the gap kept", () => {
+    const patch = mapScryfallToFormPatch(card("vow-338"));
+    const back = patch.back_face!;
+    expect(back.frame_style?.template).toBe("m15dfcbackleft");
+    expect(back.nickname).toBe("Dracula, Lord of Bats");
+    expect(getFrameProfile("m15dfcbackleft").nickname).toBeUndefined();
+    expect(resolveNickname(getFrameProfile("m15dfcbackleft"), back.nickname, back.title!, "b", { nicknamePlate: true })).toBeNull();
+    expect(patch.frame_match?.gaps).toEqual(["borderless-dfc-face", "nickname"]);
   });
 });

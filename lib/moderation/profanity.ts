@@ -752,6 +752,7 @@ export const PROFANITY_FIELDS = [
   "footer_text",
   "tags",
   "back_face.title",
+  "back_face.nickname",
   "back_face.type_line",
   "back_face.rules_text",
   "back_face.flavor_text",
@@ -772,6 +773,7 @@ const FIELD_LABELS: Readonly<Record<ProfanityField, string>> = {
   footer_text: "footer mark",
   tags: "tags",
   "back_face.title": "second face's name",
+  "back_face.nickname": "second face's nickname",
   "back_face.type_line": "second face's type line",
   "back_face.rules_text": "second face's rules text",
   "back_face.flavor_text": "second face's flavor text",
@@ -847,7 +849,8 @@ const printed = (field: "text" | "flavor") => (texts: string[]) => texts.map((te
 function faceTexts(face: ProfanityScanInput, front: boolean): Array<[ProfanityField, string[]]> {
   return [
     ["title", printed("text")(textsOf(face.title))],
-    ["nickname", front ? textsOf(face.nickname) : []],
+    // (A second face's own nickname too, TODO 6.3b — `back_face.nickname`.)
+    ["nickname", textsOf(face.nickname)],
     ["type_line", printed("text")([face.supertype, face.printed_types, face.subtypes, face.subtypes_text].flatMap((v) => textsOf(v)))],
     [
       "rules_text",

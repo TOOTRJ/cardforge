@@ -60,8 +60,10 @@ function landingOf(card: ScryfallCard, verified: ReadonlySet<string>) {
   const { frame_match: frameMatch, ...patch } = finalized;
   const remix = remixFrameFor(mapScryfallToFormPatch(card, { artPreviewUrl: null }) as never, verified);
   return {
-    // (The List's stamp's keys, TODO 4.76, are list-stamp-landings-main.test.ts's.)
-    patch: withoutListStampKeys(JSON.parse(JSON.stringify(patch)) as Record<string, unknown>),
+    // (The List's stamp's keys, TODO 4.76, are list-stamp-landings-main.test.ts's;
+    // so is a back's own nickname, TODO 6.3b — SLD #1502's "The Lost
+    // Valley", which main never read — taken out here.)
+    patch: withoutBackNickname(withoutListStampKeys(JSON.parse(JSON.stringify(patch)) as Record<string, unknown>)),
     match: frameMatch as {
       status: string;
       template: string;
@@ -75,6 +77,16 @@ function landingOf(card: ScryfallCard, verified: ReadonlySet<string>) {
     finalized,
     remix: withoutListStampKeys(JSON.parse(JSON.stringify(remix)) as unknown),
   };
+}
+
+/** A patch without its back's own nickname (TODO 6.3b): the key main never
+ *  wrote (the back's rules are main's — SLD #1502's never name it). */
+function withoutBackNickname(patch: Record<string, unknown>): Record<string, unknown> {
+  const back = patch.back_face as Record<string, unknown> | null | undefined;
+  if (!back || !("nickname" in back)) return patch;
+  const { nickname: _nickname, ...rest } = back;
+  void _nickname;
+  return { ...patch, back_face: rest };
 }
 
 const capture = process.env.IXALAN_LAND_BACK_CAPTURE;

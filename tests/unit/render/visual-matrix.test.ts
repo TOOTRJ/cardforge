@@ -79,7 +79,7 @@ describe("visual-regression matrix", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) {
       expect(id).toMatch(
-        /^[a-z0-9]+\/(w|u|b|r|g|c|wu|wub)\/[a-z]+-(short|long|edge)(@(hd|foil|etched|square|noart|notext|nofuse|creature|land|artifact|vehicle|wide|star|spacecraft|nopt|nodefense|dense|longpage|stack3(-hd)?|prodshape|six(-hd)?|stack5(-tight)?|stack6|combined|badges(-hd)?|longintro|grownintro|pastfloor|introonly|legacy8|emptytab|legacyback|legacyland|sunmoon|moon|compass|spark|fan(-(hd|nopt|wide-pt))?|saga(-creature)?|ixalan|stripequipment|stripgod|stripenchantment|striptibalt|strip-(u|w|a|m|l|g|c)(-hd)?|crown(-(hd|foil|etched|square|battle|artifact|silver))?|back(-(hd|nopt))?|battle(-(nopt|hd))?|pair(-(hybrid(-bg)?|foil|etched|hd|square|br|gw|ub))?(-crown(-hd)?)?|centred(-(hd|back))?|white(-(hd|foil|etched|square|pair))?|gold(-(hd|foil|etched|square|pair))?|silver(-(hd|foil|etched|square|pair))?|collector(-2015)?(-(noplate|star|foil|etched|lang|empty|artist|hd|square))?|stamp(-(c|m|always|arch|hd|foil|etched|square|token|crown|triangle(-hd)?|collector-(hd|2015|triangle)|auto-common|auto-uncommon|matte-hd|pair-(split|hybrid|crown|hd|foil)))?|tiers-(one|three|none|wide|star)|large-pips-hd|flavor-upright(-hd)?|phyrexian-cost-(3|5)(-hd)?|nyx-(wide|artifact|silver)|token-nyx(-(hd|aura|artifact))?|two-sided(-(front|hd))?|nickname(-(pair|long|hd|foil|etched))?|nickname-plate(-(pair|long|foil|off|hd|crown(-(pair|hd|foil|off))?))?|selfname(-(nickname|literal))?|italic-(rules(-hd)?|literal|name(-hd)?|type|nickname|part)|part-(u|b|m|r|w|g|wb|ub|gw-h)(-stamp)?(-(foil|etched|hd))?|pair-part-(hybrid|r|w|wu)|pair-hybrid-part|plain-land(-watermark)?|long-artist(-hd)?|masthead-(chevron|shift(-(foil|etched))?|past-print)|list(-(hd|foil|etched|square|collector|stamp))?|tall-rows(-(hd|five))?|own-art|entry|one-line))?$/,
+        /^[a-z0-9]+\/(w|u|b|r|g|c|wu|wub)\/[a-z]+-(short|long|edge)(@(hd|foil|etched|square|noart|notext|nofuse|creature|land|artifact|vehicle|wide|star|spacecraft|nopt|nodefense|dense|longpage|stack3(-hd)?|prodshape|six(-hd)?|stack5(-tight)?|stack6|combined|badges(-hd)?|longintro|grownintro|pastfloor|introonly|legacy8|emptytab|legacyback|legacyland|sunmoon|moon|compass|spark|fan(-(hd|nopt|wide-pt))?|saga(-creature)?|ixalan|stripequipment|stripgod|stripenchantment|striptibalt|strip-(u|w|a|m|l|g|c)(-hd)?|crown(-(hd|foil|etched|square|battle|artifact|silver))?|back(-(hd|nopt))?|battle(-(nopt|hd))?|pair(-(hybrid(-bg)?|foil|etched|hd|square|br|gw|ub))?(-crown(-hd)?)?|centred(-(hd|back))?|white(-(hd|foil|etched|square|pair))?|gold(-(hd|foil|etched|square|pair))?|silver(-(hd|foil|etched|square|pair))?|collector(-2015)?(-(noplate|star|foil|etched|lang|empty|artist|hd|square))?|stamp(-(c|m|always|arch|hd|foil|etched|square|token|crown|triangle(-hd)?|collector-(hd|2015|triangle)|auto-common|auto-uncommon|matte-hd|pair-(split|hybrid|crown|hd|foil)))?|tiers-(one|three|none|wide|star)|large-pips-hd|flavor-upright(-hd)?|phyrexian-cost-(3|5)(-hd)?|nyx-(wide|artifact|silver)|token-nyx(-(hd|aura|artifact))?|two-sided(-(front|hd))?|nickname(-(pair|long|hd|foil|etched))?|nickname-plate(-(pair|long|foil|off|hd|crown(-(pair|hd|foil|off))?))?|back-nickname|selfname(-(nickname|literal))?|italic-(rules(-hd)?|literal|name(-hd)?|type|nickname|part)|part-(u|b|m|r|w|g|wb|ub|gw-h)(-stamp)?(-(foil|etched|hd))?|pair-part-(hybrid|r|w|wu)|pair-hybrid-part|plain-land(-watermark)?|long-artist(-hd)?|masthead-(chevron|shift(-(foil|etched))?|past-print)|list(-(hd|foil|etched|square|collector|stamp))?|tall-rows(-(hd|five))?|own-art|entry|one-line))?$/,
       );
     }
     expect(ids).toEqual([...ids].sort());
@@ -441,8 +441,8 @@ describe("visual-regression matrix", () => {
         continue;
       }
       // The borderless nickname plate switched on (TODO 6.3a) — the ONLY
-      // cases that name it.
-      if (c.id.includes("@nickname-plate") && "nicknamePlate" in (c.row.frame_style as object)) {
+      // cases that name it (and 6.3b's front whose BACK alone has one).
+      if ((c.id.includes("@nickname-plate") || c.id.endsWith("@back-nickname")) && "nicknamePlate" in (c.row.frame_style as object)) {
         expect((c.row.frame_style as { nicknamePlate?: boolean }).nicknamePlate, c.id).toBe(true);
         expect(keys, c.id).toEqual(["finish", "nicknamePlate", "template"]);
         continue;
@@ -497,8 +497,9 @@ describe("visual-regression matrix", () => {
     // 4.15b / 4.15d: the Future Sight frame draws no crown) — and the 2015
     // planeswalker's (the walker pairs: no 2015-frame walker prints a crown).
     // (The borderless nickname plate, TODO 6.3a: switched on only in its own
-    // cases, on the three frames that draw it.)
-    expect(cases.filter((c) => "nicknamePlate" in (c.row.frame_style as object)).every((c) => c.id.includes("@nickname-plate"))).toBe(true);
+    // cases — 6.3b's front whose back alone has one among them — on the
+    // frames that draw it, the borderless backs included.)
+    expect(cases.filter((c) => "nicknamePlate" in (c.row.frame_style as object)).every((c) => c.id.includes("@nickname-plate") || c.id.endsWith("@back-nickname"))).toBe(true);
     expect([...new Set(cases.filter((c) => "nicknamePlate" in (c.row.frame_style as object)).map((c) => c.template))].sort()).toEqual(
       FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).nicknamePlate).sort(),
     );
@@ -555,7 +556,7 @@ describe("visual-regression matrix", () => {
       const rowFinish = (c.row.frame_style as { finish?: string } | null)?.finish ?? "regular";
       expect(rowFinish, c.id).toBe(c.finish);
     }
-    expect(cases.filter((c) => c.finish === "foil" && c.face === "back").map((c) => c.id)).toEqual(["ixalanlandback/r/transform-short@foil", "m15dfcback/r/transform-short@foil", "m15mdfcback/r/mdfc-short@foil", "sagacreaturedfcback/r/transform-short@foil", "sagacreaturedfcback/u/transform-short@crown-foil", "sagadfcback/r/transform-short@foil"]);
+    expect(cases.filter((c) => c.finish === "foil" && c.face === "back").map((c) => c.id)).toEqual(["ixalanlandback/r/transform-short@foil", "m15borderlessmdfcback/u/mdfc-short@nickname-plate-foil", "m15dfcback/r/transform-short@foil", "m15mdfcback/r/mdfc-short@foil", "sagacreaturedfcback/r/transform-short@foil", "sagacreaturedfcback/u/transform-short@crown-foil", "sagadfcback/r/transform-short@foil"]);
   });
 
   it("bakes the long back-body cases with the LONG back (dense rules, the long name, 12/12 on the dark plate): never the short back under a long id (TODO 5.1a; the modal backs too, 5.1b)", () => {
@@ -610,6 +611,16 @@ describe("tests/visual/baseline.json", () => {
       expect(pixels(`${front}/r/${kind}-long@nickname-plate-crown-off`), front).toBe(pixels(`${front}/r/${kind}-long@crown`));
       expect(pixels(`${front}/g/${kind}-long`), front).toBeTruthy();
       expect(pixels(`${front}/r/${kind}-long@crown`), front).toBeTruthy();
+    }
+    // …and a back face's own on the borderless BACKS (TODO 6.3b): the switch
+    // absent bakes the back without one; the switch on with the back's
+    // nickname alone leaves the FRONT as it was.
+    for (const [front, kind, back] of [["m15borderlessdfcfront", "transform", "m15borderlessdfcback"], ["m15borderlessmdfcfront", "mdfc", "m15borderlessmdfcback"]]) {
+      expect(pixels(`${back}/g/${kind}-long@nickname-plate-off`), back).toBe(pixels(`${back}/g/${kind}-long`));
+      expect(pixels(`${back}/r/${kind}-long@nickname-plate-crown-off`), back).toBe(pixels(`${back}/r/${kind}-long@crown`));
+      expect(pixels(`${front}/g/${kind}-long@back-nickname`), front).toBe(pixels(`${front}/g/${kind}-long`));
+      expect(pixels(`${back}/g/${kind}-long`), back).toBeTruthy();
+      expect(pixels(`${back}/r/${kind}-long@crown`), back).toBeTruthy();
     }
   });
 });

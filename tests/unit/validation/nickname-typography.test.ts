@@ -13,9 +13,19 @@ import {
 // ---------------------------------------------------------------------------
 
 describe("the nickname's print typography", () => {
-  it("is a name field — the front's only", () => {
+  it("is a name field — the front's, and a back face's own (TODO 6.3b)", () => {
     expect(typographyFieldOf("nickname")).toBe("name");
-    expect(typographyFieldOf("back_face.nickname")).toBeNull();
+    expect(typographyFieldOf("back_face.nickname")).toBe("name");
+  });
+
+  it("a back face's own: converted in a patch, on a new card, and on an edit only when it changes (TODO 6.3b)", () => {
+    expect(printTypographyPatch({ back_face: { title: "x", nickname: `Wolf's "King"` } }).back_face?.nickname).toBe("Wolf’s “King”");
+    expect(withPrintTypography({ title: "x", back_face: { title: "y", nickname: "Man - Wolf" } }).back_face?.nickname).toBe("Man — Wolf");
+    const stored = { title: "x", back_face: { title: "y", nickname: "Wolf's King" } };
+    expect(withPrintTypographyUpdate({ back_face: { title: "y", nickname: "Wolf's King" } }, stored).back_face?.nickname).toBe("Wolf's King");
+    expect(withPrintTypographyUpdate({ back_face: { title: "y", nickname: "Wolf's Queen" } }, stored).back_face?.nickname).toBe("Wolf’s Queen");
+    // A back with none sends none.
+    expect(withPrintTypography({ title: "x", back_face: { title: "y" } }).back_face).not.toHaveProperty("nickname");
   });
 
   it("a patch (an import) is converted", () => {

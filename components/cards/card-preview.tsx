@@ -432,7 +432,9 @@ type FaceData = {
   titleMarkup?: string | null;
   /** The face's subtypes as styled (printed_subtypes, the twin). */
   printedSubtypes?: string | null;
-  /** The front face's nickname (TODO 6.3); no other face carries one. */
+  /** The face's nickname: the front's (TODO 6.3), or a back BODY's own
+   *  (TODO 6.3b, backPreviewData); a legacy back and a second part carry
+   *  none. */
   nickname?: string | null;
   cost: string | null;
   cardType: CardType | null;
@@ -682,6 +684,9 @@ export function CardPreview(rawProps: CardPreviewProps) {
   const backBodyFace: FaceData | null = backBodyData
     ? {
         title: backBodyData.title ?? null,
+        // The back's OWN nickname (TODO 6.3b; backPreviewData): only a back
+        // with one carries the key.
+        ...(backBodyData.nickname != null ? { nickname: backBodyData.nickname } : {}),
         ...(backBodyData.titleMarkup != null ? { titleMarkup: backBodyData.titleMarkup } : {}),
         ...(backBodyData.printedSubtypes != null ? { printedSubtypes: backBodyData.printedSubtypes } : {}),
         cost: backBodyData.cost ?? null,
