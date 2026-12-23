@@ -91,6 +91,7 @@ vi.mock("@/components/cards/card-preview", () => ({
 }));
 
 import { CardCreatorForm } from "@/components/creator/card-creator-form";
+import { nicknameHelper } from "@/components/creator/panels/identity-panel";
 
 const GAME = "33333333-3333-4333-8333-333333333333";
 const CARD_ID = "22222222-2222-4222-8222-222222222222";
@@ -407,5 +408,22 @@ describe("another card forgets the back's nickname, as it does the front's (TODO
     await type("title", "Huntmaster of the Thickets");
     const payload = await save("updateCardAction");
     expect((payload.back_face as Record<string, unknown>).nickname).toBe("Man-Wolf");
+  });
+});
+
+describe("a back with NO body keeps no nickname (TODO 6.3b's check)", () => {
+  it("the field's words say the save leaves it out, whatever the switch says", () => {
+    for (const switchValue of [undefined, true, false]) {
+      const words = nicknameHelper({ printed: false, plate: null, switchValue, named: true, face: "back", unbodied: true });
+      expect(words).toMatch(/no frame of its own/);
+      expect(words).toMatch(/left out when the card saves/);
+      expect(words).not.toMatch(/shown on the card's page/);
+    }
+  });
+
+  it("the front's words never change for it", () => {
+    expect(nicknameHelper({ printed: false, plate: null, switchValue: undefined, named: true, unbodied: true })).toBe(
+      nicknameHelper({ printed: false, plate: null, switchValue: undefined, named: true }),
+    );
   });
 });

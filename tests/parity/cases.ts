@@ -166,6 +166,11 @@ const PICKS: readonly Pick[] = [
   {
     from: "m15borderlessmdfcback/g/mdfc-long@nickname-plate",
     as: "@selfname",
+    // (On a GREEN modal back, not the colourless transform back first
+    // tried: there the HD text rise (−3 px, the known "hd-text-rise") of
+    // the title, type line and three rules lines over the full-card art
+    // region moved the ART region dy −3, which no known difference covers —
+    // the same text with no nickname measures −1,−2. Not a divergence.)
     why: "~ on the modal back drawn as the BACK's own nickname (laid out by both renderers), the plate beside the housing",
     row: (row) => ({
       back_face: { ...(row.back_face as NonNullable<CardRowForBake["back_face"]>), rules_text: "Whenever this creature transforms into ~, ~ deals 2 damage to target opponent." },

@@ -252,6 +252,7 @@ export function nicknameHelper({
   switchValue,
   named,
   face = "front",
+  unbodied = false,
 }: {
   printed: boolean;
   plate: { defaultOn: boolean } | null;
@@ -261,8 +262,14 @@ export function nicknameHelper({
    *  words — the face's title bar, the card's one switch, and never
    *  "searchable" (the gallery's search reads the front's). */
   face?: "front" | "back";
+  /** The back has no body of its own (its colour or shape is not published
+   *  on a back frame): the save keeps no nickname there. */
+  unbodied?: boolean;
 }): string {
   const plateOn = plate !== null && (switchValue === true || (switchValue === undefined && plate.defaultOn));
+  if (face === "back" && unbodied) {
+    return "The back face has no frame of its own here, so its nickname isn't kept: it is left out when the card saves.";
+  }
   if (face === "back") {
     if (printed || plateOn) {
       return "Optional — prints in the back face's title bar, with its name in small type under it. The name stays the face's name everywhere else.";

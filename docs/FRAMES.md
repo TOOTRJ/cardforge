@@ -15301,8 +15301,11 @@ evidence for ONE switch (below).
 mirrored about the card's centre only where the icon well moves (the well
 sits on the RIGHT of a transform back): the borderless back masters differ
 from their fronts at x 60–329 and 1170–1439 on rows ≤ 267 alone (every
-key), the modal back from its front at x 72–244 on rows ≤ 236 alone (the
-housing glyph). Print's back plate is 6.3a's cubic within ±2 px, its
+key); the modal back differs from its front round the housing (x 42–224,
+rows 85–236) and in the flipside strip far below (x 49–701, rows
+1866–1951), nowhere near the plate — and on the crowned SILVER keys (`a`,
+`c`) the housing ring's flat fill runs to x 244 on the rim's rows, where
+every other crowned master holds the crown band. Print's back plate is 6.3a's cubic within ±2 px, its
 bottom rim on 6.3a's rows (~301), its right side leaving the pill under
 the well as the front's left side does — and the plate is symmetric, so
 the back takes the fronts' slot as it is

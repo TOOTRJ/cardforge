@@ -335,8 +335,14 @@ type BackFaceIdentityFieldsProps = {
    *  (never a token's): whether its body prints it (`printed`:
    *  frameDrawsNickname on the back's body, the card's switch read), and
    *  the borderless plate's switch where the body declares it — the card's
-   *  ONE `frame_style.nicknamePlate`, for both faces. null = no field. */
-  nicknameField?: { printed: boolean; plateSwitch: { hint: string | null; defaultOn: boolean } | null } | null;
+   *  ONE `frame_style.nicknamePlate`, for both faces. `unbodied`: the back
+   *  has no body of its own, so the save keeps no nickname — the field is
+   *  shown only while it still holds one, to say so. null = no field. */
+  nicknameField?: {
+    printed: boolean;
+    plateSwitch: { hint: string | null; defaultOn: boolean } | null;
+    unbodied?: boolean;
+  } | null;
 };
 
 /** The plate switch's help on the Back face tab: the card's one switch. */
@@ -393,6 +399,7 @@ export function BackFaceIdentityFields({
               switchValue: nicknamePlate,
               named,
               face: "back",
+              unbodied: nicknameField.unbodied === true,
             })}
             error={errors.back_face?.nickname?.message}
           >

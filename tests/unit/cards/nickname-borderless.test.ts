@@ -301,10 +301,13 @@ describe("the plate's art", () => {
           return sum.map((v) => v / n);
         };
         const [left, right] = floatingNicknameRimOf(key, keyMap);
-        // (The modal BACK's crowned band is read past its housing's glyph,
-        // which reaches x 244 on these rows — TODO 6.3b: its masters differ
-        // from the modal front's there alone.)
-        const crownLeft = template === "m15borderlessmdfcback" ? 248 : 150;
+        // (The modal BACK's crowned SILVER masters — `a` and `c` — hold the
+        // housing ring's flat fill at x 99–244 on these rows, where every
+        // other crowned master holds the textured crown band (TODO 6.3b's
+        // check): those two keys alone are read past it. The plate's rim is
+        // the same there; every other key keeps the wider window.)
+        const silverHousing = template === "m15borderlessmdfcback" && (key === "a-legendary" || key === "c-legendary");
+        const crownLeft = silverHousing ? 248 : 150;
         const measured = crowned ? [mean(crownLeft, 330), mean(1170, 1350)] : [mean(280, 320), mean(1180, 1220)];
         [left, right].forEach((want, side) =>
           want.forEach((v, c) => expect(Math.abs(measured[side]![c]! - v), `${template}/${key} side ${side}`).toBeLessThanOrEqual(crowned ? 8 : 3)),

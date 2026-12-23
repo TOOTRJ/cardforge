@@ -5953,10 +5953,12 @@ export function CardCreatorForm({
         ? withTransformBackShape(
             {
               ...backFaceContent,
-              // The back's OWN nickname (TODO 6.3b): a double-faced back's
-              // alone, and only a back with one carries the key — every
-              // other back is, key for key, main's payload.
-              ...(values.back_face.nickname?.trim() ? { nickname: values.back_face.nickname.trim() } : {}),
+              // The back's OWN nickname (TODO 6.3b): a double-faced back
+              // ON A BODY alone (a body-less back keeps none — the import's
+              // rule; the page shows a back's nickname beside its baked
+              // back only), and only a back with one carries the key —
+              // every other back is, key for key, main's payload.
+              ...(submitBackBody && values.back_face.nickname?.trim() ? { nickname: values.back_face.nickname.trim() } : {}),
               ...(submitBackBody ? { frame_style: { template: submitBackBody } } : {}),
               color_identity:
                 values.back_face.color_identity.length > 0
@@ -7262,14 +7264,23 @@ export function CardCreatorForm({
                       // The back's OWN nickname (TODO 6.3b): a double-faced
                       // back's — printed where its body declares the plate,
                       // under the card's one switch (the front's).
+                      // A back with NO body keeps no nickname (the save
+                      // leaves it out, as the import does): the field is
+                      // offered there only while it still holds one, to
+                      // say so. The plate is the FRONT's switch — offered
+                      // and printed only where the front's frame declares
+                      // it too (normalizeAnatomy drops it otherwise).
                       nicknameField={
-                        dfcLayout
+                        dfcLayout && (dfcBackBody || watched.back_face.nickname?.trim())
                           ? {
-                              printed: dfcBackBody
+                              unbodied: !dfcBackBody,
+                              printed: dfcBackBody && frameAnatomyOf(watched.frame_style?.template).nicknamePlate
                                 ? frameDrawsNickname(resolveFrameProfile(dfcBackBody, profileOverrides), watched.frame_style)
                                 : false,
                               plateSwitch:
-                                dfcBackBody && resolveFrameProfile(dfcBackBody, profileOverrides).nickname?.floating
+                                dfcBackBody &&
+                                frameAnatomyOf(watched.frame_style?.template).nicknamePlate &&
+                                resolveFrameProfile(dfcBackBody, profileOverrides).nickname?.floating
                                   ? {
                                       hint:
                                         isEdit && card && typeof (card.frame_style as { nicknamePlate?: unknown } | null)?.nicknamePlate !== "boolean"
