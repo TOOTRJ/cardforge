@@ -43,18 +43,21 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // colours, OPT-IN per card (`frame_style.nicknamePlate === true`): a card
 // without the switch draws exactly what it drew before. TODO 6.3c brought it
 // to the borderless walkers (their pill higher: the plate rises with it) and
-// the borderless double-faced FRONTS (6.3a's pill, to the px).
+// the borderless double-faced FRONTS (6.3a's pill, to the px); TODO 6.3b to
+// their BACKS, for the back face's own nickname (the same pill: the masters
+// differ only round the well / the housing glyph).
 // ---------------------------------------------------------------------------
 
 /** The frames that declare the borderless plate. A new one is a decision. */
 const SPELLS = ["m15borderless", "m15borderlessartifact", "m15borderlessland"] as const;
 const WALKERS = ["m15borderlesspw", "m15borderlesspwtall"] as const;
 const DFC_FRONTS = ["m15borderlessdfcfront", "m15borderlessmdfcfront"] as const;
-const FLOATING = [...SPELLS, ...WALKERS, ...DFC_FRONTS] as const;
+const DFC_BACKS = ["m15borderlessdfcback", "m15borderlessmdfcback"] as const;
+const FLOATING = [...SPELLS, ...WALKERS, ...DFC_FRONTS, ...DFC_BACKS] as const;
 const ON = { nicknamePlate: true } as const;
 
 describe("which frames offer the borderless plate", () => {
-  it("is the three borderless entries, the two walkers and the two double-faced fronts, and they draw it only with the switch on", () => {
+  it("is the three borderless entries, the two walkers and the two double-faced fronts and backs, and they draw it only with the switch on", () => {
     const floating = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).nickname?.floating).sort();
     expect(floating).toEqual([...FLOATING].sort());
     for (const template of FLOATING) {
@@ -66,16 +69,15 @@ describe("which frames offer the borderless plate", () => {
       // …and the anatomy reads it as a switch the frame draws.
       expect(frameAnatomyOf(template).nicknamePlate, template).toBe(true);
     }
-    // The bordered frames' plate (6.3) needs no switch; a borderless BACK
-    // body offers none (a back face's own nickname is 6.3b's), nor do the
-    // textless and station dresses.
+    // The bordered frames' plate (6.3) needs no switch; the textless and
+    // station dresses offer none.
     expect(frameDrawsNickname(getFrameProfile("m15"))).toBe(true);
     // …which is what an import's short-form `~` reads (S1): only a plate no
     // switch can take away.
     expect(frameAlwaysDrawsNickname(getFrameProfile("m15"))).toBe(true);
     expect(frameAlwaysDrawsNickname(getFrameProfile("m15land"))).toBe(true);
     expect(frameAlwaysDrawsNickname(getFrameProfile("modern"))).toBe(false);
-    for (const template of ["m15borderlessdfcback", "m15borderlessmdfcback", "m15borderlesstextless", "m15borderlessstation"] as const) {
+    for (const template of ["m15borderlesstextless", "m15borderlessstation"] as const) {
       expect(getFrameProfile(template).nickname, template).toBeUndefined();
       expect(frameAnatomyOf(template).nicknamePlate, template).toBeUndefined();
     }
@@ -272,7 +274,7 @@ describe("the plate's art", () => {
   // The palettes read back off the masters (the frames cache the visual and
   // parity suites fill, or FRAMES_BUILD_DIR): the pill's rim rows 224–230 at
   // x 280–320 / 1180–1220 (a walker's 198–205, its pill higher — 6.3c); a
-  // crowned twin's band at x 150–330 / 1170–1350.
+  // crowned twin's band at x 150–330 / 1170–1350 (the modal back's from 248).
   const cache = [process.env.FRAMES_BUILD_DIR, path.join(process.cwd(), "tmp/visual/frames")].find((dir) => dir && existsSync(dir));
   it.skipIf(!cache)("matches every declared master's own rim (±3 levels; a crown's textured band ±8)", async () => {
     let read = 0;
@@ -299,7 +301,11 @@ describe("the plate's art", () => {
           return sum.map((v) => v / n);
         };
         const [left, right] = floatingNicknameRimOf(key, keyMap);
-        const measured = crowned ? [mean(150, 330), mean(1170, 1350)] : [mean(280, 320), mean(1180, 1220)];
+        // (The modal BACK's crowned band is read past its housing's glyph,
+        // which reaches x 244 on these rows — TODO 6.3b: its masters differ
+        // from the modal front's there alone.)
+        const crownLeft = template === "m15borderlessmdfcback" ? 248 : 150;
+        const measured = crowned ? [mean(crownLeft, 330), mean(1170, 1350)] : [mean(280, 320), mean(1180, 1220)];
         [left, right].forEach((want, side) =>
           want.forEach((v, c) => expect(Math.abs(measured[side]![c]! - v), `${template}/${key} side ${side}`).toBeLessThanOrEqual(crowned ? 8 : 3)),
         );

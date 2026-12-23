@@ -2835,6 +2835,55 @@ export function visualCases(): VisualCase[] {
       row: { ...foil, nickname: "Unstable Harmonics", frame_style: { ...(foil.frame_style as object), nicknamePlate: true } as CardRowForBake["frame_style"] },
     });
   }
+  // TODO 6.3b: the BACK face's own nickname on the borderless BACK bodies
+  // (LMAR #3 "Man-Wolf", SLD #1612 "KING OF WOLVES") — 6.3a's plate on
+  // 6.3c's rows under the card's ONE switch, so every case is NEW: a colour
+  // and the colourless silver on each back, the pair's ramp, the crowned
+  // twins (mono and pair: the crowned master cut beside the well / the
+  // housing), the HD bake and a foil — a back nickname with the switch
+  // ABSENT (a stored card's, which bakes the back without one:
+  // visual-matrix.test.ts compares the hashes), and the FRONT of a card
+  // whose back alone has one, the switch on (the front as without it).
+  for (const [front, kind, back] of [["m15borderlessdfcfront", "transform", "m15borderlessdfcback"], ["m15borderlessmdfcfront", "mdfc", "m15borderlessmdfcback"]] as const) {
+    const backNamed = (row: Partial<CardRowForBake>, nickname: string, on: { nicknamePlate?: true; crown?: true; twoColor?: true } = { nicknamePlate: true }): Partial<CardRowForBake> => ({
+      ...row,
+      frame_style: { ...(row.frame_style as object), ...on } as CardRowForBake["frame_style"],
+      back_face: { ...(row.back_face as NonNullable<CardRowForBake["back_face"]>), nickname },
+    });
+    const onBack = { back: { frontTemplate: front } };
+    add(back, kind, "g", "long", { ...onBack, suffix: "@nickname-plate", row: backNamed(dfcBodyRow(back, "g", "long"), "Man-Wolf") });
+    add(back, kind, "c", "short", { ...onBack, suffix: "@nickname-plate", row: backNamed(dfcBodyRow(back, "c"), "Panther Idol") });
+    add(back, kind, "wu", "short", { ...onBack, suffix: "@nickname-plate-pair", row: backNamed(dfcBodyRow(back, "wu"), "Summoner's Rift", { nicknamePlate: true, twoColor: true }) });
+    add(back, kind, "r", "long", { ...onBack, suffix: "@nickname-plate-crown", row: backNamed(dfcBodyRow(back, "r", "long"), "KING OF WOLVES", { nicknamePlate: true, crown: true }) });
+    add(back, kind, "wu", "long", { ...onBack, suffix: "@nickname-plate-crown-pair", row: backNamed(dfcBodyRow(back, "wu", "long"), "Godzilla, King of the Monsters", { nicknamePlate: true, crown: true, twoColor: true }) });
+    add(back, kind, "g", "long", { ...onBack, suffix: "@nickname-plate-off", row: backNamed(dfcBodyRow(back, "g", "long"), "Man-Wolf", {}) });
+    add(back, kind, "r", "long", { ...onBack, suffix: "@nickname-plate-crown-off", row: backNamed(dfcBodyRow(back, "r", "long"), "KING OF WOLVES", { crown: true }) });
+    add(front, kind, "g", "long", { suffix: "@back-nickname", row: backNamed(dfcBodyRow(back, "g", "long"), "Man-Wolf") });
+  }
+  {
+    const hd = dfcBodyRow("m15borderlessdfcback", "b", "long");
+    add("m15borderlessdfcback", "transform", "b", "long", {
+      preset: "hd",
+      suffix: "@nickname-plate-crown-hd",
+      back: { frontTemplate: "m15borderlessdfcfront" },
+      row: {
+        ...hd,
+        frame_style: { ...(hd.frame_style as object), nicknamePlate: true, crown: true } as CardRowForBake["frame_style"],
+        back_face: { ...(hd.back_face as NonNullable<CardRowForBake["back_face"]>), nickname: "Post, Son of Rich" },
+      },
+    });
+    const foil = dfcBodyRow("m15borderlessmdfcback", "u", "short", "foil");
+    add("m15borderlessmdfcback", "mdfc", "u", "short", {
+      suffix: "@nickname-plate-foil",
+      finish: "foil",
+      back: { frontTemplate: "m15borderlessmdfcfront" },
+      row: {
+        ...foil,
+        frame_style: { ...(foil.frame_style as object), nicknamePlate: true } as CardRowForBake["frame_style"],
+        back_face: { ...(foil.back_face as NonNullable<CardRowForBake["back_face"]>), nickname: "Unstable Harmonics" },
+      },
+    });
+  }
   add("m15", "creature", "wu", "short", { suffix: "@nickname-pair", row: { nickname: "Wakandan War Panther", frame_style: { template: "m15", finish: "regular", twoColor: true } } });
   add("m15", "creature", "r", "long", {
     suffix: "@nickname-long",

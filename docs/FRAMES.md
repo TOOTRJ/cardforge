@@ -15205,7 +15205,7 @@ nickname plate" — the 2026-09-29 walker ask-first note was lifted on
 more PROFILES entries: the borderless walkers `m15borderlesspw` and
 `m15borderlesspwtall`, and the borderless transform and modal FRONTS
 `m15borderlessdfcfront` and `m15borderlessmdfcfront` — never a back body (a
-back face's own nickname is 6.3b's). The same ADDITION: opt-in per card
+back face's own nickname is 6.3b's: [below](#a-back-faces-own-nickname-63b)). The same ADDITION: opt-in per card
 through `frame_style.nicknamePlate` (the anatomy reads the slot, so the
 switch under the Nickname field, a new card's default and the save's drop
 come with it), no bump, no sweep, no badge, no master, no migration.
@@ -15274,8 +15274,96 @@ plate; the gap's `blockedBy` is 5.7 now. SLD #2169 is a double-faced
 WALKER (`dfc/walker`, 5.13). A legendary's short form stays as 6.3a's rule
 reads it (`frameAlwaysDrawsNickname`: a plate its owner can switch off
 never licenses it). Each of these printings' BACK face prints its own
-nickname (LMAR #3 "Man-Wolf", SLD #1612 "KING OF WOLVES"); a back body
-prints none — 6.3b.
+nickname (LMAR #3 "Man-Wolf", SLD #1612 "KING OF WOLVES"); since 6.3b
+the back bodies print it too (below).
+
+### A back face's own nickname (6.3b)
+
+TODO 6.3b (owner Round 80: per-face nicknames later; the owner's
+2026-12-22 "go ahead and start working on the other tasks in parallel").
+A double-faced card's BACK prints its OWN nickname — `back_face.nickname`,
+never the front's `cards.nickname` — with 6.3a's plate, on the two
+borderless BACK bodies `m15borderlessdfcback` and `m15borderlessmdfcback`.
+The same ADDITION: no bump, no sweep, no badge, no master, no migration;
+a card without a back nickname bakes byte for byte as before.
+
+**Census (Scryfall `is:flavorname` 2026-12-22, 747 printings).** NINE
+printings name a flavour name on a back face, all transform cards, all
+borderless and `inverted`, and every one names one on its FRONT too: LMAR
+#3 (Man-Wolf), SLD #1612 (NOT A WOLF // KING OF WOLVES, legendary both
+sides), SLD #1502 (a LAND back), SLD #2169 (a walker), VOW #332 / #335 /
+#336 / #338 / #341 (Dracula). No modal card prints one. The reversible
+cards (SLD #1079… #2840) import their front alone; SLD #1807 / #2214 name
+the front's only. Print draws the plate on BOTH faces of every one — the
+evidence for ONE switch (below).
+
+**Measures (LMAR #3 and SLD #1612 at HD).** The back's pill is the front's
+mirrored about the card's centre only where the icon well moves (the well
+sits on the RIGHT of a transform back): the borderless back masters differ
+from their fronts at x 60–329 and 1170–1439 on rows ≤ 267 alone (every
+key), the modal back from its front at x 72–244 on rows ≤ 236 alone (the
+housing glyph). Print's back plate is 6.3a's cubic within ±2 px, its
+bottom rim on 6.3a's rows (~301), its right side leaving the pill under
+the well as the front's left side does — and the plate is symmetric, so
+the back takes the fronts' slot as it is
+(`NICKNAME_BORDERLESS_DFC_BACK_SLOT`, keyMap c → a: the same SVG string).
+The modal back is declared by analogy (no print exists; its masters match
+the modal front's on the plate's rows).
+
+**One switch for both faces.** `frame_style.nicknamePlate` is the card's
+(the front template's anatomy) and governs both faces: a borderless
+front's back is borderless (`bodyFor`'s look), and every printing that
+names a back nickname names a front one and prints both plates. The
+creator shows the switch under each face's Nickname field (the same
+value); a new card's switch turns on with a nickname on EITHER face
+(`useNicknamePlateFollow`).
+
+**Data and the edit rule.** `back_face` is one jsonb column stored WHOLE
+(an edit's back replaces it; omitted keeps it), so `back_face.nickname`
+needs no migration: `backFaceSchema` takes it as `cardNicknameSchema`
+(1–150, never blank — a blank one is dropped, no key). The creator sends
+it only when the field holds one (the DFC branch of `backFacePayload`): a
+card that never had one sends main's payload, key for key (the pinned
+face-tabs payloads unchanged), and an edit round-trips the stored one.
+A LEGACY back (no body) and a second part print none and are never
+offered the field (the field is the Transform / Modal Back face tab's
+alone; a token pair's back is the token's).
+
+**Rendering.** `backPreviewData` hands a back with a BODY its own
+nickname (`cardNickname`: trimmed, blank = none), a legacy back none; the
+key appears only when either face has one, so every other card's back is
+what it was. Both renderers then draw it through the plate code that
+draws a front's (the face's own `resolveNickname`, its crowned master's
+cut and feet). A crowned back (SLD #1612) is cut and footed as a crowned
+front; its one difference outside the plate is the well's anti-aliased
+tail on the cut row, which moves with the well: x 1352–1366 on the
+transform back (mirrored), x 134–148 on the modal back (the front's) —
+≤ 9 pixels at HD, ≤ 5 at 750 px
+(tests/unit/render/nickname-plate-dfc-back-bake.test.tsx).
+
+**`~` / CARDNAME.** A back's `~` draws the name the BACK's title bar
+prints: its own nickname where its body prints it and the switch is on,
+else its name (`backRulesTextWithSelfName` with the back body's profile,
+`backBodyLayoutOf`; the card page and the text exports read the same).
+Never the front's nickname.
+
+**Imports.** Each face's `flavor_name` is that face's nickname: the back's
+is named only on a back that lands on a BODY (`mapScryfallBackFacePatch`;
+`withoutDfcLanding` takes it off with the body), its rules writing its own
+name as `~` (the full name: a borderless plate can be switched off). LMAR
+#3 and SLD #1612 are exact on both faces. SLD #1502 and VOW's Dracula
+series land on the BORDERED bodies (`borderless-dfc-face`, 5.7): the back
+keeps its nickname as data its body doesn't print, and the `nickname` gap
+stays beside `borderless-dfc-face` (its test stays the front's flavour
+name: no printing names a back's alone). SLD #2169 is `dfc/walker`.
+
+**The page.** "Back face printed as “…”" under the front's line where the
+back's body prints it, else "Back face also known as"; a "Back face
+nickname" row; the JSON-LD back part's `alternateName`. The page's name
+and `<title>` keep their rule (the faces' names, the front's nickname).
+The gallery's search does not read a back's nickname (search_vector is
+`title` + `nickname`; a back's would need a migration — an owner
+question).
 
 ### The white border (4.30)
 

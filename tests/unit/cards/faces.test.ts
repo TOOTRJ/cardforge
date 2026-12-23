@@ -232,3 +232,36 @@ describe("the strip's word and line (D9) on the design's scan cases", () => {
     expect(otherFaceOf({ cardType: "sorcery", power: "1", toughness: "1" }).printsPt).toBe(false);
   });
 });
+
+describe("a back face's own nickname (TODO 6.3b)", () => {
+  const front = {
+    title: "Tovolar, Dire Overlord",
+    nickname: "NOT A WOLF",
+    frameStyle: { template: "m15borderlessdfcfront", nicknamePlate: true } as FrameStyle,
+  } satisfies CardPreviewData;
+  const back = {
+    title: "Tovolar, the Midnight Scourge",
+    nickname: "KING OF WOLVES",
+    card_type: "creature" as CardType,
+    frame_style: { template: "m15borderlessdfcback" },
+  } as CardBackFace;
+
+  it("a back with a BODY hands it its own nickname, never the front's", () => {
+    expect(backPreviewData({ ...front, backFace: back })?.nickname).toBe("KING OF WOLVES");
+    // A blank one is none.
+    expect(backPreviewData({ ...front, backFace: { ...back, nickname: "  " } })?.nickname).toBeNull();
+    expect(backPreviewData({ ...front, backFace: { ...back, nickname: undefined } })?.nickname).toBeNull();
+  });
+
+  it("a legacy back (no body) prints none, whatever it holds", () => {
+    const legacy = { ...back, frame_style: undefined };
+    expect(backPreviewData({ ...front, backFace: legacy })?.nickname).toBeNull();
+  });
+
+  it("a card with no nickname on either face is, key for key, what it was", () => {
+    const plain = { title: front.title, frameStyle: front.frameStyle } satisfies CardPreviewData;
+    expect(backPreviewData({ ...plain, backFace: { ...back, nickname: undefined } })).not.toHaveProperty("nickname");
+    // …and a back's own alone names the key.
+    expect(backPreviewData({ ...plain, backFace: back })?.nickname).toBe("KING OF WOLVES");
+  });
+});

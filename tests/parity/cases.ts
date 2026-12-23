@@ -159,6 +159,18 @@ const PICKS: readonly Pick[] = [
   { from: "m15borderlesspwtall/c/planeswalker-short@nickname-plate", why: "the tall walker's plate in the colourless silver (keyMap c → a)" },
   { from: "m15borderlessdfcfront/r/transform-long@nickname-plate-crown", why: "a crowned transform front cut under the plate beside its icon well, the crown's feet from its crowned master" },
   { from: "m15borderlessmdfcfront/wu/mdfc-long@nickname-plate-crown-pair", why: "a crowned PAIR modal front under the plate: its crowned pair master cut, the rim over the ramp" },
+  // --- …and a back face's OWN nickname on the borderless backs (TODO 6.3b) --
+  { from: "m15borderlessdfcback/g/transform-long@nickname-plate", why: "the transform back's own nickname: the plate under its floating pill, the well on the right, through the flip" },
+  { from: "m15borderlessdfcback/r/transform-long@nickname-plate-crown", why: "a crowned transform back cut under the plate beside its right-hand well (SLD #1612's KING OF WOLVES)" },
+  { from: "m15borderlessmdfcback/wu/mdfc-long@nickname-plate-crown-pair", why: "a crowned PAIR modal back under the plate: its crowned pair master cut beside the housing, the rim over the ramp" },
+  {
+    from: "m15borderlessmdfcback/g/mdfc-long@nickname-plate",
+    as: "@selfname",
+    why: "~ on the modal back drawn as the BACK's own nickname (laid out by both renderers), the plate beside the housing",
+    row: (row) => ({
+      back_face: { ...(row.back_face as NonNullable<CardRowForBake["back_face"]>), rules_text: "Whenever this creature transforms into ~, ~ deals 2 damage to target opponent." },
+    }),
+  },
   // --- The List's stamp (TODO 4.76): one inline SVG in both renderers -----
   { from: "m15/w/creature-long@list-collector", why: "The List's planeswalker symbol in the bottom-left border, beside the 2015 collector line" },
   { from: "modern/r/creature-short@list-foil", why: "the 2003 frame's black tab and the symbol on it, above the foil sheen" },

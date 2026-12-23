@@ -5,6 +5,7 @@ import { cardPageRulesMarkup, cardPageRulesText } from "@/lib/cards/page-rules-t
 import { markupLiteral } from "@/lib/cards/markup-card";
 import { frontDrawsPowerToughness, secondFaceDrawsPowerToughness } from "@/lib/cards/pt-drawn";
 import { backRulesTextWithSelfName } from "@/lib/cards/self-name";
+import type { NicknamePlateStyle, NicknameSlot } from "@/lib/cards/nickname";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { templatePaintsSecondFace } from "@/lib/creator/card-kinds";
 import { secondPartWordsOfCard, type SecondPartWords } from "@/lib/creator/second-part";
@@ -185,7 +186,7 @@ export function colorWords(colors: readonly string[]): string {
 export function cardTextFacesOf(card: CardTextColumns): CardTextFaces {
   const frontTemplate = (card.frame_style as { template?: string | null } | null | undefined)?.template;
   const faceContent = (card.face_content ?? null) as FaceContent | null;
-  const selfName = card.frame_style as { selfName?: string } | null;
+  const selfName = card.frame_style as ({ selfName?: string } & NicknamePlateStyle) | null;
   const front: CardTextFace = {
     name: card.title,
     cost: card.cost,
@@ -220,6 +221,8 @@ export function cardTextFacesOf(card: CardTextColumns): CardTextFaces {
   const backRow = rowHasBakedBack({ frame_style: card.frame_style, back_face: card.back_face ?? null })
     ? ((card.back_face as CardBackFace | null) ?? null)
     : null;
+  // The body the back is drawn on (its nickname plate, TODO 6.3b).
+  const backLayout = backRow?.frame_style?.template ? getFrameProfile(backRow.frame_style.template) : null;
   const back: CardTextFace | null = backRow
     ? {
         name: backRow.title?.trim() || "Back face",
@@ -231,8 +234,10 @@ export function cardTextFacesOf(card: CardTextColumns): CardTextFaces {
           printedTypes: backRow.printed_types,
         }),
         rarity: null,
-        // Its rules with CARDNAME / ~ as ITS name (TODO 6.2), as the back draws.
-        rulesText: plainRulesText(backRulesTextWithSelfName(backRow, selfName), card.frame_style) ?? null,
+        // Its rules with CARDNAME / ~ as ITS printed name (TODO 6.2) — its
+        // own nickname where its body prints it (TODO 6.3b) — as the back
+        // draws.
+        rulesText: plainRulesText(backRulesTextWithSelfName(backRow, selfName, false, backLayout), card.frame_style) ?? null,
         flavorText: backRow.flavor_text ?? null,
         // Its body's own P/T slot (a land back body has none).
         stats: faceStats(secondFaceDrawsPowerToughness(frontTemplate, backRow.frame_style?.template), {
@@ -249,7 +254,7 @@ export function cardTextFacesOf(card: CardTextColumns): CardTextFaces {
       }
     : null;
   if (back && backRow) {
-    const backStyled = partStyledOf(backRow, back, selfName, literal);
+    const backStyled = partStyledOf(backRow, back, selfName, literal, backLayout);
     if (backStyled) back.styled = backStyled;
   }
 
@@ -304,10 +309,12 @@ export function cardTextFacesOf(card: CardTextColumns): CardTextFaces {
 function partStyledOf(
   row: CardBackFace,
   face: CardTextFace,
-  selfName: { selfName?: string } | null,
+  selfName: ({ selfName?: string } & NicknamePlateStyle) | null,
   literal: boolean,
+  /** A back BODY's profile (its own nickname, TODO 6.3b); none for a part. */
+  layout: { nickname?: NicknameSlot } | null = null,
 ): CardTextStyled | null {
-  const rules = backRulesTextWithSelfName(row, selfName, true) ?? null;
+  const rules = backRulesTextWithSelfName(row, selfName, true, layout) ?? null;
   return styledOf([
     ["name", twinMarkup(row.title_markup, row.title), face.name],
     ["typeLine", typeLineMarkupOf(row, literal), face.typeLine],

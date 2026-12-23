@@ -43,6 +43,10 @@ export type SagaChapterFormValues = {
 // server re-derives it at every save (lib/cards/dfc-gate.ts).
 export type BackFaceFormValues = {
   title: string;
+  /** The face's OWN nickname (TODO 6.3b; `back_face.nickname`): "" or
+   *  absent = none. Optional so a face written before it — every blank
+   *  face of the kinds, a stored back without one — reads as none. */
+  nickname?: string;
   cost: string;
   card_type: CardType | "";
   supertype: string;

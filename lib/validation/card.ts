@@ -506,6 +506,10 @@ const backBodySchema = z.enum(FRAME_TEMPLATE_VALUES);
 export const backFaceSchema = z
   .object({
     title: backFaceTitleSchema,
+    // The face's OWN nickname (TODO 6.3b): the front's rule (1–150, never
+    // blank) — an emptied field is no key at all, so a back without one is
+    // stored as it always was.
+    nickname: cardNicknameSchema.transform((value) => value || undefined).optional(),
     cost: cardCostSchema,
     card_type: cardTypeSchema,
     supertype: cardSupertypeSchema,

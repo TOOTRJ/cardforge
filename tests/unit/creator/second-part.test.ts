@@ -200,6 +200,8 @@ describe("what a kind change would remove", () => {
     for (const key of [
       "title", "cost", "supertype", "subtypes_text", "rules_text", "flavor_text",
       "power", "toughness", "loyalty", "defense", "artist_credit", "art_url",
+      // A double-faced back's own nickname (TODO 6.3b).
+      "nickname",
     ] as const) {
       const f = face({ [key]: "x" });
       expect(isBlankBackFace(f), key).toBe(false);

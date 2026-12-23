@@ -2,6 +2,7 @@ import type { CardPreviewData } from "@/components/cards/card-preview";
 import { cardNickname, frameDrawsNickname, type NicknamePlateStyle, type NicknameSlot } from "@/lib/cards/nickname";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { getFrameProfile } from "@/lib/cards/template-layout";
+import { backBodyOf } from "@/lib/cards/faces";
 import { escapeRegExp, isRulesWord, shortNameOf } from "@/lib/cards/card-names";
 import { isKeywordName } from "@/lib/cards/keyword-reminders";
 import { literalStars } from "@/lib/cards/text-markup";
@@ -89,25 +90,36 @@ function faceContentWith(content: FaceContent | null | undefined, name: string |
   return changed ? next : content;
 }
 
-/** A second face's / back's rules text as drawn: its OWN name (never the
- *  front's nickname), as typed when it has none or the card is flagged.
- *  `drawn`: the renderers' copy — the name's own stars as LITERAL_STAR
- *  (withSelfNames). */
+/** A second face's / back's rules text as drawn: its OWN printed name
+ *  (never the front's nickname) — its own nickname where the body it is
+ *  drawn on prints it (TODO 6.3b: `layout`, the back BODY's profile; a
+ *  legacy back and a second part pass none), else its name — as typed when
+ *  it has none or the card is flagged. `drawn`: the renderers' copy — the
+ *  name's own stars as LITERAL_STAR (withSelfNames). */
 export function backRulesTextWithSelfName(
-  back: { title?: string | null; rules_text?: string | null },
-  frameStyle: { selfName?: string } | null | undefined,
+  back: { title?: string | null; nickname?: string | null; rules_text?: string | null },
+  frameStyle: ({ selfName?: string } & NicknamePlateStyle) | null | undefined,
   drawn = false,
+  layout: { nickname?: NicknameSlot } | null = null,
 ): string | null | undefined {
   if (!selfNameOn(frameStyle)) return back.rules_text;
-  const name = back.title?.trim() || null;
+  const name = selfNameOf(back, layout, frameStyle);
   return withSelfName(back.rules_text, drawn ? literalStars(name) : name);
+}
+
+/** The profile a back face is drawn on when it has a BODY of its own
+ *  (lib/cards/faces.ts backBodyOf) — what its own nickname is printed by
+ *  (TODO 6.3b); null for a legacy back, which prints none. */
+export function backBodyLayoutOf(card: Pick<CardPreviewData, "frameStyle" | "backFace">): { nickname?: NicknameSlot } | null {
+  const body = backBodyOf(card);
+  return body ? getFrameProfile(body.template) : null;
 }
 
 /**
  * The card both renderers draw, its self-name tokens drawn as names: the
  * front's rules text and structured rows as the front's printed name, a
- * second face's / back's rules text as ITS own name (a back never prints
- * the front's nickname). The very same object when there is nothing to
+ * second face's / back's rules text as ITS own printed name (a back never
+ * prints the front's nickname; a back BODY prints its own, TODO 6.3b). The very same object when there is nothing to
  * substitute — every card without a token, every flagged card.
  */
 export function withSelfNames<T extends CardPreviewData>(card: T, layout: { nickname?: NicknameSlot; dungeon?: unknown } | null): T {
@@ -126,7 +138,7 @@ export function withSelfNames<T extends CardPreviewData>(card: T, layout: { nick
   const rulesText = withSelfName(card.rulesText, name);
   const faceContent = faceContentWith(card.faceContent, name);
   const back = card.backFace;
-  const backRules = back ? backRulesTextWithSelfName(back, card.frameStyle, true) : undefined;
+  const backRules = back ? backRulesTextWithSelfName(back, card.frameStyle, true, backBodyLayoutOf(card)) : undefined;
   if (rulesText === card.rulesText && faceContent === card.faceContent && (!back || backRules === back.rules_text)) return card;
   return {
     ...card,

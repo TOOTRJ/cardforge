@@ -251,13 +251,29 @@ export function nicknameHelper({
   plate,
   switchValue,
   named,
+  face = "front",
 }: {
   printed: boolean;
   plate: { defaultOn: boolean } | null;
   switchValue: unknown;
   named: boolean;
+  /** A double-faced card's BACK face's own nickname (TODO 6.3b): its own
+   *  words — the face's title bar, the card's one switch, and never
+   *  "searchable" (the gallery's search reads the front's). */
+  face?: "front" | "back";
 }): string {
   const plateOn = plate !== null && (switchValue === true || (switchValue === undefined && plate.defaultOn));
+  if (face === "back") {
+    if (printed || plateOn) {
+      return "Optional — prints in the back face's title bar, with its name in small type under it. The name stays the face's name everywhere else.";
+    }
+    if (plate) {
+      return named
+        ? "Optional — the nickname plate is off, so the back face shows its name. Switch it on below to print it — one switch for the card's two faces. The nickname is kept and shown on the card's page."
+        : "Optional — the back face's frame can print a nickname on its plate: type one, then switch the plate on below. The nickname is kept and shown on the card's page.";
+    }
+    return "Optional — the back face's frame doesn't print a nickname, so it shows its name. The nickname is kept and shown on the card's page.";
+  }
   if (printed || plateOn) {
     return "Optional — prints in the title bar, with the card's name in small type under it (Universes Beyond style). The name stays the card's name everywhere else.";
   }

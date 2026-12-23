@@ -230,6 +230,8 @@ describe("profaneFields — every text field of a card", () => {
         tags: ["dragons", S],
         back_face: {
           title: S,
+          // A back face's own nickname (TODO 6.3b).
+          nickname: S,
           printed_types: S,
           rules_text: S,
           flavor_text: S,
@@ -246,6 +248,7 @@ describe("profaneFields — every text field of a card", () => {
       "footer_text",
       "tags",
       "back_face.title",
+      "back_face.nickname",
       "back_face.type_line",
       "back_face.rules_text",
       "back_face.flavor_text",

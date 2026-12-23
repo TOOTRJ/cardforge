@@ -49,6 +49,8 @@ import {
 } from "@/components/creator/field-group";
 import { ColorSection, colorSummaryOf } from "@/components/creator/panels/color-section";
 import { SetupSection } from "@/components/creator/panels/setup-section";
+import { nicknameHelper } from "@/components/creator/panels/identity-panel";
+import { SwitchRow } from "@/components/creator/panels/anatomy-panel";
 import { parseSubtypes } from "@/lib/creator/card-fields";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { statVisibility } from "@/lib/creator/steps";
@@ -329,7 +331,17 @@ type BackFaceIdentityFieldsProps = {
    *  shows the card's printed-pieces switches: the ONE legendary crown
    *  serves both faces (a legendary back wears it too). */
   afterTypeLine?: React.ReactNode;
+  /** The back face's OWN nickname (TODO 6.3b) — a double-faced card's back
+   *  (never a token's): whether its body prints it (`printed`:
+   *  frameDrawsNickname on the back's body, the card's switch read), and
+   *  the borderless plate's switch where the body declares it — the card's
+   *  ONE `frame_style.nicknamePlate`, for both faces. null = no field. */
+  nicknameField?: { printed: boolean; plateSwitch: { hint: string | null; defaultOn: boolean } | null } | null;
 };
+
+/** The plate switch's help on the Back face tab: the card's one switch. */
+export const BACK_NICKNAME_PLATE_HELP =
+  "As borderless Secret Lair cards print it, on each face: the face's nickname in its title bar and its name on a plate under it. One switch for both faces; off shows the names.";
 
 /** The back's name, type line, artwork and artist — the Identity step's
  *  fields, in the front's order. */
@@ -339,6 +351,7 @@ export function BackFaceIdentityFields({
   artWindow,
   blankBackFace = EMPTY_BACK_FACE,
   afterTypeLine,
+  nicknameField = null,
 }: BackFaceIdentityFieldsProps) {
   const {
     register,
@@ -348,6 +361,8 @@ export function BackFaceIdentityFields({
     formState: { errors },
   } = useFormContext<FormValues>();
   const partWords = partWordsFor(layout);
+  const [nickname, nicknamePlate] = useWatch({ control, name: ["back_face.nickname", "frame_style.nicknamePlate"] });
+  const named = Boolean(nickname?.trim());
 
   return (
     <>
@@ -361,6 +376,44 @@ export function BackFaceIdentityFields({
         placeholder={partWords.namePlaceholder}
         className={inputClass(Boolean(errors.back_face?.title))}
       />
+
+      {/* The back face's own nickname (TODO 6.3b): the front's field, for
+          this face — folded away until it holds a value. */}
+      {nicknameField ? (
+        <MoreOptions
+          summary="More options — nickname"
+          openWhen={Boolean(errors.back_face?.nickname)}
+          expandWhen={named}
+        >
+          <FieldGroup
+            label="Nickname"
+            helper={nicknameHelper({
+              printed: nicknameField.printed,
+              plate: nicknameField.plateSwitch,
+              switchValue: nicknamePlate,
+              named,
+              face: "back",
+            })}
+            error={errors.back_face?.nickname?.message}
+          >
+            <input
+              {...register("back_face.nickname")}
+              placeholder="King of Wolves"
+              className={inputClass(Boolean(errors.back_face?.nickname))}
+              autoComplete="off"
+            />
+          </FieldGroup>
+          {nicknameField.plateSwitch && named ? (
+            <SwitchRow
+              anatomy="nicknamePlate"
+              on={nicknamePlate === true}
+              hint={nicknamePlate === true ? null : nicknameField.plateSwitch.hint}
+              help={BACK_NICKNAME_PLATE_HELP}
+              onToggle={(next) => setValue("frame_style.nicknamePlate", next, { shouldDirty: true })}
+            />
+          ) : null}
+        </MoreOptions>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2" data-testid="back-type-line-fields">
         <TypesField face="back" />

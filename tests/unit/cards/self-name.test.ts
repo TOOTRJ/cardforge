@@ -236,3 +236,45 @@ describe("the editor's words", () => {
     expect(keywordInsert(flying, true)).toBe("Flying (This creature can’t be blocked except by creatures with flying or reach.)");
   });
 });
+
+describe("a back face's own nickname (TODO 6.3b)", () => {
+  const dfc = (frameStyle: CardPreviewData["frameStyle"], backTemplate = "m15borderlessdfcback") =>
+    card({
+      title: "Huntmaster of the Fells",
+      nickname: "Colonel John Jameson",
+      rulesText: "Flying",
+      frameStyle,
+      backFace: {
+        title: "Ravager of the Fells",
+        nickname: "Man-Wolf",
+        rules_text: "Whenever this creature transforms into ~, it deals 2 damage.",
+        frame_style: { template: backTemplate },
+      } as CardPreviewData["backFace"],
+    });
+
+  it("`~` on a back BODY that prints its nickname draws that nickname — the card's one switch on", () => {
+    const out = withSelfNames(dfc({ template: "m15borderlessdfcfront", nicknamePlate: true }), getFrameProfile("m15borderlessdfcfront"));
+    expect(out.backFace?.rules_text).toBe("Whenever this creature transforms into Man-Wolf, it deals 2 damage.");
+  });
+
+  it("the switch off, or a body that prints none, draws the back's own name — never the front's nickname", () => {
+    const off = withSelfNames(dfc({ template: "m15borderlessdfcfront" }), getFrameProfile("m15borderlessdfcfront"));
+    expect(off.backFace?.rules_text).toBe("Whenever this creature transforms into Ravager of the Fells, it deals 2 damage.");
+    const bordered = withSelfNames(dfc({ template: "m15dfcfront", nicknamePlate: true }, "m15dfcback"), getFrameProfile("m15dfcfront"));
+    expect(bordered.backFace?.rules_text).toBe("Whenever this creature transforms into Ravager of the Fells, it deals 2 damage.");
+  });
+
+  it("a legacy back (no body) prints its name", () => {
+    const legacy = dfc({ template: "m15borderless", nicknamePlate: true }, "");
+    expect(withSelfNames(legacy, getFrameProfile("m15borderless")).backFace?.rules_text).toBe(
+      "Whenever this creature transforms into Ravager of the Fells, it deals 2 damage.",
+    );
+  });
+
+  it("the card page's text reads the same name off the row, given the back's body", () => {
+    const back = { title: "Ravager of the Fells", nickname: "Man-Wolf", rules_text: "~ attacks." };
+    expect(backRulesTextWithSelfName(back, { nicknamePlate: true }, false, getFrameProfile("m15borderlessdfcback"))).toBe("Man-Wolf attacks.");
+    expect(backRulesTextWithSelfName(back, { nicknamePlate: true })).toBe("Ravager of the Fells attacks.");
+    expect(backRulesTextWithSelfName(back, {}, false, getFrameProfile("m15borderlessdfcback"))).toBe("Ravager of the Fells attacks.");
+  });
+});
