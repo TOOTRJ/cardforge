@@ -173,7 +173,7 @@ describe("the page and the sitemap", () => {
   });
 
   it("lists each public card's own stored bake as its image", () => {
-    const sitemap = readFileSync(join(process.cwd(), "app/sitemap.ts"), "utf8");
+    const sitemap = readFileSync(join(process.cwd(), "app/sitemaps/sitemap.ts"), "utf8");
     expect(sitemap).toContain("isStoredRenderUrl(card.rendered_image_url, { ownerId: card.owner_id, cardId: card.id })");
     expect(sitemap).toContain("...(bake ? { images: [`${baseUrl}${bake}`] } : {}),");
   });

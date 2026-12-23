@@ -8,6 +8,7 @@ import { ARTICLES_TAG } from "@/lib/content/db-articles";
 import { ARTICLE_COLUMNS, type ArticleRow } from "@/lib/content/article-shared";
 import { articleReleaseBlock } from "@/lib/content/article-release-gate";
 import { notifyIndexNow } from "@/lib/seo/indexnow";
+import { SITEMAP_PAGES_PATH } from "@/lib/seo/sitemap-files";
 
 // ---------------------------------------------------------------------------
 // Publishing a composer article — what "it went live" sets off, in ONE place
@@ -50,6 +51,9 @@ export function revalidateArticleSurfaces(slugs: readonly string[] = [], from: "
   revalidatePath("/articles", "layout");
   revalidatePath("/learn", "layout");
   revalidatePath("/");
+  // The guides are in the sitemap's pages file; /sitemap.xml is the index
+  // over the files (lib/seo/sitemap-files.ts).
+  revalidatePath(SITEMAP_PAGES_PATH);
   revalidatePath("/sitemap.xml");
   revalidatePath("/llms.txt");
   revalidatePath("/admin/articles", "layout");
