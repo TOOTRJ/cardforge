@@ -88,7 +88,7 @@ import { MUTATE } from "@/lib/cards/mutate";
 import { PROTOTYPE } from "@/lib/cards/prototype";
 import { WALKER_NICKNAME_PILL, type NicknameSlot } from "@/lib/cards/nickname";
 import type { CostArcSlot, TypeIconSlot } from "@/lib/cards/future-frame";
-import { RETIRED_FRAME_TEMPLATES, type FrameTemplate } from "@/types/card";
+import { RETIRED_FRAME_TEMPLATES, type FrameTemplate, type Rarity } from "@/types/card";
 import {
   ADVENTURE_PANEL_COST_PCT,
   ADVENTURE_PANEL_PCT,
@@ -264,6 +264,17 @@ export type TextSlot = {
    *  own size — so both halves of a split card are set alike.
    *  Code-owned: not part of the override schema. */
   fit?: TextSlotFit;
+  /** A MEASURED TITLE band's gap between the name and its INLINE cost, as a
+   *  fraction of card width (TODO 4.27, Room follow-up (c), layout v85).
+   *  Unset = the band gap every band draws (BAND_GAP_PCT, 2 % of the card's
+   *  width: the preview's `gap: 2cqw`, the bake's `gap: fpx(0.02)`). Read by
+   *  the fit's room (lib/cards/title-band.ts titleBandRoomPct) and by both
+   *  renderers' band gap (the bake's Band, the preview's BandSlot), so the
+   *  room the fit gives the name is the room the band leaves it. The Room's
+   *  doors set 0 (ROOM_TITLE): print sets every door name at full size, its
+   *  ink as close as ~20 px to the first disc. Code-owned: not part of the
+   *  override schema. */
+  bandGapPct?: number;
   /** RULES boxes only (layout v33, TODO 3.29): the box's padding in HD px —
    *  px of the 1500 px portrait / 2100 px landscape card, one physical
    *  scale — `x` either side, `y` above and below. Unset, the consumer's
@@ -1446,8 +1457,20 @@ export type FrameProfile = {
    *  the glyph (textShadowCopies: librsvg keeps only one layer of a
    *  multi-layer shadow, TODO 3.25). An uploaded icon (the owner's art) and
    *  the default PipGlyph mark (its own keyline) are drawn as before.
-   *  Code-owned, opt-in: a profile without it bakes as before. */
+   *  Code-owned, opt-in: a profile without it bakes as before. Read through
+   *  setSymbolKeylineOf, which lays `setSymbolKeylineByRarity` over it. */
   setSymbolKeyline?: string;
+  /** The keyline a rarity wears INSTEAD of `setSymbolKeyline` (TODO 4.27,
+   *  "Room follow-ups" (d), layout v85): the Room's dark type bar outlines a
+   *  common's black symbol in white, and an uncommon's, a rare's and a
+   *  mythic's light ink in BLACK (DSK #34 / #43 / #91 / #147 / #181 / #235,
+   *  #3 / #44 / #118 / #227 / #230, #4 / #67 / #100 / #129 / #205 and the
+   *  borderless #334–343) — the same 0.05 em ring, so the symbol's size and
+   *  room are `setSymbolKeyline`'s (lib/cards/set-symbol-size.ts). Only
+   *  beside a `setSymbolKeyline`. Both renderers read it through
+   *  setSymbolKeylineOf. Code-owned, opt-in: unset, every rarity wears
+   *  `setSymbolKeyline` (every other profile). */
+  setSymbolKeylineByRarity?: Readonly<Partial<Record<Rarity, string>>>;
   /** A BASIC land's mana symbol in its own slot (TODO 3.24) instead of the
    *  automatic big watermark in the rules box — see BasicSymbolSlot.
    *  Profiles without it (m15land, modernland, alphaland …) are unchanged.
@@ -1847,6 +1870,28 @@ export const ON_ART_OUTLINE =
 export const SET_SYMBOL_KEYLINE =
   "0.05em 0 0 #ffffff, -0.05em 0 0 #ffffff, 0 0.05em 0 #ffffff, 0 -0.05em 0 #ffffff, " +
   "0.035em 0.035em 0 #ffffff, -0.035em 0.035em 0 #ffffff, 0.035em -0.035em 0 #ffffff, -0.035em -0.035em 0 #ffffff";
+
+/** SET_SYMBOL_KEYLINE's eight copies in BLACK: the keyline a set symbol
+ *  wears where print outlines it in black — on the Ixalan land back's
+ *  parchment, and an uncommon's, a rare's and a mythic's on the Room's dark
+ *  bar (FrameProfile.setSymbolKeylineByRarity, layout v85). */
+export const SET_SYMBOL_KEYLINE_BLACK =
+  "0.05em 0 0 #000000, -0.05em 0 0 #000000, 0 0.05em 0 #000000, 0 -0.05em 0 #000000, " +
+  "0.035em 0.035em 0 #000000, -0.035em 0.035em 0 #000000, 0.035em -0.035em 0 #000000, -0.035em -0.035em 0 #000000";
+
+/** The keyline a card's set symbol wears on a profile: the rarity's own
+ *  (FrameProfile.setSymbolKeylineByRarity — the Room's dark keyline on an
+ *  uncommon, rare or mythic, layout v85), else the profile's
+ *  `setSymbolKeyline`. A null rarity is the common the symbol is inked as.
+ *  BOTH renderers draw the keyline this answers — never the profile's field
+ *  directly. */
+export function setSymbolKeylineOf(
+  profile: Pick<FrameProfile, "setSymbolKeyline" | "setSymbolKeylineByRarity">,
+  rarity: Rarity | null | undefined,
+): string | undefined {
+  if (!profile.setSymbolKeyline) return profile.setSymbolKeyline;
+  return profile.setSymbolKeylineByRarity?.[rarity ?? "common"] ?? profile.setSymbolKeyline;
+}
 
 /** Whether a text shadow is drawn as offset COPIES of its text in the bake
  *  (textShadowCopies: two or more zero-blur layers — OUTLINE_SHADOW,
@@ -6071,10 +6116,19 @@ export const AFTERMATH_PART_SEAM: PartColorSeam = { axis: "y", atPct: (1140 / 21
  *  pack's halves 958 px apart, the Room's halves moved 6 and 3 px. */
 export const ROOM_DOOR_DX_PX = 961;
 const roomPx = (px: number) => px / 21;
+// A door's name runs right up to its cost (TODO 4.27, "Room follow-ups" (c),
+// layout v85): print sets EVERY plain door name at the full 76 px — the 51
+// paper printings, Porcelain Gallery {4}{W}{W} and Restricted Office
+// {2}{W}{W} included, their ink as close as 20–21 px to the first disc — so
+// the band keeps no gap of its own before the cost (TextSlot.bandGapPct 0:
+// the landscape card's 2 % was 42 px, which with the measure's 2 % headroom
+// set those names 11–13 % small). The cost row's own shadow and rounding
+// stay in the room (costRowWidthPct), and so does the headroom.
 const ROOM_TITLE: TextSlot = {
   rect: { topPct: (104.5 - 32) / 15, leftPct: roomPx(225), widthPct: roomPx(801), heightPct: 105 / 15 },
   sizePct: SPLIT_TITLE_SIZE_PCT,
   fit: "measured",
+  bandGapPct: 0,
   colorHex: INK_DARK,
   weight: 600,
   font: "display",
@@ -6105,6 +6159,15 @@ const roomRightDoor = (slot: TextSlot): TextSlot => ({ ...slot, rect: { ...slot.
  *  2003 × 202–1029 on every key — + 1.5 / 1 px each side
  *  (ART_WINDOW_OVERSCAN_PCT: 1.05 / 0.75 px). */
 export const ROOM_ART_RECT: Rect = { topPct: 201 / 15, leftPct: roomPx(187.5), widthPct: roomPx(1818), heightPct: 830 / 15 };
+/** The rarities whose set symbol print outlines in BLACK on the Room's dark
+ *  type bar (TODO 4.27, "Room follow-ups" (d), layout v85; measured on the 61
+ *  Duskmourn Room printings: every uncommon, rare and mythic, plain and
+ *  borderless) — a common's black symbol keeps the white keyline. The ONE
+ *  list: v85's card scope reads it too (lib/cards/layout-version.ts). */
+export const ROOM_DARK_KEYLINE_RARITIES: readonly Rarity[] = ["uncommon", "rare", "mythic"];
+const ROOM_SET_SYMBOL_KEYLINES: Readonly<Partial<Record<Rarity, string>>> = Object.fromEntries(
+  ROOM_DARK_KEYLINE_RARITIES.map((rarity) => [rarity, SET_SYMBOL_KEYLINE_BLACK]),
+);
 const ROOM: FrameProfile = {
   label: "Room",
   orientation: "landscape",
@@ -6113,9 +6176,12 @@ const ROOM: FrameProfile = {
   symbolSizePct: ROOM_SET_SYMBOL_BOX_PCT,
   setSymbolFit: "ink-height",
   symbolRect: { topPct: (852.5 - 20) / 15, leftPct: roomPx(1975 - 180), widthPct: roomPx(180), heightPct: 40 / 15 },
-  // A Keyrune glyph in flat rarity ink on the dark bar (a common's black):
-  // outlined in white, as print outlines it there.
+  // A Keyrune glyph in flat rarity ink on the dark bar: a common's black
+  // outlined in white, an uncommon's, a rare's and a mythic's light ink in
+  // black, as print outlines them there (layout v85; until then white on
+  // every rarity).
   setSymbolKeyline: SET_SYMBOL_KEYLINE,
+  setSymbolKeylineByRarity: ROOM_SET_SYMBOL_KEYLINES,
   title: ROOM_TITLE,
   type: ROOM_TYPE,
   rules: ROOM_RULES,
@@ -10743,12 +10809,8 @@ const IXALAN_TITLE_TRACKING_EM = 0.058;
 const IXALAN_TITLE_PRINT_DY = -13 / 1500;
 /** The type line onto the prints' baseline (1261–1262 px), whole HD px. */
 const IXALAN_TYPE_PRINT_DY = 2 / 1500;
-/** The BLACK keyline a set symbol wears on the parchment (the prints outline
- *  it in black over the paper and the art's torn edge): SET_SYMBOL_KEYLINE's
- *  eight copies in black. */
-const SET_SYMBOL_KEYLINE_BLACK =
-  "0.05em 0 0 #000000, -0.05em 0 0 #000000, 0 0.05em 0 #000000, 0 -0.05em 0 #000000, " +
-  "0.035em 0.035em 0 #000000, -0.035em 0.035em 0 #000000, 0.035em -0.035em 0 #000000, -0.035em -0.035em 0 #000000";
+// The BLACK keyline a set symbol wears on the parchment (the prints outline
+// it in black over the paper and the art's torn edge): SET_SYMBOL_KEYLINE_BLACK.
 
 const IXALANLANDBACK: FrameProfile = {
   ...DFC_LAND_BACK_SKELETON,

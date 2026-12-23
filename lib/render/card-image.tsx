@@ -184,6 +184,7 @@ import {
   type TextSlot,
   type TypeLineSplit,
   type TextShadowCopy,
+  setSymbolKeylineOf,
 } from "@/lib/cards/template-layout";
 import { resolveFrameProfile } from "@/lib/cards/profile-override";
 import { EtchedSheen } from "@/lib/cards/etched-finish";
@@ -224,7 +225,7 @@ import {
   type ChapterSlot,
   type SagaRailDrawing,
 } from "@/lib/cards/saga-rail";
-import { fitTitleBand } from "@/lib/cards/title-band";
+import { fitTitleBand, titleBandGapPct } from "@/lib/cards/title-band";
 import { FULL_CARD_RECT, nicknameLineSlot, resolveNickname } from "@/lib/cards/nickname";
 import { withSelfNames } from "@/lib/cards/self-name";
 import { cardFuseBarText, withFuseBarHalves } from "@/lib/cards/fuse";
@@ -1101,7 +1102,7 @@ function CardImage({
       iconUrl={card.setIconUrl}
       setCode={card.setIconCode}
       fontSize={fpx(setSymbol.sizePct, width)}
-      keyline={layout.setSymbolKeyline}
+      keyline={setSymbolKeylineOf(layout, card.rarity as Rarity | null)}
       wrap={inlineSymbolWrap}
     />
   ) : isAligned(typeSlot) ? null : (
@@ -1654,7 +1655,7 @@ function CardImage({
             iconUrl={card.setIconUrl}
             setCode={card.setIconCode}
             fontSize={fpx(setSymbol.sizePct, width)}
-            keyline={layout.setSymbolKeyline}
+            keyline={setSymbolKeylineOf(layout, card.rarity as Rarity | null)}
             wrap={SYMBOL_RECT_WRAP}
           />
         </div>
@@ -2251,8 +2252,10 @@ function Band({
               ? "flex-end"
               : "space-between",
         // The preview's `gap: 2cqw` between name and cost — without it a long
-        // title ellipsized ~2% of the card width later in the bake.
-        gap: fpx(0.02, cardWidth),
+        // title ellipsized ~2% of the card width later in the bake. A title
+        // slot may set its own (TextSlot.bandGapPct: the Room's doors,
+        // layout v85) — the gap the fit's room is measured with.
+        gap: fpx(titleBandGapPct(slot), cardWidth),
         fontFamily: face.bakeFamily,
         fontSize: fpx(slot.sizePct, cardWidth),
         fontWeight: slot.weight ?? 600,

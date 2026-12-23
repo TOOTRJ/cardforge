@@ -5779,8 +5779,9 @@ up (print 150.5, ours 150.3) and split's sizes (76 px, pips 68); the type
 line in WHITE Beleren at 50 px (its capitals 35 px; split's thin bar sets
 53), baseline 872, from x 223; the set symbol SMALLER than on DSK's other
 cards (39 px tall here, 73 on the M15 frame) — a 34 px box its ink fills
-top to bottom, the dark bar's white keyline round it (42 px in all), its
-right edge 1975; the reminder in MPlantin italic, white,
+top to bottom, the dark bar's keyline round it (42 px in all; white round
+a common's black symbol, black round the others' since layout v85, "Room
+door names and keyline (v85)" below), its right edge 1975; the reminder in MPlantin italic, white,
 centred, at 6 pt (50 px), breaking after "sorcery," as print does; the
 doors' text at 72 px (a four-line block 259 px from capital to baseline on
 DSK #43 / #158 — split's halves set 76), left-aligned from x 222 / 1183,
@@ -5919,7 +5920,9 @@ window alone); (5) pre-filling "Room" in a new Room's subtypes is a PR 2
 follow-up (a word a kind writes must come out again when the card leaves
 the kind — the borrowed-words memory, not a one-liner); (6) `room/m` and
 `room/c` stay unticked (no print); (7) the set symbol keeps the white
-keyline on the dark bar, as the borderless bars do.
+keyline on the dark bar, as the borderless bars do (reversed for the
+uncommon, rare and mythic symbols by the owner on 2026-12-21 — layout v85,
+below).
 
 **Room PR 2a** (TODO 4.27, 2026-12-19): measured first on 55 scans of the
 plain printings (DSK, PDSK, DSC, PLST; turned and resized to 2100 × 1500,
@@ -6126,6 +6129,61 @@ that one column was read UNMOVED while the body moved `leftDx` 5 px right.
   alone.
 - Split and aftermath were checked and left alone: their masters and
   prints have no such column (in split it is the body's own soft edge).
+
+**Room door names and keyline (v85)** (TODO 4.27, "Room follow-ups" (c)
+and (d), owner decision 2026-12-21): two CORRECTIONS of our own drawing,
+measured on the 61 Room printings (the 51 plain paper ones and the ten
+borderless, the same scans, local only; sheets in
+`design-backup/room-door-names/sheets/`).
+
+- **(c) Every door name at print's size.** Print sets every door name at
+  the full 76 px — its ink widths are ours at 76 px within 1–3 % (the
+  apostrophe a little wider: print's ’), the longest before a three-pip
+  cost included (Porcelain Gallery {4}{W}{W}: ink 1189–1747, 21 px before
+  the first disc; Restricted Office {2}{W}{W}: 20 px). Ours set ten long
+  names 1–13 % small (66 px, 67, 69, 70, 72, 73, 73, 74, 75, 75): the
+  measured fit's room is the band less the band gap (2 % of the card's
+  WIDTH — 42 px on the landscape card) and the cost row as the bake draws
+  it (discs, pip gaps, the hard shadow, whole-px rounding), with the name
+  measured on its advances × 1.02 — ~80 px between the name's ink and the
+  first disc where print keeps ~20. A door's title band keeps no gap of
+  its own now: `TextSlot.bandGapPct` 0 on `ROOM_TITLE` (both doors, the
+  borderless dress too), read by the fit's room (`titleBandGapPct` in
+  `titleBandRoomPct`) and by both renderers' band gap (the bake's `Band`,
+  the preview's `BandSlot`) — so the room the fit gives a name is the room
+  the band leaves it. The headroom, the shadow and the rounding stay: over
+  every card name ever printed (Scryfall's catalogue, 35,670 names, every
+  cost length) the fit keeps at least 18.5 px of air between the name's
+  ink and the first disc — print's least is 20. Every printed door name is
+  76 px now but three: Porcelain Gallery 71, Restricted Office 73,
+  Fractured Realm 74 (print's cost row is tighter — its discs nearly touch,
+  and its first disc starts 4 / 7 / 9 px further right for 1 / 2 / 3 pips;
+  ours is the M15 family's, left alone). Dropping the headroom too would
+  set them at 72 / 74 / 76, but a name could then come within 7 px of the
+  cost; an ink-aware fit is a follow-up if the owner wants the last 2–6 %.
+- **(d) The keyline by rarity.** Print outlines a set symbol on the
+  Room's dark bar in the colour that sets it off: a common's black symbol
+  in WHITE, an uncommon's silver, a rare's gold and a mythic's orange in
+  BLACK — every such printing, plain and borderless (DSK #34 / #43 / #91 /
+  #147 / #181 / #235, #3 / #44 / #118 / #227 / #230, #4 / #67 / #100 /
+  #129 / #205, #334–343). Ours drew white on all four.
+  `FrameProfile.setSymbolKeylineByRarity` names the rarities whose keyline
+  differs from `setSymbolKeyline` (the Room's: `ROOM_DARK_KEYLINE_RARITIES`
+  → `SET_SYMBOL_KEYLINE_BLACK`, the same eight copies 0.05 em out, so the
+  symbol's size and room are unchanged); both renderers read the keyline
+  through `setSymbolKeylineOf(profile, rarity)` — never the field. An
+  uploaded icon and the default PipGlyph mark wear no profile keyline, as
+  before. The owner's decision named rare and mythic; print darkens the
+  uncommon's too, and it is in (one entry of the list — owner question).
+- **Layout v85** (`ROOM_DOOR_NAMES_LAYOUT_VERSION`): a "sweep" scoped to
+  `room` and `m15borderlessroom` (`V85_ROOM_TEMPLATES`) and to the cards
+  whose bake changes (`v85Changed`: a door name — either door's — that the
+  fit now sets at another size or cuts otherwise, a name with italic words
+  whatever it says, or an uncommon / rare / mythic with a Keyrune set
+  symbol), never a badge, after the owner's before / after sheet.
+  Verification-neutral (no master, slot, plate or text box moves; the
+  owner's call). No master changes; every other template's bake is
+  byte-identical, and the visual baseline moves Room cases alone.
 
 **Left for later**: the stamp's and the collector line's landscape pieces
 for split and battle (4.9d).
