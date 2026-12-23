@@ -99,6 +99,9 @@ const RETRO_1997: readonly string[] = ["retro", "retroland", "retroreprint", "re
 /** The 1993 frame (TODO 4.10c): a body-face type line, credit AND P/T — the
  *  first profiles to name a face on a stat. */
 const ALPHA_1993: readonly string[] = ["agclassic", "alphaland"];
+/** The Tarkir: Dragonstorm clan showcase (TODO 4.36 part B): its P/T in
+ *  MPlantin, the serif TDM #327–376 print in white on the black body. */
+const BODY_PT: readonly string[] = [...ALPHA_1993, "tdmclan"];
 
 describe("faceOf — every shipped profile resolves to what it drew", () => {
   it("each role on each template: the face its renderers' literals named", () => {
@@ -112,31 +115,33 @@ describe("faceOf — every shipped profile resolves to what it drew", () => {
         const retroBody = RETRO_1997.includes(template) && (role === "typeLine" || role === "footer");
         // …and the 1993 pair those two and its P/T (TODO 4.10c).
         const alphaBody = ALPHA_1993.includes(template) && (role === "typeLine" || role === "footer" || role === "stat");
-        const want = retroBody || alphaBody || (role === "footer" && !profile.footer) ? "body" : BEFORE[role];
+        // …and the clan showcase its P/T alone.
+        const ptBody = BODY_PT.includes(template) && role === "stat";
+        const want = retroBody || alphaBody || ptBody || (role === "footer" && !profile.footer) ? "body" : BEFORE[role];
         expect(faceOf(profile, role).id, `${template} ${role}`).toBe(want);
         checked += 1;
       }
       // …and every stat slot a role does not name.
       for (const slot of [profile.pt, profile.loyalty, profile.defense, profile.reversePt, profile.secondFace?.pt]) {
-        if (slot) expect(slotFace(slot).id, `${template} stat`).toBe(ALPHA_1993.includes(template) ? "body" : "display");
+        if (slot) expect(slotFace(slot).id, `${template} stat`).toBe(BODY_PT.includes(template) ? "body" : "display");
       }
       for (const slot of [profile.adventure?.title, profile.adventure?.type]) {
         if (slot) expect(slotFace(slot).id, `${template} adventure`).toBe("display");
       }
       // The faces a render registers for it: the display face — and the
       // body face where the profile has a chapter rail (its numerals).
-      const body = profile.chapters || RETRO_1997.includes(template) || ALPHA_1993.includes(template);
+      const body = profile.chapters || RETRO_1997.includes(template) || BODY_PT.includes(template);
       expect(facesOf(profile), template).toEqual(body ? ["display", "body"] : ["display"]);
     }
     expect(checked).toBe(FRAME_TEMPLATE_VALUES.length * FACE_ROLES.length);
     expect(FACE_ROLES).toHaveLength(Object.keys(BEFORE).length);
   });
 
-  it("no shipped profile names a face on a badge or a numeral, and only the 1993 pair on a stat — its P/T, MPlantin as printed (TODO 4.10c)", () => {
+  it("no shipped profile names a face on a badge or a numeral, and only the 1993 pair and the clan showcase on a stat — its P/T, MPlantin as printed (TODO 4.10c / 4.36 part B)", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
       const profile = getFrameProfile(template);
       for (const slot of [profile.pt, profile.loyalty, profile.defense, profile.reversePt, profile.secondFace?.pt]) {
-        expect(slot?.font, template).toBe(ALPHA_1993.includes(template) && slot === profile.pt ? "body" : undefined);
+        expect(slot?.font, template).toBe(BODY_PT.includes(template) && slot === profile.pt ? "body" : undefined);
       }
       expect(profile.loyaltyRows?.badgeFont, template).toBeUndefined();
       expect(profile.chapters?.badge.numeralFont, template).toBeUndefined();

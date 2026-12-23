@@ -36,10 +36,11 @@ describe("Dragon Wing lives in its own Multiverse Legends set", () => {
   it("the Tarkir: Dragonstorm set is only the TDM frames", () => {
     const tarkir = FRAME_TEMPLATE_VALUES.filter((t) => FRAME_TEMPLATE_SET[t] === "tarkir");
     // (…and the ghostfire walker's two heights, TODO 4.5b b3: TDM's frames too.)
-    expect(tarkir).toEqual(["tarkirdraconic", "tarkirghostfire", "tarkirghostfirepw", "tarkirghostfirepwtall"]);
+    // (…and the clan showcase, TODO 4.36 part B: TDM #327–376.)
+    expect(tarkir).toEqual(["tarkirdraconic", "tarkirghostfire", "tarkirghostfirepw", "tarkirghostfirepwtall", "tdmclan"]);
   });
 
-  it("is still offered as a showcase treatment, right after the Tarkir pair", () => {
+  it("is still offered as a showcase treatment, right after the Tarkir frames", () => {
     const everything = new Set(
       FRAME_TEMPLATE_VALUES.flatMap((t) => ["w", "u", "b", "r", "g", "c", "m"].map((k) => frameComboKey(t, k))),
     );
@@ -48,7 +49,8 @@ describe("Dragon Wing lives in its own Multiverse Legends set", () => {
       .map((c) => c.template);
     const at = showcase.indexOf("tarkirdragon");
     expect(at).toBeGreaterThan(-1);
-    expect(showcase.slice(at - 2, at)).toEqual(["tarkirdraconic", "tarkirghostfire"]);
+    // (…the clan showcase, TODO 4.36 part B, the third of them.)
+    expect(showcase.slice(at - 3, at)).toEqual(["tarkirdraconic", "tarkirghostfire", "tdmclan"]);
   });
 });
 

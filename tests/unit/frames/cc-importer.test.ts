@@ -2325,6 +2325,11 @@ describe("provenance and hygiene", () => {
         // tests/unit/frames/source-material.test.ts.
         "sourcematerial",
         "sourcematerialholostamp",
+        // …and the Tarkir: Dragonstorm clan showcase (TODO 4.36 part B):
+        // PipGlyph's own drawing from no source file
+        // (scripts/build-tdm-clan-frames.mjs); its own test:
+        // tests/unit/frames/tdm-clan.test.ts.
+        "tdmclan",
         // (…and FCA's triangle notch, TODO 4.36a: the same script.)
         "sourcematerialtriangleholostamp",
         // …and the Modern Horizons 2 sketch aftermath and saga (TODO 4.67

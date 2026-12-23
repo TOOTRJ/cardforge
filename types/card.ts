@@ -745,6 +745,12 @@ export const FRAME_TEMPLATE_VALUES = [
   // kind's treatment, a pick. An addition: no stored card sits on them.
   "tarkirghostfirepw",
   "tarkirghostfirepwtall",
+  // The Tarkir: Dragonstorm CLAN showcase (TODO 4.36 part B; PipGlyph's own
+  // masters): art to the card's top and side edges fading into a black body
+  // that carries the type line, the rules and the P/T, the name in plain
+  // white on the art (TDM #327–376). A pick in the Tarkir: Dragonstorm set,
+  // never a new card's default. An addition: no stored card sits on it.
+  "tdmclan",
   // Multiverse Legends (MOM 2023) Tarkir frame. The key keeps its historical
   // "tarkir" prefix because it is stored in cards.frame_style, frame_reviews
   // and the frames bucket. Its set is "multiverselegends", not "tarkir".
@@ -1108,6 +1114,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   tarkirghostfire: "Ghostfire",
   tarkirghostfirepw: "Ghostfire Planeswalker",
   tarkirghostfirepwtall: "Ghostfire Planeswalker, 4+ abilities",
+  tdmclan: "Clan Showcase",
   // Set-relative: the picker prints "Streets of New Capenna — Art Deco".
   sncartdeco: "Art Deco",
   // Set-relative: the picker prints "Murders at Karlov Manor — Dossier".
@@ -1349,6 +1356,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   tarkirghostfire: "tarkir",
   tarkirghostfirepw: "tarkir",
   tarkirghostfirepwtall: "tarkir",
+  tdmclan: "tarkir",
   stainedglass: "dominariaunited",
   tarkirdragon: "multiverselegends",
   sncartdeco: "newcapenna",

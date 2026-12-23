@@ -712,6 +712,11 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // #64, PZA #20) — never a walker, saga, battle, token or emblem (none
   // prints it; its body draws no loyalty, chapters or defense anyway).
   sourcematerial: ["creature", "instant", "sorcery", "enchantment", "artifact", "land"],
+  // The Tarkir: Dragonstorm clan showcase (TODO 4.36 part B) is new — no
+  // stored card sits on it — and dresses what its 50 prints are (TDM
+  // #327–376): creatures, instants, sorceries, enchantments and artifacts.
+  // Never a land (none prints it), a walker, saga, battle, token or emblem.
+  tdmclan: ["creature", "instant", "sorcery", "enchantment", "artifact"],
   // The extended-art frame and its land dress (TODO 4.7, owner Round 63
   // 2026-10-14): a land on extended art prints the pack's LAND frames
   // (FDN #487, NEO #501–505), so the land kind wears `extendedartland`

@@ -254,7 +254,9 @@ describe("setSymbolSize on the family", () => {
     // symbol over the art's torn edge (the prints' 90 × 87 px, ring included).
     // …and the extended-art walker (TODO 4.5b b2): the pack's dark
     // see-through type bar, the ring on PUMA #U2 / #U10.
-    expect(keylined.sort()).toEqual(["extendedart", "extendedartland", "extendedartnyx", "extendedartprepare", "extendedartpw", "extendedartsnow", "extendedartstation", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "fullart", "ixalanlandback", "m15borderless", "m15borderlessartifact", "m15borderlessdfcback", "m15borderlessdfcfront", "m15borderlessland", "m15borderlessmdfcback", "m15borderlessmdfcfront", "m15borderlessroom", "m15borderlessstation", "m15borderlesstextless", "room"]);
+    // …and the Tarkir: Dragonstorm clan showcase (TODO 4.36 part B): the
+    // Room's rings by rarity on its black body.
+    expect(keylined.sort()).toEqual(["extendedart", "extendedartland", "extendedartnyx", "extendedartprepare", "extendedartpw", "extendedartsnow", "extendedartstation", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "fullart", "ixalanlandback", "m15borderless", "m15borderlessartifact", "m15borderlessdfcback", "m15borderlessdfcfront", "m15borderlessland", "m15borderlessmdfcback", "m15borderlessmdfcfront", "m15borderlessroom", "m15borderlessstation", "m15borderlesstextless", "room", "tdmclan"]);
     const m15 = getFrameProfile("m15");
     // The Room's "ink-height" box is the ink alone (DSK's 34 px), whatever
     // the set: the printed-size table is the family's "ink" fit's.

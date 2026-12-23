@@ -42,8 +42,11 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // (TODO 4.86 PR 3) the same way on 0c20eb073 — main's import of them, no
 // card type; and the seven `borderless-nickname-printings.json` rows TODO
 // 6.3c added (SLD #1502 / #1598 / #1600 / #2169, VOW #337 / #338, LMAR #3)
-// the same way on b14a5a9fa — main's import of them; every other row is as
-// recorded.
+// the same way on b14a5a9fa — main's import of them; and its
+// `tdm-clan-printings.json` rows (TODO 4.36 part B's 50 Tarkir: Dragonstorm
+// clan printings) the same way on 2cf85df71 — main's import of them: M15 by
+// kind (the M15 artifact frame for #343 / #347) under all three; every
+// other row is as recorded.
 // ---------------------------------------------------------------------------
 
 /** Every Scryfall card object in a fixture file (a map, a list, or one
@@ -208,7 +211,10 @@ const REPRINT = new Set<string>(["retroreprint", "retrolandreprint"]);
 // (…and the Tarkir ghostfire walker, TODO 4.5b b3: TDM #399 / #401 land on
 // it once it is verified, main's m15pw until then —
 // tests/unit/scryfall/frame-signatures.test.ts.)
-const NEW_FRAMES = new Set<string>(["fuse", "m15mutate", "classnyx", "casenyx", "m15ubvehicle", "m15pwtall", "extendedartubvehicle", "extendedartvehicle", "tarkirghostfirepw", "tarkirghostfirepwtall"]);
+// (…and the Tarkir: Dragonstorm clan showcase, TODO 4.36 part B: TDM
+// #327–376 land on it once it is verified, main's landing by kind until
+// then — tests/unit/creator/tdm-clan-frame.test.ts.)
+const NEW_FRAMES = new Set<string>(["fuse", "m15mutate", "classnyx", "casenyx", "m15ubvehicle", "m15pwtall", "extendedartubvehicle", "extendedartvehicle", "tarkirghostfirepw", "tarkirghostfirepwtall", "tdmclan"]);
 /** The futureshifted printings TODO 4.15b drew after the recording (Ghostfire,
  *  Dryad Arbor and the duals, FUT and The List). */
 const FUTURE_FOLLOW_UP_LOOKS = new Set<string>(["fut-115", "fut-174", "fut-175", "fut-176", "fut-177", "fut-178", "fut-179", "plst-FUT-174"]);

@@ -10135,6 +10135,84 @@
       ]
     }
   },
+  "tdmclan": {
+    "note": "The Tarkir: Dragonstorm clan showcase (TODO 4.36 part B, PipGlyph's own masters): the art to the top and side edges fading into a black body, the name and the cost in plain white on the art (no stroke), the type line, set symbol, rules, P/T, oval stamp and collector line in white on the body. ONE design on all 50 prints (TDM #327–376) and no colour in the frame, so every key's references are the run's shortest text and its longest; no colourless printing (c has none). Score the name, cost, type line, set symbol, rules and P/T places, the body's top edge (row 1176) and the oval; the ink-wash over the art is drawn by the renderers and the print paints its own into each picture.",
+    "colors": {
+      "w": [
+        {
+          "name": "Sage of the Skies",
+          "set": "tdm",
+          "scryfallId": "53e7ddf5-5aaf-4233-834d-c9992a9c2b0e"
+        },
+        {
+          "name": "United Battlefront",
+          "set": "tdm",
+          "scryfallId": "3c6d8e5c-4b3d-4c5c-89c5-a2746cd4b578"
+        }
+      ],
+      "u": [
+        {
+          "name": "Stillness in Motion",
+          "set": "tdm",
+          "scryfallId": "70ae35fd-5fb6-440a-9e82-13998b928ee3"
+        },
+        {
+          "name": "Taigam, Master Opportunist",
+          "set": "tdm",
+          "scryfallId": "0ea8c278-781d-4c9c-9f1c-99d799384a29"
+        }
+      ],
+      "b": [
+        {
+          "name": "Sinkhole Surveyor",
+          "set": "tdm",
+          "scryfallId": "74b155cd-c3a0-4f27-8d3c-7778354abbd4"
+        },
+        {
+          "name": "Avenger of the Fallen",
+          "set": "tdm",
+          "scryfallId": "bae9ca3b-cc32-410f-82e9-85cb9c4fa447"
+        }
+      ],
+      "r": [
+        {
+          "name": "Tersa Lightshatter",
+          "set": "tdm",
+          "scryfallId": "7a1689bb-f7a4-4b53-8473-75b7ce7b496d"
+        },
+        {
+          "name": "Cori-Steel Cutter",
+          "set": "tdm",
+          "scryfallId": "470dd3c8-07c9-42ef-aa9e-3c73b23607ff"
+        }
+      ],
+      "g": [
+        {
+          "name": "Craterhoof Behemoth",
+          "set": "tdm",
+          "scryfallId": "c966c8a0-e73d-4484-9307-a793a65222ea"
+        },
+        {
+          "name": "Nature's Rhythm",
+          "set": "tdm",
+          "scryfallId": "ce0ee309-b6c4-455d-8af6-48d8ac1426cb"
+        }
+      ],
+      "c": null,
+      "m": [
+        {
+          "name": "Death Begets Life",
+          "set": "tdm",
+          "scryfallId": "e8e94b23-955b-45c0-9cef-713a0a6c38ac"
+        },
+        {
+          "name": "Songcrafter Mage",
+          "set": "tdm",
+          "scryfallId": "584eb844-91e2-47fb-b4e0-f5def65b824a"
+        }
+      ]
+    }
+  },
   "class": {
     "note": "The Class frame (TODO 4.5e): the black-bordered Class body (AFR 2021, CLB, BLB / BLC 2024) — the art in a tall column on the left, the text column on the right with print's reminder and the level headers. Each one-colour reference is an uncommon (no holofoil stamp), Bloomburrow's first (the best scans), Forgotten Realms' beside it. m: no Class is printed gold in one colour — every two-colour Class prints the gold-split pairs (TODO 4.5e PR 2), which ride the `m` tick (4.6b's V-A), so gold is referenced by two of them, BLC #36 Fisher's Talent (G|U) and AFR #217 Bard Class (R|G): the two-colour switch gives them their printed look. c: no Class is printed colourless, so it stays unverified; the master exists so no colour resolves to a missing master.",
     "colors": {

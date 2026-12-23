@@ -333,6 +333,13 @@ const isGhostfireWalkerPrinting = (card: ScryfallCard) => frameMatchFromScryfall
  *  Held by tests/unit/creator/source-material-frame.test.ts (unverified,
  *  the landing is main's). */
 const isSourceMaterialGapPrinting = (card: ScryfallCard) => /^borderless\/sourcematerial\+source-material-(name|triangle)/.test(frameMatchFromScryfall(card).signature);
+/** A Tarkir: Dragonstorm CLAN showcase printing (TODO 4.36 part B: TDM
+ *  #327–376): its rule (`showcase/tdm/clan`) names the clan showcase frame
+ *  once verified — its MATCH moves on every list (the once-verified answer
+ *  it records), its landing on the `all` list (the frame itself, exact).
+ *  Held by tests/unit/creator/tdm-clan-frame.test.ts instead (where the
+ *  frame isn't verified the landing is main's, by kind). */
+const isTdmClanPrinting = (card: ScryfallCard) => frameMatchFromScryfall(card).signature === "showcase/tdm/clan";
 const SOURCE_MATERIAL_GAP_COPIES = [
   "tests/unit/scryfall/fixtures/source-material-printings.json#fca-4",
   "tests/unit/scryfall/fixtures/source-material-printings.json#fca-62",
@@ -425,6 +432,8 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const ghostfireWalkerMoves: string[] = [];
     /** Source-material printings whose gaps the frame draws now (isSourceMaterialGapPrinting). */
     const sourceMaterialMoves: string[] = [];
+    /** Tarkir: Dragonstorm clan showcase printings (isTdmClanPrinting). */
+    const tdmClanMoves: string[] = [];
     /** Gold 1993-frame printings whose item asBefore430cGold put back. */
     const gold1993: string[] = [];
     /** Flavour-name printings whose nickname gap asBefore63c put back. */
@@ -459,6 +468,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         else if (isExtendedWalkerPrinting(card)) extendedWalkerMoves.push(key);
         else if (isGhostfireWalkerPrinting(card)) ghostfireWalkerMoves.push(key);
         else if (isSourceMaterialGapPrinting(card)) sourceMaterialMoves.push(key);
+        else if (isTdmClanPrinting(card)) tdmClanMoves.push(key);
         else moved.push(key);
       }
       const keys = listKeysIn(outcome);
@@ -580,6 +590,12 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     // again in ub-vehicle-printings.json — every one's match moved, its
     // landing nowhere but on the frame once verified.)
     expect(sourceMaterialMoves.sort()).toEqual(SOURCE_MATERIAL_GAP_COPIES);
+    // (Every fixture copy of a clan-showcase printing: the 50 of
+    // tdm-clan-printings.json, TDM #327 in signature-printings.json and the
+    // frame's 13 references in reference-printings.json — every one's match
+    // moved, its landing nowhere but on the frame once verified.)
+    expect(tdmClanMoves.length).toBe(64);
+    expect(tdmClanMoves).toContain("tests/unit/scryfall/fixtures/signature-printings.json#tdm-327");
     // (The fixtures' one gold 1993-frame printing, whose item moved to
     // 4.30c — asBefore430cGold puts main's back — and nothing else of it.)
     expect(gold1993).toEqual(["tests/unit/scryfall/fixtures/gold-border-printings.json#ptc-bl1sb"]);

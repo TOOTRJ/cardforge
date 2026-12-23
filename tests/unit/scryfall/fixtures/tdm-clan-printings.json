@@ -1,0 +1,2243 @@
+{
+ "tdm-327": {
+  "id": "c0f31696-2307-4ec6-a568-c255a25b59b6",
+  "name": "Anafenza, Unyielding Lineage",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "327",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "First strike",
+   "Flash",
+   "Endure"
+  ],
+  "type_line": "Legendary Creature — Spirit Soldier",
+  "mana_cost": "{2}{W}",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "oracle_text": "Flash\nFirst strike\nWhenever another nontoken creature you control dies, Anafenza endures 2. (Put two +1/+1 counters on it or create a 2/2 white Spirit creature token.)",
+  "power": "2",
+  "toughness": "2",
+  "artist": "Martina Fačková"
+ },
+ "tdm-328": {
+  "id": "53e7ddf5-5aaf-4233-834d-c9992a9c2b0e",
+  "name": "Sage of the Skies",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "328",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Flying",
+   "Lifelink"
+  ],
+  "type_line": "Creature — Human Monk",
+  "mana_cost": "{2}{W}",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "oracle_text": "When you cast this spell, if you've cast another spell this turn, copy this spell. (The copy becomes a token.)\nFlying, lifelink",
+  "power": "2",
+  "toughness": "3",
+  "artist": "Wayne Wu"
+ },
+ "tdm-329": {
+  "id": "5121b5a4-5f91-4bd3-a8b1-c2dc2a449378",
+  "name": "Smile at Death",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "329",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "enchantment",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Enchantment",
+  "mana_cost": "{3}{W}{W}",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "oracle_text": "At the beginning of your upkeep, return up to two target creature cards with power 2 or less from your graveyard to the battlefield. Put a +1/+1 counter on each of those creatures.",
+  "artist": "Billy Christian"
+ },
+ "tdm-330": {
+  "id": "3c6d8e5c-4b3d-4c5c-89c5-a2746cd4b578",
+  "name": "United Battlefront",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "330",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Sorcery",
+  "mana_cost": "{3}{W}",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "oracle_text": "Look at the top seven cards of your library. Put up to two noncreature, nonland permanent cards with mana value 3 or less from among them onto the battlefield. Put the rest on the bottom of your library in a random order.",
+  "artist": "Aaron J. Riley"
+ },
+ "tdm-331": {
+  "id": "73f24785-c7b3-46ab-833e-666af3d86c63",
+  "name": "Voice of Victory",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "331",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Mobilize"
+  ],
+  "type_line": "Creature — Human Bard",
+  "mana_cost": "{1}{W}",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "oracle_text": "Mobilize 2 (Whenever this creature attacks, create two tapped and attacking 1/1 red Warrior creature tokens. Sacrifice them at the beginning of the next end step.)\nYour opponents can't cast spells during your turn.",
+  "power": "1",
+  "toughness": "3",
+  "artist": "Kevin Glint"
+ },
+ "tdm-332": {
+  "id": "7c67235e-13d3-40ba-9cb7-03c1db6d455e",
+  "name": "Ambling Stormshell",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "332",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Ward"
+  ],
+  "type_line": "Creature — Turtle",
+  "mana_cost": "{3}{U}{U}",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "oracle_text": "Ward {2}\nWhenever this creature attacks, put three stun counters on it and draw three cards. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nWhenever you cast a Turtle spell, untap this creature.",
+  "power": "5",
+  "toughness": "9",
+  "artist": "Tomas Duchek"
+ },
+ "tdm-333": {
+  "id": "95b4863c-51bc-445d-97a5-289b5a87c871",
+  "name": "Naga Fleshcrafter",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "333",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Renew"
+  ],
+  "type_line": "Creature — Snake Shapeshifter",
+  "mana_cost": "{3}{U}",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "oracle_text": "You may have this creature enter as a copy of any creature on the battlefield.\nRenew — {2}{U}, Exile this card from your graveyard: Put a +1/+1 counter on target nonlegendary creature you control. Each other creature you control becomes a copy of that creature until end of turn. Activate only as a sorcery.",
+  "power": "0",
+  "toughness": "0",
+  "artist": "Tuan Duong Chu"
+ },
+ "tdm-334": {
+  "id": "70ae35fd-5fb6-440a-9e82-13998b928ee3",
+  "name": "Stillness in Motion",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "334",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "enchantment",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Mill"
+  ],
+  "type_line": "Enchantment",
+  "mana_cost": "{1}{U}",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "oracle_text": "At the beginning of your upkeep, mill three cards. Then if your library has no cards in it, exile this enchantment and put five cards from your graveyard on top of your library in any order.",
+  "artist": "Kevin Glint"
+ },
+ "tdm-335": {
+  "id": "0ea8c278-781d-4c9c-9f1c-99d799384a29",
+  "name": "Taigam, Master Opportunist",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "335",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Flurry"
+  ],
+  "type_line": "Legendary Creature — Human Monk",
+  "mana_cost": "{1}{U}",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "oracle_text": "Flurry — Whenever you cast your second spell each turn, copy it, then exile the spell you cast with four time counters on it. If it doesn't have suspend, it gains suspend. (At the beginning of its owner's upkeep, they remove a time counter. When the last is removed, they may play it without paying its mana cost. If it's a creature, it has haste.)",
+  "power": "2",
+  "toughness": "2",
+  "artist": "Jeremy Chong"
+ },
+ "tdm-336": {
+  "id": "c94538c3-320c-4903-a689-bb8e9f4ae40f",
+  "name": "Winternight Stories",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "336",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Harmonize"
+  ],
+  "type_line": "Sorcery",
+  "mana_cost": "{2}{U}",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "oracle_text": "Draw three cards. Then discard two cards unless you discard a creature card.\nHarmonize {4}{U} (You may cast this card from your graveyard for its harmonize cost. You may tap a creature you control to reduce that cost by {X}, where X is its power. Then exile this spell.)",
+  "artist": "Tomas Duchek"
+ },
+ "tdm-337": {
+  "id": "bae9ca3b-cc32-410f-82e9-85cb9c4fa447",
+  "name": "Avenger of the Fallen",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "337",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Mobilize",
+   "Deathtouch"
+  ],
+  "type_line": "Creature — Human Warrior",
+  "mana_cost": "{2}{B}",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "oracle_text": "Deathtouch\nMobilize X, where X is the number of creature cards in your graveyard. (Whenever this creature attacks, create X tapped and attacking 1/1 red Warrior creature tokens. Sacrifice them at the beginning of the next end step.)",
+  "power": "2",
+  "toughness": "4",
+  "artist": "Tomas Duchek"
+ },
+ "tdm-338": {
+  "id": "4ca69694-c345-4255-9c92-0110aa5c8004",
+  "name": "Qarsi Revenant",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "338",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Deathtouch",
+   "Flying",
+   "Lifelink",
+   "Renew"
+  ],
+  "type_line": "Creature — Vampire",
+  "mana_cost": "{1}{B}{B}",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "oracle_text": "Flying, deathtouch, lifelink\nRenew — {2}{B}, Exile this card from your graveyard: Put a flying counter, a deathtouch counter, and a lifelink counter on target creature. Activate only as a sorcery.",
+  "power": "3",
+  "toughness": "3",
+  "artist": "Kevin Glint"
+ },
+ "tdm-339": {
+  "id": "cd34da53-1a96-4f06-aaf6-e70581de112d",
+  "name": "Rot-Curse Rakshasa",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "339",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Renew",
+   "Trample",
+   "Decayed"
+  ],
+  "type_line": "Creature — Demon",
+  "mana_cost": "{1}{B}",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "oracle_text": "Trample\nDecayed (This creature can't block. When it attacks, sacrifice it at end of combat.)\nRenew — {X}{B}{B}, Exile this card from your graveyard: Put a decayed counter on each of X target creatures. Activate only as a sorcery.",
+  "power": "5",
+  "toughness": "5",
+  "artist": "Tomas Duchek"
+ },
+ "tdm-340": {
+  "id": "6daa156c-478f-47dd-9284-b95e82ccfd68",
+  "name": "The Sibsig Ceremony",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "340",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "enchantment",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Legendary Enchantment",
+  "mana_cost": "{B}{B}{B}",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "oracle_text": "Creature spells you cast cost {2} less to cast.\nWhenever a creature you control enters, if you cast it, destroy that creature, then create a 2/2 black Zombie Druid creature token.",
+  "artist": "Tomas Duchek"
+ },
+ "tdm-341": {
+  "id": "5f9e3ddc-a4e7-4304-bfd8-890c9c71f53d",
+  "name": "Sidisi, Regent of the Mire",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "341",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Legendary Creature — Zombie Snake Warlock",
+  "mana_cost": "{1}{B}",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "oracle_text": "{T}, Sacrifice a creature you control with mana value X other than Sidisi: Return target creature card with mana value X plus 1 from your graveyard to the battlefield. Activate only as a sorcery.",
+  "power": "1",
+  "toughness": "3",
+  "artist": "Tomas Duchek"
+ },
+ "tdm-342": {
+  "id": "74b155cd-c3a0-4f27-8d3c-7778354abbd4",
+  "name": "Sinkhole Surveyor",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "342",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "inverted",
+   "showcase"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Endure",
+   "Flying"
+  ],
+  "type_line": "Creature — Bird Scout",
+  "mana_cost": "{1}{B}",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "oracle_text": "Flying\nWhenever this creature attacks, you lose 1 life and this creature endures 1. (Put a +1/+1 counter on it or create a 1/1 white Spirit creature token.)",
+  "power": "1",
+  "toughness": "3",
+  "artist": "Kevin Glint"
+ },
+ "tdm-343": {
+  "id": "470dd3c8-07c9-42ef-aa9e-3c73b23607ff",
+  "name": "Cori-Steel Cutter",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "343",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Flurry",
+   "Equip"
+  ],
+  "type_line": "Artifact — Equipment",
+  "mana_cost": "{1}{R}",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "oracle_text": "Equipped creature gets +1/+1 and has trample and haste.\nFlurry — Whenever you cast your second spell each turn, create a 1/1 white Monk creature token with prowess. You may attach this Equipment to it. (Whenever you cast a noncreature spell, the token gets +1/+1 until end of turn.)\nEquip {1}{R}",
+  "artist": "Tomas Duchek"
+ },
+ "tdm-344": {
+  "id": "ef7a1ddf-bf52-4d44-92cd-8d8127472bd9",
+  "name": "Stadium Headliner",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "344",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Mobilize"
+  ],
+  "type_line": "Creature — Goblin Warrior",
+  "mana_cost": "{R}",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "oracle_text": "Mobilize 1 (Whenever this creature attacks, create a tapped and attacking 1/1 red Warrior creature token. Sacrifice it at the beginning of the next end step.)\n{1}{R}, Sacrifice this creature: It deals damage equal to the number of creatures you control to target creature.",
+  "power": "1",
+  "toughness": "1",
+  "artist": "Tomas Duchek"
+ },
+ "tdm-345": {
+  "id": "7a1689bb-f7a4-4b53-8473-75b7ce7b496d",
+  "name": "Tersa Lightshatter",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "345",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Haste"
+  ],
+  "type_line": "Legendary Creature — Orc Wizard",
+  "mana_cost": "{2}{R}",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "oracle_text": "Haste\nWhen Tersa Lightshatter enters, discard up to two cards, then draw that many cards.\nWhenever Tersa Lightshatter attacks, if there are seven or more cards in your graveyard, exile a card at random from your graveyard. You may play that card this turn.",
+  "power": "3",
+  "toughness": "3",
+  "artist": "Tomas Duchek"
+ },
+ "tdm-346": {
+  "id": "c966c8a0-e73d-4484-9307-a793a65222ea",
+  "name": "Craterhoof Behemoth",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "346",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Haste"
+  ],
+  "type_line": "Creature — Beast",
+  "mana_cost": "{5}{G}{G}{G}",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "oracle_text": "Haste\nWhen this creature enters, creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.",
+  "power": "5",
+  "toughness": "5",
+  "artist": "Tuan Duong Chu"
+ },
+ "tdm-347": {
+  "id": "c5e7d936-60f8-40fc-b6a9-be677a97395b",
+  "name": "Herd Heirloom",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "347",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Artifact",
+  "mana_cost": "{1}{G}",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "oracle_text": "{T}: Add one mana of any color. Spend this mana only to cast a creature spell.\n{T}: Until end of turn, target creature you control with power 4 or greater gains trample and \"Whenever this creature deals combat damage to a player, draw a card.\"",
+  "produced_mana": [
+   "B",
+   "G",
+   "R",
+   "U",
+   "W"
+  ],
+  "artist": "Clint Lockwood"
+ },
+ "tdm-348": {
+  "id": "2683ba05-13aa-44ca-8465-d9fa19ae610d",
+  "name": "Lasyd Prowler",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "348",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Renew",
+   "Mill"
+  ],
+  "type_line": "Creature — Snake Ranger",
+  "mana_cost": "{2}{G}{G}",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "oracle_text": "When this creature enters, you may mill cards equal to the number of lands you control.\nRenew — {1}{G}, Exile this card from your graveyard: Put X +1/+1 counters on target creature, where X is the number of land cards in your graveyard. Activate only as a sorcery.",
+  "power": "5",
+  "toughness": "5",
+  "artist": "Wonchun Choi"
+ },
+ "tdm-349": {
+  "id": "ce0ee309-b6c4-455d-8af6-48d8ac1426cb",
+  "name": "Nature's Rhythm",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "349",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Harmonize"
+  ],
+  "type_line": "Sorcery",
+  "mana_cost": "{X}{G}{G}",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "oracle_text": "Search your library for a creature card with mana value X or less, put it onto the battlefield, then shuffle.\nHarmonize {X}{G}{G}{G}{G} (You may cast this card from your graveyard for its harmonize cost. You may tap a creature you control to reduce that cost by an amount of generic mana equal to its power. Then exile this spell.)",
+  "artist": "Valera Lutfullina"
+ },
+ "tdm-350": {
+  "id": "dc80d937-a166-42e7-a7b3-56150e11d27e",
+  "name": "Surrak, Elusive Hunter",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "350",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Trample"
+  ],
+  "type_line": "Legendary Creature — Human Warrior",
+  "mana_cost": "{2}{G}",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "oracle_text": "This spell can't be countered.\nTrample\nWhenever a creature you control or a creature spell you control becomes the target of a spell or ability an opponent controls, draw a card.",
+  "power": "4",
+  "toughness": "3",
+  "artist": "Jose Cabrera"
+ },
+ "tdm-351": {
+  "id": "2e3d7969-5dcb-434d-8a8b-fb16da288bc4",
+  "name": "Warden of the Grove",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "351",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Endure"
+  ],
+  "type_line": "Creature — Hydra",
+  "mana_cost": "{2}{G}",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "oracle_text": "At the beginning of your end step, put a +1/+1 counter on this creature.\nWhenever another nontoken creature you control enters, it endures X, where X is the number of counters on this creature. (Put X +1/+1 counters on the creature that entered or create an X/X white Spirit creature token.)",
+  "power": "2",
+  "toughness": "2",
+  "artist": "Kevin Glint"
+ },
+ "tdm-352": {
+  "id": "e0febe8c-7e00-485a-bd06-1d7c4d4e816e",
+  "name": "All-Out Assault",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "352",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "enchantment",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Enchantment",
+  "mana_cost": "{2}{R}{W}{B}",
+  "colors": [
+   "B",
+   "R",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "R",
+   "W"
+  ],
+  "oracle_text": "Creatures you control get +1/+1 and have deathtouch.\nWhen this enchantment enters, if it's your main phase, there is an additional combat phase after this phase followed by an additional main phase. When you next attack this turn, untap each creature you control.",
+  "artist": "Valera Lutfullina"
+ },
+ "tdm-353": {
+  "id": "7c8cf348-7db8-4f93-8f83-8b1f2035ed4e",
+  "name": "Betor, Kin to All",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "353",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Flying"
+  ],
+  "type_line": "Legendary Creature — Spirit Dragon",
+  "mana_cost": "{2}{W}{B}{G}",
+  "colors": [
+   "B",
+   "G",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "W"
+  ],
+  "oracle_text": "Flying\nAt the beginning of your end step, if creatures you control have total toughness 10 or greater, draw a card. Then if creatures you control have total toughness 20 or greater, untap each creature you control. Then if creatures you control have total toughness 40 or greater, each opponent loses half their life, rounded up.",
+  "power": "5",
+  "toughness": "7",
+  "artist": "Anna Podedworna"
+ },
+ "tdm-354": {
+  "id": "e8e94b23-955b-45c0-9cef-713a0a6c38ac",
+  "name": "Death Begets Life",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "354",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Sorcery",
+  "mana_cost": "{5}{B}{G}{U}",
+  "colors": [
+   "B",
+   "G",
+   "U"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "U"
+  ],
+  "oracle_text": "Destroy all creatures and enchantments. Draw a card for each permanent destroyed this way.",
+  "artist": "Joshua Raphael"
+ },
+ "tdm-355": {
+  "id": "87970548-bbec-4f07-b534-e463c9128469",
+  "name": "Dragonback Assault",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "355",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "enchantment",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Landfall"
+  ],
+  "type_line": "Enchantment",
+  "mana_cost": "{3}{G}{U}{R}",
+  "colors": [
+   "G",
+   "R",
+   "U"
+  ],
+  "color_identity": [
+   "G",
+   "R",
+   "U"
+  ],
+  "oracle_text": "When this enchantment enters, it deals 3 damage to each creature and each planeswalker.\nLandfall — Whenever a land you control enters, create a 4/4 red Dragon creature token with flying.",
+  "artist": "Anastasia Ovchinnikova"
+ },
+ "tdm-356": {
+  "id": "aafaa59e-87e1-4953-8c04-8e7a3a509827",
+  "name": "Eshki Dragonclaw",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "356",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Vigilance",
+   "Trample",
+   "Ward"
+  ],
+  "type_line": "Legendary Creature — Human Warrior",
+  "mana_cost": "{1}{G}{U}{R}",
+  "colors": [
+   "G",
+   "R",
+   "U"
+  ],
+  "color_identity": [
+   "G",
+   "R",
+   "U"
+  ],
+  "oracle_text": "Vigilance, trample, ward {1}\nAt the beginning of combat on your turn, if you've cast both a creature spell and a noncreature spell this turn, draw a card and put two +1/+1 counters on Eshki Dragonclaw.",
+  "power": "4",
+  "toughness": "4",
+  "artist": "Valera Lutfullina"
+ },
+ "tdm-357": {
+  "id": "8178e63d-caa6-4088-aaef-367fb24638a4",
+  "name": "Fangkeeper's Familiar",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "357",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Surveil",
+   "Flash"
+  ],
+  "type_line": "Creature — Snake",
+  "mana_cost": "{1}{B}{G}{U}",
+  "colors": [
+   "B",
+   "G",
+   "U"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "U"
+  ],
+  "oracle_text": "Flash\nWhen this creature enters, choose one —\n• You gain 3 life and surveil 3. (Look at the top three cards of your library, then put any number of them into your graveyard and the rest on top of your library in any order.)\n• Destroy target enchantment.\n• Counter target creature spell.",
+  "power": "3",
+  "toughness": "3",
+  "artist": "Kevin Glint"
+ },
+ "tdm-358": {
+  "id": "9c4f9d0f-11fa-4986-a7e8-64a922681906",
+  "name": "Felothar, Dawn of the Abzan",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "358",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Trample"
+  ],
+  "type_line": "Legendary Creature — Human Warrior",
+  "mana_cost": "{W}{B}{G}",
+  "colors": [
+   "B",
+   "G",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "W"
+  ],
+  "oracle_text": "Trample\nWhenever Felothar enters or attacks, you may sacrifice a nonland permanent. When you do, put a +1/+1 counter on each creature you control.",
+  "power": "3",
+  "toughness": "3",
+  "artist": "Wayne Wu"
+ },
+ "tdm-359": {
+  "id": "60667979-40c1-4144-a3f8-0115fb77341d",
+  "name": "Flamehold Grappler",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "359",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "First strike"
+  ],
+  "type_line": "Creature — Human Monk",
+  "mana_cost": "{U}{R}{W}",
+  "colors": [
+   "R",
+   "U",
+   "W"
+  ],
+  "color_identity": [
+   "R",
+   "U",
+   "W"
+  ],
+  "oracle_text": "First strike\nWhen this creature enters, copy the next spell you cast this turn when you cast it. You may choose new targets for the copy. (A copy of a permanent spell becomes a token.)",
+  "power": "3",
+  "toughness": "3",
+  "artist": "Wayne Wu"
+ },
+ "tdm-360": {
+  "id": "e4f049ce-6bc7-437d-a530-8c4278151569",
+  "name": "Inevitable Defeat",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "360",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Instant",
+  "mana_cost": "{1}{R}{W}{B}",
+  "colors": [
+   "B",
+   "R",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "R",
+   "W"
+  ],
+  "oracle_text": "This spell can't be countered.\nExile target nonland permanent. Its controller loses 3 life and you gain 3 life.",
+  "artist": "Tomas Duchek"
+ },
+ "tdm-361": {
+  "id": "7679a6a2-7704-4f37-9fdd-24414d411599",
+  "name": "Jeskai Revelation",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "361",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Instant",
+  "mana_cost": "{4}{U}{R}{W}",
+  "colors": [
+   "R",
+   "U",
+   "W"
+  ],
+  "color_identity": [
+   "R",
+   "U",
+   "W"
+  ],
+  "oracle_text": "Return target spell or permanent to its owner's hand. Jeskai Revelation deals 4 damage to any target. Create two 1/1 white Monk creature tokens with prowess. Draw two cards. You gain 4 life.",
+  "artist": "Francis Tneh"
+ },
+ "tdm-362": {
+  "id": "f70098f2-e5a8-4056-b5b3-1229fc290c51",
+  "name": "Kotis, the Fangkeeper",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "362",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Indestructible"
+  ],
+  "type_line": "Legendary Creature — Zombie Warrior",
+  "mana_cost": "{1}{B}{G}{U}",
+  "colors": [
+   "B",
+   "G",
+   "U"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "U"
+  ],
+  "oracle_text": "Indestructible\nWhenever Kotis deals combat damage to a player, exile the top X cards of their library, where X is the amount of damage dealt. You may cast any number of spells with mana value X or less from among them without paying their mana costs.",
+  "power": "2",
+  "toughness": "1",
+  "artist": "Tomas Duchek"
+ },
+ "tdm-363": {
+  "id": "79dc69dc-6245-43fc-95a2-85b2c2957182",
+  "name": "Lotuslight Dancers",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "363",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Lifelink"
+  ],
+  "type_line": "Creature — Zombie Bard",
+  "mana_cost": "{2}{B}{G}{U}",
+  "colors": [
+   "B",
+   "G",
+   "U"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "U"
+  ],
+  "oracle_text": "Lifelink\nWhen this creature enters, search your library for a black card, a green card, and a blue card. Put those cards into your graveyard, then shuffle.",
+  "power": "3",
+  "toughness": "6",
+  "artist": "Fajareka Setiawan"
+ },
+ "tdm-364": {
+  "id": "4fa10a98-1d1f-4e66-b81d-615ffaf43ca1",
+  "name": "Mardu Siegebreaker",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "364",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Haste",
+   "Deathtouch"
+  ],
+  "type_line": "Creature — Human Warrior",
+  "mana_cost": "{1}{R}{W}{B}",
+  "colors": [
+   "B",
+   "R",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "R",
+   "W"
+  ],
+  "oracle_text": "Deathtouch, haste\nWhen this creature enters, exile up to one other target creature you control until this creature leaves the battlefield.\nWhenever this creature attacks, for each opponent, create a tapped token that's a copy of the exiled card attacking that opponent. At the beginning of your next end step, sacrifice those tokens.",
+  "power": "4",
+  "toughness": "4",
+  "artist": "Joshua Cairos"
+ },
+ "tdm-365": {
+  "id": "cccfb58a-4844-466c-81ea-5fb73863bccf",
+  "name": "Narset, Jeskai Waymaster",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "365",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Legendary Creature — Human Monk",
+  "mana_cost": "{U}{R}{W}",
+  "colors": [
+   "R",
+   "U",
+   "W"
+  ],
+  "color_identity": [
+   "R",
+   "U",
+   "W"
+  ],
+  "oracle_text": "At the beginning of your end step, you may discard your hand. If you do, draw cards equal to the number of spells you've cast this turn.",
+  "power": "3",
+  "toughness": "4",
+  "artist": "Kevin Glint"
+ },
+ "tdm-366": {
+  "id": "f72f191b-81d5-4db4-ac42-c5482f15385d",
+  "name": "Neriv, Heart of the Storm",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "366",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Flying"
+  ],
+  "type_line": "Legendary Creature — Spirit Dragon",
+  "mana_cost": "{1}{R}{W}{B}",
+  "colors": [
+   "B",
+   "R",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "R",
+   "W"
+  ],
+  "oracle_text": "Flying\nIf a creature you control that entered this turn would deal damage, it deals twice that much damage instead.",
+  "power": "4",
+  "toughness": "5",
+  "artist": "Kevin Glint"
+ },
+ "tdm-367": {
+  "id": "6ebc8ee7-3a1c-49f7-aa67-ff68c377e38c",
+  "name": "New Way Forward",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "367",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Instant",
+  "mana_cost": "{2}{U}{R}{W}",
+  "colors": [
+   "R",
+   "U",
+   "W"
+  ],
+  "color_identity": [
+   "R",
+   "U",
+   "W"
+  ],
+  "oracle_text": "The next time a source of your choice would deal damage to you this turn, prevent that damage. When damage is prevented this way, New Way Forward deals that much damage to that source's controller and you draw that many cards.",
+  "artist": "Wayne Wu"
+ },
+ "tdm-368": {
+  "id": "5596f0c7-8007-4136-bab0-58a9cd852a6e",
+  "name": "Perennation",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "368",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Sorcery",
+  "mana_cost": "{3}{W}{B}{G}",
+  "colors": [
+   "B",
+   "G",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "W"
+  ],
+  "oracle_text": "Return target permanent card from your graveyard to the battlefield with a hexproof counter and an indestructible counter on it.",
+  "artist": "Martina Fačková"
+ },
+ "tdm-369": {
+  "id": "585ccfa2-24e3-47aa-b244-31e29b216058",
+  "name": "Severance Priest",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "369",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Deathtouch"
+  ],
+  "type_line": "Creature — Djinn Cleric",
+  "mana_cost": "{W}{B}{G}",
+  "colors": [
+   "B",
+   "G",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "W"
+  ],
+  "oracle_text": "Deathtouch\nWhen this creature enters, target opponent reveals their hand. You may choose a nonland card from it. If you do, exile that card.\nWhen this creature leaves the battlefield, the exiled card's owner creates an X/X white Spirit creature token, where X is the mana value of the exiled card.",
+  "power": "3",
+  "toughness": "3",
+  "artist": "Tomas Duchek"
+ },
+ "tdm-370": {
+  "id": "47fd0437-bfb4-4a9e-9109-d172bfb3faab",
+  "name": "Shiko, Paragon of the Way",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "370",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Flying",
+   "Vigilance"
+  ],
+  "type_line": "Legendary Creature — Spirit Dragon",
+  "mana_cost": "{2}{U}{R}{W}",
+  "colors": [
+   "R",
+   "U",
+   "W"
+  ],
+  "color_identity": [
+   "R",
+   "U",
+   "W"
+  ],
+  "oracle_text": "Flying, vigilance\nWhen Shiko enters, exile target nonland card with mana value 3 or less from your graveyard. Copy it, then you may cast the copy without paying its mana cost. (A copy of a permanent spell becomes a token.)",
+  "power": "4",
+  "toughness": "5",
+  "artist": "Anastasia Ovchinnikova"
+ },
+ "tdm-371": {
+  "id": "584eb844-91e2-47fb-b4e0-f5def65b824a",
+  "name": "Songcrafter Mage",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "371",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Flash"
+  ],
+  "type_line": "Creature — Human Bard",
+  "mana_cost": "{G}{U}{R}",
+  "colors": [
+   "G",
+   "R",
+   "U"
+  ],
+  "color_identity": [
+   "G",
+   "R",
+   "U"
+  ],
+  "oracle_text": "Flash\nWhen this creature enters, target instant or sorcery card in your graveyard gains harmonize until end of turn. Its harmonize cost is equal to its mana cost. (You may cast that card from your graveyard for its harmonize cost. You may tap a creature you control to reduce that cost by {X}, where X is its power. Then exile the spell.)",
+  "power": "3",
+  "toughness": "2",
+  "artist": "Jeremy Chong"
+ },
+ "tdm-372": {
+  "id": "8141492f-f971-4b7f-afdd-e37537f4d3f5",
+  "name": "Temur Battlecrier",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "372",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [],
+  "type_line": "Creature — Orc Ranger",
+  "mana_cost": "{G}{U}{R}",
+  "colors": [
+   "G",
+   "R",
+   "U"
+  ],
+  "color_identity": [
+   "G",
+   "R",
+   "U"
+  ],
+  "oracle_text": "During your turn, spells you cast cost {1} less to cast for each creature you control with power 4 or greater.",
+  "power": "4",
+  "toughness": "3",
+  "artist": "Christina Kraus"
+ },
+ "tdm-373": {
+  "id": "a19c38bc-946c-438a-ac8b-f59ff0b4c613",
+  "name": "Teval, Arbiter of Virtue",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "373",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Flying",
+   "Lifelink"
+  ],
+  "type_line": "Legendary Creature — Spirit Dragon",
+  "mana_cost": "{2}{B}{G}{U}",
+  "colors": [
+   "B",
+   "G",
+   "U"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "U"
+  ],
+  "oracle_text": "Flying, lifelink\nSpells you cast have delve. (Each card you exile from your graveyard while casting those spells pays for {1}.)\nWhenever you cast a spell, you lose life equal to its mana value.",
+  "power": "6",
+  "toughness": "6",
+  "artist": "Andrey Kuzinskiy"
+ },
+ "tdm-374": {
+  "id": "e8ea13cf-2fa3-411f-9dc5-13d75f0c67dd",
+  "name": "Ureni, the Song Unending",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "374",
+  "rarity": "mythic",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Flying",
+   "Protection"
+  ],
+  "type_line": "Legendary Creature — Spirit Dragon",
+  "mana_cost": "{5}{G}{U}{R}",
+  "colors": [
+   "G",
+   "R",
+   "U"
+  ],
+  "color_identity": [
+   "G",
+   "R",
+   "U"
+  ],
+  "oracle_text": "Flying, protection from white and from black\nWhen Ureni enters, it deals X damage divided as you choose among any number of target creatures and/or planeswalkers your opponents control, where X is the number of lands you control.",
+  "power": "10",
+  "toughness": "10",
+  "artist": "Andrey Kuzinskiy"
+ },
+ "tdm-375": {
+  "id": "715afdde-ef3b-40c0-8b1d-59c59381a54e",
+  "name": "Yathan Roadwatcher",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "375",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Mill"
+  ],
+  "type_line": "Creature — Human Scout",
+  "mana_cost": "{1}{W}{B}{G}",
+  "colors": [
+   "B",
+   "G",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "W"
+  ],
+  "oracle_text": "When this creature enters, if you cast it, mill four cards. When you do, return target creature card with mana value 3 or less from your graveyard to the battlefield.",
+  "power": "3",
+  "toughness": "3",
+  "artist": "Kevin Glint"
+ },
+ "tdm-376": {
+  "id": "d899dde2-68e6-4807-b0e9-3f4e28824822",
+  "name": "Zurgo, Thunder's Decree",
+  "layout": "normal",
+  "lang": "en",
+  "set": "tdm",
+  "set_name": "Tarkir: Dragonstorm",
+  "set_type": "expansion",
+  "collector_number": "376",
+  "rarity": "rare",
+  "released_at": "2025-04-11",
+  "frame": "2015",
+  "frame_effects": [
+   "showcase",
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": false,
+  "textless": false,
+  "security_stamp": "oval",
+  "promo_types": [
+   "boosterfun"
+  ],
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "keywords": [
+   "Mobilize"
+  ],
+  "type_line": "Legendary Creature — Orc Warrior",
+  "mana_cost": "{R}{W}{B}",
+  "colors": [
+   "B",
+   "R",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "R",
+   "W"
+  ],
+  "oracle_text": "Mobilize 2 (Whenever this creature attacks, create two tapped and attacking 1/1 red Warrior creature tokens. Sacrifice them at the beginning of the next end step.)\nDuring your end step, Warrior tokens you control have \"This token can't be sacrificed.\"",
+  "power": "2",
+  "toughness": "4",
+  "artist": "Chuck Lukacs"
+ }
+}

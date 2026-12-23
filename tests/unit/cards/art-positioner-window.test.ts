@@ -255,6 +255,10 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // The source-material frame (TODO 4.36): the art to the top and side
   // edges, under the bar's first row (1951) with the 0.05 % to spare.
   sourcematerial: { front: [1500, 1953] },
+  // The Tarkir: Dragonstorm clan showcase (TODO 4.36 part B): the art to the
+  // top and side edges, down to the black body (row 1176) with 0.1 % to
+  // spare.
+  tdmclan: { front: [1500, 1178] },
   // The Expeditions (TODO 4.11 wave 1, layout v64): CC's window + the
   // translucent rules panel under the same picture, both looks.
   expeditionland: { front: [1382, 1500] },

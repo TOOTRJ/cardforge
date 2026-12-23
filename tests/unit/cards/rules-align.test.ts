@@ -234,7 +234,10 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and the extended-art Universes Beyond Vehicle, a 4.25 follow-up, as extendedartub.)
     // (…and TODO 4.5f's extended-art Vehicle, as extendedart.)
     // (…and the Room's borderless dress, TODO 4.27 Room PR 2b, as the Room.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(109);
+    // (…and the Tarkir: Dragonstorm clan showcase, TODO 4.36 part B, as the
+    // source-material frame: print sets it left, centred keeps clear of the
+    // P/T and the stamp's dome.)
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(110);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

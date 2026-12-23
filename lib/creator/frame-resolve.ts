@@ -716,6 +716,19 @@ export function withVerification<
     // (resolveFrameSignature).
     if (!finalized.landOn && artReachesCardEdge(getFrameProfile(onceVerified))) {
       finalized = { ...finalized, landOn: match.landOn ?? match.template };
+    } else if (
+      finalized.landOn &&
+      !artReachesCardEdge(getFrameProfile(onceVerified)) &&
+      artReachesCardEdge(getFrameProfile(match.template))
+    ) {
+      // …and a frame whose window is NO edge-to-edge one, named in the place
+      // of an edge-to-edge match's bordered landing (the TDM clan showcase,
+      // TODO 4.36 part B: its art out of the top edge in a window wider than
+      // tall, which the classic art_crop fills — resolveFrameSignature's
+      // `ownLandingOnceVerified`), IS the landing once verified.
+      const own: Partial<FrameMatch> = { ...finalized };
+      delete own.landOn;
+      finalized = own as unknown as T;
     }
   } else if (match.onceVerified && match.onceVerifiedMatch?.status === "exact" && match.status !== "exact") {
     // The frame the printing wears exists and would be exact, but isn't

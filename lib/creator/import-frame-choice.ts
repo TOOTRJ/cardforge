@@ -274,6 +274,11 @@ const FAMILY_OVERRIDE: Partial<Record<FrameTemplate, string>> = {
   // once verified, the registry's `borderless/sourcematerial`), never
   // every borderless printing.
   sourcematerial: "sourcematerial",
+  // …and the Tarkir: Dragonstorm clan showcase (TODO 4.36 part B) is no
+  // family of the set's other showcases (draconic, ghostfire): only a clan
+  // printing is offered it among its first frames — as its own frame once
+  // verified (the registry's `showcase/tdm/clan`).
+  tdmclan: "tdmclan",
 };
 const familyKey = (template: FrameTemplate) =>
   FAMILY_OVERRIDE[template] ?? FRAME_TEMPLATE_SET[template];

@@ -219,6 +219,10 @@ describe("the main box on every template", () => {
         // …and the Modern Horizons 2 sketch pair (TODO 4.67): M15's box.
         "mh2sketch",
         "mh2sketchartifact",
+        // …and the Tarkir: Dragonstorm clan showcase (TODO 4.36 part B):
+        // M15's margins in print's own column on the black body (TDM
+        // #327–376 start their lines at 135.5 px, the rect's 131.5 + 4).
+        "tdmclan",
       ].sort(),
     );
     for (const t of withPrintMargins) expect(getFrameProfile(t).rules.padPx, t).toEqual({ x: 4, y: 0 });

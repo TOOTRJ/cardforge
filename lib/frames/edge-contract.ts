@@ -119,6 +119,17 @@ const SOURCE_MATERIAL_EDGES: EdgeContract = {
   left: { kind: "art", except: [[92.9, 100]] },
 };
 
+/** The Tarkir: Dragonstorm CLAN showcase (TODO 4.36 part B; PipGlyph's own
+ *  masters, 1500 × 2100): top and sides α 0 down to the opaque black body,
+ *  rows 1176–2099 (924 px, 44 % H; 56 % H at the side edges) — the ink-wash
+ *  over the art's foot is a drawn piece, not the master. */
+const TDM_CLAN_EDGES: EdgeContract = {
+  top: { kind: "art" },
+  right: { kind: "art", except: [[56, 100]] },
+  bottom: { kind: "bar", depthPct: 44 },
+  left: { kind: "art", except: [[56, 100]] },
+};
+
 /** CC's borderless planeswalkers (4.33; measured on all fourteen masters,
  *  regular and tall): top and sides α 0, an opaque bottom bar 178 px
  *  (8.48 % H) deep, and fins up the side edges from 78.67 % H, as on
@@ -413,6 +424,10 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // to the top and side edges, the black bottom bar from row 1951
   // (SOURCE_MATERIAL_EDGES).
   sourcematerial: SOURCE_MATERIAL_EDGES,
+  // …and the clan showcase (TODO 4.36 part B, PipGlyph's own masters): the
+  // art to the top and side edges, the black body from row 1176
+  // (TDM_CLAN_EDGES).
+  tdmclan: TDM_CLAN_EDGES,
   // The only edge-to-edge master today (4.35 (a): it stays borderless).
   fullartland: ALL_ART,
   // The landscape pair (TODO 4.21b, CC's 'Split' and 'Battle' packs, in the

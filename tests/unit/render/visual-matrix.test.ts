@@ -198,6 +198,9 @@ describe("visual-regression matrix", () => {
       "m15token/c",
       "m15tokentext/c",
       "nyx/w",
+      // The Tarkir: Dragonstorm clan showcase (TODO 4.36 part B): the ink
+      // wash over the empty-art box.
+      "tdmclan/b",
     ]);
     for (const c of noArt) expect(c.row.art_url, c.id).toBeNull();
   });

@@ -148,6 +148,8 @@ import {
 import { walkerAnatomy } from "@/lib/cards/kind-anatomy";
 import type { SymbolStyle } from "@/lib/cards/symbol-style";
 import type { TextOutline } from "@/lib/cards/text-outline";
+import type { InkWashSpec } from "@/lib/cards/ink-wash";
+import { TDM_CLAN_BODY_TOP_PX, TDM_CLAN_INK_WASH } from "@/lib/cards/tdm-clan";
 import { WHITE_BORDER_1993_LINE_HEX, type WhiteBorderSlot } from "@/lib/cards/white-border";
 import type { GoldBorderSlot } from "@/lib/cards/gold-border";
 import { LIST_STAMP_M15_TEMPLATES, LIST_STAMP_TAB_TEMPLATES, type ListStampSlot } from "@/lib/cards/list-stamp";
@@ -1065,6 +1067,14 @@ export type FrameProfile = {
    *  a base another profile spreads); a card without a nickname draws
    *  nothing of it. Code-owned: not in the override schema. */
   nickname?: NicknameSlot;
+  /** The INK WASH the frame lays over its own art (TODO 4.36 part B;
+   *  lib/cards/ink-wash.ts): the black the Tarkir: Dragonstorm clan
+   *  showcase's art fades into, and the ground behind its name — our own
+   *  inline SVGs, drawn by both renderers right after the frame, under both
+   *  finishes, which mask with them (the station pieces' place). Unset on
+   *  every other profile: nothing is drawn. Code-owned: not in the override
+   *  schema. */
+  inkWash?: InkWashSpec;
   /** The printed collector line's slot (TODO 4.9b) — the two lines in the
    *  bottom border a card switches on (FrameStyle.collector, opt-in per
    *  card: declaring it changes no stored card). When the line is drawn it
@@ -8662,6 +8672,92 @@ const SOURCE_MATERIAL: FrameProfile = {
   },
 };
 
+// ---------------------------------------------------------------------------
+// The Tarkir: Dragonstorm clan showcase (TODO 4.36 part B; `tdmclan`): the
+// art to the card's top and side edges, fading into a black BODY that
+// carries the type line, the set symbol, the rules, the P/T and the collector
+// line — no bars, no text box, no colour — and the name and the cost in
+// plain white on the art, no stroke (TDM #327–376; lib/cards/tdm-clan.ts
+// holds the census). The masters are PipGlyph's own (scripts/build-tdm-clan-
+// frames.mjs: the body as data); the fade into the body and the ground
+// behind the name are the INK WASH both renderers draw over any picture
+// (lib/cards/ink-wash.ts) — print paints that black into each picture.
+// Measured on Scryfall's PNGs at 1500 × 2100 (#327, #330, #331, #335, #336,
+// #341, #344, #352–354, #357, #374): the name and the cost where the
+// source-material frame sets them (the name's baseline 187 on every print),
+// the type line on the dark borderless frame's baseline (1260; source
+// material 1259) with the set symbol DRAWN at M15's place (ink 1290–1377 ×
+// 1204–1276), the rules in M15's column at 76 px CENTRED in a box under it
+// (the middle of a short text's first and last baselines 1643–1646), the
+// P/T plate-less in the body, centred on x ≈ 1288 with its baseline on 1953,
+// set in the rules' face as print sets it, the stamp's oval at the
+// source-material frame's place on the body. docs/FRAMES.md "The Tarkir:
+// Dragonstorm clan showcase".
+// ---------------------------------------------------------------------------
+
+/** The name's shadow: print sets the name plain white, with the soft dark
+ *  edge a drop shadow leaves down and right of each letter where it stands
+ *  on light art (TDM #357) — ONE blurred layer (both renderers draw it as
+ *  CSS: a single layer rasterises alike), in card-width px. */
+export const TDM_CLAN_NAME_SHADOW = `${cardPx(1)} ${cardPx(1)} ${cardPx(1.5)} rgba(0,0,0,0.8)`;
+/** The rules column (HD px): M15's 131.5 → 1368.5 (print's ink 131–136 →
+ *  ≤ 1368) in a box 1329 → 1923 whose middle (1626) puts a short text's
+ *  baselines' middle where print does (1643–1646 at 76 px; the bake's
+ *  within 1 px on #331, #335, #354, #357, #360), under the type line and
+ *  down to the body above the collector line; the P/T and the stamp's arch
+ *  are keep-outs. */
+const TDM_CLAN_RULES_COLUMN_PX = { left: 131.5, right: 1368.5, top: 1329, bottom: 1923 } as const;
+const TDM_CLAN_RULES_PAD_PX = { x: 4, y: 0 } as const;
+const TDM_CLAN_SET_SYMBOL_KEYLINES: Readonly<Partial<Record<Rarity, string>>> = {
+  uncommon: SET_SYMBOL_KEYLINE_BLACK,
+  rare: SET_SYMBOL_KEYLINE_BLACK,
+  mythic: SET_SYMBOL_KEYLINE_BLACK,
+};
+const TDM_CLAN: FrameProfile = {
+  ...M15BORDERLESS,
+  label: "Tarkir Clan Showcase",
+  // The window: the card's top and side edges down to the body's first row
+  // (the art-window check's 0.05 % to spare) — a picture fits it whole.
+  artSlot: { topPct: 0, leftPct: 0, widthPct: 100, heightPct: (TDM_CLAN_BODY_TOP_PX / 2100) * 100 + 0.1 },
+  inkWash: TDM_CLAN_INK_WASH,
+  // Not art-first by rule (the window stops at the body), but the master is
+  // clear above it: a bare tile was a black foot under nothing, so the
+  // creator's tile draws the sample art, as the Ghostfire's does.
+  pickerSampleArt: true,
+  title: { ...M15BORDERLESS.title, shadowCss: TDM_CLAN_NAME_SHADOW },
+  // The set symbol on the body's black: print draws no ring round a rare's
+  // or a mythic's (a black one, as the Room's dark bar does, keeps its
+  // size: the printed box is keyline-inclusive); a common's black glyph,
+  // which print never sets here, keeps the white ring of the borderless
+  // bars so it can't vanish.
+  setSymbolKeyline: SET_SYMBOL_KEYLINE,
+  setSymbolKeylineByRarity: TDM_CLAN_SET_SYMBOL_KEYLINES,
+  rules: {
+    ...M15BORDERLESS.rules,
+    rect: {
+      leftPct: ((TDM_CLAN_RULES_COLUMN_PX.left - TDM_CLAN_RULES_PAD_PX.x) / 1500) * 100,
+      topPct: (TDM_CLAN_RULES_COLUMN_PX.top / 2100) * 100,
+      widthPct: ((TDM_CLAN_RULES_COLUMN_PX.right - TDM_CLAN_RULES_COLUMN_PX.left + 2 * TDM_CLAN_RULES_PAD_PX.x) / 1500) * 100,
+      heightPct: ((TDM_CLAN_RULES_COLUMN_PX.bottom - TDM_CLAN_RULES_COLUMN_PX.top) / 2100) * 100,
+    },
+    sizePct: rulesPxToPct(RULES_SIZE_PX.standard),
+    vAlign: "center",
+    padPx: TDM_CLAN_RULES_PAD_PX,
+  },
+  // The P/T with no plate, on the body: white, centred on x 1288, its
+  // baseline on 1953 (TDM #327 "2/2" ink 1234–1341, #374 "10/10" 1200–1382,
+  // capitals from 1896; the bake's 1952, ink 1234–1341 and 1196–1388), in
+  // the rules' face at 84 px (print's serif reads a little heavier — no
+  // bold face is added). The rect is the rules' keep-out too (statInkRect).
+  pt: {
+    rect: { topPct: (1886 / 2100) * 100, leftPct: (1178 / 1500) * 100, widthPct: (220 / 1500) * 100, heightPct: (92 / 2100) * 100 },
+    sizePct: 84 / 1500,
+    colorHex: BORDERLESS_INK,
+    font: "body",
+    inkSpanPct: { leftPct: (1170 / 1500) * 100, rightPct: (1410 / 1500) * 100 },
+  },
+};
+
 /**
  * The standard legendary crown (TODO 4.6a; design 2026-09-29 §1.1) — Card
  * Conjurer's M15 crown over its black "Legend Crown Border Cover", built by
@@ -12663,6 +12759,13 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     collector: M15_COLLECTOR,
     nickname: NICKNAME_SOURCE_MATERIAL_SLOT,
   },
+  // TODO 4.36 part B: the Tarkir: Dragonstorm clan showcase (PipGlyph's own
+  // masters): its oval on the body at the source-material frame's place —
+  // that frame's notch piece by reference, black on this black body — and
+  // the collector line in the body, as print sets them. No crown (none of
+  // the 16 legendary prints wears one), no pair masters (no colour in the
+  // frame), no nickname plate (no flavour-name print).
+  tdmclan: { ...TDM_CLAN, overlays: [SOURCE_MATERIAL_HOLO_STAMP], collector: M15_COLLECTOR },
   m15fullartlandzen: M15FULLARTLANDZEN,
   m15fullartlandsnc: M15FULLARTLANDSNC,
   m15fullartlandthb: M15FULLARTLANDTHB,

@@ -33102,5 +33102,43 @@
     "notes": [
       "Every colour key is the same drawing (MSE's style has no colour pieces)."
     ]
+  },
+  "tdmclan": {
+    "source": "pipglyph",
+    "converter": "scripts/build-tdm-clan-frames.mjs",
+    "derivedFrom": "nothing: drawn from data (lib/cards/tdm-clan.ts through scripts/lib/tdm-clan.mjs)",
+    "output": "1500x2100, the card corner cut (lib/cards/card-corner.ts), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "body": "rows 1176..2099 rgb(0, 0, 0) alpha 255, every other row alpha 0",
+      "keys": "w u b r g m c: the same drawing (the frame has no colour)"
+    },
+    "colors": {
+      "w": [
+        "drawn (no source file)"
+      ],
+      "u": [
+        "drawn (no source file)"
+      ],
+      "b": [
+        "drawn (no source file)"
+      ],
+      "r": [
+        "drawn (no source file)"
+      ],
+      "g": [
+        "drawn (no source file)"
+      ],
+      "m": [
+        "drawn (no source file)"
+      ],
+      "c": [
+        "drawn (no source file)"
+      ]
+    },
+    "sourceFiles": [],
+    "notes": [
+      "PipGlyph's own drawing (TODO 4.36 part B, 2026-12-22): neither Card Conjurer's pinned fork (2024-06) nor the MSE packs have the Tarkir: Dragonstorm clan showcase. Every number is data in lib/cards/tdm-clan.ts, measured on Scryfall's PNGs at 1500 x 2100; no scan is read by the build.",
+      "The 50 clan prints (TDM #327-376) are one design: art to the top and side edges fading into a black body that carries the type line, the rules, the P/T and the collector line, plain white text with no stroke. The fade and the name's ground are the ink wash both renderers draw (lib/cards/ink-wash.ts), not these masters."
+    ]
   }
 }

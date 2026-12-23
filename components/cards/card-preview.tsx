@@ -84,6 +84,7 @@ import {
 import { endAlignedStatKeepOut, fitStatSizePct, ptValue } from "@/lib/cards/stat-fit";
 import { fitTitleBand, titleBandGapPct } from "@/lib/cards/title-band";
 import { FULL_CARD_RECT, nicknameLineSlot, resolveNickname } from "@/lib/cards/nickname";
+import { inkWashPieces, type InkWashPiece } from "@/lib/cards/ink-wash";
 import { withSelfNames } from "@/lib/cards/self-name";
 import { cardFuseBarText, withFuseBarHalves } from "@/lib/cards/fuse";
 import { setSymbolSize, setSymbolSource } from "@/lib/cards/set-symbol-size";
@@ -1410,6 +1411,9 @@ function CardFace({
   // The nickname plate (TODO 6.3): a frame piece under both finishes, as
   // the station's — the bake's twin.
   const nicknamePieces = nicknameDrawn?.plate ? [nicknameDrawn.plate] : NO_NICKNAME_PIECES;
+  // The frame's ink wash (TODO 4.36 part B, lib/cards/ink-wash.ts): a frame
+  // piece under both finishes, which mask with it — the bake's twin.
+  const inkWash = inkWashPieces(layout.inkWash);
   // …and on a crowned borderless card, the crown's two feet the master's
   // cut takes back (TODO 6.3a): windows onto that crowned master itself —
   // right after the frame and first in both finish masks, the bake's twin.
@@ -1647,6 +1651,11 @@ function CardFace({
           FrameWindowBake twin. Nothing on any other card. */}
       <FrameWindowLayer href={crownFeetHref} windows={crownFeetWindows} zIndex={5} />
       <MastheadPieceLayer pieces={masthead?.pieces} zIndex={5} />
+      {/* The frame's ink wash (TODO 4.36 part B): the black the picture
+          fades into and the ground behind the name, right after the frame
+          and under its overlays — the bake's twin. Nothing on another
+          frame. */}
+      <InkWash pieces={inkWash} />
       <FrameOverlayLayer overlays={overlays} zIndex={5} />
       {/* A coloured border (TODO 4.30, 4.69): the white over the master's
           black border and the keyline inside it, or the gold with none —
@@ -1702,6 +1711,7 @@ function CardFace({
           overlays={[
             ...crownFeetMaskOverlays,
             ...mastheadMaskOverlays,
+            ...inkWash.map((piece) => ({ href: piece.href, rect: piece.rect })),
             ...[...overlays, ...railPieces].map((overlay) => ({ href: frameOverlayImageUrl(overlay.path), rect: overlay.rect })),
             ...stationPieces.map((piece) => ({ href: piece.href, rect: piece.rect })),
             ...nicknamePieces.map((piece) => ({ href: piece.href, rect: piece.rect })),
@@ -1746,6 +1756,7 @@ function CardFace({
           overlays={[
             ...crownFeetMaskOverlays,
             ...mastheadMaskOverlays,
+            ...inkWash.map((piece) => ({ href: piece.href, rect: piece.rect })),
             ...[...overlays, ...railPieces].map((overlay) => ({ href: frameOverlayImageUrl(overlay.path), rect: overlay.rect })),
             ...stationPieces.map((piece) => ({ href: piece.href, rect: piece.rect })),
             ...nicknamePieces.map((piece) => ({ href: piece.href, rect: piece.rect })),
@@ -3160,6 +3171,21 @@ function NicknamePlate({ pieces }: { pieces: readonly { href: string; rect: Rect
       {pieces.map((piece, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img key={i} alt="" src={piece.href} className="absolute" style={{ ...rectStyle(piece.rect), position: "absolute" }} />
+      ))}
+    </div>
+  );
+}
+
+/** The frame's ink wash (TODO 4.36 part B): lib/cards/ink-wash.ts's inline
+ *  SVGs over their boxes — the bake's <img>s. Under both finishes, as the
+ *  station's pieces. */
+function InkWash({ pieces }: { pieces: readonly InkWashPiece[] }) {
+  if (pieces.length === 0) return null;
+  return (
+    <div aria-hidden data-ink-wash="" className="pointer-events-none absolute inset-0" style={{ zIndex: 5 }}>
+      {pieces.map((piece) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={piece.kind} alt="" data-ink-wash-piece={piece.kind} src={piece.href} className="absolute" style={{ ...rectStyle(piece.rect), position: "absolute" }} />
       ))}
     </div>
   );

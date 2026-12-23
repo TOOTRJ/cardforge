@@ -235,7 +235,10 @@ describe("the set symbol's keyline on a dark type bar (4.32, owner evidence 2026
   // face over the art (DSK #43's uncommon symbol, keylined on print).
   // …and the extended-art walker (TODO 4.5b b2): the pack's dark see-through
   // type bar over the art (PUMA #U2 / #U10, keylined on print).
-  const BORDERLESS = ["fullart", "m15borderless", "m15borderlessartifact", "m15borderlessland", "extendedart", "extendedartland", "extendedartstation", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "extendedartpw", "extendedartnyx", "extendedartsnow", "m15borderlessstation", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback", "m15borderlesstextless", "room", "m15borderlessroom"];
+  // …and the clan showcase (TODO 4.36 part B): the white ring for a common
+  // (which print never sets there), a black one by rarity above it
+  // (setSymbolKeylineByRarity, as the Room's).
+  const BORDERLESS = ["fullart", "m15borderless", "m15borderlessartifact", "m15borderlessland", "extendedart", "extendedartland", "extendedartstation", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "extendedartpw", "extendedartnyx", "extendedartsnow", "m15borderlessstation", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback", "m15borderlesstextless", "room", "m15borderlessroom", "tdmclan"];
 
   // The Ixalan parchment land back (TODO 5.8) rings its symbol in BLACK —
   // the same eight layers — over the parchment and the art's torn edge.

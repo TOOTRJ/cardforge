@@ -661,6 +661,13 @@ describe("full-art and textless families (TODO 1.19)", () => {
         expect(match.onceVerified, key).toMatch(/^tarkirghostfirepw(tall)?$/);
         continue;
       }
+      // …and the Tarkir: Dragonstorm clan showcase, which names its own frame
+      // once verified, landing by kind until then (TODO 4.36 part B;
+      // tests/unit/creator/tdm-clan-frame.test.ts).
+      if (match.signature === "showcase/tdm/clan") {
+        expect(match.onceVerified, key).toBe("tdmclan");
+        continue;
+      }
       expect(match.signature, key).toBe("textless/old-frame");
     }
   });

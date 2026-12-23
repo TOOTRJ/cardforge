@@ -442,6 +442,11 @@ const STATION_DRESSES: readonly string[] = [
   // #401 land there once verified; m15pw until then).
   "tarkirghostfirepw",
   "tarkirghostfirepwtall",
+  // …and the Tarkir: Dragonstorm clan showcase (TODO 4.36 part B): a new
+  // template in the Tarkir: Dragonstorm set — pinned in
+  // tests/unit/creator/tdm-clan-frame.test.ts (the kinds, the profile, the
+  // import of TDM #327–376: exact on it once verified, by kind until then).
+  "tdmclan",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"
@@ -971,6 +976,13 @@ describe("the frame picker's groups: a classification change only", () => {
       match: ["exact", "sourcematerial", "m15"],
       plan: { options: ["m15*", "sourcematerial"] },
     });
+    // …and the Tarkir: Dragonstorm clan showcase (TODO 4.36 part B): TDM #327
+    // Anafenza is EXACT on the clan showcase once it is verified ("all" alone),
+    // the import landing there (its art window is no edge-to-edge one) with
+    // no chooser; under production's list main's M15 landing, unchanged —
+    // tests/unit/creator/tdm-clan-frame.test.ts holds the rest.
+    expect(raw.imports["all|tdm-327"]).toMatchObject({ frame_template: "tdmclan", match: ["exact", null], plan: "none", remix: "tdmclan|creature" });
+    expect(raw.imports["prod|tdm-327"]).toMatchObject({ frame_template: "m15", match: ["nearest", "m15borderless", "m15"] });
     expect(changed("imports")).toEqual([
       // The borderless walkers with FOUR printed rows (TODO 4.7's tall
       // walker: AFR #284, CMR #512, FDN #359, M21 #281, NEO #303, PS19
@@ -1032,6 +1044,9 @@ describe("the frame picker's groups: a classification change only", () => {
       // still nearest, the showcase frame named; where it isn't (production)
       // main's adventure landing, unchanged.
       "all|tdm-320",
+      // TDM #327 Anafenza, Unyielding Lineage, a clan-showcase legend: EXACT on the
+      // clan showcase once it is verified (TODO 4.36 part B, "all" alone).
+      "all|tdm-327",
       // TDM #399 Ugin / #401 Elspeth, the black ghostfire run's walkers
       // (TODO 4.5b b3): the ghostfire WALKER body names them — exact on it
       // once verified ("all"; the trimmed fixture holds no rules text, so
