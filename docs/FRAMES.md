@@ -6037,7 +6037,14 @@ never in git or a bucket):
   Room's 808 × 280 window — the creator offering "Use Borderless Room"
   (`printingTreatmentOffer`); until then the Room frame, nearest, "not
   yet verified". Short of the Room frame itself, main's answer
-  (`borderless/layout`, the enchantment on M15) as before.
+  (`borderless/layout`, the enchantment on M15) as before. Each door's
+  own colour is judged on the Room frame the import LANDS on, never on
+  the dress (TODO 4.27's Room follow-ups, #932's owner question 1,
+  2026-12-22): with `room` short of a door's colour the card lands with
+  the look off (its whole colour) even where the dress is whole, and the
+  dress is named only where a pick of it keeps that look — with the look
+  on, both doors verified on the dress too (else "not yet verified in
+  <the door's colour>"), with it off, the card's whole colour there.
 - Not done here: the plain Room masters' light hairline at column 149,
   rows 72–1270 on every key (the borderless strip is pure black there) —
   corrected by layout v84, "Room hairline (v84)" below.
@@ -7637,7 +7644,12 @@ judged them in the first part's colour alone, and a pick of a dress ticked
 in that colour only could not keep the second (the save's
 `partColorGateError`). "Keep my current frame" on such a frame names the
 colour it waits for ("…isn't published for room cards in blue"). A card
-landing with the look off is judged in its whole colour, as before. The creator's "Second part's colour" row offers a
+landing with the look off is judged in its whole colour, as before. An
+EDGE-TO-EDGE skin the match names once verified — the borderless Room, which
+lands on the Room frame (1.18) — is judged with the look of the frame the
+import lands on, never its own (`finalizeImportMatch`'s skin branch), so the
+landing, the match, the chooser and a second pass agree; the sketch
+aftermath lands on itself and is judged there. The creator's "Second part's colour" row offers a
 colour only where the frame is verified in it (aria-disabled with its
 reason), the cost never fills an unverified one, a colour the cost filled
 never crosses onto a double-faced body (nor a back's onto the part tab, L3),

@@ -1061,9 +1061,11 @@ export function finalizeImportMatch<
       keys,
     );
   // A layout's SKIN drawn in each part's colour (the Modern Horizons 2
-  // sketch aftermath, TODO 4.67 follow-up) is judged on its OWN ticks alone
-  // and named once verified only where the card can be saved on it: both
-  // parts verified on the skin (the look on, verified in the first part's
+  // sketch aftermath, TODO 4.67 follow-up; the borderless Room, TODO 4.27)
+  // is NAMED on its own ticks alone (an edge-to-edge skin's LOOK is judged
+  // on the frame the import lands on, below), once verified, only where the
+  // card can be saved on it with the look it LANDS with: both parts
+  // verified on the skin (the look on, verified in the first part's
   // colour), else the card's whole colour there (the look off); short of
   // both, the landing it always had — judged, as before, on the layout
   // frame the match names, with the skin's ticks left out.
@@ -1106,12 +1108,23 @@ export function finalizeImportMatch<
     }
   } else if (skin) {
     const onSkin = partColourVerdict(skin, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
-    const lookOn = onSkin.drawn && onSkin.ok;
+    // The look is judged on the frame the card LANDS on (TODO 4.27's Room
+    // follow-ups, #932's owner question 1): the skin itself (the sketch
+    // aftermath), or — an edge-to-edge skin, which lands where its stand-in
+    // does (the borderless Room on the Room frame, 1.18: withVerification)
+    // — that frame, judged above (partVerdict). (Judged on the dress, a
+    // Room whose frame and dress were ticked in different colours landed on
+    // `room` short of a door — the save refused the second door, and the
+    // deck-remix prefill has no chooser — or with the look off where `room`
+    // keeps it.) With the look on, the skin is named only where it keeps
+    // both parts too (the chooser's rule, importPartColoursShortOn).
+    const landing = artReachesCardEdge(getFrameProfile(skin)) ? partVerdict : onSkin;
+    const lookOn = landing.drawn && landing.ok;
     const skinKey = pickFrameColorKey(lookOn ? [...onSkin.frameColors] : [...(given.color_identity ?? [])]);
-    const onIt = withVerification(given.frame_match, skinKey, verifiedKeys);
-    if (onIt.template === skin) {
+    const onIt = !lookOn || onSkin.ok ? withVerification(given.frame_match, skinKey, verifiedKeys) : null;
+    if (onIt?.template === skin) {
       match = onIt;
-      patch = onSkin.drawn && !lookOn ? { ...given, frame_match: given.frame_match, printed_part_color: false as const } : { ...given, frame_match: given.frame_match };
+      patch = landing.drawn && !lookOn ? { ...given, frame_match: given.frame_match, printed_part_color: false as const } : { ...given, frame_match: given.frame_match };
     } else {
       // Short of the dress, the landing it always had — and where the dress
       // draws each part in its own colour and waits for ONE of them, the
