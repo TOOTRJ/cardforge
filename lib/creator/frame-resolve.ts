@@ -1062,7 +1062,8 @@ export function finalizeImportMatch<
     );
   // A layout's SKIN drawn in each part's colour (the Modern Horizons 2
   // sketch aftermath, TODO 4.67 follow-up; the borderless Room, TODO 4.27)
-  // is judged on its OWN ticks alone and named once verified only where the
+  // is NAMED on its own ticks alone (an edge-to-edge skin's LOOK is judged
+  // on the frame the import lands on, below), once verified, only where the
   // card can be saved on it with the look it LANDS with: both parts
   // verified on the skin (the look on, verified in the first part's
   // colour), else the card's whole colour there (the look off); short of
