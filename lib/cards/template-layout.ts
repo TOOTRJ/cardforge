@@ -11450,14 +11450,20 @@ const NICKNAME_LAND_SLOT: NicknameSlot = { keyMap: { c: "l" } };
  *  since TODO 6.3c on the walkers (their pill 26 px higher,
  *  WALKER_NICKNAME_PILL; the colourless walker's rim is the silver `a`)
  *  and the double-faced FRONTS (6.3a's pill and plate under the icon well;
- *  their colourless masters are the silver `a`) — never a back (a back's
- *  own nickname is 6.3b) — and the textless and station dresses print no
+ *  their colourless masters are the silver `a`) — and since TODO 6.3b the
+ *  double-faced BACKS, the back face's own nickname (their pill on 6.3a's
+ *  rows too: the transform back's well on the RIGHT, the plate's right side
+ *  under it as print's LMAR #3 back; the modal back's pill the modal
+ *  front's pixels) — and the textless and station dresses print no
  *  flavour name. */
 const NICKNAME_BORDERLESS_SLOT: NicknameSlot = { floating: {} };
 const NICKNAME_BORDERLESS_ARTIFACT_SLOT: NicknameSlot = { keyMap: { c: "a" }, floating: {} };
 const NICKNAME_BORDERLESS_LAND_SLOT: NicknameSlot = { keyMap: { c: "l" }, floating: { ramp: [585, 915] } };
 const NICKNAME_BORDERLESS_WALKER_SLOT: NicknameSlot = { keyMap: { c: "a" }, floating: { pill: WALKER_NICKNAME_PILL } };
 const NICKNAME_BORDERLESS_DFC_FRONT_SLOT: NicknameSlot = { keyMap: { c: "a" }, floating: {} };
+/** …the double-faced BACKS' (TODO 6.3b): the fronts' slot — the same pill
+ *  rows, the same silver `a` for the colourless master. */
+const NICKNAME_BORDERLESS_DFC_BACK_SLOT: NicknameSlot = { keyMap: { c: "a" }, floating: {} };
 /** The SOURCE-MATERIAL line (TODO 4.36b, lib/cards/nickname.ts): no plate —
  *  the card's own name straight on the art under the name band, LEFT on the
  *  band's edge (x 128; the prints' ink 125–132), baseline 275 (the prints'
@@ -12116,9 +12122,16 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // twins and split pairs, grafted (scripts/lib/dfc-borderless.mjs).
   // The nickname plate (TODO 6.3c) on the two FRONTS: 6.3a's plate and
   // crown cut under their pill (NICKNAME_BORDERLESS_DFC_FRONT_SLOT), opt-in
-  // per card; never a back.
+  // per card — and since TODO 6.3b on the two BACKS, which print the back
+  // face's OWN nickname (`back_face.nickname`) under the card's one switch
+  // (NICKNAME_BORDERLESS_DFC_BACK_SLOT).
   m15borderlessdfcfront: { ...M15BORDERLESSDFCFRONT, crownMasters: true, twoColorMasters: ["split"], nickname: NICKNAME_BORDERLESS_DFC_FRONT_SLOT },
-  m15borderlessdfcback: { ...M15BORDERLESSDFCBACK, crownMasters: true, twoColorMasters: ["split"] },
+  m15borderlessdfcback: {
+    ...M15BORDERLESSDFCBACK,
+    crownMasters: true,
+    twoColorMasters: ["split"],
+    nickname: NICKNAME_BORDERLESS_DFC_BACK_SLOT,
+  },
   m15borderlessmdfcfront: {
     ...M15BORDERLESSMDFCFRONT,
     crownMasters: true,
@@ -12126,7 +12139,13 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     overlays: [MDFC_BORDERLESS_STRIP_RIDER_FRONT],
     nickname: NICKNAME_BORDERLESS_DFC_FRONT_SLOT,
   },
-  m15borderlessmdfcback: { ...M15BORDERLESSMDFCBACK, crownMasters: true, twoColorMasters: ["split"], overlays: [MDFC_BORDERLESS_STRIP_RIDER_BACK] },
+  m15borderlessmdfcback: {
+    ...M15BORDERLESSMDFCBACK,
+    crownMasters: true,
+    twoColorMasters: ["split"],
+    overlays: [MDFC_BORDERLESS_STRIP_RIDER_BACK],
+    nickname: NICKNAME_BORDERLESS_DFC_BACK_SLOT,
+  },
   // The snow frame (TODO 4.6f, wave 2c; owner round 20, 2026-10-01, option
   // A): the STANDARD crown band over the snow bars — KHM #224 / #223 / #230,
   // J22 #12, PH19 #5 print the standard crown's shape and registration

@@ -196,9 +196,12 @@ export function withoutDfcLanding<P extends DfcPatch>(patch: P): P {
   const back = patch.back_face;
   let legacyBack: P["back_face"] = back;
   if (back) {
-    const { frame_style: _body, color_identity: _colour, ...content } = back;
+    // (…and its own nickname, TODO 6.3b: a legacy back prints none, and
+    // the mapper names one only beside a body.)
+    const { frame_style: _body, color_identity: _colour, nickname: _nickname, ...content } = back;
     void _body;
     void _colour;
+    void _nickname;
     legacyBack = content as P["back_face"];
   }
   // A battle keeps its kind and frame (TODO 5.5): only its back goes back
@@ -208,8 +211,9 @@ export function withoutDfcLanding<P extends DfcPatch>(patch: P): P {
   // never the front's colour in its place). A legacy back's colour is never
   // drawn (it draws on the front's frame) and the save sends none.
   if (patch.kind === "battle" && back) {
-    const { frame_style: _battleBody, ...battleLegacy } = back;
+    const { frame_style: _battleBody, nickname: _battleNickname, ...battleLegacy } = back;
     void _battleBody;
+    void _battleNickname;
     return { ...patch, back_face: battleLegacy as P["back_face"] };
   }
   // A transforming Saga (TODO 5.5 (b)) keeps its kind and goes back to the

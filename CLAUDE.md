@@ -2609,15 +2609,16 @@ Rules and gotchas:
   ramp, drawn with the frame and in both finish masks; the name line steps
   down in even HD px, then one "…"). Declared per PROFILES entry
   (`FrameProfile.nickname`: the M15-skeleton frames whose window opens at
-  238 px — never devoid, station, tokens), FRONT face only
-  (`backPreviewData` clears it). The BORDERLESS plate (TODO 6.3a) is the
+  238 px — never devoid, station, tokens), the FRONT's `nickname` (a
+  double-faced back's own is 6.3b's, below). The BORDERLESS plate (TODO 6.3a) is the
   same shape hung from the floating pill (`nickname.floating` on
   m15borderless / m15borderlessartifact / m15borderlessland — never the
   M15BORDERLESS base — and since 6.3c the borderless walkers, their pill
   higher so the plate rises 26 px with it and its name line 24 — 2 px
   under print's, its letters clear of the pill's keyline; even px
   (`WALKER_NICKNAME_PILL`, `lineRise`) — and the borderless double-faced
-  FRONTS, never a back body): the pill's
+  FRONTS — and since 6.3b their two BACK bodies, `m15borderlessdfcback` /
+  `m15borderlessmdfcback`, under the card's ONE switch): the pill's
   rim colours, and a crowned card drawn
   with its crowned master above row 236 and its plain master below
   (`nicknameCrownSplitFor`, the frame-split seam), the crown's two feet the
@@ -2638,7 +2639,14 @@ Rules and gotchas:
   never licenses the short form); a borderless double-faced face that
   lands on the bordered bodies (`borderless-dfc-face`: SLD #1502, VOW's
   Dracula series) keeps the `nickname` gap until 5.7 gives it a borderless
-  body, and a back face's own nickname is 6.3b's. A card
+  body. A double-faced BACK's own nickname (TODO 6.3b) is
+  `back_face.nickname` (jsonb, no column; a blank never stored): kept only
+  on a back WITH a body (the save and the import — each face's
+  `flavor_name` its own), printed only where that body declares the plate
+  (`backPreviewData` hands it on there, never to a body-less back, a second
+  part or a token's back), with its own field on the Back face tab and its
+  own page line ("Back face printed as / also known as",
+  `backNicknamePageLine`); not searched yet. A card
   without one draws byte for byte as before: a preview / row / patch names
   the key only when it holds one, a new card's insert only then, and an
   edit sends it only when the field changed (`nicknameBaseline`, the
@@ -2653,10 +2661,11 @@ Rules and gotchas:
   hand clears it ONCE on leaving the title (`clearRemixNicknameOnRename`;
   an edit keeps it); gallery search
   (search_vector weight A + the ILIKE half) and My Cards' search read it. A
-  print-typography "name" field (front only).
+  print-typography "name" field (both faces).
 - CARDNAME / `~` (TODO 6.2): `~` and the capitalised word CARDNAME in rules
   text draw as the name the title bar PRINTS (the nickname where its frame
-  draws it, else `title`; a second face / back its own name) — at RENDER
+  draws it, else `title`; a second face / back its own name — a back's own
+  nickname where its body prints it, `backBodyLayoutOf`) — at RENDER
   time, never at save (the stored text keeps the token, so a rename
   follows): ONE function, `withSelfNames` (`lib/cards/self-name.ts`), called
   on the card each renderer is handed before any layout reads the text

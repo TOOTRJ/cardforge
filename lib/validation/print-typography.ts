@@ -328,8 +328,9 @@ export { TYPED_FORMS, typedForMatching } from "@/lib/validation/typed-forms";
  *  conversion never touches (costs, stats, the artist, tags, the footer
  *  mark, the collector fields). */
 export function typographyFieldOf(name: string): TypographyField | null {
-  // The nickname is a printed name too (TODO 6.3) — the front's only.
-  if (name === "nickname") return "name";
+  // The nickname is a printed name too (TODO 6.3) — the front's, and a
+  // double-faced back's own (TODO 6.3b).
+  if (name === "nickname" || name === "back_face.nickname") return "name";
   const key = name.replace(/^back_face\./, "");
   if (key === "title") return "name";
   if (key === "supertype" || key === "subtypes_text" || key === "printed_types") return "type";
@@ -461,7 +462,8 @@ type FaceText = {
    *  null = an edit that cleared it. */
   title_markup?: string | null;
   printed_subtypes?: string | null;
-  /** The front's nickname (TODO 6.3); null = an edit that emptied it. */
+  /** The face's nickname (the front's, TODO 6.3; a back's own, TODO 6.3b);
+   *  null = an edit that emptied the front's. */
   nickname?: string | null;
   supertype?: string;
   /** The Types field as typed (TODO 3b.16); null = the built line. */

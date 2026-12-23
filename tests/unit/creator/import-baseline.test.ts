@@ -52,7 +52,7 @@ describe("every form key is a decision", () => {
   });
 
   it("the back face is compared whole", () => {
-    expect([...IMPORT_BASELINE_BACK_KEYS].sort()).toEqual([...Object.keys(EMPTY_BACK_FACE), "title_markup", "subtypes_markup"].sort());
+    expect([...IMPORT_BASELINE_BACK_KEYS].sort()).toEqual([...Object.keys(EMPTY_BACK_FACE), "title_markup", "subtypes_markup", "nickname"].sort());
   });
 
   it("what isn't compared is what isn't the card (and the source, compared on its own)", () => {

@@ -1997,10 +1997,12 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     reason: "PipGlyph's 1993 frame is the 1993–94 printing (Alpha to The Dark); from Fallen Empires on the frame prints a smaller credit over a second line, and from Fourth Edition today's symbols",
     blockedBy: "4.10h",
   },
-  // The nickname plate (TODO 6.3 / 6.3a / 6.3c): drawn by every frame that
-  // declares a `nickname` slot (gapDrawnBy) — the bordered M15 skeleton
-  // since 6.3, the borderless spell, artifact and land frames since 6.3a,
-  // the borderless walkers and double-faced fronts since 6.3c. What still
+  // The nickname plate (TODO 6.3 / 6.3a / 6.3c / 6.3b): drawn by every
+  // frame that declares a `nickname` slot (gapDrawnBy) — the bordered M15
+  // skeleton since 6.3, the borderless spell, artifact and land frames
+  // since 6.3a, the borderless walkers and double-faced fronts since 6.3c,
+  // and on their backs the back face's own since 6.3b (a borderless front's
+  // back is borderless: the landing's slot is both faces'). What still
   // names it: a borderless double-faced printing whose face has no
   // borderless body yet (`borderless-dfc-face` — SLD #1502, VOW's Dracula
   // series): it lands on the bordered bodies, which print no plate, until
@@ -3320,7 +3322,11 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     // drawn by both borderless fronts since 6.3c — LMAR #3 and SLD #1612
     // are exact on them; SLD #1502 and VOW's Dracula series keep it beside
     // their `borderless-dfc-face` gap, on the bordered bodies they land on.
-    // A back face's own nickname is 6.3b's.)
+    // Since 6.3b the borderless BACKS print the back face's own nickname
+    // too — LMAR #3's "Man-Wolf", SLD #1612's "KING OF WOLVES" — so those
+    // two are exact on both faces; every printing whose back has a flavour
+    // name names one on its front as well (Scryfall, 2026-12-22), so the
+    // front's stays the gap's test.)
     ["marvel-variant-face", "borderless-dfc-face", "nickname", ...DFC_BODY_GAPS.filter((gap) => gap !== "border" && gap !== "universes-beyond")],
   ),
   {

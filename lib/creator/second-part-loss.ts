@@ -22,6 +22,8 @@ const filled = (value: string | null | undefined) => Boolean(value?.trim());
 export function secondPartContents(face: BackFaceFormValues): string[] {
   return [
     filled(face.title) ? "name" : null,
+    // A double-faced back's own nickname (TODO 6.3b).
+    filled(face.nickname) ? "nickname" : null,
     filled(face.cost) ? "cost" : null,
     filled(face.supertype) || filled(face.subtypes_text) ? "type line" : null,
     filled(face.rules_text) ? "rules text" : null,

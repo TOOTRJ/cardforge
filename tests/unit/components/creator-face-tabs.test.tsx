@@ -254,8 +254,10 @@ describe("the pure part (lib/creator/face-tabs.ts)", () => {
     expect(keyAt(create, "back_face", true)).toBe("identity");
     // Every back field of the form has a step.
     expect(Object.keys(BACK_FIELD_STEP).sort()).toEqual(
-      ["art_position", "art_url", "artist_credit", "card_type", "color_identity", "cost", "defense", "flavor_text", "frame_style", "loyalty", "power", "printed_types", "rules_text", "subtypes_text", "supertype", "title", "toughness"],
+      ["art_position", "art_url", "artist_credit", "card_type", "color_identity", "cost", "defense", "flavor_text", "frame_style", "loyalty", "nickname", "power", "printed_types", "rules_text", "subtypes_text", "supertype", "title", "toughness"],
     );
+    // The back's own nickname (TODO 6.3b) sits beside its name, as the front's.
+    expect(keyAt(create, "back_face.nickname")).toBe("identity");
   });
 
   it("faceOfField, firstErrorPath and errorPaths read a nested back error as its own field", () => {

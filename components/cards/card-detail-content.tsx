@@ -404,6 +404,8 @@ export async function CardDetailContent({
               title bar — the H1 stays the card's name; "Also known as"
               on a frame that prints no nickname. */}
           <NicknameLine nickname={card.nickname} frameStyle={card.frame_style} />
+          {/* …and a double-faced back's own (TODO 6.3b). */}
+          <BackNicknameLine frameStyle={card.frame_style} backFace={card.back_face} />
           <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
             {ownerProfile?.username ? (
               <>
@@ -1220,6 +1222,35 @@ export function NicknameLine({ nickname, frameStyle }: { nickname?: string | nul
   );
 }
 
+/** A double-faced card's BACK face's own nickname (TODO 6.3b), for a back
+ *  with a body of its own (rowHasBakedBack — the face the page flips to and
+ *  bakes): its plate's words for its own body, "Back face printed as" where
+ *  that body prints it (the card's one switch on), else "Back face also
+ *  known as". Nothing for any other card. Exported for tests. */
+export function backNicknamePageLine(
+  frameStyle: unknown,
+  backFace: unknown,
+): { label: "Back face printed as" | "Back face also known as"; nickname: string } | null {
+  if (!rowHasBakedBack({ frame_style: frameStyle, back_face: backFace ?? null })) return null;
+  const back = backFace as CardBackFace;
+  const template = back.frame_style?.template;
+  if (!template) return null;
+  const line = nicknamePageLine(back.nickname, getFrameProfile(template), frameStyle as { nicknamePlate?: unknown } | null);
+  if (!line) return null;
+  return { label: line.label === "Printed as" ? "Back face printed as" : "Back face also known as", nickname: line.nickname };
+}
+
+/** The back's line under the H1 (TODO 6.3b): backNicknamePageLine. */
+export function BackNicknameLine({ frameStyle, backFace }: { frameStyle: unknown; backFace: unknown }) {
+  const line = backNicknamePageLine(frameStyle, backFace);
+  if (!line) return null;
+  return (
+    <p className="text-sm text-muted" data-testid="card-back-nickname">
+      {line.label} <span className="font-medium text-foreground">“{line.nickname}”</span>
+    </p>
+  );
+}
+
 /** schema.org's IPTC digital source type for an image composited from
  *  trained-algorithmic (AI) media — a card render with an AI picture. */
 export const AI_COMPOSITE_SOURCE_TYPE = "https://schema.org/CompositeWithTrainedAlgorithmicMediaDigitalSource";
@@ -1421,15 +1452,22 @@ export function buildCardJsonLd({
   // purged with the card), only when the row carries THIS card's own
   // `.back.png`. The OG image stays the front.
   if (back) {
-    // Its rules with CARDNAME / ~ as ITS name (TODO 6.2), as the back draws.
+    // Its rules with CARDNAME / ~ as ITS printed name (TODO 6.2) — its own
+    // nickname where its body prints it (TODO 6.3b) — as the back draws.
+    const backLayout = back.frame_style?.template ? getFrameProfile(back.frame_style.template) : null;
     const backDescription =
       stripFlavorMarkup(back.flavor_text?.trim() ?? "") ||
-      plainRulesText(backRulesTextWithSelfName(back, card.frame_style as { selfName?: string } | null), card.frame_style)?.trim() ||
+      plainRulesText(
+        backRulesTextWithSelfName(back, card.frame_style as ({ selfName?: string } & { nicknamePlate?: unknown }) | null, false, backLayout),
+        card.frame_style,
+      )?.trim() ||
       "";
     const backName = back.title?.trim() || "Back face";
     const part: Record<string, unknown> = {
       "@type": "CreativeWork",
       name: backName,
+      // The back's own nickname (TODO 6.3b), as the front's is the work's.
+      ...(cardNickname(back.nickname) ? { alternateName: cardNickname(back.nickname) } : {}),
       position: 2,
       ...(backDescription ? { description: backDescription.length > 280 ? `${backDescription.slice(0, 277)}…` : backDescription } : {}),
       ...(back.artist_credit?.trim() ? { contributor: { "@type": "Person", name: back.artist_credit.trim() } } : {}),
@@ -1574,6 +1612,9 @@ export function CardDetails({
   // The nickname it prints in its title bar (TODO 6.3).
   const nickname = cardNickname(card.nickname);
   if (nickname) rows.push(["Nickname", nickname]);
+  // …and a double-faced back's own (TODO 6.3b): the back with a body.
+  const backNickname = backNicknamePageLine(card.frame_style, card.back_face);
+  if (backNickname) rows.push(["Back face nickname", backNickname.nickname]);
   if (manaValue != null) rows.push(["Mana value", String(manaValue)]);
   rows.push([
     "Color",

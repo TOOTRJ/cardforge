@@ -192,7 +192,7 @@ const BACK_FACE_CONTENT_FIELDS = [
 /** True when the second face holds nothing the user wrote (its type and
  *  art position aside) — safe to re-type for a new kind. */
 export function isBlankBackFace(face: BackFaceFormValues): boolean {
-  return BACK_FACE_CONTENT_FIELDS.every((field) => !face[field].trim());
+  return BACK_FACE_CONTENT_FIELDS.every((field) => !face[field].trim()) && !face.nickname?.trim();
 }
 
 function backFaceFormValuesFrom(
@@ -202,6 +202,8 @@ function backFaceFormValuesFrom(
   if (!source) return blankSecondFaceFor(kind);
   return {
     title: source.title ?? "",
+    // The face's own nickname (TODO 6.3b), only on a back that has one.
+    ...(source.nickname?.trim() ? { nickname: source.nickname } : {}),
     // The face's italic name / subtypes (back_face's twins), only while live.
     ...(twinMarkup(source.title_markup, source.title) ? { title_markup: source.title_markup ?? "" } : {}),
     ...(subtypesMarkupFromStored(source.printed_subtypes, source.subtypes) ? { subtypes_markup: subtypesMarkupFromStored(source.printed_subtypes, source.subtypes) } : {}),

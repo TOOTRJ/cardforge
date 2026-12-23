@@ -312,6 +312,10 @@ export function cardFormSchemaFor(
           message: SECOND_FACE_NAME_ERROR,
         });
       }
+      // The face's own nickname (TODO 6.3b); "" or absent = none.
+      if (typeof back.nickname === "string" && back.nickname.trim()) {
+        check(ctx, ["back_face", "nickname"], cardNicknameSchema, back.nickname);
+      }
       check(ctx, ["back_face", "cost"], cardCostSchema, back.cost.trim());
       check(
         ctx,

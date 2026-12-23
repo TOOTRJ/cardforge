@@ -347,19 +347,23 @@ export type OwnCardRemixFrame = {
 };
 
 /** A stored back face as the remix carries it: its content, never its
- *  picture. The body is left for the save's gate to derive. */
+ *  picture — nor its own nickname (TODO 6.3b): a remix renames each card,
+ *  and the source's flavour name goes with its name, as the front's does.
+ *  The body is left for the save's gate to derive. */
 function carriedBackFace(back: CardBackFace): CardBackFace {
   const {
     art_url: _art,
     art_position: _position,
     artist_credit: _artist,
     frame_style: _body,
+    nickname: _nickname,
     ...content
   } = back;
   void _art;
   void _position;
   void _artist;
   void _body;
+  void _nickname;
   return content;
 }
 
