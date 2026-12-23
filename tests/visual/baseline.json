@@ -20,7 +20,7 @@
       "public/fonts/mplantin-italic.ttf": "e81d83608cfa12d5",
       "public/fonts/Montserrat-Medium.ttf": "4a5a218d2b8efa4f"
     },
-    "manifest": "3f0a96fc4614ebd5"
+    "manifest": "b6aaccc44e514312"
   },
   "cases": {
     "adventure/b/adventure-long": "79ea512d1db3721e:42614af9",
@@ -4396,6 +4396,37 @@
     "tarkirghostfirepwtall/wu/planeswalker-long": "3389f8d33fd682a6:1f3c237a",
     "tarkirghostfirepwtall/wu/planeswalker-short": "6eeee9fab2d2edc5:536c5a9a",
     "tarkirghostfirepwtall/wub/planeswalker-long": "a470d0fec6b210e5:cbf4fc09",
-    "tarkirghostfirepwtall/wub/planeswalker-short": "985cd287ab6d4a59:c788c0f2"
+    "tarkirghostfirepwtall/wub/planeswalker-short": "985cd287ab6d4a59:c788c0f2",
+    "tdmclan/b/creature-long": "2df5891bce4945ef:9ae5084f",
+    "tdmclan/b/creature-short": "a4ed5a0c7232d85f:775b7565",
+    "tdmclan/b/sorcery-short": "4e11b81c0d6646c8:10a23cda",
+    "tdmclan/b/sorcery-short@noart": "38b212d05d1c2c47:643e2bb7",
+    "tdmclan/c/artifact-short": "81fc515fb573b302:a528db56",
+    "tdmclan/c/creature-long": "0926cb17970d17e8:65a6a276",
+    "tdmclan/c/creature-short": "9086abfa05574664:6b17c62f",
+    "tdmclan/g/creature-long": "8b6b72a13bb2aafe:cd96442e",
+    "tdmclan/g/creature-long@collector": "c7c6b1f2960e28be:b7ea28be",
+    "tdmclan/g/creature-long@hd": "7b4a6d5097aa770f:67a7baae",
+    "tdmclan/g/creature-long@stamp-collector-hd": "298758ff910bcd82:770a5f68",
+    "tdmclan/g/creature-short": "34c17fc1bcbc7b6a:7ba7cc75",
+    "tdmclan/r/creature-long": "f4d1bd7b7c5872b0:f18cdfb1",
+    "tdmclan/r/creature-long@stamp-hd": "bbaba645aed94435:e3e65c56",
+    "tdmclan/r/creature-short": "a8e5deb75adcb684:e012cdab",
+    "tdmclan/r/creature-short@foil": "2479d2cc690146bb:2056da5c",
+    "tdmclan/u/creature-long": "369646093fb5f0ea:a15fad66",
+    "tdmclan/u/creature-long@etched": "369646093fb5f0ea:21c942bc",
+    "tdmclan/u/creature-short": "8a8ccf6385b31ddf:faee564a",
+    "tdmclan/u/creature-short@collector-2015": "b0fa1bb0981d4741:bc8bb907",
+    "tdmclan/u/creature-short@stamp": "e4b97c5c669020dc:3ea96e40",
+    "tdmclan/u/instant-short": "c50241d142860650:12eff8f7",
+    "tdmclan/u/instant-short@centred": "1684e4d4bc543b57:8308e768",
+    "tdmclan/w/creature-long": "7c22d5dd4d9281e4:59f6c189",
+    "tdmclan/w/creature-long@long-artist": "9d4c19069c98ffaf:02b0aa41",
+    "tdmclan/w/creature-short": "1da3aca6bc352bf9:ded0e05e",
+    "tdmclan/w/enchantment-short": "a138d5b639db2498:b935fc7b",
+    "tdmclan/wu/creature-long": "958ef44d9283cfb9:6ddc63b9",
+    "tdmclan/wu/creature-short": "ab3efe3fe525dc82:fa288637",
+    "tdmclan/wub/creature-long": "e8ac8098433552e9:7784b681",
+    "tdmclan/wub/creature-short": "f554cfadd408f043:74eaf7b1"
   }
 }

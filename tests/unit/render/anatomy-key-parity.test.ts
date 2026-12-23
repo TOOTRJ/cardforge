@@ -232,9 +232,10 @@ describe("bake path = preview path", () => {
                     : template === "m15borderlesstextless"
                       ? // …and the borderless textless frame's (4.37): ONE piece, its black bar's dome.
                         "m15borderlesstextlessholostamp"
-                    : template === "sourcematerial"
+                    : template === "sourcematerial" || template === "tdmclan"
                       ? // …and the source-material frame's (4.36): ONE piece, its black bar's dome —
-                        // and FCA's triangle notch (4.36a), its second slot's ONE piece.
+                        // and FCA's triangle notch (4.36a), its second slot's ONE piece; the
+                        // Tarkir: Dragonstorm clan showcase's (4.36 part B) the oval's, by reference.
                         slot.stamp.shape === "triangle"
                         ? "sourcematerialtriangleholostamp"
                         : "sourcematerialholostamp"
@@ -497,7 +498,9 @@ describe("bake path = preview path", () => {
     // walker's 7 keys, no pair.
     // …and the source-material frame's second slot, FCA's triangle (TODO
     // 4.36a): its ONE piece.
-    expect(notches).toBe(7 + 1 + 7 + 6 + 10 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10) + (8 + 10) + (9 + 10) + 1 + 1);
+    // …and the Tarkir: Dragonstorm clan showcase's (TODO 4.36 part B): the
+    // source-material frame's ONE oval piece, by reference.
+    expect(notches).toBe(7 + 1 + 7 + 6 + 10 + (9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10) + (8 + 10) + (9 + 10) + 1 + 1 + 1);
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

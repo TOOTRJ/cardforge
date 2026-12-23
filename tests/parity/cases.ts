@@ -737,6 +737,15 @@ const PICKS: readonly Pick[] = [
     why: "source material: every symbol kind in the outline, in the cost and inline — the discs grown under the text, the disc-less {E} in the slot's light ink (its dark ink merged into the black outline), the cost row's flat discs",
     row: () => ({ cost: SYMBOL_COST, rules_text: SYMBOL_RULES }),
   },
+  // --- the Tarkir: Dragonstorm clan showcase (TODO 4.36 part B) -----------
+  {
+    from: "tdmclan/r/creature-long@stamp-hd",
+    why: "TDM clan showcase: the INK WASH both renderers draw (lib/cards/ink-wash.ts: the art faded into the black body over its last 256 px, the ground behind the name — the same SVG data URLs in the preview, the bake and the finish masks), the name plain white with one soft drop shadow, the long box centred on the body in M15's column, the plate-less P/T in the rules' face, the source-material frame's dome over the oval on the body",
+  },
+  {
+    from: "tdmclan/g/creature-long@stamp-collector-hd",
+    why: "TDM clan showcase: the collector line and the mark on the black body beside the dome, the set symbol in its rarity's black ring",
+  },
   // --- the borderless walkers' stamp and collector line (TODO 4.9d, owner Round 70)
   { from: "m15borderlesspw/u/planeswalker-long@stamp-arch", why: "borderless walker: the window's arch drawn ABOVE the rows, the last row's text held up over it (its bottom padding)" },
   { from: "m15borderlesspw/r/planeswalker-long@stamp-collector-hd", why: "borderless walker: the arch, the oval and the collector line with the mark on line 2 beside the shield" },

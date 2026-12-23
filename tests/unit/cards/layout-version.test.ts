@@ -502,6 +502,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "omen",
   // TODO 4.36's source-material frame.
   "sourcematerial",
+  // …and its part B, the Tarkir: Dragonstorm clan showcase.
+  "tdmclan",
   // TODO 4.27's Room frame.
   "room",
   // …and its borderless dress (Room PR 2b).
@@ -638,6 +640,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "omen",
   // TODO 4.36's source-material frame.
   "sourcematerial",
+  // …and its part B, the Tarkir: Dragonstorm clan showcase.
+  "tdmclan",
   // TODO 4.27's Room frame.
   "room",
   // …and its borderless dress (Room PR 2b).
@@ -1107,6 +1111,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "m15pwmdfcfront", "m15pwmdfcback",
       // …and TODO 4.36's source-material frame: the same, no bump.
       "sourcematerial",
+      // …and its part B, the Tarkir: Dragonstorm clan showcase: the same, no bump.
+      "tdmclan",
       // …and TODO 4.5e's leveler frame: the same, no bump.
       "m15leveler",
       // …and TODO 4.5e's Class and Case frames: the same, no bump (PR 3's
@@ -3567,7 +3573,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["mh2sketchpw", "m15pwtall", "extendedartpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "classnyx", "casenyx", "prototype", "m15ubvehicle", ...WALKER_DFC_BODIES, "tarkirghostfirepw", "tarkirghostfirepwtall"];
+    const later = ["mh2sketchpw", "m15pwtall", "extendedartpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartubvehicle", "extendedartvehicle", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "tdmclan", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "classnyx", "casenyx", "prototype", "m15ubvehicle", ...WALKER_DFC_BODIES, "tarkirghostfirepw", "tarkirghostfirepwtall"];
     // (…and the ghostfire walker, TODO 4.5b b3: new templates BORN on the
     // ghostfire's own row — no bump.)
     // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: a new
@@ -3579,7 +3585,8 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // (…and the Ravnica City, TODO 4.61, on the CC M15 row — no bump; and
     // the Omen frame, TODO 4.27, a new template BORN on it — no bump.)
     // (…and the source-material frame, TODO 4.36, on the dark borderless
-    // frame's — no bump.)
+    // frame's — no bump; and its part B, the Tarkir: Dragonstorm clan
+    // showcase, the same.)
     const ownRow = ["fullart", "nyx", "tarkirghostfire", "tarkirghostfirepw", "tarkirghostfirepwtall", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews"];
     const drawn = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).costSizePct === 70 / 1500);
     expect([...drawn].filter((t) => !later.includes(t)).sort()).toEqual([...lv.COST_ROW_PRINT_TEMPLATES].sort());
@@ -4227,7 +4234,9 @@ describe("v74 — rendering corrections, round 1 (TODO 3.5 / 3.16 / 3.19 / 3.22 
     // extended-art walker, TODO 4.5b b2: the same.)
     // (…and the ghostfire walker, TODO 4.5b b3: the ghostfire's and M15PW's
     // shadows, no stored card.)
-    const BORN_AFTER_V74 = ["extendedartprepare", "omen", ...WALKER_DFC_BODIES, "m15pwtall", "extendedartpw", "tarkirghostfirepw", "tarkirghostfirepwtall"];
+    // (…and the Tarkir: Dragonstorm clan showcase, TODO 4.36 part B: its
+    // name's drop shadow, no stored card.)
+    const BORN_AFTER_V74 = ["extendedartprepare", "omen", ...WALKER_DFC_BODIES, "m15pwtall", "extendedartpw", "tarkirghostfirepw", "tarkirghostfirepwtall", "tdmclan"];
     const declared = FRAME_TEMPLATE_VALUES.filter((t) => JSON.stringify(getFrameProfile(t)).includes("cqw") && !BORN_AFTER_V74.includes(t));
     expect([...V74_SHADOW_TEMPLATES].sort()).toEqual([...declared].sort());
   });

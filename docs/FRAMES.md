@@ -343,6 +343,13 @@ into `.frames-build/` — 101 templates today (`CC_TEMPLATES` in
   stamp's dome, `scripts/build-source-material-frames.mjs`), bucket only
   like every master ([The source-material frame](#the-source-material-frame-436));
 
+- the Tarkir: Dragonstorm clan showcase (4.36 part B, an addition): tdmclan
+  — NOT Card Conjurer's: PipGlyph's own drawing from data (the black body,
+  `scripts/build-tdm-clan-frames.mjs`), the fade into it drawn by both
+  renderers (the ink wash, our own inline SVGs), the stamp the
+  source-material frame's piece by reference; bucket only
+  ([The Tarkir: Dragonstorm clan showcase](#the-tarkir-dragonstorm-clan-showcase-436-part-b));
+
 - the Zendikar Expeditions (4.11 wave 1, layout v64): expeditionland — the
   'ZNR Expeditions (2020)' pack whole, the ZNE look — and expeditionlandbfz
   — the 'BFZ Expeditions (2015)' land frame with a colour in its pinline,
@@ -12984,6 +12991,120 @@ a new card's default.
   `source-material-…` entries of `KNOWN_DIFFERENCES`
   (`tests/parity/thresholds.ts`), with their bounds.
 
+### The Tarkir: Dragonstorm clan showcase (4.36 part B)
+
+Owner request 2026-12-22 ("start the Tarkir clan showcase"; TODO 4.36 part
+B, after part A's source-material frame). ONE new template, `tdmclan`
+("Clan Showcase", in the Tarkir set after the ghostfire walkers): the art
+to the card's top and side edges, FADING into a black body that carries
+the type line, the set symbol, the rules, the P/T, the stamp and the
+collector line — no bar, no text box, no colour anywhere in the frame —
+and the name and the cost in plain white on the art, no stroke. An
+ADDITION: no layout bump, no sweep, no badge, no stored card on it; a
+Variations pick (a showcase treatment) or the import's landing once
+verified, never a new card's default and never a render-time pick.
+
+- **Measured first** (Scryfall 2026-12-22, its PNGs resampled to 1500 ×
+  2100; the census in `lib/cards/tdm-clan.ts`). TDM #327–376 are 50
+  printings — every one borderless, single-faced, `frame: 2015`,
+  `showcase` + `inverted`, the oval stamp, 36 rare and 14 mythic; 35
+  creatures (15 legendary), 5 enchantments (one legendary), 5 sorceries,
+  3 instants and 2 artifacts (#343 Cori-Steel Cutter, #347 Herd
+  Heirloom); mono-colour #327–351, three-colour #352–376, no two-colour
+  card, no land, walker, saga, token or two-faced card, no flavour name.
+  ONE design across all of them. The picture's colour ends by row 1164 on
+  the median print (≥ 5 % of a row still coloured; half the row by 1097)
+  and every row from ≈ 1176 down is one black — no bar edge, no box. The
+  black runs on behind the name too: rows 0–250 are ≈ 80 % black on the
+  median print (the artist paints the name's ground). Print paints that
+  black INTO each picture; a card made here has a picture painted for any
+  frame, so the frame draws it.
+- **Masters** (`scripts/build-tdm-clan-frames.mjs`, the drawing in
+  `scripts/lib/tdm-clan.mjs`, the numbers in `lib/cards/tdm-clan.ts`):
+  PipGlyph's OWN drawing from data — no Card Conjurer file, no MSE pack, no
+  scan. `tdmclan/<w u b r g m c>` is ONE drawing (the frame has no
+  colour): clear above row 1176 (`TDM_CLAN_BODY_TOP_PX`, even), opaque
+  `#000` from it to the foot, the card corner cut. Bucket only.
+- **The ink wash** (`FrameProfile.inkWash`, `lib/cards/ink-wash.ts`,
+  `TDM_CLAN_INK_WASH`): the fade and the name's ground, drawn by BOTH
+  renderers over any picture as PipGlyph's own inline SVG `data:` URLs —
+  black fills and linear / radial gradients only, an eased (smoothstep)
+  ramp in 9 stops, every box on even HD px — the SAME string in the
+  preview's `<img>`, the bake's `<img>` and both finish masks (zIndex 5,
+  right after the frame's masthead pieces and before its overlays). The
+  bottom piece runs from clear at row 920 to solid black at 1176 and on
+  4 px under the master's edge (`INK_WASH_SEAM_PX`: no seam); the top
+  piece is black at 0.7 from the card's top to row 200 (the name's
+  baseline is 187), gone by 420. No bucket object, nothing for
+  `frameAssetPathsFor()` to warm, nothing to promote. Option A of the
+  sign-off sheet (`design-backup/tdm-clan/sheets/`); B (the bottom alone),
+  C (a soft wash ROUND the name, the spec's `round` piece) and D (none)
+  are on the sheet for the owner.
+- **The text** — the dark borderless frame's slots and the M15 family's
+  sizes (`M15_FAMILY_TEMPLATES`): the name at 80 px on its band (print's
+  baseline 187, ours 188), white with ONE soft drop shadow
+  (`TDM_CLAN_NAME_SHADOW`: 1 / 1 / 1.5 card px at 0.8 — print's soft edge
+  down-right of each letter on light art, #357; one blurred layer, drawn as
+  CSS by both renderers), no stroke; the cost's 70 px discs at M15's
+  place; the type line at 68 px (print 1260, ours 1259) with the set
+  symbol DRAWN at M15's place (ink 1290–1377 × 1204–1276), ringed black on
+  an uncommon, rare or mythic (print draws no ring; a black one keeps the
+  keyline-inclusive size — `setSymbolKeylineByRarity`, the Room's rule)
+  and white on a common (print sets none here). The rules at 76 px
+  (`RULES_SIZE_PX.standard`) in M15's column (131.5 → 1368.5) CENTRED in a
+  box 1329 → 1923 under the type line (`vAlign: "center"`: a short text's
+  baselines' middle where print's is, 1643–1646; within 0–2 px on eight
+  prints, 2–4 px on #330's seven lines). The P/T with no plate, white,
+  centred on x 1288 with its baseline on 1953 (ours 1952; "2/2" ink exact,
+  "10/10" 1196–1388 against print's 1200–1382), at 84 px in the RULES'
+  face (`StatSlot.font: "body"`, MPlantin — print's serif reads a little
+  heavier; no bold face is added). The text-alignment switch is offered.
+- **The stamp and the collector line**: the source-material frame's oval
+  notch BY REFERENCE (`SOURCE_MATERIAL_HOLO_STAMP`,
+  `sourcematerialholostamp/c` — black on this black body, print's place),
+  and M15's collector line (`M15_COLLECTOR`); both opt-in as on every
+  frame. No crown (no print has one), no pair masters, no nickname plate.
+- **Kinds**: creature, instant, sorcery, enchantment and artifact
+  (`TREATMENT_KINDS`) — never a land, walker, saga, battle, token or
+  emblem. NOT edge to edge (`artReachesCardEdge`: the window is wider than
+  tall, the Avatar elemental's rule), but the etched finish is NOT
+  offered: it masks by the frame's luminance, and this frame is clear
+  above the body and pure black in it, its wash black too — the etched
+  bake drew nothing (`finishAvailableOn` reads `inkWash`: a frame whose
+  art fades into an ink wash has no lit frame to etch; a move onto it
+  drops Etched with the usual notice). The edge contract is the art's on three sides with the body's 44 %
+  (`TDM_CLAN_EDGES`). Not art-first by rule either (`artFillsCard`), but
+  its master is clear above the body, so the creator's tile draws the
+  sample art by name (`pickerSampleArt`, as the Ghostfire's).
+- **Import** (`showcase/tdm/clan`): nearest on the borderless frame until
+  the clan frame is verified in the card's colour — main's answer and
+  landing, M15 or the M15 artifact frame by kind — then the frame is named
+  (`onceVerified`) and EXACT (`exactOnceVerified`), and the import LANDS
+  ON it: its window (1500 × 1178, the art out of the top and side edges)
+  is filled by Scryfall's 626 × 457 `art_crop` as the Avatar elemental
+  showcase's is, so there is no bordered landing to keep
+  (`resolveFrameSignature`'s `ownLandingOnceVerified`; `withVerification`
+  drops the edge-to-edge match's `landOn`). No gap: the frame draws every
+  piece of the run. The chooser lists it only for a clan printing
+  (`FAMILY_OVERRIDE`); exact, it opens no chooser and says nothing. The AI
+  deck remix lands where the import lands; the random pool reaches the
+  frame only once it is verified in the card's colour.
+- **Long text.** Print keeps a long text near 76 px and tightens its line
+  pitch (#353, #374, #343, #352); ours steps the size down as every frame
+  does (the shared rules layout has no pitch squeeze) — the owner's
+  question on the PR. 1,200 characters clip at the floor, as on M15's box.
+- **Tests:** `tests/unit/creator/tdm-clan-frame.test.ts` (the template,
+  the kinds, the profile, the wash, the import of all 50 printings before
+  and after the tick — fixture `tests/unit/scryfall/fixtures/tdm-clan-printings.json`
+  — the remix and the random pool), `tests/unit/cards/ink-wash.test.ts`
+  (the pieces, their boxes and SVGs), `tests/unit/frames/tdm-clan.test.ts`
+  (the recipe and, on the published objects, their pixels); the visual
+  matrix's per-template cases plus `@stamp-hd`, `@stamp-collector-hd`,
+  `@centred`, `@long-artist`, `@noart` and the finish cases; parity
+  `tdmclan/r/creature-long@stamp-hd` (the wash, the plain white text and
+  the plate-less P/T in both renderers) and
+  `tdmclan/g/creature-long@stamp-collector-hd`.
+
 ### Printed pieces a card switches on
 
 TODO 4.6.0. The legendary crown (4.6a) and the two-colour frames (4.6b) are
@@ -20203,13 +20324,13 @@ its owner's next save. Dev database 2026-12-10: 0 of 481 cards flagged.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 132 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 133 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.7's bordered tall
 walker and 4.5b b2's extended-art walker, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies and 5.8's Ixalan parchment land back, 5.1b's four modal
-bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame and 4.5f's extended-art Vehicle, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle and its extended-art dress (4.25 follow-ups), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, and 4.5b b3's two Tarkir ghostfire walkers, new templates that joined without a bump, and the battle, which
+bodies and 5.13c's two modal walker bodies, 4.5c's Vehicle frame and 4.5f's extended-art Vehicle, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle and its extended-art dress (4.25 follow-ups), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, and 4.5b b3's two Tarkir ghostfire walkers, and 4.36 part B's Tarkir: Dragonstorm clan showcase, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

@@ -1088,7 +1088,9 @@ export function kindsByTemplate(): Map<FrameTemplate, CardKind[]> {
 // and its drawn pieces.
 // …and its two Spacecraft dresses (TODO 4.27a step 2): the sheen over the
 // extended-art one's see-through box and the borderless one's floating bars.
-const FINISH_TEMPLATES: readonly FrameTemplate[] = ["m15", "m15pw", "saga", "saganyx", "m15token", "agclassic", "lotr", "retro", "m15borderless", "m15nyx", "m15station", "extendedartstation", "m15borderlessstation"];
+// …and the Tarkir: Dragonstorm clan showcase (TODO 4.36 part B): the ink
+// wash over the art in both finish masks.
+const FINISH_TEMPLATES: readonly FrameTemplate[] = ["m15", "m15pw", "saga", "saganyx", "m15token", "agclassic", "lotr", "retro", "m15borderless", "m15nyx", "m15station", "extendedartstation", "m15borderlessstation", "tdmclan"];
 /** The edge card (3.11's content cases) on one frame of each family. */
 const EDGE_TEMPLATES: readonly FrameTemplate[] = ["m15", "m15borderless", "agclassic", "retro", "lotr", "tarkirdragon"];
 /** The legendary crown switched on (TODO 4.6a): the long card (Legendary) on
@@ -3238,6 +3240,24 @@ export function visualCases(): VisualCase[] {
     suffix: "@nickname-long",
     row: { nickname: "Sephiroth", title: "Atraxa, Grand Unifier of Every Phyrexian Thing That Ever Was Compleated" },
   });
+  // The Tarkir: Dragonstorm clan showcase (TODO 4.36 part B, a new template:
+  // new cases, no bump): the art fading into the black body under the INK
+  // WASH both renderers draw (lib/cards/ink-wash.ts), the name plain white
+  // with its one soft shadow on the darkened top; the type line, the
+  // rarity's set symbol, the centred rules and the plate-less P/T in the
+  // rules' face on the body; the source-material frame's dome over the oval,
+  // the collector line beside it; Centred; a legendary's long type line
+  // with a long artist credit on the body; no picture (the wash over the
+  // empty-art box).
+  add("tdmclan", "creature", "r", "long", { suffix: "@stamp-hd", preset: "hd", row: stampRow("tdmclan", "auto", { rarity: "mythic" }) });
+  add("tdmclan", "creature", "g", "long", {
+    suffix: "@stamp-collector-hd",
+    preset: "hd",
+    row: collectorRow("tdmclan", "2023", { rarity: "mythic", frame_style: { stamp: "auto" } as CardRowForBake["frame_style"] }),
+  });
+  add("tdmclan", "instant", "u", "short", { suffix: "@centred", style: { rulesAlign: "center" } });
+  add("tdmclan", "creature", "w", "long", { suffix: "@long-artist", row: { supertype: "Legendary", rarity: "rare", artist_credit: "Anastasia Wilhelmina Featherstonehaugh-Cholmondeley and the Extraordinary Studio" } });
+  add("tdmclan", "sorcery", "b", "short", { suffix: "@noart", noArt: true });
   add("m15borderless", "instant", "u", "short", { suffix: "@collector-noplate", row: collectorRow("m15borderless", "2023") });
   add("m15borderless", "creature", "g", "long", { suffix: "@collector-hd", preset: "hd", row: collectorRow("m15borderless", "2023") });
   add("m15borderless", "creature", "r", "long", {
@@ -3960,6 +3980,10 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // …and the source-material frame's (TODO 4.36: its black bar lifted into
   // the printed dome).
   "sourcematerial",
+  // …and the Tarkir: Dragonstorm clan showcase's (TODO 4.36 part B: the
+  // source-material frame's piece by reference, on the clan frame's black
+  // body).
+  "tdmclan",
   // …and the borderless walkers' (owner Round 70: the window's arch, drawn
   // above the ability rows).
   "m15borderlesspw", "m15borderlesspwtall",

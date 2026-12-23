@@ -320,6 +320,10 @@ const DOCUMENTED_NULLS = new Set([
   // Infinity Stones' rims are gold whatever their colour, the Avatar run's
   // neon) — stand-ins the owner accepts by eye.
   "m15borderlesstextless/b", "m15borderlesstextless/c", "m15borderlesstextless/m",
+  // The Tarkir: Dragonstorm clan showcase (TODO 4.36 part B): TDM #327–376
+  // are mono-coloured or three-colour gold, no colourless printing
+  // (Scryfall 2026-12-22) — the frame has no colour, so `c` is the same look.
+  "tdmclan/c",
   // The borderless light box (TODO 4.37): no gold and no colourless print
   // sets the light borderless look (Scryfall 2026-11-30: the light fronts
   // are white, blue, black and green, the one-faced run w u b r g).

@@ -214,9 +214,15 @@ describe("imports = printing-only (owner round 17, 2026-09-30)", () => {
         expect(patch.printed_crown, key).toBeUndefined();
         expect("crown" in style, key).toBe(false);
       }
+      // TDM #327 lands on its own clan showcase once that is verified (TODO
+      // 4.36 part B): print draws no crown there, and the frame none.
+      if (key === "tdm-327") {
+        expect([template, "crown" in ai], key).toEqual(["tdmclan", false]);
+        continue;
+      }
       if (!frameAnatomyOf(template).crown) continue;
       if (legendary) {
-        // TDM #327, MUL #5 / #66 land on m15: the crown stays OFF (Q6 → b).
+        // MUL #66 lands on m15: the crown stays OFF (Q6 → b).
         expect(ai.crown, key).toBe(false);
         offOnCrownFrames += 1;
       } else {
@@ -227,8 +233,9 @@ describe("imports = printing-only (owner round 17, 2026-09-30)", () => {
       }
     }
     expect(defaultedOnCrownFrames).toBeGreaterThanOrEqual(4);
-    // (2 since TODO 4.11 wave 2: MUL #5 is a Stained Glass legend, crowned.)
-    expect(offOnCrownFrames).toBeGreaterThanOrEqual(2);
+    // (2 since TODO 4.11 wave 2: MUL #5 is a Stained Glass legend, crowned;
+    // 1 since TODO 4.36 part B: TDM #327 is on its clan showcase.)
+    expect(offOnCrownFrames).toBeGreaterThanOrEqual(1);
     expect(crownedShowcases).toBeGreaterThanOrEqual(1);
   });
 

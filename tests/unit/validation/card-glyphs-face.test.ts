@@ -71,7 +71,11 @@ describe("cardGlyphFields reads each field's face from its frame", () => {
               // `Illus.` credit and its © slot's footer text are MPlantin.
               template === "agclassic" || template === "alphaland"
               ? { ...SINGLE, "Type line": "body", Stats: "body", Artist: "body", "Footer mark": "body" }
-              : SINGLE;
+              : // The Tarkir: Dragonstorm clan showcase (TODO 4.36 part B):
+                // its plate-less P/T is print's serif, MPlantin.
+                template === "tdmclan"
+                ? { ...SINGLE, Stats: "body" }
+                : SINGLE;
       expect(faces({ ...VALUES, frame_style: template ? { template } : null }), String(template)).toMatchObject(want);
     }
   });

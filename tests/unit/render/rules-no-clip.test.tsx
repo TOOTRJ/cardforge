@@ -427,6 +427,10 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       // stamp's dome kept out — it holds the run's fullest texts and the
       // level-up card, not 1,200 characters.
       "sourcematerial/main",
+      // …and 4.36 part B's Tarkir: Dragonstorm clan showcase: M15's column
+      // on its black body (1329–1923 px), the plate-less P/T and the stamp's
+      // dome kept out — it holds the level-up card, not 1,200 characters.
+      "tdmclan/main",
       // TODO 4.67's Modern Horizons 2 sketch pair: M15's box.
       "mh2sketch/main", "mh2sketchartifact/main",
       // TODO 4.15's futureshifted pair: the 2007 prints' box (1318–1868 px,

@@ -111,6 +111,9 @@ export const COLLECTOR_TEMPLATES = [
   // …and the source-material frame (TODO 4.36): the same black bottom bar
   // (MAR, TLE, PZA, FCA print both lines there).
   "sourcematerial",
+  // …and the clan showcase (TODO 4.36 part B): the same two rows on its
+  // black body (TDM #327 / #330: the © on line 2 under a P/T, else line 1).
+  "tdmclan",
   // …and the borderless planeswalkers (owner Round 70, 2026-10-16): the same
   // two rows, the © line on line 2 beside the loyalty shield (IKO #277, AFR
   // #285, FDN #417, UNF #276, SLP #55, MH3 #444).

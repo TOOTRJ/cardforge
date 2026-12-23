@@ -105,6 +105,12 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
     templates: ["tarkirghostfire", "tarkirghostfirepw", "tarkirghostfirepwtall"],
   },
   {
+    // The clan showcase (TODO 4.36 part B): the picture runs out of the top
+    // and side edges and fades into the black body under the type line.
+    brief: "A bold ink-wash painting: one subject in strong colour on a black brushed ground, kept in the upper half, the lower edge fading into black where the text sits.",
+    templates: ["tdmclan"],
+  },
+  {
     brief: "A figure drawn in starlight against the night sky, like a constellation of stars joined by fine lines of light.",
     templates: ["nyx"],
   },

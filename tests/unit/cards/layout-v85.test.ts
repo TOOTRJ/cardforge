@@ -143,8 +143,20 @@ describe("v85 — the Room's door names at print size and its set symbol's dark 
         expect(setSymbolKeylineOf(profile, rarity), `${template} ${rarity}`).toBe(SET_SYMBOL_KEYLINE_BLACK);
       }
     }
+    // The Tarkir: Dragonstorm clan showcase (TODO 4.36 part B) was BORN on
+    // the Room's rule — a new template, no card a v85 sweep could re-bake:
+    // the same rings, and never in the frozen list.
+    const BORN_AFTER_V85 = ["tdmclan"];
+    for (const template of BORN_AFTER_V85) {
+      const profile = getFrameProfile(template);
+      expect(V85_ROOM_TEMPLATES, template).not.toContain(template);
+      expect(setSymbolKeylineOf(profile, "common"), template).toBe(SET_SYMBOL_KEYLINE);
+      for (const rarity of ["uncommon", "rare", "mythic"] as const) {
+        expect(setSymbolKeylineOf(profile, rarity), `${template} ${rarity}`).toBe(SET_SYMBOL_KEYLINE_BLACK);
+      }
+    }
     // Every other profile: its own keyline (or none) on every rarity.
-    for (const template of FRAME_TEMPLATE_VALUES.filter((t) => !V85_ROOM_TEMPLATES.includes(t))) {
+    for (const template of FRAME_TEMPLATE_VALUES.filter((t) => !V85_ROOM_TEMPLATES.includes(t) && !BORN_AFTER_V85.includes(t))) {
       const profile = getFrameProfile(template);
       expect(profile.setSymbolKeylineByRarity, template).toBeUndefined();
       for (const rarity of ["common", "uncommon", "rare", "mythic"] as const) {

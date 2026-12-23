@@ -224,6 +224,9 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // The source-material frame (TODO 4.36): the art to the top and side
   // edges, down to the bar.
   sourcematerial: ["896x1168", "3:4", 0.768],
+  // The Tarkir: Dragonstorm clan showcase (TODO 4.36 part B): the art to
+  // the top and side edges, down to the black body (row 1176).
+  tdmclan: ["1152x896", "4:3", 1.2733],
   // The Expeditions (TODO 4.11 wave 1, layout v64): CC's window + panel.
   expeditionland: ["976x1056", "1:1", 0.921],
   expeditionlandbfz: ["944x1088", "1:1", 0.867],

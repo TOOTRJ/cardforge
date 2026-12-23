@@ -227,6 +227,7 @@ import {
 } from "@/lib/cards/saga-rail";
 import { fitTitleBand, titleBandGapPct } from "@/lib/cards/title-band";
 import { FULL_CARD_RECT, nicknameLineSlot, resolveNickname } from "@/lib/cards/nickname";
+import { inkWashPieces } from "@/lib/cards/ink-wash";
 import { withSelfNames } from "@/lib/cards/self-name";
 import { cardFuseBarText, withFuseBarHalves } from "@/lib/cards/fuse";
 import {
@@ -700,6 +701,11 @@ function CardImage({
   const title = nicknameDrawn ? nicknameDrawn.titleText : cardName;
   const titleSegments = nicknameDrawn ? null : nameSegments;
   const nicknamePieces = nicknameDrawn?.plate ? [nicknameDrawn.plate] : [];
+  // The frame's ink wash (TODO 4.36 part B, lib/cards/ink-wash.ts): our own
+  // inline SVGs over the art — printed frame, drawn right after the frame
+  // and in both finish masks; none on every frame without one. The
+  // preview's InkWash twin.
+  const inkWash = inkWashPieces(layout.inkWash);
   // The name line's band, and — on an on-art line (TODO 4.36b: the
   // source-material frame's) — its stroke copies under it, as the name's
   // (bandTextCopies): the preview's BandSlot outline layer.
@@ -1306,6 +1312,23 @@ function CardImage({
           its own box, clipped to its window; none where the row fits. */}
       {mastheadPieces.map((piece) => (piece.href ? <MastheadPieceBake key={piece.piece} piece={piece} href={piece.href} width={width} height={height} /> : null))}
 
+      {/* The frame's ink wash (TODO 4.36 part B, lib/cards/ink-wash.ts): the
+          black the picture fades into and the ground behind the name — our
+          own inline SVGs at their even HD boxes, right after the frame and
+          under its overlays, both finishes and every text layer. The
+          preview's InkWash twin. Sibling <img>s; none on another frame. */}
+      {inkWash.map((piece) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={`ink-wash-${piece.kind}`}
+          src={piece.href}
+          alt=""
+          width={Math.round((piece.rect.widthPct / 100) * width)}
+          height={Math.round((piece.rect.heightPct / 100) * height)}
+          style={{ ...slotBox(piece.rect), objectFit: "fill", zIndex: 5 }}
+        />
+      ))}
+
       {/* Anatomy overlays (the legendary crown band, TODO 4.6.0) — right
           after the frame, before the finishes and every text layer: the
           preview's FrameOverlayLayer twin. Sibling <img>s, never a
@@ -1403,7 +1426,7 @@ function CardImage({
           id="etched"
           frameHref={frameDataUrl}
           split={maskSplit}
-          overlays={[...crownFeetPieces, ...mastheadMaskOverlays, ...drawnOverlays([...overlays, ...railPieces, ...stationPieces, ...nicknamePieces]), ...borderMaskOverlays]}
+          overlays={[...crownFeetPieces, ...mastheadMaskOverlays, ...inkWash, ...drawnOverlays([...overlays, ...railPieces, ...stationPieces, ...nicknamePieces]), ...borderMaskOverlays]}
           landscape={layout.orientation === "landscape"}
           width={width}
           height={height}
@@ -1433,7 +1456,7 @@ function CardImage({
             secondArt: secondArtSlot && secondArtUrl ? (foilArt?.secondArt ?? null) : null,
             secondArtPosition: secondArtPos,
           })}
-          overlays={[...crownFeetPieces, ...mastheadMaskOverlays, ...drawnOverlays([...overlays, ...railPieces, ...stationPieces, ...nicknamePieces]), ...borderMaskOverlays]}
+          overlays={[...crownFeetPieces, ...mastheadMaskOverlays, ...inkWash, ...drawnOverlays([...overlays, ...railPieces, ...stationPieces, ...nicknamePieces]), ...borderMaskOverlays]}
           landscape={layout.orientation === "landscape"}
           width={width}
           height={height}

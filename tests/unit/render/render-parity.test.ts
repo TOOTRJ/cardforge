@@ -366,8 +366,16 @@ describe("saga chapter rail (TODO 4.21c: the printed rail)", () => {
     // (…and, since #624, a masthead's pieces first, each clipped to its window.)
     // (…and, since TODO 6.3a, the crown's feet beside a borderless nickname
     // plate before them: the crowned master through its windows.)
-    expect(PREVIEW.match(/overlays=\{\[\n\s+\.\.\.crownFeetMaskOverlays,\n\s+\.\.\.mastheadMaskOverlays,\n/g)).toHaveLength(2);
-    expect(BAKE.match(/overlays=\{\[\.\.\.crownFeetPieces, \.\.\.mastheadMaskOverlays, \.\.\.drawnOverlays\(\[\.\.\.overlays, \.\.\.railPieces, \.\.\.stationPieces, \.\.\.nicknamePieces\]\), \.\.\.borderMaskOverlays\]\}/g)).toHaveLength(2);
+    // (…and, since TODO 4.36 part B, the frame's ink wash after the
+    // masthead's: the same data URLs as the drawn pieces.)
+    expect(PREVIEW.match(/overlays=\{\[\n\s+\.\.\.crownFeetMaskOverlays,\n\s+\.\.\.mastheadMaskOverlays,\n\s+\.\.\.inkWash\.map\(\(piece\) => \(\{ href: piece\.href, rect: piece\.rect \}\)\),\n/g)).toHaveLength(2);
+    expect(BAKE.match(/overlays=\{\[\.\.\.crownFeetPieces, \.\.\.mastheadMaskOverlays, \.\.\.inkWash, \.\.\.drawnOverlays\(\[\.\.\.overlays, \.\.\.railPieces, \.\.\.stationPieces, \.\.\.nicknamePieces\]\), \.\.\.borderMaskOverlays\]\}/g)).toHaveLength(2);
+    // The ink wash is drawn right after the masthead's pieces and before the
+    // frame's overlays in both renderers (zIndex 5, under the finishes).
+    expect(BAKE.indexOf("{inkWash.map((piece) =>")).toBeGreaterThan(BAKE.indexOf("{mastheadPieces.map((piece) =>"));
+    expect(BAKE.indexOf("{inkWash.map((piece) =>")).toBeLessThan(BAKE.indexOf("{overlays.map((overlay) =>"));
+    expect(PREVIEW.indexOf("<InkWash pieces={inkWash} />")).toBeGreaterThan(PREVIEW.indexOf("<MastheadPieceLayer pieces={masthead?.pieces} zIndex={5} />"));
+    expect(PREVIEW.indexOf("<InkWash pieces={inkWash} />")).toBeLessThan(PREVIEW.indexOf("<FrameOverlayLayer overlays={overlays} zIndex={5} />"));
     expect(PREVIEW.match(/\.\.\.stationPieces\.map\(\(piece\) => \(\{ href: piece\.href, rect: piece\.rect \}\)\),/g)).toHaveLength(2);
     expect(PREVIEW.match(/\.\.\.nicknamePieces\.map\(\(piece\) => \(\{ href: piece\.href, rect: piece\.rect \}\)\),/g)).toHaveLength(2);
     // The station pieces: ONE layout call in each renderer, the pieces after

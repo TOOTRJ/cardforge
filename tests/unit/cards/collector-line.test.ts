@@ -84,6 +84,8 @@ describe("the switch values", () => {
       "m15borderlesstextless",
       // The source-material frame (TODO 4.36): the same black bottom bar.
       "sourcematerial",
+      // …and the clan showcase (TODO 4.36 part B): its black body.
+      "tdmclan",
       // …and the borderless walkers (owner Round 70): the © on line 2.
       "m15borderlesspw",
       "m15borderlesspwtall",

@@ -3020,14 +3020,32 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     match: { borders: ["borderless"], collectors: { who: [[535, 564], [1126, 1155]] } },
     outcome: { status: "exact", template: "tardis" },
   },
+  // The Tarkir: Dragonstorm clan showcase (TODO 4.36 part B): TDM #327–376,
+  // 50 printings, every one borderless, single-faced, on the 2015 frame, a
+  // creature, instant, sorcery, enchantment or artifact (no land, walker,
+  // saga or token), mono-coloured or three-colour gold, rare or mythic with
+  // the oval stamp, no flavour name (Scryfall 2026-12-22). One design: white
+  // text with no stroke over the clan's black ink-wash, which runs on into
+  // the black body under the type line. Until the clan frame is verified in
+  // the card's colour the borderless frame is the nearest (main's answer,
+  // its landing by kind); once it is, this rule names it (`onceVerified`)
+  // and is exact (`exactOnceVerified`) — and the import LANDS on it: its
+  // window (1500 × 1178, the art out of the top and side edges) is wider
+  // than tall, which Scryfall's 626 × 457 art_crop fills as it fills the
+  // Avatar elemental showcase's (artReachesCardEdge: no edge-to-edge frame,
+  // so no bordered landing — resolveFrameSignature's `ownLandingOnceVerified`).
+  // No gap: the frame draws every piece of the run (no crown — none prints
+  // one —, the oval stamp, the collector line, the set symbol).
   {
     key: "showcase/tdm/clan",
-    exactLabel: "Tarkir: Dragonstorm clan showcase (text on the art)",
+    exactLabel: "Tarkir: Dragonstorm clan showcase",
     match: { borders: ["borderless"], collectors: { tdm: [[327, 376]] } },
     outcome: {
       status: "nearest",
       template: { family: "borderless" },
-      reason: "PipGlyph doesn't have the text-on-art frame yet",
+      onceVerified: "tdmclan",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Tarkir: Dragonstorm clan showcase frame isn't verified in this colour yet",
       blockedBy: "4.36",
     },
   },
@@ -5885,11 +5903,26 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   // M15 standard, kept): the import keeps the rule's landing, as above.
   const keepsRuleLanding = (frame: FrameTemplate) =>
     artReachesCardEdge(getFrameProfile(frame)) && ruleLandingTemplate !== undefined && landOn === ruleLandingTemplate;
+  // …or a frame whose window is NO edge-to-edge one, named in the place of
+  // an edge-to-edge frame whose import lands on its bordered twin (the TDM
+  // clan showcase, TODO 4.36 part B: the art out of the top edge in a
+  // window wider than tall, which the classic art_crop fills — the Avatar
+  // elemental showcase's case): once verified it IS the landing
+  // (withVerification drops the bordered one), until then the bordered
+  // landing stands.
+  const ownLandingOnceVerified = (frame: FrameTemplate) =>
+    !artReachesCardEdge(getFrameProfile(frame)) &&
+    artReachesCardEdge(getFrameProfile(template)) &&
+    landOn !== undefined &&
+    landOn === BORDERED_EQUIVALENT[template];
   const onceVerified =
     later &&
     later !== template &&
     !(kind && kindMisfit(later, kind, ctx)) &&
-    ((!landOn && !artReachesCardEdge(getFrameProfile(later))) || landsWhereItWould(later) || keepsRuleLanding(later))
+    ((!landOn && !artReachesCardEdge(getFrameProfile(later))) ||
+      landsWhereItWould(later) ||
+      keepsRuleLanding(later) ||
+      ownLandingOnceVerified(later))
       ? later
       : undefined;
 

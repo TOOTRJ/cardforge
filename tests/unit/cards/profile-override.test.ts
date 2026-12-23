@@ -183,11 +183,14 @@ describe("stat slots, by path (isStatSlotPath)", () => {
     // — the eighth and the seventh, and the Bloomburrow anime's — MSE's
     // outline since v70 — the sixth). The source-material frame's P/T (TODO
     // 4.36) is a sixth again: stroked digits on the art, no plate. The 1997
-    // frame's reprint look (TODO 4.10e) brings two more, RETRO's.
+    // frame's reprint look (TODO 4.10e) brings two more, RETRO's. The clan
+    // showcase's (TODO 4.36 part B) is the ninth: white digits on its black
+    // body, no plate.
     expect(missed).toContain("sourcematerial/pt");
     expect(missed).toContain("retroreprint/pt");
     expect(missed).toContain("retrolandreprint/pt");
-    expect(missed).toHaveLength(8);
+    expect(missed).toContain("tdmclan/pt");
+    expect(missed).toHaveLength(9);
     expect(missed).not.toContain("bloomanime/pt");
     expect(missed).not.toContain("lotrscroll/pt");
     expect(missed).not.toContain("lotr/pt");

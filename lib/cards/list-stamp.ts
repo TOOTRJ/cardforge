@@ -249,6 +249,7 @@ export const LIST_STAMP_LEFT_OUT: Readonly<Partial<Record<FrameTemplate, string>
   m15borderlessmdfcback: "borderless (and a back)",
   m15borderlesstextless: "borderless",
   sourcematerial: "borderless (the source-material frame)",
+  tdmclan: "borderless (the Tarkir: Dragonstorm clan showcase)",
   battle: "landscape: the stamp turns with the card (not built)",
   split: "landscape: the stamp turns with the card (not built)",
   fuse: "landscape: the stamp turns with the card (not built)",

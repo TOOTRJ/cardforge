@@ -168,6 +168,11 @@ describe("the Etched finish on edge-to-edge frames", () => {
     expect(finishAvailableOn(getFrameProfile("m15pw"), "etched")).toBe(true);
     expect(finishAvailableOn(getFrameProfile("m15borderless"), "etched")).toBe(false);
     expect(finishAvailableOn(getFrameProfile("m15fullartland"), "etched")).toBe(true);
+    // The clan showcase (TODO 4.36 part B): not edge to edge, but its art
+    // fades into an ink wash on a black body — no lit frame to etch.
+    expect(finishAvailableOn(getFrameProfile("tdmclan"), "etched")).toBe(false);
+    expect(finishAvailableOn(getFrameProfile("tdmclan"), "foil")).toBe(true);
+    expect(planTreatmentSwitch({ from: getFrameProfile("m15"), to: getFrameProfile("tdmclan"), finish: "etched", natural: null, position: null }).finish).toBe("regular");
     expect(finishAvailableOn(fullBleed, "etched")).toBe(false);
     expect(finishAvailableOn(fullBleed, "foil")).toBe(true);
     expect(finishAvailableOn(m15, "etched")).toBe(true);
